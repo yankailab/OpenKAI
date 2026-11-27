@@ -72,6 +72,7 @@ namespace kai
 		m_tLastCANframeIn = 0;
 		m_tLastBpStreamIn = 0;
 		m_vFrameBytes.clear();
+		m_readConnectionGeneration = 0;
 		return true;
 	}
 
@@ -249,40 +250,47 @@ namespace kai
 
 		vector<BYTE_PACKET> vPackets;
 		m_pBpStreamIn->get(vPackets, m_tLastBpStreamIn);
+		vector<CAN_FRAME> vFrames;
 		for (const BYTE_PACKET &packet : vPackets)
 		{
+			if (packet.m_connectionGeneration != m_readConnectionGeneration)
+			{
+				// A new connection starts at a record boundary, not the old partial record.
+				m_vFrameBytes.clear();
+				m_readConnectionGeneration = packet.m_connectionGeneration;
+			}
 			m_vFrameBytes.insert(m_vFrameBytes.end(), packet.m_vB.begin(), packet.m_vB.end());
 			m_tLastBpStreamIn = std::max(m_tLastBpStreamIn, packet.m_tStamp);
-		}
 
-		vector<CAN_FRAME> vFrames;
-		size_t nConsumed = 0;
-		while (m_vFrameBytes.size() - nConsumed >= CANET_BUF_N)
-		{
-			const uint8_t *pB = m_vFrameBytes.data() + nConsumed;
-			nConsumed += CANET_BUF_N;
+			// Decode before the next packet can introduce a connection boundary.
+			size_t nConsumed = 0;
+			while (m_vFrameBytes.size() - nConsumed >= CANET_BUF_N)
+			{
+				const uint8_t *pB = m_vFrameBytes.data() + nConsumed;
+				nConsumed += CANET_BUF_N;
 
-			CAN_FRAME f;
-			f.m_bExtended = (pB[0] & (1 << 7)) != 0;
-			f.m_bRTR = (pB[0] & (1 << 6)) != 0;
-			f.m_nData = pB[0] & 0x0F;
-			f.m_ID = (uint32_t(pB[1]) << 24) | (uint32_t(pB[2]) << 16) |
-				(uint32_t(pB[3]) << 8) | uint32_t(pB[4]);
-			// Every record occupies 13 bytes, even if its control byte is invalid.
-			IF_CONT((pB[0] & 0x30) || f.m_nData > 8 ||
-				f.m_ID > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));
+				CAN_FRAME f;
+				f.m_bExtended = (pB[0] & (1 << 7)) != 0;
+				f.m_bRTR = (pB[0] & (1 << 6)) != 0;
+				f.m_nData = pB[0] & 0x0F;
+				f.m_ID = (uint32_t(pB[1]) << 24) | (uint32_t(pB[2]) << 16) |
+					(uint32_t(pB[3]) << 8) | uint32_t(pB[4]);
+				// Every record occupies 13 bytes, even if its control byte is invalid.
+				IF_CONT((pB[0] & 0x30) || f.m_nData > 8 ||
+					f.m_ID > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));
 
-			memcpy(f.m_pData, &pB[5], f.m_nData);
-			m_tLastCANframeOut = std::max(getTns(), m_tLastCANframeOut + 1);
-			f.m_tStamp = m_tLastCANframeOut;
-			vFrames.push_back(f);
+				memcpy(f.m_pData, &pB[5], f.m_nData);
+				m_tLastCANframeOut = std::max(getTns(), m_tLastCANframeOut + 1);
+				f.m_tStamp = m_tLastCANframeOut;
+				vFrames.push_back(f);
 
-			LOG_I("Recv: id=" + i2str(f.m_ID) + ", len=" + i2str(f.m_nData));
-		}
+				LOG_I("Recv: id=" + i2str(f.m_ID) + ", len=" + i2str(f.m_nData));
+			}
 
-		if (nConsumed > 0)
-		{
-			m_vFrameBytes.erase(m_vFrameBytes.begin(), m_vFrameBytes.begin() + nConsumed);
+			if (nConsumed > 0)
+			{
+				m_vFrameBytes.erase(m_vFrameBytes.begin(), m_vFrameBytes.begin() + nConsumed);
+			}
 		}
 		IF_F(vFrames.empty());
 		m_pCANframeOut->add(vFrames, m_tLastCANframeOut);

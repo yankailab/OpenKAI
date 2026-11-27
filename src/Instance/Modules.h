@@ -188,6 +188,7 @@
 #include "../Sensor/Distance/_LeddarVu.h"
 #endif
 #include "../Sensor/Distance/_TOFsense.h"
+#include "../Sensor/Radar/Nanoradar/_AFM711.h"
 #include "../Sensor/Distance/_BenewakeTF.h"
 #ifdef USE_SPOR_SENSOR_SDK
 #include "../Sensor/LineScanner/_SporSensor.h"

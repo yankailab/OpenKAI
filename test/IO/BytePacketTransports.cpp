@@ -639,6 +639,58 @@ namespace
 		assert(!transport.bOpen());
 	}
 
+	void testTCPConnectionGeneration(void)
+	{
+		const int listener = ::socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);
+		assert(listener >= 0);
+		sockaddr_in address{};
+		address.sin_family = AF_INET;
+		address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+		assert(::bind(listener, reinterpret_cast<sockaddr *>(&address), sizeof(address)) == 0);
+		socklen_t size = sizeof(address);
+		assert(::getsockname(listener, reinterpret_cast<sockaddr *>(&address), &size) == 0);
+		assert(::listen(listener, 1) == 0);
+
+		BytePacketStream out;
+		TCPTransportHarness transport;
+		transport.attach(-1, nullptr, &out);
+		transport.setIOstatus(io_closed);
+		transport.configurePeer(ntohs(address.sin_port));
+		uint64_t lastStamp = 0;
+		for (uint64_t generation = 1; generation <= 2; ++generation)
+		{
+			assert(transport.open());
+			const int peer = ::accept(listener, nullptr, nullptr);
+			assert(peer >= 0);
+			const vector<uint8_t> bytes = payload(1500);
+			assert(::send(peer, bytes.data(), bytes.size(), MSG_NOSIGNAL) == static_cast<ssize_t>(bytes.size()));
+			vector<BYTE_PACKET> packets;
+			vector<uint8_t> received;
+			const uint64_t deadline = getTns() + NSEC_SEC;
+			do
+			{
+				transport.readPackets();
+				out.get(packets, lastStamp);
+				received.clear();
+				for (const BYTE_PACKET &packet : packets)
+				{
+					assert(packet.m_connectionGeneration == generation);
+					received.insert(received.end(), packet.m_vB.begin(), packet.m_vB.end());
+				}
+			} while (received.size() < bytes.size() && getTns() < deadline);
+			assert(received == bytes);
+			lastStamp = packets.back().m_tStamp;
+			::close(peer);
+			const uint64_t closeDeadline = getTns() + NSEC_SEC;
+			do
+			{
+				transport.readPackets();
+			} while (transport.bOpen() && getTns() < closeDeadline);
+			assert(!transport.bOpen());
+		}
+		::close(listener);
+	}
+
 	void testUDP(void)
 	{
 		sockaddr_in local;
@@ -725,6 +777,7 @@ namespace kai
 	void runBytePacketTransportTests(void)
 	{
 		testTCP();
+		testTCPConnectionGeneration();
 		testUDP();
 		testSerial();
 		testThreadConfigurationAndStartup();

@@ -25,6 +25,7 @@ namespace kai
 		ADD_DATA_STREAM(BBoxStream);
 		ADD_DATA_STREAM(BytePacketStream);
 		ADD_DATA_STREAM(CANframeStream);
+		ADD_DATA_STREAM(RadarObjStream);
 		ADD_DATA_STREAM(IMUstream);
 		ADD_DATA_STREAM(LineFrame);
 #ifdef USE_MAVLINK

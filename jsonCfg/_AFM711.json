@@ -1,0 +1,133 @@
+{
+	"APP": {
+		"class": "InstanceMgr",
+		"appName": "AFM711",
+		"bLog": true,
+		"bStdErr": true
+	},
+	"radar": {
+		"class": "_AFM711",
+		"bON": true,
+		"bLog": false,
+		"thread": {
+			"FPS": 500
+		},
+		"sensorId": 0,
+		"timeoutMs": 3000,
+		"scanTimeoutMs": 250,
+		"CANframeStreamIn": "can_rx",
+		"CANframeStreamOut": "can_tx",
+		"RadarObjStreamOut": "radarObjects"
+	},
+	"CANET": {
+		"class": "_USR_CANET",
+		"bON": true,
+		"bLog": false,
+		"thread": {
+			"FPS": 500
+		},
+		"threadR": {
+			"FPS": 500
+		},
+		"CANframeStreamIn": "can_tx",
+		"CANframeStreamOut": "can_rx",
+		"BytePacketStreamIn": "tcp_rx",
+		"BytePacketStreamOut": "tcp_tx"
+	},
+	"tcp": {
+		"class": "_TCPclient",
+		"bON": true,
+		"bLog": false,
+		"thread": {
+			"FPS": 500
+		},
+		"threadR": {
+			"FPS": 500
+		},
+		"BytePacketStreamIn": "tcp_tx",
+		"BytePacketStreamOut": "tcp_rx",
+		"addr": "192.168.0.7",
+		"port": 20001
+	},
+	"http": {
+		"class": "_HttpServer",
+		"bON": true,
+		"host": "127.0.0.1",
+		"port": 8080,
+		"webRoot": "html",
+		"nClientMax": 16
+	},
+	"wsServer": {
+		"class": "_WebSocketServer",
+		"bON": true,
+		"thread": {
+			"FPS": 60
+		},
+		"threadR": {
+			"FPS": 1
+		},
+		"host": "127.0.0.1",
+		"port": 7890,
+		"wsMode": 2,
+		"nClientMax": 4,
+		"tOutMs": 10000,
+		"BytePacketStreamIn": "ws_tx",
+		"BytePacketStreamOut": "ws_rx"
+	},
+	"jsonCmd": {
+		"class": "_JSONcmd",
+		"bON": true,
+		"thread": {
+			"FPS": 10
+		},
+		"threadR": {
+			"FPS": 60
+		},
+		"BytePacketStreamIn": "ws_rx",
+		"BytePacketStreamOut": "ws_tx",
+		"msgFinishSend": "",
+		"msgFinishRecv": "EOJ",
+		"vBASE": [
+			"radar"
+		]
+	},
+	"radarObjects": {
+		"type": "dataObject",
+		"class": "RadarObjStream",
+		"nBuf": 4096
+	},
+	"can_rx": {
+		"type": "dataObject",
+		"class": "CANframeStream",
+		"nBuf": 4096
+	},
+	"can_tx": {
+		"type": "dataObject",
+		"class": "CANframeStream",
+		"nBuf": 256
+	},
+	"tcp_rx": {
+		"type": "dataObject",
+		"class": "BytePacketStream",
+		"nPacket": 512,
+		"nPbuf": 2048
+	},
+	"tcp_tx": {
+		"type": "dataObject",
+		"class": "BytePacketStream",
+		"nPacket": 512,
+		"nPbuf": 2048
+	},
+	"ws_rx": {
+		"type": "dataObject",
+		"class": "BytePacketStream",
+		"nPacket": 128,
+		"nPbuf": 4096
+	},
+	"ws_tx": {
+		"type": "dataObject",
+		"class": "BytePacketStream",
+		"nPacket": 128,
+		"nPbuf": 4096
+	}
+}

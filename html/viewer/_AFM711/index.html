@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OpenKAI · AFM711 radar</title>
+  <link rel="stylesheet" href="../../common/css/theme.css">
+  <link rel="stylesheet" href="../../common/css/viewer.css">
+  <link rel="stylesheet" href="../../common/css/point-cloud.css">
+  <link rel="stylesheet" href="css/viewer.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="../../common/img/OK.png" alt="OpenKAI"><span>AFM711 radar</span></a>
+    <form id="connection">
+      <label>Host <input id="host" required spellcheck="false" value="127.0.0.1"></label>
+      <label>Command port <input id="port" type="number" min="1" max="65535" value="7890" required></label>
+      <label>Module <input id="module" value="radar" required></label>
+      <button id="start">Connect</button><button id="stop" type="button" disabled>Disconnect</button>
+    </form>
+    <output id="status" role="status">Disconnected</output>
+  </header>
+  <div id="workspace">
+    <section id="preview">
+      <main><div id="viewport" aria-label="Interactive radar scene"></div>
+        <div id="welcome">Connect to your OpenKAI backend<br><small>Live radar tracks · sensor configuration</small></div>
+        <div id="sceneActions"><button id="reset">Reset view</button><button id="fit">Fit targets</button></div>
+        <footer><span>Drag to orbit · Right drag to pan · Scroll to zoom</span><output id="scanStatus">Waiting for scan</output></footer>
+      </main>
+      <div id="tracks"><table><thead><tr><th>ID</th><th>Forward m</th><th>Right m</th><th>Range m</th><th>Forward m/s</th><th>Right m/s</th><th>Radial m/s</th><th>RCS dBsm</th><th>Motion</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="hint coordinateNote">X = forward · Y = left · Z = up. CAN lateral distances are positive to the right. Tracks are drawn at Z = 0; this protocol supplies no elevation. Lines show one second of relative velocity.</p>
+    </section>
+    <aside>
+      <h2>Sensor configuration</h2>
+      <p class="hint">Edits stay on this page. <strong>Save to Sensor</strong> sends changes to the radar. Connecting, refreshing and previewing do not write sensor memory.</p>
+      <div class="actions"><button id="refresh" disabled>Read sensor / discard draft</button><button id="save" disabled>Save to Sensor</button></div>
+      <output id="feedback" role="status">Connect to read the sensor.</output>
+      <form id="settings"><fieldset id="fields" disabled>
+        <h3>Radar</h3>
+        <label>Sensor ID <input data-key="sensorId" type="number" min="0" max="7" step="1"></label>
+        <label>Sort order <select data-key="sortIndex"><option value="0">No sorting</option><option value="1">Range</option><option value="2">RCS</option></select></label>
+        <label>Output <select data-key="outputType"><option value="0">Disabled</option><option value="1">Objects</option></select></label>
+        <p class="hint">After changing sensor ID, update sensorId in the launch JSON before restarting OpenKAI.</p>
+        <h3>Detection</h3>
+        <label>Sensitivity <select id="sensitivity"><option value="">Keep sensor value</option></select></label>
+        <p class="hint">0 / 5 = default; a higher value reduces sensitivity.</p>
+        <label>Outside regions <select id="regionFilter"><option value="">Keep sensor value</option><option value="0">Show objects</option><option value="1">Hide objects</option></select></label>
+        <details><summary>Detection regions</summary>
+          <p class="hint">Saving region settings writes NVM directly. Configure all three regions together; their active output limits must total at most 64. Defaults below are a draft, not sensor readback. Disabled regions have no readback acknowledgment.</p>
+          <label><input type="checkbox" id="writeRegions"> Include all three regions in this save</label>
+          <div id="regions"></div>
+        </details>
+      </fieldset></form>
+      <details open><summary>Observed sensor state</summary><dl id="device"></dl></details>
+      <details><summary>CAN diagnostics</summary><pre id="diagnostics">No data</pre></details>
+      <p class="hint">CAN bitrate, unsupported cluster/quality formats, range/height filters and reserved settings are not changed by this viewer.</p>
+    </aside>
+  </div>
+</body>
+</html>

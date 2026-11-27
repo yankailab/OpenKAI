@@ -9,6 +9,7 @@
 #include "BBoxStream.h"
 #include "BytePacketStream.h"
 #include "CANframeStream.h"
+#include "RadarObjStream.h"
 #include "UGLIDcellStream.h"
 #include "PCLstream.h"
 
@@ -71,6 +72,7 @@ namespace kai
 	template class DataObjStream<BBOX_OBJ>;
 	template class DataObjStream<BYTE_PACKET>;
 	template class DataObjStream<CAN_FRAME>;
+	template class DataObjStream<RADAR_OBJ>;
 	template class DataObjStream<UGLID_CELL_T>;
 	template class DataObjStream<GEOMETRY_POINT>;
 

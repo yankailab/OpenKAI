@@ -67,6 +67,7 @@ namespace kai
 		uint64_t m_tLastBpStreamIn = 0;
 		BytePacketStream *m_pBpStreamOut = nullptr;
 		vector<uint8_t> m_vFrameBytes;
+		uint64_t m_readConnectionGeneration = 0;
 		std::atomic<uint64_t> m_nFrameRecv{0};
 	};
 

@@ -101,6 +101,7 @@ list(APPEND OpenKAI_cpp
   src/DataObject/BBoxStream.cpp
   src/DataObject/BytePacketStream.cpp
   src/DataObject/CANframeStream.cpp
+  src/DataObject/RadarObjStream.cpp
   src/DataObject/DataObjBase.cpp
   src/DataObject/DataObjStream.cpp
   src/DataObject/IMUstream.cpp
@@ -513,6 +514,7 @@ if(WITH_SENSOR)
   add_definitions(-DWITH_SENSOR)
   list(APPEND OpenKAI_cpp
 	src/Sensor/Distance/_TOFsense.cpp
+	src/Sensor/Radar/Nanoradar/_AFM711.cpp
 	src/Sensor/Distance/_BenewakeTF.cpp
   )
   if(USE_LIBMODBUS)
@@ -955,6 +957,16 @@ if(BUILD_EXECUTABLE)
   add_executable(OpenKAI_executable src/main.cpp)
   set_target_properties(OpenKAI_executable PROPERTIES OUTPUT_NAME OpenKAI)
   target_link_libraries(OpenKAI_executable PRIVATE OpenKAI::OpenKAI)
+endif()
+
+if(WITH_SENSOR)
+  add_custom_command(TARGET OpenKAI POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+      "${PROJECT_SOURCE_DIR}/html/common" "$<TARGET_FILE_DIR:OpenKAI>/html/common"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+      "${PROJECT_SOURCE_DIR}/html/viewer/_AFM711" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_AFM711")
+  install(DIRECTORY html/common DESTINATION ${CMAKE_INSTALL_BINDIR}/html)
+  install(DIRECTORY html/viewer/_AFM711 DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
 endif()
 
 if(WITH_UNIVERSE AND USE_MAVLINK)

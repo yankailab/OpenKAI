@@ -156,7 +156,7 @@ namespace kai
 			}
 			if (nR > 0)
 			{
-				m_pBpStreamOut->add({{vector<uint8_t>(pB, pB + nR), getTns()}});
+				m_pBpStreamOut->add({{vector<uint8_t>(pB, pB + nR), getTns(), generation}});
 				continue;
 			}
 			if (nR < 0 && error == EINTR)

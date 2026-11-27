@@ -195,6 +195,7 @@ namespace kai
 #ifdef WITH_SENSOR
 		ADD_MODULE(_BenewakeTF);
 		ADD_MODULE(_TOFsense);
+		ADD_MODULE(_AFM711);
 #ifdef USE_SPOR_SENSOR_SDK
 		ADD_MODULE(_SporSensor);
 #endif

@@ -17,11 +17,13 @@ namespace kai
 	{
 		vector<uint8_t> m_vB;
 		uint64_t m_tStamp = 0;
+		uint64_t m_connectionGeneration = 0; // optional transport session; 0 is unknown
 
 		bool clear(size_t nB = 0)
 		{
 			m_vB.clear();
 			m_tStamp = 0;
+			m_connectionGeneration = 0;
 
 			if (nB > 0)
 			{
@@ -31,9 +33,10 @@ namespace kai
 			return true;
 		}
 
-		void set(const vector<uint8_t> &vB, uint64_t tStamp = 0)
+		void set(const vector<uint8_t> &vB, uint64_t tStamp = 0, uint64_t connectionGeneration = 0)
 		{
 			m_vB = vB;
+			m_connectionGeneration = connectionGeneration;
 			updateTstamp(tStamp);
 		}
 

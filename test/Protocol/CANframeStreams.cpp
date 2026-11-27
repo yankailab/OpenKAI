@@ -269,6 +269,59 @@ namespace
 		assert(::socketpair(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK, 0, fd) == 0);
 	}
 
+	void testCANetReconnect(void)
+	{
+		const vector<uint8_t> oldRecord{2, 0, 0, 1, 0x23, 10, 11, 0, 0, 0, 0, 0, 0};
+		const vector<uint8_t> newRecord{0x88, 0, 0x1a, 0xbc, 0xde, 10, 11, 12, 13, 14, 15, 16, 17};
+		const uint64_t generations[][2] = {{11, 12}, {0, 12}, {11, 0}};
+		for (const auto &generation : generations)
+		{
+			for (size_t partial = 1; partial < CANET_BUF_N; ++partial)
+			{
+				for (bool readBeforeReconnect : {false, true})
+				{
+					BytePacketStream bytesIn;
+					CANframeStream framesOut;
+					JsonCfg cfg;
+					CANetHarness codec;
+					configure(codec, cfg);
+					codec.setStreams(nullptr, &framesOut);
+					codec.setBytes(&bytesIn, nullptr);
+
+					vector<uint8_t> oldBytes = oldRecord;
+					oldBytes.insert(oldBytes.end(), oldRecord.begin(), oldRecord.begin() + partial);
+					bytesIn.add({{oldBytes, 1, generation[0]}});
+					if (readBeforeReconnect)
+					{
+						assert(codec.readFrame());
+					}
+
+					// Preserve the complete old record even when both sessions arrive in one batch.
+					vector<uint8_t> newBytes = newRecord;
+					append(newBytes, newRecord);
+					newBytes.insert(newBytes.end(), newRecord.begin(), newRecord.begin() + partial);
+					bytesIn.add({{newBytes, 2, generation[1]}});
+					assert(codec.readFrame());
+					assert(!codec.readFrame());
+					vector<CAN_FRAME> decoded;
+					framesOut.get(decoded);
+					assert(decoded.size() == 3);
+					assertFrame(decoded[0], frame(0x123, 2, 1));
+					assertFrame(decoded[1], frame(0x1abcde, 8, 1, true));
+					assertFrame(decoded[2], frame(0x1abcde, 8, 1, true));
+
+					// Equal generations retain the new session's fragmented record.
+					bytesIn.add({{vector<uint8_t>(newRecord.begin() + partial, newRecord.end()), 3, generation[1]}});
+					assert(codec.readFrame());
+					assert(!codec.readFrame());
+					framesOut.get(decoded);
+					assert(decoded.size() == 4);
+					assertFrame(decoded[3], frame(0x1abcde, 8, 1, true));
+				}
+			}
+		}
+	}
+
 	void testSocketCANframes(void)
 	{
 		int fd[2];
@@ -548,6 +601,7 @@ namespace
 void runCANStreamTests(void)
 {
 	testCANetFrames();
+	testCANetReconnect();
 	testSocketCANframes();
 	testSocketCANretry();
 	testCANlinks();

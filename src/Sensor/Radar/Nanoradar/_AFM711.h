@@ -1,0 +1,70 @@
+#ifndef OpenKAI_src_Sensor_Radar_Nanoradar_AFM711_H_
+#define OpenKAI_src_Sensor_Radar_Nanoradar_AFM711_H_
+
+#include "../../../Base/_ModuleBase.h"
+#include "../../../DataObject/CANframeStream.h"
+#include "../../../DataObject/RadarObjStream.h"
+#include <array>
+#include <deque>
+#include <set>
+
+namespace kai
+{
+    // SR71/AFM711 CAN protocol v1.1 (2025-08-25), standard classic CAN.
+    class _AFM711 : public _ModuleBase
+    {
+        friend struct AFM711TestAccess;
+    public:
+        _AFM711() = default;
+        ~_AFM711() override;
+        bool loadConfig() override;
+        bool saveConfig(bool bExport) override; // launch file only; never writes sensor NVM
+        bool link(InstanceMgr *mgr) override;
+        bool check() override;
+        bool start() override;
+        void stop() override;
+        void console(void *console) override;
+        void jsonCmd(const json &request, void *endpoint) override;
+    private:
+        void update() override;
+        static void *run(void *self) { static_cast<_AFM711 *>(self)->update(); return nullptr; }
+        void receive(const CAN_FRAME &frame);
+        void service(uint64_t now);
+        void publish(bool complete, const string &reason);
+        void transmit(CAN_FRAME frame);
+        void readParameters();
+        json snapshot(uint64_t now) const;
+        json config() const;
+        void saveSensor(const json &request, uint64_t now);
+        void sendNext(uint64_t now);
+        void finishWrite();
+        void acknowledge(uint32_t id, const uint8_t *data, uint64_t stamp);
+
+        mutable std::recursive_mutex m_mutex;
+        CANframeStream *m_rx = nullptr, *m_tx = nullptr;
+        RadarObjStream *m_objects = nullptr;
+        int m_sensorId = 0;
+        uint64_t m_cursor = 0, m_lastTx = 0, m_lastRx = 0, m_lastState = 0;
+        uint64_t m_timeoutNs = 3 * NSEC_SEC, m_scanTimeoutNs = 250000000;
+        RADAR_SCAN m_scan;
+        bool m_assembling = false;
+        std::set<uint8_t> m_seen;
+        json m_state = json::object(), m_firmware = json::array();
+        json m_regions = json::object(), m_parameters = json::object();
+        std::array<uint64_t, 4> m_regionStamp{};
+        uint64_t m_frames = 0, m_scans = 0, m_incomplete = 0, m_invalid = 0, m_duplicates = 0, m_orphans = 0;
+        struct Write
+        {
+            CAN_FRAME frame;
+            uint32_t replyId = 0;
+            json expected;
+            int parameter = -1;
+        };
+        std::deque<Write> m_writes;
+        uint64_t m_writeStamp = 0, m_parameterStamp = 0;
+        std::set<string> m_saveRequests;
+        std::deque<string> m_saveRequestOrder;
+        json m_save = {{"status", "idle"}, {"message", "No sensor writes requested"}};
+    };
+}
+#endif
