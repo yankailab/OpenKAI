@@ -14,6 +14,7 @@ option(USE_GLOG "Use glog" ON)
 option(USE_JETSON_INFERENCE "Use Jetson Inference" OFF)
 option(USE_LIBMODBUS "Use libmodbus" OFF)
 option(USE_MAVLINK "Use MAVLink" OFF)
+option(USE_MUJOCO "Link the local MuJoCo build with Filament rendering" OFF)
 option(USE_OPEN3D "Use Open3D" OFF)
 option(USE_OPENCL "Use OpenCL" OFF)
 option(USE_OPENCV "Use OpenCV" OFF)
@@ -952,6 +953,10 @@ get_directory_property(OpenKAI_compile_definitions COMPILE_DEFINITIONS)
 target_compile_definitions(OpenKAI PUBLIC ${OpenKAI_compile_definitions})
 
 target_link_libraries(OpenKAI ${OpenKAI_lib})
+
+if(USE_MUJOCO)
+  include(cmake/OpenKAIMuJoCo.cmake)
+endif()
 
 if(BUILD_EXECUTABLE)
   add_executable(OpenKAI_executable src/main.cpp)
