@@ -244,8 +244,8 @@ Enable `WITH_SENSOR` and `WITH_UNIVERSE` when building. Use
 sensor's address. Configure the host Ethernet interface on the same subnet.
 `lvxHostIP: "0.0.0.0"` selects the host interface from the route to the sensor.
 
-See the [Livox1 viewer setup](../html/viewer/_Livox1/README.md) or
-[Livox2 viewer setup](../html/viewer/_Livox2/README.md) for UDP ports,
+See the [Livox1 viewer setup](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_Livox1/README.md) or
+[Livox2 viewer setup](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_Livox2/README.md) for UDP ports,
 build options, and sensor controls.
 
 
