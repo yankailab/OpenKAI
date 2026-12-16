@@ -3,6 +3,9 @@
  *      Author: yankai
  */
 #include "_ActuatorBase.h"
+#ifdef WITH_PROTOCOL
+#include "../Protocol/_JSONbase.h"
+#endif
 
 namespace kai
 {
@@ -34,7 +37,6 @@ namespace kai
 
 		jKv(j, "ID", m_ID);
 		jKv(j, "mode", m_mode);
-
 
 		jKv(j, "pOrigin", m_origin);
 		jKv(j, "p", m_p.m_v);
@@ -102,38 +104,215 @@ namespace kai
 		return true;
 	}
 
+	std::array<std::pair<string, ACTUATOR_V *>, 5> _ActuatorBase::actuatorValues(void)
+	{
+		return {{{"p", &m_p}, {"s", &m_s}, {"a", &m_a}, {"b", &m_b}, {"c", &m_c}}};
+	}
+
+	json _ActuatorBase::actuatorConfig(void)
+	{
+		json config = {{"ID", m_ID}, {"mode", m_mode}, {"pOrigin", m_origin},
+					   {"tCmdTimeoutNs", m_tCmdTimeoutNs}, {"tIntCheckAlarm", m_ieCheckAlarm.m_tInterval},
+					   {"tIntReadStatus", m_ieReadStatus.m_tInterval}, {"tIntSendCMD", m_ieSendCMD.m_tInterval}};
+		for (const auto &[key, pValue] : actuatorValues())
+		{
+			config[key + "Target"] = pValue->m_vTarget;
+			config[key + "Err"] = pValue->m_vErr;
+			config[key + "Range"] = {pValue->m_vRange.x(), pValue->m_vRange.y()};
+		}
+		return config;
+	}
+
+	static bool validFloat(const json &value)
+	{
+		return value.is_number() && std::isfinite(value.get<float>());
+	}
+
+	string _ActuatorBase::applyConfig(const json &config)
+	{
+		if (!config.is_object() || config.empty())
+		{
+			return "Expected a nonempty config object";
+		}
+
+		// Validate the entire patch before committing any changes to a running actuator.
+		json next = actuatorConfig();
+		for (const auto &[key, value] : config.items())
+		{
+			if (!next.contains(key) || key == "ID" || key == "mode")
+			{
+				return "Unknown or read-only parameter: " + key;
+			}
+			if (next[key].is_array())
+			{
+				if (!value.is_array() || value.size() != 2 || !validFloat(value[0]) ||
+					!validFloat(value[1]) || value[0] > value[1])
+				{
+					return "Invalid range: " + key;
+				}
+			}
+			else if (key[0] == 't')
+			{
+				if (!value.is_number_integer() || value < 0)
+				{
+					return "Expected a nonnegative interval in ns: " + key;
+				}
+			}
+			else if (!validFloat(value))
+			{
+				return "Expected a finite number: " + key;
+			}
+			next[key] = value;
+		}
+
+		for (const auto &[key, pValue] : actuatorValues())
+		{
+			const json &range = next[key + "Range"];
+			const json &target = next[key + "Target"];
+			if (next[key + "Err"] < 0 || target < range[0] || target > range[1])
+			{
+				return "Check " + key + "Target, range and tolerance";
+			}
+		}
+
+		m_origin = next["pOrigin"];
+		for (const auto &[key, pValue] : actuatorValues())
+		{
+			const json &range = next[key + "Range"];
+			pValue->m_vRange = Vector2f(range[0].get<float>(), range[1].get<float>());
+			pValue->setTarget(next[key + "Target"]);
+			pValue->setErrRange(next[key + "Err"]);
+		}
+		m_tCmdTimeoutNs = next["tCmdTimeoutNs"];
+		m_ieCheckAlarm.m_tInterval = next["tIntCheckAlarm"];
+		m_ieReadStatus.m_tInterval = next["tIntReadStatus"];
+		m_ieSendCMD.m_tInterval = next["tIntSendCMD"];
+		return "";
+	}
+
+	string _ActuatorBase::actuatorCommand(const string &cmd, const json &j)
+	{
+		if (cmd == "getConfig" || cmd == "getStatus")
+		{
+			return "";
+		}
+		if (cmd == "setConfig")
+		{
+			return applyConfig(j.value("config", json()));
+		}
+		if (cmd == "saveConfig")
+		{
+			if (m_bfSet.b(actuator_move) || m_bfSet.b(actuator_power))
+			{
+				return "Disable output before saving";
+			}
+			return saveConfig(true) ? "" : "Could not save the launch configuration";
+		}
+		if (cmd == "setMode" || cmd == "setID")
+		{
+			const string key = cmd == "setMode" ? "mode" : "ID";
+			const json *pValue = jK(j, key);
+			if (!pValue || !pValue->is_number_integer() || *pValue < 0 || *pValue > INT_MAX)
+			{
+				return "Invalid " + key;
+			}
+			if (cmd == "setMode")
+			{
+				setMode(pValue->get<int>());
+			}
+			else
+			{
+				m_ID = pValue->get<int>();
+				setBitFlag(actuator_setID);
+			}
+			return "";
+		}
+		if (cmd == "power" || cmd == "move")
+		{
+			bool on = false;
+			if (!jKv(j, "on", on))
+			{
+				return "Expected a boolean on field";
+			}
+			if (cmd == "power")
+			{
+				power(on);
+			}
+			if (cmd == "move" || !on)
+			{
+				move(on);
+			}
+			return "";
+		}
+		if (cmd == "stop")
+		{
+			move(false);
+		}
+		else if (cmd == "gotoOrigin")
+		{
+			gotoOrigin();
+		}
+		else if (cmd == "clearAlarm")
+		{
+			clearAlarm();
+		}
+		else
+		{
+			return "Unknown actuator command";
+		}
+		return "";
+	}
+
+	json _ActuatorBase::actuatorReply(const json &j, const string &error)
+	{
+		json reply = {{"module", getName()}, {"cmd", j["cmd"]}, {"bSuccess", error.empty()}};
+		if (j.contains("requestId"))
+		{
+			reply["requestId"] = j["requestId"];
+		}
+		if (!error.empty())
+		{
+			reply["error"] = error;
+		}
+		if (j["cmd"] != "getStatus" && j["cmd"] != "keepAlive")
+		{
+			reply["config"] = actuatorConfig();
+		}
+		reply["status"] = {{"ID", m_ID}, {"mode", m_mode}, {"power", m_bfSet.b(actuator_power)},
+						   {"move", m_bfSet.b(actuator_move)}, {"alarm", bAlarm()}, {"complete", bComplete()},
+						   {"ready", m_bfStatus.b(actuator_ready)}, {"powered", m_bfStatus.b(actuator_powered)},
+						   {"moving", m_bfStatus.b(actuator_moving)},
+						   {"p", m_p.get()}, {"s", m_s.get()}, {"c", m_c.get()}, {"a", m_a.get()}, {"b", m_b.get()}};
+		return reply;
+	}
+
+	void _ActuatorBase::jsonCmd(const json &j, void *pJSONbase)
+	{
+#ifdef WITH_PROTOCOL
+		string cmd;
+		if (!pJSONbase || !jKv(j, "cmd", cmd))
+		{
+			return;
+		}
+		json reply;
+		{
+			std::lock_guard lock(m_actuatorMutex);
+			reply = actuatorReply(j, actuatorCommand(cmd, j));
+		}
+		static_cast<_JSONbase *>(pJSONbase)->sendJson(reply);
+#endif
+	}
+
 	bool _ActuatorBase::saveConfig(bool bExport)
 	{
 		IF_F(!_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
-		j["ID"] = m_ID;
-		j["mode"] = m_mode;
-		j["pOrigin"] = m_origin;
-		j["p"] = m_p.m_v;
-		j["pTarget"] = m_p.m_vTarget;
-		j["pErr"] = m_p.m_vErr;
-		j["pRange"] = {m_p.m_vRange[0], m_p.m_vRange[1]};
-		j["s"] = m_s.m_v;
-		j["sTarget"] = m_s.m_vTarget;
-		j["sErr"] = m_s.m_vErr;
-		j["sRange"] = {m_s.m_vRange[0], m_s.m_vRange[1]};
-		j["a"] = m_a.m_v;
-		j["aTarget"] = m_a.m_vTarget;
-		j["aErr"] = m_a.m_vErr;
-		j["aRange"] = {m_a.m_vRange[0], m_a.m_vRange[1]};
-		j["b"] = m_b.m_v;
-		j["bTarget"] = m_b.m_vTarget;
-		j["bErr"] = m_b.m_vErr;
-		j["bRange"] = {m_b.m_vRange[0], m_b.m_vRange[1]};
-		j["c"] = m_c.m_v;
-		j["cTarget"] = m_c.m_vTarget;
-		j["cErr"] = m_c.m_vErr;
-		j["cRange"] = {m_c.m_vRange[0], m_c.m_vRange[1]};
-		j["tCmdTimeoutNs"] = m_tCmdTimeoutNs;
-		j["tIntCheckAlarm"] = m_ieCheckAlarm.m_tInterval;
-		j["tIntReadStatus"] = m_ieReadStatus.m_tInterval;
-		j["tIntSendCMD"] = m_ieSendCMD.m_tInterval;
+		j.update(actuatorConfig());
+		for (const auto &[key, pValue] : actuatorValues())
+		{
+			j[key] = pValue->get();
+		}
 		j["bfSetPower"] = m_bfSet.b(actuator_power);
 		j["bfSetID"] = m_bfSet.b(actuator_setID);
 		j["bfSetMode"] = m_bfSet.b(actuator_setMode);
@@ -188,9 +367,15 @@ namespace kai
 	void _ActuatorBase::move(bool bMove)
 	{
 		if (bMove)
+		{
+			setLastCmdTime();
 			m_bfSet.set(actuator_move);
+		}
 		else
+		{
 			m_bfSet.clear(actuator_move);
+			m_bfSet.clear(actuator_gotoOrigin);
+		}
 	}
 
 	void _ActuatorBase::setMode(int mode)
@@ -208,6 +393,11 @@ namespace kai
 	void _ActuatorBase::clearAlarm(void)
 	{
 		m_bfSet.set(actuator_clearAlarm);
+	}
+
+	bool _ActuatorBase::bAlarm(void)
+	{
+		return m_bfStatus.b(actuator_alarm);
 	}
 
 	bool _ActuatorBase::bComplete(void)

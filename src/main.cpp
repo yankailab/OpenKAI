@@ -7,11 +7,8 @@ static volatile std::sig_atomic_t g_stopRequested = 0;
 
 void signalHandler(int signal)
 {
-	if (signal == SIGINT)
-	{
-		// Defer cleanup to the main thread; it is not signal-safe.
-		g_stopRequested = 1;
-	}
+	// Defer cleanup to the main thread; it is not signal-safe.
+	g_stopRequested = signal;
 }
 
 int main(int argc, char *argv[])
@@ -38,6 +35,7 @@ int main(int argc, char *argv[])
 	}
 
 	signal(SIGINT, signalHandler);
+	signal(SIGTERM, signalHandler);
 
 #ifdef USE_GLOG
 	FLAGS_logtostderr = 1;
@@ -80,6 +78,6 @@ exit:
 	}
 
 	if (g_stopRequested)
-		printf("\nSIGINT\n");
+		printf("\n%s\n", g_stopRequested == SIGTERM ? "SIGTERM" : "SIGINT");
 	return 0;
 }

@@ -11,6 +11,8 @@
 #include "../Universe/_TransformRigid.h"
 #include "../UI/_Console.h"
 #include "../Utility/BitFlag.h"
+#include <array>
+#include <mutex>
 
 namespace kai
 {
@@ -120,6 +122,7 @@ namespace kai
 		virtual bool link(InstanceMgr *pM) override;
 		virtual bool start(void);
 		virtual void console(void *pConsole);
+		void jsonCmd(const json &j, void *pJSONbase) override;
 
 		void power(bool bON);
 		void move(bool bMove);
@@ -138,6 +141,12 @@ namespace kai
 		ACTUATOR_V *current(void);
 
 	protected:
+		std::array<std::pair<string, ACTUATOR_V *>, 5> actuatorValues(void);
+		json actuatorConfig(void);
+		string applyConfig(const json &config);
+		string actuatorCommand(const string &cmd, const json &j);
+		json actuatorReply(const json &j, const string &error);
+
 		void setBitFlag(ACTUATOR_BF_SET bf);
 		void setLastCmdTime(void);
 
@@ -150,6 +159,7 @@ namespace kai
 		}
 
 	protected:
+		std::mutex m_actuatorMutex;
 		int m_ID = 0;
 		float m_origin = 0;
 		int m_mode = 0;

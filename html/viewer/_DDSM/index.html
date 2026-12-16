@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenKAI · DDSM motor</title>
+  <link rel="stylesheet" href="../../common/css/theme.css">
+  <link rel="stylesheet" href="../../common/css/viewer.css">
+  <link rel="stylesheet" href="../../common/css/viewer-panels.css">
+  <link rel="stylesheet" href="css/viewer.css">
+  <script defer src="../../common/js/wsCmdBase.js"></script>
+  <script defer src="js/telemetry.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html"><img src="../../common/img/OK.png" alt="OpenKAI"><span>DDSM motor</span></a>
+    <form id="connection">
+      <label>IP / host <input id="host" value="127.0.0.1" spellcheck="false" required></label>
+      <label>Command port <input id="cmdPort" type="number" min="1" max="65535" value="7890" required></label>
+      <label>Module <input id="module" value="DDSM" spellcheck="false" required></label>
+      <button type="button" id="cmdConnect">Connect</button>
+      <button type="button" id="cmdDisconnect" disabled>Disconnect</button>
+    </form>
+    <output id="status" role="status">Disconnected</output>
+  </header>
+  <div id="workspace">
+    <main>
+      <div class="heading">
+        <h2>Motor feedback</h2>
+        <output id="motor">No motor connected</output>
+      </div>
+      <div id="traffic">
+        <span id="serialState">Serial —</span>
+        <span id="tx" title="Target frames queued by the driver">TX —</span>
+        <span id="rx" title="Valid motor replies and total bytes received">RX —</span>
+      </div>
+      <div id="monitor">
+        <canvas id="dial" aria-label="Measured speed and target in RPM"></canvas>
+        <dl>
+          <div><dt>Position</dt><dd id="position">—</dd></div>
+          <div><dt>Current</dt><dd id="current">—</dd></div>
+          <div><dt>Winding temperature</dt><dd id="temperature">—</dd></div>
+          <div><dt>Reported mode</dt><dd id="reportedMode">—</dd></div>
+          <div><dt>Fault code</dt><dd id="fault">—</dd></div>
+        </dl>
+      </div>
+      <section id="history">
+        <div class="heading">
+          <select id="metric" aria-label="History channel">
+            <option value="s">Speed · RPM</option>
+            <option value="c">Current · A</option>
+            <option value="p">Position · °</option>
+          </select>
+          <span class="legend">Measured</span><span class="legend target">Target</span>
+        </div>
+        <canvas id="plot" aria-label="Last 20 seconds of motor feedback"></canvas>
+      </section>
+    </main>
+    <aside id="controlPanel" aria-label="DDSM controls">
+      <div class="heading"><h2>Motor output</h2><output id="outputState">Disabled</output></div>
+      <fieldset id="controls" disabled>
+        <label class="override"><input id="allowNoFeedback" type="checkbox" autocomplete="off">Allow output without feedback</label>
+        <p id="outputWarning" hidden>Speed and current commands continue if replies stop. Keep the power cutoff within reach.</p>
+        <label>Mode
+          <select id="mode">
+            <option value="2">Speed</option><option value="1">Current</option><option value="3">Position</option>
+          </select>
+        </label>
+        <button id="switchMode" hidden>Send selected mode</button>
+        <label><span id="targetLabel">Target speed (RPM)</span><input type="number" id="target" value="0" required></label>
+        <input type="range" id="slider" min="-100" max="100" value="0" aria-label="Target">
+        <div class="ends"><span id="min">−100</span><span id="max">100</span></div>
+        <div class="actions">
+          <button id="power">Enable output</button>
+          <button id="run">Run</button>
+          <button id="stop">Stop</button>
+        </div>
+        <div class="actions">
+          <button id="brake">Brake</button>
+          <button id="origin" hidden>Go to origin</button>
+        </div>
+      </fieldset>
+      <output id="message" role="status">Connect to read the motor settings.</output>
+      <details id="address">
+        <summary>Motor ID <span id="addressValue"></span></summary>
+        <fieldset id="idFields" disabled>
+          <label>Motor ID <input id="motorID" type="number" min="1" max="253" required></label>
+          <div class="actions"><button id="selectID">Use ID</button><button id="findID">Find ID</button><button id="setID">Write ID</button></div>
+          <p class="hint">Use ID changes the address OpenKAI polls. Connect only one motor to find or write its ID. The motor accepts one ID change per power cycle.</p>
+        </fieldset>
+      </details>
+      <details open>
+        <summary>Parameters</summary>
+        <fieldset id="params" disabled>
+          <div class="rangeRow"><span>Limits</span><span>Min</span><span>Max</span></div>
+          <div class="rangeRow"><span>Speed · RPM</span><input type="number" id="sMin" required aria-label="Minimum speed"><input type="number" id="sMax" required aria-label="Maximum speed"></div>
+          <div class="rangeRow"><span>Current · raw</span><input type="number" id="cMin" required aria-label="Minimum current"><input type="number" id="cMax" required aria-label="Maximum current"></div>
+          <div class="rangeRow"><span>Position · raw</span><input type="number" id="pMin" required aria-label="Minimum position"><input type="number" id="pMax" required aria-label="Maximum position"></div>
+          <label>Speed ramp (0.1 ms/RPM) <input type="number" id="aTarget" min="0" max="255" required></label>
+          <label>Origin (raw) <input type="number" id="pOrigin" min="0" max="32767" required></label>
+          <label>Command timeout (ms) <input type="number" id="timeout" min="250" max="5000" required></label>
+          <p class="hint">32,767 counts equal 360° or 8 A. Apply updates the running backend. Save writes the applied settings to the launch JSON.</p>
+          <div class="actions"><button id="apply">Apply</button><button id="refresh">Reload</button><button id="save">Save config</button></div>
+        </fieldset>
+      </details>
+      <details><summary>Command log</summary><textarea id="cmdState" readonly aria-label="Command log"></textarea></details>
+    </aside>
+  </div>
+</body>
+</html>

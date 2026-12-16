@@ -1,0 +1,37 @@
+{
+	"APP": {
+		"class": "InstanceMgr",
+		"appName": "OpenKAI"
+	},
+	"DDSM": {
+		"class": "_DDSM",
+		"thread": { "FPS": 10 },
+		"threadR": { "FPS": 50 },
+		"_SerialPort": "serial",
+		"BytePacketStreamIn": "serial_rx",
+		"BytePacketStreamOut": "serial_tx",
+		"ID": 1,
+		"mode": 2,
+		"standaloneNoFeedback": true,
+		"bfSetPower": true,
+		"bfMove": true,
+		"bfSetMode": true,
+		"bfSetID": false,
+		"sTarget": 0,
+		"sRange": [-100, 100],
+		"cTarget": 0,
+		"cRange": [-10000, 10000]
+	},
+	"serial": {
+		"class": "_SerialPort",
+		"thread": { "FPS": 30 },
+		"threadR": { "FPS": 30 },
+		"BytePacketStreamIn": "serial_tx",
+		"BytePacketStreamOut": "serial_rx",
+		"port": "/dev/ttyACM0",
+		"baud": 115200,
+		"dropOnReconnect": true
+	},
+	"serial_tx": { "type": "dataObject", "class": "BytePacketStream" },
+	"serial_rx": { "type": "dataObject", "class": "BytePacketStream" }
+}

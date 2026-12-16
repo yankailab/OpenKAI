@@ -964,13 +964,28 @@ if(BUILD_EXECUTABLE)
   target_link_libraries(OpenKAI_executable PRIVATE OpenKAI::OpenKAI)
 endif()
 
+if(WITH_ACTUATOR AND WITH_IO AND WITH_PROTOCOL AND WITH_NET AND USE_WSSERVER)
+  set(OpenKAI_ddsm_viewer ON)
+endif()
+
+if(OpenKAI_ddsm_viewer OR WITH_SENSOR OR WITH_UNIVERSE)
+  add_custom_command(TARGET OpenKAI POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+      "${PROJECT_SOURCE_DIR}/html/common" "$<TARGET_FILE_DIR:OpenKAI>/html/common")
+  install(DIRECTORY html/common DESTINATION ${CMAKE_INSTALL_BINDIR}/html)
+endif()
+
+if(OpenKAI_ddsm_viewer)
+  add_custom_command(TARGET OpenKAI POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+      "${PROJECT_SOURCE_DIR}/html/viewer/_DDSM" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_DDSM")
+  install(DIRECTORY html/viewer/_DDSM DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+endif()
+
 if(WITH_SENSOR)
   add_custom_command(TARGET OpenKAI POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/common" "$<TARGET_FILE_DIR:OpenKAI>/html/common"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
       "${PROJECT_SOURCE_DIR}/html/viewer/_AFM711" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_AFM711")
-  install(DIRECTORY html/common DESTINATION ${CMAKE_INSTALL_BINDIR}/html)
   install(DIRECTORY html/viewer/_AFM711 DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
 endif()
 
@@ -982,8 +997,6 @@ endif()
 
 if(WITH_UNIVERSE)
   add_custom_command(TARGET OpenKAI POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/common" "$<TARGET_FILE_DIR:OpenKAI>/html/common"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
       "${PROJECT_SOURCE_DIR}/html/viewer/_SelectableOctGrid" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_SelectableOctGrid"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
@@ -1020,7 +1033,6 @@ endif()
 
 # Install
 if(WITH_UNIVERSE)
-  install(DIRECTORY html/common DESTINATION ${CMAKE_INSTALL_BINDIR}/html)
   install(DIRECTORY html/viewer/_SelectableOctGrid DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
   install(DIRECTORY html/viewer/_GeometryBase DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
   install(DIRECTORY html/viewer/_Orbbec DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)

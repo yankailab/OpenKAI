@@ -1,4 +1,6 @@
 #include "_SerialPort.h"
+#include <chrono>
+#include <thread>
 
 namespace kai
 {
@@ -24,6 +26,7 @@ namespace kai
 		jKv(j, "stopBits", m_stopBits);
 		jKv(j, "parity", m_parity);
 		jKv(j, "hardwareControl", m_hardwareControl);
+		jKv(j, "dropOnReconnect", m_dropOnReconnect);
 
 		return true;
 	}
@@ -39,6 +42,7 @@ namespace kai
 		j["stopBits"] = m_stopBits;
 		j["parity"] = m_parity;
 		j["hardwareControl"] = m_hardwareControl;
+		j["dropOnReconnect"] = m_dropOnReconnect;
 
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -102,12 +106,31 @@ namespace kai
 		_IObase::close();
 	}
 
+	void _SerialPort::waitForWrite(uint64_t stamp, uint64_t generation)
+	{
+		const uint64_t deadline = getTns() + 250 * NSEC_MSEC;
+		while (m_lastWritten < stamp && openGeneration() == generation && m_pT->bRun())
+		{
+			if (getTns() >= deadline)
+			{
+				LOG_E("Timed out waiting for serial write");
+				break;
+			}
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
+	}
+
 	void _SerialPort::writePackets(void)
 	{
 		uint64_t generation = m_connectionGeneration;
 		if (m_writeConnectionGeneration != generation)
 		{
-			// A reconnect restarts the pending packet; only the writer owns its offset.
+			// Live controls must not replay targets queued before a reconnect.
+			if (m_dropOnReconnect && m_writeConnectionGeneration)
+			{
+				m_bpWrite.clear();
+				m_tLastBpStreamIn = getTns();
+			}
 			m_iWrite = 0;
 			m_writeConnectionGeneration = generation;
 		}
@@ -159,6 +182,7 @@ namespace kai
 		if (m_bpWrite.m_tStamp > m_tLastBpStreamIn)
 		{
 			m_tLastBpStreamIn = m_bpWrite.m_tStamp;
+			m_lastWritten = m_bpWrite.m_tStamp;
 		}
 		m_bpWrite.clear();
 		m_iWrite = 0;

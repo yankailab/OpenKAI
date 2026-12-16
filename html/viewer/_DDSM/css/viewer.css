@@ -1,0 +1,76 @@
+#workspace { grid-template-columns: minmax(0, 1fr) 350px; }
+#cmdPort, #module { width: 83px; }
+#cmdConnect, #run { color: #071d18; background: #64dcb5; border-color: #64dcb5; font-weight: 600; }
+#stop { color: #ffb8b8; border-color: #a75661; background: #472630; }
+#stop:hover:enabled { background: #69323d; }
+#status, #motor { color: #91a7ba; font-size: 12px; }
+#status::before, #motor::before {
+  display: inline-block; content: ''; background: currentColor; border-radius: 50%;
+  width: 7px; height: 7px; margin-right: 7px; vertical-align: 1px;
+}
+#status.online, #motor.online, #outputState.active { color: #64dcb5; }
+#traffic { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-top: 10px; color: #98adbf; font-size: 12px; font-variant-numeric: tabular-nums; }
+#traffic .active { color: #64dcb5; }
+#traffic .warning, #outputState.warning, #outputWarning { color: #ffba76; }
+#controls .override { justify-content: flex-start; gap: 8px; cursor: pointer; }
+#allowNoFeedback { width: 16px; height: 16px; margin: 0; accent-color: #ffba76; }
+#outputWarning { margin: 0 0 12px; font-size: 12px; line-height: 1.45; }
+#message.error, #fault.error { color: #ff9696; }
+main { display: flex; flex-direction: column; padding: 22px 28px; overflow: auto; }
+.heading { display: flex; align-items: center; gap: 16px; }
+.heading h2 { margin: 0 auto 0 0; }
+#monitor {
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(185px, 1fr);
+  align-items: center; gap: 5%; flex: 1.25; min-height: 285px; padding: 10px 3% 10px 0;
+}
+canvas { display: block; width: 100%; height: 100%; min-height: 0; }
+dl { margin: 0; }
+dl div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 12px; padding: 15px 0; }
+dl div + div { border-top: 1px solid #202d3b; }
+dt, .legend, .ends, .rangeRow { font-size: 12px; color: #98adbf; }
+dd { margin-left: auto; font-size: 16px; font-variant-numeric: tabular-nums; }
+#history { display: flex; flex-direction: column; flex: 1; min-height: 180px; border-top: 1px solid #253242; }
+#history .heading { margin: 18px 0; }
+#metric { margin-right: auto; font-size: 13px; }
+.legend::before { content: ''; display: inline-block; width: 18px; margin: 0 6px 3px 0; border-top: 2px solid #64dcb5; }
+.target::before { border-top: 2px dashed #ffba76; }
+#plot { flex: 1; }
+#outputState { color: #98adbf; }
+#controls { margin-top: 10px; }
+#controls select { width: 130px; }
+#switchMode { width: 100%; font-size: 12px; }
+#slider { width: 100%; margin: 4px 0; padding: 0; accent-color: #64dcb5; }
+.ends { display: flex; justify-content: space-between; }
+#message { min-height: 34px; margin: 10px 0; line-height: 1.45; }
+.actions { margin: 10px 0; }
+#controls .actions + .actions { margin-bottom: 0; }
+#params, #idFields { margin-top: 14px; }
+.rangeRow { display: grid; grid-template-columns: 1.25fr 1fr 1fr; align-items: center; gap: 7px; margin: 6px 0; }
+.rangeRow input { width: 100%; padding: 6px; }
+.rangeRow:first-child { color: #8399ae; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #64dcb5; outline-offset: 2px; }
+@media (max-width: 1080px) {
+  header { gap: 12px; }
+  #host { width: 125px; }
+  #workspace { grid-template-columns: minmax(0, 1fr) 320px; }
+  main { padding: 18px; }
+  #monitor { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 0; padding: 0; min-height: 325px; }
+  dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 10px 0 16px; }
+  dl div { display: block; padding: 0; }
+  dl div + div { border: 0; }
+  dd { margin: 3px 0 0; }
+}
+@media (max-width: 760px) {
+  header, main, aside { padding: 12px; }
+  #workspace main { height: auto; }
+  #status { order: 1; }
+  form { order: 2; font-size: 12px; }
+  #monitor { min-height: 280px; }
+  dl { display: grid; grid-template-columns: auto auto auto; }
+  dl div:nth-child(3) { grid-row: 2; grid-column: 1 / span 2; }
+  dl div:last-child { grid-column: 3; }
+  #history { min-height: 190px; }
+  #history .heading { margin: 10px 0; gap: 8px; }
+  .legend { font-size: 11px; }
+  #controlPanel { border-left: 0; border-top: 1px solid #253242; }
+}

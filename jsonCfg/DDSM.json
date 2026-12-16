@@ -12,11 +12,13 @@
 			"FPS": 10
 		},
 		"vBASE": [
-			"serial","DDSM"
+			"serial",
+			"DDSM"
 		]
 	},
 	"serial": {
 		"BytePacketStreamIn": "serial_tx",
+		"BytePacketStreamOut": "serial_rx",
 		"class": "_SerialPort",
 		"bON": true,
 		"thread": {
@@ -26,8 +28,9 @@
 			"FPS": 30
 		},
 		"bLog": false,
-		"/port": "/dev/ttyACM0",
-		"port": "/dev/ttyUSB0",
+		"port": "/dev/ttyACM0",
+		"/port": "/dev/ttyUSB0",
+		"dropOnReconnect": true,
 		"baud": 115200
 	},
 	"DDSM": {
@@ -37,18 +40,22 @@
 			"FPS": 10
 		},
 		"threadR": {
-			"FPS": 1
+			"FPS": 50
 		},
 		"bLog": true,
+		"_SerialPort": "serial",
+		"BytePacketStreamIn": "serial_rx",
 		"BytePacketStreamOut": "serial_tx",
-		"ID": 4,
+		"ID": 1,
 		"mode": 2,
-		"tCmdTimeoutNs": 0,
+		"standaloneNoFeedback": false,
+		"tCmdTimeoutNs": 1000000000,
 		"bfSetPower": true,
+		"bfMove": true,
 		"bfSetID": false,
 		"bfSetMode": true,
 		"s": 0,
-		"sTarget": 0,
+		"sTarget": 10,
 		"sRange": [
 			-100,
 			100
@@ -63,7 +70,59 @@
 		"pTarget": 0,
 		"pRange": [
 			0,
-			36000
+			32767
+		],
+		"aTarget": 0,
+		"aRange": [
+			0,
+			255
+		],
+		"bTarget": 0,
+		"bRange": [
+			0,
+			1
+		]
+	},
+	"httpServer": {
+		"class": "_HttpServer",
+		"bON": true,
+		"host": "127.0.0.1",
+		"port": 8080,
+		"webRoot": "html",
+		"nClientMax": 16
+	},
+	"wsServer": {
+		"class": "_WebSocketServer",
+		"bON": true,
+		"thread": {
+			"FPS": 60
+		},
+		"threadR": {
+			"FPS": 1
+		},
+		"host": "127.0.0.1",
+		"port": 7890,
+		"wsMode": 2,
+		"nClientMax": 1,
+		"tOutMs": 10000,
+		"BytePacketStreamIn": "ws_tx",
+		"BytePacketStreamOut": "ws_rx"
+	},
+	"jsonCmd": {
+		"class": "_JSONcmd",
+		"bON": true,
+		"thread": {
+			"FPS": 10
+		},
+		"threadR": {
+			"FPS": 60
+		},
+		"BytePacketStreamIn": "ws_rx",
+		"BytePacketStreamOut": "ws_tx",
+		"msgFinishSend": "",
+		"msgFinishRecv": "EOJ",
+		"vBASE": [
+			"DDSM"
 		]
 	},
 	"serial_tx": {
@@ -71,5 +130,23 @@
 		"class": "BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
+	},
+	"serial_rx": {
+		"type": "dataObject",
+		"class": "BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"ws_rx": {
+		"type": "dataObject",
+		"class": "BytePacketStream",
+		"nPacket": 128,
+		"nPbuf": 4096
+	},
+	"ws_tx": {
+		"type": "dataObject",
+		"class": "BytePacketStream",
+		"nPacket": 128,
+		"nPbuf": 4096
 	}
 }

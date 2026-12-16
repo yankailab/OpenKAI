@@ -33,6 +33,8 @@ namespace kai
 
 		bool open(void) override;
 		void close(void) override;
+		void waitForWrite(uint64_t stamp, uint64_t generation);
+		uint64_t openGeneration(void) { return bOpen() ? m_connectionGeneration.load() : 0; }
 
 	private:
 		void readPackets(void) override;
@@ -45,6 +47,7 @@ namespace kai
 		BYTE_PACKET m_bpWrite;
 		size_t m_iWrite = 0;
 		uint64_t m_writeConnectionGeneration = 0;
+		std::atomic<uint64_t> m_lastWritten{0};
 
 		int m_fd = -1;
 		string m_port = "";
@@ -53,6 +56,7 @@ namespace kai
 		int m_stopBits = 1;
 		bool m_parity = false;
 		bool m_hardwareControl = false;
+		bool m_dropOnReconnect = false;
 	};
 
 }

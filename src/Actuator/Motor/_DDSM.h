@@ -9,6 +9,8 @@
 
 namespace kai
 {
+	class _SerialPort;
+
 	enum DDSM_MODE
 	{
 		ddsm_current = 0x01,
@@ -25,16 +27,25 @@ namespace kai
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
+		bool start(void) override;
+		void stop(void) override;
 		virtual bool check(void);
-		virtual void console(void *pConsole);
+		void console(void *pConsole) override;
+		void jsonCmd(const json &j, void *pJSONbase) override;
 
 	protected:
-		bool setID(void);
-		bool setMode(void);
-		bool setOutput(int16_t v);
-		bool readCMD(void);
-		virtual void update(void);
+		string motorCommand(const string &cmd, const json &j);
+		string addressCommand(const string &cmd, const json &j);
+		string startMove(const json &j, bool allowNoFeedback);
+		bool connected(void);
+		bool outputReady(bool allowNoFeedback);
+		uint64_t serialGeneration(void);
+		void sendMode(void);
+		void sendFrame(vector<uint8_t> data);
+		void setOutput(int16_t value, bool brake = false);
+		void stopOutput(bool brake = false);
+		void readCMD(void);
+		void update(void) override;
 		static void *getUpdate(void *This)
 		{
 			((_DDSM *)This)->update();
@@ -51,6 +62,25 @@ namespace kai
 	protected:
 		_Thread *m_pTr = nullptr;
 		BytePacketStream *m_pBpStreamOut = nullptr;
+		BytePacketStream *m_pBpStreamIn = nullptr;
+		vector<uint8_t> m_rx;
+		uint64_t m_tLastPacket = 0;
+		uint64_t m_tFeedback = 0;
+		uint64_t m_tFindID = 0;
+		int m_feedbackMode = 0;
+		int m_errorCode = 0;
+		int m_temperature = -1;
+		uint64_t m_tRequest = 0;
+		bool m_findID = false;
+		bool m_query = false;
+		bool m_driving = false;
+		bool m_allowNoFeedback = false;
+		bool m_standalone = false;
+		_SerialPort *m_pSerial = nullptr;
+		uint64_t m_txGeneration = 0;
+		uint64_t m_txCount = 0;
+		uint64_t m_rxCount = 0;
+		uint64_t m_rxBytes = 0;
 	};
 
 }
