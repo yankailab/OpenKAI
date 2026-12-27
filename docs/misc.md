@@ -1,18 +1,50 @@
-# Misc.
+# Optional hardware SDKs and system tools
 
-# Update kernel
+## Jetson Inference
+
+Use a JetPack environment with CUDA, cuDNN and TensorRT development files
+for your Jetson. Install the [OpenKAI prerequisites](1-setup.md) and the
+Jetson Inference packages first. CMake skips the upstream interactive
+installer, which would otherwise run apt and pip.
+
 ```bash
-uname -r
-wget https://kernel.ubuntu.com/mainline/v6.6.7/amd64/linux-headers-6.6.7-060607-generic_6.6.7-060607.202312131837_amd64.deb
-wget https://kernel.ubuntu.com/mainline/v6.6.7/amd64/linux-headers-6.6.7-060607_6.6.7-060607.202312131837_all.deb
-wget https://kernel.ubuntu.com/mainline/v6.6.7/amd64/linux-image-unsigned-6.6.7-060607-generic_6.6.7-060607.202312131837_amd64.deb
-wget https://kernel.ubuntu.com/mainline/v6.6.7/amd64/linux-modules-6.6.7-060607-generic_6.6.7-060607.202312131837_amd64.deb
-sudo dpkg -i *.deb
-sudo reboot now
+sudo apt-get -y install libpython3-dev python3-numpy
+sudo apt-get -y install --no-install-recommends libglew-dev libglu1-mesa-dev \
+    gstreamer1.0-libav gstreamer1.0-nice libgstreamer1.0-dev libgstrtspserver-1.0-dev \
+    libgstreamer-plugins-base1.0-dev libgstreamer-plugins-good1.0-dev \
+    libgstreamer-plugins-bad1.0-dev libglib2.0-dev libsoup2.4-dev libjson-glib-dev
 ```
 
+From the OpenKAI build directory, enable the C++ libraries with
 
-# ssh
+```bash
+cmake .. -DUSE_JETSON_INFERENCE=ON
+cmake --build . --parallel
+```
+
+CMake fetches `jetson-inference` and its submodules under `3rdparty/`.
+It links the Release builds of `jetson-inference` and `jetson-utils`
+directly from the build tree. Model downloads and Python bindings are
+outside the OpenKAI build.
+
+## xArm and Dynamixel
+
+Select the SDKs you need when configuring OpenKAI. For example, to build
+the `_xArm` actuator and link the Dynamixel C++ SDK, run
+
+```bash
+cmake .. -DWITH_ACTUATOR=ON -DUSE_XARM=ON -DUSE_DYNAMIXEL=ON
+cmake --build . --parallel
+```
+
+`USE_XARM` fetches `xArm-CPLUS-SDK`. `USE_DYNAMIXEL` builds the standalone
+C++ project in `DynamixelSDK/c++`, which selects the target architecture
+without a manual Makefile edit on Jetson or Raspberry Pi. Both SDKs
+install locally under `3rdparty/install/`.
+
+## Other optional tools
+
+### SSH
 ```bash
 sudo apt-get install openssh-server -y
 sudo systemctl start ssh
@@ -20,8 +52,7 @@ sudo systemctl enable ssh
 sudo systemctl status ssh
 ```
 
-
-# Openconnect
+### OpenConnect
 ```bash
 sudo apt-get install openconnect
 #sudo apt install network-manager-openconnect-gnome
@@ -29,139 +60,19 @@ sudo openconnect -u username -b server.com
 ip a
 ```
 
-
-# System setup
-```bash
-sudo apt-get update
-sudo apt-get upgrade
-sudo apt-get --with-new-pkgs upgrade
-sudo aptitude full-upgrade
-sudo apt-get update
-sudo apt-get upgrade
-#sudo apt-get dist-upgrade
-sudo apt autoremove
-sudo apt clean
-```
-
-
-# Numerical
+### Numerical libraries
 ```bash
 sudo apt-get -y install libqhull-dev qhull-bin gfortran libblas-dev liblapack-dev liblapacke-dev liblapack3 libatlas-base-dev libopenblas-base libopenblas-dev libflann-dev libproj-dev
 ```
 
-
-# Graph plotting
+### Graph plotting
 ```bash
 sudo apt-get -y install libmgl-dev
 ```
 
-
-# (Optional)
+### Python and CloudCompare
 ```bash
-sudo apt-get -y install python3 python3-pip
+sudo apt-get -y install python3 python3-pip python3-dev
 pip install --upgrade google-api-python-client google-auth-httplib2 google-auth-oauthlib
 snap install cloudcompare
-```
-
-
-# (Optional) Jetson inference
-CuDNN, download the latest .deb from NVIDIA site
-```bash
-sudo dpkg -i cudnn-local-repo-ubuntu2204-8.8.0.121_1.0-1_amd64.deb
-```
-
-# TensorRT
-
-# Jetson Nano/Xavier
-```bash
-sudo apt-get -y install libpython3-dev python3-numpy
-git clone --recursive --depth 1 https://github.com/dusty-nv/jetson-inference.git
-cd jetson-inference
-git submodule update --init --recursive
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release ../
-make -j$(nproc)
-sudo make install
-sudo ldconfig
-```
-
-
-# (Optional) xArm
-```bash
-git clone --depth 1 https://github.com/xArm-Developer/xArm-CPLUS-SDK.git
-cd xArm-CPLUS-SDK/
-make all -j$(nproc)
-sudo make install
-```
-
-
-# (Optional) Pangolin & Orb_Slam3
-```bash
-git clone --branch v0.8 --depth 1 https://github.com/stevenlovegrove/Pangolin.git
-cd Pangolin
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release ../
-make all -j$(nproc)
-sudo make install
-
-#git clone --depth 1 https://github.com/yankailab/ORB_SLAM3.git
-git clone --branch v1.0-release --depth 1 https://github.com/UZ-SLAMLab/ORB_SLAM3.git
-cd ORB_SLAM3
-sed -i 's/++11/++14/g' CMakeLists.txt
-chmod +x build.sh
-./build.sh
-# sudo make install
-```
-
-
-# (Optional) Dynamixel
-```bash
-git clone --depth 1 https://github.com/ROBOTIS-GIT/DynamixelSDK.git
-cd DynamixelSDK/c++/build/linux64
-make -j$(nproc)
-sudo make install
-# For Jetson and Raspberry Pi
-# remove "-m64" in "FORMAT" line of the Makefile in linux64 directory
-```
-
-
-# Upload to FTP
-```bash
-curl -T FourierToy.swf ftp://193.112.75.123/pub/ --user anonymous
-```
-
-
-# (Optional) Qiskit
-https://quantum.cloud.ibm.com/docs/en/guides/install-qiskit-source
-
-Install Rust compiler
-```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-```
-
-Prerequisites
-```bash
-sudo apt-get install python3-dev
-cargo install --force cbindgen
-```
-
-```bash
-git clone https://github.com/Qiskit/qiskit.git
-cd qiskit
-
-# if you need python
-# python3 -m venv .venv
-# source .venv/bin/activate
-# pip install .
-
-make c
-```
-
-Install Qiskit Runtime
-```bash
-git clone https://github.com/Qiskit/qiskit-ibm-runtime.git
-cd qiskit-ibm-runtime
-pip install .
 ```

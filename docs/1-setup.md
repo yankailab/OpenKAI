@@ -1,51 +1,151 @@
 # Setup and installation
 
-## Update your system
+OpenKAI needs a C++17 compiler, Git and CMake 3.18 or newer. Install the
+system packages below and any [optional prerequisites](#optional-prerequisites)
+for the features you plan to enable. Use a writable checkout and keep network
+access available during the first configuration.
+
+## Install prerequisites
+
 ```bash
 sudo apt-get update
 sudo apt-get upgrade
-# (Raspberry pi)
-sudo rasp-config
-```
-
-
-## Install prerequisites
-```bash
 sudo apt-get -y install build-essential cmake cmake-curses-gui git uuid-dev ncurses-dev libcurl4 curl libssl-dev libuvc-dev libusb-1.0-0-dev ninja-build
+sudo apt-get -y install libunwind-dev libgoogle-glog-dev libevent-dev gsl-bin libgsl0-dev
 ```
 
-### (Optional) Boost
+On Raspberry Pi OS, use `sudo raspi-config` for board settings.
+
+## Build OpenKAI
+
+```bash
+git clone --depth 1 https://github.com/yankailab/OpenKAI.git
+cd OpenKAI
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_EXECUTABLE=ON
+cmake --build . --parallel 4
+```
+
+The default output is `libOpenKAI.so`. The example adds the `OpenKAI`
+executable for launching JSON configurations. From the repository root,
+run `./build/OpenKAI jsonCfg/<name>.json` with a configuration supported by
+your enabled modules.
+
+Pass additional options on the same `cmake ..` command. To add MAVLink and
+serial I/O to an existing build, run these commands from `build/`.
+
+```bash
+cmake .. -DUSE_MAVLINK=ON -DWITH_PROTOCOL=ON -DWITH_IO=ON
+cmake --build . --parallel 4
+```
+
+### How dependencies are built
+
+CMake shallow-clones the required repositories with `--depth 1` into
+`OpenKAI/3rdparty/` and prepares them **during configuration**. The first
+`cmake ..` can take a long time for OpenCV, GLIM or MuJoCo. Each standalone
+CMake project builds in Release mode under `3rdparty/build/<name>/`.
+Most install into `3rdparty/install/`. Header-only libraries, directly
+compiled sources and SDK binaries can be used straight from the checkout.
+OpenKAI links against these local copies without a system install or SDK
+directory flags.
+
+- Set `-DOPENKAI_JOBS=2` to limit dependency builds on low-memory systems.
+  The initial default is `CMAKE_BUILD_PARALLEL_LEVEL` from the environment
+  or four jobs. The `--parallel` flag on the build command controls OpenKAI.
+- Reconfiguration reuses the checkouts. Repositories without a pinned version
+  use the default branch at the first checkout.
+- All build directories in one checkout share `3rdparty/`. Use separate
+  OpenKAI checkouts for incompatible toolchains or dependency configurations.
+  To start fresh, move `3rdparty/` and the OpenKAI build directory aside
+  and configure again. Preserve any local changes and keep the dependency
+  tree available while using binaries linked to it.
+
+## Build options
+
+`WITH_*` selects OpenKAI modules and `USE_*` selects integrations. Add
+`-D<option>=ON` to enable an option. The combinations below build the
+corresponding modules. See the linked guides for extra packages.
+
+| Options | Repository or feature |
+| --- | --- |
+| All builds | Eigen `5.0.1`. System glog is on by default. |
+| `BUILD_EXECUTABLE` | Build the JSON application launcher. |
+| `BUILD_SAMPLES` | Build the rover sample and enable its MAVLink, autopilot, ArduPilot, navigation, protocol, I/O and Universe dependencies. |
+| `WITH_ALL_MODULES` | Enable the standard module groups and OpenCV with contrib. Select hardware SDKs separately. |
+| `USE_MAVLINK` + `WITH_PROTOCOL` | MAVLink `c_library_v2` headers and the protocol module. Add `WITH_AUTOPILOT` and `WITH_ARDUPILOT` for flight controllers. |
+| `USE_LIBMODBUS` | libmodbus for protocol, I/O, actuator or sensor modules. |
+| `USE_FTSERVO` | [FTServo_Linux](FTservo.md), also enables actuators. |
+| `USE_XARM` + `WITH_ACTUATOR`, `USE_DYNAMIXEL` | [xArm and Dynamixel SDKs](misc.md#xarm-and-dynamixel). |
+| `USE_IMGUI` + `WITH_UI` + `WITH_UNIVERSE` | [Dear ImGui](3D/ImGUIviewer.md) with GLFW or SDL2. |
+| `USE_OPENCV` + `WITH_VISION` | [OpenCV](opencv.md) `5.0.0`. `USE_OPENCV_CONTRIB` also enables OpenCV. Both contrib and CUDA builds use the matching extra modules. |
+| `USE_OPEN3D` + `WITH_UNIVERSE` | [Open3D](open3D.md) `v0.19.0`. |
+| `USE_GLIM` + `WITH_SLAM` | [GTSAM](GLIM.md) `4.3a1`, gtsam_points and GLIM `v1.2.2`. |
+| `USE_MUJOCO` | [MuJoCo](sim/MuJoCo.md) `4.1.0` with Filament and Vulkan. |
+| `USE_REALSENSE`, `USE_ORBBEC` or `USE_SCEPTER_SDK` | librealsense `v2.58.4`, OrbbecSDK_v2 or ScepterSDK. Add `WITH_VISION` and `USE_OPENCV` for the RGB-D drivers. |
+| `USE_XDYNAMICS` + `WITH_VISION` + `USE_OPENCV` | CMake selects the Linux x86-64 or ARM64 XDynamics SDK `V3.4.3.8` from [OpenKAI_exm](https://github.com/yankailab/OpenKAI_exm). |
+| `USE_SPOR_SENSOR_SDK` + `WITH_SENSOR` | [SporSensorSdk](https://github.com/yankailab/SporSensorSdk) for the laser line scanner. |
+| `USE_JETSON_INFERENCE` | [Jetson Inference and jetson-utils](misc.md#jetson-inference). |
+| `USE_GPHOTO2` | libgphoto2 `libgphoto2-2_5_31-release` and the `gphoto2-2_5_28-release` CLI. |
+| `USE_M4RI` | M4RI, including its upstream checks. |
+| `WITH_IO` + `USE_WSSERVER` | WebSocket I/O uses system Boost.Asio and Beast. |
+
+System packages, GPU drivers, toolkits and standalone binary downloads
+remain separate. See [YOLO26](YOLO26detectONNX.md) for the ONNX Runtime
+`1.26.0` binary release used with `USE_ONNXRUNTIME`, `USE_OPENCV` and
+`WITH_DETECTOR`.
+
+## Optional prerequisites
+
+### Boost
+
+Install Boost 1.70 or newer for `WITH_NET`, `WITH_UNIVERSE`, samples, or WebSocket I/O.
+
 ```bash
 sudo apt install --no-install-recommends libboost-dev libboost-system-dev libboost-thread-dev libboost-filesystem-dev
 ```
 
-### (Optional) Video stream in/out functions
+### Video input and output
+
 ```bash
 sudo apt-get -y install --no-install-recommends libunwind-dev gstreamer1.0-0 gstreamer1.0-plugins-base libgstreamer1.0-0 libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools gstreamer1.0-alsa libv4l-dev v4l-utils libjpeg-dev libpng-dev libtiff-dev libavcodec-dev libavformat-dev libxvidcore-dev x264
 ```
 
-### (Optional) Desktop renderings
+### Desktop rendering
+
 #### OpenCV GTK windows and GStreamer desktop video sinks
 ```bash
 sudo apt-get -y install libgtk-3-dev gstreamer1.0-x gstreamer1.0-gtk3
 ```
 
 #### ImGUI with GLFW and desktop OpenGL
-For `USE_IMGUI=ON`, `IMGUI_BACKEND=GLFW`, and `IMGUI_RENDERER=OPENGL`,
+For `USE_IMGUI=ON` with the default GLFW and OpenGL backends, install these packages.
+
 ```bash
 sudo apt-get -y install libglfw3-dev libgl1-mesa-dev libglew-dev
 ```
 
-For SDL2/OpenGL ES dependencies and configuration,
-see [ImGUIviewer.md](3D/ImGUIviewer.md).
+See the [ImGui viewer guide](3D/ImGUIviewer.md) for SDL2 and OpenGL ES.
 
+### JPEG EXIF editing
 
-### (Optional) Jpeg exif editing
 ```bash
 sudo apt-get -y install libimage-exiftool-perl
 ```
 
-## (Optional) CUDA toolkit
+### OpenCL
+
+`USE_OPENCL` uses the platform's OpenCL headers and library. Install a
+runtime for your GPU, such as the [Intel compute runtime](https://github.com/intel/compute-runtime/releases),
+and check available devices with `clinfo`.
+
+```bash
+sudo apt-get install clinfo
+clinfo
+```
+
+### CUDA toolkit
+
 ```bash
 wget https://developer.download.nvidia.com/compute/cuda/13.4.2/local_installers/cuda_13.4.2_linux.run
 sudo sh cuda_13.4.2_linux.run
@@ -55,190 +155,65 @@ echo 'export LD_LIBRARY_PATH=/usr/local/cuda-13.4/lib64:$LD_LIBRARY_PATH' >> ~/.
 source ~/.bashrc
 ```
 
-## CMake
-### Install from apt-get
-```bash
-sudo apt-get install cmake
-```
-### (Optional) Build from source for the latest
-```bash
-wget https://github.com/Kitware/CMake/releases/download/v3.31.12/cmake-3.31.12.tar.gz
-tar xvf cmake-3.31.12.tar.gz
-cd cmake-3.31.12
-
-./bootstrap
-make -j$(nproc)
-sudo make install
-bash
-```
-
-
-## Eigen 5
-OpenKAI requires Eigen 5.x and builds with C++17. If Eigen 5 is already installed
-with its CMake package, skip the installation commands.
+### Modbus and M4RI
 
 ```bash
-wget https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz
-tar xf eigen-5.0.1.tar.gz
-cd eigen-5.0.1
-
-cmake -S . -B build \
-    -DCMAKE_INSTALL_PREFIX=/usr/local \
-    -DEIGEN_BUILD_BLAS=OFF \
-    -DEIGEN_BUILD_LAPACK=OFF \
-    -DEIGEN_BUILD_TESTING=OFF \
-    -DBUILD_TESTING=OFF
-
-sudo cmake --install build
+sudo apt-get install autoconf automake libtool
 ```
 
+Use `bUse0x41=false` for `_LeddarVu` with upstream libmodbus. The optional
+`0x41` mode needs a custom response-length patch.
 
-## (Optional) Feetech servos
+### gPhoto2
 
-Use the external [FTServo_Linux](https://github.com/ftservo/FTServo_Linux)
-checkout with `USE_FTSERVO=ON`. OpenKAI builds its sources directly; see the
-[`_FTservo` setup and test guide](FTservo.md) for checkout paths and configuration.
-
-## (Optional) RealSense
-```bash
-sudo apt-get install libusb-1.0-0-dev libusb-dev libudev-dev
-
-git clone --depth 1 https://github.com/realsenseai/librealsense
-# git clone --depth 1 --branch v2.53.1 https://github.com/IntelRealSense/librealsense.git # for T265, L535
-cd librealsense
-sudo ./scripts/setup_udev_rules.sh
-mkdir build
-cd build
-
-# for Raspberry pi
-cmake -DFORCE_LIBUVC=true -DFORCE_RSUSB_BACKEND=ON -DBUILD_WITH_TM2=true -DBUILD_WITH_CUDA=OFF -DCMAKE_BUILD_TYPE=Release
--DIMPORT_DEPTH_CAM_FW=ON ../
-
-# for Jetson
-cmake -DFORCE_LIBUVC=true -DFORCE_RSUSB_BACKEND=ON -DBUILD_WITH_TM2=true -DBUILD_WITH_CUDA=ON -DCMAKE_BUILD_TYPE=Release -DIMPORT_DEPTH_CAM_FW=ON ../
-
-make -j$(nproc)
-sudo make install
-
-# USB reset if needed on auto boot
-sudo uhubctl -a cycle -l 1 -p 1-4
-sudo uhubctl -a cycle -l 2 -p 1-4
-
-```
-
-
-## (Optional) gphoto2
 ```bash
 sudo apt-get install -y build-essential libltdl-dev libusb-1.0-0-dev libexif-dev udev libpopt-dev libudev-dev pkg-config git automake autoconf autopoint gettext libtool wget
-
-git clone --branch libgphoto2-2_5_31-release --depth 1 https://github.com/gphoto/libgphoto2.git
-cd libgphoto2
-autoreconf --install --symlink
-./configure
-make -j$(nproc)
-sudo make install
-
-git clone --branch gphoto2-2_5_28-release --depth 1 https://github.com/gphoto/gphoto2.git
-cd gphoto2
-autoreconf --install --symlink
-./configure
-make -j$(nproc)
-sudo make install
-
-sudo ldconfig
-
-udev_version=$(udevadm --version)
-if   [ "$udev_version" -ge "201" ]
-then
-  udev_rules=201
-elif [ "$udev_version" -ge "175" ]
-then
-  udev_rules=175
-elif [ "$udev_version" -ge "136" ]
-then
-  udev_rules=136
-else
-  udev_rules=0.98
-fi
-set +H
-sudo sh -c "/usr/local/lib/libgphoto2/print-camera-list udev-rules version $udev_rules group plugdev mode 0660 > /etc/udev/rules.d/90-libgphoto2.rules"
-set -H
-if   [ "$udev_rules" = "201" ]
-then
-set +H
-sudo sh -c "/usr/local/lib/libgphoto2/print-camera-list hwdb > /etc/udev/hwdb.d/20-gphoto.hwdb"
-set -H
-fi
-
-gphoto2 --version
-gphoto2 --abilities
-# gphoto2 --capture-image-and-download --filename /tmp/hoge.jpg
 ```
 
+After configuring with `USE_GPHOTO2`, run
+`./3rdparty/install/bin/gphoto2 --version` from the repository root.
 
-## (Optional) YOLO
-See [YOLO26detectONNX.md](YOLO26detectONNX.md) for ONNX Runtime setup and `_YOLO26detectONNX` build/config notes.
+### RealSense
 
-
-## (Optional) OpenCV
-See [opencv.md](opencv.md) for OpenCV build/config notes.
-
-
-## (Optional) OrbbecSDK_v2
 ```bash
-git clone --depth 1 https://github.com/orbbec/OrbbecSDK_v2.git
-cd OrbbecSDK_v2
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release -DOB_BUILD_DOCS=OFF -DOB_BUILD_TOOLS=ON -DOB_INSTALL_EXAMPLES_SOURCE=OFF  ../
-make -j$(nproc)
-sudo make install
+sudo apt-get install libusb-1.0-0-dev libusb-dev libudev-dev
+```
 
-cd OrbbecSDK_v2/scripts/env_setup
-sudo chmod +x ./install_udev_rules.sh
-sudo ./install_udev_rules.sh
+The local build uses the RSUSB backend and skips standalone tools and
+examples. Enable `USE_CUDA` for a CUDA build on Jetson.
+
+## Device access
+
+Compiling the software does not change system USB permissions. If needed,
+install the udev rules for your connected camera **after** configuring,
+from the repository root.
+
+```bash
+# RealSense
+(cd 3rdparty/librealsense && sudo bash scripts/setup_udev_rules.sh)
+
+# Orbbec
+(cd 3rdparty/OrbbecSDK_v2/scripts/env_setup && sudo bash install_udev_rules.sh)
 sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
 
-
-## (Optional) libmodbus
-Build and install [libmodbus](https://github.com/stephane/libmodbus) independently
-when using Modbus devices. The default installation prefix is `/usr/local`:
-headers are installed under `/usr/local/include/modbus` and libraries under
-`/usr/local/lib`.
+For gPhoto2, the local `print-camera-list` tool can generate device rules.
+On systems with udev 201 or newer, run these commands from the repository root.
 
 ```bash
-sudo apt-get install autoconf automake libtool
-git clone --depth 1 https://github.com/stephane/libmodbus.git
-cd libmodbus
-./autogen.sh
-./configure
-make -j$(nproc)
-sudo make install
-sudo ldconfig
+tool=./3rdparty/install/lib/libgphoto2/print-camera-list
+"$tool" udev-rules version 201 group plugdev mode 0660 | sudo tee /etc/udev/rules.d/90-libgphoto2.rules >/dev/null
+"$tool" hwdb | sudo tee /etc/udev/hwdb.d/20-gphoto.hwdb >/dev/null
 ```
 
-For `_LeddarVu`, keep `bUse0x41=false` (the default) with upstream libmodbus.
-The optional `0x41` mode requires a custom Leddar response-length patch;
+For Scepter direct connections, use host address `192.168.1.100` and netmask
+`255.255.255.0`. The SDK loads from the checkout without editing `ld.so.conf`.
 
+### Livox
 
-## (Optional) MAVLink
-```bash
-git clone --depth 1 https://github.com/mavlink/c_library_v2.git
-```
-
-
-## (Optional) WebSocket IO
-Enable `WITH_IO` and `USE_WSSERVER` to build `_WebSocketServer` and `_WebSocket`.
-These modules use Boost.Asio/Beast headers (Boost 1.70 or newer); the external
-wsServer library is no longer required. The `USE_WSSERVER` option is retained
-for existing build configurations.
-
-
-## (Optional) Livox
 The native `_Livox1` (Avia generation) and `_Livox2` (Mid-360 generation)
-drivers implement the Ethernet protocols directly; no Livox SDK is required.
+drivers implement the Ethernet protocols directly. They need no Livox SDK.
 Enable `WITH_SENSOR` and `WITH_UNIVERSE` when building. Use
 `jsonCfg/Livox1.json` or `jsonCfg/Livox2.json`, and set `Lvx1.lvxIP` to the
 sensor's address. Configure the host Ethernet interface on the same subnet.
@@ -248,104 +223,38 @@ See the [Livox1 viewer setup](https://github.com/yankailab/OpenKAI/blob/master/h
 [Livox2 viewer setup](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_Livox2/README.md) for UDP ports,
 build options, and sensor controls.
 
+## Samples and applications
 
-
-## (Optional) ScepterSDK
-```bash
-git clone --depth 1 https://github.com/ScepterSW/ScepterSDK.git
-set +H
-sudo sh -c "echo '[Path]/ScepterSDK/BaseSDK/Ubuntu/Lib' >> /etc/ld.so.conf"
-set -H
-sudo ldconfig
-```
-In direct connection mode configure the host ip
-IP: 192.168.1.100
-Netmask: 255.255.255.0
-Gateway: 192.168.100.1
-
-
-## (Optional) M4RI
-```bash
-sudo apt-get install autoconf automake libtool
-git clone --depth 1 https://github.com/malb/m4ri.git
-cd m4ri/
-autoreconf --install
-./configure
-make
-make check
-sudo make install
-```
-
-
-## OpenKAI
-```bash
-sudo apt-get -y install libunwind-dev libgoogle-glog-dev libevent-dev gsl-bin libgsl0-dev
-git clone --depth 1 https://github.com/yankailab/OpenKAI.git
-cd OpenKAI
-mkdir build && cd build
-cmake -DCMAKE_BUILD_TYPE=Release ../
-make all -j$(nproc)
-sudo make install
-```
-
-The default build creates the OpenKAI shared library. Add `-DBUILD_EXECUTABLE=ON`
-to also build the `OpenKAI` executable for launching configurations in `jsonCfg/`.
-Add `-DBUILD_SAMPLES=ON` to build all samples, each linked to the shared library.
-Both options default to `OFF` and can be enabled independently.
-
-Each sample lives in `samples/<name>/` with its own `main.cpp` and `CMakeLists.txt`:
+Add `-DBUILD_SAMPLES=ON` to build the programs under `samples/<name>/`.
+CMake discovers each sample's `CMakeLists.txt` and writes executables under
+`build/samples/<name>/`. For example, a sample with a `main.cpp` needs
 
 ```cmake
 add_executable(MySample main.cpp)
 target_link_libraries(MySample PRIVATE OpenKAI::OpenKAI)
 ```
 
-Sample CMake files are discovered automatically. Executables are written to
-`build/samples/<name>/`, and sample sources can include headers as
-`<OpenKAI/Instance/InstanceMgr.h>` without installing the library first.
-
 ### Use installed OpenKAI in another project
 
-To install the CMake package from an existing OpenKAI build directory, reconfigure,
-build, and install:
+Installation of OpenKAI itself is optional. From the repository root, after
+building, install it under a prefix you own.
 
 ```bash
-cmake ..
-make -j$(nproc)
-sudo make install
+cmake --install build --prefix "$HOME/.local"
 ```
 
-An external project's `CMakeLists.txt` can then use the installed library:
+Then use the installed package in the application's `CMakeLists.txt`.
 
 ```cmake
 cmake_minimum_required(VERSION 3.18)
 project(MyApp LANGUAGES CXX)
-
 find_package(OpenKAI CONFIG REQUIRED)
-
 add_executable(MyApp main.cpp)
 target_link_libraries(MyApp PRIVATE OpenKAI::OpenKAI)
 ```
 
-The target supplies C++17, include directories, the installed build's feature
-definitions, and its link dependencies. Sources can include headers directly:
-
-```cpp
-#include <OpenKAI/Universe/_TransformRigid.h>
-```
-
-Enable any optional modules your application uses when building OpenKAI.
-Dependencies and optional external SDKs enabled in that build must remain
-installed and available; custom SDK paths may be retained in the installed
-package.
-
-For an OpenKAI installation outside CMake's default search paths, configure the
-external project with its installation prefix:
-
-```bash
-cmake -S . -B build -DCMAKE_PREFIX_PATH=/opt/OpenKAI
-cmake --build build
-```
-
-Alternatively, set `-DOpenKAI_DIR=/opt/OpenKAI/lib/cmake/OpenKAI`, replacing `lib`
-with the `CMAKE_INSTALL_LIBDIR` used to install OpenKAI (for example, `lib64`).
+The target provides C++17, the feature definitions, header paths and link
+dependencies. Include headers such as `<OpenKAI/Instance/InstanceMgr.h>`.
+Keep the original `3rdparty/` directory in place. The installed package and
+runtime search paths reference it. To use a custom OpenKAI prefix, pass
+`-DCMAKE_PREFIX_PATH="$HOME/.local"` when configuring the application.

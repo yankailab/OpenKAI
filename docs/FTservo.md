@@ -2,40 +2,20 @@
 
 `_FTservo` controls Feetech SMS/STS protocol servos through the external
 [FTServo_Linux repository](https://github.com/ftservo/FTServo_Linux).
-It replaces `_Feetech` and the bundled `src/Dependencies/Feetech` sources.
-The driver uses the upstream `SMS_STS` API; SCSCL and HLSCL devices need their
-own protocol-specific driver.
+It uses the upstream `SMS_STS` API. SCSCL and HLSCL devices need their own
+protocol-specific driver.
 
 ## Build
 
-`USE_FTSERVO` defaults to `OFF`. Enabling it also enables actuator modules.
-OpenKAI compiles the checkout's `src/*.cpp` and includes its `src/*.h` directly
-in its own build. Do not build or install FTServo_Linux separately.
-
-The default `FTSERVO_ROOT` is the sibling directory `../FTServo_Linux`.
-For this workspace, the checkout is `/home/kai/dev/FTServo_Linux`.
-To obtain it in a new workspace:
+On Linux, `USE_FTSERVO=ON` enables actuator modules and checks out
+`3rdparty/FTServo_Linux`. OpenKAI compiles the SDK sources directly.
+From the repository root, run
 
 ```bash
-git clone https://github.com/ftservo/FTServo_Linux.git ../FTServo_Linux
+cmake -S . -B build-ftservo -DUSE_FTSERVO=ON -DWITH_IO=ON \
+  -DBUILD_EXECUTABLE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+cmake --build build-ftservo --parallel 4
 ```
-
-From the OpenKAI repository:
-
-```bash
-cmake -S . -B build-ftservo \
-  -DUSE_FTSERVO=ON \
-  -DFTSERVO_ROOT=/home/kai/dev/FTServo_Linux \
-  -DBUILD_EXECUTABLE=ON \
-  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-cmake --build build-ftservo -j4
-```
-
-Change or omit `FTSERVO_ROOT` for another checkout location. An enabled build
-reports a configuration error if the required source files are missing; a
-disabled build does not need the checkout. Replace the old `USE_FEETECH` option
-in existing build commands with `USE_FTSERVO`, change module `class` values to
-`_FTservo`, and use the shared actuator `ID` field instead of the old `iID`.
 
 ## Test configuration
 

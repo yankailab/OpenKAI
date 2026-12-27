@@ -1,21 +1,68 @@
 # GLIM in OpenKAI
 
-Build against the installed GLIM CMake package (the source checkout is not compiled into OpenKAI):
+## Build the CPU SLAM module
+
+Install the [OpenKAI prerequisites](1-setup.md) and use CMake 3.22 or newer.
+GLIM also needs these system packages.
 
 ```bash
-cmake -S . -B build-glim -DWITH_SLAM=ON -DUSE_GLIM=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build-glim -j4
+sudo apt update
+sudo apt install --no-install-recommends \
+    libomp-dev libmetis-dev \
+    libfmt-dev libspdlog-dev \
+    libboost-serialization-dev \
+    libboost-filesystem-dev \
+    libboost-thread-dev \
+    libboost-program-options-dev \
+    libboost-date-time-dev \
+    libboost-timer-dev \
+    libboost-chrono-dev \
+    libboost-regex-dev \
+    libboost-random-dev \
+    libboost-graph-dev
 ```
 
-Use `-DCMAKE_PREFIX_PATH=/your/install/prefix` for a nonstandard installation. `glim::glim` supplies GTSAM, gtsam_points, Eigen, OpenMP, spdlog and Boost dependencies. GLIM is only required when both `WITH_SLAM` and `USE_GLIM` are enabled. SLAM also builds its shared navigation, geometry, and DataObject dependencies when their wider module groups are disabled.
+From the OpenKAI repository root, enable both `WITH_SLAM` and `USE_GLIM`.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_SLAM=ON -DUSE_GLIM=ON
+cmake --build build -j4
+```
+
+CMake clones and builds GTSAM `4.3a1`, gtsam_points `v1.2.2` and GLIM
+`v1.2.2` under `3rdparty/`. It applies the GTSAM compatibility patch and
+links OpenKAI to the local `glim::glim` target. The three projects use the
+same Eigen 5 headers as OpenKAI. This CPU build enables OpenMP in gtsam_points
+and disables CUDA, TBB, GLIM's native viewer and GLIM's OpenCV integration.
+
+## Run a camera example
+
+For a RealSense D455 and OpenKAI's web viewer, install the
+[OpenCV](opencv.md) and [RealSense](1-setup.md#realsense) system prerequisites,
+then configure the executable with the camera and viewer modules.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_EXECUTABLE=ON \
+  -DWITH_SLAM=ON -DUSE_GLIM=ON -DWITH_UNIVERSE=ON \
+  -DWITH_IO=ON -DUSE_WSSERVER=ON -DWITH_PROTOCOL=ON \
+  -DWITH_VISION=ON -DUSE_OPENCV=ON -DUSE_REALSENSE=ON
+cmake --build build -j4
+./build/OpenKAI jsonCfg/GLIM_realSense.json
+```
+
+For the Orbbec or Scepter examples, replace `-DUSE_REALSENSE=ON` with
+`-DUSE_ORBBEC=ON` or `-DUSE_SCEPTER_SDK=ON` and run the corresponding
+`jsonCfg/GLIM_orbbec.json` or `jsonCfg/GLIM_scepter.json` profile.
+
+## Configure the input streams
 
 Include `jsonCfg/_GLIM.json` using the application's `APP.vInclude`, or copy its SLAM module and DataObject declarations into your camera configuration. Connect the camera's `PCLframeOut` (or LiDAR's `PCLstreamOut`) output to the `PCLframe` object `slamPoints` and its IMU output to `slamIMU` (`IMUstreamOut` for RGBD cameras and Livox). SLAM reads them through `PCLframeIn` and `IMUstreamIn`. The example declares input streams; it needs a sensor producer to populate them. Paths are relative to the process working directory. See [Geometry DataObjects](DataStreamGeometry.md) for the complete configuration mapping.
 
-`jsonCfg/glim_orbbec` contains CPU configuration templates adapted from GLIM 1.2.2, with its MIT license. You can also point `configPath` at a copy of `/home/kai/dev/glim/config`. In that copy, select the CPU odometry, sub-mapping and global-mapping JSON files in `config.json`; the upstream configuration selects GPU modules by default. Every `_GLIM` instance in one process must use the same configuration directory because GLIM configuration is global. Restart the process after editing those profile files. The supported web controls use per-instance constructor parameters and apply on the next session without replacing global configuration.
+`jsonCfg/glim_orbbec` contains CPU configuration templates adapted from GLIM 1.2.2, with its MIT license. You can also point `configPath` at a copy of `3rdparty/glim/config`. In that copy, select the CPU odometry, sub-mapping and global-mapping JSON files in `config.json`; the upstream configuration selects GPU modules by default. Every `_GLIM` instance in one process must use the same configuration directory because GLIM configuration is global. Restart the process after editing those profile files. The supported web controls use per-instance constructor parameters and apply on the next session without replacing global configuration.
 
 Before using a real sensor, set `T_lidar_imu` in `config_sensors.json` to its calibrated IMU-to-point-cloud transform. The `glim_orbbec` profile now contains the attached Gemini 335's factory IMU-to-native-depth transform: translation `[0.000246, 0.000065, -0.016948]` meters and identity rotation. This is device/frame-specific; RGB-aligned clouds require IMU-to-color calibration instead. Point coordinates must be in meters; acceleration in m/s² (including gravity); angular velocity in rad/s. Point-cloud and IMU timestamps must increase in nanoseconds and share one capture clock. `_Orbbec` uses device timestamps and separate 200 Hz IMU callbacks, avoiding sample loss and USB-arrival jitter from video framesets. Keep the input point cloud in a fixed sensor frame, and calibrate extrinsics against that frame. Do not feed the estimated pose back into the producer of its input `PCLframe`.
 
-Run `build/OpenKAI jsonCfg/GLIM_realSense.json` for a RealSense D455 with its embedded IMU. Enable `WITH_VISION`, `USE_OPENCV`, `USE_REALSENSE`, `WITH_SLAM`, and `USE_GLIM` when building. The independent `jsonCfg/glim_realSense` profile uses the same CPU odometry and IMU-enabled mapping modules as Orbbec. Open `http://localhost:8080/` and press Start; keep the camera stationary during initialization. Parameter saves update the `GLIM.parameters` object in the launch JSON; PLY exports go to `data/glim_realSense`.
+The independent `jsonCfg/glim_realSense` profile uses the same CPU odometry and IMU-enabled mapping modules as Orbbec. Open `http://localhost:8080/` and press Start; keep the camera stationary during initialization. Parameter saves update the `GLIM.parameters` object in the launch JSON; PLY exports go to `data/glim_realSense`.
 
 The RealSense launch captures native depth at 640×480/30 Hz, acceleration at 250 Hz and gyro at 200 Hz, matching the attached D455's supported profiles. Other models may require different `accelFPS`/`gyroFPS`; zero lets the SDK choose a supported rate. Color, alignment, and local image windows are disabled. `RS2_OPTION_GLOBAL_TIME_ENABLED` is disabled on the depth and motion sensors so both use the hardware capture clock. Do not enable it for only one sensor. The driver publishes point clouds in native depth optical coordinates (X right, Y down, Z forward), independently of color alignment.
 
@@ -168,13 +215,9 @@ saves GLIM's native finished map after tracking stops.
 
 ## Measuring performance
 
-Use the **GLIM: build optimized** VSCode task for live SLAM. It configures
-`build` as `RelWithDebInfo`, preserves the cached component switches, and builds
-`build/OpenKAI`. The **GLIM Scepter (optimized)** launch runs this task before
-starting GDB with `jsonCfg/GLIM_scepter.json`; enable the SDK first as described
-in the Scepter profile guide. The original Orbbec launch remains available. Debug (`-O0`) retains expensive Eigen
-and container operations in the point-cloud hot path; changing the thread's
-target FPS does not remove that work.
+Use `RelWithDebInfo` or `Release` for live SLAM. A Debug build (`-O0`) retains
+expensive Eigen and container operations in the point-cloud hot path. Raising
+the thread's target FPS cannot remove that work.
 
 The dedicated viewer transfers completed submaps and small pose updates when
 needed. DataObject `set` and `get` each copy their payloads, including all local
@@ -227,154 +270,3 @@ and a maximum IMU gap of 4.943 ms. This measures throughput in the camera's
 current scene; motion accuracy is a separate measurement. The subsequent
 hardware browser test also passed Start/Stop/Reset, retained submaps, map
 streaming, pose/FoV rendering and reconnect at 30.0 SLAM frames/s.
-
-# Installing the dependencies
-```bash
-sudo apt update
-sudo apt install --no-install-recommends \
-    libomp-dev libmetis-dev \
-    libfmt-dev libspdlog-dev \
-    libboost-serialization-dev \
-    libboost-filesystem-dev \
-    libboost-thread-dev \
-    libboost-program-options-dev \
-    libboost-date-time-dev \
-    libboost-timer-dev \
-    libboost-chrono-dev \
-    libboost-regex-dev \
-    libboost-random-dev \
-    libboost-graph-dev
-
-unset ROS_VERSION
-```
-
-```bash
-git clone --depth 1 --branch 4.3a1 https://github.com/borglab/gtsam.git
-```
-
-Edit
-```bash
-nano gtsam/gtsam/geometry/SL4.cpp
-```
-add near the top
-
-```cpp
-#include <cassert>
-```
-
-Edit
-```bash
-nano gtsam/gtsam/slam/FrobeniusFactor.h
-```
-
-Around lines 200–225, replace the evaluateError() implementation with this:
-```cpp
-Vector evaluateError(const T& T1, const T& T2, OptionalMatrixType H1,
-                     OptionalMatrixType H2) const override {
-  const bool computeJacobians = H1 || H2;
-
-  // predict T2*T1
-  typename T::Jacobian H_T21_T2;
-  const T hatT21 =
-      traits<T>::Between(T2, T1,
-                         computeJacobians ? &H_T21_T2 : nullptr);
-
-  // Calculate \hat T21 * T12_, which is predicted to be I_NxN
-  typename T::Jacobian H_pred_hat = T::Jacobian::Zero();
-  const T pred =
-      traits<T>::Compose(hatT21, T12_,
-                         computeJacobians ? &H_pred_hat : nullptr);
-
-  // Move to constructor
-  const MatrixN I = MatrixN::Identity();
-  const VectorD vecI = Eigen::Map<const VectorD>(I.data());
-
-  // Calculate error
-  Eigen::Matrix<double, Dim, T::dimension> H_vec_pred;
-  Vector error =
-      traits<T>::Vec(pred, computeJacobians ? &H_vec_pred : nullptr) - vecI;
-
-  // Do chain rule only when Jacobians were actually requested
-  if (computeJacobians) {
-    const auto H_error_hat21 = H_vec_pred * H_pred_hat;
-    if (H1) *H1 = H_error_hat21;
-    if (H2) *H2 = H_error_hat21 * H_T21_T2;
-  }
-
-  return error;
-}
-```
-
-Build
-```bash
-cd gtsam
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX=/usr/local \
-      -DCMAKE_INSTALL_LIBDIR=lib \
-      -DGTSAM_BUILD_TESTS=OFF \
-      -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF \
-      -DGTSAM_BUILD_TIMING_ALWAYS=OFF \
-      -DGTSAM_BUILD_UNSTABLE=ON \
-      -DGTSAM_BUILD_PYTHON=OFF \
-      -DGTSAM_INSTALL_MATLAB_TOOLBOX=OFF \
-      -DGTSAM_WITH_TBB=OFF \
-      -DGTSAM_USE_SYSTEM_EIGEN=ON \
-      -DEigen3_DIR=/usr/local/share/eigen3/cmake \
-      -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF ../
-
-make -j$(nproc)
-sudo make install
-sudo ldconfig
-```
-
-gtsam_points
-```bash
-git clone --depth 1 --branch v1.2.2 https://github.com/koide3/gtsam_points.git
-cd gtsam_points
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX=/usr/local \
-      -DCMAKE_INSTALL_LIBDIR=lib \
-      -DCMAKE_PREFIX_PATH=/usr/local \
-      -DEigen3_DIR=/usr/local/share/eigen3/cmake \
-      -DBUILD_WITH_CUDA=OFF \
-      -DBUILD_WITH_TBB=OFF \
-      -DBUILD_WITH_OPENMP=ON \
-      -DBUILD_WITH_MARCH_NATIVE=OFF \
-      -DBUILD_DEMO=OFF \
-      -DBUILD_EXAMPLE=OFF \
-      -DBUILD_TOOLS=OFF \
-      -DBUILD_TESTS=OFF \
-      -DBUILD_TESTS_PCL=OFF ../
-
-make -j$(nproc)
-sudo make install
-sudo ldconfig
-```
-
-
-GLIM
-```bash
-git clone --depth 1 --branch v1.2.2 https://github.com/koide3/glim.git
-cd glim
-mkdir build
-cd build
-
-unset ROS_VERSION
-cmake -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX=/usr/local \
-      -DCMAKE_INSTALL_LIBDIR=lib \
-      -DCMAKE_PREFIX_PATH=/usr/local \
-      -DEigen3_DIR=/usr/local/share/eigen3/cmake \
-      -DBUILD_WITH_CUDA=OFF \
-      -DBUILD_WITH_VIEWER=OFF \
-      -DBUILD_WITH_OPENCV=OFF \
-      -DBUILD_WITH_MARCH_NATIVE=OFF ../
-
-make -j$(nproc)
-sudo make install
-sudo ldconfig
-```

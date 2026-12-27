@@ -1,0 +1,18 @@
+diff --git a/3rdparty/glew/src/glew.c b/3rdparty/glew/src/glew.c
+index 967c5c9..e2aa99f 100644
+--- a/3rdparty/glew/src/glew.c
++++ b/3rdparty/glew/src/glew.c
+@@ -39,4 +39,12 @@
+ #if defined(GLEW_OSMESA)
+-#  define GLAPI extern
++#  ifndef GLAPI
++#    define GLAPI extern
++#  endif
++#  ifndef GLAPIENTRY
++#    define GLAPIENTRY
++#  endif
++#  ifndef APIENTRY
++#    define APIENTRY
++#  endif
+ #  include <GL/osmesa.h>
+ #elif defined(GLEW_EGL)

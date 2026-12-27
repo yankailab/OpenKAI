@@ -1,199 +1,36 @@
-# (Optional) OpenCV
+# OpenCV
 
-Install [Eigen 5](1-setup.md#eigen-5) first. Both configurations below select its
-installed CMake package; adjust `Eigen3_DIR` if using another installation prefix.
+Install the [OpenKAI prerequisites](1-setup.md), including the video packages
+for GStreamer and the desktop packages for GTK windows. Also run
 
-## General CMake configs for x86-64 machines
 ```bash
 sudo apt-get -y install libprotobuf-dev protobuf-compiler libgoogle-glog-dev
-git clone --branch 5.0.0 --depth 1 https://github.com/opencv/opencv.git
-git clone --branch 5.0.0 --depth 1 https://github.com/opencv/opencv_contrib.git
-cd opencv
-mkdir build && cd build
-cmake -DBUILD_CUDA_STUBS=OFF \
-      -DBUILD_DOCS=OFF \
-      -DBUILD_EXAMPLES=OFF \
-      -DBUILD_IPP_IW=OFF \
-      -DBUILD_ITT=OFF \
-      -DBUILD_JASPER=OFF \
-      -DBUILD_JAVA=OFF \
-      -DBUILD_JPEG=OFF \
-      -DBUILD_OPENEXR=OFF \
-      -DBUILD_PACKAGE=ON \
-      -DBUILD_PERF_TESTS=OFF \
-      -DBUILD_PNG=OFF \
-      -DBUILD_PROTOBUF=ON \
-      -DBUILD_SHARED_LIBS=ON \
-      -DBUILD_TBB=OFF \
-      -DBUILD_TESTS=OFF \
-      -DBUILD_TIFF=OFF \
-      -DBUILD_WEBP=OFF \
-      -DBUILD_WITH_DEBUG_INFO=OFF \
-      -DBUILD_WITH_DYNAMIC_IPP=OFF \
-      -DBUILD_ZLIB=OFF \
-      -DBUILD_opencv_java_bindings_generator=OFF \
-      -DBUILD_opencv_js=OFF \
-      -DBUILD_opencv_js_bindings_generator=OFF \
-      -DBUILD_opencv_objc_bindings_generator=OFF \
-      -DBUILD_opencv_python_bindings_generator=OFF \
-      -DBUILD_opencv_python_tests=OFF \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DENABLE_BUILD_HARDENING=OFF \
-      -DENABLE_FAST_MATH=ON \
-      -DENABLE_PRECOMPILED_HEADERS=OFF \
-      -DOPENCV_EXTRA_MODULES_PATH=../../opencv_contrib/modules \
-      -DOPENCV_GAPI_GSTREAMER=ON \
-      -DPROTOBUF_UPDATE_FILES=OFF \
-      -DWITH_1394=OFF \
-      -DWITH_ARAVIS=OFF \
-      -DWITH_CLP=OFF \
-      -DWITH_EIGEN=ON \
-      -DEigen3_DIR=/usr/local/share/eigen3/cmake \
-      -DWITH_FFMPEG=ON \
-      -DWITH_FREETYPE=OFF \
-      -DWITH_GDAL=OFF \
-      -DWITH_GDCM=OFF \
-      -DWITH_GPHOTO2=ON \
-      -DWITH_GSTREAMER=ON \
-      -DWITH_GTK=ON \
-      -DWITH_GTK_2_X=OFF \
-      -DWITH_HPX=OFF \
-      -DWITH_IPP=ON \
-      -DWITH_ITT=ON \
-      -DWITH_JASPER=ON \
-      -DWITH_JPEG=ON \
-      -DWITH_LAPACK=ON \
-      -DWITH_LIBREALSENSE=OFF \
-      -DWITH_MATLAB=OFF \
-      -DWITH_MFX=OFF \
-      -DWITH_OPENCL=ON \
-      -DWITH_OPENCLAMDBLAS=ON \
-      -DWITH_OPENCLAMDFFT=ON \
-      -DWITH_OPENCL_SVM=OFF \
-      -DWITH_OPENEXR=ON \
-      -DWITH_OPENGL=ON \
-      -DWITH_OPENMP=OFF \
-      -DWITH_OPENNI=OFF \
-      -DWITH_OPENNI2=OFF \
-      -DWITH_OPENVINO=OFF \
-      -DWITH_PNG=ON \
-      -DWITH_PROTOBUF=ON \
-      -DWITH_PTHREADS_PF=ON \
-      -DWITH_PVAPI=OFF \
-      -DWITH_QT=OFF \
-      -DWITH_TBB=ON \
-      -DWITH_TIFF=ON \
-      -DWITH_V4L=ON \
-      -DWITH_VA=OFF \
-      -DWITH_VA_INTEL=OFF \
-      -DWITH_VTK=ON \
-      -DWITH_WEBP=ON \
-      -DWITH_XIMEA=OFF \
-      -DWITH_XINE=OFF \
-      ../
-
-# (Optional) with CUDA
--DWITH_CUDA=ON \
--DCUDA_ARCH_BIN=8.6 \
--DCUDA_ARCH_PTX=8.6 \
--DCUDA_FAST_MATH=ON \
-
-make all -j$(nproc)
-sudo make install
-sudo ldconfig
 ```
 
-## For Jetson and Raspberry pi
+## Build with OpenCV
+
+From the OpenKAI repository root, enable OpenCV and the vision modules.
+
 ```bash
-sudo apt-get -y install libprotobuf-dev protobuf-compiler libgoogle-glog-dev
-git clone --branch 5.0.0 --depth 1 https://github.com/opencv/opencv.git
-git clone --branch 5.0.0 --depth 1 https://github.com/opencv/opencv_contrib.git
-cd opencv
-mkdir build && cd build
-cmake -DBUILD_CUDA_STUBS=OFF \
-      -DBUILD_DOCS=OFF \
-      -DBUILD_EXAMPLES=OFF \
-      -DBUILD_IPP_IW=OFF \
-      -DBUILD_ITT=OFF \
-      -DBUILD_JASPER=OFF \
-      -DBUILD_JAVA=OFF \
-      -DBUILD_JPEG=OFF \
-      -DBUILD_OPENEXR=OFF \
-      -DBUILD_PACKAGE=ON \
-      -DBUILD_PERF_TESTS=OFF \
-      -DBUILD_PNG=OFF \
-      -DBUILD_PROTOBUF=ON \
-      -DBUILD_SHARED_LIBS=ON \
-      -DBUILD_TBB=OFF \
-      -DBUILD_TESTS=OFF \
-      -DBUILD_TIFF=OFF \
-      -DBUILD_WEBP=OFF \
-      -DBUILD_WITH_DEBUG_INFO=OFF \
-      -DBUILD_WITH_DYNAMIC_IPP=OFF \
-      -DBUILD_ZLIB=OFF \
-      -DBUILD_opencv_java_bindings_generator=OFF \
-      -DBUILD_opencv_js=OFF \
-      -DBUILD_opencv_js_bindings_generator=OFF \
-      -DBUILD_opencv_objc_bindings_generator=OFF \
-      -DBUILD_opencv_python_bindings_generator=OFF \
-      -DBUILD_opencv_python_tests=OFF \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DENABLE_BUILD_HARDENING=OFF \
-      -DENABLE_FAST_MATH=ON \
-      -DENABLE_PRECOMPILED_HEADERS=OFF \
-      -DOPENCV_EXTRA_MODULES_PATH=../../opencv_contrib/modules \
-      -DOPENCV_GAPI_GSTREAMER=ON \
-      -DPROTOBUF_UPDATE_FILES=OFF \
-      -DWITH_1394=OFF \
-      -DWITH_ARAVIS=OFF \
-      -DWITH_CLP=OFF \
-      -DWITH_EIGEN=ON \
-      -DEigen3_DIR=/usr/local/share/eigen3/cmake \
-      -DWITH_FFMPEG=ON \
-      -DWITH_FREETYPE=OFF \
-      -DWITH_GDAL=OFF \
-      -DWITH_GDCM=OFF \
-      -DWITH_GPHOTO2=ON \
-      -DWITH_GSTREAMER=ON \
-      -DWITH_GTK=OFF \
-      -DWITH_GTK_2_X=OFF \
-      -DWITH_HPX=OFF \
-      -DWITH_IPP=OFF \
-      -DWITH_ITT=OFF \
-      -DWITH_JASPER=ON \
-      -DWITH_JPEG=ON \
-      -DWITH_LAPACK=ON \
-      -DWITH_LIBREALSENSE=OFF \
-      -DWITH_MATLAB=OFF \
-      -DWITH_MFX=OFF \
-      -DWITH_OPENCL=ON \
-      -DWITH_OPENCLAMDBLAS=ON \
-      -DWITH_OPENCLAMDFFT=ON \
-      -DWITH_OPENCL_SVM=OFF \
-      -DWITH_OPENEXR=ON \
-      -DWITH_OPENGL=ON \
-      -DWITH_OPENMP=OFF \
-      -DWITH_OPENNI=OFF \
-      -DWITH_OPENNI2=OFF \
-      -DWITH_OPENVINO=OFF \
-      -DWITH_PNG=ON \
-      -DWITH_PROTOBUF=ON \
-      -DWITH_PTHREADS_PF=ON \
-      -DWITH_PVAPI=OFF \
-      -DWITH_QT=OFF \
-      -DWITH_TBB=OFF \
-      -DWITH_TIFF=ON \
-      -DWITH_V4L=ON \
-      -DWITH_VA=OFF \
-      -DWITH_VA_INTEL=OFF \
-      -DWITH_VTK=OFF \
-      -DWITH_WEBP=ON \
-      -DWITH_XIMEA=OFF \
-      -DWITH_XINE=OFF \
-      ../
-
-make all -j$(nproc)
-sudo make install
-sudo ldconfig
+mkdir -p build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release -DUSE_OPENCV=ON -DWITH_VISION=ON
+cmake --build . --parallel 4
 ```
 
+CMake checks out OpenCV `5.0.0` in `3rdparty/opencv`, builds the shared
+libraries in Release mode against OpenKAI's local Eigen 5 and links them
+from `3rdparty/install`. The first configuration can take several minutes.
+
+| Additional OpenKAI options | Effect |
+| --- | --- |
+| `-DUSE_OPENCV_CONTRIB=ON` | Builds the matching `opencv_contrib` tag for background segmentation, tracking and extended object detection. |
+| `-DWITH_DETECTOR=ON` | Enables detector modules. Add contrib for ArUco and the single-object tracker. |
+| `-DUSE_CUDA=ON -DCUDA_ARCH=86` | Builds the CUDA modules from contrib. Install the CUDA toolkit first. Use the compute capability of the target GPU without the decimal point. |
+| `-DUSE_GPHOTO2=ON` | Builds the local gPhoto2 dependencies before configuring OpenCV. |
+
+## Platform defaults
+
+The desktop build requests GTK, IPP, ITT, TBB and VTK. CMake disables those
+features on ARM, including Jetson and Raspberry Pi. Both profiles request
+FFmpeg, GStreamer, OpenCL and V4L. OpenCV's configuration summary shows which
+backends it detected. The complete settings are in `cmake/OpenKAIOpenCV.cmake`.

@@ -25,6 +25,17 @@ cmake --build build/http-tests
 ctest --test-dir build/http-tests --output-on-failure
 ```
 
+## Check dependency setup
+
+On Linux, install the [base packages and Modbus prerequisites](1-setup.md)
+and run this test with network access. It creates a temporary source tree,
+checks the default Eigen checkout, enables Modbus and verifies the linked
+library path. It also reconfigures with Git network access disabled.
+
+```bash
+python3 test/run_dependency_tests.py
+```
+
 ## Tests against an OpenKAI build
 
 Configure the required modules with `BUILD_EXECUTABLE=ON` and

@@ -1,7 +1,10 @@
 # Build RTKLIB
 
+The standalone `str2str` tool can feed RTCM corrections into OpenKAI.
+It runs as a separate process and is optional for the navigation modules.
+
 ```bash
-git clone https://github.com/tomojitakasu/RTKLIB.git --branch rtklib_2.4.3
+git clone --depth 1 https://github.com/tomojitakasu/RTKLIB.git --branch rtklib_2.4.3
 cd RTKLIB/app/consapp/str2str/gcc
 make
 ```

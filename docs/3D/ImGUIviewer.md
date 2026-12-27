@@ -7,84 +7,37 @@ the module, `ImGUIbackend.*` handles the window/input backend, and
 `ImGUIglRenderer.*` renders its geometry with OpenGL. It reads the
 `_SelectableOctGridPCL` editor module, as does the browser viewer `_WebSelectableOctGrid`.
 
-## Dear ImGui Install
+## Build the viewer
 
-Dear ImGui is normally consumed directly from source. The recommended setup is to clone it once and pass its source root to OpenKAI with `IMGUI_DIR`.
+Install the [OpenKAI prerequisites](../1-setup.md), including Boost.
+`USE_IMGUI` fetches `3rdparty/imgui` and compiles its core and selected
+backends with OpenKAI. Enable both `WITH_UNIVERSE` and `WITH_UI` to register
+the viewer. The PLY reader and viewer work without Open3D.
 
-Clone Dear ImGui:
+### Ubuntu desktop
 
-```bash
-git clone --depth 1 https://github.com/ocornut/imgui.git
-```
-
-For Ubuntu desktop with GLFW/OpenGL:
+GLFW and desktop OpenGL are the defaults. Run from the repository root.
 
 ```bash
 sudo apt-get update
-sudo apt-get install libglfw3-dev libgl1-mesa-dev
-
-cd OpenKAI/build
-cmake \
-  -DWITH_UNIVERSE=ON \
-  -DUSE_IMGUI=ON \
-  -DIMGUI_DIR=$HOME/dev/imgui \
-  -DIMGUI_BACKEND=GLFW \
-  -DIMGUI_RENDERER=OPENGL \
-  ../
-make -j$(nproc)
+sudo apt-get install libglfw3-dev libgl1-mesa-dev libglew-dev
+cmake -S . -B build -DBUILD_EXECUTABLE=ON \
+  -DWITH_UNIVERSE=ON -DWITH_UI=ON -DUSE_IMGUI=ON
+cmake --build build --parallel 4
 ```
 
-For Raspberry Pi / embedded Linux with SDL2/OpenGL ES:
+### Raspberry Pi or embedded Linux
+
+For SDL2 and OpenGL ES, use the following commands from the repository root.
 
 ```bash
 sudo apt-get update
 sudo apt-get install libsdl2-dev libgles2-mesa-dev
-
-cd OpenKAI/build
-cmake \
-  -DWITH_UNIVERSE=ON \
-  -DUSE_IMGUI=ON \
-  -DIMGUI_DIR=$HOME/dev/imgui \
-  -DIMGUI_BACKEND=SDL2 \
-  -DIMGUI_RENDERER=OPENGLES \
-  ../
-make -j$(nproc)
+cmake -S . -B build -DBUILD_EXECUTABLE=ON \
+  -DWITH_UNIVERSE=ON -DWITH_UI=ON -DUSE_IMGUI=ON \
+  -DIMGUI_BACKEND=SDL2 -DIMGUI_RENDERER=OPENGLES
+cmake --build build --parallel 4
 ```
-
-
-## Build Options
-
-The viewer is optional and is enabled with:
-
-```bash
-mkdir -p build
-cd build
-cmake \
-  -DWITH_UNIVERSE=ON \
-  -DUSE_IMGUI=ON \
-  -DIMGUI_DIR=/path/to/imgui \
-  -DIMGUI_BACKEND=GLFW \
-  -DIMGUI_RENDERER=OPENGL \
-  ../
-make -j$(nproc)
-```
-
-`USE_OPEN3D` is not required for the viewer or `_PCLfile` PLY input. Optional
-Open3D-backed processing and registration modules remain separate.
-
-When using `IMGUI_DIR`, OpenKAI compiles ImGui and the selected backend sources directly. When using `IMGUI_INCLUDE_DIR` and `IMGUI_LIBRARIES`, OpenKAI links the core ImGui library and compiles backend sources if their `.cpp` files are available in `IMGUI_BACKENDS_DIR`.
-
-Available backend options:
-
-| Option | Values | Notes |
-| --- | --- | --- |
-| `IMGUI_BACKEND` | `GLFW`, `SDL2` | Window/input backend. `GLFW` is a good Ubuntu desktop default. `SDL2` is useful on embedded Linux images where SDL is already integrated. |
-| `IMGUI_RENDERER` | `OPENGL`, `OPENGLES` | `OPENGL` targets desktop GL. `OPENGLES` targets OpenGL ES 3 style contexts, usually better for Raspberry Pi and embedded GPUs. |
-| `IMGUI_DIR` | path | Dear ImGui source root containing `imgui.cpp` and `backends/`. This is the recommended setup. |
-| `IMGUI_INCLUDE_DIR` | path | Alternative include directory when using a packaged/prebuilt ImGui. |
-| `IMGUI_BACKENDS_DIR` | path | Alternative backend include/source directory when using a packaged/prebuilt ImGui. |
-| `IMGUI_LIBRARIES` | libraries | Optional prebuilt ImGui library or libraries. If omitted and `IMGUI_DIR` is set, OpenKAI compiles the ImGui source files directly. |
-
 
 ## Module Config
 

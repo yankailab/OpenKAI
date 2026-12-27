@@ -3,14 +3,17 @@
 include(CMakeFindDependencyMacro)
 
 # These conditions describe the installed library, not the consumer's options.
-find_dependency(Eigen3 5 CONFIG)
+find_dependency(Eigen3 5 CONFIG PATHS "@Eigen3_DIR@" NO_DEFAULT_PATH)
 
 if(@WITH_NET@ OR @WITH_UNIVERSE@ OR (@WITH_IO@ AND @USE_WSSERVER@))
   find_dependency(Boost 1.70 CONFIG)
 endif()
 
 if(@WITH_SLAM@ AND @USE_GLIM@)
-  find_dependency(glim CONFIG)
+  find_dependency(GTSAM CONFIG PATHS "@OPENKAI_PREFIX@" NO_DEFAULT_PATH)
+  find_dependency(GTSAM_UNSTABLE CONFIG PATHS "@OPENKAI_PREFIX@" NO_DEFAULT_PATH)
+  find_dependency(gtsam_points CONFIG PATHS "@OPENKAI_PREFIX@" NO_DEFAULT_PATH)
+  find_dependency(glim CONFIG PATHS "@glim_DIR@" NO_DEFAULT_PATH)
 endif()
 
 if(@USE_IMGUI@)
@@ -25,8 +28,17 @@ if(@USE_IMGUI@)
   endif()
 endif()
 
+if(@USE_OPEN3D@)
+  find_dependency(Open3D CONFIG PATHS "@Open3D_DIR@" NO_DEFAULT_PATH)
+endif()
+
+if(@USE_ORBBEC@)
+  find_dependency(OrbbecSDK CONFIG PATHS "@OrbbecSDK_DIR@" NO_DEFAULT_PATH)
+endif()
+
 if(@USE_OPENCV@)
-  find_dependency(OpenCV 5 CONFIG COMPONENTS @OpenKAI_OPENCV_COMPONENTS@)
+  find_dependency(OpenCV 5 CONFIG COMPONENTS @OpenKAI_OPENCV_COMPONENTS@
+    PATHS "@OpenCV_DIR@" NO_DEFAULT_PATH)
 endif()
 
 if(@USE_OPENCL@)
@@ -38,11 +50,11 @@ if("@USE_PCL@")
 endif()
 
 if(@USE_REALSENSE@)
-  find_dependency(realsense2 2.58.4 CONFIG)
+  find_dependency(realsense2 2.58.4 EXACT CONFIG PATHS "@realsense2_DIR@" NO_DEFAULT_PATH)
 endif()
 
 if(@USE_SPOR_SENSOR_SDK@)
-  find_dependency(SporSensorSDK CONFIG)
+  find_dependency(SporSensorSDK CONFIG PATHS "@SporSensorSDK_DIR@" NO_DEFAULT_PATH)
 endif()
 
 if(NOT TARGET OpenKAI::OpenKAI)

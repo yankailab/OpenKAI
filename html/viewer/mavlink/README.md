@@ -3,6 +3,8 @@
 Run from the repository root:
 
 ```sh
+cmake -S . -B build -DBUILD_EXECUTABLE=ON -DWITH_UNIVERSE=ON \
+  -DUSE_MAVLINK=ON -DWITH_IO=ON -DWITH_PROTOCOL=ON
 cmake --build build -j2
 build/OpenKAI jsonCfg/WebMavlinkStream.json
 ```
@@ -20,8 +22,7 @@ For an existing OpenKAI application, copy the `viewer` object into its launch
 configuration and set `viewer.MavlinkStream` to its existing `MavlinkStream`
 data object. It can share that object with other consumers without consuming
 messages. The module is registered with `WITH_UNIVERSE=ON` and `USE_MAVLINK=ON`.
-Set `MAVLINK_DIR` to an external `c_library_v2` checkout; see the
-[MAVLink setup](../../../docs/1-setup.md#optional-mavlink).
+CMake fetches the [MAVLink headers](../../../docs/1-setup.md#build-options) into `3rdparty/c_library_v2`.
 The standalone example also needs `WITH_IO=ON` and
 `WITH_PROTOCOL=ON`. `USE_WSSERVER` is not required for this viewer's Beast-based
 HTTP/WebSocket transport.

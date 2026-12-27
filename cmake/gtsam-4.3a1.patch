@@ -1,0 +1,51 @@
+diff --git a/gtsam/geometry/SL4.cpp b/gtsam/geometry/SL4.cpp
+index 3f1509f..7191834 100644
+--- a/gtsam/geometry/SL4.cpp
++++ b/gtsam/geometry/SL4.cpp
+@@ -5,4 +5,5 @@
+  */
+
++#include <cassert>
+ #include <gtsam/geometry/SL4.h>
+
+diff --git a/gtsam/slam/FrobeniusFactor.h b/gtsam/slam/FrobeniusFactor.h
+index 93e74e2..fb42485 100644
+--- a/gtsam/slam/FrobeniusFactor.h
++++ b/gtsam/slam/FrobeniusFactor.h
+@@ -200,11 +200,14 @@ class FrobeniusBetweenFactorNL : public NoiseModelFactorN<T, T> {
+   Vector evaluateError(const T& T1, const T& T2, OptionalMatrixType H1,
+                        OptionalMatrixType H2) const override {
++    const bool computeJacobians = H1 || H2;
+     // predict T2*T1
+     typename T::Jacobian H_T21_T2;
+-    const T hatT21 = traits<T>::Between(T2, T1, H1 ? &H_T21_T2 : nullptr);
++    const T hatT21 = traits<T>::Between(T2, T1,
++                                         computeJacobians ? &H_T21_T2 : nullptr);
+
+     // Calculate \hat T21 * T12_, which is predicted to be I_NxN
+-    typename T::Jacobian H_pred_hat;
+-    const T pred = traits<T>::Compose(hatT21, T12_, H1 ? &H_pred_hat : nullptr);
++    typename T::Jacobian H_pred_hat = T::Jacobian::Zero();
++    const T pred = traits<T>::Compose(hatT21, T12_,
++                                      computeJacobians ? &H_pred_hat : nullptr);
+
+     // Move to constructor
+@@ -214,10 +217,12 @@ class FrobeniusBetweenFactorNL : public NoiseModelFactorN<T, T> {
+     // Calculate error
+     Eigen::Matrix<double, Dim, T::dimension> H_vec_pred;
+-    Vector error = traits<T>::Vec(pred, H1 ? &H_vec_pred : nullptr) - vecI;
+-
+-    // Do chain rule
+-    const auto H_error_hat21 = H_vec_pred * H_pred_hat;
+-    if (H1) *H1 = H_error_hat21;  // H_pred_T1 is identity
+-    if (H2) *H2 = H_error_hat21 * H_T21_T2;
++    Vector error =
++        traits<T>::Vec(pred, computeJacobians ? &H_vec_pred : nullptr) - vecI;
++
++    if (computeJacobians) {
++      const auto H_error_hat21 = H_vec_pred * H_pred_hat;
++      if (H1) *H1 = H_error_hat21;  // H_pred_T1 is identity
++      if (H2) *H2 = H_error_hat21 * H_T21_T2;
++    }
+     return error;
+   }

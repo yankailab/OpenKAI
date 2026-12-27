@@ -4,61 +4,32 @@
 
 ## Dependencies
 
-Install the normal OpenKAI OpenCV dependencies first, then install ONNX Runtime C/C++.
-
-### Ubuntu desktop x86-64
-
-```bash
-sudo apt update
-sudo apt install -y build-essential cmake wget tar
-
-ORT_VERSION=1.26.0
-ORT_ARCH=x64
-wget https://github.com/microsoft/onnxruntime/releases/download/v${ORT_VERSION}/onnxruntime-linux-${ORT_ARCH}-${ORT_VERSION}.tgz
-tar xf onnxruntime-linux-${ORT_ARCH}-${ORT_VERSION}.tgz
-sudo rm -rf /usr/local/include/onnxruntime
-sudo mkdir -p /usr/local/include/onnxruntime
-sudo cp -r onnxruntime-linux-${ORT_ARCH}-${ORT_VERSION}/include/* /usr/local/include/onnxruntime/
-sudo cp onnxruntime-linux-${ORT_ARCH}-${ORT_VERSION}/lib/libonnxruntime.so* /usr/local/lib/
-sudo ldconfig
-```
-
-### Raspberry Pi 64-bit OS
-
-Use the `aarch64` ONNX Runtime package on Raspberry Pi OS 64-bit or Ubuntu Server 64-bit.
+Install the [OpenCV prerequisites](opencv.md). OpenKAI fetches OpenCV from
+Git. ONNX Runtime uses a separate Linux binary release. If the C++ headers
+and library are already installed, skip this step. Otherwise, extract the
+archive locally from the OpenKAI root.
 
 ```bash
 sudo apt update
 sudo apt install -y build-essential cmake wget tar
 
-ORT_VERSION=1.26.0
-ORT_ARCH=aarch64
-wget https://github.com/microsoft/onnxruntime/releases/download/v${ORT_VERSION}/onnxruntime-linux-${ORT_ARCH}-${ORT_VERSION}.tgz
-tar xf onnxruntime-linux-${ORT_ARCH}-${ORT_VERSION}.tgz
-sudo rm -rf /usr/local/include/onnxruntime
-sudo mkdir -p /usr/local/include/onnxruntime
-sudo cp -r onnxruntime-linux-${ORT_ARCH}-${ORT_VERSION}/include/* /usr/local/include/onnxruntime/
-sudo cp onnxruntime-linux-${ORT_ARCH}-${ORT_VERSION}/lib/libonnxruntime.so* /usr/local/lib/
-sudo ldconfig
+ORT_ARCH=x64  # Use aarch64 on 64-bit Raspberry Pi OS or Ubuntu ARM64.
+archive="onnxruntime-linux-${ORT_ARCH}-1.26.0.tgz"
+mkdir -p 3rdparty/onnxruntime
+wget "https://github.com/microsoft/onnxruntime/releases/download/v1.26.0/$archive" \
+    -O "3rdparty/$archive"
+tar -xzf "3rdparty/$archive" -C 3rdparty/onnxruntime --strip-components=1
 ```
-
-If your Pi uses a 32-bit OS, install a 64-bit OS first or build ONNX Runtime from source for that target.
 
 ## Build OpenKAI
 
-Enable OpenCV, detectors, vision, and ONNX Runtime:
+Enable OpenCV, detectors, vision, and ONNX Runtime.
 
 ```bash
-mkdir -p build
-cd build
-cmake .. \
-  -DUSE_OPENCV=ON \
-  -DUSE_ONNXRUNTIME=ON \
-  -DWITH_DETECTOR=ON \
-  -DWITH_VISION=ON \
-  -DONNXRuntime_include=/usr/local/include/onnxruntime \
-  -DONNXRuntime_lib=/usr/local/lib
-make -j$(nproc)
+cmake -S . -B build -DBUILD_EXECUTABLE=ON \
+  -DUSE_OPENCV=ON -DUSE_ONNXRUNTIME=ON \
+  -DWITH_DETECTOR=ON -DWITH_VISION=ON
+cmake --build build --parallel 4
 ```
 
 ## Export A YOLO26 ONNX Model

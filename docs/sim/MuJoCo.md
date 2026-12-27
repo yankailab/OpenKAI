@@ -6,9 +6,9 @@ renderer. Both use [Filament](https://mujoco.readthedocs.io/en/stable/programmin
 for physically based rendering.
 
 For **OpenKAI embedding**, install the prerequisites and go directly to
-[Build MuJoCo with Filament](#build-mujoco-with-filament). The source checkout
-is `$HOME/dev/mujoco`, alongside `$HOME/dev/OpenKAI`. The prebuilt archive is
-optional and useful for trying Studio or rendering a PNG.
+[Build MuJoCo with Filament](#build-mujoco-with-filament). CMake fetches the
+source and builds MuJoCo in OpenKAI's `3rdparty/` tree. The standalone
+archive is optional for trying Studio or rendering a PNG.
 
 ## Install prerequisites
 
@@ -145,62 +145,32 @@ sudo apt-get install -y build-essential cmake git pkg-config python3 \
 
 ### Configure and build
 
-Use a separate source directory. CMake downloads the Filament revision selected
-by MuJoCo and the other dependencies, so keep the network connected during
-configuration. Enable the examples to build `render` alongside Studio.
+Install the [OpenKAI prerequisites](../1-setup.md) and run from the OpenKAI
+repository root.
 
 ```bash
-mkdir -p "$HOME/dev"
-cd "$HOME/dev"
-git clone --depth 1 --branch 4.1.0 https://github.com/google-deepmind/mujoco.git mujoco
+cmake -S . -B build-mujoco -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_EXECUTABLE=ON -DUSE_MUJOCO=ON
+cmake --build build-mujoco --parallel 4
 ```
 
-Run the following commands after the clone completes. With GCC 15,
-`-Wno-error=pedantic` keeps the anonymous-struct diagnostics from Filament's
-math headers as warnings when compiling MuJoCo's `render` sample.
-
-```bash
-cd "$HOME/dev/mujoco"
-mkdir -p build
-cd build
-
-cmake ../ -G "Unix Makefiles" \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_C_COMPILER=/usr/bin/gcc \
-    -DCMAKE_CXX_COMPILER=/usr/bin/g++ \
-    -DCMAKE_CXX_FLAGS="-Wno-error=deprecated-declarations -Wno-error=pedantic" \
-    -DCMAKE_EXE_LINKER_FLAGS=-Wl,--no-as-needed \
-    -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
-    -DUSE_STATIC_LIBCXX=OFF \
-    -DMUJOCO_USE_FILAMENT=ON \
-    -DMUJOCO_BUILD_STUDIO=ON \
-    -DMUJOCO_BUILD_EXAMPLES=ON \
-    -DMUJOCO_BUILD_SIMULATE=OFF \
-    -DMUJOCO_BUILD_TESTS=OFF \
-    -DMUJOCO_TEST_PYTHON_UTIL=OFF \
-    -DFILAMENT_SUPPORTS_VULKAN=ON \
-    -DFILAMENT_SUPPORTS_WAYLAND=OFF \
-    -DFILAMENT_BUILD_TESTING=OFF &&
-make all -j$(nproc)
-```
-
-Filament compilation can use a lot of RAM. On a 32 GB machine with 32 logical
-CPUs, use `make all -j14` to limit peak memory. If the compiler runs out of
-memory, resume with `make all -j4` in the same directory.
+CMake clones the `4.1.0` tag into `3rdparty/mujoco` and builds it under
+`3rdparty/build/mujoco`. Keep network access available while MuJoCo fetches
+its Filament revision and other dependencies. The Release build includes
+Studio and the `render` sample, enables Vulkan and disables native Wayland.
+The compiler and linker settings are in `cmake/OpenKAIMuJoCo.cmake`.
+Reduce `OPENKAI_JOBS` if Filament compilation exhausts memory.
 
 ### Check the source build
 
 ```bash
-cd "$HOME/dev/mujoco/build"
-ls lib/libmujoco.so lib/libmujoco_filament.a lib/libbluevk.a \
-    bin/assets/ibl.ktx bin/assets/pbr.filamat bin/mujoco_studio bin/render
+ls 3rdparty/build/mujoco/lib/{libmujoco.so,libmujoco_filament.a,libbluevk.a}
+ls 3rdparty/build/mujoco/bin/{assets/ibl.ktx,assets/pbr.filamat,mujoco_studio,render}
 ```
 
-Keep the source and build directories. The [C++ sample](https://github.com/google-deepmind/mujoco/blob/4.1.0/sample/CMakeLists.txt)
-links `mujoco::mujoco` and `mujoco::filament` in the same CMake build and copies
-the compiled materials and lighting data to `bin/assets/`. MuJoCo 4.1.0's
-installed CMake package exports the core library only. A separate project using
-`find_package(mujoco)` alone will lack the `mujoco::filament` target.
+MuJoCo's installed package exports only the physics library. OpenKAI links
+the matching static renderer archives from the build tree and copies the
+compiled lighting data and materials into `build-mujoco/assets/`.
 
 ### Use Vulkan on a Wayland desktop
 
@@ -210,9 +180,9 @@ so Filament accepts this handle. Select SDL's X11 driver for Studio to use
 XWayland and request Vulkan explicitly.
 
 ```bash
-cd "$HOME/dev/mujoco"
+cd 3rdparty/mujoco
 SDL_VIDEODRIVER=x11 VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json \
-    ./build/bin/mujoco_studio model/plastic/torsion.xml --gfx=vulkan
+    ../build/mujoco/bin/mujoco_studio model/plastic/torsion.xml --gfx=vulkan
 ```
 
 Check the terminal for `FEngine resolved backend: Vulkan` and the expected
@@ -228,30 +198,12 @@ Register the `filament:` asset provider first, as in
 [`RegisterFilamentAssetProvider()`](https://github.com/google-deepmind/mujoco/blob/4.1.0/sample/render.cc).
 Use `mjrf_getRendererInfo` to check for `filament` and `vulkan` at runtime.
 
-## Link OpenKAI
+## Check OpenKAI linkage
 
-`USE_MUJOCO` defaults to `OFF`. Enable it in a separate build directory to
-check the library and executable without changing your usual build. Install
-the [OpenKAI prerequisites](../1-setup.md) first.
+From the OpenKAI repository root, check the build outputs.
 
 ```bash
-cd "$HOME/dev/OpenKAI"
-mkdir -p build-mujoco
 cd build-mujoco
-cmake ../ -G "Unix Makefiles" \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DBUILD_EXECUTABLE=ON \
-    -DUSE_MUJOCO=ON \
-    -DMUJOCO_DIR="$HOME/dev/mujoco" &&
-make all -j$(nproc)
-```
-
-The default source path is the sibling `mujoco` directory. Set
-`-DMUJOCO_BUILD_DIR=/path/to/build` for a custom build location. OpenKAI uses
-the matching static renderer libraries and copies the compiled materials and
-lighting data to `assets/` next to the build outputs.
-
-```bash
 ldd -r ./libOpenKAI.so
 nm --defined-only ./libOpenKAI.so | grep ' mjrf_createContext$'
 ls assets/pbr.filamat assets/ibl.ktx

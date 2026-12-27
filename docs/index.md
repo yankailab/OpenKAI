@@ -19,7 +19,7 @@ hero:
       link: https://github.com/yankailab/OpenKAI
 features:
   - title: Set up OpenKAI
-    details: Install dependencies, configure modules, and prepare your development environment.
+    details: Install system packages and select modules. CMake prepares repository dependencies locally.
     link: /1-setup
     linkText: Setup and installation
   - title: Develop and integrate
@@ -42,7 +42,7 @@ features:
 | Tools and operation | [Tools](./4-tools.md) · [Nginx](./5-nginx.md) · [Testing](./6-test.md) · [Deployment](./7-deploy.md) |
 | Development | [C++ style](./coding_style.md) · [Timestamp units](./time_units.md) · [DataObjects](./DataStreamGeometry.md) |
 | Vision | [OpenCV](./opencv.md) · [YOLO26 detection](./YOLO26detectONNX.md) · [YOLO26 depth](./YOLO26depthEstONNX.md) |
-| Mapping and 3D | [GLIM](./GLIM.md) · [Open3D](./open3D.md) · [Browser viewer](./3D/WebViewer3D.md) · [Dear ImGui viewer](./3D/ImGUIviewer.md) |
+| Mapping and 3D | [GLIM](./GLIM.md) · [Open3D](./open3D.md) · [Browser viewer](./3D/WebViewer3D.md) · [Dear ImGui viewer](./3D/ImGUIviewer.md) · [MuJoCo](./sim/MuJoCo.md) |
 | Navigation | [ArduPilot](./ArduPilot/AP_dev_setup.md) · [RTKLIB](./rtklib.md) · [Unicore receivers](./unicore.md) |
 | Contribute | [Write documentation](./contribute/docs.md) · [Hosting and domain setup](./contribute/hosting.md) |
 

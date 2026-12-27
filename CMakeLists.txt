@@ -10,9 +10,11 @@ option(USE_DYNAMIXEL "Use Dynamixel" OFF)
 option(USE_FTSERVO "Use the external FTServo_Linux servo library" OFF)
 option(USE_IMGUI "Use Dear ImGui 3D viewer" OFF)
 option(USE_GLIM "Use GLIM SLAM" OFF)
+option(USE_GPHOTO2 "Build the local gphoto2 library and command-line tools" OFF)
 option(USE_GLOG "Use glog" ON)
 option(USE_JETSON_INFERENCE "Use Jetson Inference" OFF)
 option(USE_LIBMODBUS "Use libmodbus" OFF)
+option(USE_M4RI "Use M4RI" OFF)
 option(USE_MAVLINK "Use MAVLink" OFF)
 option(USE_MUJOCO "Link the local MuJoCo build with Filament rendering" OFF)
 option(USE_OPEN3D "Use Open3D" OFF)
@@ -51,8 +53,53 @@ option(WITH_UI "" OFF)
 option(WITH_UNIVERSE "" OFF)
 option(WITH_VISION "" OFF)
 
+# Compile-time requirements of samples/AProver_LiDAR.
+if(BUILD_SAMPLES)
+  set(WITH_ARDUPILOT ON)
+  set(WITH_AUTOPILOT ON)
+  set(WITH_IO ON)
+  set(WITH_NAVIGATION ON)
+  set(WITH_PROTOCOL ON)
+  set(WITH_UNIVERSE ON)
+  set(USE_MAVLINK ON)
+endif()
+
+# All modules
+if(WITH_ALL_MODULES)
+  set(USE_OPENCV ON)
+  set(USE_OPENCV_CONTRIB ON)
+  set(WITH_ACTUATOR ON)
+  set(WITH_AUTOPILOT ON)
+  set(WITH_ARDUPILOT ON)
+  set(WITH_CONTROL ON)
+  set(WITH_DETECTOR ON)
+  set(WITH_FILE ON)
+  set(WITH_FILTER ON)
+  set(WITH_IO ON)
+  set(WITH_NAVIGATION ON)
+  set(WITH_NET ON)
+  set(WITH_PROTOCOL ON)
+  set(WITH_SENSOR ON)
+  set(WITH_SLAM ON)
+  set(WITH_SOLVER ON)
+  set(WITH_SWARM ON)
+  set(WITH_UI ON)
+  set(WITH_UNIVERSE ON)
+  set(WITH_VISION ON)
+endif()
+
+if(USE_OPENCV_CONTRIB)
+  set(USE_OPENCV ON)
+endif()
+
+include(cmake/OpenKAIThirdParty.cmake)
+openkai_clone(eigen https://gitlab.com/libeigen/eigen.git TAG 5.0.1)
+openkai_build(eigen ARGS
+  -DEIGEN_BUILD_BLAS=OFF -DEIGEN_BUILD_LAPACK=OFF
+  -DEIGEN_BUILD_TESTING=OFF -DBUILD_TESTING=OFF)
+set(Eigen3_DIR "${OPENKAI_PREFIX}/share/eigen3/cmake")
 # Eigen 5 retains the Eigen3 package name and Eigen3::Eigen target.
-find_package(Eigen3 5 REQUIRED CONFIG)
+find_package(Eigen3 5 REQUIRED CONFIG NO_DEFAULT_PATH)
 message(STATUS "Found Eigen ${Eigen3_VERSION}: ${Eigen3_DIR}")
 
 set(CMAKE_CXX_STANDARD 17)
@@ -73,9 +120,9 @@ if(ENABLE_NATIVE_ARCH)
     add_compile_options(-march=native)
 endif()
 
-set(OpenKAI_definitions "")
-set(OpenKAI_libDir /usr/lib /usr/local/lib)
-set(OpenKAI_include /usr/local/include /usr/include)
+set(OpenKAI_install_rpath "${OPENKAI_PREFIX}/lib")
+set(OpenKAI_libDir "")
+set(OpenKAI_include "")
 set(OpenKAI_lib pthread uuid Eigen3::Eigen gsl gslcblas m ncurses ssl crypto rt uvc usb-1.0)
 
 # Common
@@ -178,30 +225,6 @@ list(APPEND OpenKAI_cpp
 )
 endif()
 
-# All modules
-if(WITH_ALL_MODULES)
-  set(USE_OPENCV ON CACHE BOOL "" FORCE)
-  set(USE_OPENCV_CONTRIB ON CACHE BOOL "" FORCE)
-  set(WITH_ACTUATOR ON CACHE BOOL "" FORCE)
-  set(WITH_AUTOPILOT ON CACHE BOOL "" FORCE)
-  set(WITH_ARDUPILOT ON CACHE BOOL "" FORCE)
-  set(WITH_CONTROL ON CACHE BOOL "" FORCE)
-  set(WITH_DETECTOR ON CACHE BOOL "" FORCE)
-  set(WITH_FILE ON CACHE BOOL "" FORCE)
-  set(WITH_FILTER ON CACHE BOOL "" FORCE)
-  set(WITH_IO ON CACHE BOOL "" FORCE)
-  set(WITH_NAVIGATION ON CACHE BOOL "" FORCE)
-  set(WITH_NET ON CACHE BOOL "" FORCE)
-  set(WITH_PROTOCOL ON CACHE BOOL "" FORCE)
-  set(WITH_SENSOR ON CACHE BOOL "" FORCE)
-  set(WITH_SLAM ON CACHE BOOL "" FORCE)
-  set(WITH_SOLVER ON CACHE BOOL "" FORCE)
-  set(WITH_SWARM ON CACHE BOOL "" FORCE)
-  set(WITH_UI ON CACHE BOOL "" FORCE)
-  set(WITH_UNIVERSE ON CACHE BOOL "" FORCE)
-  set(WITH_VISION ON CACHE BOOL "" FORCE)
-endif()
-
 # Boost networking is shared by WebSocket IO, HTTP servers and web viewers.
 if(WITH_NET OR WITH_UNIVERSE OR (WITH_IO AND USE_WSSERVER))
   find_package(Boost 1.70 CONFIG REQUIRED)
@@ -283,15 +306,13 @@ if(WITH_ACTUATOR)
     if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
       message(FATAL_ERROR "USE_FTSERVO requires Linux (FTServo_Linux serial transport)")
     endif()
-    set(FTSERVO_ROOT "FTServo_Linux" CACHE PATH
-      "Path to the FTServo_Linux source checkout")
-    get_filename_component(FTSERVO_ROOT "${FTSERVO_ROOT}" ABSOLUTE
-      BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+    openkai_clone(FTServo_Linux https://github.com/ftservo/FTServo_Linux.git)
+    set(ftservo_src "${OPENKAI_3RDPARTY}/FTServo_Linux/src")
     # Compile the upstream sources as part of OpenKAI; no separate SDK build.
     file(GLOB FTServo_sources CONFIGURE_DEPENDS
-      "${FTSERVO_ROOT}/src/*.cpp" "${FTSERVO_ROOT}/src/*.h")
+      "${ftservo_src}/*.cpp" "${ftservo_src}/*.h")
     add_definitions(-DUSE_FTSERVO)
-    list(APPEND OpenKAI_include "${FTSERVO_ROOT}/src")
+    list(APPEND OpenKAI_include "${ftservo_src}")
     list(APPEND OpenKAI_cpp src/Actuator/_FTservo.cpp ${FTServo_sources})
   endif()
   if(USE_XARM)
@@ -306,11 +327,11 @@ if(WITH_AUTOPILOT)
   file(GLOB_RECURSE Autopilot_cpp src/Autopilot/*.cpp src/Autopilot/*.cc src/Autopilot/*.c)
   # ArduPilot sources are selected with their dependencies below.
   list(FILTER Autopilot_cpp EXCLUDE REGEX "/FC/ArduPilot/")
-  list(APPEND OpenKAI_cpp
-	${Autopilot_cpp}
-	src/Autopilot/Ground/_ApDrive.cpp
-  )
-
+  list(APPEND OpenKAI_cpp ${Autopilot_cpp})
+  # _ApDrive needs the base class even without the hardware actuators.
+  if(NOT WITH_ACTUATOR)
+    list(APPEND OpenKAI_cpp src/Actuator/_ActuatorBase.cpp)
+  endif()
 endif()
 
 if(WITH_ARDUPILOT AND USE_MAVLINK)
@@ -341,8 +362,6 @@ if(WITH_ARDUPILOT AND USE_MAVLINK)
 		src/Autopilot/FC/ArduPilot/_APmav_RTCM.cpp
 		src/Autopilot/FC/ArduPilot/_APmav_visionEstimate.cpp
     )
-  endif()
-  if(WITH_SWARM)
   endif()
 endif()
 
@@ -613,12 +632,19 @@ if(USE_CUDA)
   add_definitions(-DUSE_CUDA)
   set(CUDA_include "/usr/local/cuda/include" CACHE STRING "")
   set(OpenKAI_include ${OpenKAI_include} ${CUDA_include})
-  set(CUDA_ARCH "72" CACHE STRING "")
+  if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm|aarch64|ARM)")
+    set(default_cuda_arch 72)
+  else()
+    set(default_cuda_arch 86)
+  endif()
+  set(CUDA_ARCH "${default_cuda_arch}" CACHE STRING "CUDA compute capability, e.g. 86")
 endif()
 
-if(USE_DYNAMIXEL)
-  add_definitions(-DUSE_DYNAMIXEL)
-  set(OpenKAI_lib ${OpenKAI_lib} dxl_x64_cpp)
+if(USE_GPHOTO2)
+  openkai_clone(libgphoto2 https://github.com/gphoto/libgphoto2.git TAG libgphoto2-2_5_31-release)
+  openkai_autotools(libgphoto2)
+  openkai_clone(gphoto2 https://github.com/gphoto/gphoto2.git TAG gphoto2-2_5_28-release)
+  openkai_autotools(gphoto2)
 endif()
 
 if(USE_GLOG)
@@ -627,7 +653,9 @@ if(USE_GLOG)
 endif()
 
 if(WITH_SLAM AND USE_GLIM)
-  find_package(glim REQUIRED CONFIG)
+  include(cmake/OpenKAIGLIM.cmake)
+  set(glim_DIR "${OPENKAI_PREFIX}/lib/cmake/glim")
+  find_package(glim REQUIRED CONFIG NO_DEFAULT_PATH)
   add_definitions(-DUSE_GLIM)
   list(APPEND OpenKAI_lib glim::glim)
   if(USE_SCEPTER_SDK AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -638,14 +666,7 @@ if(WITH_SLAM AND USE_GLIM)
     list(APPEND OpenKAI_lib
       "-Wl,--push-state,--no-as-needed" spdlog::spdlog "-Wl,--pop-state")
   endif()
-  # Standalone GLIM installs headers under include/glim, while some releases
-  # export include/glim as their include root with an additional nested directory.
-  get_target_property(OpenKAI_GLIM_INCLUDE_HINTS glim::glim INTERFACE_INCLUDE_DIRECTORIES)
-  find_path(OpenKAI_GLIM_INCLUDE_DIR glim/odometry/odometry_estimation_base.hpp
-    HINTS ${OpenKAI_GLIM_INCLUDE_HINTS} ${glim_INCLUDE_DIRS}
-    PATH_SUFFIXES ..
-    REQUIRED)
-  list(APPEND OpenKAI_include ${OpenKAI_GLIM_INCLUDE_DIR})
+  list(APPEND OpenKAI_include "${OPENKAI_PREFIX}/include")
 endif()
 
 if(USE_IMGUI)
@@ -654,7 +675,6 @@ if(USE_IMGUI)
   set_property(CACHE IMGUI_BACKEND PROPERTY STRINGS GLFW SDL2)
   set(IMGUI_RENDERER "OPENGL" CACHE STRING "Dear ImGui renderer backend: OPENGL or OPENGLES")
   set_property(CACHE IMGUI_RENDERER PROPERTY STRINGS OPENGL OPENGLES)
-  set(IMGUI_DIR "imgui" CACHE PATH "Dear ImGui source root containing imgui.cpp and backends/")
 
   string(TOUPPER "${IMGUI_BACKEND}" IMGUI_BACKEND_UPPER)
   string(TOUPPER "${IMGUI_RENDERER}" IMGUI_RENDERER_UPPER)
@@ -667,44 +687,24 @@ if(USE_IMGUI)
     message(FATAL_ERROR "IMGUI_RENDERER must be OPENGL or OPENGLES")
   endif()
 
-  set(IMGUI_INCLUDE_DIR ${IMGUI_DIR})
-  set(IMGUI_BACKENDS_DIR ${IMGUI_DIR}/backends)
+  openkai_clone(imgui https://github.com/ocornut/imgui.git)
+  set(IMGUI_DIR "${OPENKAI_3RDPARTY}/imgui")
+  list(APPEND OpenKAI_include "${IMGUI_DIR}" "${IMGUI_DIR}/backends")
   list(APPEND OpenKAI_cpp
-	${IMGUI_DIR}/imgui.cpp
-	${IMGUI_DIR}/imgui_draw.cpp
-	${IMGUI_DIR}/imgui_tables.cpp
-	${IMGUI_DIR}/imgui_widgets.cpp
-  )
-
-  if(NOT IMGUI_INCLUDE_DIR)
-    message(FATAL_ERROR "USE_IMGUI requires IMGUI_DIR or IMGUI_INCLUDE_DIR")
-  endif()
-  if(NOT IMGUI_BACKENDS_DIR)
-    message(FATAL_ERROR "USE_IMGUI requires IMGUI_DIR or IMGUI_BACKENDS_DIR")
-  endif()
-
-  set(OpenKAI_include ${OpenKAI_include} ${IMGUI_INCLUDE_DIR} ${IMGUI_BACKENDS_DIR})
+    "${IMGUI_DIR}/imgui.cpp"
+    "${IMGUI_DIR}/imgui_draw.cpp"
+    "${IMGUI_DIR}/imgui_tables.cpp"
+    "${IMGUI_DIR}/imgui_widgets.cpp"
+    "${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp")
 
   if(IMGUI_BACKEND_UPPER STREQUAL "GLFW")
     add_definitions(-DOKAI_IMGUI_BACKEND_GLFW)
-    if(EXISTS "${IMGUI_BACKENDS_DIR}/imgui_impl_glfw.cpp")
-      list(APPEND OpenKAI_cpp
-		${IMGUI_BACKENDS_DIR}/imgui_impl_glfw.cpp
-      )
-    endif()
-    find_package(glfw3 QUIET)
-    if(glfw3_FOUND)
-      set(OpenKAI_lib ${OpenKAI_lib} glfw)
-    else()
-      set(OpenKAI_lib ${OpenKAI_lib} glfw)
-    endif()
+    list(APPEND OpenKAI_cpp "${IMGUI_DIR}/backends/imgui_impl_glfw.cpp")
+    find_package(glfw3 REQUIRED)
+    list(APPEND OpenKAI_lib glfw)
   elseif(IMGUI_BACKEND_UPPER STREQUAL "SDL2")
     add_definitions(-DOKAI_IMGUI_BACKEND_SDL)
-    if(EXISTS "${IMGUI_BACKENDS_DIR}/imgui_impl_sdl2.cpp")
-      list(APPEND OpenKAI_cpp
-		${IMGUI_BACKENDS_DIR}/imgui_impl_sdl2.cpp
-      )
-    endif()
+    list(APPEND OpenKAI_cpp "${IMGUI_DIR}/backends/imgui_impl_sdl2.cpp")
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(SDL2 REQUIRED sdl2)
     set(OpenKAI_include ${OpenKAI_include} ${SDL2_INCLUDE_DIRS})
@@ -714,11 +714,6 @@ if(USE_IMGUI)
 
   if(IMGUI_RENDERER_UPPER STREQUAL "OPENGL")
     add_definitions(-DOKAI_IMGUI_RENDERER_OPENGL)
-    if(EXISTS "${IMGUI_BACKENDS_DIR}/imgui_impl_opengl3.cpp")
-      list(APPEND OpenKAI_cpp
-		${IMGUI_BACKENDS_DIR}/imgui_impl_opengl3.cpp
-      )
-    endif()
     find_package(OpenGL REQUIRED)
     find_package(GLEW QUIET)
     if(GLEW_FOUND)
@@ -730,11 +725,6 @@ if(USE_IMGUI)
     set(OpenKAI_lib ${OpenKAI_lib} OpenGL::GL)
   elseif(IMGUI_RENDERER_UPPER STREQUAL "OPENGLES")
     add_definitions(-DOKAI_IMGUI_RENDERER_OPENGLES)
-    if(EXISTS "${IMGUI_BACKENDS_DIR}/imgui_impl_opengl3.cpp")
-      list(APPEND OpenKAI_cpp
-		${IMGUI_BACKENDS_DIR}/imgui_impl_opengl3.cpp
-      )
-    endif()
     find_library(OPENGLES_LIB GLESv2)
     if(NOT OPENGLES_LIB)
       find_library(OPENGLES_LIB GLESv3)
@@ -746,31 +736,26 @@ if(USE_IMGUI)
   endif()
 endif()
 
-if(USE_JETSON_INFERENCE)
-  add_definitions(-DUSE_JETSON_INFERENCE)
-  set(OpenKAI_include ${OpenKAI_include} "/usr/local/include/jetson-inference")
-  set(OpenKAI_lib ${OpenKAI_lib} jetson-inference)
-endif()
-
 if(USE_M4RI)
+  openkai_clone(m4ri https://github.com/malb/m4ri.git)
+  openkai_autotools(m4ri CHECK)
   add_definitions(-DUSE_M4RI)
-  set(OpenKAI_lib ${OpenKAI_lib} m4ri)
+  list(APPEND OpenKAI_include "${OPENKAI_PREFIX}/include")
+  list(APPEND OpenKAI_lib "${OPENKAI_PREFIX}/lib/libm4ri.so")
 endif()
-
 
 if(USE_MAVLINK)
+  openkai_clone(c_library_v2 https://github.com/mavlink/c_library_v2.git)
   add_definitions(-DUSE_MAVLINK)
-  set(MAVLINK_DIR "c_library_v2" CACHE PATH "MAVLink c_library_v2 root containing ardupilotmega/mavlink.h")
-  list(APPEND OpenKAI_include "${MAVLINK_DIR}")
+  list(APPEND OpenKAI_include "${OPENKAI_3RDPARTY}/c_library_v2")
 endif()
 
-
 if(USE_LIBMODBUS)
-  find_path(MODBUS_INCLUDE_DIR NAMES modbus.h PATH_SUFFIXES modbus REQUIRED)
-  find_library(MODBUS_LIBRARY NAMES modbus REQUIRED)
+  openkai_clone(libmodbus https://github.com/stephane/libmodbus.git)
+  openkai_autotools(libmodbus)
   add_definitions(-DUSE_LIBMODBUS)
-  list(APPEND OpenKAI_include ${MODBUS_INCLUDE_DIR})
-  list(APPEND OpenKAI_lib ${MODBUS_LIBRARY})
+  list(APPEND OpenKAI_include "${OPENKAI_PREFIX}/include/modbus")
+  list(APPEND OpenKAI_lib "${OPENKAI_PREFIX}/lib/libmodbus.so")
   # Actuator and I/O drivers also need the wrapper without WITH_PROTOCOL.
   if(WITH_PROTOCOL OR WITH_ACTUATOR OR WITH_IO)
     list(APPEND OpenKAI_cpp src/Protocol/_Modbus.cpp)
@@ -779,9 +764,11 @@ endif()
 
 if(USE_OPEN3D)
   add_definitions(-DUSE_OPEN3D)
-  set(Open3D_jsoncpp "/usr/include/jsoncpp" CACHE STRING "")
-  set(OpenKAI_include ${OpenKAI_include} ${Open3D_jsoncpp})
-  set(OpenKAI_lib ${OpenKAI_lib} Open3D)
+  include(cmake/OpenKAIOpen3D.cmake)
+  set(Open3D_DIR "${OPENKAI_PREFIX}/lib/cmake/Open3D")
+  find_package(Open3D REQUIRED CONFIG NO_DEFAULT_PATH)
+  list(APPEND OpenKAI_include /usr/include/jsoncpp)
+  list(APPEND OpenKAI_lib Open3D::Open3D)
 endif()
 
 if(USE_OPENCL)
@@ -794,7 +781,8 @@ endif()
 if(USE_OPENCV)
   add_definitions(-DUSE_OPENCV)
 
-  set(OpenCV_DIR "/usr/local/lib/cmake/opencv5" CACHE PATH "OpenCV 5 CMake package directory")
+  include(cmake/OpenKAIOpenCV.cmake)
+  set(OpenCV_DIR "${OPENKAI_PREFIX}/lib/cmake/opencv5")
   set(OpenKAI_OPENCV_COMPONENTS
     core
     imgcodecs
@@ -828,76 +816,43 @@ if(USE_OPENCV)
     )
   endif()
 
-  find_package(OpenCV 5 REQUIRED CONFIG COMPONENTS ${OpenKAI_OPENCV_COMPONENTS})
+  find_package(OpenCV 5 REQUIRED CONFIG COMPONENTS ${OpenKAI_OPENCV_COMPONENTS} NO_DEFAULT_PATH)
   set(OpenKAI_include ${OpenKAI_include} ${OpenCV_INCLUDE_DIRS})
   set(OpenKAI_lib ${OpenKAI_lib} ${OpenCV_LIBS})
 endif()
 
 if(USE_ONNXRUNTIME)
   add_definitions(-DUSE_ONNXRUNTIME)
-  set(ONNXRuntime_include "/usr/local/include/onnxruntime" CACHE STRING "")
-  set(ONNXRuntime_lib "/usr/local/lib" CACHE STRING "")
-  set(OpenKAI_include ${OpenKAI_include} ${ONNXRuntime_include})
-  set(OpenKAI_libDir ${OpenKAI_libDir} ${ONNXRuntime_lib})
-  set(OpenKAI_lib ${OpenKAI_lib} onnxruntime)
+  # The documented ONNX Runtime download is a binary archive, not a Git checkout.
+  find_path(ONNXRuntime_include onnxruntime_cxx_api.h
+    HINTS "${OPENKAI_3RDPARTY}/onnxruntime/include" PATH_SUFFIXES onnxruntime REQUIRED)
+  find_library(ONNXRuntime_LIBRARY onnxruntime
+    HINTS "${OPENKAI_3RDPARTY}/onnxruntime/lib" "${ONNXRuntime_lib}" REQUIRED)
+  get_filename_component(ort_lib "${ONNXRuntime_LIBRARY}" DIRECTORY)
+  list(APPEND OpenKAI_install_rpath "${ort_lib}")
+  list(APPEND OpenKAI_include "${ONNXRuntime_include}")
+  list(APPEND OpenKAI_lib "${ONNXRuntime_LIBRARY}")
 endif()
 
-if(USE_ORBBEC)
-  add_definitions(-DUSE_ORBBEC)
-  set(Orbbec_include "/opt/OrbbecSDK/include" CACHE STRING "")
-  set(Orbbec_lib "/opt/OrbbecSDK/lib" CACHE STRING "")
-  set(OpenKAI_include ${OpenKAI_include} ${Orbbec_include})
-  set(OpenKAI_libDir ${OpenKAI_libDir} ${Orbbec_lib})
-  set(OpenKAI_lib ${OpenKAI_lib} OrbbecSDK)
-endif()
+include(cmake/OpenKAIHardware.cmake)
+include(cmake/OpenKAICameras.cmake)
 
 if(USE_PCL)
   add_definitions(-DUSE_PCL)
-  #find_package(PCL REQUIRED)
   find_package(PCL REQUIRED COMPONENTS common io filters)
   set(OpenKAI_include ${OpenKAI_include} ${PCL_INCLUDE_DIRS})
-  set(OpenKAI_libDir ${OpenKAI_libDir} ${PCL_INCLUDE_DIRS})
+  list(APPEND OpenKAI_libDir ${PCL_LIBRARY_DIRS})
   set(OpenKAI_lib ${OpenKAI_lib} ${PCL_LIBRARIES} ${PCL_COMMON_LIBRARIES} ${PCL_IO_LIBRARIES} ${PCL_FILTERS_LIBRARIES})
 endif()
 
-if(USE_REALSENSE)
-  add_definitions(-DUSE_REALSENSE)
-  find_package(realsense2 2.58.4 REQUIRED CONFIG)
-  list(APPEND OpenKAI_lib realsense2::realsense2)
-endif()
-
-if(USE_SCEPTER_SDK)
-  add_definitions(-DUSE_SCEPTER_SDK)
-  set(ScepterSDK_root "ScepterSDK/BaseSDK/Ubuntu" CACHE STRING "")
-  set(Scepter_include ${ScepterSDK_root}/Include)
-  set(Scepter_lib ${ScepterSDK_root}/Lib)
-  set(OpenKAI_include ${OpenKAI_include} ${Scepter_include})
-  set(OpenKAI_libDir ${OpenKAI_libDir} ${Scepter_lib})
-  set(OpenKAI_lib ${OpenKAI_lib} Scepter_api)
-endif()
-
 if(USE_SPOR_SENSOR_SDK)
+  openkai_clone(SporSensorSDK https://github.com/yankailab/SporSensorSDK.git)
+  openkai_build(SporSensorSDK ARGS -DBUILD_TESTING=OFF)
+  set(SporSensorSDK_DIR "${OPENKAI_PREFIX}/lib/cmake/SporSensorSDK")
+  find_package(SporSensorSDK REQUIRED CONFIG NO_DEFAULT_PATH)
   add_definitions(-DUSE_SPOR_SENSOR_SDK)
-  find_package(SporSensorSDK REQUIRED CONFIG)
   list(APPEND OpenKAI_lib SporSensorSDK::spor_sensor)
 endif()
-
-if(USE_XDYNAMICS)
-  add_definitions(-DUSE_XDYNAMICS)
-  set(XDynamics_include "OpenKAI_exm/XDynamics_SDK/linux/xdyn_streamer_SDK_linux_V3.4.3.8/include" CACHE STRING "")
-  set(XDynamics_lib "OpenKAI_exm/XDynamics_SDK/linux/xdyn_streamer_SDK_linux_V3.4.3.8/lib" CACHE STRING "")
-  set(OpenKAI_include ${OpenKAI_include} ${XDynamics_include})
-  set(OpenKAI_libDir ${OpenKAI_libDir} ${XDynamics_lib})
-  set(OpenKAI_lib ${OpenKAI_lib} xdyn_streamer xdyn_rgbd)
-endif()
-
-if(USE_XARM)
-  add_definitions(-DUSE_XARM)
-  set(OpenKAI_lib ${OpenKAI_lib} xarm)
-endif()
-
-# Definitions
-add_definitions(${OpenKAI_definitions})
 
 # C/C++ settings
 include_directories(${OpenKAI_include})
@@ -1051,6 +1006,7 @@ endif()
 # Preserve external SDK search paths for applications using the installed library.
 set_target_properties(OpenKAI PROPERTIES
   VERSION ${PROJECT_VERSION}
+  INSTALL_RPATH "${OpenKAI_install_rpath}"
   INSTALL_RPATH_USE_LINK_PATH TRUE)
 
 install(TARGETS OpenKAI
@@ -1060,6 +1016,8 @@ install(TARGETS OpenKAI
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 if(BUILD_EXECUTABLE)
+  set_target_properties(OpenKAI_executable PROPERTIES
+    INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR};${OpenKAI_install_rpath}")
   install(TARGETS OpenKAI_executable
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()

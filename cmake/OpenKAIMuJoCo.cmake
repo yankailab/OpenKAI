@@ -1,10 +1,23 @@
 # MuJoCo 4.1 exports only the physics library in its installed CMake package.
 # Use the matching headers, libraries and compiled materials from its build tree.
-set(MUJOCO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../mujoco" CACHE PATH "MuJoCo source directory")
-set(MUJOCO_BUILD_DIR "" CACHE PATH "MuJoCo build directory (defaults to MUJOCO_DIR/build)")
-if(NOT MUJOCO_BUILD_DIR)
-  set(MUJOCO_BUILD_DIR "${MUJOCO_DIR}/build")
-endif()
+openkai_clone(mujoco https://github.com/google-deepmind/mujoco.git TAG 4.1.0)
+openkai_build(mujoco NO_INSTALL ARGS
+  "-DCMAKE_CXX_FLAGS=-Wno-error=deprecated-declarations -Wno-error=pedantic"
+  -DCMAKE_EXE_LINKER_FLAGS=-Wl,--no-as-needed
+  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF
+  -DUSE_STATIC_LIBCXX=OFF
+  -DMUJOCO_USE_FILAMENT=ON
+  -DMUJOCO_BUILD_STUDIO=ON
+  -DMUJOCO_BUILD_EXAMPLES=ON
+  -DMUJOCO_BUILD_SIMULATE=OFF
+  -DMUJOCO_BUILD_TESTS=OFF
+  -DMUJOCO_TEST_PYTHON_UTIL=OFF
+  -DFILAMENT_SUPPORTS_VULKAN=ON
+  -DFILAMENT_SUPPORTS_WAYLAND=OFF
+  -DFILAMENT_BUILD_TESTING=OFF)
+set(MUJOCO_DIR "${OPENKAI_3RDPARTY}/mujoco")
+set(MUJOCO_BUILD_DIR "${OPENKAI_3RDPARTY}/build/mujoco")
+list(APPEND OpenKAI_install_rpath "${MUJOCO_BUILD_DIR}/lib")
 set(MUJOCO_ASSETS "${MUJOCO_BUILD_DIR}/src/render/filament/assets")
 
 # Static link order from MuJoCo's render sample. Use full paths to avoid picking
@@ -20,8 +33,7 @@ foreach(path IN ITEMS "${MUJOCO_DIR}/include/mujoco/mujoco.h"
     "${MUJOCO_DIR}/include/mujoco/mjrfilament.h"
     "${MUJOCO_ASSETS}/pbr.filamat" "${MUJOCO_ASSETS}/ibl.ktx" ${MUJOCO_LIBRARIES})
   if(NOT EXISTS "${path}")
-    message(FATAL_ERROR "USE_MUJOCO requires ${path}. Check MUJOCO_DIR and MUJOCO_BUILD_DIR "
-      "and build MuJoCo with Filament and Vulkan as described in docs/sim/MuJoCo.md.")
+    message(FATAL_ERROR "The local MuJoCo/Filament build did not produce ${path}")
   endif()
 endforeach()
 

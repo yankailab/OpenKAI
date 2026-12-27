@@ -2,7 +2,8 @@
 #define OpenKAI_src_Actuator_Articulated__xArm_H_
 
 #include "../_ActuatorBase.h"
-#include <xarm/wrapper/xarm_api.h>
+
+class XArmAPI;
 
 namespace kai
 {
@@ -21,12 +22,6 @@ namespace kai
 		virtual bool power(bool bON);
 
 	protected:
-		virtual void updatePos(void);
-		virtual void gotoPos(Vector3f &vP);
-		virtual Vector3f getPtarget(void);
-		virtual Vector3f getP(void);
-		virtual Vector3f getAtarget(void);
-		virtual Vector3f getA(void);
 		virtual void readState(void);
 
 		virtual void update(void);

@@ -1,0 +1,23 @@
+diff --git a/CMake/install_config.cmake b/CMake/install_config.cmake
+--- a/CMake/install_config.cmake
++++ b/CMake/install_config.cmake
+@@ -47,5 +47,3 @@
+ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/config/realsense2.pc"
+         DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+ )
+-
+-install(CODE "execute_process(COMMAND ldconfig)")
+diff --git a/CMake/external_libusb.cmake b/CMake/external_libusb.cmake
+--- a/CMake/external_libusb.cmake
++++ b/CMake/external_libusb.cmake
+@@ -5,2 +5,3 @@
+     PREFIX libusb
++    GIT_SHALLOW ON
+     GIT_REPOSITORY "https://github.com/libusb/libusb-cmake.git"
+diff --git a/CMake/external_yaml_cpp.cmake b/CMake/external_yaml_cpp.cmake
+--- a/CMake/external_yaml_cpp.cmake
++++ b/CMake/external_yaml_cpp.cmake
+@@ -5,2 +5,3 @@
+     ExternalProject_Add(yaml_cpp
++        GIT_SHALLOW ON
+         GIT_REPOSITORY https://github.com/jbeder/yaml-cpp.git

@@ -1,110 +1,51 @@
-# (Optional) Open3D
-```bash
-git clone --branch v0.19.0 --depth 1 --recursive https://github.com/intel-isl/Open3D
-cd Open3D
-git submodule update --init --recursive
-mkdir build && cd build
-```
+# Open3D
 
-## Desktop
-Install gcc-11 on Ubuntu 24.04 if met compile error.
-(Optional) Build Filament from source
-```bash
-sudo apt-get -y install clang libsdl2-dev libxi-dev
-    # ML
-    libtbb-dev
-    # Headless rendering
-    libosmesa6-dev
-    # RealSense
-    libudev-dev
-    autoconf
-    libtool
-# For ARM64
-    gfortran
-```
+Enable Open3D for point-cloud processing and registration in `WITH_UNIVERSE`.
+The [browser viewer](3D/WebViewer3D.md) and [ImGui viewer](3D/ImGUIviewer.md)
+can run without it.
 
+## Prerequisites
 
-Build and install
+Use CMake 3.24 or newer. Install the [OpenKAI prerequisites](1-setup.md),
+including Boost for `WITH_UNIVERSE`, then install the Open3D build packages.
+
 ```bash
 sudo apt-get -y install libjsoncpp-dev libc++1 gfortran libfmt-dev
 sudo apt-get -y install xorg-dev libglu1-mesa-dev libxcb-shm0
 sudo apt-get -y install python3 python3-pip
 sudo apt-get -y install libc++-dev libc++abi-dev ninja-build
-cmake -DCMAKE_BUILD_TYPE=Release \
-      -DGLIBCXX_USE_CXX11_ABI=ON \
-      -DUSE_SYSTEM_EIGEN3=ON \
-      -DEigen3_DIR=/usr/local/share/eigen3/cmake \
-      -DBUILD_CUDA_MODULE=OFF \
-      -DBUILD_EXAMPLES=OFF \
-      -DBUILD_FILAMENT_FROM_SOURCE=OFF \
-      -DBUILD_GUI=ON \
-      -DBUILD_PYTHON_MODULE=OFF \
-      -DBUILD_SHARED_LIBS=ON \
-      -DBUILD_TENSORFLOW_OPS=OFF \
-      -DBUILD_WEBRTC=ON \
-      -DBUILD_UNIT_TESTS=OFF \
-      -DDEVELOPER_BUILD=OFF \
-      -DWITH_SIMD=ON ../
-
-make -j$(nproc)
-sudo make install
 ```
 
-## For Raspberry pi headless rendering,
-Patch this file:
-```bash
-/home/lab/dev/Open3D/3rdparty/glew/src/glew.c
-```
-
-Immediately before:
-```c
-#include <GL/osmesa.h>
-```
-
-Make that block look like this:
-```c
-#ifndef GLAPI
-#define GLAPI extern
-#endif
-
-#ifndef GLAPIENTRY
-#define GLAPIENTRY
-#endif
-
-#ifndef APIENTRY
-#define APIENTRY
-#endif
-
-#include <GL/osmesa.h>
-```
+On ARM, including Raspberry Pi, install the headless rendering packages too.
 
 ```bash
-sudo apt-get -y install libjsoncpp-dev libc++1 gfortran libfmt-dev
-sudo apt-get -y install xorg-dev libglu1-mesa-dev
-sudo apt-get -y install libc++-dev libc++abi-dev ninja-build
-
 sudo apt-get -y install libglew-dev libglfw3-dev libosmesa6-dev libxkbcommon-dev
-
-cmake -DCMAKE_BUILD_TYPE=Release \
-      -DGLIBCXX_USE_CXX11_ABI=ON \
-      -DUSE_SYSTEM_EIGEN3=ON \
-      -DEigen3_DIR=/usr/local/share/eigen3/cmake \
-      -DBUILD_CUDA_MODULE=OFF \
-      -DBUILD_EXAMPLES=OFF \
-      -DBUILD_GUI=OFF \
-      -DBUILD_PYTHON_MODULE=OFF \
-      -DBUILD_SHARED_LIBS=ON \
-      -DBUILD_TENSORFLOW_OPS=OFF \
-      -DBUILD_WEBRTC=OFF \
-      -DBUILD_UNIT_TESTS=OFF \
-      -DDEVELOPER_BUILD=OFF \
-      -DWITH_SIMD=OFF \
-      -DENABLE_HEADLESS_RENDERING=ON \
-      -DUSE_SYSTEM_GLEW=OFF \
-      -DUSE_SYSTEM_GLFW=OFF \
-      -DWITH_IPP=OFF \
-      ../
-
-make -j$(nproc)
-sudo make install
 ```
+
+The default desktop build uses prebuilt Filament. For a custom Open3D build
+that compiles Filament from source, the additional packages are
+
+```bash
+sudo apt-get -y install clang libsdl2-dev libxi-dev
+```
+
+## Build with Open3D
+
+Run from the OpenKAI repository root.
+
+```bash
+mkdir -p build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release -DWITH_UNIVERSE=ON -DUSE_OPEN3D=ON
+cmake --build . --parallel 4
+```
+
+CMake clones Open3D `v0.19.0` into `3rdparty/Open3D`, builds a shared
+Release library with OpenKAI's local Eigen 5 and links it from
+`3rdparty/install`. Keep the network connected while Open3D retrieves its
+own dependencies.
+
+The desktop build enables the GUI, WebRTC and SIMD. On ARM, CMake selects
+headless OSMesa rendering, applies the bundled GLEW compatibility patch and
+disables the GUI, WebRTC, SIMD and IPP. Both profiles omit Open3D's examples,
+tests, Python bindings, TensorFlow operators and CUDA module. See
+`cmake/OpenKAIOpen3D.cmake` for the full settings.

@@ -77,3 +77,6 @@ Thumbs.db
 Desktop.ini
 
 # Keep .vscode/ and *.code-workspace files trackable for shared development setup.
+
+# Managed dependency sources, build trees, and local install prefix
+/3rdparty/

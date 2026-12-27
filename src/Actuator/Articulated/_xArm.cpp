@@ -1,3 +1,5 @@
+// Include the SDK before ncurses defines its timeout macro.
+#include <xarm/wrapper/xarm_api.h>
 #include "_xArm.h"
 
 namespace kai
@@ -57,7 +59,7 @@ namespace kai
 		{
 			m_pT->autoFPS();
 
-			if (!m_bPower)
+			if (!m_bfStatus.b(actuator_powered))
 			{
 				if (!power(true))
 				{
@@ -72,7 +74,7 @@ namespace kai
 
 	bool _xArm::power(bool bON)
 	{
-		IF_F(bON == m_bPower);
+		IF_F(bON == m_bfStatus.b(actuator_powered));
 
 		if (bON)
 		{
@@ -80,87 +82,24 @@ namespace kai
 			m_pArm->motion_enable(true);
 			m_pArm->set_mode(0);
 			m_pArm->set_state(0);
-			m_bPower = true;
+			m_bfStatus.set(actuator_powered);
 		}
 		else
 		{
-			m_bPower = false;
+			m_bfStatus.clear(actuator_powered);
 		}
-	}
-
-	void _xArm::gotoPos(Vector3f &vP)
-	{
-		pthread_mutex_lock(&m_mutex);
-		setPtarget(0, vP.x());
-		setPtarget(1, vP.y());
-		setPtarget(2, vP.z());
-		pthread_mutex_unlock(&m_mutex);
-
-		updatePos();
-	}
-
-	Vector3f _xArm::getPtarget(void)
-	{
-		pthread_mutex_lock(&m_mutex);
-		Vector3f v(m_vAxis[0].m_p.m_vTarget,
-				  m_vAxis[1].m_p.m_vTarget,
-				  m_vAxis[2].m_p.m_vTarget);
-		pthread_mutex_unlock(&m_mutex);
-
-		return v;
-	}
-
-	Vector3f _xArm::getP(void)
-	{
-		pthread_mutex_lock(&m_mutex);
-		Vector3f v(m_vAxis[0].m_p.m_v,
-				  m_vAxis[1].m_p.m_v,
-				  m_vAxis[2].m_p.m_v);
-		pthread_mutex_unlock(&m_mutex);
-
-		return v;
-	}
-
-	Vector3f _xArm::getAtarget(void)
-	{
-		pthread_mutex_lock(&m_mutex);
-		Vector3f v(m_vAxis[6].m_p.m_vTarget,
-				  m_vAxis[7].m_p.m_vTarget,
-				  m_vAxis[8].m_p.m_vTarget);
-		pthread_mutex_unlock(&m_mutex);
-
-		return v;
-	}
-
-	Vector3f _xArm::getA(void)
-	{
-		pthread_mutex_lock(&m_mutex);
-		Vector3f v(m_vAxis[6].m_p.m_v,
-				  m_vAxis[7].m_p.m_v,
-				  m_vAxis[8].m_p.m_v);
-		pthread_mutex_unlock(&m_mutex);
-
-		return v;
-	}
-
-	void _xArm::updatePos(void)
-	{
-		IF_(!check());
-
-		Vector3f vP = getPtarget();
-		Vector3f vA = getAtarget();
+		return true;
 	}
 
 	void _xArm::readState(void)
 	{
 		IF_(!check());
 
-		int ret;
 		fp32 pose[6];
-		ret = m_pArm->get_position(pose);
+		m_pArm->get_position(pose);
 
 		fp32 angles[7];
-		ret = m_pArm->get_servo_angle(angles);
+		m_pArm->get_servo_angle(angles);
 	}
 
 }

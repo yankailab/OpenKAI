@@ -7,7 +7,7 @@ internet connection is required.
 From the OpenKAI repository root:
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_EXECUTABLE=ON \
   -DWITH_SLAM=ON -DUSE_GLIM=ON -DWITH_VISION=ON -DUSE_OPENCV=ON \
   -DUSE_ORBBEC=ON -DWITH_UNIVERSE=ON -DWITH_PROTOCOL=ON \
   -DWITH_IO=ON -DWITH_SENSOR=ON -DUSE_WSSERVER=ON
@@ -23,8 +23,8 @@ windows disabled. Keep the Orbbec camera stationary during IMU initialization.
 For Scepter, enable its SDK in the same build and select the separate application:
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-  -DUSE_SCEPTER_SDK=ON -DScepterSDK_root=/path/to/ScepterSDK/BaseSDK/Ubuntu
+cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_EXECUTABLE=ON \
+  -DUSE_SCEPTER_SDK=ON
 cmake --build build -j4
 ./build/OpenKAI jsonCfg/GLIM_scepter.json
 ```
@@ -34,9 +34,8 @@ IMU; it initializes from the first valid depth frame. Its profile and saved
 controls are isolated in [jsonCfg/glim_scepter](../../../jsonCfg/glim_scepter/README.md).
 Select one camera application per process; both examples use the same ports.
 
-Use `RelWithDebInfo` for live SLAM; it retains debug symbols. The VSCode task
-**GLIM: build optimized** configures and builds that mode. The **GLIM Scepter
-(optimized)** launch uses it before starting GDB. CMake links GLIM's spdlog ahead
+Use `RelWithDebInfo` for live SLAM with debug symbols.
+CMake links GLIM's spdlog ahead
 of the Scepter SDK, which exports a different bundled spdlog ABI. Preserve that
 order when integrating both libraries into another build.
 

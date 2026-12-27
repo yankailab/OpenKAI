@@ -16,12 +16,11 @@ Depth points are converted from millimeters to meters with `dScale: 0.001`.
 and local image windows are disabled in this profile to reduce capture overhead.
 
 Build with GLIM, universe, and Scepter support enabled. For an already configured
-GLIM build, enable the installed SDK and retain compiler optimization:
+GLIM build, enable the Scepter SDK and retain compiler optimization:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-  -DUSE_SCEPTER_SDK=ON \
-  -DScepterSDK_root=/path/to/ScepterSDK/BaseSDK/Ubuntu
+  -DUSE_SCEPTER_SDK=ON
 cmake --build build --parallel 4
 ```
 

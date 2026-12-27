@@ -28,8 +28,8 @@ def main():
     parser.add_argument(
         "--fixtures-dir",
         type=pathlib.Path,
-        default=repo.parent / "SporSensorSDK" / "tests" / "data",
-        help="captured profile directory (default: ../SporSensorSDK/tests/data)",
+        default=repo / "3rdparty" / "SporSensorSDK" / "tests" / "data",
+        help="captured profile directory (default: 3rdparty/SporSensorSDK/tests/data)",
     )
     options = parser.parse_args()
     build = options.build_directory.resolve()

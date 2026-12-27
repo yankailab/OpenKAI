@@ -4,6 +4,8 @@ Build the `AProver_LiDAR` sample with ArduPilot/MAVLink, Universe, OpenCV and
 Scepter support enabled. From the repository root:
 
 ```sh
+cmake -S . -B build -DBUILD_SAMPLES=ON -DWITH_NET=ON -DUSE_WSSERVER=ON \
+  -DWITH_UI=ON -DWITH_VISION=ON -DUSE_OPENCV=ON -DUSE_SCEPTER_SDK=ON
 cmake --build build --target AProver_LiDAR -j 4
 build/samples/AProver_LiDAR/AProver_LiDAR samples/AProver_LiDAR/AProver_LiDAR.json
 ```

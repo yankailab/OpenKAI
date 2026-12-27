@@ -20,8 +20,19 @@ Tested but not limited to
 * Kakip (Under testing)
 
 ## Dependencies
-* Mandatory: Pthread, Google glog, Eigen 5.x (C++17 build).
-* Optional: OpenCV, Open3D, OpenCL, etc..
+Install the [system packages](./docs/1-setup.md#install-prerequisites) first.
+CMake fetches Eigen 5.0.1 and the repositories for your selected options into
+`3rdparty/`, builds them locally and links OpenKAI against them.
+
+```sh
+git clone --depth 1 https://github.com/yankailab/OpenKAI.git
+cd OpenKAI
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_EXECUTABLE=ON
+cmake --build . --parallel 4
+```
+
+See [build options](./docs/1-setup.md#build-options) for optional SDKs and modules.
 
 ## Interfaces
 * UART
@@ -44,7 +55,7 @@ Tested but not limited to
 
 ## Sensors
 * Intel Realsense.
-* Orbbec (Coming soon)
+* Orbbec
 * Livox
 * LeddarTech LeddarVu
 * TOFsense
@@ -54,14 +65,7 @@ Tested but not limited to
 * Oriental Motor
 * DRV8825
 
-## Showcase of Solutions
-Coming soon.
-
-
-# Functions
-
-
-# Setup & Install
+## Setup and documentation
 Read the [OpenKAI Guide](https://docs.openkai.tech) or the
 [setup and installation source](./docs/1-setup.md).
 

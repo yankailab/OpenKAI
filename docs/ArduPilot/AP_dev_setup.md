@@ -1,11 +1,14 @@
 # ArduPilot development
 
+These steps build the separate ArduPilot simulator. To communicate with
+an existing flight controller, use the [OpenKAI MAVLink options](../1-setup.md#build-options).
+OpenKAI fetches the protocol headers automatically.
+
 ## Clone the repository
 
 ```bash
-git clone --recurse-submodules https://github.com/ArduPilot/ardupilot.git
+git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/ArduPilot/ardupilot.git
 cd ardupilot
-git submodule update --init --recursive
 ```
 
 Run the following commands from the ArduPilot repository root.
