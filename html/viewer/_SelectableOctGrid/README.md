@@ -43,7 +43,7 @@ reused until their source changes or records expire.
 The editor provides cell snapshots and interaction commands. `_OctreeGridPCL` owns
 `vSelectedCells`, `getSelectedCells()` and `bSelectedOccupied()`, and stores point counts, colors and timestamps
 in `OCTGRID_CELL_PCL` payloads. Its `_OctreeGridBase` parent defines grid geometry,
-typed `OCTGRID_CELL<T>` nodes, cell IDs and lookup. The version 7 stream is unchanged.
+typed `OCTGRID_CELL<T>` nodes, cell IDs and lookup.
 Save writes selected cells to the linked backend JSON instance. After configuring,
 set the editor and unused viewer/command service instances to `bON: false` and restart;
 keep the backend and point inputs enabled to continue occupancy checks without drawing overhead.
@@ -54,13 +54,12 @@ Occupied octree cells stream as 16-byte IDs plus RGBA8 (20 bytes per cell). The 
 instanced wire or solid boxes and retains IDs and bounds for cell picking. The
 Wire-frame / Solid switch below Grid enables filled faces with per-cell alpha;
 selected cells keep their red outlines. See the
-[version 7 format](../../../docs/3D/WebViewer3D.md#binary-protocol-version-7).
-IDs place two zero reserved bits first, then six depth bits, then forty
-three-bit child indices. Stream and saved-JSON IDs remain little-endian, so
-their final byte holds the reserved bits and depth. Saved selections must
-already use this layout.
-The backend and browser must both use version 7; there is no protocol negotiation
-or conversion. Points and lines use opaque RGB8. Only cell alpha multiplies
+[version 8 format](../../../docs/3D/WebViewer3D.md#binary-protocol-version-8).
+Bits 127–126 are reserved and zero, bits 125–6 hold the child path and bits
+5–0 hold the depth. Stream and saved JSON IDs are little-endian, so the first
+byte contains the depth in its low six bits. Saved selections must already
+use this layout. The backend and browser both require version 8.
+Points and lines use opaque RGB8. Only cell alpha multiplies
 object opacity.
 
 The **Grid config** form below Point scale loads the connected grid's root origin

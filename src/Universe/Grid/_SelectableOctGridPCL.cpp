@@ -40,18 +40,17 @@ namespace kai
 		{
 			struct Region { std::array<double, 3> min, max; };
 			vector<Region> regions;
+			// Numeric ID order puts each parent before its descendants.
 			std::sort(ids.begin(), ids.end(), [](const UUID128 &a, const UUID128 &b)
 			{
-				const uint64_t ah = a.m_uint64[1] & (UINT64_MAX >> 8), bh = b.m_uint64[1] & (UINT64_MAX >> 8);
-				if (ah != bh) return ah < bh;
-				if (a.m_uint64[0] != b.m_uint64[0]) return a.m_uint64[0] < b.m_uint64[0];
-				return a.m_uint64[1] < b.m_uint64[1];
+				if (a.m_uint64[1] != b.m_uint64[1]) return a.m_uint64[1] < b.m_uint64[1];
+				return a.m_uint64[0] < b.m_uint64[0];
 			});
 			UUID128 previous(0);
 			bool havePrevious = false;
 			for (const auto &id : ids)
 			{
-				const unsigned depth = id.m_uint64[1] >> 56, previousDepth = previous.m_uint64[1] >> 56;
+				const unsigned depth = octgridCellDepth(id), previousDepth = octgridCellDepth(previous);
 				bool covered = havePrevious && previousDepth <= depth;
 				for (unsigned level = 0; covered && level < previousDepth; ++level)
 					covered = octgridCellChild(previous, level) == octgridCellChild(id, level);
@@ -100,7 +99,7 @@ namespace kai
 					}
 				}
 				if (covered == 0) return;
-				const unsigned depth = id.m_uint64[1] >> 56;
+				const unsigned depth = octgridCellDepth(id);
 				if (covered >= size[0] * size[1] * size[2] * (1 - 1e-12) || depth >= newHeader.m_nMaxLevel || nodes >= 100000)
 				{
 					selected.push_back(id);

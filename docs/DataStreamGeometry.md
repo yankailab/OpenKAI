@@ -333,7 +333,7 @@ local point vector and pose, copies the SLAM session ID, and returns the map
 timestamp. Session identifies an estimator lifecycle; it is not an update
 counter. Viewers retain their own copied map and send only changed poses or new
 geometry over the network. Replacing geometry under an existing submap ID
-requires a changed submap timestamp. Geometry viewers use v7; the GLIM viewer
+requires a changed submap timestamp. Geometry viewers use W3D8. The GLIM viewer
 uses GLM3 with map timestamps. Legacy wire decoders are not supported.
 
 ## Examples and scope

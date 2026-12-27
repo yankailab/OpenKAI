@@ -45,7 +45,7 @@ namespace kai
 	};
 
 	// Decode without converting the 128-bit ID to a floating-point number.
-	// Level 0 is the root; depth is at bits 125:120, child segments at 117, 114, ...
+	// The ID uses the same path and depth fields as OCTGRID_CELL.
 	inline bool octgridCellBox(const SELECTABLE_OCTGRID_HEADER &header, const UUID128 &id,
 							   std::array<float, 3> &center, std::array<float, 3> &size)
 	{

@@ -1,4 +1,5 @@
-import { cellBox, CELL_BYTES, validateCellIDs } from './octreeCells.js';
+import { cellBox, cellChild, cellDepth, childID, CELL_BYTES, validateCellIDs } from './octreeCells.js';
+export { childID };
 
 export function cellIDKey(id) {
   return Array.from(id, byte => byte.toString(16).padStart(2, '0')).join('');
@@ -23,16 +24,6 @@ export function decodeSelection(command) {
   }
   validateCellIDs(selectionGrid(header, ids).cells, header.maxLevel);
   return { header, ids };
-}
-
-export function childID(parent, child) {
-  const id = parent.slice(), depth = id[15] & 63;
-  if (depth >= 40) throw new Error('Maximum grid depth reached');
-  const bit = 117 - depth * 3, byte = bit >> 3, shift = bit % 8;
-  id[byte] |= (child << shift) & 255;
-  if (shift > 5) id[byte + 1] |= child >> (8 - shift);
-  id[15] = (id[15] & 192) | (depth + 1);
-  return id;
 }
 
 export function selectionGrid(header, ids) {
@@ -63,9 +54,9 @@ function selectedRegions(header, ids) {
   const tree = {};
   for (const id of ids.values()) {
     let node = tree;
-    for (let level = 0; level < (id[15] & 63) && !node.selected; ++level) {
-      const bit = 117 - level * 3, byte = bit >> 3, shift = bit % 8;
-      const child = ((id[byte] >> shift) | ((id[byte + 1] || 0) << (8 - shift))) & 7;
+    const depth = cellDepth(id);
+    for (let level = 0; level < depth && !node.selected; ++level) {
+      const child = cellChild(id, level);
       node = (node.children ??= {})[child] ??= {};
     }
     if (node.selected) continue;
@@ -107,7 +98,7 @@ export function remapSelection(oldHeader, newHeader, ids, maxNodes = 100000) {
       if (overlap > 0) { covered += overlap; intersecting.push(region); }
     }
     if (!covered) return;
-    if (covered >= volume * (1 - 1e-12) || (id[15] & 63) >= newHeader.maxLevel || nodes >= maxNodes) {
+    if (covered >= volume * (1 - 1e-12) || cellDepth(id) >= newHeader.maxLevel || nodes >= maxNodes) {
       result.set(cellIDKey(id), id);
       return;
     }

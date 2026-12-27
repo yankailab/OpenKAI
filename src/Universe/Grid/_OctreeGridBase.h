@@ -11,8 +11,14 @@
 namespace kai
 {
 	constexpr int OCTGRID_MAX_LEVEL = 40;
+	constexpr unsigned OCTGRID_DEPTH_BITS = 6;
 
 	// IDs describe spatial cells independently of the payload stored in them.
+	constexpr unsigned octgridCellDepth(const UUID128 &id)
+	{
+		return id.m_uint64[0] & ((1u << OCTGRID_DEPTH_BITS) - 1);
+	}
+
 	bool octgridValidCellID(const UUID128 &id, int maxLevel = OCTGRID_MAX_LEVEL);
 	unsigned octgridCellChild(const UUID128 &id, unsigned level);
 	bool octgridChildID(const UUID128 &parent, uint8_t child, UUID128 &id);
@@ -25,9 +31,9 @@ namespace kai
 		/*
 		128-bit cell ID, from MSB to LSB:
 		[127:126] two reserved bits, zero
-		[125:120] six-bit depth (0 = root, 40 = deepest)
-		[119:0] forty three-bit child indices, starting at bits 119:117;
-		        unused path segments are zero
+		[125:6] forty three-bit child indices, starting at bits 125:123
+		        and ending at bits 8:6. Unused path segments are zero.
+		[5:0] six-bit depth (0 = root, 40 = deepest)
 		*/
 		UUID128 m_ID = 0;
 		T *m_pT = nullptr;
@@ -73,7 +79,7 @@ namespace kai
 
 		int getLevel(void) const
 		{
-			return int((m_ID.m_uint64[1] >> 56) & 63);
+			return octgridCellDepth(m_ID);
 		}
 
 		T *addT(void)
@@ -158,7 +164,7 @@ namespace kai
 	{
 		IF_N(!octgridValidCellID(id, m_nMaxLevel));
 		OCTGRID_CELL<T> *pCell = pRoot;
-		const unsigned depth = (id.m_uint64[1] >> 56) & 63;
+		const unsigned depth = octgridCellDepth(id);
 		for (unsigned level = 0; pCell && level < depth; ++level)
 			pCell = pCell->getChild(octgridCellChild(id, level));
 		IF_N(!pCell || pCell->m_ID.m_uint64[0] != id.m_uint64[0] ||

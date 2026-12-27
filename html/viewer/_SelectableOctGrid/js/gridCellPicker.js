@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { GridBoxes } from './gridBoxes.js';
-import { CELL_BYTES } from './octreeCells.js';
+import { cellDepth, CELL_BYTES } from './octreeCells.js';
 import { cellIDKey, decodeSelection, remapSelection, rootBounds, sameGridHeader, selectionGrid } from './gridSelection.js';
 
 export class GridCellPicker {
@@ -125,7 +125,7 @@ export class GridCellPicker {
         for (let i = 0; i < mesh.geometry.instanceCount; ++i) {
           const at = mesh.cellIndices[i] * CELL_BYTES;
           if (mesh.grid.cells[at + 19] === 0) continue;
-          const depth = mesh.grid.cells[at + 15] & 63;
+          const depth = cellDepth(mesh.grid.cells, at);
           if (best && depth < best.depth) continue;
           let distance = near, end = far;
           for (let axis = 0; axis < 3; ++axis) {

@@ -11,8 +11,8 @@
 
 namespace kai::webselectableoctgrid
 {
-	constexpr uint32_t Magic = 0x37443357; // W3D7; cell depth precedes the 120-bit path
-	constexpr uint32_t Version = 7;
+	constexpr uint32_t Magic = 0x38443357; // W3D8
+	constexpr uint32_t Version = 8;
 	enum class Type : uint32_t { Points = 1, Lines = 2, Cells = 3 };
 	constexpr std::array<Type, 3> Types = {Type::Points, Type::Lines, Type::Cells};
 	inline const char *name(Type type)

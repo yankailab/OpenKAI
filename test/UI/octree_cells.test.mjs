@@ -13,13 +13,14 @@ const ids = (...values) => new Map(values.map(id => [cellIDKey(id), id]));
 
 // Build the 128-bit format independently from the viewer's byte operations.
 function encodedPath(path) {
-  let packed = BigInt(path.length);
+  let packed = 0n;
   for (let level = 0; level < 40; ++level)
     packed = (packed << 3n) | BigInt(path[level] ?? 0);
+  packed = (packed << 6n) | BigInt(path.length);
   return Uint8Array.from({ length: 16 }, (_, byte) => Number((packed >> BigInt(byte * 8)) & 255n));
 }
 
-test('cell IDs put depth before all forty path indices, through byte and 64-bit boundaries', () => {
+test('cell IDs put depth after all forty path indices, through byte and 64-bit boundaries', () => {
   let id = new Uint8Array(16);
   const path = [];
   for (let depth = 0; depth <= 40; ++depth) {
@@ -37,8 +38,8 @@ test('cell IDs put depth before all forty path indices, through byte and 64-bit 
     id = childID(id, child);
   }
   assert.throws(() => childID(id, 0), /Maximum grid depth/);
-  assert.equal(cellIDKey(encodedPath([5, 2])), '0000000000000000000000000000a802');
-  assert.equal(cellIDKey(encodedPath(Array(40).fill(7))), 'ffffffffffffffffffffffffffffff28');
+  assert.equal(cellIDKey(encodedPath([5, 2])), '0200000000000000000000000000002a');
+  assert.equal(cellIDKey(encodedPath(Array(40).fill(7))), 'e8ffffffffffffffffffffffffffff3f');
 });
 
 test('cell ID validation checks reserved, depth and every unused path bit', () => {
@@ -47,7 +48,7 @@ test('cell ID validation checks reserved, depth and every unused path bit', () =
     const { cells } = selectionGrid(header, ids(id));
     assert.doesNotThrow(() => validateCellIDs(cells, depth));
     if (depth > 0) assert.throws(() => validateCellIDs(cells, depth - 1), /Invalid grid cell ID/);
-    for (let bit = 0; bit < 120 - depth * 3; ++bit) {
+    for (let bit = 6; bit < 126 - depth * 3; ++bit) {
       const invalid = cells.slice();
       invalid[bit >> 3] |= 1 << (bit % 8);
       assert.throws(() => validateCellIDs(invalid, 40), /Noncanonical grid cell ID/);
@@ -59,27 +60,27 @@ test('cell ID validation checks reserved, depth and every unused path bit', () =
     }
   }
   const invalid = new Uint8Array(CELL_BYTES);
-  invalid[15] = 41;
+  invalid[0] = 41;
   assert.throws(() => validateCellIDs(invalid, 40), /Invalid grid cell ID/);
 });
 
 test('selection commands preserve byte-order hex and remap nested or deeper selections', () => {
   const command = { vPorigin: ['0', '0', '0'], vRootCellSize: ['8', '8', '8'], nMaxLevel: 40,
-    cellIDs: ['0000000000000000000000000000a001', '0000000000000000000000000000a802'] };
+    cellIDs: ['01000000000000000000000000000028', '0200000000000000000000000000002a'] };
   const selected = decodeSelection(command);
   assert.deepEqual([...selected.ids.values()], [encodedPath([5]), encodedPath([5, 2])]);
   const local = { origin: [2, -2, 2], size: [4, 4, 4], maxLevel: 40 };
   assert.deepEqual([...remapSelection(header, local, selected.ids).values()], [encodedPath([])]);
   assert.deepEqual([...remapSelection(header, { ...header, maxLevel: 1 }, ids(encodedPath([5, 2]))).values()],
     [encodedPath([5])]);
-  assert.throws(() => decodeSelection({ ...command, cellIDs: ['01000000000000000000000000000000'] }),
+  assert.throws(() => decodeSelection({ ...command, cellIDs: ['40000000000000000000000000000000'] }),
     /Noncanonical grid cell ID/);
   const { nMaxLevel, ...missingDepth } = command;
   assert.throws(() => decodeSelection(missingDepth), /Invalid selection data/);
   assert.throws(() => decodeSelection({ ...command, nMaxLevel: null }), /Invalid selection data/);
 });
 
-test('grid level filtering, picking and loading use the depth byte at the end of the ID', t => {
+test('grid level filtering, picking and loading use the low six bits of the ID', t => {
   const grid = selectionGrid(header, ids(encodedPath([]), encodedPath([5]), encodedPath([5, 2])));
   const boxes = new GridBoxes();
   const picker = new GridCellPicker({
@@ -157,10 +158,10 @@ test('selection replies retain their exact cells when geometry arrives later or 
   assert.deepEqual(picker.commands()[0].cellIDs, []);
 });
 
-test('version 7 frames decode the new IDs and all viewers reject earlier protocols', () => {
+test('version 8 frames decode the new IDs and all viewers reject earlier protocols', () => {
   const buffer = new ArrayBuffer(112 + CELL_BYTES * 2), view = new DataView(buffer);
   for (const [offset, value] of [
-    [0, 0x37443357], [4, 7], [8, 3], [16, 1], [20, buffer.byteLength], [32, 1], [36, 2], [96, 40],
+    [0, 0x38443357], [4, 8], [8, 3], [16, 1], [20, buffer.byteLength], [32, 1], [36, 2], [96, 40],
   ]) view.setUint32(offset, value, true);
   view.setFloat32(40, 1, true);
   view.setFloat32(44, 1, true);
@@ -179,14 +180,14 @@ test('version 7 frames decode the new IDs and all viewers reject earlier protoco
   ]) {
     const frameView = new DataView(frame);
     assert.doesNotThrow(() => decode(frame, type));
-    for (let version = 1; version < 7; ++version) {
+    for (let version = 1; version < 8; ++version) {
       frameView.setUint32(4, version, true);
       assert.throws(() => decode(frame, type), /Unsupported geometry protocol/);
       frameView.setUint32(0, 0x30443357 + version * 2 ** 24, true);
       assert.throws(() => decode(frame, type), /Unsupported geometry protocol/);
-      frameView.setUint32(4, 7, true);
+      frameView.setUint32(4, 8, true);
       assert.throws(() => decode(frame, type), /Unsupported geometry protocol/);
-      frameView.setUint32(0, 0x37443357, true);
+      frameView.setUint32(0, 0x38443357, true);
     }
   }
 });

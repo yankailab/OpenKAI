@@ -30,7 +30,7 @@ keep `octGridPCL` enabled and disable `octGrid`, `viewer`, `jsonCmd` and `wsServ
 when their interfaces are no longer needed; also disable other unused viewers or
 HTTP servers. Retain any command services needed by the rest of your application.
 `bON` is a launch-time switch; saving selections does not toggle it automatically.
-The binary protocol remains version 7 with no older-version support.
+The backend and viewers require version 8 of the binary protocol.
 
 ## Build and run
 
@@ -366,14 +366,11 @@ order as picker commands. `saveConfig(true)` updates `vPorigin`, `vRootCellSize`
 and unrelated modules in the original launch JSON file. `_OctreeGridPCL::loadConfig()` reads
 those values on the next launch.
 
-Saved IDs use the version 7 cell layout described below.
-The final byte of each hexadecimal string contains the reserved bits and depth;
-the preceding 15 bytes contain the path in little-endian order. For example,
-`0000000000000000000000000000e001` selects child 7 at depth 1 (the positive half
-of all three axes); the root remains `00000000000000000000000000000000`.
-
-Saved selections must already use this layout; there is no format detection
-or conversion. The repository's sample selections use this format.
+Saved IDs use the [version 8 cell layout](#binary-protocol-version-8).
+The low six bits of the first byte give the depth. For example,
+`01000000000000000000000000000038` selects child 7 at depth 1 (the positive half
+of all three axes). The root is `00000000000000000000000000000000`.
+Saved selections must already use this layout. The loader performs no conversion.
 
 Only the `saveConfig` command writes the JSON; applying settings or selections
 does not change its bound configuration. File write failures are reported to the browser. The launch JSON
@@ -526,7 +523,7 @@ across connections. A failed,
 missing, or empty stream does not prevent the other types from drawing. Stream
 status is shown separately when their connection states differ.
 
-Each connection receives a JSON `hello` with `version: 7`, its `stream` name
+Each connection receives a JSON `hello` with `version: 8`, its `stream` name
 (`points`, `lines`, or `cells`), all object names and camera settings. Any type's
 hello can initialize the page; later greetings do not reset the scene or camera.
 Each object also has a `selectableGrid` boolean, true for `_SelectableOctGridPCL`
@@ -574,7 +571,7 @@ endpoint that also forwards `/stream/points`, `/stream/lines` and `/stream/cells
 WebSocket upgrades. The browser selects
 `wss://` when the page is served over HTTPS.
 
-## Binary protocol, version 7
+## Binary protocol, version 8
 
 All integers and IEEE float32 values are little-endian. Each WebSocket binary
 message contains one complete snapshot of exactly one geometry type. An empty
@@ -582,8 +579,8 @@ stream is a 32-byte frame with an object count of zero. Reserved fields are zero
 
 | Frame header offset | Type | Value |
 | --- | --- | --- |
-| 0 | uint32 | `0x37443357` (`W3D7`) |
-| 4 | uint32 | Version `7` |
+| 0 | uint32 | `0x38443357` (`W3D8`) |
+| 4 | uint32 | Version `8` |
 | 8 | uint32 | Type: 1 points, 2 lines, 3 cells; must match the endpoint |
 | 12 | uint32 | Sequence number for this stream, wraps at 2^32 |
 | 16 | uint32 | Object count |
@@ -628,19 +625,21 @@ to least significant bit is:
 | ID bits | Meaning |
 | --- | --- |
 | 127–126 | Reserved, zero |
-| 125–120 | Cell depth, 0–40 |
-| 119–0 | Forty three-bit child indices, levels 0–39 |
+| 125–6 | Forty three-bit child indices, levels 0–39 |
+| 5–0 | Cell depth, 0–40 |
 
-The level-0 child index occupies bits 119–117; level 39 occupies bits 2–0.
-Extract level `L` with `(id >> (117 - 3 * L)) & 7`. Depth 0 identifies the root
-(ID zero); only `depth` child segments are used and all remaining path bits
-are zero. A child index uses X/Y/Z masks 4/2/1, with a set bit choosing the
-positive half of that axis. The reserved/depth byte is stream byte 15.
+The path and depth follow [UGLID's bit layout](https://github.com/yankailab/uglid#how-the-128-bits-fit-together).
+OpenKAI keeps the two high bits zero and uses its configured local grid.
+Read the depth with `id & 63` and the child at level `L` with
+`(id >> (123 - 3 * L)) & 7`. The first child occupies bits 125–123 and the
+last occupies bits 8–6. Only the first `depth` indices are used. All remaining
+path bits are zero, so the root has ID zero. A child index uses X/Y/Z masks
+4/2/1, with a set bit choosing the positive half of that axis.
 
 Each cell costs exactly **20 bytes**. Cell records and sections are four-byte
 aligned without padding.
 
-Only version 7 is supported, with an exact version match required for both
+Only version 8 is supported, with an exact version match required for both
 the JSON greeting and binary frames. There is no protocol negotiation or
 conversion. Update the backend and browser assets together, including point/line
 viewers that share this protocol.
@@ -679,7 +678,6 @@ New payload types require no explicit template instantiations. Visitors accept
 A visitor that simply returns `true` traverses without changing payloads.
 The typed grid owns its nodes. Non-template grid configuration, lifecycle and
 ID utilities remain in `_OctreeGridBase.cpp`.
-The viewer's version 7 wire format and 20-byte cell records are unchanged.
 
 Cells average point RGB, initializing cell alpha to 1, then publish their retained
 RGBA color clamped and rounded to RGBA8.
@@ -700,15 +698,17 @@ visually indistinguishable even though their 128-bit IDs remain exact.
 
 ## Verification
 
-Large-cloud regressions use an existing `WITH_UNIVERSE=ON` build and Node.js:
+The grid and geometry tests use an existing `WITH_UNIVERSE=ON` build and Node.js.
 
 ```bash
+python3 test/run_octree_grid_tests.py build
 python3 test/run_web_geometry_tests.py build
-node --test test/UI/web_geometry_protocol.test.mjs
+node --test test/UI/octree_cells.test.mjs test/UI/web_geometry_protocol.test.mjs
 ```
 
-These check source caps, both backend viewers, complete point frames above
-64 MiB, all five browser decoders, and rejection above the 256 MiB limit.
+These check cell IDs through depth 40, selection and remapping, and rejection
+of older protocol versions. They also cover source caps, both backend viewers,
+complete point frames above 64 MiB and rejection above the 256 MiB limit.
 
 See the [C++ geometry regression runner](https://github.com/yankailab/OpenKAI/blob/master/test/run_web_geometry_tests.py),
 [backend checks](https://github.com/yankailab/OpenKAI/blob/master/test/UI/WebGeometry.cpp), and

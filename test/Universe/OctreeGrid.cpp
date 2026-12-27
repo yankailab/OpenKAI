@@ -15,13 +15,13 @@ namespace
 {
 UUID128 idForPath(const vector<unsigned> &path)
 {
-    UUID128 id(0, uint64_t(path.size()) << 56);
+    UUID128 id(path.size());
     // Assign each path bit independently to exercise UUID word-boundary handling.
     for (size_t level = 0; level < path.size(); ++level)
         for (unsigned bit = 0; bit < 3; ++bit)
             if (path[level] & (1u << bit))
             {
-                const unsigned offset = 117 - 3 * level + bit;
+                const unsigned offset = 123 - 3 * level + bit;
                 id.m_uint64[offset / 64] |= uint64_t(1) << (offset % 64);
             }
     return id;
@@ -218,8 +218,8 @@ void testCountsColorsAndPaths()
         const auto &position = points[octant * 2].m_vP;
         const auto *leaf = f.backend.getCell(position);
         assert(leaf && leaf->getT()->m_nP == 2 && f.backend.getCell(leaf->m_ID) == leaf);
-        assert(leaf->m_ID.m_uint64[0] == 0);
-        assert(leaf->m_ID.m_uint64[1] == (uint64_t(2) << 56 | uint64_t(octant) << 53 | uint64_t(octant) << 50));
+        assert(leaf->m_ID.m_uint64[0] == 2);
+        assert(leaf->m_ID.m_uint64[1] == (uint64_t(octant) << 59 | uint64_t(octant) << 56));
         assert((leaf->getT()->m_vC - Vector4f(.5f, 0, .5f, 1)).norm() < 1e-6f);
         std::array<float, 3> center, size;
         assert(octgridCellBox(snapshot.m_header, leaf->m_ID, center, size));
@@ -377,15 +377,23 @@ void testPointFilterLargeCountsAndExpiry()
 
 void testCellIDLayoutAndGeometry()
 {
-    assert(sameID(idForPath({5}), UUID128(0, 0x01a0000000000000)));
-    assert(idHex(idForPath({5})) == "0000000000000000000000000000a001");
-    vector<unsigned> crossingPath(19, 0);
-    crossingPath.back() = 7;
-    assert(sameID(idForPath(crossingPath), UUID128(0x8000000000000000, 0x1300000000000003)));
-    assert(sameID(idForPath(vector<unsigned>(40, 7)), UUID128(UINT64_MAX, 0x28ffffffffffffff)));
+    // UGLID's L27 example with OpenKAI's two reserved bits left zero.
+    UUID128 example(0);
+    for (char digit : string("700044000040404004040044325"))
+        assert(octgridChildID(example, digit - '0', example));
+    assert(sameID(example, UUID128(0x091aa0000000001b, 0x3802400082080410)));
+
+    assert(sameID(idForPath({5}), UUID128(1, 0x2800000000000000)));
+    assert(idHex(idForPath({5})) == "01000000000000000000000000000028");
+    vector<unsigned> crossingPath(21, 0); // The 21st child occupies bits 65:63.
+    crossingPath.back() = 3;
+    const UUID128 crossingID(0x8000000000000015, 1);
+    assert(sameID(idForPath(crossingPath), crossingID));
+    assert(octgridCellChild(crossingID, 20) == 3);
+    assert(sameID(idForPath(vector<unsigned>(40, 7)), UUID128(0xffffffffffffffe8, 0x3fffffffffffffff)));
     vector<unsigned> lastPath(40, 0);
     lastPath.back() = 5;
-    assert(sameID(idForPath(lastPath), UUID128(5, 0x2800000000000000)));
+    assert(sameID(idForPath(lastPath), UUID128(0x168)));
 
     const SELECTABLE_OCTGRID_HEADER header = {{1, -2, 3}, {8, 16, 32}, 40, 0};
     vector<unsigned> path;
@@ -395,7 +403,7 @@ void testCellIDLayoutAndGeometry()
         const UUID128 id = idForPath(path);
         SELECTABLE_OCTGRID_CELL record;
         record.setID(id);
-        assert(record.m_ID[15] == depth && sameID(record.id(), id));
+        assert((record.m_ID[0] & 63) == depth && sameID(record.id(), id));
         std::array<float, 3> center, size;
         assert(octgridCellBox(header, id, center, size));
         for (unsigned axis = 0; axis < 3; ++axis)
@@ -418,8 +426,8 @@ void testCellIDLayoutAndGeometry()
 
 void testDeepGeneratedIDsAndSelection()
 {
-    const UUID128 selectedID(UINT64_MAX, 0x28ffffffffffffff);
-    const string selectedHex = "ffffffffffffffffffffffffffffff28";
+    const UUID128 selectedID(0xffffffffffffffe8, 0x3fffffffffffffff);
+    const string selectedHex = "e8ffffffffffffffffffffffffffff3f";
     Fixture f({{"vRootCellSize", {2, 2, 2}}, {"nMaxLevel", 40}, {"nPminBuild", 0},
                {"vSelectedCells", {selectedHex}}});
     assert(f.backend.getSelectedCells().size() == 1);
@@ -450,19 +458,19 @@ void testDeepGeneratedIDsAndSelection()
 void testInvalidCellIDs()
 {
     Fixture f({{"vRootCellSize", {2, 2, 2}}, {"nMaxLevel", 40}, {"nPminBuild", 0},
-               {"vSelectedCells", {"0000000000000000000000000000e001"}}});
+               {"vSelectedCells", {"01000000000000000000000000000038"}}});
     f.publish({{{1, 1, 1}, {1, 1, 1}, 0}});
     SELECTABLE_OCTGRID_CELLS snapshot;
     assert(f.grid.get(&snapshot) == 41);
     const vector<UUID128> invalid = {
-        {0, uint64_t(41) << 56}, {0, uint64_t(63) << 56}, // Unsupported depths.
+        {41, 0}, {63, 0}, // Unsupported depths.
         {0, uint64_t(1) << 62}, {0, uint64_t(1) << 63}, // Reserved bits.
-        {1, 0}, {0, uint64_t(1) << 53}, // Root with nonzero path bits.
-        {1, 0x01e0000000000000}, // A valid first child followed by unused path bits.
-        {uint64_t(1) << 63, uint64_t(18) << 56}, // Unused bits at the UUID word boundary.
-        {uint64_t(1) << 60, uint64_t(19) << 56},
-        {1, uint64_t(39) << 56}, // Final path segment must be zero before depth 40.
-        {1, uint64_t(7) << 59}, // Former depth-1 child-7 layout is invalid now.
+        {1 << 6, 0}, {0, uint64_t(1) << 59}, // Root with nonzero path bits.
+        {1, 0x3900000000000000}, // A valid first child followed by unused path bits.
+        {20, 1}, {(uint64_t(1) << 63) | 20, 0}, // Unused bits on either side of the word boundary.
+        {(uint64_t(1) << 62) | 21, 0},
+        {(1 << 6) | 39, 0}, // Final path segment must be zero before depth 40.
+        {0, 0x01e0000000000000}, // Former encoding of child 7 with depth before the path.
     };
     for (const auto &id : invalid)
     {
@@ -480,9 +488,9 @@ void testInvalidCellIDs()
         f.publish({{{1, 1, 1}, {1, 1, 1}, 0}});
     }
     auto limitedHeader = snapshot.m_header;
-    limitedHeader.m_nMaxLevel = 18;
+    limitedHeader.m_nMaxLevel = 20;
     std::array<float, 3> center, size;
-    assert(!octgridCellBox(limitedHeader, idForPath(vector<unsigned>(19, 0)), center, size));
+    assert(!octgridCellBox(limitedHeader, idForPath(vector<unsigned>(21, 0)), center, size));
     limitedHeader.m_nMaxLevel = 41;
     assert(!octgridCellBox(limitedHeader, UUID128(0), center, size));
 }

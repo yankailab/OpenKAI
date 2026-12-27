@@ -170,19 +170,19 @@ namespace
 	{
 		SELECTABLE_OCTGRID_CELLS grid;
 		grid.m_header = {{1, -2, 3}, {8, 16, 32}, 40, 123456789};
-		const UUID128 id(0x89abcdef01234567, 0x280123456789abcd);
+		const UUID128 id(0x6af37bc048d159e8, 0x0048d159e26af362);
 		SELECTABLE_OCTGRID_CELL cell;
 		cell.setID(id);
 		cell.m_vC[0] = 11; cell.m_vC[1] = 22; cell.m_vC[2] = 33; cell.m_vC[3] = 44;
 		grid.m_vCell.push_back(cell);
-		const uint8_t expectedID[] = {0x67, 0x45, 0x23, 0x01, 0xef, 0xcd, 0xab, 0x89,
-			0xcd, 0xab, 0x89, 0x67, 0x45, 0x23, 0x01, 0x28};
+		const uint8_t expectedID[] = {0xe8, 0x59, 0xd1, 0x48, 0xc0, 0x7b, 0xf3, 0x6a,
+			0x62, 0xf3, 0x6a, 0xe2, 0x59, 0xd1, 0x48, 0x00};
 		const float bounds[6] = {-3, -10, -13, 5, 6, 19};
 		std::vector<uint8_t> frame;
 		wire::begin(frame, wire::Type::Cells, 8, grid.m_header.m_tStamp);
 		wire::cells(frame, 3, .5f, bounds, grid);
 		wire::finish(frame, 1);
-		assert(readU32(frame, 0) == 0x37443357 && readU32(frame, 4) == 7);
+		assert(readU32(frame, 0) == 0x38443357 && readU32(frame, 4) == 8);
 		assert(frame.size() == wire::HeaderBytes + wire::ObjectBytes + wire::GridHeaderBytes + 20);
 		const size_t header = wire::HeaderBytes + wire::ObjectBytes;
 		assert(readU32(frame, header + 24) == 40 && readU32(frame, header + 32) == 123456789);

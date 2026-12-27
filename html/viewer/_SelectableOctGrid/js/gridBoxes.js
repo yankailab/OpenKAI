@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
-import { cellBox, CELL_BYTES } from './octreeCells.js';
+import { cellBox, cellDepth, CELL_BYTES } from './octreeCells.js';
 
 // Shared wire/solid box shapes and one instance per occupied cell. Instance index maps
 // to the original cell record, retaining exact IDs when levels are filtered.
@@ -71,7 +71,7 @@ export class GridBoxes extends THREE.Group {
     const total = grid ? grid.cells.length / CELL_BYTES : 0;
     let count = 0;
     for (let i = 0; i < total; ++i) {
-      const depth = grid.cells[i * CELL_BYTES + 15] & 63;
+      const depth = cellDepth(grid.cells, i * CELL_BYTES);
       if (depth >= this.minLevel && depth <= this.maxLevel) ++count;
     }
     let transparent = opacity < 1 || !this.material.depthTest;
@@ -101,7 +101,7 @@ export class GridBoxes extends THREE.Group {
     if (count) {
       let instance = 0;
       for (let i = 0; i < total; ++i) {
-        const depth = grid.cells[i * CELL_BYTES + 15] & 63;
+        const depth = cellDepth(grid.cells, i * CELL_BYTES);
         if (depth < this.minLevel || depth > this.maxLevel) continue;
         const box = cellBox(grid, i);
         this.cellIndices[instance] = i;

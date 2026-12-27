@@ -1,13 +1,40 @@
 export const CELL_BYTES = 20; // 16-byte ID + RGBA8
 
-// Little-endian ID: bits 127:126 reserved, 125:120 depth, 119:0 child path.
+// Little-endian ID: bits 127:126 reserved, 125:6 child path, 5:0 depth.
+export function cellDepth(cells, at = 0) {
+  return cells[at] & 63;
+}
+
+// Least significant bit of the used path at this depth.
+function pathStart(depth) {
+  return 126 - depth * 3;
+}
+
+export function cellChild(cells, level, at = 0) {
+  const bit = pathStart(level + 1), byte = at + (bit >> 3), shift = bit % 8;
+  let child = cells[byte] >> shift;
+  if (shift > 5) child |= cells[byte + 1] << (8 - shift);
+  return child & 7;
+}
+
+export function childID(parent, child) {
+  const depth = cellDepth(parent) + 1;
+  if (depth > 40) throw new Error('Maximum grid depth reached');
+  const id = parent.slice();
+  const bit = pathStart(depth), byte = bit >> 3, shift = bit % 8;
+  id[byte] |= (child << shift) & 255;
+  if (shift > 5) id[byte + 1] |= child >> (8 - shift);
+  id[0] = (id[0] & 192) | depth;
+  return id;
+}
+
 export function validateCellIDs(cells, maxLevel) {
   for (let at = 0; at < cells.length; at += CELL_BYTES) {
-    const depth = cells[at + 15] & 63;
+    const depth = cellDepth(cells, at);
     if (depth > maxLevel || (cells[at + 15] & 192)) throw new Error('Invalid grid cell ID');
-    // All bits below the used path must be zero.
-    const end = 120 - depth * 3;
-    for (let bit = 0; bit < end;) {
+    // Unused bits between the depth and the used path must be zero.
+    const end = pathStart(depth);
+    for (let bit = 6; bit < end;) {
       const n = Math.min(8 - (bit % 8), end - bit);
       if ((cells[at + (bit >> 3)] >> (bit % 8)) & ((1 << n) - 1))
         throw new Error('Noncanonical grid cell ID');
@@ -19,10 +46,9 @@ export function validateCellIDs(cells, maxLevel) {
 // IDs stay as bytes, including paths crossing the 64-bit boundary and depth 40.
 export function cellBox(grid, index) {
   const at = index * CELL_BYTES, center = [...grid.origin], size = [...grid.size];
-  const depth = grid.cells[at + 15] & 63;
+  const depth = cellDepth(grid.cells, at);
   for (let level = 0; level < depth; ++level) {
-    const bit = 117 - level * 3, byte = at + (bit >> 3), shift = bit % 8;
-    const child = ((grid.cells[byte] >> shift) | ((grid.cells[byte + 1] || 0) << (8 - shift))) & 7;
+    const child = cellChild(grid.cells, level, at);
     for (let axis = 0; axis < 3; ++axis) {
       center[axis] += size[axis] * ((child & (4 >> axis)) ? 0.25 : -0.25);
       size[axis] *= 0.5;

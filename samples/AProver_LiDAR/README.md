@@ -32,7 +32,7 @@ backend process running through all three steps.
    in **Grid levels config**; **Grid levels show range** only filters the view.
    Pick the proximity volumes in front of the rover, then click **Apply** in the
    cell picker to update the running selection. Click **Save** to persist the
-   grid settings and `octGrid.vSelectedCells` in the same JSON. **Clear** edits
+   grid settings and `octGridPCL.vSelectedCells` in the same JSON. **Clear** edits
    the local selection; Apply the empty selection to clear it on the backend.
    **Load** restores the running selections. The Transform panel also separates
    **Load**, **Apply**, and **Save**. Both viewers consume `scPC`, the
@@ -53,9 +53,9 @@ When opening a viewer's `index.html` directly, enter port `8082` for Scepter or
 `8080` for the grid before **Start**. Do not launch the viewers through the static
 operation server on port `8081` unless you also change their stream port.
 
-The sample's 48 saved selections use the current octree ID layout: reserved
-bits 127–126, depth bits 125–120, and path bits 119–0. Their JSON strings encode
-the 16 bytes in little-endian order. Only this layout is supported.
+The sample's 48 saved selections use the [current octree ID layout](../../docs/3D/WebViewer3D.md#binary-protocol-version-8).
+Bits 127–126 are reserved and zero, bits 125–6 hold the path and bits 5–0
+hold the depth. The JSON strings encode the 16 bytes in little-endian order.
 
 Both viewers use `dTexpire: 0` to retain the latest point cloud until the next
 frame arrives, including during camera configuration or capture delays.

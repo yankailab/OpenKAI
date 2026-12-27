@@ -2,26 +2,29 @@
 
 namespace kai
 {
+	// Lowest bit of the path prefix at this depth, above the padding and depth field.
+	static constexpr unsigned pathOffset(unsigned depth)
+	{
+		return OCTGRID_DEPTH_BITS + 3 * (OCTGRID_MAX_LEVEL - depth);
+	}
+
 	bool octgridValidCellID(const UUID128 &id, int maxLevel)
 	{
-		const unsigned depth = (id.m_uint64[1] >> 56) & 63;
+		const unsigned depth = octgridCellDepth(id);
 		IF_F(maxLevel < 0 || maxLevel > OCTGRID_MAX_LEVEL || depth > unsigned(maxLevel) || id.m_uint64[1] >> 62);
-		const unsigned unused = 3 * (OCTGRID_MAX_LEVEL - depth);
-		if (unused >= 64)
-		{
-			IF_F(id.m_uint64[0] || (id.m_uint64[1] & ((uint64_t(1) << (unused - 64)) - 1)));
-		}
-		else if (unused)
-		{
-			IF_F(id.m_uint64[0] & ((uint64_t(1) << unused) - 1));
-		}
-		return true;
+
+		// Below the path prefix only the six depth bits may be set.
+		const unsigned offset = pathOffset(depth);
+		const uint64_t mask = (uint64_t(1) << (offset % 64)) - 1;
+		if (offset >= 64)
+			return id.m_uint64[0] == depth && (id.m_uint64[1] & mask) == 0;
+		return (id.m_uint64[0] & mask) == depth;
 	}
 
 	unsigned octgridCellChild(const UUID128 &id, unsigned level)
 	{
 		IF__(level >= OCTGRID_MAX_LEVEL, 0);
-		const unsigned bit = 117 - level * 3;
+		const unsigned bit = pathOffset(level + 1);
 		const unsigned word = bit / 64, shift = bit % 64;
 		return ((id.m_uint64[word] >> shift) |
 				(word == 0 && shift > 61 ? id.m_uint64[1] << (64 - shift) : 0)) & 7;
@@ -30,10 +33,9 @@ namespace kai
 	bool octgridChildID(const UUID128 &parent, uint8_t child, UUID128 &id)
 	{
 		IF_F(child >= N_OCT || !octgridValidCellID(parent, OCTGRID_MAX_LEVEL - 1));
-		const unsigned depth = (parent.m_uint64[1] >> 56) & 63;
 		id = parent;
-		id.m_uint64[1] = (id.m_uint64[1] & (UINT64_MAX >> 8)) | (uint64_t(depth + 1) << 56);
-		id |= UUID128(child) << (117 - depth * 3);
+		++id.m_uint64[0]; // The validated depth cannot carry into the path.
+		id |= UUID128(child) << pathOffset(octgridCellDepth(id));
 		return true;
 	}
 
@@ -41,7 +43,7 @@ namespace kai
 					   int maxLevel, const UUID128 &id, std::array<float, 3> &center, std::array<float, 3> &size)
 	{
 		IF_F(!octgridValidCellID(id, maxLevel));
-		const unsigned depth = (id.m_uint64[1] >> 56) & 63;
+		const unsigned depth = octgridCellDepth(id);
 		std::array<double, 3> c = {origin[0], origin[1], origin[2]};
 		std::array<double, 3> s = {rootSize[0], rootSize[1], rootSize[2]};
 		for (unsigned level = 0; level < depth; ++level)

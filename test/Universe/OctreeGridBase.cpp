@@ -22,12 +22,12 @@ public:
 
 UUID128 pathID(const vector<unsigned> &path)
 {
-    UUID128 id(0, uint64_t(path.size()) << 56);
+    UUID128 id(path.size());
     for (size_t level = 0; level < path.size(); ++level)
         for (unsigned bit = 0; bit < 3; ++bit)
             if (path[level] & (1u << bit))
             {
-                const unsigned offset = 117 - 3 * level + bit;
+                const unsigned offset = 123 - 3 * level + bit;
                 id.m_uint64[offset / 64] |= uint64_t(1) << (offset % 64);
             }
     return id;
@@ -65,6 +65,7 @@ void testOctreeGridBase()
     assert(!grid.visitCells(&grid.root, Vector3f(-4, -4, -4), 3, true,
         [&](OCTGRID_CELL<double> *cell) { ++visits; return cell->getLevel() < 1; }));
     assert(visits == 2 && grid.root.getChild(0) && !grid.root.getChild(0)->getChild(0));
+    assert(grid.getCell(&grid.root, UUID128(1)) == grid.root.getChild(0));
     assert(!grid.visitCells(&grid.root, Vector3f(6, 0, 0), 3, true,
         [&](OCTGRID_CELL<double> *) { ++visits; return true; }));
     assert(visits == 2); // An invalid point must never invoke the visitor.
@@ -104,7 +105,7 @@ void testOctreeGridBase()
         assert(!restored.addCell(position));
         assert(!restored.getCell(&restored.root, position));
     }
-    assert(!restored.getCell(&restored.root, UUID128(1)));
+    assert(!restored.getCell(&restored.root, UUID128(1 << 6)));
     assert(!restored.getCell(&restored.root, UUID128(0, uint64_t(1) << 63)));
     restored.root.deleteChild(7);
     assert(!restored.getCell(&restored.root, leafID));
