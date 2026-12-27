@@ -9,7 +9,7 @@ the module, `ImGUIbackend.*` handles the window/input backend, and
 
 ## Build the viewer
 
-Install the [OpenKAI prerequisites](../1-setup.md), including Boost.
+Both [package groups](../1-setup.md#optional-prerequisites) include Boost.
 `USE_IMGUI` fetches `3rdparty/imgui` and compiles its core and selected
 backends with OpenKAI. Enable both `WITH_UNIVERSE` and `WITH_UI` to register
 the viewer. The PLY reader and viewer work without Open3D.
@@ -19,8 +19,7 @@ the viewer. The PLY reader and viewer work without Open3D.
 GLFW and desktop OpenGL are the defaults. Run from the repository root.
 
 ```bash
-sudo apt-get update
-sudo apt-get install libglfw3-dev libgl1-mesa-dev libglew-dev
+./okApt.sh --imgui
 cmake -S . -B build -DBUILD_EXECUTABLE=ON \
   -DWITH_UNIVERSE=ON -DWITH_UI=ON -DUSE_IMGUI=ON
 cmake --build build --parallel 4
@@ -31,8 +30,7 @@ cmake --build build --parallel 4
 For SDL2 and OpenGL ES, use the following commands from the repository root.
 
 ```bash
-sudo apt-get update
-sudo apt-get install libsdl2-dev libgles2-mesa-dev
+./okApt.sh --imgui-sdl2
 cmake -S . -B build -DBUILD_EXECUTABLE=ON \
   -DWITH_UNIVERSE=ON -DWITH_UI=ON -DUSE_IMGUI=ON \
   -DIMGUI_BACKEND=SDL2 -DIMGUI_RENDERER=OPENGLES

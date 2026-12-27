@@ -6,20 +6,12 @@ can run without it.
 
 ## Prerequisites
 
-Use CMake 3.24 or newer. Install the [OpenKAI prerequisites](1-setup.md),
-including Boost for `WITH_UNIVERSE`, then install the Open3D build packages.
+Use CMake 3.24 or newer. Run the [package installer](1-setup.md) from the
+repository root. It includes Boost for `WITH_UNIVERSE` and selects headless
+rendering packages on ARM, including Raspberry Pi.
 
 ```bash
-sudo apt-get -y install libjsoncpp-dev libc++1 gfortran libfmt-dev
-sudo apt-get -y install xorg-dev libglu1-mesa-dev libxcb-shm0
-sudo apt-get -y install python3 python3-pip
-sudo apt-get -y install libc++-dev libc++abi-dev ninja-build
-```
-
-On ARM, including Raspberry Pi, install the headless rendering packages too.
-
-```bash
-sudo apt-get -y install libglew-dev libglfw3-dev libosmesa6-dev libxkbcommon-dev
+./okApt.sh --open3d
 ```
 
 The default desktop build uses prebuilt Filament. For a custom Open3D build

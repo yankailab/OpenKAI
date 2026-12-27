@@ -27,7 +27,16 @@ ctest --test-dir build/http-tests --output-on-failure
 
 ## Check dependency setup
 
-On Linux, install the [base packages and Modbus prerequisites](1-setup.md)
+Test the package installer with a temporary dpkg database and stand-ins
+for sudo and apt-get. This test needs Python 3, Bash and dpkg on a
+Debian-based system. It makes no package changes and works offline.
+
+```bash
+python3 test/run_okapt_tests.py
+```
+
+To test CMake dependency management, install the
+[base packages and Modbus prerequisites](1-setup.md) with `./okApt.sh --modbus`
 and run this test with network access. It creates a temporary source tree,
 checks the default Eigen checkout, enables Modbus and verifies the linked
 library path. It also reconfigures with Git network access disabled.

@@ -1,17 +1,13 @@
 # OpenCV
 
-Install the [OpenKAI prerequisites](1-setup.md), including the video packages
-for GStreamer and the desktop packages for GTK windows. Also run
-
-```bash
-sudo apt-get -y install libprotobuf-dev protobuf-compiler libgoogle-glog-dev
-```
-
 ## Build with OpenCV
 
-From the OpenKAI repository root, enable OpenCV and the vision modules.
+From the OpenKAI repository root, install the [system prerequisites](1-setup.md)
+and enable the vision modules. The package group includes GStreamer, FFmpeg
+and image codecs. On non-ARM hosts it also includes GTK and TBB.
 
 ```bash
+./okApt.sh --opencv
 mkdir -p build && cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release -DUSE_OPENCV=ON -DWITH_VISION=ON
 cmake --build . --parallel 4

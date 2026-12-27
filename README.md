@@ -19,20 +19,25 @@ Tested but not limited to
 * Raspberry Pi (Raspberry Pi OS)
 * Kakip (Under testing)
 
-## Dependencies
-Install the [system packages](./docs/1-setup.md#install-prerequisites) first.
-CMake fetches Eigen 5.0.1 and the repositories for your selected options into
-`3rdparty/`, builds them locally and links OpenKAI against them.
+## Build OpenKAI
+
+On Ubuntu, Debian or Raspberry Pi OS, run [okApt.sh](./okApt.sh) to install
+system prerequisites. CMake fetches Eigen and the repositories for your
+selected build options into `3rdparty/` and builds them locally.
 
 ```sh
 git clone --depth 1 https://github.com/yankailab/OpenKAI.git
 cd OpenKAI
+./okApt.sh
 mkdir build && cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_EXECUTABLE=ON
 cmake --build . --parallel 4
 ```
 
-See [build options](./docs/1-setup.md#build-options) for optional SDKs and modules.
+For optional features, add package groups to the install command, for example
+`./okApt.sh --opencv --glim`. Use `--check` to list missing packages without
+sudo and `--help` to see all groups. Select the corresponding
+[build options](./docs/1-setup.md#build-options) separately in CMake.
 
 ## Interfaces
 * UART

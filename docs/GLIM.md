@@ -2,29 +2,11 @@
 
 ## Build the CPU SLAM module
 
-Install the [OpenKAI prerequisites](1-setup.md) and use CMake 3.22 or newer.
-GLIM also needs these system packages.
+Use CMake 3.22 or newer. From the OpenKAI repository root, install the
+[system prerequisites](1-setup.md) and enable both `WITH_SLAM` and `USE_GLIM`.
 
 ```bash
-sudo apt update
-sudo apt install --no-install-recommends \
-    libomp-dev libmetis-dev \
-    libfmt-dev libspdlog-dev \
-    libboost-serialization-dev \
-    libboost-filesystem-dev \
-    libboost-thread-dev \
-    libboost-program-options-dev \
-    libboost-date-time-dev \
-    libboost-timer-dev \
-    libboost-chrono-dev \
-    libboost-regex-dev \
-    libboost-random-dev \
-    libboost-graph-dev
-```
-
-From the OpenKAI repository root, enable both `WITH_SLAM` and `USE_GLIM`.
-
-```bash
+./okApt.sh --glim
 cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_SLAM=ON -DUSE_GLIM=ON
 cmake --build build -j4
 ```
@@ -37,11 +19,11 @@ and disables CUDA, TBB, GLIM's native viewer and GLIM's OpenCV integration.
 
 ## Run a camera example
 
-For a RealSense D455 and OpenKAI's web viewer, install the
-[OpenCV](opencv.md) and [RealSense](1-setup.md#realsense) system prerequisites,
-then configure the executable with the camera and viewer modules.
+For a RealSense D455 and OpenKAI's web viewer, include the
+[OpenCV](opencv.md) and [RealSense](1-setup.md#realsense) packages.
 
 ```bash
+./okApt.sh --glim --opencv --realsense
 cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_EXECUTABLE=ON \
   -DWITH_SLAM=ON -DUSE_GLIM=ON -DWITH_UNIVERSE=ON \
   -DWITH_IO=ON -DUSE_WSSERVER=ON -DWITH_PROTOCOL=ON \

@@ -4,15 +4,18 @@
 
 ## Dependencies
 
-Install the [OpenCV prerequisites](opencv.md). OpenKAI fetches OpenCV from
-Git. ONNX Runtime uses a separate Linux binary release. If the C++ headers
-and library are already installed, skip this step. Otherwise, extract the
-archive locally from the OpenKAI root.
+From the repository root, install the [OpenCV prerequisites](opencv.md)
+and the tools to download ONNX Runtime.
 
 ```bash
-sudo apt update
-sudo apt install -y build-essential cmake wget tar
+./okApt.sh --opencv --onnxruntime
+```
 
+OpenKAI fetches OpenCV from Git. ONNX Runtime uses a separate Linux binary
+release. If its C++ headers and library are already installed, skip this
+download. Otherwise, extract the archive locally.
+
+```bash
 ORT_ARCH=x64  # Use aarch64 on 64-bit Raspberry Pi OS or Ubuntu ARM64.
 archive="onnxruntime-linux-${ORT_ARCH}-1.26.0.tgz"
 mkdir -p 3rdparty/onnxruntime

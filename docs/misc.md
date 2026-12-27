@@ -3,16 +3,12 @@
 ## Jetson Inference
 
 Use a JetPack environment with CUDA, cuDNN and TensorRT development files
-for your Jetson. Install the [OpenKAI prerequisites](1-setup.md) and the
-Jetson Inference packages first. CMake skips the upstream interactive
-installer, which would otherwise run apt and pip.
+for your Jetson. From the OpenKAI repository root, install the
+[system prerequisites](1-setup.md) for Jetson Inference. CMake skips the
+upstream interactive installer, which would otherwise run apt and pip.
 
 ```bash
-sudo apt-get -y install libpython3-dev python3-numpy
-sudo apt-get -y install --no-install-recommends libglew-dev libglu1-mesa-dev \
-    gstreamer1.0-libav gstreamer1.0-nice libgstreamer1.0-dev libgstrtspserver-1.0-dev \
-    libgstreamer-plugins-base1.0-dev libgstreamer-plugins-good1.0-dev \
-    libgstreamer-plugins-bad1.0-dev libglib2.0-dev libsoup2.4-dev libjson-glib-dev
+./okApt.sh --jetson-inference
 ```
 
 From the OpenKAI build directory, enable the C++ libraries with

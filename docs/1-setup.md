@@ -1,26 +1,54 @@
 # Setup and installation
 
-OpenKAI needs a C++17 compiler, Git and CMake 3.18 or newer. Install the
-system packages below and any [optional prerequisites](#optional-prerequisites)
-for the features you plan to enable. Use a writable checkout and keep network
-access available during the first configuration.
-
-## Install prerequisites
-
-```bash
-sudo apt-get update
-sudo apt-get upgrade
-sudo apt-get -y install build-essential cmake cmake-curses-gui git uuid-dev ncurses-dev libcurl4 curl libssl-dev libuvc-dev libusb-1.0-0-dev ninja-build
-sudo apt-get -y install libunwind-dev libgoogle-glog-dev libevent-dev gsl-bin libgsl0-dev
-```
-
-On Raspberry Pi OS, use `sudo raspi-config` for board settings.
-
-## Build OpenKAI
+OpenKAI needs a C++17 compiler, Git and CMake 3.18 or newer. Some modules
+require a newer toolchain. Clone the repository into a writable directory
+and keep network access available during the first configuration.
 
 ```bash
 git clone --depth 1 https://github.com/yankailab/OpenKAI.git
 cd OpenKAI
+```
+
+## Install prerequisites
+
+On Ubuntu, Debian or Raspberry Pi OS, run the script as your normal user.
+With no options it installs the base build tools and libraries.
+
+```bash
+./okApt.sh
+```
+
+For optional features, include the relevant [package groups](#optional-prerequisites)
+in the same command. For example, to check and then install the prerequisites
+for OpenCV and GLIM, run these commands from the repository root.
+
+```bash
+./okApt.sh --check --opencv --glim
+./okApt.sh --opencv --glim
+```
+
+- `--check` reads the local package database without sudo or network access.
+  It exits with status 0 when all selected packages are installed and 1 when
+  any are missing. Check the required compiler and CMake versions separately.
+- `--help` lists all groups. `--all` selects every group and can require a
+  large download. For `WITH_ALL_MODULES`, use `--boost --opencv`.
+- The script skips installed packages. If any are missing, it runs
+  `sudo apt-get update` once, then `sudo apt-get install` for the missing
+  packages. Root containers run apt directly. Review any dependency upgrades
+  in apt's plan. Use `--yes` to accept the installation prompt automatically.
+  The script disallows removals and never runs a system-wide upgrade.
+
+The script targets the host architecture. For cross-compilation, provision
+your target sysroot separately. See the [package lists](https://github.com/yankailab/OpenKAI/blob/master/okApt.sh)
+if you manage dependencies manually. On Raspberry Pi OS, use
+`sudo raspi-config` for board settings.
+
+## Build OpenKAI
+
+Run CMake as your normal user. It never calls `okApt.sh`. Select the
+[build options](#build-options) independently of the package groups.
+
+```bash
 mkdir build && cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_EXECUTABLE=ON
 cmake --build . --parallel 4
@@ -90,59 +118,38 @@ corresponding modules. See the linked guides for extra packages.
 | `USE_M4RI` | M4RI, including its upstream checks. |
 | `WITH_IO` + `USE_WSSERVER` | WebSocket I/O uses system Boost.Asio and Beast. |
 
-System packages, GPU drivers, toolkits and standalone binary downloads
-remain separate. See [YOLO26](YOLO26detectONNX.md) for the ONNX Runtime
-`1.26.0` binary release used with `USE_ONNXRUNTIME`, `USE_OPENCV` and
-`WITH_DETECTOR`.
+GPU drivers, toolkits and standalone binary downloads remain separate.
+See [YOLO26](YOLO26detectONNX.md) for the ONNX Runtime `1.26.0` binary release
+used with `USE_ONNXRUNTIME`, `USE_OPENCV` and `WITH_DETECTOR`.
 
 ## Optional prerequisites
 
-### Boost
+Combine as many groups as needed in one `./okApt.sh` invocation. Every
+selection includes the base packages. For example, a GLIM build with a
+RealSense camera uses `./okApt.sh --glim --opencv --realsense`.
 
-Install Boost 1.70 or newer for `WITH_NET`, `WITH_UNIVERSE`, samples, or WebSocket I/O.
-
-```bash
-sudo apt install --no-install-recommends libboost-dev libboost-system-dev libboost-thread-dev libboost-filesystem-dev
-```
-
-### Video input and output
-
-```bash
-sudo apt-get -y install --no-install-recommends libunwind-dev gstreamer1.0-0 gstreamer1.0-plugins-base libgstreamer1.0-0 libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools gstreamer1.0-alsa libv4l-dev v4l-utils libjpeg-dev libpng-dev libtiff-dev libavcodec-dev libavformat-dev libxvidcore-dev x264
-```
-
-### Desktop rendering
-
-#### OpenCV GTK windows and GStreamer desktop video sinks
-```bash
-sudo apt-get -y install libgtk-3-dev gstreamer1.0-x gstreamer1.0-gtk3
-```
-
-#### ImGUI with GLFW and desktop OpenGL
-For `USE_IMGUI=ON` with the default GLFW and OpenGL backends, install these packages.
-
-```bash
-sudo apt-get -y install libglfw3-dev libgl1-mesa-dev libglew-dev
-```
-
-See the [ImGui viewer guide](3D/ImGUIviewer.md) for SDL2 and OpenGL ES.
-
-### JPEG EXIF editing
-
-```bash
-sudo apt-get -y install libimage-exiftool-perl
-```
+| Package group | When to use it |
+| --- | --- |
+| `--boost` | Boost 1.70 or newer for `WITH_NET`, `WITH_UNIVERSE`, samples or WebSocket I/O |
+| `--modbus`, `--m4ri` | Autotools for `USE_LIBMODBUS` or `USE_M4RI` |
+| `--opencv` | [OpenCV](opencv.md) with or without contrib. Includes video I/O on all hosts and desktop packages on non-ARM hosts. |
+| `--video`, `--desktop` | Video I/O and codecs, or GTK and desktop video sinks, independently of OpenCV |
+| `--glim` | [GLIM](GLIM.md) CPU SLAM, including Boost |
+| `--open3d` | [Open3D](open3D.md), including Boost and the ARM headless packages on ARM |
+| `--pcl` | System Point Cloud Library for `USE_PCL` |
+| `--imgui`, `--imgui-sdl2` | [ImGui](3D/ImGUIviewer.md) with GLFW and OpenGL, or SDL2 and OpenGL ES. Both include Boost. |
+| `--mujoco` | [MuJoCo](sim/MuJoCo.md) with Filament and Vulkan |
+| `--gphoto2`, `--realsense` | Build prerequisites for the corresponding camera repositories |
+| `--exif` | ExifTool for JPEG metadata editing |
+| `--opencl` | OpenCL headers, loader and `clinfo` |
+| `--onnxruntime` | Download and extraction tools for the [ONNX Runtime archive](YOLO26detectONNX.md) |
+| `--jetson-inference` | [Jetson Inference](misc.md#jetson-inference) system libraries. Supply JetPack, CUDA, cuDNN and TensorRT separately. |
 
 ### OpenCL
 
-`USE_OPENCL` uses the platform's OpenCL headers and library. Install a
-runtime for your GPU, such as the [Intel compute runtime](https://github.com/intel/compute-runtime/releases),
+After `./okApt.sh --opencl`, install a runtime for your GPU, such as the
+[Intel compute runtime](https://github.com/intel/compute-runtime/releases),
 and check available devices with `clinfo`.
-
-```bash
-sudo apt-get install clinfo
-clinfo
-```
 
 ### CUDA toolkit
 
@@ -155,29 +162,17 @@ echo 'export LD_LIBRARY_PATH=/usr/local/cuda-13.4/lib64:$LD_LIBRARY_PATH' >> ~/.
 source ~/.bashrc
 ```
 
-### Modbus and M4RI
-
-```bash
-sudo apt-get install autoconf automake libtool
-```
+### Modbus
 
 Use `bUse0x41=false` for `_LeddarVu` with upstream libmodbus. The optional
 `0x41` mode needs a custom response-length patch.
 
 ### gPhoto2
 
-```bash
-sudo apt-get install -y build-essential libltdl-dev libusb-1.0-0-dev libexif-dev udev libpopt-dev libudev-dev pkg-config git automake autoconf autopoint gettext libtool wget
-```
-
 After configuring with `USE_GPHOTO2`, run
 `./3rdparty/install/bin/gphoto2 --version` from the repository root.
 
 ### RealSense
-
-```bash
-sudo apt-get install libusb-1.0-0-dev libusb-dev libudev-dev
-```
 
 The local build uses the RSUSB backend and skips standalone tools and
 examples. Enable `USE_CUDA` for a CUDA build on Jetson.

@@ -135,18 +135,14 @@ Build the matching MuJoCo tag to make this library and its dependencies availabl
 MuJoCo uses C++20. These commands use Ubuntu 26.04's GCC 15 toolchain.
 The [Filament shader tools](https://github.com/google/filament/blob/1c5c51c2e40759235a9c0adc0b435d5273830773/third_party/spirv-tools/CMakeLists.txt)
 use Python 3 at build time. The native simulator needs no Python runtime.
+Run the [package installer](../1-setup.md) from the OpenKAI repository root.
+It includes the base prerequisites.
 
 ```bash
-sudo apt-get install -y build-essential cmake git pkg-config python3 \
-    libgl1-mesa-dev libglu1-mesa-dev libegl-dev libvulkan-dev \
-    libx11-dev libxcb1-dev libxcomposite-dev libxcursor-dev libxi-dev libxinerama-dev \
-    libxrandr-dev libxxf86vm-dev libwayland-dev libxkbcommon-dev
+./okApt.sh --mujoco
 ```
 
 ### Configure and build
-
-Install the [OpenKAI prerequisites](../1-setup.md) and run from the OpenKAI
-repository root.
 
 ```bash
 cmake -S . -B build-mujoco -DCMAKE_BUILD_TYPE=Release \
