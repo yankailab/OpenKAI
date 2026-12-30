@@ -1,4 +1,4 @@
-#include "_AFM711.h"
+#include "w_AFM711.h"
 #include "../../../UI/_Console.h"
 #ifdef WITH_PROTOCOL
 #include "../../../Protocol/_JSONbase.h"
@@ -50,8 +50,8 @@ namespace kai
         }
     }
 
-    _AFM711::~_AFM711() { stop(); }
-    bool _AFM711::loadConfig()
+    w_AFM711::~w_AFM711() { stop(); }
+    bool w_AFM711::loadConfig()
     {
         stop();
         if (!_ModuleBase::loadConfig()) return false;
@@ -73,7 +73,7 @@ namespace kai
         catch (const std::exception &e) { LOG_E(e.what()); return false; }
         return true;
     }
-    bool _AFM711::saveConfig(bool bExport)
+    bool w_AFM711::saveConfig(bool bExport)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         if (!_ModuleBase::saveConfig(false)) return false;
@@ -82,23 +82,23 @@ namespace kai
         (*m_pJ)["scanTimeoutMs"] = m_scanTimeoutNs / 1000000;
         return !bExport || m_pJcfg->saveToFile();
     }
-    bool _AFM711::link(InstanceMgr *mgr)
+    bool w_AFM711::link(InstanceMgr *mgr)
     {
         if (!_ModuleBase::link(mgr)) return false;
         auto data = [&](const char *key) -> DataObjBase * {
             string name; jKv(*m_pJ, key, name);
             return name.empty() ? nullptr : static_cast<DataObjBase *>(mgr->findDataObject(name));
         };
-        m_rx = dynamic_cast<CANframeStream *>(data("CANframeStreamIn"));
-        m_tx = dynamic_cast<CANframeStream *>(data("CANframeStreamOut"));
-        m_objects = dynamic_cast<RadarObjStream *>(data("RadarObjStreamOut"));
-        if (!m_rx || !m_tx || m_rx == m_tx || !m_objects)
-        { LOG_E("Distinct CANframeStreamIn/Out and RadarObjStreamOut are required"); return false; }
+        m_pCANin = dynamic_cast<CANframeStream *>(data("CANframeStreamIn"));
+        m_pCANout = dynamic_cast<CANframeStream *>(data("CANframeStreamOut"));
+        m_pRadarout = dynamic_cast<d_RadarObjStream *>(data("d_RadarObjStreamOut"));
+        if (!m_pCANin || !m_pCANout || m_pCANin == m_pCANout || !m_pRadarout)
+        { LOG_E("Distinct CANframeStreamIn/Out and d_RadarObjStreamOut are required"); return false; }
         return true;
     }
-    bool _AFM711::check() { return m_pT && m_rx && m_tx && m_objects; }
-    bool _AFM711::start() { return check() && m_pT->bStopped() && m_pT->startThread(run, this); }
-    void _AFM711::stop()
+    bool w_AFM711::check() { return m_pT && m_pCANin && m_pCANout && m_pRadarout; }
+    bool w_AFM711::start() { return check() && m_pT->bStopped() && m_pT->startThread(run, this); }
+    void w_AFM711::stop()
     {
         if (m_pT) { m_pT->stop(); m_pT->join(); }
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
@@ -109,7 +109,7 @@ namespace kai
             m_save["message"] = "Driver stopped during save; inspect sensor before saving again";
         }
     }
-    void _AFM711::update()
+    void w_AFM711::update()
     {
         // A documented read also establishes the peer on a UDP-server CANET.
         { std::lock_guard<std::recursive_mutex> lock(m_mutex); readParameters(); }
@@ -118,34 +118,34 @@ namespace kai
             m_pT->autoFPS();
             if (!m_pT->bRun()) break;
             std::lock_guard<std::recursive_mutex> lock(m_mutex);
-            vector<CAN_FRAME> frames; m_rx->get(frames, m_cursor);
+            vector<CAN_FRAME> frames; m_pCANin->get(frames, m_cursor);
             for (const auto &f : frames) { m_cursor = std::max(m_cursor, f.m_tStamp); receive(f); }
             service(getTns());
         }
     }
-    void _AFM711::transmit(CAN_FRAME f)
+    void w_AFM711::transmit(CAN_FRAME f)
     {
         f.m_tStamp = m_lastTx = std::max(getTns(), m_lastTx + 1);
-        m_tx->add({f}, f.m_tStamp);
+        m_pCANout->add({f}, f.m_tStamp);
     }
-    void _AFM711::readParameters()
+    void w_AFM711::readParameters()
     {
-        if (!m_tx || !m_writes.empty()) return;
+        if (!m_pCANout || !m_writes.empty()) return;
         CAN_FRAME f = message(0x500 + m_sensorId * 0x10);
         f.m_pData[0] = 0x16; // Sensitivity read, table 21. Never a write.
         transmit(f);
     }
-    void _AFM711::publish(bool complete, const string &reason)
+    void w_AFM711::publish(bool complete, const string &reason)
     {
         if (!m_assembling) return;
         m_scan.m_complete = complete;
         m_scan.m_reason = reason;
-        m_objects->publish(m_scan);
+        m_pRadarout->publish(m_scan);
         ++m_scans;
         if (!complete) ++m_incomplete;
         m_assembling = false;
     }
-    void _AFM711::receive(const CAN_FRAME &f)
+    void w_AFM711::receive(const CAN_FRAME &f)
     {
         uint32_t base = f.m_ID - m_sensorId * 0x10;
         // During the last write, the state response may already use the new sensor ID.
@@ -214,7 +214,7 @@ namespace kai
         }
         acknowledge(base, d, f.m_tStamp);
     }
-    void _AFM711::service(uint64_t now)
+    void w_AFM711::service(uint64_t now)
     {
         if (m_assembling && now - m_scan.m_tStamp >= m_scanTimeoutNs) publish(false, "scan timeout");
         if (!m_writes.empty() && now - m_writeStamp > 5 * NSEC_SEC)
@@ -234,16 +234,16 @@ namespace kai
             }
         }
     }
-    json _AFM711::config() const
+    json w_AFM711::config() const
     {
         json result = json::object();
         for (const string key : {"sensorId", "sortIndex", "outputType"})
             if (m_state.contains(key)) result[key] = m_state.at(key);
         return result;
     }
-    json _AFM711::snapshot(uint64_t now) const
+    json w_AFM711::snapshot(uint64_t now) const
     {
-        const RADAR_SCAN scan = m_objects ? m_objects->latest() : RADAR_SCAN{};
+        const RADAR_SCAN scan = m_pRadarout ? m_pRadarout->latest() : RADAR_SCAN{};
         json objects = json::array(), regions = json::array();
         for (const auto &o : scan.m_objects)
             objects.push_back({{"id", o.m_id}, {"longitudinal", o.m_longitudinal}, {"lateral", o.m_lateral},
@@ -267,10 +267,10 @@ namespace kai
             {"stats", {{"frames", m_frames}, {"scans", m_scans}, {"incomplete", m_incomplete},
                 {"invalid", m_invalid}, {"duplicates", m_duplicates}, {"orphans", m_orphans}}}};
     }
-    void _AFM711::saveSensor(const json &request, uint64_t now)
+    void w_AFM711::saveSensor(const json &request, uint64_t now)
     {
         require(m_writes.empty(), "A sensor save is already pending");
-        require(m_tx && m_lastState && now - m_lastState < m_timeoutNs, "Fresh radar state is required before saving");
+        require(m_pCANout && m_lastState && now - m_lastState < m_timeoutNs, "Fresh radar state is required before saving");
         require(request.contains("requestId") && request["requestId"].is_string(), "A unique requestId is required");
         require(request["requestId"].get<string>().size() <= 128, "requestId is too long");
         require(!m_saveRequests.count(request["requestId"].get<string>()), "This save request was already submitted");
@@ -357,14 +357,14 @@ namespace kai
         m_writes = std::move(writes);
         if (!m_writes.empty()) sendNext(now);
     }
-    void _AFM711::sendNext(uint64_t now)
+    void w_AFM711::sendNext(uint64_t now)
     {
         if (m_writes.empty()) return;
         m_writeStamp = std::max(now, getTns());
         transmit(m_writes.front().frame);
         m_writeStamp = m_lastTx;
     }
-    void _AFM711::acknowledge(uint32_t id, const uint8_t *d, uint64_t stamp)
+    void w_AFM711::acknowledge(uint32_t id, const uint8_t *d, uint64_t stamp)
     {
         if (m_writes.empty() || stamp <= m_writeStamp) return;
         const Write &w = m_writes.front();
@@ -393,7 +393,7 @@ namespace kai
         }
         finishWrite();
     }
-    void _AFM711::finishWrite()
+    void w_AFM711::finishWrite()
     {
         m_writes.pop_front(); m_save["remaining"] = m_writes.size();
         if (m_writes.empty())
@@ -406,14 +406,14 @@ namespace kai
         }
         else sendNext(getTns());
     }
-    void _AFM711::console(void *console)
+    void w_AFM711::console(void *console)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         _ModuleBase::console(console);
         if (console) static_cast<_Console *>(console)->addMsg("AFM711 ID=" + std::to_string(m_sensorId) +
             " scans=" + std::to_string(m_scans) + " incomplete=" + std::to_string(m_incomplete));
     }
-    void _AFM711::jsonCmd(const json &request, void *endpoint)
+    void w_AFM711::jsonCmd(const json &request, void *endpoint)
     {
 #ifdef WITH_PROTOCOL
         if (!endpoint || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string()) return;

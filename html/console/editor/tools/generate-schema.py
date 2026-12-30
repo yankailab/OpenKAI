@@ -468,7 +468,7 @@ def generate():
         result['configurable'] = bool(result['parameters'] or result['dependencies'])
         flattened[name] = result
         return result
-    catalog = [flatten(name) for name in sorted(classes,key=lambda n:(classes[n]['category'],n.lower()))]
+    catalog = [flatten(name) for name in sorted(classes,key=lambda n:(classes[n]['category'],n.removeprefix('d_').lower()))]
     for entry in catalog:
         # Audited link override: this detector bypasses _DetectorBase::link,
         # emits RGBD rather than boxes, and accepts an omitted depth-only alias.

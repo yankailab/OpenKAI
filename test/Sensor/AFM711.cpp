@@ -1,5 +1,5 @@
 #ifdef OPENKAI_AFM711_TEST
-#include "../../src/Sensor/Radar/Nanoradar/_AFM711.h"
+#include "../../src/Sensor/Radar/Nanoradar/w_AFM711.h"
 #include "../../src/Protocol/_JSONbase.h"
 #include <cassert>
 #include <iostream>
@@ -9,14 +9,14 @@ namespace kai
 {
     struct AFM711TestAccess
     {
-        static void attach(_AFM711 &d, CANframeStream &rx, CANframeStream &tx, RadarObjStream &out)
-        { d.m_rx = &rx; d.m_tx = &tx; d.m_objects = &out; }
-        static void receive(_AFM711 &d, const CAN_FRAME &f) { d.receive(f); }
-        static void tick(_AFM711 &d, uint64_t t) { d.service(t); }
-        static json snapshot(_AFM711 &d) { return d.snapshot(getTns()); }
-        static void save(_AFM711 &d, const json &j) { d.saveSensor(j, getTns()); }
-        static void read(_AFM711 &d) { d.readParameters(); }
-        static uint64_t sent(_AFM711 &d) { return d.m_writeStamp; }
+        static void attach(w_AFM711 &d, CANframeStream &rx, CANframeStream &tx, d_RadarObjStream &out)
+        { d.m_pCANin = &rx; d.m_pCANout = &tx; d.m_pRadarout = &out; }
+        static void receive(w_AFM711 &d, const CAN_FRAME &f) { d.receive(f); }
+        static void tick(w_AFM711 &d, uint64_t t) { d.service(t); }
+        static json snapshot(w_AFM711 &d) { return d.snapshot(getTns()); }
+        static void save(w_AFM711 &d, const json &j) { d.saveSensor(j, getTns()); }
+        static void read(w_AFM711 &d) { d.readParameters(); }
+        static uint64_t sent(w_AFM711 &d) { return d.m_writeStamp; }
     };
 }
 using namespace kai;
@@ -31,12 +31,12 @@ namespace
     struct Harness
     {
         CANframeStream rx, tx;
-        RadarObjStream objects;
+        d_RadarObjStream objects;
         JsonCfg cfg;
-        _AFM711 driver;
+        w_AFM711 driver;
         Harness()
         {
-            cfg.setJson({{"class", "_AFM711"}, {"thread", {{"FPS", 200}}}});
+            cfg.setJson({{"class", "w_AFM711"}, {"thread", {{"FPS", 200}}}});
             driver.setName("radar"); driver.setConfig(&cfg, cfg.getJson());
             assert(driver.loadConfig()); A::attach(driver, rx, tx, objects);
         }

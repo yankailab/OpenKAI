@@ -6,7 +6,7 @@
 		"bStdErr": true
 	},
 	"radar": {
-		"class": "_AFM711",
+		"class": "w_AFM711",
 		"bON": true,
 		"bLog": false,
 		"thread": {
@@ -17,7 +17,7 @@
 		"scanTimeoutMs": 250,
 		"CANframeStreamIn": "can_rx",
 		"CANframeStreamOut": "can_tx",
-		"RadarObjStreamOut": "radarObjects"
+		"d_RadarObjStreamOut": "radarObjects"
 	},
 	"CANET": {
 		"class": "_USR_CANET",
@@ -93,7 +93,7 @@
 	},
 	"radarObjects": {
 		"type": "dataObject",
-		"class": "RadarObjStream",
+		"class": "d_RadarObjStream",
 		"nBuf": 4096
 	},
 	"can_rx": {

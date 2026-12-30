@@ -49,7 +49,7 @@ class Commands:
 
 def main():
     executable = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / 'build/OpenKAI'
-    config = json.loads((ROOT / 'jsonCfg/_AFM711.json').read_text())
+    config = json.loads((ROOT / 'jsonCfg/w_AFM711.json').read_text())
     listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     listener.bind(('127.0.0.1', 0)); listener.listen(1); listener.settimeout(3)
     peer = None
@@ -64,10 +64,10 @@ def main():
         try:
             process = subprocess.Popen([str(executable), str(path)], cwd=ROOT, stdout=log, stderr=log)
             base = f'http://127.0.0.1:{http_port}'
-            assert b'AFM711 radar' in helpers.wait_http(base + '/viewer/_AFM711/index.html', process)
-            for asset in ['/viewer/_AFM711/js/main.js', '/viewer/_AFM711/js/protocol.js',
-                          '/viewer/_AFM711/css/viewer.css', '/viewer/_AFM711/vendor/three.module.min.js',
-                          '/viewer/_AFM711/vendor/OrbitControls.js', '/common/js/geometryViewer3D.js', '/common/css/theme.css']:
+            assert b'AFM711 radar' in helpers.wait_http(base + '/viewer/w_AFM711/index.html', process)
+            for asset in ['/viewer/w_AFM711/js/main.js', '/viewer/w_AFM711/js/protocol.js',
+                          '/viewer/w_AFM711/css/viewer.css', '/viewer/w_AFM711/vendor/three.module.min.js',
+                          '/viewer/w_AFM711/vendor/OrbitControls.js', '/common/js/geometryViewer3D.js', '/common/css/theme.css']:
                 with urllib.request.urlopen(base + asset, timeout=3) as response:
                     assert response.status == 200 and response.read(), asset
             peer, _ = listener.accept(); peer.settimeout(3)

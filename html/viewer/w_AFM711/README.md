@@ -1,7 +1,7 @@
 # AFM711 viewer
 
-Launch `./build/OpenKAI jsonCfg/_AFM711.json` from the repository root, then open
-`http://127.0.0.1:8080/viewer/_AFM711/index.html` and click Connect.
+Launch `./build/OpenKAI jsonCfg/w_AFM711.json` from the repository root, then open
+`http://127.0.0.1:8080/viewer/w_AFM711/index.html` and click Connect.
 
 The launch sample connects to the CANET TCP server at `192.168.0.7:20001`.
 

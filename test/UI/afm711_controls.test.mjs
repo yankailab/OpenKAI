@@ -39,11 +39,11 @@ const context = vm.createContext({
   WebSocket: Socket, structuredClone, requestAnimationFrame: () => 1, cancelAnimationFrame() {},
   setInterval: fn => { intervals.push(fn); return intervals.length; }, clearInterval() {}, console,
 });
-const protocol = new vm.SourceTextModule(await fs.readFile(new URL('../../html/viewer/_AFM711/js/protocol.js', import.meta.url),'utf8'), { context });
+const protocol = new vm.SourceTextModule(await fs.readFile(new URL('../../html/viewer/w_AFM711/js/protocol.js', import.meta.url),'utf8'), { context });
 const viewer = new vm.SyntheticModule(['Viewer3D'], function() {
   this.setExport('Viewer3D', class { configure() {} clear() {} dispose() {} });
 }, { context });
-const main = new vm.SourceTextModule(await fs.readFile(new URL('../../html/viewer/_AFM711/js/main.js', import.meta.url),'utf8'), { context });
+const main = new vm.SourceTextModule(await fs.readFile(new URL('../../html/viewer/w_AFM711/js/main.js', import.meta.url),'utf8'), { context });
 await main.link(name => name.endsWith('protocol.js') ? protocol : viewer); await main.evaluate();
 const connect = () => { get('connection').listeners.submit({ preventDefault() {} }); sockets.at(-1).open(); return sockets.at(-1); };
 const socket = connect();

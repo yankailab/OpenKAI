@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_DataObject_RadarObjStream_H_
-#define OpenKAI_src_DataObject_RadarObjStream_H_
+#ifndef OPENKAI_DATA_OBJECT_D_RADAR_OBJ_STREAM_H
+#define OPENKAI_DATA_OBJECT_D_RADAR_OBJ_STREAM_H
 
 #include "DataObjStream.h"
 
@@ -32,10 +32,10 @@ namespace kai
         vector<RADAR_OBJ> m_objects;
     };
 
-    class RadarObjStream : public DataObjStream<RADAR_OBJ>
+    class d_RadarObjStream : public DataObjStream<RADAR_OBJ>
     {
     public:
-        RadarObjStream();
+        d_RadarObjStream();
         bool loadConfig() override;
         bool saveConfig(bool bExport = false) override;
         bool clear(size_t nBuf = 0);

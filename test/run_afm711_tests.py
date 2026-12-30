@@ -18,7 +18,7 @@ def main():
     repo = pathlib.Path(__file__).resolve().parents[1]
     build = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo / "build"
     entry = next(item for item in json.loads((build / "compile_commands.json").read_text())
-                 if item["file"].endswith("/src/Sensor/Radar/Nanoradar/_AFM711.cpp"))
+                 if item["file"].endswith("/src/Sensor/Radar/Nanoradar/w_AFM711.cpp"))
     with tempfile.TemporaryDirectory(prefix="openkai-afm711-test-") as temp:
         obj = str(pathlib.Path(temp) / "afm711-tests.o")
         args = shlex.split(entry["command"])

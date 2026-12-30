@@ -1,9 +1,9 @@
-#ifndef OpenKAI_src_Sensor_Radar_Nanoradar_AFM711_H_
-#define OpenKAI_src_Sensor_Radar_Nanoradar_AFM711_H_
+#ifndef OPENKAI_SENSOR_RADAR_NANORADAR_W_AFM711_H
+#define OPENKAI_SENSOR_RADAR_NANORADAR_W_AFM711_H
 
 #include "../../../Base/_ModuleBase.h"
 #include "../../../DataObject/CANframeStream.h"
-#include "../../../DataObject/RadarObjStream.h"
+#include "../../../DataObject/d_RadarObjStream.h"
 #include <array>
 #include <deque>
 #include <set>
@@ -11,12 +11,12 @@
 namespace kai
 {
     // SR71/AFM711 CAN protocol v1.1 (2025-08-25), standard classic CAN.
-    class _AFM711 : public _ModuleBase
+    class w_AFM711 : public _ModuleBase
     {
         friend struct AFM711TestAccess;
     public:
-        _AFM711() = default;
-        ~_AFM711() override;
+        w_AFM711() = default;
+        ~w_AFM711() override;
         bool loadConfig() override;
         bool saveConfig(bool bExport) override; // launch file only; never writes sensor NVM
         bool link(InstanceMgr *mgr) override;
@@ -27,7 +27,7 @@ namespace kai
         void jsonCmd(const json &request, void *endpoint) override;
     private:
         void update() override;
-        static void *run(void *self) { static_cast<_AFM711 *>(self)->update(); return nullptr; }
+        static void *run(void *self) { static_cast<w_AFM711 *>(self)->update(); return nullptr; }
         void receive(const CAN_FRAME &frame);
         void service(uint64_t now);
         void publish(bool complete, const string &reason);
@@ -41,8 +41,8 @@ namespace kai
         void acknowledge(uint32_t id, const uint8_t *data, uint64_t stamp);
 
         mutable std::recursive_mutex m_mutex;
-        CANframeStream *m_rx = nullptr, *m_tx = nullptr;
-        RadarObjStream *m_objects = nullptr;
+        CANframeStream *m_pCANin = nullptr, *m_pCANout = nullptr;
+        d_RadarObjStream *m_pRadarout = nullptr;
         int m_sensorId = 0;
         uint64_t m_cursor = 0, m_lastTx = 0, m_lastRx = 0, m_lastState = 0;
         uint64_t m_timeoutNs = 3 * NSEC_SEC, m_scanTimeoutNs = 250000000;

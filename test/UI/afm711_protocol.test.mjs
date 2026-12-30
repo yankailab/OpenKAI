@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { request, receiver, freshScan, geometry } from '../../html/viewer/_AFM711/js/protocol.js';
+import { request, receiver, freshScan, geometry } from '../../html/viewer/w_AFM711/js/protocol.js';
 const messages = [], feed = receiver(m => messages.push(m));
 const first = { module: 'radar', text: 'quoted " } EOJ \\ and 🛰', nested: [{ value: 1 }] };
 const stream = JSON.stringify(first) + ' \n' + JSON.stringify({ cmd: 'getRadar', protocol: 1 });
