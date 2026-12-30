@@ -11,7 +11,7 @@ const sections = [
   },
   {
     text: 'Development',
-    pages: ['coding_style', 'time_units', 'DataStreamGeometry'],
+    pages: ['OpenKAI_CPP_Coding_Standard', 'time_units', 'DataStreamGeometry'],
   },
   {
     text: 'Vision',
@@ -47,7 +47,7 @@ const titles: Record<string, string> = {
   '5-nginx': 'Nginx and web access',
   '6-test': 'Testing and debugging',
   '7-deploy': 'Deployment and SD images',
-  coding_style: 'C++ coding style',
+  OpenKAI_CPP_Coding_Standard: 'C++ coding standard',
   time_units: 'Timestamp units',
   DataStreamGeometry: 'DataObjects and geometry streams',
   opencv: 'OpenCV',
