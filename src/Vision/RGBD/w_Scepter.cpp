@@ -3,6 +3,7 @@
 // Author: yankai
 
 #include "w_Scepter.h"
+#include "../../Instance/JsonOrder.h"
 
 #include <cmath>
 #include <set>
@@ -615,6 +616,7 @@ namespace kai
 		}
 
 		// Sending may block; never hold up capture on the command transport.
+		const JsonOrder order(reply, JsonOrder::Reply::Sensor);
 		transport->sendJson(reply);
 	}
 

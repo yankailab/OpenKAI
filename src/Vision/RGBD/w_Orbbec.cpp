@@ -3,6 +3,7 @@
 // Author: yankai
 
 #include "w_Orbbec.h"
+#include "../../Instance/JsonOrder.h"
 
 #include <stdexcept>
 #include <type_traits>
@@ -442,7 +443,7 @@ namespace kai
 		json errors;
 		if (!applyConfig(startup, false, errors))
 		{
-			LOG_E(errors.dump());
+			LOG_E(JsonOrder::dumpErrors(errors, "w_Orbbec"));
 			return false;
 		}
 
@@ -546,6 +547,7 @@ namespace kai
 			reply["bSuccess"] = false;
 			reply["error"] = cause.what();
 		}
+		const JsonOrder order(reply, JsonOrder::Reply::Sensor);
 		pJb->sendJson(reply);
 	}
 

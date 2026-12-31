@@ -1,5 +1,6 @@
 // SDK-free Livox legacy Ethernet driver for Avia and standalone first-generation LiDARs.
 #include "w_Livox1.h"
+#include "../../../../Instance/JsonOrder.h"
 #include "../../../../Protocol/w_JSONBase.h"
 
 #include <initializer_list>
@@ -110,7 +111,7 @@ namespace kai
         }
         if (!applyConfig(patch, false, errors))
         {
-            LOG_E(errors.dump());
+            LOG_E(JsonOrder::dumpErrors(errors, "w_Livox1"));
             return false;
         }
         IF_Le_F(!m_lvxIP, "Set lvxIP to the LiDAR IPv4 address");
@@ -334,6 +335,7 @@ namespace kai
             reply["bSuccess"] = false;
             reply["error"] = cause.what();
         }
+        const JsonOrder order(reply, JsonOrder::Reply::Sensor);
         endpoint->sendJson(reply);
     }
 
@@ -360,7 +362,7 @@ namespace kai
         json errors;
         if (!applyConfig(patch, true, errors))
         {
-            LOG_E(errors.dump());
+            LOG_E(JsonOrder::dumpErrors(errors, "w_Livox1"));
         }
     }
 

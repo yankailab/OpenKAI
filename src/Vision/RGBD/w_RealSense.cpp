@@ -1,4 +1,5 @@
 #include "w_RealSense.h"
+#include "../../Instance/JsonOrder.h"
 #include "RealSenseOptions.h"
 #include "../../Protocol/w_JSONBase.h"
 
@@ -123,7 +124,7 @@ namespace kai
         }
         if (!applyConfig(patch, false, errors))
         {
-            LOG_E(errors.dump());
+            LOG_E(JsonOrder::dumpErrors(errors, "w_RealSense"));
             return false;
         }
         DEL(m_pTpp);
@@ -372,6 +373,7 @@ namespace kai
             reply["bSuccess"] = false;
             reply["error"] = cause.what();
         }
+        const JsonOrder order(reply, JsonOrder::Reply::Sensor);
         endpoint->sendJson(reply);
     }
 
@@ -415,37 +417,50 @@ namespace kai
                 {"sensorOptions", m_sensorOptions}};
     }
 
+    static json streamControl(const json::const_iterator &entry)
+    {
+        const auto &fieldValue = entry.value();
+        json field = {{"key", entry.key()},
+                      {"category", "Streams and point cloud"},
+                      {"nullable", false},
+                      {"restart", true},
+                      {"type", streamFieldType(fieldValue, entry)}};
+        if (entry.key() == "bIMUPreview")
+        {
+            field["label"] = "Enable IMU preview";
+            field["category"] = "IMU preview";
+            field["restart"] = false;
+            field["description"] =
+                "Enable viewer orientation fusion and IMU snapshots. "
+                "Raw IMU capture continues independently.";
+        }
+        if (fieldValue.is_number_integer())
+        {
+            field["min"] = (entry.key() == "accelFPS" || entry.key() == "gyroFPS") ? 0 : 1;
+            field["max"] = entry.key() == "tOutMs" ? 60000 : 2000;
+        }
+        return field;
+    }
+
     json w_RealSense::controlSchema()
     {
         std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
         json schema = json::array();
         const json values = configValues();
-        for (const auto &entry : values.items())
+        // Keep the serial number first in the stream controls.
+        const string serialKey = "sn";
+        const auto serial = values.find(serialKey);
+        if (serial != values.end())
         {
-            if (entry.key() == "sensorOptions")
+            schema.push_back(streamControl(serial));
+        }
+        for (auto entry = values.begin(); entry != values.end(); ++entry)
+        {
+            if (entry == serial || entry.key() == "sensorOptions")
             {
                 continue;
             }
-            const auto &fieldValue = entry.value();
-            json field = {{"key", entry.key()},
-                          {"category", "Streams and point cloud"},
-                          {"nullable", false},
-                          {"restart", true},
-                          {"type", streamFieldType(fieldValue, entry)}};
-            if (entry.key() == "bIMUPreview")
-            {
-                field["label"] = "Enable IMU preview";
-                field["category"] = "IMU preview";
-                field["restart"] = false;
-                field["description"] =
-                    "Enable viewer orientation fusion and IMU snapshots. Raw IMU capture continues independently.";
-            }
-            if (fieldValue.is_number_integer())
-            {
-                field["min"] = (entry.key() == "accelFPS" || entry.key() == "gyroFPS") ? 0 : 1;
-                field["max"] = entry.key() == "tOutMs" ? 60000 : 2000;
-            }
-            schema.push_back(field);
+            schema.push_back(streamControl(entry));
         }
         auto targets = optionTargets();
         for (const auto &domain : m_sensorOptions.items())

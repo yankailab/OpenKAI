@@ -1,4 +1,5 @@
 #include "w_JSONBase.h"
+#include "../Instance/JsonOrder.h"
 
 #include <openssl/evp.h>
 
@@ -75,7 +76,7 @@ namespace kai
         IF_F(!check());
         IF_F(!message.is_object());
 
-        string msg = message.dump() + m_msgFinishSend;
+        string msg = JsonOrder::dumpReply(message) + m_msgFinishSend;
         NULL_F(m_pBpStreamout);
         m_pBpStreamout->add({{vector<uint8_t>(msg.begin(), msg.end()), getTns()}});
         return true;

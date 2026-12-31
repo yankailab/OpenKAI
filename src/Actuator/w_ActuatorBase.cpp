@@ -1,6 +1,7 @@
 // Created on: May 16, 2019
 // Author: yankai
 #include "w_ActuatorBase.h"
+#include "../Instance/JsonOrder.h"
 #ifdef WITH_PROTOCOL
 #include "../Protocol/w_JSONBase.h"
 #endif
@@ -235,6 +236,7 @@ namespace kai
 			std::lock_guard lock(m_actuatorMutex);
 			reply = actuatorReply(request, actuatorCommand(cmd, request));
 		}
+		const JsonOrder order(reply, JsonOrder::Reply::Actuator);
 		static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
 #endif
 	}
@@ -360,6 +362,11 @@ namespace kai
 
 		// Validate the entire patch before committing any changes to a running actuator.
 		json next = actuatorConfig();
+		// Preserve the first error when a patch also includes the read-only id.
+		if (JsonOrder::actuatorIdFirst(config))
+		{
+			return "Unknown or read-only parameter: id";
+		}
 		for (const auto &[key, value] : config.items())
 		{
 			if (!next.contains(key) || key == "id" || key == "mode")

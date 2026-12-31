@@ -1,8 +1,16 @@
 #include "JsonCfg.h"
+#include "JsonOrder.h"
 #include "../Utility/utilFile.h"
 
 namespace kai
 {
+
+	// Keep json::dump in the same translation unit as the parser. Moving its
+	// instantiation changes the weak symbols in optimized builds.
+	string dumpJsonValue(const json &node, int indent)
+	{
+		return node.dump(indent);
+	}
 
 	JsonCfg::JsonCfg(void)
 	{
@@ -56,7 +64,7 @@ namespace kai
 		}
 		IF_F(fileName.empty());
 
-		string jStr = m_json.dump(m_nDumpSpace);
+		const string jStr = JsonOrder::dumpConfig(m_json, m_nDumpSpace);
 		IF_F(!writeFile(fileName, jStr));
 
 		return true;
@@ -69,7 +77,7 @@ namespace kai
 
 	string JsonCfg::getStr(void)
 	{
-		return m_json.dump(m_nDumpSpace);
+		return JsonOrder::dumpConfig(m_json, m_nDumpSpace);
 	}
 
 	string JsonCfg::getFileName(void) const

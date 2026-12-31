@@ -152,6 +152,7 @@ namespace
         Access::output(driver, imu);
         assert(Access::config(driver).at("bIMUPreview") == false);
         const auto schema = Access::schema(driver);
+        assert(schema.at(0).at("key") == "sn");
         const auto field = std::find_if(schema.begin(), schema.end(), isPreviewField);
         assert(field != schema.end() && field->at("type") == "bool" &&
                field->at("restart") == false);

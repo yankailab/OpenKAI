@@ -1,4 +1,5 @@
 #include "w_DDSM.h"
+#include "../../Instance/JsonOrder.h"
 #ifdef WITH_IO
 #include "../../IO/w_SerialPort.h"
 #endif
@@ -235,6 +236,7 @@ namespace kai
 			status["ageMs"] =
 			    m_tFeedback ? static_cast<int64_t>((getTns() - m_tFeedback) / kNsPerMs) : -1;
 		}
+		const JsonOrder order(reply, JsonOrder::Reply::Actuator);
 		static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
 #endif
 	}

@@ -1,4 +1,5 @@
 #include "w_E1R.h"
+#include "../../../../Instance/JsonOrder.h"
 #include "../../../../Protocol/w_JSONBase.h"
 
 #include <poll.h>
@@ -95,7 +96,7 @@ namespace kai
         }
         if (!applyConfig(patch, false, errors))
         {
-            LOG_E(errors.dump());
+            LOG_E(JsonOrder::dumpErrors(errors, "w_E1R"));
             return false;
         }
         return true;
@@ -235,6 +236,7 @@ namespace kai
             reply["bSuccess"] = false;
             reply["error"] = cause.what();
         }
+        const JsonOrder order(reply, JsonOrder::Reply::Sensor);
         endpoint->sendJson(reply);
     }
 

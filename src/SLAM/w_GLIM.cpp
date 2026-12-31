@@ -3,6 +3,7 @@
 // Author: yankai
 
 #include "w_GLIM.h"
+#include "../Instance/JsonOrder.h"
 #include "../Universe/Geometry/PointCloud/w_PCLFile.h"
 
 #include <filesystem>
@@ -298,6 +299,7 @@ namespace kai
 			reply["bSuccess"] = false;
 			reply["error"] = cause.what();
 		}
+		const JsonOrder order(reply, JsonOrder::Reply::Status);
 		transport->sendJson(reply);
 	}
 

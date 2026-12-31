@@ -1,5 +1,6 @@
 // Livox SDK2 Ethernet driver. Mid-360 uses non-repetitive, timestamped scans.
 #include "w_Livox2.h"
+#include "../../../../Instance/JsonOrder.h"
 #include "../../../../Protocol/w_JSONBase.h"
 
 #include <initializer_list>
@@ -88,7 +89,7 @@ namespace kai
         }
         if (!applyConfig(patch, false, errors))
         {
-            LOG_E(errors.dump());
+            LOG_E(JsonOrder::dumpErrors(errors, "w_Livox2"));
             return false;
         }
         IF_Le_F(!m_lvxIP, "Set lvxIP to the LiDAR IPv4 address");
@@ -277,6 +278,7 @@ namespace kai
             reply["bSuccess"] = false;
             reply["error"] = cause.what();
         }
+        const JsonOrder order(reply, JsonOrder::Reply::Sensor);
         endpoint->sendJson(reply);
     }
 
@@ -310,7 +312,7 @@ namespace kai
             {"lvxHostPortIMU", cfg.m_hostPortIMU}};
         if (!applyConfig(patch, true, errors))
         {
-            LOG_E(errors.dump());
+            LOG_E(JsonOrder::dumpErrors(errors, "w_Livox2"));
         }
     }
 

@@ -1,12 +1,19 @@
 // Run with ../run_byte_packet_tests.py after building the WITH_PROTOCOL target.
 
 #include "../../src/Protocol/w_JSONBase.h"
+#include "../../src/Instance/JsonCfg.h"
+#ifdef WITH_ACTUATOR
+#include "../../src/Actuator/w_ActuatorBase.h"
+#endif
 #ifdef USE_MAVLINK
 #include "../../src/Protocol/w_Mavlink.h"
 #endif
+
 #include <atomic>
 #include <cassert>
 #include <iostream>
+#include <string>
+#include <vector>
 
 void runCANStreamTests();
 void runBytePacketStreamTests();
@@ -56,6 +63,82 @@ namespace kai
 	{
 		stream.add({{vector<uint8_t>(text.begin(), text.end()), getTns()}});
 	}
+
+	void testJsonConfigOrder()
+	{
+		// The depth and RGB links have distinct positions. Unknown subtrees keep their
+		// own lexical order even if they contain names used by another module.
+		const string expected =
+		    "{\n"
+		    "  \"class\": {\n"
+		    "    \"/d_RGBFrameDepthOut\": \"disabled\",\n"
+		    "    \"/a\": false,\n"
+		    "    \"d_RGBFrameDepthOut\": \"depth\",\n"
+		    "    \"d_RGBFrameOut\": \"rgb\",\n"
+		    "    \"sn\": \"sensor\",\n"
+		    "    \"class\": \"w_Orbbec\",\n"
+		    "    \"opaque\": {\n"
+		    "      \"a\": 1,\n"
+		    "      \"id\": 2\n"
+		    "    },\n"
+		    "    \"thread\": {\n"
+		    "      \"fps\": 30,\n"
+		    "      \"bLog\": false\n"
+		    "    }\n"
+		    "  }\n"
+		    "}";
+		JsonCfg config;
+		config.setNdumpSpace(2);
+		assert(config.parseStr(expected));
+		const auto original = *config.getJson();
+		assert(config.getStr() == expected);
+		assert(*config.getJson() == original);
+
+		// A class prefix alone does not give OpenKAI ownership of a field.
+		const json unknown = {{"class", "w_External"}, {"thread", {{"fps", 7}, {"a", 2}}}};
+		config.setJson(unknown);
+		assert(config.getStr() == unknown.dump(2));
+	}
+
+#ifdef WITH_ACTUATOR
+	void testActuatorReplyOrder()
+	{
+		d_BytePacketStream output;
+		w_PacketTest<w_JSONBase> endpoint(nullptr, &output);
+		w_ActuatorBase actuator;
+		actuator.setName("motor");
+		json request = {{"cmd", "setConfig"},
+		                {"requestId", {{"id", 3}, {"a", 1}}},
+		                {"config", {{"aErr", false}, {"id", 7}}}};
+		actuator.jsonCmd(request, &endpoint);
+
+		vector<BYTE_PACKET> packets;
+		output.get(packets);
+		assert(packets.size() == 1);
+		const string text(packets[0].m_vB.begin(), packets[0].m_vB.end());
+		const auto reply = json::parse(text);
+		assert(reply.at("bSuccess") == false);
+		assert(reply.at("error") == "Unknown or read-only parameter: id");
+		assert(text.find(R"("config":{"id":)") != string::npos);
+		assert(text.find(R"("status":{"id":)") != string::npos);
+		assert(text.find(R"("requestId":{"a":1,"id":3})") != string::npos);
+
+		// An unknown key that sorts before the read-only field still wins.
+		request["config"]["A"] = 0;
+		actuator.jsonCmd(request, &endpoint);
+		output.get(packets);
+		assert(packets.size() == 2);
+		const auto &bytes = packets.back().m_vB;
+		assert(json::parse(bytes).at("error") == "Unknown or read-only parameter: A");
+
+		// A direct send of the same value is an arbitrary user payload.
+		assert(endpoint.sendJson(reply));
+		output.get(packets);
+		assert(packets.size() == 3);
+		const auto &payload = packets.back().m_vB;
+		assert(string(payload.begin(), payload.end()) == reply.dump());
+	}
+#endif
 
 	void testJsonPackets(void)
 	{
@@ -356,6 +439,10 @@ int main(int argc, char **argv)
 	kai::runBytePacketWebSocketTests();
 #endif
 	kai::testJsonPackets();
+	kai::testJsonConfigOrder();
+#ifdef WITH_ACTUATOR
+	kai::testActuatorReplyOrder();
+#endif
 	kai::testBinaryPackets();
 	runCANStreamTests();
 	std::cout
