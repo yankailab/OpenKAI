@@ -89,16 +89,6 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_Threshold::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			filter();
-		}
-	}
-
 	void w_Threshold::filter(void)
 	{
 		NULL_(m_pRGBout);
@@ -156,6 +146,16 @@ namespace kai
 		}
 
 		m_pRGBout->set(*pM1, tStamp);
+	}
+
+	void w_Threshold::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			filter();
+		}
 	}
 
 }

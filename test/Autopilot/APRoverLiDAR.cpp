@@ -116,13 +116,6 @@ namespace
 
     struct Fixture
     {
-        JsonCfg m_cfg;
-        d_MavlinkStream m_stream;
-        w_AutopilotHarness m_autopilot;
-        w_GridHarness m_grid;
-        w_GeoFence m_fence;
-        w_RoverHarness m_rover;
-
         explicit Fixture(double turn = 60, bool emergencyActiveLow = false,
                          bool bumperActiveLow = false)
         {
@@ -195,6 +188,13 @@ namespace
             assert(m_rover.updateCtrl());
             assert(m_rover.mode() == apLiDAR_modeAuto);
         }
+
+        JsonCfg m_cfg;
+        d_MavlinkStream m_stream;
+        w_AutopilotHarness m_autopilot;
+        w_GridHarness m_grid;
+        w_GeoFence m_fence;
+        w_RoverHarness m_rover;
     };
 
     void testSelectedOccupancy()
@@ -582,6 +582,23 @@ namespace
         assert(f.m_rover.mode() == apLiDAR_modeStandby && f.m_rover.speed() == 0);
     }
 
+#if defined(USE_SCEPTER_SDK) && defined(USE_WSSERVER) && defined(WITH_NET)
+    void loadSample(const string &path, InstanceMgr &instances)
+    {
+        assert(instances.loadJsonFiles(path));
+        assert(instances.createAll());
+        assert(instances.addExternalModule(new w_APRoverLiDAR(), "apRover"));
+        assert(instances.initAll());
+        assert(instances.linkAll());
+        for (const char *name : {"apRover", "scepter", "octGridPCL", "octGrid", "geoFence",
+                                 "viewer", "scepterViewer", "jsonCmd"})
+        {
+            assert(instances.findModule(name));
+        }
+        // No startAll(): this test must neither connect devices nor open network listeners.
+    }
+#endif
+
     void testSampleConfigPersistence(const string &path)
     {
 #if defined(USE_SCEPTER_SDK) && defined(USE_WSSERVER) && defined(WITH_NET)
@@ -590,25 +607,11 @@ namespace
         // Console initialization alone enters curses; all application modules remain enabled.
         (*source.getJson())["console"]["bON"] = false;
         assert(source.saveToFile(path));
-        auto load = [&path](InstanceMgr &instances)
-        {
-            assert(instances.loadJsonFiles(path));
-            assert(instances.createAll());
-            assert(instances.addExternalModule(new w_APRoverLiDAR(), "apRover"));
-            assert(instances.initAll());
-            assert(instances.linkAll());
-            for (const char *name : {"apRover", "scepter", "octGridPCL", "octGrid", "geoFence",
-                                     "viewer", "scepterViewer", "jsonCmd"})
-            {
-                assert(instances.findModule(name));
-            }
-            // No startAll(): this test must neither connect devices nor open network listeners.
-        };
 
         const string rootID = "00000000000000000000000000000000";
         {
             InstanceMgr instances;
-            load(instances);
+            loadSample(path, instances);
             auto *grid = static_cast<w_SelectableOctGridPCL *>(instances.findModule("octGrid"));
             auto *backend = static_cast<w_OctreeGridPCL *>(instances.findModule("octGridPCL"));
             auto *scepter = static_cast<w_Scepter *>(instances.findModule("scepter"));
@@ -653,7 +656,7 @@ namespace
         }
         {
             InstanceMgr reloaded;
-            load(reloaded);
+            loadSample(path, reloaded);
             auto *backend = static_cast<w_OctreeGridPCL *>(reloaded.findModule("octGridPCL"));
             auto *scepter = static_cast<w_Scepter *>(reloaded.findModule("scepter"));
             assert(backend->getSelectedCells().size() == 1);

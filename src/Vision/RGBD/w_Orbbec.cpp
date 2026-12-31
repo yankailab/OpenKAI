@@ -395,6 +395,23 @@ static void to_json(nlohmann::json &j, const OBDeviceTimestampResetConfig &value
 namespace kai
 {
 
+	static const char *streamFieldType(const json &v)
+	{
+		if (v.is_boolean())
+		{
+			return "bool";
+		}
+		if (v.is_string())
+		{
+			return "string";
+		}
+		if (v.is_array())
+		{
+			return "size";
+		}
+		return v.is_number_integer() ? "int" : "float";
+	}
+
 	w_Orbbec::w_Orbbec()
 	{
 		m_vRangeD = {0.0f, 5.0f};
@@ -439,6 +456,1759 @@ namespace kai
 	{
 		IF_F(!w_RGBDBase::link(pM) || !m_pTpp);
 
+		return true;
+	}
+
+	bool w_Orbbec::start(void)
+	{
+		NULL_F(m_pT);
+		NULL_F(m_pTpp);
+
+		IF_F(!m_pT->startThread(getUpdate, this));
+		return m_pTpp->startThread(getTPP, this);
+	}
+
+	void w_Orbbec::stop(void)
+	{
+		if (m_pT)
+		{
+			m_pT->join();
+		}
+		if (m_pTpp)
+		{
+			m_pTpp->join();
+		}
+		// Join SDK callbacks before InstanceMgr can release the linked IMU buffer.
+		close();
+	}
+
+	bool w_Orbbec::check(void)
+	{
+		return this->w_RGBDBase::check();
+	}
+
+	void w_Orbbec::console(void *pConsole)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		NULL_(pConsole);
+		this->w_RGBDBase::console(pConsole);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("tDNs = " + li2str(m_tDNs) + ", dtDNs = " + li2str(m_dtDNs));
+		pC->addMsg("tRGBNs = " + li2str(m_tRGBNs) + ", dtRGBNs = " + li2str(m_dtRGBNs));
+	}
+
+	void w_Orbbec::jsonCmd(const json &j, void *pJSONBase)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		auto *pJb = static_cast<w_JSONBase *>(pJSONBase);
+		if (!pJb || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+		{
+			return;
+		}
+		const string cmd = j["cmd"].get<string>();
+		if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig")
+		{
+			return;
+		}
+		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
+		if (j.contains("requestId"))
+		{
+			reply["requestId"] = j["requestId"];
+		}
+		try
+		{
+			if (cmd == "setConfig")
+			{
+				json errors;
+				reply["bSuccess"] = applyConfig(j.value("config", json()), true, errors);
+				reply["errors"] = errors;
+			}
+			else if (cmd == "saveConfig")
+			{
+				reply["bSuccess"] = saveConfig(true);
+				if (!reply["bSuccess"].get<bool>())
+				{
+					reply["error"] = "Could not save the launch configuration";
+				}
+			}
+			// Return the current settings and schema for the control panel.
+			reply["config"] = configValues();
+			if (cmd == "getConfig")
+			{
+				reply["schema"] = controlSchema();
+			}
+			reply["deviceOpen"] = m_bOpened;
+		}
+		catch (const std::exception &e)
+		{
+			reply["bSuccess"] = false;
+			reply["error"] = e.what();
+		}
+		pJb->sendJson(reply);
+	}
+
+	bool w_Orbbec::saveConfig(bool bExport)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		IF_F(!w_RGBDBase::saveConfig(false));
+
+		const json current = configValues();
+		for (const auto &field : current.items())
+		{
+			if (field.value().is_null())
+			{
+				m_pJ->erase(field.key());
+				continue;
+			}
+			(*m_pJ)[field.key()] = field.value();
+		}
+
+		OPENKAI_RETURN_IF(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	bool w_Orbbec::open(void)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		OPENKAI_RETURN_IF(m_bOpened, true);
+
+		try
+		{
+			m_ctx.enableNetDeviceEnumeration(m_bNetDevEnum);
+			std::shared_ptr<ob::DeviceList> pDL = m_ctx.queryDeviceList();
+			NULL_F(pDL);
+			IF_F(pDL->getCount() == 0);
+			if (m_sn.empty())
+			{
+				m_spDev = pDL->getDevice(0);
+			}
+			else
+			{
+				m_spDev = pDL->getDeviceBySN(m_sn.c_str());
+			}
+
+			// Apply configured device options before starting any streams.
+			// Unsupported model-specific options are reported by the setters.
+			if (!setCamCtrl(m_orbbecCtrl))
+			{
+				LOG_I("One or more configured Orbbec controls could not be applied");
+			}
+
+			m_spSensorList = m_spDev->getSensorList();
+			for (int i = 0; i < m_spSensorList->getCount(); i++)
+			{
+				OBSensorType sensorType = m_spSensorList->getSensorType(i);
+				LOG_I("Supported Sensor type: " + i2str(sensorType));
+			}
+
+			// Pipeline
+			m_spPipe = std::make_shared<ob::Pipeline>(m_spDev);
+			m_spConfig = std::make_shared<ob::Config>();
+
+			// RGBD streams
+			if (m_bRGB)
+			{
+				m_spConfig->enableVideoStream(OB_STREAM_COLOR, m_vSizeRGB.x(), m_vSizeRGB.y(),
+				                              m_devFPS, OB_FORMAT_BGR);
+			}
+			if (m_bDepth)
+			{
+				m_spConfig->enableVideoStream(OB_STREAM_DEPTH, m_vSizeD.x(), m_vSizeD.y(),
+				                              m_devFPSD, OB_FORMAT_Y16);
+			}
+
+			// For point cloud generation
+			if (m_bPCLRGB)
+			{
+				m_spConfig->setFrameAggregateOutputMode(
+				    OB_FRAME_AGGREGATE_OUTPUT_ALL_TYPE_FRAME_REQUIRE);
+				m_spConfig->setAlignMode(ALIGN_D2C_HW_MODE);
+				m_spPipe->enableFrameSync();
+			}
+
+			if (m_bRGB || m_bDepth)
+			{
+				m_spPipe->start(m_spConfig);
+			}
+			else
+			{
+				m_spPipe.reset(); // IMU-only operation needs no video pipeline.
+			}
+
+			// Video framesets retain only one IMU sample per video exposure.
+			// Separate callbacks deliver every sample, even during slow cloud conversion.
+			if (m_bIMU)
+			{
+				m_spAccel = m_spDev->getSensor(OB_SENSOR_ACCEL);
+				m_spGyro = m_spDev->getSensor(OB_SENSOR_GYRO);
+				auto accel = m_spAccel->getStreamProfileList()->getAccelStreamProfile(
+				    OB_ACCEL_FS_4g, OB_SAMPLE_RATE_200_HZ);
+				auto gyro = m_spGyro->getStreamProfileList()->getGyroStreamProfile(
+				    OB_GYRO_FS_1000dps, OB_SAMPLE_RATE_200_HZ);
+				// No device mutex here: Sensor::stop waits for callbacks to finish.
+				m_spAccel->start(accel,
+				                 [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame)
+				                 {
+					                 if (!pIMUout || !frame)
+					                 {
+						                 return;
+					                 }
+					                 const auto v = frame->as<ob::AccelFrame>()->value(); // m/s^2
+					                 pIMUout->addAcc(
+					                     {v.x, v.y, v.z}, frame->getTimeStampUs() * kNsPerUs);
+				                 });
+				m_spGyro->start(gyro,
+				                [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame)
+				                {
+					                if (!pIMUout || !frame)
+					                {
+						                return;
+					                }
+					                const auto v = frame->as<ob::GyroFrame>()->value(); // rad/s
+					                pIMUout->addGyro(
+					                    {v.x, v.y, v.z}, frame->getTimeStampUs() * kNsPerUs);
+				                });
+			}
+
+			// Point cloud filter
+			m_spPCF = std::make_shared<ob::PointCloudFilter>();
+			// m_spPCF->setCameraParam(m_spPipe->getCameraParam());
+			if (m_bPCLRGB)
+			{
+				m_spPCF->setCreatePointFormat(OB_FORMAT_RGB_POINT);
+			}
+			else if (m_bPCL)
+			{
+				m_spPCF->setCreatePointFormat(OB_FORMAT_POINT);
+			}
+
+			m_tDNs = 0;
+			m_dtDNs = 0;
+			m_tRGBNs = 0;
+			m_dtRGBNs = 0;
+
+			m_bOpened = true;
+			return true;
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E(e.what());
+			close();
+			return false;
+		}
+	}
+
+	void w_Orbbec::close(void)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		for (auto &sensor : {m_spAccel, m_spGyro})
+		{
+			if (sensor)
+			{
+				try
+				{
+					sensor->stop();
+				}
+				catch (const ob::Error &e)
+				{
+					LOG_I(e.what());
+				}
+			}
+		}
+		m_spAccel.reset();
+		m_spGyro.reset();
+		if (m_spPipe)
+		{
+			try
+			{
+				m_spPipe->stop();
+			}
+			catch (const ob::Error &e)
+			{
+				LOG_I(e.what());
+			}
+		}
+		m_spPipe.reset();
+		m_spDev.reset();
+		m_spPCLFrame.reset();
+		m_bOpened = false;
+		this->w_RGBDBase::close();
+	}
+
+	OrbbecCtrl w_Orbbec::getCamCtrl(void) const
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		return m_orbbecCtrl;
+	}
+
+	bool w_Orbbec::setCamCtrl(const OrbbecCtrl &camCtrl)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl = camCtrl;
+		NULL_F(m_spDev);
+		bool success = true;
+
+		// Presets and work modes can reset properties, so load them first.
+		if (m_orbbecCtrl.m_depthWorkMode)
+		{
+			success = switchDepthWorkMode(*m_orbbecCtrl.m_depthWorkMode) && success;
+		}
+		if (m_orbbecCtrl.m_preset)
+		{
+			success = loadPreset(*m_orbbecCtrl.m_preset) && success;
+		}
+		if (m_orbbecCtrl.m_presetJsonFile)
+		{
+			success = loadPresetFromJsonFile(*m_orbbecCtrl.m_presetJsonFile) && success;
+		}
+		if (m_orbbecCtrl.m_colorPreset)
+		{
+			success = switchColorPreset(*m_orbbecCtrl.m_colorPreset) && success;
+		}
+		if (m_orbbecCtrl.m_frameInterleave)
+		{
+			success = loadFrameInterleave(*m_orbbecCtrl.m_frameInterleave) && success;
+		}
+
+		// Composite synchronization is applied before individual timing overrides.
+		if (m_orbbecCtrl.m_multiDeviceSyncConfig)
+		{
+			success = setMultiDeviceSyncConfig(*m_orbbecCtrl.m_multiDeviceSyncConfig) && success;
+		}
+		if (m_orbbecCtrl.m_timestampResetConfig)
+		{
+			success = setTimestampResetConfig(*m_orbbecCtrl.m_timestampResetConfig) && success;
+		}
+
+		// Disable HDR before restoring automatic exposure; enable it after exposure controls.
+		if (m_orbbecCtrl.m_depthHdrConfig && !m_orbbecCtrl.m_depthHdrConfig->enable)
+		{
+			success = setDepthHdrConfig(*m_orbbecCtrl.m_depthHdrConfig) && success;
+		}
+		if (m_orbbecCtrl.m_ldp)
+		{
+			success = setLDP(*m_orbbecCtrl.m_ldp) && success;
+		}
+		if (m_orbbecCtrl.m_laser)
+		{
+			success = setLaser(*m_orbbecCtrl.m_laser) && success;
+		}
+		if (m_orbbecCtrl.m_flood)
+		{
+			success = setFlood(*m_orbbecCtrl.m_flood) && success;
+		}
+		if (m_orbbecCtrl.m_temperatureCompensation)
+		{
+			success =
+			    setTemperatureCompensation(*m_orbbecCtrl.m_temperatureCompensation) && success;
+		}
+		if (m_orbbecCtrl.m_depthMirror)
+		{
+			success = setDepthMirror(*m_orbbecCtrl.m_depthMirror) && success;
+		}
+		if (m_orbbecCtrl.m_depthFlip)
+		{
+			success = setDepthFlip(*m_orbbecCtrl.m_depthFlip) && success;
+		}
+		if (m_orbbecCtrl.m_depthHolefilter)
+		{
+			success = setDepthHolefilter(*m_orbbecCtrl.m_depthHolefilter) && success;
+		}
+		if (m_orbbecCtrl.m_irMirror)
+		{
+			success = setIRMirror(*m_orbbecCtrl.m_irMirror) && success;
+		}
+		if (m_orbbecCtrl.m_irFlip)
+		{
+			success = setIRFlip(*m_orbbecCtrl.m_irFlip) && success;
+		}
+		if (m_orbbecCtrl.m_depthNoiseRemovalFilter)
+		{
+			success =
+			    setDepthNoiseRemovalFilter(*m_orbbecCtrl.m_depthNoiseRemovalFilter) && success;
+		}
+		if (m_orbbecCtrl.m_depthNoiseRemovalFilterMaxDiff)
+		{
+			success =
+			    setDepthNoiseRemovalFilterMaxDiff(*m_orbbecCtrl.m_depthNoiseRemovalFilterMaxDiff) &&
+			    success;
+		}
+		if (m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize)
+		{
+			success = setDepthNoiseRemovalFilterMaxSpeckleSize(
+			              *m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize) &&
+			          success;
+		}
+		if (m_orbbecCtrl.m_depthAlignHardware)
+		{
+			success = setDepthAlignHardware(*m_orbbecCtrl.m_depthAlignHardware) && success;
+		}
+		if (m_orbbecCtrl.m_depthAlignHardwareMode)
+		{
+			success = setDepthAlignHardwareMode(*m_orbbecCtrl.m_depthAlignHardwareMode) && success;
+		}
+		if (m_orbbecCtrl.m_depthPrecisionLevel)
+		{
+			success = setDepthPrecisionLevel(*m_orbbecCtrl.m_depthPrecisionLevel) && success;
+		}
+		if (m_orbbecCtrl.m_colorMirror)
+		{
+			success = setColorMirror(*m_orbbecCtrl.m_colorMirror) && success;
+		}
+		if (m_orbbecCtrl.m_colorFlip)
+		{
+			success = setColorFlip(*m_orbbecCtrl.m_colorFlip) && success;
+		}
+		if (m_orbbecCtrl.m_disparityToDepth)
+		{
+			success = setDisparityToDepth(*m_orbbecCtrl.m_disparityToDepth) && success;
+		}
+		if (m_orbbecCtrl.m_watchdog)
+		{
+			success = setWatchdog(*m_orbbecCtrl.m_watchdog) && success;
+		}
+		if (m_orbbecCtrl.m_externalSignalReset)
+		{
+			success = setExternalSignalReset(*m_orbbecCtrl.m_externalSignalReset) && success;
+		}
+		if (m_orbbecCtrl.m_heartbeat)
+		{
+			success = setHeartbeat(*m_orbbecCtrl.m_heartbeat) && success;
+		}
+		if (m_orbbecCtrl.m_laserPowerLevelControl)
+		{
+			success = setLaserPowerLevelControl(*m_orbbecCtrl.m_laserPowerLevelControl) && success;
+		}
+		if (m_orbbecCtrl.m_timerResetTriggerOutEnable)
+		{
+			success = setTimerResetTriggerOutEnable(*m_orbbecCtrl.m_timerResetTriggerOutEnable) &&
+			          success;
+		}
+		if (m_orbbecCtrl.m_timerResetDelayUs)
+		{
+			success = setTimerResetDelayUs(*m_orbbecCtrl.m_timerResetDelayUs) && success;
+		}
+		if (m_orbbecCtrl.m_irRightMirror)
+		{
+			success = setIRRightMirror(*m_orbbecCtrl.m_irRightMirror) && success;
+		}
+		if (m_orbbecCtrl.m_captureImageFrameNumber)
+		{
+			success =
+			    setCaptureImageFrameNumber(*m_orbbecCtrl.m_captureImageFrameNumber) && success;
+		}
+		if (m_orbbecCtrl.m_irRightFlip)
+		{
+			success = setIRRightFlip(*m_orbbecCtrl.m_irRightFlip) && success;
+		}
+		if (m_orbbecCtrl.m_colorRotate)
+		{
+			success = setColorRotate(*m_orbbecCtrl.m_colorRotate) && success;
+		}
+		if (m_orbbecCtrl.m_irRotate)
+		{
+			success = setIRRotate(*m_orbbecCtrl.m_irRotate) && success;
+		}
+		if (m_orbbecCtrl.m_irRightRotate)
+		{
+			success = setIRRightRotate(*m_orbbecCtrl.m_irRightRotate) && success;
+		}
+		if (m_orbbecCtrl.m_depthRotate)
+		{
+			success = setDepthRotate(*m_orbbecCtrl.m_depthRotate) && success;
+		}
+		if (m_orbbecCtrl.m_syncSignalTriggerOut)
+		{
+			success = setSyncSignalTriggerOut(*m_orbbecCtrl.m_syncSignalTriggerOut) && success;
+		}
+		if (m_orbbecCtrl.m_deviceUSB2RepeatIdentify)
+		{
+			success =
+			    setDeviceUSB2RepeatIdentify(*m_orbbecCtrl.m_deviceUSB2RepeatIdentify) && success;
+		}
+		if (m_orbbecCtrl.m_laserAlwaysOn)
+		{
+			success = setLaserAlwaysOn(*m_orbbecCtrl.m_laserAlwaysOn) && success;
+		}
+		if (m_orbbecCtrl.m_laserOnOffPattern)
+		{
+			success = setLaserOnOffPattern(*m_orbbecCtrl.m_laserOnOffPattern) && success;
+		}
+		if (m_orbbecCtrl.m_depthUnitFlexibleAdjustment)
+		{
+			success = setDepthUnitFlexibleAdjustment(*m_orbbecCtrl.m_depthUnitFlexibleAdjustment) &&
+			          success;
+		}
+		if (m_orbbecCtrl.m_laserControl)
+		{
+			success = setLaserControl(*m_orbbecCtrl.m_laserControl) && success;
+		}
+		if (m_orbbecCtrl.m_irBrightness)
+		{
+			success = setIRBrightness(*m_orbbecCtrl.m_irBrightness) && success;
+		}
+		if (m_orbbecCtrl.m_colorAEMaxExposure)
+		{
+			success = setColorAEMaxExposure(*m_orbbecCtrl.m_colorAEMaxExposure) && success;
+		}
+		if (m_orbbecCtrl.m_irAEMaxExposure)
+		{
+			success = setIRAEMaxExposure(*m_orbbecCtrl.m_irAEMaxExposure) && success;
+		}
+		if (m_orbbecCtrl.m_dispSearchRangeMode)
+		{
+			success = setDispSearchRangeMode(*m_orbbecCtrl.m_dispSearchRangeMode) && success;
+		}
+		if (m_orbbecCtrl.m_dispSearchOffset)
+		{
+			success = setDispSearchOffset(*m_orbbecCtrl.m_dispSearchOffset) && success;
+		}
+		if (m_orbbecCtrl.m_cpuTemperatureCalibration)
+		{
+			success =
+			    setCPUTemperatureCalibration(*m_orbbecCtrl.m_cpuTemperatureCalibration) && success;
+		}
+		if (m_orbbecCtrl.m_frameInterleaveConfigIndex)
+		{
+			success = setFrameInterleaveConfigIndex(*m_orbbecCtrl.m_frameInterleaveConfigIndex) &&
+			          success;
+		}
+		if (m_orbbecCtrl.m_frameInterleaveEnable)
+		{
+			success = setFrameInterleaveEnable(*m_orbbecCtrl.m_frameInterleaveEnable) && success;
+		}
+		if (m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay)
+		{
+			success = setFrameInterleaveLaserPatternSyncDelay(
+			              *m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay) &&
+			          success;
+		}
+		if (m_orbbecCtrl.m_onChipCalibrationEnable)
+		{
+			success =
+			    setOnChipCalibrationEnable(*m_orbbecCtrl.m_onChipCalibrationEnable) && success;
+		}
+		if (m_orbbecCtrl.m_hwNoiseRemoveFilterEnable)
+		{
+			success =
+			    setHWNoiseRemoveFilterEnable(*m_orbbecCtrl.m_hwNoiseRemoveFilterEnable) && success;
+		}
+		if (m_orbbecCtrl.m_hwNoiseRemoveFilterThreshold)
+		{
+			success =
+			    setHWNoiseRemoveFilterThreshold(*m_orbbecCtrl.m_hwNoiseRemoveFilterThreshold) &&
+			    success;
+		}
+		if (m_orbbecCtrl.m_deviceAutoCaptureEnable)
+		{
+			success =
+			    setDeviceAutoCaptureEnable(*m_orbbecCtrl.m_deviceAutoCaptureEnable) && success;
+		}
+		if (m_orbbecCtrl.m_deviceAutoCaptureIntervalTime)
+		{
+			success =
+			    setDeviceAutoCaptureIntervalTime(*m_orbbecCtrl.m_deviceAutoCaptureIntervalTime) &&
+			    success;
+		}
+		if (m_orbbecCtrl.m_devicePTPClockSyncEnable)
+		{
+			success =
+			    setDevicePTPClockSyncEnable(*m_orbbecCtrl.m_devicePTPClockSyncEnable) && success;
+		}
+		if (m_orbbecCtrl.m_confidenceStreamFilter)
+		{
+			success = setConfidenceStreamFilter(*m_orbbecCtrl.m_confidenceStreamFilter) && success;
+		}
+		if (m_orbbecCtrl.m_confidenceStreamFilterThreshold)
+		{
+			success = setConfidenceStreamFilterThreshold(
+			              *m_orbbecCtrl.m_confidenceStreamFilterThreshold) &&
+			          success;
+		}
+		if (m_orbbecCtrl.m_confidenceMirror)
+		{
+			success = setConfidenceMirror(*m_orbbecCtrl.m_confidenceMirror) && success;
+		}
+		if (m_orbbecCtrl.m_confidenceFlip)
+		{
+			success = setConfidenceFlip(*m_orbbecCtrl.m_confidenceFlip) && success;
+		}
+		if (m_orbbecCtrl.m_confidenceRotate)
+		{
+			success = setConfidenceRotate(*m_orbbecCtrl.m_confidenceRotate) && success;
+		}
+		if (m_orbbecCtrl.m_intraCameraSyncReference)
+		{
+			success =
+			    setIntraCameraSyncReference(*m_orbbecCtrl.m_intraCameraSyncReference) && success;
+		}
+		if (m_orbbecCtrl.m_colorRightRotate)
+		{
+			success = setColorRightRotate(*m_orbbecCtrl.m_colorRightRotate) && success;
+		}
+		if (m_orbbecCtrl.m_colorRightMirror)
+		{
+			success = setColorRightMirror(*m_orbbecCtrl.m_colorRightMirror) && success;
+		}
+		if (m_orbbecCtrl.m_colorRightFlip)
+		{
+			success = setColorRightFlip(*m_orbbecCtrl.m_colorRightFlip) && success;
+		}
+		if (m_orbbecCtrl.m_deviceAEReference)
+		{
+			success = setDeviceAEReference(*m_orbbecCtrl.m_deviceAEReference) && success;
+		}
+		if (m_orbbecCtrl.m_deviceAEStrategy)
+		{
+			success = setDeviceAEStrategy(*m_orbbecCtrl.m_deviceAEStrategy) && success;
+		}
+		if (m_orbbecCtrl.m_colorROIBrightness)
+		{
+			success = setColorROIBrightness(*m_orbbecCtrl.m_colorROIBrightness) && success;
+		}
+		if (m_orbbecCtrl.m_colorLeftRotate)
+		{
+			success = setColorLeftRotate(*m_orbbecCtrl.m_colorLeftRotate) && success;
+		}
+		if (m_orbbecCtrl.m_colorLeftMirror)
+		{
+			success = setColorLeftMirror(*m_orbbecCtrl.m_colorLeftMirror) && success;
+		}
+		if (m_orbbecCtrl.m_colorLeftFlip)
+		{
+			success = setColorLeftFlip(*m_orbbecCtrl.m_colorLeftFlip) && success;
+		}
+		if (m_orbbecCtrl.m_colorPresetPriority)
+		{
+			success = setColorPresetPriority(*m_orbbecCtrl.m_colorPresetPriority) && success;
+		}
+		if (m_orbbecCtrl.m_deviceNetworkLLA)
+		{
+			success = setDeviceNetworkLLA(*m_orbbecCtrl.m_deviceNetworkLLA) && success;
+		}
+		if (m_orbbecCtrl.m_colorAntiFlicker)
+		{
+			success = setColorAntiFlicker(*m_orbbecCtrl.m_colorAntiFlicker) && success;
+		}
+		if (m_orbbecCtrl.m_deviceIPMode)
+		{
+			success = setDeviceIPMode(*m_orbbecCtrl.m_deviceIPMode) && success;
+		}
+		if (m_orbbecCtrl.m_dhcpAssignIPTimeout)
+		{
+			success = setDHCPAssignIPTimeout(*m_orbbecCtrl.m_dhcpAssignIPTimeout) && success;
+		}
+		if (m_orbbecCtrl.m_usbSyncVoltageLevel)
+		{
+			success = setUSBSyncVoltageLevel(*m_orbbecCtrl.m_usbSyncVoltageLevel) && success;
+		}
+		if (m_orbbecCtrl.m_fpsBoost)
+		{
+			success = setFPSBoost(*m_orbbecCtrl.m_fpsBoost) && success;
+		}
+		if (m_orbbecCtrl.m_mjpegQuality)
+		{
+			success = setMJPEGQuality(*m_orbbecCtrl.m_mjpegQuality) && success;
+		}
+		if (m_orbbecCtrl.m_colorAutoExposure)
+		{
+			success = setColorAutoExposure(*m_orbbecCtrl.m_colorAutoExposure) && success;
+		}
+		if (m_orbbecCtrl.m_colorExposure)
+		{
+			success = setColorExposure(*m_orbbecCtrl.m_colorExposure) && success;
+		}
+		if (m_orbbecCtrl.m_colorGain)
+		{
+			success = setColorGain(*m_orbbecCtrl.m_colorGain) && success;
+		}
+		if (m_orbbecCtrl.m_colorAutoWhiteBalance)
+		{
+			success = setColorAutoWhiteBalance(*m_orbbecCtrl.m_colorAutoWhiteBalance) && success;
+		}
+		if (m_orbbecCtrl.m_colorWhiteBalance)
+		{
+			success = setColorWhiteBalance(*m_orbbecCtrl.m_colorWhiteBalance) && success;
+		}
+		if (m_orbbecCtrl.m_colorBrightness)
+		{
+			success = setColorBrightness(*m_orbbecCtrl.m_colorBrightness) && success;
+		}
+		if (m_orbbecCtrl.m_colorSharpness)
+		{
+			success = setColorSharpness(*m_orbbecCtrl.m_colorSharpness) && success;
+		}
+		if (m_orbbecCtrl.m_colorSaturation)
+		{
+			success = setColorSaturation(*m_orbbecCtrl.m_colorSaturation) && success;
+		}
+		if (m_orbbecCtrl.m_colorContrast)
+		{
+			success = setColorContrast(*m_orbbecCtrl.m_colorContrast) && success;
+		}
+		if (m_orbbecCtrl.m_colorGamma)
+		{
+			success = setColorGamma(*m_orbbecCtrl.m_colorGamma) && success;
+		}
+		if (m_orbbecCtrl.m_colorAutoExposurePriority)
+		{
+			success =
+			    setColorAutoExposurePriority(*m_orbbecCtrl.m_colorAutoExposurePriority) && success;
+		}
+		if (m_orbbecCtrl.m_colorBacklightCompensation)
+		{
+			success = setColorBacklightCompensation(*m_orbbecCtrl.m_colorBacklightCompensation) &&
+			          success;
+		}
+		if (m_orbbecCtrl.m_colorHue)
+		{
+			success = setColorHue(*m_orbbecCtrl.m_colorHue) && success;
+		}
+		if (m_orbbecCtrl.m_colorPowerLineFrequency)
+		{
+			success =
+			    setColorPowerLineFrequency(*m_orbbecCtrl.m_colorPowerLineFrequency) && success;
+		}
+		if (m_orbbecCtrl.m_depthAutoExposure)
+		{
+			success = setDepthAutoExposure(*m_orbbecCtrl.m_depthAutoExposure) && success;
+		}
+		if (m_orbbecCtrl.m_depthExposure)
+		{
+			success = setDepthExposure(*m_orbbecCtrl.m_depthExposure) && success;
+		}
+		if (m_orbbecCtrl.m_depthGain)
+		{
+			success = setDepthGain(*m_orbbecCtrl.m_depthGain) && success;
+		}
+		if (m_orbbecCtrl.m_irAutoExposure)
+		{
+			success = setIRAutoExposure(*m_orbbecCtrl.m_irAutoExposure) && success;
+		}
+		if (m_orbbecCtrl.m_irExposure)
+		{
+			success = setIRExposure(*m_orbbecCtrl.m_irExposure) && success;
+		}
+		if (m_orbbecCtrl.m_irGain)
+		{
+			success = setIRGain(*m_orbbecCtrl.m_irGain) && success;
+		}
+		if (m_orbbecCtrl.m_irChannelDataSource)
+		{
+			success = setIRChannelDataSource(*m_orbbecCtrl.m_irChannelDataSource) && success;
+		}
+		if (m_orbbecCtrl.m_depthRMFilter)
+		{
+			success = setDepthRMFilter(*m_orbbecCtrl.m_depthRMFilter) && success;
+		}
+		if (m_orbbecCtrl.m_colorAEMaxGain)
+		{
+			success = setColorAEMaxGain(*m_orbbecCtrl.m_colorAEMaxGain) && success;
+		}
+		if (m_orbbecCtrl.m_depthAutoExposurePriority)
+		{
+			success =
+			    setDepthAutoExposurePriority(*m_orbbecCtrl.m_depthAutoExposurePriority) && success;
+		}
+		if (m_orbbecCtrl.m_sdkDisparityToDepth)
+		{
+			success = setSDKDisparityToDepth(*m_orbbecCtrl.m_sdkDisparityToDepth) && success;
+		}
+		if (m_orbbecCtrl.m_sdkAccelFrameTransformed)
+		{
+			success =
+			    setSDKAccelFrameTransformed(*m_orbbecCtrl.m_sdkAccelFrameTransformed) && success;
+		}
+		if (m_orbbecCtrl.m_sdkGyroFrameTransformed)
+		{
+			success =
+			    setSDKGyroFrameTransformed(*m_orbbecCtrl.m_sdkGyroFrameTransformed) && success;
+		}
+		if (m_orbbecCtrl.m_devicePerformanceMode)
+		{
+			success = setDevicePerformanceMode(*m_orbbecCtrl.m_devicePerformanceMode) && success;
+		}
+		if (m_orbbecCtrl.m_colorDenoisingLevel)
+		{
+			success = setColorDenoisingLevel(*m_orbbecCtrl.m_colorDenoisingLevel) && success;
+		}
+
+		if (m_orbbecCtrl.m_deviceIPAddrConfig)
+		{
+			success = setDeviceIPAddrConfig(*m_orbbecCtrl.m_deviceIPAddrConfig) && success;
+		}
+		if (m_orbbecCtrl.m_colorAEROI)
+		{
+			success = setColorAEROI(*m_orbbecCtrl.m_colorAEROI) && success;
+		}
+		if (m_orbbecCtrl.m_depthAEROI)
+		{
+			success = setDepthAEROI(*m_orbbecCtrl.m_depthAEROI) && success;
+		}
+		if (m_orbbecCtrl.m_dispOffsetConfig)
+		{
+			success = setDispOffsetConfig(*m_orbbecCtrl.m_dispOffsetConfig) && success;
+		}
+		if (m_orbbecCtrl.m_presetResolutionConfig)
+		{
+			success = setPresetResolutionConfig(*m_orbbecCtrl.m_presetResolutionConfig) && success;
+		}
+		if (m_orbbecCtrl.m_deviceIPAddrConfigV2)
+		{
+			success = setDeviceIPAddrConfigV2(*m_orbbecCtrl.m_deviceIPAddrConfigV2) && success;
+		}
+		if (m_orbbecCtrl.m_depthHdrConfig && m_orbbecCtrl.m_depthHdrConfig->enable)
+		{
+			success = setDepthHdrConfig(*m_orbbecCtrl.m_depthHdrConfig) && success;
+		}
+		if (m_orbbecCtrl.m_globalTimestamp)
+		{
+			success = enableGlobalTimestamp(*m_orbbecCtrl.m_globalTimestamp) && success;
+		}
+		if (m_orbbecCtrl.m_firmwareLog)
+		{
+			success = enableFirmwareLog(*m_orbbecCtrl.m_firmwareLog) && success;
+		}
+
+		return success;
+	}
+
+	bool w_Orbbec::setLDP(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_ldp = value;
+		return setBoolProperty(OB_PROP_LDP_BOOL, value);
+	}
+
+	bool w_Orbbec::setLaser(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_laser = value;
+		return setBoolProperty(OB_PROP_LASER_BOOL, value);
+	}
+
+	bool w_Orbbec::setFlood(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_flood = value;
+		return setBoolProperty(OB_PROP_FLOOD_BOOL, value);
+	}
+
+	bool w_Orbbec::setTemperatureCompensation(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_temperatureCompensation = value;
+		return setBoolProperty(OB_PROP_TEMPERATURE_COMPENSATION_BOOL, value);
+	}
+
+	bool w_Orbbec::setDepthMirror(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthMirror = value;
+		return setBoolProperty(OB_PROP_DEPTH_MIRROR_BOOL, value);
+	}
+
+	bool w_Orbbec::setDepthFlip(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthFlip = value;
+		return setBoolProperty(OB_PROP_DEPTH_FLIP_BOOL, value);
+	}
+
+	bool w_Orbbec::setDepthHolefilter(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthHolefilter = value;
+		return setBoolProperty(OB_PROP_DEPTH_HOLEFILTER_BOOL, value);
+	}
+
+	bool w_Orbbec::setIRMirror(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irMirror = value;
+		return setBoolProperty(OB_PROP_IR_MIRROR_BOOL, value);
+	}
+
+	bool w_Orbbec::setIRFlip(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irFlip = value;
+		return setBoolProperty(OB_PROP_IR_FLIP_BOOL, value);
+	}
+
+	bool w_Orbbec::setDepthNoiseRemovalFilter(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthNoiseRemovalFilter = value;
+		return setBoolProperty(OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_BOOL, value);
+	}
+
+	bool w_Orbbec::setDepthNoiseRemovalFilterMaxDiff(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthNoiseRemovalFilterMaxDiff = value;
+		return setIntProperty(OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_DIFF_INT, value);
+	}
+
+	bool w_Orbbec::setDepthNoiseRemovalFilterMaxSpeckleSize(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize = value;
+		return setIntProperty(OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_SPECKLE_SIZE_INT, value);
+	}
+
+	bool w_Orbbec::setDepthAlignHardware(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthAlignHardware = value;
+		return setBoolProperty(OB_PROP_DEPTH_ALIGN_HARDWARE_BOOL, value);
+	}
+
+	bool w_Orbbec::setDepthAlignHardwareMode(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthAlignHardwareMode = value;
+		return setIntProperty(OB_PROP_DEPTH_ALIGN_HARDWARE_MODE_INT, value);
+	}
+
+	bool w_Orbbec::setDepthPrecisionLevel(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthPrecisionLevel = value;
+		return setIntProperty(OB_PROP_DEPTH_PRECISION_LEVEL_INT, value);
+	}
+
+	bool w_Orbbec::setColorMirror(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorMirror = value;
+		return setBoolProperty(OB_PROP_COLOR_MIRROR_BOOL, value);
+	}
+
+	bool w_Orbbec::setColorFlip(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorFlip = value;
+		return setBoolProperty(OB_PROP_COLOR_FLIP_BOOL, value);
+	}
+
+	bool w_Orbbec::setDisparityToDepth(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_disparityToDepth = value;
+		return setBoolProperty(OB_PROP_DISPARITY_TO_DEPTH_BOOL, value);
+	}
+
+	bool w_Orbbec::setWatchdog(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_watchdog = value;
+		return setBoolProperty(OB_PROP_WATCHDOG_BOOL, value);
+	}
+
+	bool w_Orbbec::setExternalSignalReset(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_externalSignalReset = value;
+		return setBoolProperty(OB_PROP_EXTERNAL_SIGNAL_RESET_BOOL, value);
+	}
+
+	bool w_Orbbec::setHeartbeat(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_heartbeat = value;
+		return setBoolProperty(OB_PROP_HEARTBEAT_BOOL, value);
+	}
+
+	bool w_Orbbec::setLaserPowerLevelControl(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_laserPowerLevelControl = value;
+		return setIntProperty(OB_PROP_LASER_POWER_LEVEL_CONTROL_INT, value);
+	}
+
+	bool w_Orbbec::setTimerResetTriggerOutEnable(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_timerResetTriggerOutEnable = value;
+		return setBoolProperty(OB_PROP_TIMER_RESET_TRIGGER_OUT_ENABLE_BOOL, value);
+	}
+
+	bool w_Orbbec::setTimerResetDelayUs(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_timerResetDelayUs = value;
+		return setIntProperty(OB_PROP_TIMER_RESET_DELAY_US_INT, value);
+	}
+
+	bool w_Orbbec::setIRRightMirror(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irRightMirror = value;
+		return setBoolProperty(OB_PROP_IR_RIGHT_MIRROR_BOOL, value);
+	}
+
+	bool w_Orbbec::setCaptureImageFrameNumber(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_captureImageFrameNumber = value;
+		return setIntProperty(OB_PROP_CAPTURE_IMAGE_FRAME_NUMBER_INT, value);
+	}
+
+	bool w_Orbbec::setIRRightFlip(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irRightFlip = value;
+		return setBoolProperty(OB_PROP_IR_RIGHT_FLIP_BOOL, value);
+	}
+
+	bool w_Orbbec::setColorRotate(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorRotate = value;
+		return setIntProperty(OB_PROP_COLOR_ROTATE_INT, value);
+	}
+
+	bool w_Orbbec::setIRRotate(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irRotate = value;
+		return setIntProperty(OB_PROP_IR_ROTATE_INT, value);
+	}
+
+	bool w_Orbbec::setIRRightRotate(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irRightRotate = value;
+		return setIntProperty(OB_PROP_IR_RIGHT_ROTATE_INT, value);
+	}
+
+	bool w_Orbbec::setDepthRotate(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthRotate = value;
+		return setIntProperty(OB_PROP_DEPTH_ROTATE_INT, value);
+	}
+
+	bool w_Orbbec::setSyncSignalTriggerOut(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_syncSignalTriggerOut = value;
+		return setBoolProperty(OB_PROP_SYNC_SIGNAL_TRIGGER_OUT_BOOL, value);
+	}
+
+	bool w_Orbbec::setDeviceUSB2RepeatIdentify(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_deviceUSB2RepeatIdentify = value;
+		return setBoolProperty(OB_PROP_DEVICE_USB2_REPEAT_IDENTIFY_BOOL, value);
+	}
+
+	bool w_Orbbec::setLaserAlwaysOn(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_laserAlwaysOn = value;
+		return setBoolProperty(OB_PROP_LASER_ALWAYS_ON_BOOL, value);
+	}
+
+	bool w_Orbbec::setLaserOnOffPattern(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_laserOnOffPattern = value;
+		return setIntProperty(OB_PROP_LASER_ON_OFF_PATTERN_INT, value);
+	}
+
+	bool w_Orbbec::setDepthUnitFlexibleAdjustment(float value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthUnitFlexibleAdjustment = value;
+		return setFloatProperty(OB_PROP_DEPTH_UNIT_FLEXIBLE_ADJUSTMENT_FLOAT, value);
+	}
+
+	bool w_Orbbec::setLaserControl(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_laserControl = value;
+		return setIntProperty(OB_PROP_LASER_CONTROL_INT, value);
+	}
+
+	bool w_Orbbec::setIRBrightness(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irBrightness = value;
+		return setIntProperty(OB_PROP_IR_BRIGHTNESS_INT, value);
+	}
+
+	bool w_Orbbec::setColorAEMaxExposure(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorAEMaxExposure = value;
+		return setIntProperty(OB_PROP_COLOR_AE_MAX_EXPOSURE_INT, value);
+	}
+
+	bool w_Orbbec::setIRAEMaxExposure(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irAEMaxExposure = value;
+		return setIntProperty(OB_PROP_IR_AE_MAX_EXPOSURE_INT, value);
+	}
+
+	bool w_Orbbec::setDispSearchRangeMode(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_dispSearchRangeMode = value;
+		return setIntProperty(OB_PROP_DISP_SEARCH_RANGE_MODE_INT, value);
+	}
+
+	bool w_Orbbec::setDispSearchOffset(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_dispSearchOffset = value;
+		return setIntProperty(OB_PROP_DISP_SEARCH_OFFSET_INT, value);
+	}
+
+	bool w_Orbbec::setCPUTemperatureCalibration(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_cpuTemperatureCalibration = value;
+		return setBoolProperty(OB_PROP_CPU_TEMPERATURE_CALIBRATION_BOOL, value);
+	}
+
+	bool w_Orbbec::setFrameInterleaveConfigIndex(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_frameInterleaveConfigIndex = value;
+		return setIntProperty(OB_PROP_FRAME_INTERLEAVE_CONFIG_INDEX_INT, value);
+	}
+
+	bool w_Orbbec::setFrameInterleaveEnable(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_frameInterleaveEnable = value;
+		return setBoolProperty(OB_PROP_FRAME_INTERLEAVE_ENABLE_BOOL, value);
+	}
+
+	bool w_Orbbec::setFrameInterleaveLaserPatternSyncDelay(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay = value;
+		return setIntProperty(OB_PROP_FRAME_INTERLEAVE_LASER_PATTERN_SYNC_DELAY_INT, value);
+	}
+
+	bool w_Orbbec::setOnChipCalibrationEnable(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_onChipCalibrationEnable = value;
+		return setBoolProperty(OB_PROP_ON_CHIP_CALIBRATION_ENABLE_BOOL, value);
+	}
+
+	bool w_Orbbec::setHWNoiseRemoveFilterEnable(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_hwNoiseRemoveFilterEnable = value;
+		return setBoolProperty(OB_PROP_HW_NOISE_REMOVE_FILTER_ENABLE_BOOL, value);
+	}
+
+	bool w_Orbbec::setHWNoiseRemoveFilterThreshold(float value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_hwNoiseRemoveFilterThreshold = value;
+		return setFloatProperty(OB_PROP_HW_NOISE_REMOVE_FILTER_THRESHOLD_FLOAT, value);
+	}
+
+	bool w_Orbbec::setDeviceAutoCaptureEnable(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_deviceAutoCaptureEnable = value;
+		return setBoolProperty(OB_DEVICE_AUTO_CAPTURE_ENABLE_BOOL, value);
+	}
+
+	bool w_Orbbec::setDeviceAutoCaptureIntervalTime(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_deviceAutoCaptureIntervalTime = value;
+		return setIntProperty(OB_DEVICE_AUTO_CAPTURE_INTERVAL_TIME_INT, value);
+	}
+
+	bool w_Orbbec::setDevicePTPClockSyncEnable(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_devicePTPClockSyncEnable = value;
+		return setBoolProperty(OB_DEVICE_PTP_CLOCK_SYNC_ENABLE_BOOL, value);
+	}
+
+	bool w_Orbbec::setConfidenceStreamFilter(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_confidenceStreamFilter = value;
+		return setBoolProperty(OB_PROP_CONFIDENCE_STREAM_FILTER_BOOL, value);
+	}
+
+	bool w_Orbbec::setConfidenceStreamFilterThreshold(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_confidenceStreamFilterThreshold = value;
+		return setIntProperty(OB_PROP_CONFIDENCE_STREAM_FILTER_THRESHOLD_INT, value);
+	}
+
+	bool w_Orbbec::setConfidenceMirror(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_confidenceMirror = value;
+		return setBoolProperty(OB_PROP_CONFIDENCE_MIRROR_BOOL, value);
+	}
+
+	bool w_Orbbec::setConfidenceFlip(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_confidenceFlip = value;
+		return setBoolProperty(OB_PROP_CONFIDENCE_FLIP_BOOL, value);
+	}
+
+	bool w_Orbbec::setConfidenceRotate(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_confidenceRotate = value;
+		return setIntProperty(OB_PROP_CONFIDENCE_ROTATE_INT, value);
+	}
+
+	bool w_Orbbec::setIntraCameraSyncReference(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_intraCameraSyncReference = value;
+		return setIntProperty(OB_PROP_INTRA_CAMERA_SYNC_REFERENCE_INT, value);
+	}
+
+	bool w_Orbbec::setColorRightRotate(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorRightRotate = value;
+		return setIntProperty(OB_PROP_COLOR_RIGHT_ROTATE_INT, value);
+	}
+
+	bool w_Orbbec::setColorRightMirror(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorRightMirror = value;
+		return setBoolProperty(OB_PROP_COLOR_RIGHT_MIRROR_BOOL, value);
+	}
+
+	bool w_Orbbec::setColorRightFlip(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorRightFlip = value;
+		return setBoolProperty(OB_PROP_COLOR_RIGHT_FLIP_BOOL, value);
+	}
+
+	bool w_Orbbec::setDeviceAEReference(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_deviceAEReference = value;
+		return setIntProperty(OB_PROP_DEVICE_AE_REFERENCE_INT, value);
+	}
+
+	bool w_Orbbec::setDeviceAEStrategy(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_deviceAEStrategy = value;
+		return setIntProperty(OB_PROP_DEVICE_AE_STRATEGY_INT, value);
+	}
+
+	bool w_Orbbec::setColorROIBrightness(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorROIBrightness = value;
+		return setIntProperty(OB_PROP_COLOR_ROI_BRIGHTNESS_INT, value);
+	}
+
+	bool w_Orbbec::setColorLeftRotate(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorLeftRotate = value;
+		return setIntProperty(OB_PROP_COLOR_LEFT_ROTATE_INT, value);
+	}
+
+	bool w_Orbbec::setColorLeftMirror(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorLeftMirror = value;
+		return setBoolProperty(OB_PROP_COLOR_LEFT_MIRROR_BOOL, value);
+	}
+
+	bool w_Orbbec::setColorLeftFlip(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorLeftFlip = value;
+		return setBoolProperty(OB_PROP_COLOR_LEFT_FLIP_BOOL, value);
+	}
+
+	bool w_Orbbec::setColorPresetPriority(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorPresetPriority = value;
+		return setIntProperty(OB_PROP_COLOR_PRESET_PRIORITY_INT, value);
+	}
+
+	bool w_Orbbec::setDeviceNetworkLLA(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_deviceNetworkLLA = value;
+		return setBoolProperty(OB_PROP_DEVICE_NETWORK_LLA_BOOL, value);
+	}
+
+	bool w_Orbbec::setColorAntiFlicker(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorAntiFlicker = value;
+		return setBoolProperty(OB_PROP_COLOR_ANTI_FLICKER_BOOL, value);
+	}
+
+	bool w_Orbbec::setDeviceIPMode(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_deviceIPMode = value;
+		return setIntProperty(OB_PROP_DEVICE_IP_MODE_INT, value);
+	}
+
+	bool w_Orbbec::setDHCPAssignIPTimeout(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_dhcpAssignIPTimeout = value;
+		return setIntProperty(OB_PROP_DHCP_ASSIGN_IP_TIMEOUT_INT, value);
+	}
+
+	bool w_Orbbec::setUSBSyncVoltageLevel(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_usbSyncVoltageLevel = value;
+		return setIntProperty(OB_PROP_USB_SYNC_VOLTAGE_LEVEL_INT, value);
+	}
+
+	bool w_Orbbec::setFPSBoost(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_fpsBoost = value;
+		return setBoolProperty(OB_PROP_FPS_BOOST_BOOL, value);
+	}
+
+	bool w_Orbbec::setMJPEGQuality(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_mjpegQuality = value;
+		return setIntProperty(OB_PROP_MJPEG_QUALITY_INT, value);
+	}
+
+	bool w_Orbbec::setColorAutoExposure(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorAutoExposure = value;
+		return setBoolProperty(OB_PROP_COLOR_AUTO_EXPOSURE_BOOL, value);
+	}
+
+	bool w_Orbbec::setColorExposure(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorExposure = value;
+		return setIntProperty(OB_PROP_COLOR_EXPOSURE_INT, value);
+	}
+
+	bool w_Orbbec::setColorGain(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorGain = value;
+		return setIntProperty(OB_PROP_COLOR_GAIN_INT, value);
+	}
+
+	bool w_Orbbec::setColorAutoWhiteBalance(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorAutoWhiteBalance = value;
+		return setBoolProperty(OB_PROP_COLOR_AUTO_WHITE_BALANCE_BOOL, value);
+	}
+
+	bool w_Orbbec::setColorWhiteBalance(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorWhiteBalance = value;
+		return setIntProperty(OB_PROP_COLOR_WHITE_BALANCE_INT, value);
+	}
+
+	bool w_Orbbec::setColorBrightness(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorBrightness = value;
+		return setIntProperty(OB_PROP_COLOR_BRIGHTNESS_INT, value);
+	}
+
+	bool w_Orbbec::setColorSharpness(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorSharpness = value;
+		return setIntProperty(OB_PROP_COLOR_SHARPNESS_INT, value);
+	}
+
+	bool w_Orbbec::setColorSaturation(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorSaturation = value;
+		return setIntProperty(OB_PROP_COLOR_SATURATION_INT, value);
+	}
+
+	bool w_Orbbec::setColorContrast(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorContrast = value;
+		return setIntProperty(OB_PROP_COLOR_CONTRAST_INT, value);
+	}
+
+	bool w_Orbbec::setColorGamma(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorGamma = value;
+		return setIntProperty(OB_PROP_COLOR_GAMMA_INT, value);
+	}
+
+	bool w_Orbbec::setColorAutoExposurePriority(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorAutoExposurePriority = value;
+		return setIntProperty(OB_PROP_COLOR_AUTO_EXPOSURE_PRIORITY_INT, value);
+	}
+
+	bool w_Orbbec::setColorBacklightCompensation(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorBacklightCompensation = value;
+		return setIntProperty(OB_PROP_COLOR_BACKLIGHT_COMPENSATION_INT, value);
+	}
+
+	bool w_Orbbec::setColorHue(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorHue = value;
+		return setIntProperty(OB_PROP_COLOR_HUE_INT, value);
+	}
+
+	bool w_Orbbec::setColorPowerLineFrequency(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorPowerLineFrequency = value;
+		return setIntProperty(OB_PROP_COLOR_POWER_LINE_FREQUENCY_INT, value);
+	}
+
+	bool w_Orbbec::setDepthAutoExposure(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthAutoExposure = value;
+		return setBoolProperty(OB_PROP_DEPTH_AUTO_EXPOSURE_BOOL, value);
+	}
+
+	bool w_Orbbec::setDepthExposure(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthExposure = value;
+		return setIntProperty(OB_PROP_DEPTH_EXPOSURE_INT, value);
+	}
+
+	bool w_Orbbec::setDepthGain(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthGain = value;
+		return setIntProperty(OB_PROP_DEPTH_GAIN_INT, value);
+	}
+
+	bool w_Orbbec::setIRAutoExposure(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irAutoExposure = value;
+		return setBoolProperty(OB_PROP_IR_AUTO_EXPOSURE_BOOL, value);
+	}
+
+	bool w_Orbbec::setIRExposure(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irExposure = value;
+		return setIntProperty(OB_PROP_IR_EXPOSURE_INT, value);
+	}
+
+	bool w_Orbbec::setIRGain(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irGain = value;
+		return setIntProperty(OB_PROP_IR_GAIN_INT, value);
+	}
+
+	bool w_Orbbec::setIRChannelDataSource(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_irChannelDataSource = value;
+		return setIntProperty(OB_PROP_IR_CHANNEL_DATA_SOURCE_INT, value);
+	}
+
+	bool w_Orbbec::setDepthRMFilter(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthRMFilter = value;
+		return setBoolProperty(OB_PROP_DEPTH_RM_FILTER_BOOL, value);
+	}
+
+	bool w_Orbbec::setColorAEMaxGain(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorAEMaxGain = value;
+		return setIntProperty(OB_PROP_COLOR_AE_MAX_GAIN_INT, value);
+	}
+
+	bool w_Orbbec::setDepthAutoExposurePriority(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthAutoExposurePriority = value;
+		return setIntProperty(OB_PROP_DEPTH_AUTO_EXPOSURE_PRIORITY_INT, value);
+	}
+
+	bool w_Orbbec::setSDKDisparityToDepth(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_sdkDisparityToDepth = value;
+		return setBoolProperty(OB_PROP_SDK_DISPARITY_TO_DEPTH_BOOL, value);
+	}
+
+	bool w_Orbbec::setSDKAccelFrameTransformed(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_sdkAccelFrameTransformed = value;
+		return setBoolProperty(OB_PROP_SDK_ACCEL_FRAME_TRANSFORMED_BOOL, value);
+	}
+
+	bool w_Orbbec::setSDKGyroFrameTransformed(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_sdkGyroFrameTransformed = value;
+		return setBoolProperty(OB_PROP_SDK_GYRO_FRAME_TRANSFORMED_BOOL, value);
+	}
+
+	bool w_Orbbec::setDevicePerformanceMode(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_devicePerformanceMode = value;
+		return setIntProperty(OB_PROP_DEVICE_PERFORMANCE_MODE_INT, value);
+	}
+
+	bool w_Orbbec::setColorDenoisingLevel(int32_t value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorDenoisingLevel = value;
+		return setIntProperty(OB_PROP_COLOR_DENOISING_LEVEL_INT, value);
+	}
+
+	bool w_Orbbec::setMultiDeviceSyncConfig(const OBMultiDeviceSyncConfig &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_multiDeviceSyncConfig = value;
+		NULL_F(m_spDev);
+		try
+		{
+			IF_F(!(m_spDev->getSupportedMultiDeviceSyncModeBitmap() & value.syncMode));
+			m_spDev->setMultiDeviceSyncConfig(value);
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E(string("Orbbec setMultiDeviceSyncConfig: ") + e.what());
+			return false;
+		}
+		return true;
+	}
+
+	bool w_Orbbec::setDeviceIPAddrConfig(const OBNetIpConfig &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_deviceIPAddrConfig = value;
+		return setStructuredData(OB_STRUCT_DEVICE_IP_ADDR_CONFIG, &value, sizeof(value));
+	}
+
+	bool w_Orbbec::setDepthHdrConfig(const OBHdrConfig &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthHdrConfig = value;
+		return setStructuredData(OB_STRUCT_DEPTH_HDR_CONFIG, &value, sizeof(value));
+	}
+
+	bool w_Orbbec::setColorAEROI(const OBRegionOfInterest &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorAEROI = value;
+		return setStructuredData(OB_STRUCT_COLOR_AE_ROI, &value, sizeof(value));
+	}
+
+	bool w_Orbbec::setDepthAEROI(const OBRegionOfInterest &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthAEROI = value;
+		return setStructuredData(OB_STRUCT_DEPTH_AE_ROI, &value, sizeof(value));
+	}
+
+	bool w_Orbbec::setDispOffsetConfig(const OBDispOffsetConfig &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_dispOffsetConfig = value;
+		return setStructuredData(OB_STRUCT_DISP_OFFSET_CONFIG, &value, sizeof(value));
+	}
+
+	bool w_Orbbec::setPresetResolutionConfig(const OBPresetResolutionConfig &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_presetResolutionConfig = value;
+		return setStructuredData(OB_STRUCT_PRESET_RESOLUTION_CONFIG, &value, sizeof(value));
+	}
+
+	bool w_Orbbec::setDeviceIPAddrConfigV2(const OBNetIpConfigV2 &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_deviceIPAddrConfigV2 = value;
+		return setStructuredData(OB_STRUCT_DEVICE_IP_ADDR_CONFIG_V2, &value, sizeof(value));
+	}
+
+	bool w_Orbbec::setTimestampResetConfig(const OBDeviceTimestampResetConfig &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_timestampResetConfig = value;
+		NULL_F(m_spDev);
+		try
+		{
+			m_spDev->setTimestampResetConfig(value);
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E(string("Orbbec setTimestampResetConfig: ") + e.what());
+			return false;
+		}
+		return true;
+	}
+
+	bool w_Orbbec::switchDepthWorkMode(const string &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_depthWorkMode = value;
+		NULL_F(m_spDev);
+		IF_F(value.empty());
+		try
+		{
+			return m_spDev->switchDepthWorkMode(value.c_str()) == OB_STATUS_OK;
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E(string("Orbbec switchDepthWorkMode: ") + e.what());
+			return false;
+		}
+	}
+
+	bool w_Orbbec::switchColorPreset(const string &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_colorPreset = value;
+		NULL_F(m_spDev);
+		IF_F(value.empty());
+		try
+		{
+			IF_F(!m_spDev->isColorPresetSupported());
+			m_spDev->switchColorPreset(value.c_str());
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E(string("Orbbec switchColorPreset: ") + e.what());
+			return false;
+		}
+		return true;
+	}
+
+	bool w_Orbbec::loadPreset(const string &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_preset = value;
+		NULL_F(m_spDev);
+		IF_F(value.empty());
+		try
+		{
+			m_spDev->loadPreset(value.c_str());
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E(string("Orbbec loadPreset: ") + e.what());
+			return false;
+		}
+		return true;
+	}
+
+	bool w_Orbbec::loadPresetFromJsonFile(const string &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_presetJsonFile = value;
+		NULL_F(m_spDev);
+		IF_F(value.empty());
+		try
+		{
+			m_spDev->loadPresetFromJsonFile(value.c_str());
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E(string("Orbbec loadPresetFromJsonFile: ") + e.what());
+			return false;
+		}
+		return true;
+	}
+
+	bool w_Orbbec::loadFrameInterleave(const string &value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_frameInterleave = value;
+		NULL_F(m_spDev);
+		IF_F(value.empty());
+		try
+		{
+			IF_F(!m_spDev->isFrameInterleaveSupported());
+			m_spDev->loadFrameInterleave(value.c_str());
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E(string("Orbbec loadFrameInterleave: ") + e.what());
+			return false;
+		}
+		return true;
+	}
+
+	bool w_Orbbec::enableGlobalTimestamp(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_globalTimestamp = value;
+		NULL_F(m_spDev);
+		try
+		{
+			IF_F(!m_spDev->isGlobalTimestampSupported());
+			m_spDev->enableGlobalTimestamp(value);
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E(string("Orbbec enableGlobalTimestamp: ") + e.what());
+			return false;
+		}
+		return true;
+	}
+
+	bool w_Orbbec::enableFirmwareLog(bool value)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		m_orbbecCtrl.m_firmwareLog = value;
+		NULL_F(m_spDev);
+		try
+		{
+			m_spDev->enableFirmwareLog(value);
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E(string("Orbbec enableFirmwareLog: ") + e.what());
+			return false;
+		}
 		return true;
 	}
 
@@ -770,23 +2540,6 @@ namespace kai
 		j["obFirmwareLog"] =
 		    m_orbbecCtrl.m_firmwareLog ? json(*m_orbbecCtrl.m_firmwareLog) : json(nullptr);
 		return j;
-	}
-
-	static const char *streamFieldType(const json &v)
-	{
-		if (v.is_boolean())
-		{
-			return "bool";
-		}
-		if (v.is_string())
-		{
-			return "string";
-		}
-		if (v.is_array())
-		{
-			return "size";
-		}
-		return v.is_number_integer() ? "int" : "float";
 	}
 
 	json w_Orbbec::controlSchema(void)
@@ -1447,24 +3200,6 @@ namespace kai
 			}
 		}
 		return schema;
-	}
-
-	void w_Orbbec::setStreamConfig(const json &j)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_sn = j.at("sn").get<string>();
-		m_bNetDevEnum = j.at("bNetDevEnum").get<bool>();
-		m_tOutMs = j.at("tOutMs").get<uint32_t>();
-		m_bRGB = j.at("bRGB").get<bool>();
-		m_bDepth = j.at("bDepth").get<bool>();
-		m_bIMU = j.at("bIMU").get<bool>();
-		m_bPCL = j.at("bPCL").get<bool>();
-		m_bPCLRGB = j.at("bPCLRGB").get<bool>();
-		m_devFPS = j.at("devFPS").get<int>();
-		m_devFPSD = j.at("devFPSD").get<int>();
-		m_vSizeRGB = Vector2i(j.at("vSizeRGB")[0].get<int>(), j.at("vSizeRGB")[1].get<int>());
-		m_vSizeD = Vector2i(j.at("vSizeD")[0].get<int>(), j.at("vSizeD")[1].get<int>());
-		m_dScale = j.at("dScale").get<float>();
 	}
 
 	bool w_Orbbec::applyConfig(const json &values, bool live, json &errors)
@@ -4602,244 +6337,107 @@ namespace kai
 		return errors.empty();
 	}
 
-	bool w_Orbbec::saveConfig(bool bExport)
+	void w_Orbbec::setStreamConfig(const json &j)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		IF_F(!w_RGBDBase::saveConfig(false));
-
-		const json current = configValues();
-		for (const auto &field : current.items())
-		{
-			if (field.value().is_null())
-			{
-				m_pJ->erase(field.key());
-				continue;
-			}
-			(*m_pJ)[field.key()] = field.value();
-		}
-
-		OPENKAI_RETURN_IF(!bExport, true);
-		return m_pJcfg->saveToFile();
+		m_sn = j.at("sn").get<string>();
+		m_bNetDevEnum = j.at("bNetDevEnum").get<bool>();
+		m_tOutMs = j.at("tOutMs").get<uint32_t>();
+		m_bRGB = j.at("bRGB").get<bool>();
+		m_bDepth = j.at("bDepth").get<bool>();
+		m_bIMU = j.at("bIMU").get<bool>();
+		m_bPCL = j.at("bPCL").get<bool>();
+		m_bPCLRGB = j.at("bPCLRGB").get<bool>();
+		m_devFPS = j.at("devFPS").get<int>();
+		m_devFPSD = j.at("devFPSD").get<int>();
+		m_vSizeRGB = Vector2i(j.at("vSizeRGB")[0].get<int>(), j.at("vSizeRGB")[1].get<int>());
+		m_vSizeD = Vector2i(j.at("vSizeD")[0].get<int>(), j.at("vSizeD")[1].get<int>());
+		m_dScale = j.at("dScale").get<float>();
 	}
 
-	bool w_Orbbec::open(void)
+	bool w_Orbbec::setBoolProperty(OBPropertyID propertyId, bool value)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		OPENKAI_RETURN_IF(m_bOpened, true);
-
+		NULL_F(m_spDev);
 		try
 		{
-			m_ctx.enableNetDeviceEnumeration(m_bNetDevEnum);
-			std::shared_ptr<ob::DeviceList> pDL = m_ctx.queryDeviceList();
-			NULL_F(pDL);
-			IF_F(pDL->getCount() == 0);
-			if (m_sn.empty())
+			if (!m_spDev->isPropertySupported(propertyId, OB_PERMISSION_WRITE))
 			{
-				m_spDev = pDL->getDevice(0);
+				LOG_I("Orbbec property is not writable on this device: " + i2str(propertyId));
+				return false;
 			}
-			else
-			{
-				m_spDev = pDL->getDeviceBySN(m_sn.c_str());
-			}
-
-			// Apply configured device options before starting any streams.
-			// Unsupported model-specific options are reported by the setters.
-			if (!setCamCtrl(m_orbbecCtrl))
-			{
-				LOG_I("One or more configured Orbbec controls could not be applied");
-			}
-
-			m_spSensorList = m_spDev->getSensorList();
-			for (int i = 0; i < m_spSensorList->getCount(); i++)
-			{
-				OBSensorType sensorType = m_spSensorList->getSensorType(i);
-				LOG_I("Supported Sensor type: " + i2str(sensorType));
-			}
-
-			// Pipeline
-			m_spPipe = std::make_shared<ob::Pipeline>(m_spDev);
-			m_spConfig = std::make_shared<ob::Config>();
-
-			// RGBD streams
-			if (m_bRGB)
-			{
-				m_spConfig->enableVideoStream(OB_STREAM_COLOR, m_vSizeRGB.x(), m_vSizeRGB.y(),
-				                              m_devFPS, OB_FORMAT_BGR);
-			}
-			if (m_bDepth)
-			{
-				m_spConfig->enableVideoStream(OB_STREAM_DEPTH, m_vSizeD.x(), m_vSizeD.y(),
-				                              m_devFPSD, OB_FORMAT_Y16);
-			}
-
-			// For point cloud generation
-			if (m_bPCLRGB)
-			{
-				m_spConfig->setFrameAggregateOutputMode(
-				    OB_FRAME_AGGREGATE_OUTPUT_ALL_TYPE_FRAME_REQUIRE);
-				m_spConfig->setAlignMode(ALIGN_D2C_HW_MODE);
-				m_spPipe->enableFrameSync();
-			}
-
-			if (m_bRGB || m_bDepth)
-			{
-				m_spPipe->start(m_spConfig);
-			}
-			else
-			{
-				m_spPipe.reset(); // IMU-only operation needs no video pipeline.
-			}
-
-			// Video framesets retain only one IMU sample per video exposure.
-			// Separate callbacks deliver every sample, even during slow cloud conversion.
-			if (m_bIMU)
-			{
-				m_spAccel = m_spDev->getSensor(OB_SENSOR_ACCEL);
-				m_spGyro = m_spDev->getSensor(OB_SENSOR_GYRO);
-				auto accel = m_spAccel->getStreamProfileList()->getAccelStreamProfile(
-				    OB_ACCEL_FS_4g, OB_SAMPLE_RATE_200_HZ);
-				auto gyro = m_spGyro->getStreamProfileList()->getGyroStreamProfile(
-				    OB_GYRO_FS_1000dps, OB_SAMPLE_RATE_200_HZ);
-				// No device mutex here: Sensor::stop waits for callbacks to finish.
-				m_spAccel->start(accel,
-				                 [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame)
-				                 {
-					                 if (!pIMUout || !frame)
-					                 {
-						                 return;
-					                 }
-					                 const auto v = frame->as<ob::AccelFrame>()->value(); // m/s^2
-					                 pIMUout->addAcc(
-					                     {v.x, v.y, v.z}, frame->getTimeStampUs() * kNsPerUs);
-				                 });
-				m_spGyro->start(gyro,
-				                [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame)
-				                {
-					                if (!pIMUout || !frame)
-					                {
-						                return;
-					                }
-					                const auto v = frame->as<ob::GyroFrame>()->value(); // rad/s
-					                pIMUout->addGyro(
-					                    {v.x, v.y, v.z}, frame->getTimeStampUs() * kNsPerUs);
-				                });
-			}
-
-			// Point cloud filter
-			m_spPCF = std::make_shared<ob::PointCloudFilter>();
-			// m_spPCF->setCameraParam(m_spPipe->getCameraParam());
-			if (m_bPCLRGB)
-			{
-				m_spPCF->setCreatePointFormat(OB_FORMAT_RGB_POINT);
-			}
-			else if (m_bPCL)
-			{
-				m_spPCF->setCreatePointFormat(OB_FORMAT_POINT);
-			}
-
-			m_tDNs = 0;
-			m_dtDNs = 0;
-			m_tRGBNs = 0;
-			m_dtRGBNs = 0;
-
-			m_bOpened = true;
-			return true;
+			m_spDev->setBoolProperty(propertyId, value);
 		}
 		catch (const ob::Error &e)
 		{
-			LOG_E(e.what());
-			close();
+			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
 			return false;
 		}
+		return true;
 	}
 
-	void w_Orbbec::close(void)
+	bool w_Orbbec::setIntProperty(OBPropertyID propertyId, int32_t value)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		for (auto &sensor : {m_spAccel, m_spGyro})
+		NULL_F(m_spDev);
+		try
 		{
-			if (sensor)
+			if (!m_spDev->isPropertySupported(propertyId, OB_PERMISSION_WRITE))
 			{
-				try
-				{
-					sensor->stop();
-				}
-				catch (const ob::Error &e)
-				{
-					LOG_I(e.what());
-				}
+				LOG_I("Orbbec property is not writable on this device: " + i2str(propertyId));
+				return false;
 			}
+			m_spDev->setIntProperty(propertyId, value);
 		}
-		m_spAccel.reset();
-		m_spGyro.reset();
-		if (m_spPipe)
+		catch (const ob::Error &e)
 		{
-			try
-			{
-				m_spPipe->stop();
-			}
-			catch (const ob::Error &e)
-			{
-				LOG_I(e.what());
-			}
+			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
+			return false;
 		}
-		m_spPipe.reset();
-		m_spDev.reset();
-		m_spPCLFrame.reset();
-		m_bOpened = false;
-		this->w_RGBDBase::close();
+		return true;
 	}
 
-	bool w_Orbbec::start(void)
+	bool w_Orbbec::setFloatProperty(OBPropertyID propertyId, float value)
 	{
-		NULL_F(m_pT);
-		NULL_F(m_pTpp);
-
-		IF_F(!m_pT->startThread(getUpdate, this));
-		return m_pTpp->startThread(getTPP, this);
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		NULL_F(m_spDev);
+		try
+		{
+			if (!m_spDev->isPropertySupported(propertyId, OB_PERMISSION_WRITE))
+			{
+				LOG_I("Orbbec property is not writable on this device: " + i2str(propertyId));
+				return false;
+			}
+			IF_F(!std::isfinite(value));
+			m_spDev->setFloatProperty(propertyId, value);
+		}
+		catch (const ob::Error &e)
+		{
+			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
+			return false;
+		}
+		return true;
 	}
 
-	void w_Orbbec::stop(void)
+	bool w_Orbbec::setStructuredData(OBPropertyID propertyId, const void *data, uint32_t size)
 	{
-		if (m_pT)
+		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
+		NULL_F(m_spDev);
+		try
 		{
-			m_pT->join();
+			if (!m_spDev->isPropertySupported(propertyId, OB_PERMISSION_WRITE))
+			{
+				LOG_I("Orbbec property is not writable on this device: " + i2str(propertyId));
+				return false;
+			}
+			m_spDev->setStructuredData(propertyId, static_cast<const uint8_t *>(data), size);
 		}
-		if (m_pTpp)
+		catch (const ob::Error &e)
 		{
-			m_pTpp->join();
+			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
+			return false;
 		}
-		// Join SDK callbacks before InstanceMgr can release the linked IMU buffer.
-		close();
-	}
-
-	bool w_Orbbec::check(void)
-	{
-		return this->w_RGBDBase::check();
-	}
-
-	void w_Orbbec::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			if (!open())
-			{
-				LOG_E("Cannot open Orbbec");
-				m_pT->sleepT(kNsPerSec);
-				continue;
-			}
-
-			m_pT->autoFPS();
-
-			if (updateOrbbec())
-			{
-				m_pTpp->run();
-			}
-			else
-			{
-				close();
-			}
-		}
+		return true;
 	}
 
 	bool w_Orbbec::updateOrbbec(void)
@@ -4937,14 +6535,27 @@ namespace kai
 		return true;
 	}
 
-	void w_Orbbec::updateTPP(void)
+	void w_Orbbec::update(void)
 	{
-		while (m_pTpp->bRun())
+		while (m_pT->bRun())
 		{
-			// A bounded wait also consumes a frame queued while the worker was
-			// busy, even when its wakeup arrived before this iteration.
-			m_pTpp->autoFPS();
-			updatePCL();
+			if (!open())
+			{
+				LOG_E("Cannot open Orbbec");
+				m_pT->sleepT(kNsPerSec);
+				continue;
+			}
+
+			m_pT->autoFPS();
+
+			if (updateOrbbec())
+			{
+				m_pTpp->run();
+			}
+			else
+			{
+				close();
+			}
 		}
 	}
 
@@ -5040,1625 +6651,14 @@ namespace kai
 		pPCLout->set(vPCL, tDNs);
 	}
 
-	void w_Orbbec::console(void *pConsole)
+	void w_Orbbec::updateTPP(void)
 	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		NULL_(pConsole);
-		this->w_RGBDBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("tDNs = " + li2str(m_tDNs) + ", dtDNs = " + li2str(m_dtDNs));
-		pC->addMsg("tRGBNs = " + li2str(m_tRGBNs) + ", dtRGBNs = " + li2str(m_dtRGBNs));
-	}
-
-	void w_Orbbec::jsonCmd(const json &j, void *pJSONBase)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		auto *pJb = static_cast<w_JSONBase *>(pJSONBase);
-		if (!pJb || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
-		{
-			return;
-		}
-		const string cmd = j["cmd"].get<string>();
-		if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig")
-		{
-			return;
-		}
-		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
-		if (j.contains("requestId"))
-		{
-			reply["requestId"] = j["requestId"];
-		}
-		try
-		{
-			if (cmd == "setConfig")
-			{
-				json errors;
-				reply["bSuccess"] = applyConfig(j.value("config", json()), true, errors);
-				reply["errors"] = errors;
-			}
-			else if (cmd == "saveConfig")
-			{
-				reply["bSuccess"] = saveConfig(true);
-				if (!reply["bSuccess"].get<bool>())
-				{
-					reply["error"] = "Could not save the launch configuration";
-				}
-			}
-			// Return the current settings and schema for the control panel.
-			reply["config"] = configValues();
-			if (cmd == "getConfig")
-			{
-				reply["schema"] = controlSchema();
-			}
-			reply["deviceOpen"] = m_bOpened;
-		}
-		catch (const std::exception &e)
-		{
-			reply["bSuccess"] = false;
-			reply["error"] = e.what();
-		}
-		pJb->sendJson(reply);
-	}
-
-	OrbbecCtrl w_Orbbec::getCamCtrl(void) const
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		return m_orbbecCtrl;
-	}
-
-	bool w_Orbbec::setCamCtrl(const OrbbecCtrl &camCtrl)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl = camCtrl;
-		NULL_F(m_spDev);
-		bool success = true;
-
-		// Presets and work modes can reset properties, so load them first.
-		if (m_orbbecCtrl.m_depthWorkMode)
-		{
-			success = switchDepthWorkMode(*m_orbbecCtrl.m_depthWorkMode) && success;
-		}
-		if (m_orbbecCtrl.m_preset)
-		{
-			success = loadPreset(*m_orbbecCtrl.m_preset) && success;
-		}
-		if (m_orbbecCtrl.m_presetJsonFile)
-		{
-			success = loadPresetFromJsonFile(*m_orbbecCtrl.m_presetJsonFile) && success;
-		}
-		if (m_orbbecCtrl.m_colorPreset)
-		{
-			success = switchColorPreset(*m_orbbecCtrl.m_colorPreset) && success;
-		}
-		if (m_orbbecCtrl.m_frameInterleave)
-		{
-			success = loadFrameInterleave(*m_orbbecCtrl.m_frameInterleave) && success;
-		}
-
-		// Composite synchronization is applied before individual timing overrides.
-		if (m_orbbecCtrl.m_multiDeviceSyncConfig)
-		{
-			success = setMultiDeviceSyncConfig(*m_orbbecCtrl.m_multiDeviceSyncConfig) && success;
-		}
-		if (m_orbbecCtrl.m_timestampResetConfig)
-		{
-			success = setTimestampResetConfig(*m_orbbecCtrl.m_timestampResetConfig) && success;
-		}
-
-		// Disable HDR before restoring automatic exposure; enable it after exposure controls.
-		if (m_orbbecCtrl.m_depthHdrConfig && !m_orbbecCtrl.m_depthHdrConfig->enable)
-		{
-			success = setDepthHdrConfig(*m_orbbecCtrl.m_depthHdrConfig) && success;
-		}
-		if (m_orbbecCtrl.m_ldp)
-		{
-			success = setLDP(*m_orbbecCtrl.m_ldp) && success;
-		}
-		if (m_orbbecCtrl.m_laser)
-		{
-			success = setLaser(*m_orbbecCtrl.m_laser) && success;
-		}
-		if (m_orbbecCtrl.m_flood)
-		{
-			success = setFlood(*m_orbbecCtrl.m_flood) && success;
-		}
-		if (m_orbbecCtrl.m_temperatureCompensation)
-		{
-			success =
-			    setTemperatureCompensation(*m_orbbecCtrl.m_temperatureCompensation) && success;
-		}
-		if (m_orbbecCtrl.m_depthMirror)
-		{
-			success = setDepthMirror(*m_orbbecCtrl.m_depthMirror) && success;
-		}
-		if (m_orbbecCtrl.m_depthFlip)
-		{
-			success = setDepthFlip(*m_orbbecCtrl.m_depthFlip) && success;
-		}
-		if (m_orbbecCtrl.m_depthHolefilter)
-		{
-			success = setDepthHolefilter(*m_orbbecCtrl.m_depthHolefilter) && success;
-		}
-		if (m_orbbecCtrl.m_irMirror)
-		{
-			success = setIRMirror(*m_orbbecCtrl.m_irMirror) && success;
-		}
-		if (m_orbbecCtrl.m_irFlip)
-		{
-			success = setIRFlip(*m_orbbecCtrl.m_irFlip) && success;
-		}
-		if (m_orbbecCtrl.m_depthNoiseRemovalFilter)
-		{
-			success =
-			    setDepthNoiseRemovalFilter(*m_orbbecCtrl.m_depthNoiseRemovalFilter) && success;
-		}
-		if (m_orbbecCtrl.m_depthNoiseRemovalFilterMaxDiff)
-		{
-			success =
-			    setDepthNoiseRemovalFilterMaxDiff(*m_orbbecCtrl.m_depthNoiseRemovalFilterMaxDiff) &&
-			    success;
-		}
-		if (m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize)
-		{
-			success = setDepthNoiseRemovalFilterMaxSpeckleSize(
-			              *m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize) &&
-			          success;
-		}
-		if (m_orbbecCtrl.m_depthAlignHardware)
-		{
-			success = setDepthAlignHardware(*m_orbbecCtrl.m_depthAlignHardware) && success;
-		}
-		if (m_orbbecCtrl.m_depthAlignHardwareMode)
-		{
-			success = setDepthAlignHardwareMode(*m_orbbecCtrl.m_depthAlignHardwareMode) && success;
-		}
-		if (m_orbbecCtrl.m_depthPrecisionLevel)
-		{
-			success = setDepthPrecisionLevel(*m_orbbecCtrl.m_depthPrecisionLevel) && success;
-		}
-		if (m_orbbecCtrl.m_colorMirror)
-		{
-			success = setColorMirror(*m_orbbecCtrl.m_colorMirror) && success;
-		}
-		if (m_orbbecCtrl.m_colorFlip)
-		{
-			success = setColorFlip(*m_orbbecCtrl.m_colorFlip) && success;
-		}
-		if (m_orbbecCtrl.m_disparityToDepth)
-		{
-			success = setDisparityToDepth(*m_orbbecCtrl.m_disparityToDepth) && success;
-		}
-		if (m_orbbecCtrl.m_watchdog)
-		{
-			success = setWatchdog(*m_orbbecCtrl.m_watchdog) && success;
-		}
-		if (m_orbbecCtrl.m_externalSignalReset)
-		{
-			success = setExternalSignalReset(*m_orbbecCtrl.m_externalSignalReset) && success;
-		}
-		if (m_orbbecCtrl.m_heartbeat)
-		{
-			success = setHeartbeat(*m_orbbecCtrl.m_heartbeat) && success;
-		}
-		if (m_orbbecCtrl.m_laserPowerLevelControl)
-		{
-			success = setLaserPowerLevelControl(*m_orbbecCtrl.m_laserPowerLevelControl) && success;
-		}
-		if (m_orbbecCtrl.m_timerResetTriggerOutEnable)
-		{
-			success = setTimerResetTriggerOutEnable(*m_orbbecCtrl.m_timerResetTriggerOutEnable) &&
-			          success;
-		}
-		if (m_orbbecCtrl.m_timerResetDelayUs)
-		{
-			success = setTimerResetDelayUs(*m_orbbecCtrl.m_timerResetDelayUs) && success;
-		}
-		if (m_orbbecCtrl.m_irRightMirror)
-		{
-			success = setIRRightMirror(*m_orbbecCtrl.m_irRightMirror) && success;
-		}
-		if (m_orbbecCtrl.m_captureImageFrameNumber)
-		{
-			success =
-			    setCaptureImageFrameNumber(*m_orbbecCtrl.m_captureImageFrameNumber) && success;
-		}
-		if (m_orbbecCtrl.m_irRightFlip)
-		{
-			success = setIRRightFlip(*m_orbbecCtrl.m_irRightFlip) && success;
-		}
-		if (m_orbbecCtrl.m_colorRotate)
-		{
-			success = setColorRotate(*m_orbbecCtrl.m_colorRotate) && success;
-		}
-		if (m_orbbecCtrl.m_irRotate)
-		{
-			success = setIRRotate(*m_orbbecCtrl.m_irRotate) && success;
-		}
-		if (m_orbbecCtrl.m_irRightRotate)
-		{
-			success = setIRRightRotate(*m_orbbecCtrl.m_irRightRotate) && success;
-		}
-		if (m_orbbecCtrl.m_depthRotate)
-		{
-			success = setDepthRotate(*m_orbbecCtrl.m_depthRotate) && success;
-		}
-		if (m_orbbecCtrl.m_syncSignalTriggerOut)
-		{
-			success = setSyncSignalTriggerOut(*m_orbbecCtrl.m_syncSignalTriggerOut) && success;
-		}
-		if (m_orbbecCtrl.m_deviceUSB2RepeatIdentify)
-		{
-			success =
-			    setDeviceUSB2RepeatIdentify(*m_orbbecCtrl.m_deviceUSB2RepeatIdentify) && success;
-		}
-		if (m_orbbecCtrl.m_laserAlwaysOn)
-		{
-			success = setLaserAlwaysOn(*m_orbbecCtrl.m_laserAlwaysOn) && success;
-		}
-		if (m_orbbecCtrl.m_laserOnOffPattern)
-		{
-			success = setLaserOnOffPattern(*m_orbbecCtrl.m_laserOnOffPattern) && success;
-		}
-		if (m_orbbecCtrl.m_depthUnitFlexibleAdjustment)
-		{
-			success = setDepthUnitFlexibleAdjustment(*m_orbbecCtrl.m_depthUnitFlexibleAdjustment) &&
-			          success;
-		}
-		if (m_orbbecCtrl.m_laserControl)
-		{
-			success = setLaserControl(*m_orbbecCtrl.m_laserControl) && success;
-		}
-		if (m_orbbecCtrl.m_irBrightness)
-		{
-			success = setIRBrightness(*m_orbbecCtrl.m_irBrightness) && success;
-		}
-		if (m_orbbecCtrl.m_colorAEMaxExposure)
-		{
-			success = setColorAEMaxExposure(*m_orbbecCtrl.m_colorAEMaxExposure) && success;
-		}
-		if (m_orbbecCtrl.m_irAEMaxExposure)
-		{
-			success = setIRAEMaxExposure(*m_orbbecCtrl.m_irAEMaxExposure) && success;
-		}
-		if (m_orbbecCtrl.m_dispSearchRangeMode)
-		{
-			success = setDispSearchRangeMode(*m_orbbecCtrl.m_dispSearchRangeMode) && success;
-		}
-		if (m_orbbecCtrl.m_dispSearchOffset)
-		{
-			success = setDispSearchOffset(*m_orbbecCtrl.m_dispSearchOffset) && success;
-		}
-		if (m_orbbecCtrl.m_cpuTemperatureCalibration)
-		{
-			success =
-			    setCPUTemperatureCalibration(*m_orbbecCtrl.m_cpuTemperatureCalibration) && success;
-		}
-		if (m_orbbecCtrl.m_frameInterleaveConfigIndex)
-		{
-			success = setFrameInterleaveConfigIndex(*m_orbbecCtrl.m_frameInterleaveConfigIndex) &&
-			          success;
-		}
-		if (m_orbbecCtrl.m_frameInterleaveEnable)
-		{
-			success = setFrameInterleaveEnable(*m_orbbecCtrl.m_frameInterleaveEnable) && success;
-		}
-		if (m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay)
-		{
-			success = setFrameInterleaveLaserPatternSyncDelay(
-			              *m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay) &&
-			          success;
-		}
-		if (m_orbbecCtrl.m_onChipCalibrationEnable)
-		{
-			success =
-			    setOnChipCalibrationEnable(*m_orbbecCtrl.m_onChipCalibrationEnable) && success;
-		}
-		if (m_orbbecCtrl.m_hwNoiseRemoveFilterEnable)
-		{
-			success =
-			    setHWNoiseRemoveFilterEnable(*m_orbbecCtrl.m_hwNoiseRemoveFilterEnable) && success;
-		}
-		if (m_orbbecCtrl.m_hwNoiseRemoveFilterThreshold)
-		{
-			success =
-			    setHWNoiseRemoveFilterThreshold(*m_orbbecCtrl.m_hwNoiseRemoveFilterThreshold) &&
-			    success;
-		}
-		if (m_orbbecCtrl.m_deviceAutoCaptureEnable)
-		{
-			success =
-			    setDeviceAutoCaptureEnable(*m_orbbecCtrl.m_deviceAutoCaptureEnable) && success;
-		}
-		if (m_orbbecCtrl.m_deviceAutoCaptureIntervalTime)
-		{
-			success =
-			    setDeviceAutoCaptureIntervalTime(*m_orbbecCtrl.m_deviceAutoCaptureIntervalTime) &&
-			    success;
-		}
-		if (m_orbbecCtrl.m_devicePTPClockSyncEnable)
-		{
-			success =
-			    setDevicePTPClockSyncEnable(*m_orbbecCtrl.m_devicePTPClockSyncEnable) && success;
-		}
-		if (m_orbbecCtrl.m_confidenceStreamFilter)
-		{
-			success = setConfidenceStreamFilter(*m_orbbecCtrl.m_confidenceStreamFilter) && success;
-		}
-		if (m_orbbecCtrl.m_confidenceStreamFilterThreshold)
-		{
-			success = setConfidenceStreamFilterThreshold(
-			              *m_orbbecCtrl.m_confidenceStreamFilterThreshold) &&
-			          success;
-		}
-		if (m_orbbecCtrl.m_confidenceMirror)
-		{
-			success = setConfidenceMirror(*m_orbbecCtrl.m_confidenceMirror) && success;
-		}
-		if (m_orbbecCtrl.m_confidenceFlip)
-		{
-			success = setConfidenceFlip(*m_orbbecCtrl.m_confidenceFlip) && success;
-		}
-		if (m_orbbecCtrl.m_confidenceRotate)
-		{
-			success = setConfidenceRotate(*m_orbbecCtrl.m_confidenceRotate) && success;
-		}
-		if (m_orbbecCtrl.m_intraCameraSyncReference)
-		{
-			success =
-			    setIntraCameraSyncReference(*m_orbbecCtrl.m_intraCameraSyncReference) && success;
-		}
-		if (m_orbbecCtrl.m_colorRightRotate)
-		{
-			success = setColorRightRotate(*m_orbbecCtrl.m_colorRightRotate) && success;
-		}
-		if (m_orbbecCtrl.m_colorRightMirror)
-		{
-			success = setColorRightMirror(*m_orbbecCtrl.m_colorRightMirror) && success;
-		}
-		if (m_orbbecCtrl.m_colorRightFlip)
-		{
-			success = setColorRightFlip(*m_orbbecCtrl.m_colorRightFlip) && success;
-		}
-		if (m_orbbecCtrl.m_deviceAEReference)
-		{
-			success = setDeviceAEReference(*m_orbbecCtrl.m_deviceAEReference) && success;
-		}
-		if (m_orbbecCtrl.m_deviceAEStrategy)
-		{
-			success = setDeviceAEStrategy(*m_orbbecCtrl.m_deviceAEStrategy) && success;
-		}
-		if (m_orbbecCtrl.m_colorROIBrightness)
-		{
-			success = setColorROIBrightness(*m_orbbecCtrl.m_colorROIBrightness) && success;
-		}
-		if (m_orbbecCtrl.m_colorLeftRotate)
-		{
-			success = setColorLeftRotate(*m_orbbecCtrl.m_colorLeftRotate) && success;
-		}
-		if (m_orbbecCtrl.m_colorLeftMirror)
-		{
-			success = setColorLeftMirror(*m_orbbecCtrl.m_colorLeftMirror) && success;
-		}
-		if (m_orbbecCtrl.m_colorLeftFlip)
-		{
-			success = setColorLeftFlip(*m_orbbecCtrl.m_colorLeftFlip) && success;
-		}
-		if (m_orbbecCtrl.m_colorPresetPriority)
-		{
-			success = setColorPresetPriority(*m_orbbecCtrl.m_colorPresetPriority) && success;
-		}
-		if (m_orbbecCtrl.m_deviceNetworkLLA)
-		{
-			success = setDeviceNetworkLLA(*m_orbbecCtrl.m_deviceNetworkLLA) && success;
-		}
-		if (m_orbbecCtrl.m_colorAntiFlicker)
-		{
-			success = setColorAntiFlicker(*m_orbbecCtrl.m_colorAntiFlicker) && success;
-		}
-		if (m_orbbecCtrl.m_deviceIPMode)
-		{
-			success = setDeviceIPMode(*m_orbbecCtrl.m_deviceIPMode) && success;
-		}
-		if (m_orbbecCtrl.m_dhcpAssignIPTimeout)
-		{
-			success = setDHCPAssignIPTimeout(*m_orbbecCtrl.m_dhcpAssignIPTimeout) && success;
-		}
-		if (m_orbbecCtrl.m_usbSyncVoltageLevel)
-		{
-			success = setUSBSyncVoltageLevel(*m_orbbecCtrl.m_usbSyncVoltageLevel) && success;
-		}
-		if (m_orbbecCtrl.m_fpsBoost)
-		{
-			success = setFPSBoost(*m_orbbecCtrl.m_fpsBoost) && success;
-		}
-		if (m_orbbecCtrl.m_mjpegQuality)
-		{
-			success = setMJPEGQuality(*m_orbbecCtrl.m_mjpegQuality) && success;
-		}
-		if (m_orbbecCtrl.m_colorAutoExposure)
-		{
-			success = setColorAutoExposure(*m_orbbecCtrl.m_colorAutoExposure) && success;
-		}
-		if (m_orbbecCtrl.m_colorExposure)
-		{
-			success = setColorExposure(*m_orbbecCtrl.m_colorExposure) && success;
-		}
-		if (m_orbbecCtrl.m_colorGain)
-		{
-			success = setColorGain(*m_orbbecCtrl.m_colorGain) && success;
-		}
-		if (m_orbbecCtrl.m_colorAutoWhiteBalance)
-		{
-			success = setColorAutoWhiteBalance(*m_orbbecCtrl.m_colorAutoWhiteBalance) && success;
-		}
-		if (m_orbbecCtrl.m_colorWhiteBalance)
-		{
-			success = setColorWhiteBalance(*m_orbbecCtrl.m_colorWhiteBalance) && success;
-		}
-		if (m_orbbecCtrl.m_colorBrightness)
-		{
-			success = setColorBrightness(*m_orbbecCtrl.m_colorBrightness) && success;
-		}
-		if (m_orbbecCtrl.m_colorSharpness)
-		{
-			success = setColorSharpness(*m_orbbecCtrl.m_colorSharpness) && success;
-		}
-		if (m_orbbecCtrl.m_colorSaturation)
-		{
-			success = setColorSaturation(*m_orbbecCtrl.m_colorSaturation) && success;
-		}
-		if (m_orbbecCtrl.m_colorContrast)
-		{
-			success = setColorContrast(*m_orbbecCtrl.m_colorContrast) && success;
-		}
-		if (m_orbbecCtrl.m_colorGamma)
-		{
-			success = setColorGamma(*m_orbbecCtrl.m_colorGamma) && success;
-		}
-		if (m_orbbecCtrl.m_colorAutoExposurePriority)
-		{
-			success =
-			    setColorAutoExposurePriority(*m_orbbecCtrl.m_colorAutoExposurePriority) && success;
-		}
-		if (m_orbbecCtrl.m_colorBacklightCompensation)
-		{
-			success = setColorBacklightCompensation(*m_orbbecCtrl.m_colorBacklightCompensation) &&
-			          success;
-		}
-		if (m_orbbecCtrl.m_colorHue)
-		{
-			success = setColorHue(*m_orbbecCtrl.m_colorHue) && success;
-		}
-		if (m_orbbecCtrl.m_colorPowerLineFrequency)
-		{
-			success =
-			    setColorPowerLineFrequency(*m_orbbecCtrl.m_colorPowerLineFrequency) && success;
-		}
-		if (m_orbbecCtrl.m_depthAutoExposure)
-		{
-			success = setDepthAutoExposure(*m_orbbecCtrl.m_depthAutoExposure) && success;
-		}
-		if (m_orbbecCtrl.m_depthExposure)
-		{
-			success = setDepthExposure(*m_orbbecCtrl.m_depthExposure) && success;
-		}
-		if (m_orbbecCtrl.m_depthGain)
-		{
-			success = setDepthGain(*m_orbbecCtrl.m_depthGain) && success;
-		}
-		if (m_orbbecCtrl.m_irAutoExposure)
-		{
-			success = setIRAutoExposure(*m_orbbecCtrl.m_irAutoExposure) && success;
-		}
-		if (m_orbbecCtrl.m_irExposure)
-		{
-			success = setIRExposure(*m_orbbecCtrl.m_irExposure) && success;
-		}
-		if (m_orbbecCtrl.m_irGain)
-		{
-			success = setIRGain(*m_orbbecCtrl.m_irGain) && success;
-		}
-		if (m_orbbecCtrl.m_irChannelDataSource)
-		{
-			success = setIRChannelDataSource(*m_orbbecCtrl.m_irChannelDataSource) && success;
-		}
-		if (m_orbbecCtrl.m_depthRMFilter)
-		{
-			success = setDepthRMFilter(*m_orbbecCtrl.m_depthRMFilter) && success;
-		}
-		if (m_orbbecCtrl.m_colorAEMaxGain)
-		{
-			success = setColorAEMaxGain(*m_orbbecCtrl.m_colorAEMaxGain) && success;
-		}
-		if (m_orbbecCtrl.m_depthAutoExposurePriority)
-		{
-			success =
-			    setDepthAutoExposurePriority(*m_orbbecCtrl.m_depthAutoExposurePriority) && success;
-		}
-		if (m_orbbecCtrl.m_sdkDisparityToDepth)
-		{
-			success = setSDKDisparityToDepth(*m_orbbecCtrl.m_sdkDisparityToDepth) && success;
-		}
-		if (m_orbbecCtrl.m_sdkAccelFrameTransformed)
-		{
-			success =
-			    setSDKAccelFrameTransformed(*m_orbbecCtrl.m_sdkAccelFrameTransformed) && success;
-		}
-		if (m_orbbecCtrl.m_sdkGyroFrameTransformed)
-		{
-			success =
-			    setSDKGyroFrameTransformed(*m_orbbecCtrl.m_sdkGyroFrameTransformed) && success;
-		}
-		if (m_orbbecCtrl.m_devicePerformanceMode)
-		{
-			success = setDevicePerformanceMode(*m_orbbecCtrl.m_devicePerformanceMode) && success;
-		}
-		if (m_orbbecCtrl.m_colorDenoisingLevel)
-		{
-			success = setColorDenoisingLevel(*m_orbbecCtrl.m_colorDenoisingLevel) && success;
-		}
-
-		if (m_orbbecCtrl.m_deviceIPAddrConfig)
-		{
-			success = setDeviceIPAddrConfig(*m_orbbecCtrl.m_deviceIPAddrConfig) && success;
-		}
-		if (m_orbbecCtrl.m_colorAEROI)
-		{
-			success = setColorAEROI(*m_orbbecCtrl.m_colorAEROI) && success;
-		}
-		if (m_orbbecCtrl.m_depthAEROI)
-		{
-			success = setDepthAEROI(*m_orbbecCtrl.m_depthAEROI) && success;
-		}
-		if (m_orbbecCtrl.m_dispOffsetConfig)
-		{
-			success = setDispOffsetConfig(*m_orbbecCtrl.m_dispOffsetConfig) && success;
-		}
-		if (m_orbbecCtrl.m_presetResolutionConfig)
-		{
-			success = setPresetResolutionConfig(*m_orbbecCtrl.m_presetResolutionConfig) && success;
-		}
-		if (m_orbbecCtrl.m_deviceIPAddrConfigV2)
-		{
-			success = setDeviceIPAddrConfigV2(*m_orbbecCtrl.m_deviceIPAddrConfigV2) && success;
-		}
-		if (m_orbbecCtrl.m_depthHdrConfig && m_orbbecCtrl.m_depthHdrConfig->enable)
-		{
-			success = setDepthHdrConfig(*m_orbbecCtrl.m_depthHdrConfig) && success;
-		}
-		if (m_orbbecCtrl.m_globalTimestamp)
-		{
-			success = enableGlobalTimestamp(*m_orbbecCtrl.m_globalTimestamp) && success;
-		}
-		if (m_orbbecCtrl.m_firmwareLog)
-		{
-			success = enableFirmwareLog(*m_orbbecCtrl.m_firmwareLog) && success;
-		}
-
-		return success;
-	}
-
-	bool w_Orbbec::setBoolProperty(OBPropertyID propertyId, bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		NULL_F(m_spDev);
-		try
-		{
-			if (!m_spDev->isPropertySupported(propertyId, OB_PERMISSION_WRITE))
-			{
-				LOG_I("Orbbec property is not writable on this device: " + i2str(propertyId));
-				return false;
-			}
-			m_spDev->setBoolProperty(propertyId, value);
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::setIntProperty(OBPropertyID propertyId, int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		NULL_F(m_spDev);
-		try
-		{
-			if (!m_spDev->isPropertySupported(propertyId, OB_PERMISSION_WRITE))
-			{
-				LOG_I("Orbbec property is not writable on this device: " + i2str(propertyId));
-				return false;
-			}
-			m_spDev->setIntProperty(propertyId, value);
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::setFloatProperty(OBPropertyID propertyId, float value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		NULL_F(m_spDev);
-		try
-		{
-			if (!m_spDev->isPropertySupported(propertyId, OB_PERMISSION_WRITE))
-			{
-				LOG_I("Orbbec property is not writable on this device: " + i2str(propertyId));
-				return false;
-			}
-			IF_F(!std::isfinite(value));
-			m_spDev->setFloatProperty(propertyId, value);
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::setStructuredData(OBPropertyID propertyId, const void *data, uint32_t size)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		NULL_F(m_spDev);
-		try
-		{
-			if (!m_spDev->isPropertySupported(propertyId, OB_PERMISSION_WRITE))
-			{
-				LOG_I("Orbbec property is not writable on this device: " + i2str(propertyId));
-				return false;
-			}
-			m_spDev->setStructuredData(propertyId, static_cast<const uint8_t *>(data), size);
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::setLDP(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_ldp = value;
-		return setBoolProperty(OB_PROP_LDP_BOOL, value);
-	}
-
-	bool w_Orbbec::setLaser(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_laser = value;
-		return setBoolProperty(OB_PROP_LASER_BOOL, value);
-	}
-
-	bool w_Orbbec::setFlood(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_flood = value;
-		return setBoolProperty(OB_PROP_FLOOD_BOOL, value);
-	}
-
-	bool w_Orbbec::setTemperatureCompensation(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_temperatureCompensation = value;
-		return setBoolProperty(OB_PROP_TEMPERATURE_COMPENSATION_BOOL, value);
-	}
-
-	bool w_Orbbec::setDepthMirror(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthMirror = value;
-		return setBoolProperty(OB_PROP_DEPTH_MIRROR_BOOL, value);
-	}
-
-	bool w_Orbbec::setDepthFlip(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthFlip = value;
-		return setBoolProperty(OB_PROP_DEPTH_FLIP_BOOL, value);
-	}
-
-	bool w_Orbbec::setDepthHolefilter(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthHolefilter = value;
-		return setBoolProperty(OB_PROP_DEPTH_HOLEFILTER_BOOL, value);
-	}
-
-	bool w_Orbbec::setIRMirror(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irMirror = value;
-		return setBoolProperty(OB_PROP_IR_MIRROR_BOOL, value);
-	}
-
-	bool w_Orbbec::setIRFlip(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irFlip = value;
-		return setBoolProperty(OB_PROP_IR_FLIP_BOOL, value);
-	}
-
-	bool w_Orbbec::setDepthNoiseRemovalFilter(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthNoiseRemovalFilter = value;
-		return setBoolProperty(OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_BOOL, value);
-	}
-
-	bool w_Orbbec::setDepthNoiseRemovalFilterMaxDiff(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthNoiseRemovalFilterMaxDiff = value;
-		return setIntProperty(OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_DIFF_INT, value);
-	}
-
-	bool w_Orbbec::setDepthNoiseRemovalFilterMaxSpeckleSize(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize = value;
-		return setIntProperty(OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_SPECKLE_SIZE_INT, value);
-	}
-
-	bool w_Orbbec::setDepthAlignHardware(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthAlignHardware = value;
-		return setBoolProperty(OB_PROP_DEPTH_ALIGN_HARDWARE_BOOL, value);
-	}
-
-	bool w_Orbbec::setDepthAlignHardwareMode(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthAlignHardwareMode = value;
-		return setIntProperty(OB_PROP_DEPTH_ALIGN_HARDWARE_MODE_INT, value);
-	}
-
-	bool w_Orbbec::setDepthPrecisionLevel(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthPrecisionLevel = value;
-		return setIntProperty(OB_PROP_DEPTH_PRECISION_LEVEL_INT, value);
-	}
-
-	bool w_Orbbec::setColorMirror(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorMirror = value;
-		return setBoolProperty(OB_PROP_COLOR_MIRROR_BOOL, value);
-	}
-
-	bool w_Orbbec::setColorFlip(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorFlip = value;
-		return setBoolProperty(OB_PROP_COLOR_FLIP_BOOL, value);
-	}
-
-	bool w_Orbbec::setDisparityToDepth(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_disparityToDepth = value;
-		return setBoolProperty(OB_PROP_DISPARITY_TO_DEPTH_BOOL, value);
-	}
-
-	bool w_Orbbec::setWatchdog(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_watchdog = value;
-		return setBoolProperty(OB_PROP_WATCHDOG_BOOL, value);
-	}
-
-	bool w_Orbbec::setExternalSignalReset(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_externalSignalReset = value;
-		return setBoolProperty(OB_PROP_EXTERNAL_SIGNAL_RESET_BOOL, value);
-	}
-
-	bool w_Orbbec::setHeartbeat(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_heartbeat = value;
-		return setBoolProperty(OB_PROP_HEARTBEAT_BOOL, value);
-	}
-
-	bool w_Orbbec::setLaserPowerLevelControl(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_laserPowerLevelControl = value;
-		return setIntProperty(OB_PROP_LASER_POWER_LEVEL_CONTROL_INT, value);
-	}
-
-	bool w_Orbbec::setTimerResetTriggerOutEnable(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_timerResetTriggerOutEnable = value;
-		return setBoolProperty(OB_PROP_TIMER_RESET_TRIGGER_OUT_ENABLE_BOOL, value);
-	}
-
-	bool w_Orbbec::setTimerResetDelayUs(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_timerResetDelayUs = value;
-		return setIntProperty(OB_PROP_TIMER_RESET_DELAY_US_INT, value);
-	}
-
-	bool w_Orbbec::setIRRightMirror(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irRightMirror = value;
-		return setBoolProperty(OB_PROP_IR_RIGHT_MIRROR_BOOL, value);
-	}
-
-	bool w_Orbbec::setCaptureImageFrameNumber(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_captureImageFrameNumber = value;
-		return setIntProperty(OB_PROP_CAPTURE_IMAGE_FRAME_NUMBER_INT, value);
-	}
-
-	bool w_Orbbec::setIRRightFlip(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irRightFlip = value;
-		return setBoolProperty(OB_PROP_IR_RIGHT_FLIP_BOOL, value);
-	}
-
-	bool w_Orbbec::setColorRotate(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorRotate = value;
-		return setIntProperty(OB_PROP_COLOR_ROTATE_INT, value);
-	}
-
-	bool w_Orbbec::setIRRotate(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irRotate = value;
-		return setIntProperty(OB_PROP_IR_ROTATE_INT, value);
-	}
-
-	bool w_Orbbec::setIRRightRotate(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irRightRotate = value;
-		return setIntProperty(OB_PROP_IR_RIGHT_ROTATE_INT, value);
-	}
-
-	bool w_Orbbec::setDepthRotate(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthRotate = value;
-		return setIntProperty(OB_PROP_DEPTH_ROTATE_INT, value);
-	}
-
-	bool w_Orbbec::setSyncSignalTriggerOut(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_syncSignalTriggerOut = value;
-		return setBoolProperty(OB_PROP_SYNC_SIGNAL_TRIGGER_OUT_BOOL, value);
-	}
-
-	bool w_Orbbec::setDeviceUSB2RepeatIdentify(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_deviceUSB2RepeatIdentify = value;
-		return setBoolProperty(OB_PROP_DEVICE_USB2_REPEAT_IDENTIFY_BOOL, value);
-	}
-
-	bool w_Orbbec::setLaserAlwaysOn(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_laserAlwaysOn = value;
-		return setBoolProperty(OB_PROP_LASER_ALWAYS_ON_BOOL, value);
-	}
-
-	bool w_Orbbec::setLaserOnOffPattern(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_laserOnOffPattern = value;
-		return setIntProperty(OB_PROP_LASER_ON_OFF_PATTERN_INT, value);
-	}
-
-	bool w_Orbbec::setDepthUnitFlexibleAdjustment(float value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthUnitFlexibleAdjustment = value;
-		return setFloatProperty(OB_PROP_DEPTH_UNIT_FLEXIBLE_ADJUSTMENT_FLOAT, value);
-	}
-
-	bool w_Orbbec::setLaserControl(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_laserControl = value;
-		return setIntProperty(OB_PROP_LASER_CONTROL_INT, value);
-	}
-
-	bool w_Orbbec::setIRBrightness(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irBrightness = value;
-		return setIntProperty(OB_PROP_IR_BRIGHTNESS_INT, value);
-	}
-
-	bool w_Orbbec::setColorAEMaxExposure(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorAEMaxExposure = value;
-		return setIntProperty(OB_PROP_COLOR_AE_MAX_EXPOSURE_INT, value);
-	}
-
-	bool w_Orbbec::setIRAEMaxExposure(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irAEMaxExposure = value;
-		return setIntProperty(OB_PROP_IR_AE_MAX_EXPOSURE_INT, value);
-	}
-
-	bool w_Orbbec::setDispSearchRangeMode(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_dispSearchRangeMode = value;
-		return setIntProperty(OB_PROP_DISP_SEARCH_RANGE_MODE_INT, value);
-	}
-
-	bool w_Orbbec::setDispSearchOffset(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_dispSearchOffset = value;
-		return setIntProperty(OB_PROP_DISP_SEARCH_OFFSET_INT, value);
-	}
-
-	bool w_Orbbec::setCPUTemperatureCalibration(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_cpuTemperatureCalibration = value;
-		return setBoolProperty(OB_PROP_CPU_TEMPERATURE_CALIBRATION_BOOL, value);
-	}
-
-	bool w_Orbbec::setFrameInterleaveConfigIndex(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_frameInterleaveConfigIndex = value;
-		return setIntProperty(OB_PROP_FRAME_INTERLEAVE_CONFIG_INDEX_INT, value);
-	}
-
-	bool w_Orbbec::setFrameInterleaveEnable(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_frameInterleaveEnable = value;
-		return setBoolProperty(OB_PROP_FRAME_INTERLEAVE_ENABLE_BOOL, value);
-	}
-
-	bool w_Orbbec::setFrameInterleaveLaserPatternSyncDelay(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay = value;
-		return setIntProperty(OB_PROP_FRAME_INTERLEAVE_LASER_PATTERN_SYNC_DELAY_INT, value);
-	}
-
-	bool w_Orbbec::setOnChipCalibrationEnable(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_onChipCalibrationEnable = value;
-		return setBoolProperty(OB_PROP_ON_CHIP_CALIBRATION_ENABLE_BOOL, value);
-	}
-
-	bool w_Orbbec::setHWNoiseRemoveFilterEnable(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_hwNoiseRemoveFilterEnable = value;
-		return setBoolProperty(OB_PROP_HW_NOISE_REMOVE_FILTER_ENABLE_BOOL, value);
-	}
-
-	bool w_Orbbec::setHWNoiseRemoveFilterThreshold(float value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_hwNoiseRemoveFilterThreshold = value;
-		return setFloatProperty(OB_PROP_HW_NOISE_REMOVE_FILTER_THRESHOLD_FLOAT, value);
-	}
-
-	bool w_Orbbec::setDeviceAutoCaptureEnable(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_deviceAutoCaptureEnable = value;
-		return setBoolProperty(OB_DEVICE_AUTO_CAPTURE_ENABLE_BOOL, value);
-	}
-
-	bool w_Orbbec::setDeviceAutoCaptureIntervalTime(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_deviceAutoCaptureIntervalTime = value;
-		return setIntProperty(OB_DEVICE_AUTO_CAPTURE_INTERVAL_TIME_INT, value);
-	}
-
-	bool w_Orbbec::setDevicePTPClockSyncEnable(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_devicePTPClockSyncEnable = value;
-		return setBoolProperty(OB_DEVICE_PTP_CLOCK_SYNC_ENABLE_BOOL, value);
-	}
-
-	bool w_Orbbec::setConfidenceStreamFilter(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_confidenceStreamFilter = value;
-		return setBoolProperty(OB_PROP_CONFIDENCE_STREAM_FILTER_BOOL, value);
-	}
-
-	bool w_Orbbec::setConfidenceStreamFilterThreshold(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_confidenceStreamFilterThreshold = value;
-		return setIntProperty(OB_PROP_CONFIDENCE_STREAM_FILTER_THRESHOLD_INT, value);
-	}
-
-	bool w_Orbbec::setConfidenceMirror(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_confidenceMirror = value;
-		return setBoolProperty(OB_PROP_CONFIDENCE_MIRROR_BOOL, value);
-	}
-
-	bool w_Orbbec::setConfidenceFlip(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_confidenceFlip = value;
-		return setBoolProperty(OB_PROP_CONFIDENCE_FLIP_BOOL, value);
-	}
-
-	bool w_Orbbec::setConfidenceRotate(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_confidenceRotate = value;
-		return setIntProperty(OB_PROP_CONFIDENCE_ROTATE_INT, value);
-	}
-
-	bool w_Orbbec::setIntraCameraSyncReference(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_intraCameraSyncReference = value;
-		return setIntProperty(OB_PROP_INTRA_CAMERA_SYNC_REFERENCE_INT, value);
-	}
-
-	bool w_Orbbec::setColorRightRotate(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorRightRotate = value;
-		return setIntProperty(OB_PROP_COLOR_RIGHT_ROTATE_INT, value);
-	}
-
-	bool w_Orbbec::setColorRightMirror(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorRightMirror = value;
-		return setBoolProperty(OB_PROP_COLOR_RIGHT_MIRROR_BOOL, value);
-	}
-
-	bool w_Orbbec::setColorRightFlip(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorRightFlip = value;
-		return setBoolProperty(OB_PROP_COLOR_RIGHT_FLIP_BOOL, value);
-	}
-
-	bool w_Orbbec::setDeviceAEReference(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_deviceAEReference = value;
-		return setIntProperty(OB_PROP_DEVICE_AE_REFERENCE_INT, value);
-	}
-
-	bool w_Orbbec::setDeviceAEStrategy(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_deviceAEStrategy = value;
-		return setIntProperty(OB_PROP_DEVICE_AE_STRATEGY_INT, value);
-	}
-
-	bool w_Orbbec::setColorROIBrightness(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorROIBrightness = value;
-		return setIntProperty(OB_PROP_COLOR_ROI_BRIGHTNESS_INT, value);
-	}
-
-	bool w_Orbbec::setColorLeftRotate(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorLeftRotate = value;
-		return setIntProperty(OB_PROP_COLOR_LEFT_ROTATE_INT, value);
-	}
-
-	bool w_Orbbec::setColorLeftMirror(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorLeftMirror = value;
-		return setBoolProperty(OB_PROP_COLOR_LEFT_MIRROR_BOOL, value);
-	}
-
-	bool w_Orbbec::setColorLeftFlip(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorLeftFlip = value;
-		return setBoolProperty(OB_PROP_COLOR_LEFT_FLIP_BOOL, value);
-	}
-
-	bool w_Orbbec::setColorPresetPriority(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorPresetPriority = value;
-		return setIntProperty(OB_PROP_COLOR_PRESET_PRIORITY_INT, value);
-	}
-
-	bool w_Orbbec::setDeviceNetworkLLA(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_deviceNetworkLLA = value;
-		return setBoolProperty(OB_PROP_DEVICE_NETWORK_LLA_BOOL, value);
-	}
-
-	bool w_Orbbec::setColorAntiFlicker(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorAntiFlicker = value;
-		return setBoolProperty(OB_PROP_COLOR_ANTI_FLICKER_BOOL, value);
-	}
-
-	bool w_Orbbec::setDeviceIPMode(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_deviceIPMode = value;
-		return setIntProperty(OB_PROP_DEVICE_IP_MODE_INT, value);
-	}
-
-	bool w_Orbbec::setDHCPAssignIPTimeout(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_dhcpAssignIPTimeout = value;
-		return setIntProperty(OB_PROP_DHCP_ASSIGN_IP_TIMEOUT_INT, value);
-	}
-
-	bool w_Orbbec::setUSBSyncVoltageLevel(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_usbSyncVoltageLevel = value;
-		return setIntProperty(OB_PROP_USB_SYNC_VOLTAGE_LEVEL_INT, value);
-	}
-
-	bool w_Orbbec::setFPSBoost(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_fpsBoost = value;
-		return setBoolProperty(OB_PROP_FPS_BOOST_BOOL, value);
-	}
-
-	bool w_Orbbec::setMJPEGQuality(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_mjpegQuality = value;
-		return setIntProperty(OB_PROP_MJPEG_QUALITY_INT, value);
-	}
-
-	bool w_Orbbec::setColorAutoExposure(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorAutoExposure = value;
-		return setBoolProperty(OB_PROP_COLOR_AUTO_EXPOSURE_BOOL, value);
-	}
-
-	bool w_Orbbec::setColorExposure(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorExposure = value;
-		return setIntProperty(OB_PROP_COLOR_EXPOSURE_INT, value);
-	}
-
-	bool w_Orbbec::setColorGain(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorGain = value;
-		return setIntProperty(OB_PROP_COLOR_GAIN_INT, value);
-	}
-
-	bool w_Orbbec::setColorAutoWhiteBalance(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorAutoWhiteBalance = value;
-		return setBoolProperty(OB_PROP_COLOR_AUTO_WHITE_BALANCE_BOOL, value);
-	}
-
-	bool w_Orbbec::setColorWhiteBalance(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorWhiteBalance = value;
-		return setIntProperty(OB_PROP_COLOR_WHITE_BALANCE_INT, value);
-	}
-
-	bool w_Orbbec::setColorBrightness(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorBrightness = value;
-		return setIntProperty(OB_PROP_COLOR_BRIGHTNESS_INT, value);
-	}
-
-	bool w_Orbbec::setColorSharpness(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorSharpness = value;
-		return setIntProperty(OB_PROP_COLOR_SHARPNESS_INT, value);
-	}
-
-	bool w_Orbbec::setColorSaturation(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorSaturation = value;
-		return setIntProperty(OB_PROP_COLOR_SATURATION_INT, value);
-	}
-
-	bool w_Orbbec::setColorContrast(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorContrast = value;
-		return setIntProperty(OB_PROP_COLOR_CONTRAST_INT, value);
-	}
-
-	bool w_Orbbec::setColorGamma(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorGamma = value;
-		return setIntProperty(OB_PROP_COLOR_GAMMA_INT, value);
-	}
-
-	bool w_Orbbec::setColorAutoExposurePriority(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorAutoExposurePriority = value;
-		return setIntProperty(OB_PROP_COLOR_AUTO_EXPOSURE_PRIORITY_INT, value);
-	}
-
-	bool w_Orbbec::setColorBacklightCompensation(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorBacklightCompensation = value;
-		return setIntProperty(OB_PROP_COLOR_BACKLIGHT_COMPENSATION_INT, value);
-	}
-
-	bool w_Orbbec::setColorHue(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorHue = value;
-		return setIntProperty(OB_PROP_COLOR_HUE_INT, value);
-	}
-
-	bool w_Orbbec::setColorPowerLineFrequency(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorPowerLineFrequency = value;
-		return setIntProperty(OB_PROP_COLOR_POWER_LINE_FREQUENCY_INT, value);
-	}
-
-	bool w_Orbbec::setDepthAutoExposure(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthAutoExposure = value;
-		return setBoolProperty(OB_PROP_DEPTH_AUTO_EXPOSURE_BOOL, value);
-	}
-
-	bool w_Orbbec::setDepthExposure(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthExposure = value;
-		return setIntProperty(OB_PROP_DEPTH_EXPOSURE_INT, value);
-	}
-
-	bool w_Orbbec::setDepthGain(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthGain = value;
-		return setIntProperty(OB_PROP_DEPTH_GAIN_INT, value);
-	}
-
-	bool w_Orbbec::setIRAutoExposure(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irAutoExposure = value;
-		return setBoolProperty(OB_PROP_IR_AUTO_EXPOSURE_BOOL, value);
-	}
-
-	bool w_Orbbec::setIRExposure(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irExposure = value;
-		return setIntProperty(OB_PROP_IR_EXPOSURE_INT, value);
-	}
-
-	bool w_Orbbec::setIRGain(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irGain = value;
-		return setIntProperty(OB_PROP_IR_GAIN_INT, value);
-	}
-
-	bool w_Orbbec::setIRChannelDataSource(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_irChannelDataSource = value;
-		return setIntProperty(OB_PROP_IR_CHANNEL_DATA_SOURCE_INT, value);
-	}
-
-	bool w_Orbbec::setDepthRMFilter(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthRMFilter = value;
-		return setBoolProperty(OB_PROP_DEPTH_RM_FILTER_BOOL, value);
-	}
-
-	bool w_Orbbec::setColorAEMaxGain(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorAEMaxGain = value;
-		return setIntProperty(OB_PROP_COLOR_AE_MAX_GAIN_INT, value);
-	}
-
-	bool w_Orbbec::setDepthAutoExposurePriority(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthAutoExposurePriority = value;
-		return setIntProperty(OB_PROP_DEPTH_AUTO_EXPOSURE_PRIORITY_INT, value);
-	}
-
-	bool w_Orbbec::setSDKDisparityToDepth(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_sdkDisparityToDepth = value;
-		return setBoolProperty(OB_PROP_SDK_DISPARITY_TO_DEPTH_BOOL, value);
-	}
-
-	bool w_Orbbec::setSDKAccelFrameTransformed(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_sdkAccelFrameTransformed = value;
-		return setBoolProperty(OB_PROP_SDK_ACCEL_FRAME_TRANSFORMED_BOOL, value);
-	}
-
-	bool w_Orbbec::setSDKGyroFrameTransformed(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_sdkGyroFrameTransformed = value;
-		return setBoolProperty(OB_PROP_SDK_GYRO_FRAME_TRANSFORMED_BOOL, value);
-	}
-
-	bool w_Orbbec::setDevicePerformanceMode(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_devicePerformanceMode = value;
-		return setIntProperty(OB_PROP_DEVICE_PERFORMANCE_MODE_INT, value);
-	}
-
-	bool w_Orbbec::setColorDenoisingLevel(int32_t value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorDenoisingLevel = value;
-		return setIntProperty(OB_PROP_COLOR_DENOISING_LEVEL_INT, value);
-	}
-
-	bool w_Orbbec::setMultiDeviceSyncConfig(const OBMultiDeviceSyncConfig &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_multiDeviceSyncConfig = value;
-		NULL_F(m_spDev);
-		try
-		{
-			IF_F(!(m_spDev->getSupportedMultiDeviceSyncModeBitmap() & value.syncMode));
-			m_spDev->setMultiDeviceSyncConfig(value);
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E(string("Orbbec setMultiDeviceSyncConfig: ") + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::setDeviceIPAddrConfig(const OBNetIpConfig &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_deviceIPAddrConfig = value;
-		return setStructuredData(OB_STRUCT_DEVICE_IP_ADDR_CONFIG, &value, sizeof(value));
-	}
-
-	bool w_Orbbec::setDepthHdrConfig(const OBHdrConfig &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthHdrConfig = value;
-		return setStructuredData(OB_STRUCT_DEPTH_HDR_CONFIG, &value, sizeof(value));
-	}
-
-	bool w_Orbbec::setColorAEROI(const OBRegionOfInterest &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorAEROI = value;
-		return setStructuredData(OB_STRUCT_COLOR_AE_ROI, &value, sizeof(value));
-	}
-
-	bool w_Orbbec::setDepthAEROI(const OBRegionOfInterest &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthAEROI = value;
-		return setStructuredData(OB_STRUCT_DEPTH_AE_ROI, &value, sizeof(value));
-	}
-
-	bool w_Orbbec::setDispOffsetConfig(const OBDispOffsetConfig &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_dispOffsetConfig = value;
-		return setStructuredData(OB_STRUCT_DISP_OFFSET_CONFIG, &value, sizeof(value));
-	}
-
-	bool w_Orbbec::setPresetResolutionConfig(const OBPresetResolutionConfig &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_presetResolutionConfig = value;
-		return setStructuredData(OB_STRUCT_PRESET_RESOLUTION_CONFIG, &value, sizeof(value));
-	}
-
-	bool w_Orbbec::setDeviceIPAddrConfigV2(const OBNetIpConfigV2 &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_deviceIPAddrConfigV2 = value;
-		return setStructuredData(OB_STRUCT_DEVICE_IP_ADDR_CONFIG_V2, &value, sizeof(value));
-	}
-
-	bool w_Orbbec::setTimestampResetConfig(const OBDeviceTimestampResetConfig &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_timestampResetConfig = value;
-		NULL_F(m_spDev);
-		try
-		{
-			m_spDev->setTimestampResetConfig(value);
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E(string("Orbbec setTimestampResetConfig: ") + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::switchDepthWorkMode(const string &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_depthWorkMode = value;
-		NULL_F(m_spDev);
-		IF_F(value.empty());
-		try
-		{
-			return m_spDev->switchDepthWorkMode(value.c_str()) == OB_STATUS_OK;
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E(string("Orbbec switchDepthWorkMode: ") + e.what());
-			return false;
-		}
-	}
-
-	bool w_Orbbec::switchColorPreset(const string &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_colorPreset = value;
-		NULL_F(m_spDev);
-		IF_F(value.empty());
-		try
-		{
-			IF_F(!m_spDev->isColorPresetSupported());
-			m_spDev->switchColorPreset(value.c_str());
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E(string("Orbbec switchColorPreset: ") + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::loadPreset(const string &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_preset = value;
-		NULL_F(m_spDev);
-		IF_F(value.empty());
-		try
-		{
-			m_spDev->loadPreset(value.c_str());
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E(string("Orbbec loadPreset: ") + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::loadPresetFromJsonFile(const string &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_presetJsonFile = value;
-		NULL_F(m_spDev);
-		IF_F(value.empty());
-		try
-		{
-			m_spDev->loadPresetFromJsonFile(value.c_str());
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E(string("Orbbec loadPresetFromJsonFile: ") + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::loadFrameInterleave(const string &value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_frameInterleave = value;
-		NULL_F(m_spDev);
-		IF_F(value.empty());
-		try
-		{
-			IF_F(!m_spDev->isFrameInterleaveSupported());
-			m_spDev->loadFrameInterleave(value.c_str());
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E(string("Orbbec loadFrameInterleave: ") + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::enableGlobalTimestamp(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_globalTimestamp = value;
-		NULL_F(m_spDev);
-		try
-		{
-			IF_F(!m_spDev->isGlobalTimestampSupported());
-			m_spDev->enableGlobalTimestamp(value);
-		}
-		catch (const ob::Error &e)
-		{
-			LOG_E(string("Orbbec enableGlobalTimestamp: ") + e.what());
-			return false;
-		}
-		return true;
-	}
-
-	bool w_Orbbec::enableFirmwareLog(bool value)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_orbbecCtrl.m_firmwareLog = value;
-		NULL_F(m_spDev);
-		try
-		{
-			m_spDev->enableFirmwareLog(value);
-		}
-		catch (const ob::Error &e)
+		while (m_pTpp->bRun())
 		{
-			LOG_E(string("Orbbec enableFirmwareLog: ") + e.what());
-			return false;
+			// A bounded wait also consumes a frame queued while the worker was
+			// busy, even when its wakeup arrived before this iteration.
+			m_pTpp->autoFPS();
+			updatePCL();
 		}
-		return true;
 	}
 }

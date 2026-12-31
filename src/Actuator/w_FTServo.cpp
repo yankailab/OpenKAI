@@ -148,6 +148,22 @@ namespace kai
 		return m_bOpened && w_ActuatorBase::check();
 	}
 
+	void w_FTServo::console(void *pConsole)
+	{
+		if (!pConsole)
+		{
+			return;
+		}
+		w_ActuatorBase::console(pConsole);
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("w_FTServo " + m_port + " @ " + i2str(m_baud) +
+			", opened=" + i2str(m_bOpened) +
+		               ", mode=" + i2str(m_activeMode) +
+			", torque=" + i2str(m_bTorque) +
+		               ", status=" + i2str(m_status) + ", error=" + i2str(m_error),
+		           1);
+	}
+
 	bool w_FTServo::open(void)
 	{
 		if (m_bOpened)
@@ -223,19 +239,6 @@ namespace kai
 			m_bfStatus.set(actuator_complete);
 		}
 		return true;
-	}
-
-	bool w_FTServo::stopMove(void)
-	{
-		if (m_activeMode == 1)
-		{
-			return commandOK(m_servo.WriteSpe(m_id, 0, 0));
-		}
-		if (!readStatus())
-		{
-			return false;
-		}
-		return commandOK(m_servo.WritePosEx(m_id, static_cast<s16>(m_p.get()), 0, 0));
 	}
 
 	bool w_FTServo::updateMove(void)
@@ -327,6 +330,19 @@ namespace kai
 		return true;
 	}
 
+	bool w_FTServo::stopMove(void)
+	{
+		if (m_activeMode == 1)
+		{
+			return commandOK(m_servo.WriteSpe(m_id, 0, 0));
+		}
+		if (!readStatus())
+		{
+			return false;
+		}
+		return commandOK(m_servo.WritePosEx(m_id, static_cast<s16>(m_p.get()), 0, 0));
+	}
+
 	void w_FTServo::update(void)
 	{
 		while (m_pT->bRun())
@@ -354,22 +370,6 @@ namespace kai
 			}
 		}
 		close();
-	}
-
-	void w_FTServo::console(void *pConsole)
-	{
-		if (!pConsole)
-		{
-			return;
-		}
-		w_ActuatorBase::console(pConsole);
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("w_FTServo " + m_port + " @ " + i2str(m_baud) +
-			", opened=" + i2str(m_bOpened) +
-		               ", mode=" + i2str(m_activeMode) +
-			", torque=" + i2str(m_bTorque) +
-		               ", status=" + i2str(m_status) + ", error=" + i2str(m_error),
-		           1);
 	}
 
 }

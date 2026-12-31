@@ -39,13 +39,13 @@ namespace
 	class w_ReplyTransport : public w_JSONBase
 	{
 	public:
-		vector<json> m_replies;
-
 		bool sendJson(const json &reply) override
 		{
 			m_replies.push_back(reply);
 			return true;
 		}
+
+		vector<json> m_replies;
 	};
 
 	void near(float actual, double expected)
@@ -310,46 +310,47 @@ namespace
 		assert(points.empty());
 	}
 
+	auto command(w_ReplyTransport &transport, w_SporHarness &sensor, const json &request)
+	{
+		const auto count = transport.m_replies.size();
+		sensor.jsonCmd(request, &transport);
+		assert(transport.m_replies.size() == count + 1);
+		const auto &reply = transport.m_replies.back();
+		assert(reply["cmd"] == request["cmd"]);
+		assert(reply["module"] == "scanner");
+		if (request.contains("requestId"))
+		{
+			assert(reply["requestId"] == request["requestId"]);
+		}
+		return reply;
+	}
+
 	void testJSONCmdProtocol()
 	{
 		w_SporHarness sensor;
 		sensor.setName("scanner");
 		w_ReplyTransport transport;
-		auto command = [&transport, &sensor](const json &request)
-		{
-			const auto count = transport.m_replies.size();
-			sensor.jsonCmd(request, &transport);
-			assert(transport.m_replies.size() == count + 1);
-			const auto &reply = transport.m_replies.back();
-			assert(reply["cmd"] == request["cmd"]);
-			assert(reply["module"] == "scanner");
-			if (request.contains("requestId"))
-			{
-				assert(reply["requestId"] == request["requestId"]);
-			}
-			return reply;
-		};
-		auto reply = command({{"cmd", "getConfig"}, {"requestId", "request-1"}});
+		auto reply = command(transport, sensor, {{"cmd", "getConfig"}, {"requestId", "request-1"}});
 		assert(reply["bSuccess"] == true);
 		assert(reply["schema"].size() == reply["config"].size());
 		assert(reply["actions"].is_array() && reply["actions"].size() >= 6);
 		assert(reply["deviceOpen"] == false && reply["status"]["connected"] == false);
 
 		const auto previous = reply["config"];
-		reply = command({{"cmd", "setConfig"}, {"requestId", 2},
+		reply = command(transport, sensor, {{"cmd", "setConfig"}, {"requestId", 2},
 		                 {"config", {{"pointStride", 4}, {"laserPower", -1}}}});
 		assert(reply["bSuccess"] == false && reply["errors"].contains("laserPower"));
 		assert(reply["config"] == previous);
-		reply = command({{"cmd", "setConfig"}, {"config", json::array()}});
+		reply = command(transport, sensor, {{"cmd", "setConfig"}, {"config", json::array()}});
 		assert(reply["bSuccess"] == false && reply["errors"].contains("config"));
-		reply = command({{"cmd", "setConfig"}, {"config", {{"pointStride", 3}}}});
+		reply = command(transport, sensor, {{"cmd", "setConfig"}, {"config", {{"pointStride", 3}}}});
 		assert(reply["bSuccess"] == true && reply["pending"] == true);
 		assert(reply["config"]["pointStride"] == 3);
 
 		for (const string action : {"startAcquisition", "stopAcquisition", "softwareTrigger",
 			"resetSensorArea", "setMaximumFrameRate", "readProject", "readModel"})
 		{
-			reply = command({{"cmd", action}});
+			reply = command(transport, sensor, {{"cmd", action}});
 			assert(reply["bSuccess"] == false && reply.contains("error"));
 			assert(reply["deviceOpen"] == false);
 		}

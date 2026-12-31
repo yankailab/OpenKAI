@@ -15,15 +15,6 @@ namespace kai
 
 	struct IMG_ERODE
 	{
-		string m_name;
-		int m_nItr;
-		int m_kShape;
-		int m_kW;
-		int m_kH;
-		int m_aX;
-		int m_aY;
-		Mat m_kernel;
-
 		void init(void)
 		{
 			m_nItr = 1;
@@ -38,6 +29,15 @@ namespace kai
 		{
 			m_kernel = getStructuringElement(m_kShape, cv::Size(m_kW, m_kH), cv::Point(m_aX, m_aY));
 		}
+
+		string m_name;
+		int m_nItr;
+		int m_kShape;
+		int m_kW;
+		int m_kH;
+		int m_aX;
+		int m_aY;
+		Mat m_kernel;
 	};
 
 	class w_Erode : public w_RGBBase

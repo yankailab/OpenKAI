@@ -138,12 +138,6 @@ namespace kai
 		}
 	}
 
-	void w_APMavLand::onPause(void)
-	{
-		this->w_APMavFollow::onPause();
-		m_pTag = nullptr;
-	}
-
 	bool w_APMavLand::bComplete(void)
 	{
 		IF_F(!check());
@@ -158,38 +152,46 @@ namespace kai
 		return true;
 	}
 
-	void w_APMavLand::updateMove(void)
+	void w_APMavLand::onPause(void)
 	{
-		IF_(!check());
+		this->w_APMavFollow::onPause();
+		m_pTag = nullptr;
+	}
 
-		if (m_apMount.m_bEnable)
+	void w_APMavLand::updatePID(void)
+	{
+		uint64_t tNow = getTns();
+		float dTs = (!m_tLastPIDUpdate) ? 0 : (tNow - m_tLastPIDUpdate) * kSecPerNs;
+		m_tLastPIDUpdate = tNow;
+
+		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;
+		m_vSpd.y() = (m_pRoll) ? m_pRoll->update(m_vPvar.y(), m_vPsp.y(), dTs) : 0;
+
+		float dH = dHdg<float>(m_vPsp.w(), m_vPvar.w());
+		m_vSpd.w() = (m_pYaw) ? m_pYaw->update(dH, 0.0, dTs) : dH;
+
+		if (m_pAlt)
 		{
-			m_pAP->setMount(m_apMount);
+			m_vSpd.z() = m_pAlt->update(m_vPvar.z(), m_vPsp.z(), dTs);
+		}
+		else
+		{
+			float dX = m_vPvar.x() - m_vPsp.x();
+			float dY = m_vPvar.y() - m_vPsp.y();
+			float r = sqrt(dX * dX + dY * dY);
+			m_vSpd.z() = m_vPsp.z() * constrain(1.0 - r * m_zrK, 0.0, 1.0);
+		}
+	}
+
+	AP_LAND_TAG *w_APMavLand::getTag(int id)
+	{
+		for (AP_LAND_TAG &tag : m_vTags)
+		{
+			IF_CONT(tag.m_id != id);
+			return &tag;
 		}
 
-		m_bTarget = findTag();
-
-		if (!m_bTarget)
-		{
-			m_vSpd.x() = 0;
-			m_vSpd.y() = 0;
-			m_vSpd.z() = m_vPsp.z();
-			m_vSpd.w() = 0;
-			setVlocal(m_vSpd, false, false);
-			return;
-		}
-
-		// move command
-		updatePID();
-		setVlocal(m_vSpd, false, false);
-
-		// change yaw command
-		// IF_(!m_ieHdgCmd.update(m_pT->getTfromNs()));
-		// IF_(abs(m_vSpd.w()) < m_vComplete.w());
-
-		setHold();
-		// setHdg(m_vSpd.w() * kRadPerDeg, 0, true, false);
-		m_pT->sleepT(kNsPerSec);
+		return nullptr;
 	}
 
 	bool w_APMavLand::findTag(void)
@@ -242,40 +244,38 @@ namespace kai
 		return true;
 	}
 
-	AP_LAND_TAG *w_APMavLand::getTag(int id)
+	void w_APMavLand::updateMove(void)
 	{
-		for (AP_LAND_TAG &tag : m_vTags)
+		IF_(!check());
+
+		if (m_apMount.m_bEnable)
 		{
-			IF_CONT(tag.m_id != id);
-			return &tag;
+			m_pAP->setMount(m_apMount);
 		}
 
-		return nullptr;
-	}
+		m_bTarget = findTag();
 
-	void w_APMavLand::updatePID(void)
-	{
-		uint64_t tNow = getTns();
-		float dTs = (!m_tLastPIDUpdate) ? 0 : (tNow - m_tLastPIDUpdate) * kSecPerNs;
-		m_tLastPIDUpdate = tNow;
-
-		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;
-		m_vSpd.y() = (m_pRoll) ? m_pRoll->update(m_vPvar.y(), m_vPsp.y(), dTs) : 0;
-
-		float dH = dHdg<float>(m_vPsp.w(), m_vPvar.w());
-		m_vSpd.w() = (m_pYaw) ? m_pYaw->update(dH, 0.0, dTs) : dH;
-
-		if (m_pAlt)
+		if (!m_bTarget)
 		{
-			m_vSpd.z() = m_pAlt->update(m_vPvar.z(), m_vPsp.z(), dTs);
+			m_vSpd.x() = 0;
+			m_vSpd.y() = 0;
+			m_vSpd.z() = m_vPsp.z();
+			m_vSpd.w() = 0;
+			setVlocal(m_vSpd, false, false);
+			return;
 		}
-		else
-		{
-			float dX = m_vPvar.x() - m_vPsp.x();
-			float dY = m_vPvar.y() - m_vPsp.y();
-			float r = sqrt(dX * dX + dY * dY);
-			m_vSpd.z() = m_vPsp.z() * constrain(1.0 - r * m_zrK, 0.0, 1.0);
-		}
+
+		// move command
+		updatePID();
+		setVlocal(m_vSpd, false, false);
+
+		// change yaw command
+		// IF_(!m_ieHdgCmd.update(m_pT->getTfromNs()));
+		// IF_(abs(m_vSpd.w()) < m_vComplete.w());
+
+		setHold();
+		// setHdg(m_vSpd.w() * kRadPerDeg, 0, true, false);
+		m_pT->sleepT(kNsPerSec);
 	}
 
 }

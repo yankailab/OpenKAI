@@ -49,6 +49,15 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	void w_NavBase::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("confidence=" + f2str(confidence()));
+	}
+
 	float w_NavBase::confidence(void)
 	{
 		std::lock_guard<std::mutex> lock(m_mtxConfidence);
@@ -65,15 +74,6 @@ namespace kai
 		std::lock_guard<std::mutex> lock(m_mtxConfidence);
 		m_confidence = std::isfinite(confidence) ? std::clamp(confidence, 0.0f, 100.0f) : 0.0f;
 		m_tConfidenceUpdatedNs = getTns();
-	}
-
-	void w_NavBase::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("confidence=" + f2str(confidence()));
 	}
 
 }

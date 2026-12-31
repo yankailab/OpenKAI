@@ -267,14 +267,30 @@ namespace
 	class w_TransformReplyTransport : public w_JSONBase
 	{
 	public:
-		vector<json> m_replies;
-
 		bool sendJson(const json &reply) override
 		{
 			m_replies.push_back(reply);
 			return true;
 		}
+
+		vector<json> m_replies;
 	};
+
+	static json command(w_TransformReplyTransport &transport, Base &module, const string &cmd,
+	                    const json &config = json())
+	{
+		const size_t before = transport.m_replies.size();
+		module.jsonCmd({{"cmd", cmd},
+		                {"module", "mount"},
+		                {"requestId", "transform-test"},
+		                {"config", config}},
+		               &transport);
+		assert(transport.m_replies.size() == before + 1);
+		const json &reply = transport.m_replies.back();
+		assert(reply.at("cmd") == cmd && reply.at("module") == "mount");
+		assert(reply.at("requestId") == "transform-test");
+		return reply;
+	}
 
 	void testJSONCmd(void)
 	{
@@ -295,23 +311,11 @@ namespace
 		w_TransformReplyTransport transport;
 		// Exercise the same virtual dispatch used by w_JSONCmd.
 		Base &module = transform;
-		const auto command = [&transport, &module]
-		    (const string &cmd, const json &config = json()) -> json
-		{
-			const size_t before = transport.m_replies.size();
-			module.jsonCmd({{"cmd", cmd}, {"module", "mount"}, {"requestId", "transform-test"},
-			                {"config", config}}, &transport);
-			assert(transport.m_replies.size() == before + 1);
-			const json &reply = transport.m_replies.back();
-			assert(reply.at("cmd") == cmd && reply.at("module") == "mount");
-			assert(reply.at("requestId") == "transform-test");
-			return reply;
-		};
-		json reply = command("getConfig");
+		json reply = command(transport, module, "getConfig");
 		assert(reply.at("bSuccess") == true);
 		assert(reply.at("config").at("vT") == json({0, 0, 0}));
 		assert(reply.at("config").at("vAngle") == json({0, 0, 0}));
-		reply = command("setConfig", {{"vT", {"1.5", 2, -3}}, {"vAngle", {0.2, "-0.3", 0.4}}});
+		reply = command(transport, module, "setConfig", {{"vT", {"1.5", 2, -3}}, {"vAngle", {0.2, "-0.3", 0.4}}});
 		assert(reply.at("bSuccess") == true);
 		assert(transform.getTranslation().isApprox(Vector3d(1.5, 2, -3)));
 		assert(transform.getAngles().isApprox(Vector3d(0.2, -0.3, 0.4)));
@@ -321,12 +325,12 @@ namespace
 		// A translation-only edit must preserve a rotation supplied directly as a quaternion.
 		transform.setRotation(0, 0, 0.5, 0.5);
 		const Quaterniond directRotation = transform.getRotation();
-		reply = command("setConfig", {{"vT", {1.5, 2, -3}}});
+		reply = command(transport, module, "setConfig", {{"vT", {1.5, 2, -3}}});
 		assert(reply.at("bSuccess") == true);
 		assert(transform.getRotation().coeffs().isApprox(directRotation.coeffs()));
 		assert(std::abs(reply.at("config").at("vAngle")[2].get<double>() - std::acos(-1.0) / 2) <
 		       1e-12);
-		assert(command("setConfig", {{"vAngle", {0.2, -0.3, 0.4}}}).at("bSuccess") == true);
+		assert(command(transport, module, "setConfig", {{"vAngle", {0.2, -0.3, 0.4}}}).at("bSuccess") == true);
 		const Isometry3d applied = transform.getPose();
 		const vector<json> invalid = {json(), json::array(),
 		                              {{"vT", {4, 5, 6}}, {"vAngle", {0, "nan", 0}}},
@@ -336,15 +340,15 @@ namespace
 		                              {{"vT", {4, 5, 6}}, {"unknown", 7}}};
 		for (const json &config : invalid)
 		{
-			reply = command("setConfig", config);
+			reply = command(transport, module, "setConfig", config);
 			assert(reply.at("bSuccess") == false && reply.contains("error"));
 			assert(transform.getPose().matrix().isApprox(applied.matrix()));
 			assert(reply.at("config").at("vT") == json({1.5, 2, -3}));
 		}
-		reply = command("setConfig", {{"vT", {7, 8, 9}}});
+		reply = command(transport, module, "setConfig", {{"vT", {7, 8, 9}}});
 		assert(reply.at("bSuccess") == true);
 		assert(transform.getAngles().isApprox(Vector3d(0.2, -0.3, 0.4)));
-		reply = command("saveConfig");
+		reply = command(transport, module, "saveConfig");
 		assert(reply.at("bSuccess") == true);
 		const json saved = readConfig(path);
 		assertSavedPose(saved.at("mount"), Vector3d(7, 8, 9), transform.getRotation());

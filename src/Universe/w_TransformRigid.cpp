@@ -64,42 +64,136 @@ namespace kai
         return true;
     }
 
-    bool w_TransformRigid::attachParent(w_TransformRigid *pParent)
-    {
-        // A node may be named from either end of an edge, but has only one parent.
-        IF_Le_F(m_pTfParent && m_pTfParent != pParent, "Conflicting rigid transform parents");
-        for (w_TransformRigid *pTf = pParent; pTf; pTf = pTf->m_pTfParent)
-        {
-            IF_Le_F(pTf == this, "Cycle in rigid transform tree");
-        }
-
-        m_pTfParent = pParent;
-        auto &children = pParent->m_vpTf;
-        if (std::find(children.begin(), children.end(), this) == children.end())
-        {
-            children.push_back(this);
-        }
-        return true;
-    }
-
     bool w_TransformRigid::start(void)
     {
         NULL_F(m_pT);
         return m_pT->startThread(getUpdate, this);
     }
 
-    void w_TransformRigid::update(void)
+    bool w_TransformRigid::check(void)
     {
-        while (m_pT->bRun())
-        {
-            m_pT->autoFPS();
+        return this->w_ModuleBase::check();
+    }
 
-            if (!m_pT->bRun())
-            {
-                break;
-            }
-            updatePoseCombined();
+    void w_TransformRigid::console(void *pConsole)
+    {
+        NULL_(pConsole);
+        this->w_ModuleBase::console(pConsole);
+
+        std::lock_guard<std::recursive_mutex> lock(m_mtxPose);
+        w_Console *pC = static_cast<w_Console *>(pConsole);
+        pC->addMsg("vT = (" + f2str(m_vT.x()) + "," + f2str(m_vT.y()) + ", " + f2str(m_vT.z()) +
+                   ")");
+        pC->addMsg("vAngle(R,P,Y) = (" + f2str(m_vAngle.x()) + "," + f2str(m_vAngle.y()) + ", " +
+                   f2str(m_vAngle.z()) + ")");
+        pC->addMsg("vR = (" + f2str(m_vR.x()) + "," + f2str(m_vR.y()) + ", " + f2str(m_vR.z()) +
+                   ", " + f2str(m_vR.w()) + ")");
+    }
+
+    void w_TransformRigid::jsonCmd(const json &j, void *pJSONBase)
+    {
+        auto *transport = static_cast<w_JSONBase *>(pJSONBase);
+        if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+        {
+            return;
         }
+        const string cmd = j["cmd"].get<string>();
+        if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig")
+        {
+            return;
+        }
+
+        json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
+        if (j.contains("requestId"))
+        {
+            reply["requestId"] = j["requestId"];
+        }
+        {
+            std::lock_guard<std::recursive_mutex> lock(m_mtxPose);
+            try
+            {
+                if (cmd == "setConfig")
+                {
+                    const json config = j.value("config", json());
+                    if (!config.is_object())
+                    {
+                        throw std::invalid_argument("Expected a config object");
+                    }
+                    Vector3d translation = m_vT;
+                    Vector3d angles = m_vAngle;
+                    for (const auto &field : config.items())
+                    {
+                        const string &key = field.key();
+                        if (key != "vT" && key != "vAngle")
+                        {
+                            throw std::invalid_argument("Unknown transform setting: " + key);
+                        }
+                        const json &values = field.value();
+                        if (!values.is_array() || values.size() != 3)
+                        {
+                            throw std::invalid_argument(key + " requires three finite numbers");
+                        }
+                        Vector3d &target = key == "vT" ? translation : angles;
+                        for (size_t i = 0; i < 3; ++i)
+                        {
+                            const json &value = values[i];
+                            if (value.is_number())
+                            {
+                                target[i] = value.get<double>();
+                            }
+                            else if (value.is_string())
+                            {
+                                const string text = value.get<string>();
+                                size_t consumed = 0;
+                                target[i] = std::stod(text, &consumed);
+                                if (consumed != text.size())
+                                {
+                                    throw std::invalid_argument(
+                                        key + " requires three finite numbers");
+                                }
+                            }
+                            else
+                            {
+                                throw std::invalid_argument(key + " requires three finite numbers");
+                            }
+                            if (!std::isfinite(target[i]))
+                            {
+                                throw std::invalid_argument(key + " requires three finite numbers");
+                            }
+                        }
+                    }
+                    // Validate the complete request before publishing one locked pose update.
+                    if (config.contains("vAngle"))
+                    {
+                        m_vT = translation;
+                        setAngles(angles);
+                    }
+                    else if (config.contains("vT"))
+                    {
+                        setTranslation(translation);
+                    }
+                }
+                else if (cmd == "saveConfig")
+                {
+                    reply["bSuccess"] = saveConfig(true);
+                    if (!reply["bSuccess"].get<bool>())
+                    {
+                        reply["error"] = "Could not save the launch configuration";
+                    }
+                }
+            }
+            catch (const std::exception &e)
+            {
+                reply["bSuccess"] = false;
+                reply["error"] = e.what();
+            }
+            // Quaternion setters may have changed the pose since the last console request.
+            updateEulerAngles();
+            reply["config"] = {{"vT", {m_vT.x(), m_vT.y(), m_vT.z()}},
+                               {"vR", {m_vR.x(), m_vR.y(), m_vR.z(), m_vR.w()}},
+                               {"vAngle", {m_vAngle.x(), m_vAngle.y(), m_vAngle.z()}}};
+        }
+        transport->sendJson(reply);
     }
 
     bool w_TransformRigid::saveConfig(bool bExport)
@@ -113,11 +207,6 @@ namespace kai
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
-    }
-
-    bool w_TransformRigid::check(void)
-    {
-        return this->w_ModuleBase::check();
     }
 
     void w_TransformRigid::setTranslation(const Vector3d &vP)
@@ -277,125 +366,36 @@ namespace kai
         }
     }
 
-    void w_TransformRigid::console(void *pConsole)
+    bool w_TransformRigid::attachParent(w_TransformRigid *pParent)
     {
-        NULL_(pConsole);
-        this->w_ModuleBase::console(pConsole);
+        // A node may be named from either end of an edge, but has only one parent.
+        IF_Le_F(m_pTfParent && m_pTfParent != pParent, "Conflicting rigid transform parents");
+        for (w_TransformRigid *pTf = pParent; pTf; pTf = pTf->m_pTfParent)
+        {
+            IF_Le_F(pTf == this, "Cycle in rigid transform tree");
+        }
 
-        std::lock_guard<std::recursive_mutex> lock(m_mtxPose);
-        w_Console *pC = static_cast<w_Console *>(pConsole);
-        pC->addMsg("vT = (" + f2str(m_vT.x()) + "," + f2str(m_vT.y()) + ", " + f2str(m_vT.z()) +
-                   ")");
-        pC->addMsg("vAngle(R,P,Y) = (" + f2str(m_vAngle.x()) + "," + f2str(m_vAngle.y()) + ", " +
-                   f2str(m_vAngle.z()) + ")");
-        pC->addMsg("vR = (" + f2str(m_vR.x()) + "," + f2str(m_vR.y()) + ", " + f2str(m_vR.z()) +
-                   ", " + f2str(m_vR.w()) + ")");
+        m_pTfParent = pParent;
+        auto &children = pParent->m_vpTf;
+        if (std::find(children.begin(), children.end(), this) == children.end())
+        {
+            children.push_back(this);
+        }
+        return true;
     }
 
-    void w_TransformRigid::jsonCmd(const json &j, void *pJSONBase)
+    void w_TransformRigid::update(void)
     {
-        auto *transport = static_cast<w_JSONBase *>(pJSONBase);
-        if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+        while (m_pT->bRun())
         {
-            return;
-        }
-        const string cmd = j["cmd"].get<string>();
-        if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig")
-        {
-            return;
-        }
+            m_pT->autoFPS();
 
-        json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
-        if (j.contains("requestId"))
-        {
-            reply["requestId"] = j["requestId"];
-        }
-        {
-            std::lock_guard<std::recursive_mutex> lock(m_mtxPose);
-            try
+            if (!m_pT->bRun())
             {
-                if (cmd == "setConfig")
-                {
-                    const json config = j.value("config", json());
-                    if (!config.is_object())
-                    {
-                        throw std::invalid_argument("Expected a config object");
-                    }
-                    Vector3d translation = m_vT;
-                    Vector3d angles = m_vAngle;
-                    for (const auto &field : config.items())
-                    {
-                        const string &key = field.key();
-                        if (key != "vT" && key != "vAngle")
-                        {
-                            throw std::invalid_argument("Unknown transform setting: " + key);
-                        }
-                        const json &values = field.value();
-                        if (!values.is_array() || values.size() != 3)
-                        {
-                            throw std::invalid_argument(key + " requires three finite numbers");
-                        }
-                        Vector3d &target = key == "vT" ? translation : angles;
-                        for (size_t i = 0; i < 3; ++i)
-                        {
-                            const json &value = values[i];
-                            if (value.is_number())
-                            {
-                                target[i] = value.get<double>();
-                            }
-                            else if (value.is_string())
-                            {
-                                const string text = value.get<string>();
-                                size_t consumed = 0;
-                                target[i] = std::stod(text, &consumed);
-                                if (consumed != text.size())
-                                {
-                                    throw std::invalid_argument(
-                                        key + " requires three finite numbers");
-                                }
-                            }
-                            else
-                            {
-                                throw std::invalid_argument(key + " requires three finite numbers");
-                            }
-                            if (!std::isfinite(target[i]))
-                            {
-                                throw std::invalid_argument(key + " requires three finite numbers");
-                            }
-                        }
-                    }
-                    // Validate the complete request before publishing one locked pose update.
-                    if (config.contains("vAngle"))
-                    {
-                        m_vT = translation;
-                        setAngles(angles);
-                    }
-                    else if (config.contains("vT"))
-                    {
-                        setTranslation(translation);
-                    }
-                }
-                else if (cmd == "saveConfig")
-                {
-                    reply["bSuccess"] = saveConfig(true);
-                    if (!reply["bSuccess"].get<bool>())
-                    {
-                        reply["error"] = "Could not save the launch configuration";
-                    }
-                }
+                break;
             }
-            catch (const std::exception &e)
-            {
-                reply["bSuccess"] = false;
-                reply["error"] = e.what();
-            }
-            // Quaternion setters may have changed the pose since the last console request.
-            updateEulerAngles();
-            reply["config"] = {{"vT", {m_vT.x(), m_vT.y(), m_vT.z()}},
-                               {"vR", {m_vR.x(), m_vR.y(), m_vR.z(), m_vR.w()}},
-                               {"vAngle", {m_vAngle.x(), m_vAngle.y(), m_vAngle.z()}}};
+            updatePoseCombined();
         }
-        transport->sendJson(reply);
     }
 
 }

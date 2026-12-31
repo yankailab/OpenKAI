@@ -85,6 +85,18 @@ namespace kai
 		}
 	}
 
+	void w_APMavRcChannel::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		IF_(!check());
+		this->w_ModuleBase::console(pConsole);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("iMode: " + i2str(m_rcMode.i()), 1);
+		pC->addMsg("stickV = " + f2str(m_rcStickV.v()), 1);
+		pC->addMsg("stickH = " + f2str(m_rcStickH.v()), 1);
+	}
+
 	void w_APMavRcChannel::updateRCChannel(void)
 	{
 		IF_(!check());
@@ -103,18 +115,6 @@ namespace kai
 		pwm = m_pAP->getMavlinkStream()->get<MavRcChannels>()->getRC(m_rcStickH.m_iChan);
 		IF_(pwm == UINT16_MAX);
 		m_rcStickH.set(pwm);
-	}
-
-	void w_APMavRcChannel::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		IF_(!check());
-		this->w_ModuleBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("iMode: " + i2str(m_rcMode.i()), 1);
-		pC->addMsg("stickV = " + f2str(m_rcStickV.v()), 1);
-		pC->addMsg("stickH = " + f2str(m_rcStickH.v()), 1);
 	}
 
 }

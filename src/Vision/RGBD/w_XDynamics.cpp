@@ -96,6 +96,37 @@ namespace kai
         return true;
     }
 
+    bool w_XDynamics::check(void)
+    {
+        NULL_F(m_pT);
+
+        return w_RGBDBase::check();
+    }
+
+    bool w_XDynamics::start(void)
+    {
+        NULL_F(m_pT);
+        return m_pT->startThread(getUpdate, this);
+    }
+
+    void w_XDynamics::stop(void)
+    {
+        if (m_pT)
+        {
+            m_pT->join();
+        }
+        close();
+    }
+
+    void w_XDynamics::console(void *pConsole)
+    {
+        NULL_(pConsole);
+        this->w_ModuleBase::console(pConsole);
+
+        w_Console *pC = static_cast<w_Console *>(pConsole);
+        // pC->addMsg("nState: " + i2str(m_vStates.size()), 0);
+    }
+
     bool w_XDynamics::open(void)
     {
         OPENKAI_RETURN_IF(m_bOpened, true);
@@ -254,46 +285,6 @@ namespace kai
             XdynContextUninit();
         }
         w_RGBDBase::close();
-    }
-
-    bool w_XDynamics::start(void)
-    {
-        NULL_F(m_pT);
-        return m_pT->startThread(getUpdate, this);
-    }
-
-    void w_XDynamics::stop(void)
-    {
-        if (m_pT)
-        {
-            m_pT->join();
-        }
-        close();
-    }
-
-    bool w_XDynamics::check(void)
-    {
-        NULL_F(m_pT);
-
-        return w_RGBDBase::check();
-    }
-
-    void w_XDynamics::update(void)
-    {
-        while (m_pT->bRun())
-        {
-            if (!m_bOpened)
-            {
-                if (!open())
-                {
-                    LOG_E("Cannot open");
-                    m_pT->sleepT(kNsPerSec);
-                    continue;
-                }
-            }
-
-            m_pT->autoFPS();
-        }
     }
 
     void w_XDynamics::cbStream(MemSinkCfg *pCfg, XdynFrame_t *pData)
@@ -464,13 +455,22 @@ namespace kai
         m_xdHDL.release();
     }
 
-    void w_XDynamics::console(void *pConsole)
+    void w_XDynamics::update(void)
     {
-        NULL_(pConsole);
-        this->w_ModuleBase::console(pConsole);
+        while (m_pT->bRun())
+        {
+            if (!m_bOpened)
+            {
+                if (!open())
+                {
+                    LOG_E("Cannot open");
+                    m_pT->sleepT(kNsPerSec);
+                    continue;
+                }
+            }
 
-        w_Console *pC = static_cast<w_Console *>(pConsole);
-        // pC->addMsg("nState: " + i2str(m_vStates.size()), 0);
+            m_pT->autoFPS();
+        }
     }
 
 }

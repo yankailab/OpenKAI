@@ -94,6 +94,22 @@ namespace kai
 		m_vBox.clear();
 	}
 
+	static void expandBounds(Vector3f &vMin, Vector3f &vMax, bool &bFound, const Vector3f &p)
+	{
+		if (!bFinite(p))
+		{
+			return;
+		}
+
+		vMin.x() = std::min(vMin.x(), p.x());
+		vMin.y() = std::min(vMin.y(), p.y());
+		vMin.z() = std::min(vMin.z(), p.z());
+		vMax.x() = std::max(vMax.x(), p.x());
+		vMax.y() = std::max(vMax.y(), p.y());
+		vMax.z() = std::max(vMax.z(), p.z());
+		bFound = true;
+	}
+
 	w_ImGuiSelectableOctGrid::w_ImGuiSelectableOctGrid()
 	{
 		m_vBgCol = Vector4f(0.05, 0.055, 0.06, 1.0);
@@ -201,6 +217,31 @@ namespace kai
 		return true;
 	}
 
+	void w_ImGuiSelectableOctGrid::resetCamPose(void)
+	{
+		this->w_GeometryViewerBase::resetCamPose();
+	}
+
+	void w_ImGuiSelectableOctGrid::setCamPose(const GVIEWER_CAM_POSE &camPose)
+	{
+		this->w_GeometryViewerBase::setCamPose(camPose);
+	}
+
+	GVIEWER_CAM_POSE w_ImGuiSelectableOctGrid::getCamPose(void)
+	{
+		return this->w_GeometryViewerBase::getCamPose();
+	}
+
+	void w_ImGuiSelectableOctGrid::setCamProj(const GVIEWER_CAM_PROJ &camProj)
+	{
+		this->w_GeometryViewerBase::setCamProj(camProj);
+	}
+
+	GVIEWER_CAM_PROJ w_ImGuiSelectableOctGrid::getCamProj(void)
+	{
+		return this->w_GeometryViewerBase::getCamProj();
+	}
+
 	void w_ImGuiSelectableOctGrid::update(void)
 	{
 		while (m_pT->bRun())
@@ -269,6 +310,357 @@ namespace kai
 		m_nDrawLines = nLines;
 		m_snapshotVersion++;
 		snapshotUnlock();
+	}
+
+	void w_ImGuiSelectableOctGrid::updateCamProj(void)
+	{
+		IF_(!this->w_GeometryViewerBase::check());
+
+		if (m_camProj.m_fov < 1.0f)
+		{
+			m_camProj.m_fov = 1.0f;
+		}
+	}
+
+	void w_ImGuiSelectableOctGrid::updateCamPose(void)
+	{
+		IF_(!this->w_GeometryViewerBase::check());
+
+		if (m_camPose.m_vUp.norm() <= 1e-6)
+		{
+			m_camPose.m_vUp = Vector3f(0, 1, 0);
+		}
+	}
+
+	void w_ImGuiSelectableOctGrid::updateUI(void)
+	{
+		m_pBackend = createImGuiBackend();
+		if (!m_pBackend ||
+		    !m_pBackend->init(this->getName(), m_vWinSize.x(), m_vWinSize.y(), m_bFullScreen))
+		{
+			if (m_pBackend)
+			{
+				m_pBackend->shutdown();
+				DEL(m_pBackend);
+			}
+
+			if (m_pT)
+			{
+				m_pT->stop();
+			}
+			if (m_pTui)
+			{
+				m_pTui->stop();
+			}
+			return;
+		}
+
+		while (m_pTui->bRun() && !m_pBackend->bClose())
+		{
+			m_pTui->autoFPS();
+			m_pBackend->beginFrame();
+			drawUI();
+
+			float c[4] = {m_vBgCol.x(), m_vBgCol.y(), m_vBgCol.z(), m_vBgCol.w()};
+			m_pBackend->endFrame(c);
+		}
+
+		if (m_pGLRenderer)
+		{
+			m_pGLRenderer->release();
+		}
+		m_pBackend->shutdown();
+		DEL(m_pBackend);
+
+		if (m_pT)
+		{
+			m_pT->stop();
+		}
+		if (m_pTui)
+		{
+			m_pTui->stop();
+		}
+	}
+
+	void w_ImGuiSelectableOctGrid::drawUI(void)
+	{
+		ImGuiViewport *pViewport = ImGui::GetMainViewport();
+		ImGui::SetNextWindowPos(pViewport->WorkPos);
+		ImGui::SetNextWindowSize(pViewport->WorkSize);
+
+		ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration |
+								 ImGuiWindowFlags_NoMove |
+		                         ImGuiWindowFlags_NoSavedSettings |
+		                         ImGuiWindowFlags_NoBringToFrontOnFocus |
+		                         ImGuiWindowFlags_NoNavFocus;
+
+		ImGui::Begin("OpenKAI ImGui 3D Viewer", nullptr, flags);
+
+		ImVec2 canvasPos = ImGui::GetCursorScreenPos();
+		ImVec2 canvasSize = ImGui::GetContentRegionAvail();
+		canvasSize.x = std::max(canvasSize.x, 1.0f);
+		canvasSize.y = std::max(canvasSize.y, 1.0f);
+
+		ImGui::InvisibleButton("viewer_canvas", canvasSize,
+		                       ImGuiButtonFlags_MouseButtonLeft |
+		                           ImGuiButtonFlags_MouseButtonMiddle |
+		                           ImGuiButtonFlags_MouseButtonRight);
+		updateCameraControl(Vector2f(canvasSize.x, canvasSize.y));
+		drawScene(Vector2f(canvasPos.x, canvasPos.y), Vector2f(canvasSize.x, canvasSize.y));
+		ImGui::End();
+
+		if (m_bShowPanel)
+		{
+			drawStatusPanel();
+		}
+	}
+
+	void w_ImGuiSelectableOctGrid::drawScene(const Vector2f &vCanvasPos,
+	                                         const Vector2f &vCanvasSize)
+	{
+		ImDrawList *pDraw = ImGui::GetWindowDrawList();
+		ImVec2 p0(vCanvasPos.x(), vCanvasPos.y());
+		ImVec2 p1(vCanvasPos.x() + vCanvasSize.x(), vCanvasPos.y() + vCanvasSize.y());
+		pDraw->AddRectFilled(p0, p1, colU32(m_vBgCol));
+		pDraw->PushClipRect(p0, p1, true);
+
+		if (m_bAutoBound && camBound())
+		{
+			m_bAutoBound = false;
+		}
+
+		if (m_bShowGrid)
+		{
+			drawGrid(vCanvasPos, vCanvasSize);
+		}
+
+#if defined(OKAI_IMGUI_VIEWER_GL)
+		if (m_bGpuRender)
+		{
+			drawSceneGL(vCanvasPos, vCanvasSize);
+		}
+		else
+		{
+			drawSceneCPU(vCanvasPos, vCanvasSize);
+		}
+#else
+		drawSceneCPU(vCanvasPos, vCanvasSize);
+#endif
+
+		pDraw->PopClipRect();
+	}
+
+	void w_ImGuiSelectableOctGrid::drawStatusPanel(void)
+	{
+		ImGui::SetNextWindowPos(ImVec2(12, 12), ImGuiCond_Once);
+		ImGui::SetNextWindowSize(ImVec2(320, 0), ImGuiCond_Once);
+		ImGui::Begin("Viewer", &m_bShowPanel, ImGuiWindowFlags_AlwaysAutoResize);
+		ImGui::Text("Backend: %s", getImGuiBackendName());
+		ImGui::Text("Update: %.1f FPS", m_pT ? m_pT->getFPS() : 0.0f);
+		ImGui::Text("UI: %.1f FPS", m_pTui ? m_pTui->getFPS() : 0.0f);
+
+		snapshotLock();
+		size_t nGO = m_nDrawObjects;
+		size_t nP = m_nDrawPoints;
+		size_t nL = m_nDrawLines;
+		snapshotUnlock();
+
+		ImGui::Text("Render: %s",
+		            (m_bGpuRender && m_pGLRenderer && m_pGLRenderer->bReady()) ? "GPU" : "CPU");
+		ImGui::Text("Geometry: %zu", nGO);
+		ImGui::Text("Points: %zu", nP);
+		ImGui::Text("Lines: %zu", nL);
+		ImGui::Separator();
+
+		if (ImGui::Button("Reset camera"))
+		{
+			resetCamPose();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Auto bound"))
+		{
+			camBound();
+		}
+
+		ImGui::Checkbox("Grid", &m_bShowGrid);
+		ImGui::SliderFloat("Point scale", &m_pointScale, 0.25, 8.0);
+		ImGui::SliderFloat("Line scale", &m_lineScale, 0.25, 8.0);
+		ImGui::ColorEdit4("Background", m_vBgCol.data());
+		ImGui::End();
+	}
+
+	void w_ImGuiSelectableOctGrid::drawGrid(const Vector2f &vCanvasPos, const Vector2f &vCanvasSize)
+	{
+		ImDrawList *pDraw = ImGui::GetWindowDrawList();
+		const float r = 10.0;
+		const ImU32 c = IM_COL32(70, 75, 82, 180);
+
+		for (int i = -10; i <= 10; i++)
+		{
+			Vector2f a = Vector2f::Zero();
+			Vector2f b = Vector2f::Zero();
+			float dA = 0;
+			float dB = 0;
+			if (projectPoint(Vector3f(i, -r, 0), vCanvasPos, vCanvasSize, &a, &dA) &&
+			    projectPoint(Vector3f(i, r, 0), vCanvasPos, vCanvasSize, &b, &dB))
+			{
+				pDraw->AddLine(ImVec2(a.x(), a.y()), ImVec2(b.x(), b.y()), c, 1.0);
+			}
+
+			if (projectPoint(Vector3f(-r, i, 0), vCanvasPos, vCanvasSize, &a, &dA) &&
+			    projectPoint(Vector3f(r, i, 0), vCanvasPos, vCanvasSize, &b, &dB))
+			{
+				pDraw->AddLine(ImVec2(a.x(), a.y()), ImVec2(b.x(), b.y()), c, 1.0);
+			}
+		}
+	}
+
+	void w_ImGuiSelectableOctGrid::updateCameraControl(const Vector2f &vCanvasSize)
+	{
+		if (!ImGui::IsItemHovered())
+		{
+			return;
+		}
+
+		ImGuiIO &io = ImGui::GetIO();
+		if (ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+		{
+			orbit(io.MouseDelta.x * m_sOrbit, io.MouseDelta.y * m_sOrbit);
+		}
+		if (ImGui::IsMouseDragging(ImGuiMouseButton_Right) ||
+		    ImGui::IsMouseDragging(ImGuiMouseButton_Middle))
+		{
+			pan(io.MouseDelta.x, io.MouseDelta.y, vCanvasSize);
+		}
+		if (std::fabs(io.MouseWheel) > 1e-6)
+		{
+			zoom(io.MouseWheel);
+		}
+	}
+
+	void w_ImGuiSelectableOctGrid::drawSceneCPU(const Vector2f &vCanvasPos,
+	                                            const Vector2f &vCanvasSize)
+	{
+		struct ProjectedLine
+		{
+			static void draw(w_ImGuiSelectableOctGrid &viewer, const Vector2f &vCanvasPos,
+			                 const Vector2f &vCanvasSize, ImDrawList *pDraw,
+			                 const IMGUI_VIEWER_OBJ &g, const Vector3f &vA, const Vector3f &vB,
+			                 ImU32 color)
+			{
+				Vector2f a = Vector2f::Zero();
+				Vector2f b = Vector2f::Zero();
+				float dA = 0;
+				float dB = 0;
+				if (!viewer.projectPoint(vA, vCanvasPos, vCanvasSize, &a, &dA))
+				{
+					return;
+				}
+				if (!viewer.projectPoint(vB, vCanvasPos, vCanvasSize, &b, &dB))
+				{
+					return;
+				}
+
+				pDraw->AddLine(ImVec2(a.x(), a.y()), ImVec2(b.x(), b.y()), color,
+				               std::max(1.0f, g.m_matLineWidth * viewer.m_lineScale));
+			}
+		};
+
+		ImDrawList *pDraw = ImGui::GetWindowDrawList();
+
+		snapshotLock();
+		for (const IMGUI_VIEWER_OBJ &g : m_vDrawGO)
+		{
+			auto drawLine = [this, &vCanvasPos, &vCanvasSize, &pDraw, &g]
+			    (const Vector3f &vA, const Vector3f &vB, ImU32 color)
+			{
+				ProjectedLine::draw(*this, vCanvasPos, vCanvasSize, pDraw, g, vA, vB, color);
+			};
+			for (const auto &line : g.lines())
+			{
+				drawLine(line.m_vA, line.m_vB, colU32(line.m_vC));
+			}
+			for (const auto &box : g.m_vBox)
+			{
+				box.forEachEdge(
+				    [&drawLine, &box, &g](const Vector3f &a, const Vector3f &b)
+				    {
+					    drawLine(a, b, colU32(box.m_vC, g.m_matCol.w()));
+				    });
+			}
+
+			for (const IMGUI_VIEWER_POINT &p : g.points())
+			{
+				Vector2f vS = Vector2f::Zero();
+				float d = 0;
+				if (!projectPoint(p.m_vP, vCanvasPos, vCanvasSize, &vS, &d))
+				{
+					continue;
+				}
+
+				float r = std::max(1.0f, g.m_matPointSize * m_pointScale);
+				pDraw->AddCircleFilled(ImVec2(vS.x(), vS.y()), r, colU32(p.m_vC), 8);
+			}
+		}
+		snapshotUnlock();
+	}
+
+	void w_ImGuiSelectableOctGrid::drawSceneGL(const Vector2f &vCanvasPos,
+	                                           const Vector2f &vCanvasSize)
+	{
+		m_vGLCanvasPos = vCanvasPos;
+		m_vGLCanvasSize = vCanvasSize;
+
+		ImDrawList *pDraw = ImGui::GetWindowDrawList();
+		pDraw->AddCallback(drawSceneGLCallback, this);
+		pDraw->AddCallback(ImDrawCallback_ResetRenderState, nullptr);
+	}
+
+#if defined(OKAI_IMGUI_VIEWER_GL)
+	void w_ImGuiSelectableOctGrid::renderSceneGL(
+	    const Vector2f &vCanvasPos, const Vector2f &vCanvasSize)
+	{
+		if (!m_pGLRenderer)
+		{
+			m_pGLRenderer = new ImGuiGLRenderer();
+		}
+		NULL_(m_pGLRenderer);
+
+		IMGUI_VIEWER_GL_FRAME frame;
+		frame.m_vCanvasPos = vCanvasPos;
+		frame.m_vCanvasSize = vCanvasSize;
+		frame.m_camPose = m_camPose;
+		frame.m_camProj = m_camProj;
+		frame.m_pointScale = m_pointScale;
+		frame.m_lineScale = m_lineScale;
+		getCameraBasis(&frame.m_vForward, &frame.m_vRight, &frame.m_vUp);
+
+		snapshotLock();
+		bool bSnapshotReady = m_pGLRenderer->prepareSnapshot(
+		    m_vDrawGO, m_nDrawPoints, m_nDrawLines, m_snapshotVersion);
+		snapshotUnlock();
+
+		if (!bSnapshotReady || !m_pGLRenderer->render(frame))
+		{
+			m_bGpuRender = false;
+		}
+	}
+#else
+	void w_ImGuiSelectableOctGrid::renderSceneGL(const Vector2f &, const Vector2f &)
+	{
+	}
+#endif
+
+	void w_ImGuiSelectableOctGrid::drawSceneGLCallback(const ImDrawList *, const ImDrawCmd *pCmd)
+	{
+		if (!pCmd || !pCmd->UserCallbackData)
+		{
+			return;
+		}
+
+		w_ImGuiSelectableOctGrid *pViewer =
+		    static_cast<w_ImGuiSelectableOctGrid *>(pCmd->UserCallbackData);
+		pViewer->renderSceneGL(pViewer->m_vGLCanvasPos, pViewer->m_vGLCanvasSize);
 	}
 
 	bool w_ImGuiSelectableOctGrid::collectGeometry(const VIEWER_GEOMETRY_SOURCE &source,
@@ -361,327 +753,6 @@ namespace kai
 			box.m_vC = Vector4f(cell.m_vC[0] / 255.f, cell.m_vC[1] / 255.f, cell.m_vC[2] / 255.f,
 			                    cell.m_vC[3] / 255.f);
 			pObj->m_vBox.push_back(box);
-		}
-	}
-
-	void w_ImGuiSelectableOctGrid::updateUI(void)
-	{
-		m_pBackend = createImGuiBackend();
-		if (!m_pBackend ||
-		    !m_pBackend->init(this->getName(), m_vWinSize.x(), m_vWinSize.y(), m_bFullScreen))
-		{
-			if (m_pBackend)
-			{
-				m_pBackend->shutdown();
-				DEL(m_pBackend);
-			}
-
-			if (m_pT)
-			{
-				m_pT->stop();
-			}
-			if (m_pTui)
-			{
-				m_pTui->stop();
-			}
-			return;
-		}
-
-		while (m_pTui->bRun() && !m_pBackend->bClose())
-		{
-			m_pTui->autoFPS();
-			m_pBackend->beginFrame();
-			drawUI();
-
-			float c[4] = {m_vBgCol.x(), m_vBgCol.y(), m_vBgCol.z(), m_vBgCol.w()};
-			m_pBackend->endFrame(c);
-		}
-
-		if (m_pGLRenderer)
-		{
-			m_pGLRenderer->release();
-		}
-		m_pBackend->shutdown();
-		DEL(m_pBackend);
-
-		if (m_pT)
-		{
-			m_pT->stop();
-		}
-		if (m_pTui)
-		{
-			m_pTui->stop();
-		}
-	}
-
-	void w_ImGuiSelectableOctGrid::drawUI(void)
-	{
-		ImGuiViewport *pViewport = ImGui::GetMainViewport();
-		ImGui::SetNextWindowPos(pViewport->WorkPos);
-		ImGui::SetNextWindowSize(pViewport->WorkSize);
-
-		ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration |
-								 ImGuiWindowFlags_NoMove |
-		                         ImGuiWindowFlags_NoSavedSettings |
-		                         ImGuiWindowFlags_NoBringToFrontOnFocus |
-		                         ImGuiWindowFlags_NoNavFocus;
-
-		ImGui::Begin("OpenKAI ImGui 3D Viewer", nullptr, flags);
-
-		ImVec2 canvasPos = ImGui::GetCursorScreenPos();
-		ImVec2 canvasSize = ImGui::GetContentRegionAvail();
-		canvasSize.x = std::max(canvasSize.x, 1.0f);
-		canvasSize.y = std::max(canvasSize.y, 1.0f);
-
-		ImGui::InvisibleButton("viewer_canvas", canvasSize,
-		                       ImGuiButtonFlags_MouseButtonLeft |
-		                           ImGuiButtonFlags_MouseButtonMiddle |
-		                           ImGuiButtonFlags_MouseButtonRight);
-		updateCameraControl(Vector2f(canvasSize.x, canvasSize.y));
-		drawScene(Vector2f(canvasPos.x, canvasPos.y), Vector2f(canvasSize.x, canvasSize.y));
-		ImGui::End();
-
-		if (m_bShowPanel)
-		{
-			drawStatusPanel();
-		}
-	}
-
-	void w_ImGuiSelectableOctGrid::drawStatusPanel(void)
-	{
-		ImGui::SetNextWindowPos(ImVec2(12, 12), ImGuiCond_Once);
-		ImGui::SetNextWindowSize(ImVec2(320, 0), ImGuiCond_Once);
-		ImGui::Begin("Viewer", &m_bShowPanel, ImGuiWindowFlags_AlwaysAutoResize);
-		ImGui::Text("Backend: %s", getImGuiBackendName());
-		ImGui::Text("Update: %.1f FPS", m_pT ? m_pT->getFPS() : 0.0f);
-		ImGui::Text("UI: %.1f FPS", m_pTui ? m_pTui->getFPS() : 0.0f);
-
-		snapshotLock();
-		size_t nGO = m_nDrawObjects;
-		size_t nP = m_nDrawPoints;
-		size_t nL = m_nDrawLines;
-		snapshotUnlock();
-
-		ImGui::Text("Render: %s",
-		            (m_bGpuRender && m_pGLRenderer && m_pGLRenderer->bReady()) ? "GPU" : "CPU");
-		ImGui::Text("Geometry: %zu", nGO);
-		ImGui::Text("Points: %zu", nP);
-		ImGui::Text("Lines: %zu", nL);
-		ImGui::Separator();
-
-		if (ImGui::Button("Reset camera"))
-		{
-			resetCamPose();
-		}
-		ImGui::SameLine();
-		if (ImGui::Button("Auto bound"))
-		{
-			camBound();
-		}
-
-		ImGui::Checkbox("Grid", &m_bShowGrid);
-		ImGui::SliderFloat("Point scale", &m_pointScale, 0.25, 8.0);
-		ImGui::SliderFloat("Line scale", &m_lineScale, 0.25, 8.0);
-		ImGui::ColorEdit4("Background", m_vBgCol.data());
-		ImGui::End();
-	}
-
-	void w_ImGuiSelectableOctGrid::drawScene(const Vector2f &vCanvasPos,
-	                                         const Vector2f &vCanvasSize)
-	{
-		ImDrawList *pDraw = ImGui::GetWindowDrawList();
-		ImVec2 p0(vCanvasPos.x(), vCanvasPos.y());
-		ImVec2 p1(vCanvasPos.x() + vCanvasSize.x(), vCanvasPos.y() + vCanvasSize.y());
-		pDraw->AddRectFilled(p0, p1, colU32(m_vBgCol));
-		pDraw->PushClipRect(p0, p1, true);
-
-		if (m_bAutoBound && camBound())
-		{
-			m_bAutoBound = false;
-		}
-
-		if (m_bShowGrid)
-		{
-			drawGrid(vCanvasPos, vCanvasSize);
-		}
-
-#if defined(OKAI_IMGUI_VIEWER_GL)
-		if (m_bGpuRender)
-		{
-			drawSceneGL(vCanvasPos, vCanvasSize);
-		}
-		else
-		{
-			drawSceneCPU(vCanvasPos, vCanvasSize);
-		}
-#else
-		drawSceneCPU(vCanvasPos, vCanvasSize);
-#endif
-
-		pDraw->PopClipRect();
-	}
-
-	void w_ImGuiSelectableOctGrid::drawSceneCPU(const Vector2f &vCanvasPos,
-	                                            const Vector2f &vCanvasSize)
-	{
-		ImDrawList *pDraw = ImGui::GetWindowDrawList();
-
-		snapshotLock();
-		for (const IMGUI_VIEWER_OBJ &g : m_vDrawGO)
-		{
-			auto drawLine = [this, &vCanvasPos, &vCanvasSize, &pDraw, &g]
-			    (const Vector3f &vA, const Vector3f &vB, ImU32 color)
-			{
-				Vector2f a = Vector2f::Zero();
-				Vector2f b = Vector2f::Zero();
-				float dA = 0;
-				float dB = 0;
-				if (!projectPoint(vA, vCanvasPos, vCanvasSize, &a, &dA))
-				{
-					return;
-				}
-				if (!projectPoint(vB, vCanvasPos, vCanvasSize, &b, &dB))
-				{
-					return;
-				}
-
-				pDraw->AddLine(ImVec2(a.x(), a.y()), ImVec2(b.x(), b.y()),
-							   color,
-				               std::max(1.0f, g.m_matLineWidth * m_lineScale));
-			};
-			for (const auto &line : g.lines())
-			{
-				drawLine(line.m_vA, line.m_vB, colU32(line.m_vC));
-			}
-			for (const auto &box : g.m_vBox)
-			{
-				box.forEachEdge(
-				    [&drawLine, &box, &g](const Vector3f &a, const Vector3f &b)
-				    {
-					    drawLine(a, b, colU32(box.m_vC, g.m_matCol.w()));
-				    });
-			}
-
-			for (const IMGUI_VIEWER_POINT &p : g.points())
-			{
-				Vector2f vS = Vector2f::Zero();
-				float d = 0;
-				if (!projectPoint(p.m_vP, vCanvasPos, vCanvasSize, &vS, &d))
-				{
-					continue;
-				}
-
-				float r = std::max(1.0f, g.m_matPointSize * m_pointScale);
-				pDraw->AddCircleFilled(ImVec2(vS.x(), vS.y()), r, colU32(p.m_vC), 8);
-			}
-		}
-		snapshotUnlock();
-	}
-
-	void w_ImGuiSelectableOctGrid::drawSceneGL(const Vector2f &vCanvasPos,
-	                                           const Vector2f &vCanvasSize)
-	{
-		m_vGLCanvasPos = vCanvasPos;
-		m_vGLCanvasSize = vCanvasSize;
-
-		ImDrawList *pDraw = ImGui::GetWindowDrawList();
-		pDraw->AddCallback(drawSceneGLCallback, this);
-		pDraw->AddCallback(ImDrawCallback_ResetRenderState, nullptr);
-	}
-
-	void w_ImGuiSelectableOctGrid::drawSceneGLCallback(const ImDrawList *, const ImDrawCmd *pCmd)
-	{
-		if (!pCmd || !pCmd->UserCallbackData)
-		{
-			return;
-		}
-
-		w_ImGuiSelectableOctGrid *pViewer =
-		    static_cast<w_ImGuiSelectableOctGrid *>(pCmd->UserCallbackData);
-		pViewer->renderSceneGL(pViewer->m_vGLCanvasPos, pViewer->m_vGLCanvasSize);
-	}
-
-#if defined(OKAI_IMGUI_VIEWER_GL)
-	void w_ImGuiSelectableOctGrid::renderSceneGL(
-	    const Vector2f &vCanvasPos, const Vector2f &vCanvasSize)
-	{
-		if (!m_pGLRenderer)
-		{
-			m_pGLRenderer = new ImGuiGLRenderer();
-		}
-		NULL_(m_pGLRenderer);
-
-		IMGUI_VIEWER_GL_FRAME frame;
-		frame.m_vCanvasPos = vCanvasPos;
-		frame.m_vCanvasSize = vCanvasSize;
-		frame.m_camPose = m_camPose;
-		frame.m_camProj = m_camProj;
-		frame.m_pointScale = m_pointScale;
-		frame.m_lineScale = m_lineScale;
-		getCameraBasis(&frame.m_vForward, &frame.m_vRight, &frame.m_vUp);
-
-		snapshotLock();
-		bool bSnapshotReady = m_pGLRenderer->prepareSnapshot(
-		    m_vDrawGO, m_nDrawPoints, m_nDrawLines, m_snapshotVersion);
-		snapshotUnlock();
-
-		if (!bSnapshotReady || !m_pGLRenderer->render(frame))
-		{
-			m_bGpuRender = false;
-		}
-	}
-#else
-	void w_ImGuiSelectableOctGrid::renderSceneGL(const Vector2f &, const Vector2f &)
-	{
-	}
-#endif
-
-	void w_ImGuiSelectableOctGrid::drawGrid(const Vector2f &vCanvasPos, const Vector2f &vCanvasSize)
-	{
-		ImDrawList *pDraw = ImGui::GetWindowDrawList();
-		const float r = 10.0;
-		const ImU32 c = IM_COL32(70, 75, 82, 180);
-
-		for (int i = -10; i <= 10; i++)
-		{
-			Vector2f a = Vector2f::Zero();
-			Vector2f b = Vector2f::Zero();
-			float dA = 0;
-			float dB = 0;
-			if (projectPoint(Vector3f(i, -r, 0), vCanvasPos, vCanvasSize, &a, &dA) &&
-			    projectPoint(Vector3f(i, r, 0), vCanvasPos, vCanvasSize, &b, &dB))
-			{
-				pDraw->AddLine(ImVec2(a.x(), a.y()), ImVec2(b.x(), b.y()), c, 1.0);
-			}
-
-			if (projectPoint(Vector3f(-r, i, 0), vCanvasPos, vCanvasSize, &a, &dA) &&
-			    projectPoint(Vector3f(r, i, 0), vCanvasPos, vCanvasSize, &b, &dB))
-			{
-				pDraw->AddLine(ImVec2(a.x(), a.y()), ImVec2(b.x(), b.y()), c, 1.0);
-			}
-		}
-	}
-
-	void w_ImGuiSelectableOctGrid::updateCameraControl(const Vector2f &vCanvasSize)
-	{
-		if (!ImGui::IsItemHovered())
-		{
-			return;
-		}
-
-		ImGuiIO &io = ImGui::GetIO();
-		if (ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-		{
-			orbit(io.MouseDelta.x * m_sOrbit, io.MouseDelta.y * m_sOrbit);
-		}
-		if (ImGui::IsMouseDragging(ImGuiMouseButton_Right) ||
-		    ImGui::IsMouseDragging(ImGuiMouseButton_Middle))
-		{
-			pan(io.MouseDelta.x, io.MouseDelta.y, vCanvasSize);
-		}
-		if (std::fabs(io.MouseWheel) > 1e-6)
-		{
-			zoom(io.MouseWheel);
 		}
 	}
 
@@ -846,38 +917,26 @@ namespace kai
 		Vector3f vMin(FLT_MAX, FLT_MAX, FLT_MAX);
 		Vector3f vMax(-FLT_MAX, -FLT_MAX, -FLT_MAX);
 
-		auto expand = [&vMin, &vMax, &bFound](const Vector3f &p)
-		{
-			IF_(!bFinite(p));
-
-			vMin.x() = std::min(vMin.x(), p.x());
-			vMin.y() = std::min(vMin.y(), p.y());
-			vMin.z() = std::min(vMin.z(), p.z());
-			vMax.x() = std::max(vMax.x(), p.x());
-			vMax.y() = std::max(vMax.y(), p.y());
-			vMax.z() = std::max(vMax.z(), p.z());
-			bFound = true;
-		};
 
 		for (const IMGUI_VIEWER_OBJ &g : vGO)
 		{
 			for (const IMGUI_VIEWER_POINT &p : g.points())
 			{
-				expand(p.m_vP);
+				expandBounds(vMin, vMax, bFound, p.m_vP);
 			}
 
 			for (const IMGUI_VIEWER_LINE &l : g.lines())
 			{
-				expand(l.m_vA);
-				expand(l.m_vB);
+				expandBounds(vMin, vMax, bFound, l.m_vA);
+				expandBounds(vMin, vMax, bFound, l.m_vB);
 			}
 			for (const auto &box : g.m_vBox)
 			{
 				Vector3f center = box.m_vCenter;
 				Vector3f half = box.m_vSize;
 				half *= 0.5f;
-				expand(center - half);
-				expand(center + half);
+				expandBounds(vMin, vMax, bFound, center - half);
+				expandBounds(vMin, vMax, bFound, center + half);
 			}
 		}
 
@@ -894,51 +953,6 @@ namespace kai
 		updateCamPose();
 
 		return true;
-	}
-
-	void w_ImGuiSelectableOctGrid::resetCamPose(void)
-	{
-		this->w_GeometryViewerBase::resetCamPose();
-	}
-
-	void w_ImGuiSelectableOctGrid::setCamPose(const GVIEWER_CAM_POSE &camPose)
-	{
-		this->w_GeometryViewerBase::setCamPose(camPose);
-	}
-
-	GVIEWER_CAM_POSE w_ImGuiSelectableOctGrid::getCamPose(void)
-	{
-		return this->w_GeometryViewerBase::getCamPose();
-	}
-
-	void w_ImGuiSelectableOctGrid::setCamProj(const GVIEWER_CAM_PROJ &camProj)
-	{
-		this->w_GeometryViewerBase::setCamProj(camProj);
-	}
-
-	GVIEWER_CAM_PROJ w_ImGuiSelectableOctGrid::getCamProj(void)
-	{
-		return this->w_GeometryViewerBase::getCamProj();
-	}
-
-	void w_ImGuiSelectableOctGrid::updateCamProj(void)
-	{
-		IF_(!this->w_GeometryViewerBase::check());
-
-		if (m_camProj.m_fov < 1.0f)
-		{
-			m_camProj.m_fov = 1.0f;
-		}
-	}
-
-	void w_ImGuiSelectableOctGrid::updateCamPose(void)
-	{
-		IF_(!this->w_GeometryViewerBase::check());
-
-		if (m_camPose.m_vUp.norm() <= 1e-6)
-		{
-			m_camPose.m_vUp = Vector3f(0, 1, 0);
-		}
 	}
 
 	void w_ImGuiSelectableOctGrid::snapshotLock(void)

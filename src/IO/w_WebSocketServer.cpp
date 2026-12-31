@@ -21,34 +21,58 @@ namespace kai
 	namespace websocket = beast::websocket;
 	using Tcp = net::ip::tcp;
 
+	template <class Session>
+	static void completeWrite(const std::shared_ptr<Session> &self,
+	                          const std::shared_ptr<std::promise<bool>> &result,
+	                          const beast::error_code &error)
+	{
+		self->m_writeTimeout.cancel();
+		if (self->m_pending == result)
+		{
+			result->set_value(!error);
+			self->m_pending.reset();
+		}
+		if (error)
+		{
+			self->close();
+		}
+	}
+
+	template <class Backend>
+	static void startSession(Backend &backend, Tcp::socket &socket)
+	{
+		const uint64_t id = ++backend.m_nextClient;
+		auto session = std::make_shared<typename Backend::Session>(backend, id, std::move(socket));
+		backend.m_sessions.emplace(id, session);
+		session->accept();
+	}
+
+	template <class Backend>
+	static void sendToClient(Backend *pBackend, uint64_t client, vector<uint8_t> &bytes,
+	                         bool binary, const std::shared_ptr<std::promise<bool>> &result)
+	{
+		auto session = pBackend->m_sessions.find(client);
+		if (session == pBackend->m_sessions.end())
+		{
+			result->set_value(false);
+		}
+		else
+		{
+			session->second->send(std::move(bytes), binary, result);
+		}
+	}
+
 	// All socket operations run on the read worker. The write worker waits for
 	// completion without blocking receives, and can stop during a stalled send.
 	struct w_WebSocketServer::Backend
 	{
 		struct Session;
-		w_WebSocketServer &m_owner;
-		net::io_context m_io{1};
-		Tcp::acceptor m_listener{m_io};
-		net::steady_timer m_acceptRetry{m_io};
-		std::unordered_map<uint64_t, std::shared_ptr<Session>> m_sessions;
-		uint64_t m_nextClient = 0;
-
 		explicit Backend(w_WebSocketServer &server) : m_owner(server)
 		{
 		}
 
 		struct Session : std::enable_shared_from_this<Session>
 		{
-			Backend &m_backend;
-			const uint64_t m_id;
-			websocket::stream<beast::tcp_stream, false> m_socket;
-			beast::flat_buffer m_input;
-			net::steady_timer m_writeTimeout;
-			vector<uint8_t> m_output;
-			std::shared_ptr<std::promise<bool>> m_pending;
-			bool m_closed = false;
-			bool m_waitingRead = false;
-
 			Session(Backend &server, uint64_t client, Tcp::socket stream)
 			    : m_backend(server), m_id(client), m_socket(std::move(stream)),
 			      m_writeTimeout(server.m_io)
@@ -161,18 +185,19 @@ namespace kai
 				    net::buffer(m_output),
 				    [self = shared_from_this(), result](beast::error_code error, size_t)
 				    {
-					    self->m_writeTimeout.cancel();
-					    if (self->m_pending == result)
-					    {
-						    result->set_value(!error);
-						    self->m_pending.reset();
-					    }
-					    if (error)
-					    {
-						    self->close();
-					    }
+					    completeWrite(self, result, error);
 				    });
 			}
+
+			Backend &m_backend;
+			const uint64_t m_id;
+			websocket::stream<beast::tcp_stream, false> m_socket;
+			beast::flat_buffer m_input;
+			net::steady_timer m_writeTimeout;
+			vector<uint8_t> m_output;
+			std::shared_ptr<std::promise<bool>> m_pending;
+			bool m_closed = false;
+			bool m_waitingRead = false;
 		};
 
 		bool open(string &error)
@@ -224,10 +249,7 @@ namespace kai
 				    if (!error && (m_owner.m_nClientMax < 0 ||
 				                   m_sessions.size() < static_cast<size_t>(m_owner.m_nClientMax)))
 				    {
-					    const uint64_t id = ++m_nextClient;
-					    auto session = std::make_shared<Session>(*this, id, std::move(socket));
-					    m_sessions.emplace(id, session);
-					    session->accept();
+					    startSession(*this, socket);
 				    }
 				    if (!m_listener.is_open())
 				    {
@@ -264,6 +286,13 @@ namespace kai
 			}
 			m_io.stop();
 		}
+
+		w_WebSocketServer &m_owner;
+		net::io_context m_io{1};
+		Tcp::acceptor m_listener{m_io};
+		net::steady_timer m_acceptRetry{m_io};
+		std::unordered_map<uint64_t, std::shared_ptr<Session>> m_sessions;
+		uint64_t m_nextClient = 0;
 	};
 
 	w_WebSocketServer::w_WebSocketServer()
@@ -376,96 +405,27 @@ namespace kai
 		m_ioStatus = io_closed;
 	}
 
-	void w_WebSocketServer::updateW(void)
+	void w_WebSocketServer::console(void *pConsole)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			if (!m_pT->bRun())
-			{
-				break;
-			}
-
-			vector<std::shared_ptr<WSClient>> vClient;
-			{
-				std::lock_guard<std::mutex> lock(m_clientMutex);
-				vClient = m_vClient;
-			}
-			if (m_pBpStreamin && !vClient.empty())
-			{
-				vector<BYTE_PACKET> vBp;
-				m_pBpStreamin->get(vBp, m_tLastBpStreamIn);
-				for (const BYTE_PACKET &bp : vBp)
-				{
-					if (!m_pT->bRun() || !sendPacket(vClient.front()->m_wsConn, bp))
-					{
-						break;
-					}
-					m_tLastBpStreamIn = bp.m_tStamp;
-				}
-			}
-
-			for (const auto &pClient : vClient)
-			{
-				w_WebSocket *pWS = pClient->m_pWS;
-				if (!pWS->bOpen())
-				{
-					continue;
-				}
-				d_BytePacketStream *pStreamin = pWS->getBytePacketStreamIn();
-				if (!pStreamin)
-				{
-					continue;
-				}
-
-				vector<BYTE_PACKET> vBp;
-				pStreamin->get(vBp, pClient->m_tLastBpStreamIn);
-				for (const BYTE_PACKET &bp : vBp)
-				{
-					if (!m_pT->bRun() || !sendPacket(pClient->m_wsConn, bp))
-					{
-						break;
-					}
-					pClient->m_tLastBpStreamIn = bp.m_tStamp;
-				}
-			}
-		}
+		NULL_(pConsole);
+		this->w_IOBase::console(pConsole);
+		(static_cast<w_Console *>(pConsole))->addMsg("nClients: " + i2str(nClient()), 1);
 	}
 
-	bool w_WebSocketServer::sendClient(uint64_t client, const BYTE_PACKET &bp, bool binary)
+	int w_WebSocketServer::nClient(void)
 	{
-		std::shared_ptr<Backend> backend;
+		std::lock_guard<std::mutex> lock(m_clientMutex);
+		return m_vClient.size();
+	}
+
+	w_WebSocket *w_WebSocketServer::getClient(int i)
+	{
+		std::lock_guard<std::mutex> lock(m_clientMutex);
+		if (i < 0 || static_cast<size_t>(i) >= m_vClient.size())
 		{
-			std::lock_guard<std::mutex> lock(m_backendMutex);
-			backend = m_backend;
+			return nullptr;
 		}
-		if (!backend)
-		{
-			return false;
-		}
-		auto result = std::make_shared<std::promise<bool>>();
-		auto completed = result->get_future();
-		net::post(backend->m_io,
-		          [pBackend = backend.get(), client, bytes = bp.m_vB, binary, result]() mutable
-		          {
-			          auto session = pBackend->m_sessions.find(client);
-			          if (session == pBackend->m_sessions.end())
-			          {
-				          result->set_value(false);
-			          }
-			          else
-			          {
-				          session->second->send(std::move(bytes), binary, result);
-			          }
-		          });
-		while (m_pT->bRun())
-		{
-			if (completed.wait_for(std::chrono::milliseconds(20)) == std::future_status::ready)
-			{
-				return completed.get();
-			}
-		}
-		return false;
+		return m_vClient[i]->m_pWS;
 	}
 
 	bool w_WebSocketServer::sendPacket(uint64_t client, const BYTE_PACKET &bp)
@@ -500,50 +460,32 @@ namespace kai
 		return bSent;
 	}
 
-	void w_WebSocketServer::updateR(void)
+	bool w_WebSocketServer::sendClient(uint64_t client, const BYTE_PACKET &bp, bool binary)
 	{
-		while (m_pTr->bRun())
+		std::shared_ptr<Backend> backend;
 		{
-			auto backend = std::make_shared<Backend>(*this);
-			string error;
-			if (!backend->open(error))
-			{
-				LOG_E("WebSocket listener: " + error);
-				m_pTr->sleepT(kNsPerSec);
-				continue;
-			}
-			{
-				std::lock_guard<std::mutex> lock(m_backendMutex);
-				m_backend = backend;
-			}
-			m_ioStatus = io_opened;
-			while (m_pTr->bRun() && !backend->m_io.stopped())
-			{
-				backend->m_io.run_for(std::chrono::milliseconds(20));
-			}
-			backend->close();
-			{
-				std::lock_guard<std::mutex> lock(m_backendMutex);
-				m_backend.reset();
-			}
-			m_ioStatus = io_closed;
+			std::lock_guard<std::mutex> lock(m_backendMutex);
+			backend = m_backend;
 		}
-	}
-
-	int w_WebSocketServer::nClient(void)
-	{
-		std::lock_guard<std::mutex> lock(m_clientMutex);
-		return m_vClient.size();
-	}
-
-	w_WebSocket *w_WebSocketServer::getClient(int i)
-	{
-		std::lock_guard<std::mutex> lock(m_clientMutex);
-		if (i < 0 || static_cast<size_t>(i) >= m_vClient.size())
+		if (!backend)
 		{
-			return nullptr;
+			return false;
 		}
-		return m_vClient[i]->m_pWS;
+		auto result = std::make_shared<std::promise<bool>>();
+		auto completed = result->get_future();
+		net::post(backend->m_io,
+		          [pBackend = backend.get(), client, bytes = bp.m_vB, binary, result]() mutable
+		          {
+			          sendToClient(pBackend, client, bytes, binary, result);
+		          });
+		while (m_pT->bRun())
+		{
+			if (completed.wait_for(std::chrono::milliseconds(20)) == std::future_status::ready)
+			{
+				return completed.get();
+			}
+		}
+		return false;
 	}
 
 	void w_WebSocketServer::cbOpen(uint64_t client, const string &addr, const string &port)
@@ -651,11 +593,90 @@ namespace kai
 		return nullptr;
 	}
 
-	void w_WebSocketServer::console(void *pConsole)
+	void w_WebSocketServer::updateW(void)
 	{
-		NULL_(pConsole);
-		this->w_IOBase::console(pConsole);
-		(static_cast<w_Console *>(pConsole))->addMsg("nClients: " + i2str(nClient()), 1);
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			if (!m_pT->bRun())
+			{
+				break;
+			}
+
+			vector<std::shared_ptr<WSClient>> vClient;
+			{
+				std::lock_guard<std::mutex> lock(m_clientMutex);
+				vClient = m_vClient;
+			}
+			if (m_pBpStreamin && !vClient.empty())
+			{
+				vector<BYTE_PACKET> vBp;
+				m_pBpStreamin->get(vBp, m_tLastBpStreamIn);
+				for (const BYTE_PACKET &bp : vBp)
+				{
+					if (!m_pT->bRun() || !sendPacket(vClient.front()->m_wsConn, bp))
+					{
+						break;
+					}
+					m_tLastBpStreamIn = bp.m_tStamp;
+				}
+			}
+
+			for (const auto &pClient : vClient)
+			{
+				w_WebSocket *pWS = pClient->m_pWS;
+				if (!pWS->bOpen())
+				{
+					continue;
+				}
+				d_BytePacketStream *pStreamin = pWS->getBytePacketStreamIn();
+				if (!pStreamin)
+				{
+					continue;
+				}
+
+				vector<BYTE_PACKET> vBp;
+				pStreamin->get(vBp, pClient->m_tLastBpStreamIn);
+				for (const BYTE_PACKET &bp : vBp)
+				{
+					if (!m_pT->bRun() || !sendPacket(pClient->m_wsConn, bp))
+					{
+						break;
+					}
+					pClient->m_tLastBpStreamIn = bp.m_tStamp;
+				}
+			}
+		}
+	}
+
+	void w_WebSocketServer::updateR(void)
+	{
+		while (m_pTr->bRun())
+		{
+			auto backend = std::make_shared<Backend>(*this);
+			string error;
+			if (!backend->open(error))
+			{
+				LOG_E("WebSocket listener: " + error);
+				m_pTr->sleepT(kNsPerSec);
+				continue;
+			}
+			{
+				std::lock_guard<std::mutex> lock(m_backendMutex);
+				m_backend = backend;
+			}
+			m_ioStatus = io_opened;
+			while (m_pTr->bRun() && !backend->m_io.stopped())
+			{
+				backend->m_io.run_for(std::chrono::milliseconds(20));
+			}
+			backend->close();
+			{
+				std::lock_guard<std::mutex> lock(m_backendMutex);
+				m_backend.reset();
+			}
+			m_ioStatus = io_closed;
+		}
 	}
 
 }

@@ -344,6 +344,85 @@ namespace kai
 			}
 			return true;
 		}
+
+		void selectDependentControls(const json &changed, json &selectedKeys, const char *trigger,
+		                             std::initializer_list<const char *> keys)
+		{
+			if (changed.contains(trigger))
+			{
+				for (const char *key : keys)
+				{
+					selectedKeys[key] = true;
+				}
+			}
+		}
+
+		template <class T>
+		void restoreFailedControl(const std::initializer_list<const char *> &keys,
+		                          const json &before, const char *key, T &value)
+		{
+			for (const char *failed : keys)
+			{
+				if (string(key) == failed)
+				{
+					value = before[key].get<std::decay_t<decltype(value)>>();
+				}
+			}
+		}
+
+		template <class Setter>
+		void applyControl(bool all, const json &selectedKeys, json &errors, ScCtrl &controls,
+		                  const json &before, std::initializer_list<const char *> &keys,
+		                  bool active, Setter &setter)
+		{
+			bool selected = all;
+			for (const char *key : keys)
+			{
+				selected |= selectedKeys.contains(key);
+			}
+			if (!selected || !active || setter())
+			{
+				return;
+			}
+			for (const char *key : keys)
+			{
+				errors[key] = "Device rejected this value or does not support this control";
+			}
+			visitScControls(controls,
+			                [&keys, &before](const char *key, auto &value, const char *)
+			                {
+				                restoreFailedControl(keys, before, key, value);
+			                });
+		}
+
+		template <class Stored, class Entries, class Setter>
+		void applyIndexedControls(bool all, const json &selectedKeys, const json &before,
+		                          json &errors, const char *key, bool active, Stored &stored,
+		                          const Entries &entries, Setter &setter)
+		{
+			if ((!all && !selectedKeys.contains(key)) || !active)
+			{
+				return;
+			}
+			const auto previous = before[key].get<std::decay_t<decltype(stored)>>();
+			for (const auto &entry : entries)
+			{
+				if (setter(entry.first, entry.second))
+				{
+					continue;
+				}
+				errors[key] = "Device rejected one or more indexed values";
+				const auto old = previous.find(entry.first);
+				if (old == previous.end())
+				{
+					stored.erase(entry.first);
+				}
+				else
+				{
+					stored[entry.first] = old->second;
+				}
+			}
+		}
 	}
 
 	w_Scepter::w_Scepter()
@@ -426,174 +505,74 @@ namespace kai
 		return true;
 	}
 
-	json w_Scepter::configValues(void)
+	bool w_Scepter::start(void)
 	{
-		json j = {{"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIR", m_bIR},
-		          {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB}, {"pclStride", m_pclStride},
-		          {"pclColorMaxAgeMs", m_pclColorMaxAgeMs}, {"dScale", m_dScale}};
-		visitScControls(m_scCtrl,
-		                [&j](const char *key, auto &value, const char *)
-		                {
-			                j[key] = value;
-		                });
-		return j;
+		NULL_F(m_pT);
+		NULL_F(m_pTpp);
+
+		IF_F(!m_pT->startThread(getUpdate, this));
+		return m_pTpp->startThread(getTPP, this);
 	}
 
-	json w_Scepter::controlSchema(void)
+	bool w_Scepter::check(void)
 	{
-		json schema = json::array();
-		for (const char *key : {"bRGB", "bDepth", "bIR", "bPCL", "bPCLRGB"})
-		{
-			schema.push_back(scFieldSpec(key, false, "Streams and point cloud"));
-		}
-		json stride = scFieldSpec("pclStride", static_cast<uint16_t>(1), "Streams and point cloud");
-		stride["min"] = 1;
-		schema.push_back(stride);
-		json colorAge = scFieldSpec("pclColorMaxAgeMs", 1000, "Streams and point cloud");
-		colorAge["max"] = 10000;
-		colorAge["hint"] =
-		    "Reuse aligned color for at most this many milliseconds; 0 requires the same capture. Depth keeps updating when color expires.";
-		schema.push_back(colorAge);
-		schema.push_back(scFieldSpec("dScale", 1.0f, "Streams and point cloud"));
-		visitScControls(m_scCtrl,
-		                [&schema](const char *key, auto &value, const char *category)
-		                {
-			                schema.push_back(scFieldSpec(key, value, category));
-		                });
-		return schema;
+		return this->w_RGBDBase::check();
 	}
 
-	bool w_Scepter::applyConfig(const json &patch, bool device, json &errors)
+	void w_Scepter::jsonCmd(const json &j, void *pJSONBase)
 	{
-		errors = json::object();
-		if (!patch.is_object())
+		auto *transport = static_cast<w_JSONBase *>(pJSONBase);
+		if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
 		{
-			errors["config"] = "Expected a JSON object";
-			return false;
+			return;
 		}
-		json specs = json::object();
-		for (const auto &spec : controlSchema())
+
+		const string cmd = j["cmd"].get<string>();
+		if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig")
 		{
-			specs[spec["key"].get<string>()] = spec;
+			return;
 		}
-		for (auto it = patch.begin(); it != patch.end(); ++it)
+
+		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
+
+		if (j.contains("requestId"))
 		{
+			reply["requestId"] = j["requestId"];
+		}
+		{
+			auto lock = lockScForWork();
 			try
 			{
-				if (!specs.contains(it.key()))
+				if (cmd == "setConfig")
 				{
-					throw std::invalid_argument("Unknown parameter");
+					json errors;
+					reply["bSuccess"] = applyConfig(j.value("config", json()), true, errors);
+					reply["errors"] = errors;
 				}
-				validateScValue(it.value(), specs[it.key()]);
+				else if (cmd == "saveConfig")
+				{
+					reply["bSuccess"] = saveConfig(true);
+					if (!reply["bSuccess"].get<bool>())
+					{
+						reply["error"] = "Could not save the launch configuration";
+					}
+				}
+				if (cmd == "getConfig")
+				{
+					reply["schema"] = controlSchema();
+				}
 			}
 			catch (const std::exception &e)
 			{
-				errors[it.key()] = e.what();
+				reply["bSuccess"] = false;
+				reply["error"] = e.what();
 			}
-		}
-		IF_F(!errors.empty());
-		if (device && !m_bOpened)
-		{
-			errors["device"] = "Camera is not open";
-			return false;
+			reply["config"] = configValues();
+			reply["deviceOpen"] = m_bOpened;
 		}
 
-		ScCtrl candidate = m_scCtrl;
-		visitScControls(candidate,
-		                [&patch](const char *key, auto &value, const char *)
-		                {
-			                if (patch.contains(key))
-			                {
-				                value = patch[key].get<std::decay_t<decltype(value)>>();
-			                }
-		                });
-		// HDR and auto ToF exposure are mutually exclusive. Selecting either mode
-		// updates the paired control in the reply and in the complete saved snapshot.
-		json changed = patch;
-		if (patch.value("scHDR", false))
-		{
-			candidate.m_bAutoExposureToF = false;
-			changed["scAutoExposureToF"] = false;
-		}
-		else if (patch.value("scAutoExposureToF", false))
-		{
-			candidate.m_bHDR = false;
-			changed["scHDR"] = false;
-		}
-		// Keep a full-frame AEC ROI full-frame when changing color resolution.
-		if (m_scCtrl.m_aecROIRGBOrigin.x == 0 && m_scCtrl.m_aecROIRGBOrigin.y == 0 &&
-		    m_scCtrl.m_aecROIRGBSize.width == m_scCtrl.m_resolutionRGB.width &&
-		    m_scCtrl.m_aecROIRGBSize.height == m_scCtrl.m_resolutionRGB.height)
-		{
-			if (patch.contains("scColorWidth") && !patch.contains("scColorAECROIWidth"))
-			{
-				candidate.m_aecROIRGBSize.width = candidate.m_resolutionRGB.width;
-				changed["scColorAECROIWidth"] = candidate.m_aecROIRGBSize.width;
-			}
-			if (patch.contains("scColorHeight") && !patch.contains("scColorAECROIHeight"))
-			{
-				candidate.m_aecROIRGBSize.height = candidate.m_resolutionRGB.height;
-				changed["scColorAECROIHeight"] = candidate.m_aecROIRGBSize.height;
-			}
-		}
-		if (static_cast<uint32_t>(candidate.m_aecROIRGBOrigin.x) + candidate.m_aecROIRGBSize.width >
-		        candidate.m_resolutionRGB.width ||
-		    static_cast<uint32_t>(candidate.m_aecROIRGBOrigin.y) +
-		            candidate.m_aecROIRGBSize.height >
-		        candidate.m_resolutionRGB.height)
-		{
-			errors["scColorAECROIWidth"] = "Color AEC ROI must fit inside the color resolution";
-			return false;
-		}
-		bool restart = false;
-		for (auto it = changed.begin(); it != changed.end(); ++it)
-		{
-			if (specs[it.key()].value("restart", false))
-			{
-				restart = true;
-			}
-		}
-		if (device && restart && scStopStream(m_scDevHandle) != SC_OK)
-		{
-			errors["device"] = "Could not stop capture to change stream settings";
-			return false;
-		}
-		if (device)
-		{
-			clearScFrames();
-			applyScControls(candidate, changed, false, errors);
-			if (restart)
-			{
-				if (scGetSensorIntrinsicParameters(m_scDevHandle, SC_TOF_SENSOR, &m_scCamParams) !=
-				    SC_OK)
-				{
-					errors["calibration"] = "Could not refresh camera calibration";
-				}
-				if (scStartStream(m_scDevHandle) != SC_OK)
-				{
-					errors["device"] = "Could not restart camera capture";
-					close();
-				}
-			}
-		}
-		else
-		{
-			m_scCtrl = candidate;
-			m_btRGB = candidate.m_bTransformRGBToDepth;
-			m_btDepth = candidate.m_bTransformDepthToRGB;
-			m_vSizeD = Vector2i(candidate.m_resolutionToF.width, candidate.m_resolutionToF.height);
-			m_vSizeRGB =
-			    Vector2i(candidate.m_resolutionRGB.width, candidate.m_resolutionRGB.height);
-		}
-		jKv(patch, "bRGB", m_bRGB);
-		jKv(patch, "bDepth", m_bDepth);
-		jKv(patch, "bIR", m_bIR);
-		jKv(patch, "bPCL", m_bPCL);
-		jKv(patch, "bPCLRGB", m_bPCLRGB);
-		jKv(patch, "pclStride", m_pclStride);
-		jKv(patch, "dScale", m_dScale);
-		jKv(patch, "pclColorMaxAgeMs", m_pclColorMaxAgeMs);
-		return errors.empty();
+		// Sending may block; never hold up capture on the command transport.
+		transport->sendJson(reply);
 	}
 
 	bool w_Scepter::saveConfig(bool bExport)
@@ -605,325 +584,6 @@ namespace kai
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
-	}
-
-	ScCtrl w_Scepter::getCamCtrl(void)
-	{
-		return m_scCtrl;
-	}
-
-	bool w_Scepter::setCamCtrl(const ScCtrl &camCtrl)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
-		ScCtrl candidate = camCtrl;
-		json patch = json::object();
-		json errors;
-		visitScControls(candidate,
-		                [&patch](const char *key, auto &value, const char *)
-		                {
-			                patch[key] = value;
-		                });
-		IF_F(!applyConfig(patch, m_bOpened, errors));
-		if (camCtrl.m_hotPlugCallback != m_scCtrl.m_hotPlugCallback ||
-		    camCtrl.m_pHotPlugUserData != m_scCtrl.m_pHotPlugUserData)
-		{
-			return setHotPlugStatusCallback(camCtrl.m_hotPlugCallback, camCtrl.m_pHotPlugUserData);
-		}
-		return true;
-	}
-
-	void w_Scepter::applyScControls(const ScCtrl &requested, const json &changed, bool all,
-	                                json &errors)
-	{
-		// Setters cache their requested value before calling the SDK. On failure,
-		// restore that control's previous value so the browser sees accepted state.
-		const json before = configValues();
-		const ScCtrl c = requested; // callers may pass m_scCtrl itself
-		m_scCtrl = c;
-		if (!c.m_paramsJsonFile.empty() && changed.contains("scParamsJsonFile"))
-		{
-			all = true;
-		}
-		json selectedKeys = changed;
-		auto dependent = [&changed, &selectedKeys]
-		    (const char *trigger, std::initializer_list<const char *> keys)
-		{
-			if (changed.contains(trigger))
-			{
-				for (const char *key : keys)
-				{
-					selectedKeys[key] = true;
-				}
-			}
-		};
-		dependent("scWorkMode", {"scSoftwareTriggerFrameCount", "scHWTriggerWidth"});
-		dependent("scAutoExposureToF", {"scExposureTimeToF"});
-		dependent("scHDR", {"scHDRExposureTimes"});
-		dependent("scWDR", {"scWDRExposureTimes"});
-		dependent("scAutoExposureRGB", {"scExposureTimeRGB", "scColorGain",
-		                                "scColorAECMaxExposureTime", "scColorAECROIX"});
-		dependent("scAIModuleEnabled", {"scAIModuleWorkMode", "scAIModuleParams",
-		                                "scAIModuleInputFrames", "scAIModulePreviewFrames"});
-		dependent("scDHCPEnabled", {"scDeviceIPAddr", "scDeviceSubnetMask"});
-		auto apply = [&all, &selectedKeys, &errors, this, &before]
-		    (std::initializer_list<const char *> keys, bool active, auto setter)
-		{
-			bool selected = all;
-			for (const char *key : keys)
-			{
-				selected |= selectedKeys.contains(key);
-			}
-			if (!selected || !active || setter())
-			{
-				return;
-			}
-			for (const char *key : keys)
-			{
-				errors[key] = "Device rejected this value or does not support this control";
-			}
-			visitScControls(m_scCtrl,
-			                [&keys, &before](const char *key, auto &value, const char *)
-			                {
-				                for (const char *failed : keys)
-				                {
-					                if (string(key) == failed)
-					                {
-						                value = before[key].get<std::decay_t<decltype(value)>>();
-					                }
-				                }
-			                });
-		};
-		// Indexed controls can fail independently. Keep successful entries and
-		// restore only the rejected index, rather than undoing the whole cache.
-		auto applyEntries =
-		    [&all, &selectedKeys, &before, &errors]
-		        (const char *key, bool active, auto &stored, const auto &entries, auto setter)
-		{
-			if ((!all && !selectedKeys.contains(key)) || !active)
-			{
-				return;
-			}
-			const auto previous = before[key].get<std::decay_t<decltype(stored)>>();
-			for (const auto &entry : entries)
-			{
-				if (setter(entry.first, entry.second))
-				{
-					continue;
-				}
-				errors[key] = "Device rejected one or more indexed values";
-				const auto old = previous.find(entry.first);
-				if (old == previous.end())
-				{
-					stored.erase(entry.first);
-				}
-				else
-				{
-					stored[entry.first] = old->second;
-				}
-			}
-		};
-		apply({"scParamsJsonFile"}, !c.m_paramsJsonFile.empty(),
-		      [this, &c]
-		      {
-			      return setParamsByJson(c.m_paramsJsonFile);
-		      });
-		apply({"scFrameRate"}, true,
-		      [this, &c]
-		      {
-			      return setFrameRate(c.m_frameRate);
-		      });
-		apply({"scWorkMode"}, true,
-		      [this, &c]
-		      {
-			      return setWorkMode(c.m_workMode);
-		      });
-		apply({"scSoftwareTriggerFrameCount"}, m_scCtrl.m_workMode == SC_SOFTWARE_TRIGGER_MODE,
-		      [this, &c]
-		      {
-			      return setSoftwareTriggerParameter(c.m_softwareTriggerFrameCount);
-		      });
-		apply({"scHWTriggerWidth", "scHWTriggerInterval", "scHWTriggerPolarity"},
-		      m_scCtrl.m_workMode == SC_HARDWARE_TRIGGER_MODE,
-		      [this, &c]
-		      {
-			      return setInputSignalParamsForHWTrigger(
-			          c.m_hwTrigger.width, c.m_hwTrigger.interval, c.m_hwTrigger.polarity);
-		      });
-		apply({"scToFWidth", "scToFHeight"}, true,
-		      [this, &c]
-		      {
-			      return setToFResolution(c.m_resolutionToF.width, c.m_resolutionToF.height);
-		      });
-		apply({"scColorWidth", "scColorHeight"}, true,
-		      [this, &c]
-		      {
-			      return setColorResolution(c.m_resolutionRGB.width, c.m_resolutionRGB.height);
-		      });
-		apply({"scPixelFormat"}, true,
-		      [this, &c]
-		      {
-			      return setColorPixelFormat(static_cast<ScPixelFormat>(c.m_pixelFormat));
-		      });
-		apply({"scTransformColorToDepth"}, true,
-		      [this, &c]
-		      {
-			      return setTransformColorImgToDepthSensorEnabled(c.m_bTransformRGBToDepth);
-		      });
-		apply({"scTransformDepthToColor"}, true,
-		      [this, &c]
-		      {
-			      return setTransformDepthImgToColorSensorEnabled(c.m_bTransformDepthToRGB);
-		      });
-		apply({"scHDR"}, !c.m_bHDR,
-		      [this]
-		      {
-			      return setHDR(false);
-		      });
-		apply({"scAutoExposureToF"}, true,
-		      [this, &c]
-		      {
-			      return setToFexposureControlMode(c.m_bAutoExposureToF);
-		      });
-		apply({"scExposureTimeToF"}, !m_scCtrl.m_bAutoExposureToF,
-		      [this, &c]
-		      {
-			      return setToFexposureTime(c.m_tExposureToF);
-		      });
-		apply({"scHDR"}, c.m_bHDR,
-		      [this]
-		      {
-			      return setHDR(true);
-		      });
-		applyEntries("scHDRExposureTimes", m_scCtrl.m_bHDR, m_scCtrl.m_tExposureHDR,
-		             c.m_tExposureHDR,
-		             [this](auto index, const auto &value)
-		             {
-			             return setExposureTimeOfHDR(index, value);
-		             });
-		apply({"scWDR"}, true,
-		      [this, &c]
-		      {
-			      return setWDR(c.m_bWDR);
-		      });
-		applyEntries("scWDRExposureTimes", m_scCtrl.m_bWDR, m_scCtrl.m_tExposureWDR,
-		             c.m_tExposureWDR,
-		             [this](auto index, const auto &value)
-		             {
-			             return setExposureTimeOfWDR(index, value);
-		             });
-		apply({"scAutoExposureRGB"}, true,
-		      [this, &c]
-		      {
-			      return setRGBExposureControlMode(c.m_bAutoExposureRGB);
-		      });
-		apply({"scExposureTimeRGB"}, !m_scCtrl.m_bAutoExposureRGB,
-		      [this, &c]
-		      {
-			      return setRGBExposureTime(c.m_tExposureRGB);
-		      });
-		apply({"scColorGain"}, !m_scCtrl.m_bAutoExposureRGB,
-		      [this, &c]
-		      {
-			      return setColorGain(c.m_gainRGB);
-		      });
-		apply({"scColorAECMaxExposureTime"}, m_scCtrl.m_bAutoExposureRGB,
-		      [this, &c]
-		      {
-			      return setColorAECMaxExposureTime(c.m_tAECMaxExposureRGB);
-		      });
-		apply({"scColorAECROIX", "scColorAECROIY", "scColorAECROIWidth", "scColorAECROIHeight"},
-		      m_scCtrl.m_bAutoExposureRGB,
-		      [this, &c]
-		      {
-			      return setColorAECROI(c.m_aecROIRGBOrigin.x, c.m_aecROIRGBOrigin.y,
-			                            c.m_aecROIRGBSize.width, c.m_aecROIRGBSize.height);
-		      });
-		apply({"scIRGMMGain"}, true,
-		      [this, &c]
-		      {
-			      return setIRGMMGain(c.m_irGMMGain);
-		      });
-		apply({"scIRGMMCorrectionEnabled", "scIRGMMCorrectionThreshold"}, true,
-		      [this, &c]
-		      {
-			      return setIRGMMCorrection(c.m_irGMMCorrection.enable,
-			                                c.m_irGMMCorrection.threshold);
-		      });
-		apply({"scTimeFilterEnabled", "scTimeFilterThreshold"}, true,
-		      [this, &c]
-		      {
-			      return setTimeFilter(c.m_timeFilter.enable, c.m_timeFilter.threshold);
-		      });
-		apply({"scConfidenceFilterEnabled", "scConfidenceFilterThreshold"}, true,
-		      [this, &c]
-		      {
-			      return setConfidenceFilter(c.m_confidenceFilter.enable,
-			                                 c.m_confidenceFilter.threshold);
-		      });
-		apply({"scFlyingPixelFilterEnabled", "scFlyingPixelFilterThreshold"}, true,
-		      [this, &c]
-		      {
-			      return setFlyingPixelFilter(c.m_flyingPixelFilter.enable,
-			                                  c.m_flyingPixelFilter.threshold);
-		      });
-		apply({"scFillHoleEnabled"}, true,
-		      [this, &c]
-		      {
-			      return setFillHole(c.m_bFillHole);
-		      });
-		apply({"scSpatialFilterEnabled"}, true,
-		      [this, &c]
-		      {
-			      return setSpatialFilter(c.m_bSpatialFilter);
-		      });
-		apply({"scTimeSyncMode", "scNTPServerIP"}, true,
-		      [this, &c]
-		      {
-			      return setRealTimeSyncConfig(c.m_timeSync);
-		      });
-		apply({"scAIModuleWorkMode"}, c.m_bAIModule,
-		      [this, &c]
-		      {
-			      return setAIModuleWorkMode(c.m_aiWorkMode);
-		      });
-		applyEntries("scAIModuleParams", c.m_bAIModule, m_scCtrl.m_aiParams, c.m_aiParams,
-		             [this](auto index, const auto &value)
-		             {
-			             return setAIModuleParam(index, value);
-		             });
-		applyEntries("scAIModuleInputFrames", c.m_bAIModule, m_scCtrl.m_aiInputFrames,
-		             c.m_aiInputFrames,
-		             [this](auto index, const auto &value)
-		             {
-			             return setAIModuleInputFrameTypeEnabled(index, value);
-		             });
-		applyEntries("scAIModulePreviewFrames", c.m_bAIModule, m_scCtrl.m_aiPreviewFrames,
-		             c.m_aiPreviewFrames,
-		             [this](auto index, const auto &value)
-		             {
-			             return setAIModulePreviewFrameTypeEnabled(index, value);
-		             });
-		apply({"scAIModuleEnabled"}, true,
-		      [this, &c]
-		      {
-			      return setAIModuleEnabled(c.m_bAIModule);
-		      });
-		// Network changes go last because they can disconnect the camera.
-		apply({"scDHCPEnabled"}, true,
-		      [this, &c]
-		      {
-			      return setDeviceDHCPEnabled(c.m_bDHCP);
-		      });
-		apply({"scDeviceSubnetMask"}, !c.m_bDHCP && !c.m_deviceSubnetMask.empty(),
-		      [this, &c]
-		      {
-			      return setDeviceSubnetMask(c.m_deviceSubnetMask);
-		      });
-		apply({"scDeviceIPAddr"}, !c.m_bDHCP && !c.m_deviceIPAddr.empty(),
-		      [this, &c]
-		      {
-			      return setDeviceIPAddr(c.m_deviceIPAddr);
-		      });
 	}
 
 	bool w_Scepter::open(void)
@@ -1043,352 +703,29 @@ namespace kai
 		m_pScDevListInfo = nullptr;
 	}
 
-	void w_Scepter::clearScFrames(void)
+	ScCtrl w_Scepter::getCamCtrl(void)
 	{
-		std::lock_guard<std::mutex> lock(m_mutexPCL);
-		m_bPCLFrame = false;
-		m_pclFrame = {};
-		m_colorPCL.release();
-		m_tColorPCL = m_tColorDevice = 0;
+		return m_scCtrl;
 	}
 
-	bool w_Scepter::start(void)
+	bool w_Scepter::setCamCtrl(const ScCtrl &camCtrl)
 	{
-		NULL_F(m_pT);
-		NULL_F(m_pTpp);
-
-		IF_F(!m_pT->startThread(getUpdate, this));
-		return m_pTpp->startThread(getTPP, this);
-	}
-
-	bool w_Scepter::check(void)
-	{
-		return this->w_RGBDBase::check();
-	}
-
-	std::unique_lock<std::recursive_mutex> w_Scepter::lockScForWork(void)
-	{
-		// Outer capture/jsonCmd entrypoints take admission before waiting for the
-		// SDK lock. A waiting command keeps the next capture from reacquiring the
-		// unfair recursive mutex indefinitely when capture exceeds its FPS budget.
-		// Nested open/close/setter calls must use the recursive mutex directly.
-		std::lock_guard<std::mutex> admission(m_scAdmission);
-		return std::unique_lock<std::recursive_mutex>(m_mutexScFrame);
-	}
-
-	void w_Scepter::update(void)
-	{
-		ScStatus status = scInitialize();
-
-		if (status != ScStatus::SC_OK)
+		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
+		ScCtrl candidate = camCtrl;
+		json patch = json::object();
+		json errors;
+		visitScControls(candidate,
+		                [&patch](const char *key, auto &value, const char *)
+		                {
+			                patch[key] = value;
+		                });
+		IF_F(!applyConfig(patch, m_bOpened, errors));
+		if (camCtrl.m_hotPlugCallback != m_scCtrl.m_hotPlugCallback ||
+		    camCtrl.m_pHotPlugUserData != m_scCtrl.m_pHotPlugUserData)
 		{
-			LOG_E("ScInitialize failed");
-			return;
+			return setHotPlugStatusCallback(camCtrl.m_hotPlugCallback, camCtrl.m_pHotPlugUserData);
 		}
-		m_bScInitialized = true;
-
-		while (m_pT->bRun())
-		{
-			bool opened;
-			{
-				auto lock = lockScForWork();
-				opened = open();
-			}
-			if (!opened)
-			{
-				LOG_E("Cannot open Scense");
-				m_pT->sleepT(kNsPerSec);
-				continue;
-			}
-
-			m_pT->autoFPS();
-
-			if (updateScRGBD())
-			{
-				m_pTpp->run();
-			}
-		}
-	}
-
-	bool w_Scepter::updateScRGBD(void)
-	{
-		auto frameLock = lockScForWork();
-		IF_F(!m_bOpened || !m_scDevHandle);
-		// Readiness is independent for each channel. A timeout or color-only
-		// capture must not discard depth that the PCL worker has not consumed.
-		ScFrame scfRGB = {};
-		ScFrame scfDepth = {};
-		ScFrame scfTransformedRGB = {};
-		ScFrame scfTransformedDepth = {};
-		ScFrame scfIR = {};
-		ScFrameReady sFr = {0};
-		ScStatus status = scGetFrameReady(m_scDevHandle,
-										  m_tFrameInterval,
-										  &sFr);
-		// if(status == cam_lost)
-		// 	m_bOpened = false;
-
-		IF_F(status != SC_OK);
-
-		Mat mRGB;
-		Mat mDepth;
-		Mat mtRGB;
-		Mat mtDepth;
-		ScPCLFrame pclFrame;
-		const uint64_t tStamp = getTns();
-
-		if (m_bRGB && sFr.color == 1)
-		{
-			status = scGetFrame(m_scDevHandle, SC_COLOR_FRAME, &scfRGB);
-			if (status == SC_OK && copyScFrame(scfRGB, mRGB))
-			{
-				m_vSizeRGB = Vector2i(mRGB.cols, mRGB.rows);
-				if (m_pRGBout)
-				{
-					m_pRGBout->set(mRGB, tStamp);
-				}
-			}
-		}
-
-		if (m_bDepth && sFr.depth == 1)
-		{
-			status = scGetFrame(m_scDevHandle, SC_DEPTH_FRAME, &scfDepth);
-			if (status == SC_OK && scfDepth.pixelFormat == SC_PIXEL_FORMAT_DEPTH_MM16 &&
-			    copyScFrame(scfDepth, mDepth))
-			{
-				m_vSizeD = Vector2i(mDepth.cols, mDepth.rows);
-				if (m_pPCLout && (m_bPCL || m_bPCLRGB))
-				{
-					// Finish SDK work before releasing the capture lock. Requiring
-					// the PCL worker to acquire it can starve that worker while the
-					// capture thread repeatedly blocks waiting for the next frame.
-					ScFrame depth = scfDepth;
-					depth.pFrameData = mDepth.data;
-					depth.dataLen = mDepth.total() * mDepth.elemSize();
-					pclFrame.m_points.resize(mDepth.total());
-					if (scConvertDepthFrameToPointCloudVector(
-					        m_scDevHandle, &depth, pclFrame.m_points.data()) == SC_OK)
-					{
-						pclFrame.m_width = mDepth.cols;
-						pclFrame.m_height = mDepth.rows;
-						pclFrame.m_stride = m_pclStride;
-						pclFrame.m_scale = m_dScale;
-						pclFrame.m_bColor = m_bPCLRGB && m_btRGB;
-						pclFrame.m_colorMaxAgeMs = m_pclColorMaxAgeMs;
-						pclFrame.m_tStamp = tStamp;
-						pclFrame.m_tDevice = scfDepth.deviceTimestamp;
-					}
-				}
-				mDepth.convertTo(mDepth, CV_32FC1, m_dScale, m_dOfs);
-				if (m_pDout)
-				{
-					m_pDout->set(mDepth, tStamp);
-				}
-			}
-		}
-
-		if (m_btRGB && sFr.transformedColor == 1)
-		{
-			status = scGetFrame(m_scDevHandle, SC_TRANSFORM_COLOR_IMG_TO_DEPTH_SENSOR_FRAME,
-			                    &scfTransformedRGB);
-			if (status != SC_OK || !copyScFrame(scfTransformedRGB, mtRGB) ||
-			    mtRGB.type() != CV_8UC3)
-			{
-				mtRGB.release();
-			}
-		}
-
-		if (m_btDepth && sFr.transformedDepth == 1)
-		{
-			status = scGetFrame(m_scDevHandle, SC_TRANSFORM_DEPTH_IMG_TO_COLOR_SENSOR_FRAME,
-			                    &scfTransformedDepth);
-			if (status == SC_OK && scfTransformedDepth.pixelFormat == SC_PIXEL_FORMAT_DEPTH_MM16 &&
-			    copyScFrame(scfTransformedDepth, mtDepth))
-			{
-				mtDepth.convertTo(mtDepth, CV_32FC1, m_dScale, m_dOfs);
-			}
-		}
-
-		if (m_bIR && sFr.ir == 1 && m_pIRout)
-		{
-			Mat mIR;
-			status = scGetFrame(m_scDevHandle, SC_IR_FRAME, &scfIR);
-			if (status == SC_OK && copyScFrame(scfIR, mIR))
-			{
-				m_pIRout->set(mIR, tStamp);
-			}
-		}
-
-		// Publish pairs from this capture together; never combine stale channels.
-		if (m_pRGBDout && !mRGB.empty() && !mDepth.empty())
-		{
-			m_pRGBDout->set(mRGB, mDepth, tStamp);
-		}
-
-		if (m_pRGBDToDepthout && !mtRGB.empty() && !mDepth.empty())
-		{
-			m_pRGBDToDepthout->set(mtRGB, mDepth, tStamp);
-		}
-
-		if (m_pRGBDToRGBout && !mRGB.empty() && !mtDepth.empty())
-		{
-			m_pRGBDToRGBout->set(mRGB, mtDepth, tStamp);
-		}
-
-		{
-			std::lock_guard<std::mutex> lock(m_mutexPCL);
-			if (!mtRGB.empty())
-			{
-				m_colorPCL = mtRGB;
-				m_tColorPCL = tStamp;
-				m_tColorDevice = scfTransformedRGB.deviceTimestamp;
-			}
-			if (pclFrame.m_tStamp)
-			{
-				// One pending slot keeps the latest frame when postprocessing is
-				// slower than capture, without building a backlog of stale depth.
-				m_pclFrame = std::move(pclFrame);
-				m_bPCLFrame = true;
-			}
-		}
-
 		return true;
-	}
-
-	void w_Scepter::updateTPP(void)
-	{
-		while (m_pTpp->bRun())
-		{
-			// Bound the wait so a wakeup during processing cannot strand a frame.
-			m_pTpp->autoFPS();
-
-			updatePCL();
-		}
-	}
-
-	void w_Scepter::updatePCL(void)
-	{
-		NULL_(m_pPCLout);
-
-		ScPCLFrame frame;
-		Mat color;
-		{
-			std::lock_guard<std::mutex> lock(m_mutexPCL);
-			IF_(!m_bPCLFrame);
-			frame = std::move(m_pclFrame);
-			m_bPCLFrame = false;
-
-			const uint64_t now = getTns();
-			const uint64_t maxAge = static_cast<uint64_t>(frame.m_colorMaxAgeMs) * kNsPerMs;
-			const uint64_t depthTime = frame.m_tDevice;
-			const uint64_t skew = depthTime > m_tColorDevice ? depthTime - m_tColorDevice
-			                                                 : m_tColorDevice - depthTime;
-			const bool sameCapture = frame.m_tStamp == m_tColorPCL;
-			const bool recent = m_tColorPCL && now >= m_tColorPCL && now - m_tColorPCL <= maxAge &&
-			    (!depthTime || !m_tColorDevice ||
-			                     skew <= static_cast<uint64_t>(frame.m_colorMaxAgeMs));
-			if (frame.m_bColor && !m_colorPCL.empty() &&
-				m_colorPCL.cols == frame.m_width && m_colorPCL.rows == frame.m_height &&
-			    (frame.m_colorMaxAgeMs == 0 ? sameCapture : recent))
-			{
-				// Each capture assigns a new owned Mat; the worker can retain this
-				// snapshot after releasing the PCL lock without another image copy.
-				color = m_colorPCL;
-			}
-		}
-
-		constexpr float kColorScale = 1.0f / 255.0f;
-		const int width = frame.m_width;
-		const int height = frame.m_height;
-		const int stride = frame.m_stride;
-		const float scale = frame.m_scale;
-		const uint64_t tStamp = frame.m_tStamp;
-
-		vector<GEOMETRY_POINT> vPCL;
-		vPCL.reserve(frame.m_points.size());
-
-		// Sample in image space so XYZ and aligned color use the same original
-		// pixel. Keep SDK conversion at native resolution to preserve calibration.
-		for (int y = 0; y < height; y += stride)
-		{
-			for (int x = 0; x < width; x += stride)
-			{
-				const size_t k = static_cast<size_t>(y) * width + x;
-				const auto &p = frame.m_points[k];
-
-				// Keep validation and scaling scalar, as in Orbbec. Eigen expression
-				// evaluation per pixel is costly in unoptimized camera/debug builds.
-				IF_CONT(!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) ||
-				        p.z <= 0 || p.z == UINT16_MAX);
-				const Vector3f vP(p.x * scale, p.y * scale, p.z * scale);
-				Vector3f vC(1.f, 1.f, 1.f);
-				if (!color.empty())
-				{
-					const uint8_t *pC = color.ptr<uint8_t>() + k * 3;
-					vC = Vector3f(pC[2] * kColorScale, pC[1] * kColorScale, pC[0] * kColorScale);
-				}
-				vPCL.push_back({vP, vC, tStamp});
-			}
-		}
-
-		transformPCL(vPCL);
-		m_pPCLout->set(vPCL, tStamp);
-	}
-
-	void w_Scepter::jsonCmd(const json &j, void *pJSONBase)
-	{
-		auto *transport = static_cast<w_JSONBase *>(pJSONBase);
-		if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
-		{
-			return;
-		}
-
-		const string cmd = j["cmd"].get<string>();
-		if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig")
-		{
-			return;
-		}
-
-		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
-
-		if (j.contains("requestId"))
-		{
-			reply["requestId"] = j["requestId"];
-		}
-		{
-			auto lock = lockScForWork();
-			try
-			{
-				if (cmd == "setConfig")
-				{
-					json errors;
-					reply["bSuccess"] = applyConfig(j.value("config", json()), true, errors);
-					reply["errors"] = errors;
-				}
-				else if (cmd == "saveConfig")
-				{
-					reply["bSuccess"] = saveConfig(true);
-					if (!reply["bSuccess"].get<bool>())
-					{
-						reply["error"] = "Could not save the launch configuration";
-					}
-				}
-				if (cmd == "getConfig")
-				{
-					reply["schema"] = controlSchema();
-				}
-			}
-			catch (const std::exception &e)
-			{
-				reply["bSuccess"] = false;
-				reply["error"] = e.what();
-			}
-			reply["config"] = configValues();
-			reply["deviceOpen"] = m_bOpened;
-		}
-
-		// Sending may block; never hold up capture on the command transport.
-		transport->sendJson(reply);
 	}
 
 	bool w_Scepter::setToFexposureControlMode(bool bAuto)
@@ -1773,5 +1110,698 @@ namespace kai
 
 		ScStatus status = scAIModuleSetPreviewFrameTypeEnabled(m_scDevHandle, frameType, bON);
 		return (status == SC_OK) ? true : false;
+	}
+
+	json w_Scepter::configValues(void)
+	{
+		json j = {{"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIR", m_bIR},
+		          {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB}, {"pclStride", m_pclStride},
+		          {"pclColorMaxAgeMs", m_pclColorMaxAgeMs}, {"dScale", m_dScale}};
+		visitScControls(m_scCtrl,
+		                [&j](const char *key, auto &value, const char *)
+		                {
+			                j[key] = value;
+		                });
+		return j;
+	}
+
+	json w_Scepter::controlSchema(void)
+	{
+		json schema = json::array();
+		for (const char *key : {"bRGB", "bDepth", "bIR", "bPCL", "bPCLRGB"})
+		{
+			schema.push_back(scFieldSpec(key, false, "Streams and point cloud"));
+		}
+		json stride = scFieldSpec("pclStride", static_cast<uint16_t>(1), "Streams and point cloud");
+		stride["min"] = 1;
+		schema.push_back(stride);
+		json colorAge = scFieldSpec("pclColorMaxAgeMs", 1000, "Streams and point cloud");
+		colorAge["max"] = 10000;
+		colorAge["hint"] =
+		    "Reuse aligned color for at most this many milliseconds; 0 requires the same capture. Depth keeps updating when color expires.";
+		schema.push_back(colorAge);
+		schema.push_back(scFieldSpec("dScale", 1.0f, "Streams and point cloud"));
+		visitScControls(m_scCtrl,
+		                [&schema](const char *key, auto &value, const char *category)
+		                {
+			                schema.push_back(scFieldSpec(key, value, category));
+		                });
+		return schema;
+	}
+
+	bool w_Scepter::applyConfig(const json &patch, bool device, json &errors)
+	{
+		errors = json::object();
+		if (!patch.is_object())
+		{
+			errors["config"] = "Expected a JSON object";
+			return false;
+		}
+		json specs = json::object();
+		for (const auto &spec : controlSchema())
+		{
+			specs[spec["key"].get<string>()] = spec;
+		}
+		for (auto it = patch.begin(); it != patch.end(); ++it)
+		{
+			try
+			{
+				if (!specs.contains(it.key()))
+				{
+					throw std::invalid_argument("Unknown parameter");
+				}
+				validateScValue(it.value(), specs[it.key()]);
+			}
+			catch (const std::exception &e)
+			{
+				errors[it.key()] = e.what();
+			}
+		}
+		IF_F(!errors.empty());
+		if (device && !m_bOpened)
+		{
+			errors["device"] = "Camera is not open";
+			return false;
+		}
+
+		ScCtrl candidate = m_scCtrl;
+		visitScControls(candidate,
+		                [&patch](const char *key, auto &value, const char *)
+		                {
+			                if (patch.contains(key))
+			                {
+				                value = patch[key].get<std::decay_t<decltype(value)>>();
+			                }
+		                });
+		// HDR and auto ToF exposure are mutually exclusive. Selecting either mode
+		// updates the paired control in the reply and in the complete saved snapshot.
+		json changed = patch;
+		if (patch.value("scHDR", false))
+		{
+			candidate.m_bAutoExposureToF = false;
+			changed["scAutoExposureToF"] = false;
+		}
+		else if (patch.value("scAutoExposureToF", false))
+		{
+			candidate.m_bHDR = false;
+			changed["scHDR"] = false;
+		}
+		// Keep a full-frame AEC ROI full-frame when changing color resolution.
+		if (m_scCtrl.m_aecROIRGBOrigin.x == 0 && m_scCtrl.m_aecROIRGBOrigin.y == 0 &&
+		    m_scCtrl.m_aecROIRGBSize.width == m_scCtrl.m_resolutionRGB.width &&
+		    m_scCtrl.m_aecROIRGBSize.height == m_scCtrl.m_resolutionRGB.height)
+		{
+			if (patch.contains("scColorWidth") && !patch.contains("scColorAECROIWidth"))
+			{
+				candidate.m_aecROIRGBSize.width = candidate.m_resolutionRGB.width;
+				changed["scColorAECROIWidth"] = candidate.m_aecROIRGBSize.width;
+			}
+			if (patch.contains("scColorHeight") && !patch.contains("scColorAECROIHeight"))
+			{
+				candidate.m_aecROIRGBSize.height = candidate.m_resolutionRGB.height;
+				changed["scColorAECROIHeight"] = candidate.m_aecROIRGBSize.height;
+			}
+		}
+		if (static_cast<uint32_t>(candidate.m_aecROIRGBOrigin.x) + candidate.m_aecROIRGBSize.width >
+		        candidate.m_resolutionRGB.width ||
+		    static_cast<uint32_t>(candidate.m_aecROIRGBOrigin.y) +
+		            candidate.m_aecROIRGBSize.height >
+		        candidate.m_resolutionRGB.height)
+		{
+			errors["scColorAECROIWidth"] = "Color AEC ROI must fit inside the color resolution";
+			return false;
+		}
+		bool restart = false;
+		for (auto it = changed.begin(); it != changed.end(); ++it)
+		{
+			if (specs[it.key()].value("restart", false))
+			{
+				restart = true;
+			}
+		}
+		if (device && restart && scStopStream(m_scDevHandle) != SC_OK)
+		{
+			errors["device"] = "Could not stop capture to change stream settings";
+			return false;
+		}
+		if (device)
+		{
+			clearScFrames();
+			applyScControls(candidate, changed, false, errors);
+			if (restart)
+			{
+				if (scGetSensorIntrinsicParameters(m_scDevHandle, SC_TOF_SENSOR, &m_scCamParams) !=
+				    SC_OK)
+				{
+					errors["calibration"] = "Could not refresh camera calibration";
+				}
+				if (scStartStream(m_scDevHandle) != SC_OK)
+				{
+					errors["device"] = "Could not restart camera capture";
+					close();
+				}
+			}
+		}
+		else
+		{
+			m_scCtrl = candidate;
+			m_btRGB = candidate.m_bTransformRGBToDepth;
+			m_btDepth = candidate.m_bTransformDepthToRGB;
+			m_vSizeD = Vector2i(candidate.m_resolutionToF.width, candidate.m_resolutionToF.height);
+			m_vSizeRGB =
+			    Vector2i(candidate.m_resolutionRGB.width, candidate.m_resolutionRGB.height);
+		}
+		jKv(patch, "bRGB", m_bRGB);
+		jKv(patch, "bDepth", m_bDepth);
+		jKv(patch, "bIR", m_bIR);
+		jKv(patch, "bPCL", m_bPCL);
+		jKv(patch, "bPCLRGB", m_bPCLRGB);
+		jKv(patch, "pclStride", m_pclStride);
+		jKv(patch, "dScale", m_dScale);
+		jKv(patch, "pclColorMaxAgeMs", m_pclColorMaxAgeMs);
+		return errors.empty();
+	}
+
+	void w_Scepter::applyScControls(const ScCtrl &requested, const json &changed, bool all,
+	                                json &errors)
+	{
+		// Setters cache their requested value before calling the SDK. On failure,
+		// restore that control's previous value so the browser sees accepted state.
+		const json before = configValues();
+		const ScCtrl c = requested; // callers may pass m_scCtrl itself
+		m_scCtrl = c;
+		if (!c.m_paramsJsonFile.empty() && changed.contains("scParamsJsonFile"))
+		{
+			all = true;
+		}
+		json selectedKeys = changed;
+		auto dependent = [&changed, &selectedKeys]
+		    (const char *trigger, std::initializer_list<const char *> keys)
+		{
+			selectDependentControls(changed, selectedKeys, trigger, keys);
+		};
+		dependent("scWorkMode", {"scSoftwareTriggerFrameCount", "scHWTriggerWidth"});
+		dependent("scAutoExposureToF", {"scExposureTimeToF"});
+		dependent("scHDR", {"scHDRExposureTimes"});
+		dependent("scWDR", {"scWDRExposureTimes"});
+		dependent("scAutoExposureRGB", {"scExposureTimeRGB", "scColorGain",
+		                                "scColorAECMaxExposureTime", "scColorAECROIX"});
+		dependent("scAIModuleEnabled", {"scAIModuleWorkMode", "scAIModuleParams",
+		                                "scAIModuleInputFrames", "scAIModulePreviewFrames"});
+		dependent("scDHCPEnabled", {"scDeviceIPAddr", "scDeviceSubnetMask"});
+		auto apply = [&all, &selectedKeys, &errors, this, &before]
+		    (std::initializer_list<const char *> keys, bool active, auto setter)
+		{
+			applyControl(all, selectedKeys, errors, m_scCtrl, before, keys, active, setter);
+		};
+		// Indexed controls can fail independently. Keep successful entries and
+		// restore only the rejected index, rather than undoing the whole cache.
+		auto applyEntries =
+		    [&all, &selectedKeys, &before, &errors]
+		        (const char *key, bool active, auto &stored, const auto &entries, auto setter)
+		{
+			applyIndexedControls(all, selectedKeys, before, errors, key, active, stored,
+			                     entries, setter);
+		};
+		apply({"scParamsJsonFile"}, !c.m_paramsJsonFile.empty(),
+		      [this, &c]
+		      {
+			      return setParamsByJson(c.m_paramsJsonFile);
+		      });
+		apply({"scFrameRate"}, true,
+		      [this, &c]
+		      {
+			      return setFrameRate(c.m_frameRate);
+		      });
+		apply({"scWorkMode"}, true,
+		      [this, &c]
+		      {
+			      return setWorkMode(c.m_workMode);
+		      });
+		apply({"scSoftwareTriggerFrameCount"}, m_scCtrl.m_workMode == SC_SOFTWARE_TRIGGER_MODE,
+		      [this, &c]
+		      {
+			      return setSoftwareTriggerParameter(c.m_softwareTriggerFrameCount);
+		      });
+		apply({"scHWTriggerWidth", "scHWTriggerInterval", "scHWTriggerPolarity"},
+		      m_scCtrl.m_workMode == SC_HARDWARE_TRIGGER_MODE,
+		      [this, &c]
+		      {
+			      return setInputSignalParamsForHWTrigger(
+			          c.m_hwTrigger.width, c.m_hwTrigger.interval, c.m_hwTrigger.polarity);
+		      });
+		apply({"scToFWidth", "scToFHeight"}, true,
+		      [this, &c]
+		      {
+			      return setToFResolution(c.m_resolutionToF.width, c.m_resolutionToF.height);
+		      });
+		apply({"scColorWidth", "scColorHeight"}, true,
+		      [this, &c]
+		      {
+			      return setColorResolution(c.m_resolutionRGB.width, c.m_resolutionRGB.height);
+		      });
+		apply({"scPixelFormat"}, true,
+		      [this, &c]
+		      {
+			      return setColorPixelFormat(static_cast<ScPixelFormat>(c.m_pixelFormat));
+		      });
+		apply({"scTransformColorToDepth"}, true,
+		      [this, &c]
+		      {
+			      return setTransformColorImgToDepthSensorEnabled(c.m_bTransformRGBToDepth);
+		      });
+		apply({"scTransformDepthToColor"}, true,
+		      [this, &c]
+		      {
+			      return setTransformDepthImgToColorSensorEnabled(c.m_bTransformDepthToRGB);
+		      });
+		apply({"scHDR"}, !c.m_bHDR,
+		      [this]
+		      {
+			      return setHDR(false);
+		      });
+		apply({"scAutoExposureToF"}, true,
+		      [this, &c]
+		      {
+			      return setToFexposureControlMode(c.m_bAutoExposureToF);
+		      });
+		apply({"scExposureTimeToF"}, !m_scCtrl.m_bAutoExposureToF,
+		      [this, &c]
+		      {
+			      return setToFexposureTime(c.m_tExposureToF);
+		      });
+		apply({"scHDR"}, c.m_bHDR,
+		      [this]
+		      {
+			      return setHDR(true);
+		      });
+		applyEntries("scHDRExposureTimes", m_scCtrl.m_bHDR, m_scCtrl.m_tExposureHDR,
+		             c.m_tExposureHDR,
+		             [this](auto index, const auto &value)
+		             {
+			             return setExposureTimeOfHDR(index, value);
+		             });
+		apply({"scWDR"}, true,
+		      [this, &c]
+		      {
+			      return setWDR(c.m_bWDR);
+		      });
+		applyEntries("scWDRExposureTimes", m_scCtrl.m_bWDR, m_scCtrl.m_tExposureWDR,
+		             c.m_tExposureWDR,
+		             [this](auto index, const auto &value)
+		             {
+			             return setExposureTimeOfWDR(index, value);
+		             });
+		apply({"scAutoExposureRGB"}, true,
+		      [this, &c]
+		      {
+			      return setRGBExposureControlMode(c.m_bAutoExposureRGB);
+		      });
+		apply({"scExposureTimeRGB"}, !m_scCtrl.m_bAutoExposureRGB,
+		      [this, &c]
+		      {
+			      return setRGBExposureTime(c.m_tExposureRGB);
+		      });
+		apply({"scColorGain"}, !m_scCtrl.m_bAutoExposureRGB,
+		      [this, &c]
+		      {
+			      return setColorGain(c.m_gainRGB);
+		      });
+		apply({"scColorAECMaxExposureTime"}, m_scCtrl.m_bAutoExposureRGB,
+		      [this, &c]
+		      {
+			      return setColorAECMaxExposureTime(c.m_tAECMaxExposureRGB);
+		      });
+		apply({"scColorAECROIX", "scColorAECROIY", "scColorAECROIWidth", "scColorAECROIHeight"},
+		      m_scCtrl.m_bAutoExposureRGB,
+		      [this, &c]
+		      {
+			      return setColorAECROI(c.m_aecROIRGBOrigin.x, c.m_aecROIRGBOrigin.y,
+			                            c.m_aecROIRGBSize.width, c.m_aecROIRGBSize.height);
+		      });
+		apply({"scIRGMMGain"}, true,
+		      [this, &c]
+		      {
+			      return setIRGMMGain(c.m_irGMMGain);
+		      });
+		apply({"scIRGMMCorrectionEnabled", "scIRGMMCorrectionThreshold"}, true,
+		      [this, &c]
+		      {
+			      return setIRGMMCorrection(c.m_irGMMCorrection.enable,
+			                                c.m_irGMMCorrection.threshold);
+		      });
+		apply({"scTimeFilterEnabled", "scTimeFilterThreshold"}, true,
+		      [this, &c]
+		      {
+			      return setTimeFilter(c.m_timeFilter.enable, c.m_timeFilter.threshold);
+		      });
+		apply({"scConfidenceFilterEnabled", "scConfidenceFilterThreshold"}, true,
+		      [this, &c]
+		      {
+			      return setConfidenceFilter(c.m_confidenceFilter.enable,
+			                                 c.m_confidenceFilter.threshold);
+		      });
+		apply({"scFlyingPixelFilterEnabled", "scFlyingPixelFilterThreshold"}, true,
+		      [this, &c]
+		      {
+			      return setFlyingPixelFilter(c.m_flyingPixelFilter.enable,
+			                                  c.m_flyingPixelFilter.threshold);
+		      });
+		apply({"scFillHoleEnabled"}, true,
+		      [this, &c]
+		      {
+			      return setFillHole(c.m_bFillHole);
+		      });
+		apply({"scSpatialFilterEnabled"}, true,
+		      [this, &c]
+		      {
+			      return setSpatialFilter(c.m_bSpatialFilter);
+		      });
+		apply({"scTimeSyncMode", "scNTPServerIP"}, true,
+		      [this, &c]
+		      {
+			      return setRealTimeSyncConfig(c.m_timeSync);
+		      });
+		apply({"scAIModuleWorkMode"}, c.m_bAIModule,
+		      [this, &c]
+		      {
+			      return setAIModuleWorkMode(c.m_aiWorkMode);
+		      });
+		applyEntries("scAIModuleParams", c.m_bAIModule, m_scCtrl.m_aiParams, c.m_aiParams,
+		             [this](auto index, const auto &value)
+		             {
+			             return setAIModuleParam(index, value);
+		             });
+		applyEntries("scAIModuleInputFrames", c.m_bAIModule, m_scCtrl.m_aiInputFrames,
+		             c.m_aiInputFrames,
+		             [this](auto index, const auto &value)
+		             {
+			             return setAIModuleInputFrameTypeEnabled(index, value);
+		             });
+		applyEntries("scAIModulePreviewFrames", c.m_bAIModule, m_scCtrl.m_aiPreviewFrames,
+		             c.m_aiPreviewFrames,
+		             [this](auto index, const auto &value)
+		             {
+			             return setAIModulePreviewFrameTypeEnabled(index, value);
+		             });
+		apply({"scAIModuleEnabled"}, true,
+		      [this, &c]
+		      {
+			      return setAIModuleEnabled(c.m_bAIModule);
+		      });
+		// Network changes go last because they can disconnect the camera.
+		apply({"scDHCPEnabled"}, true,
+		      [this, &c]
+		      {
+			      return setDeviceDHCPEnabled(c.m_bDHCP);
+		      });
+		apply({"scDeviceSubnetMask"}, !c.m_bDHCP && !c.m_deviceSubnetMask.empty(),
+		      [this, &c]
+		      {
+			      return setDeviceSubnetMask(c.m_deviceSubnetMask);
+		      });
+		apply({"scDeviceIPAddr"}, !c.m_bDHCP && !c.m_deviceIPAddr.empty(),
+		      [this, &c]
+		      {
+			      return setDeviceIPAddr(c.m_deviceIPAddr);
+		      });
+	}
+
+	bool w_Scepter::updateScRGBD(void)
+	{
+		auto frameLock = lockScForWork();
+		IF_F(!m_bOpened || !m_scDevHandle);
+		// Readiness is independent for each channel. A timeout or color-only
+		// capture must not discard depth that the PCL worker has not consumed.
+		ScFrame scfRGB = {};
+		ScFrame scfDepth = {};
+		ScFrame scfTransformedRGB = {};
+		ScFrame scfTransformedDepth = {};
+		ScFrame scfIR = {};
+		ScFrameReady sFr = {0};
+		ScStatus status = scGetFrameReady(m_scDevHandle,
+										  m_tFrameInterval,
+										  &sFr);
+		// if(status == cam_lost)
+		// 	m_bOpened = false;
+
+		IF_F(status != SC_OK);
+
+		Mat mRGB;
+		Mat mDepth;
+		Mat mtRGB;
+		Mat mtDepth;
+		ScPCLFrame pclFrame;
+		const uint64_t tStamp = getTns();
+
+		if (m_bRGB && sFr.color == 1)
+		{
+			status = scGetFrame(m_scDevHandle, SC_COLOR_FRAME, &scfRGB);
+			if (status == SC_OK && copyScFrame(scfRGB, mRGB))
+			{
+				m_vSizeRGB = Vector2i(mRGB.cols, mRGB.rows);
+				if (m_pRGBout)
+				{
+					m_pRGBout->set(mRGB, tStamp);
+				}
+			}
+		}
+
+		if (m_bDepth && sFr.depth == 1)
+		{
+			status = scGetFrame(m_scDevHandle, SC_DEPTH_FRAME, &scfDepth);
+			if (status == SC_OK && scfDepth.pixelFormat == SC_PIXEL_FORMAT_DEPTH_MM16 &&
+			    copyScFrame(scfDepth, mDepth))
+			{
+				m_vSizeD = Vector2i(mDepth.cols, mDepth.rows);
+				if (m_pPCLout && (m_bPCL || m_bPCLRGB))
+				{
+					// Finish SDK work before releasing the capture lock. Requiring
+					// the PCL worker to acquire it can starve that worker while the
+					// capture thread repeatedly blocks waiting for the next frame.
+					ScFrame depth = scfDepth;
+					depth.pFrameData = mDepth.data;
+					depth.dataLen = mDepth.total() * mDepth.elemSize();
+					pclFrame.m_points.resize(mDepth.total());
+					if (scConvertDepthFrameToPointCloudVector(
+					        m_scDevHandle, &depth, pclFrame.m_points.data()) == SC_OK)
+					{
+						pclFrame.m_width = mDepth.cols;
+						pclFrame.m_height = mDepth.rows;
+						pclFrame.m_stride = m_pclStride;
+						pclFrame.m_scale = m_dScale;
+						pclFrame.m_bColor = m_bPCLRGB && m_btRGB;
+						pclFrame.m_colorMaxAgeMs = m_pclColorMaxAgeMs;
+						pclFrame.m_tStamp = tStamp;
+						pclFrame.m_tDevice = scfDepth.deviceTimestamp;
+					}
+				}
+				mDepth.convertTo(mDepth, CV_32FC1, m_dScale, m_dOfs);
+				if (m_pDout)
+				{
+					m_pDout->set(mDepth, tStamp);
+				}
+			}
+		}
+
+		if (m_btRGB && sFr.transformedColor == 1)
+		{
+			status = scGetFrame(m_scDevHandle, SC_TRANSFORM_COLOR_IMG_TO_DEPTH_SENSOR_FRAME,
+			                    &scfTransformedRGB);
+			if (status != SC_OK || !copyScFrame(scfTransformedRGB, mtRGB) ||
+			    mtRGB.type() != CV_8UC3)
+			{
+				mtRGB.release();
+			}
+		}
+
+		if (m_btDepth && sFr.transformedDepth == 1)
+		{
+			status = scGetFrame(m_scDevHandle, SC_TRANSFORM_DEPTH_IMG_TO_COLOR_SENSOR_FRAME,
+			                    &scfTransformedDepth);
+			if (status == SC_OK && scfTransformedDepth.pixelFormat == SC_PIXEL_FORMAT_DEPTH_MM16 &&
+			    copyScFrame(scfTransformedDepth, mtDepth))
+			{
+				mtDepth.convertTo(mtDepth, CV_32FC1, m_dScale, m_dOfs);
+			}
+		}
+
+		if (m_bIR && sFr.ir == 1 && m_pIRout)
+		{
+			Mat mIR;
+			status = scGetFrame(m_scDevHandle, SC_IR_FRAME, &scfIR);
+			if (status == SC_OK && copyScFrame(scfIR, mIR))
+			{
+				m_pIRout->set(mIR, tStamp);
+			}
+		}
+
+		// Publish pairs from this capture together; never combine stale channels.
+		if (m_pRGBDout && !mRGB.empty() && !mDepth.empty())
+		{
+			m_pRGBDout->set(mRGB, mDepth, tStamp);
+		}
+
+		if (m_pRGBDToDepthout && !mtRGB.empty() && !mDepth.empty())
+		{
+			m_pRGBDToDepthout->set(mtRGB, mDepth, tStamp);
+		}
+
+		if (m_pRGBDToRGBout && !mRGB.empty() && !mtDepth.empty())
+		{
+			m_pRGBDToRGBout->set(mRGB, mtDepth, tStamp);
+		}
+
+		{
+			std::lock_guard<std::mutex> lock(m_mutexPCL);
+			if (!mtRGB.empty())
+			{
+				m_colorPCL = mtRGB;
+				m_tColorPCL = tStamp;
+				m_tColorDevice = scfTransformedRGB.deviceTimestamp;
+			}
+			if (pclFrame.m_tStamp)
+			{
+				// One pending slot keeps the latest frame when postprocessing is
+				// slower than capture, without building a backlog of stale depth.
+				m_pclFrame = std::move(pclFrame);
+				m_bPCLFrame = true;
+			}
+		}
+
+		return true;
+	}
+
+	std::unique_lock<std::recursive_mutex> w_Scepter::lockScForWork(void)
+	{
+		// Outer capture/jsonCmd entrypoints take admission before waiting for the
+		// SDK lock. A waiting command keeps the next capture from reacquiring the
+		// unfair recursive mutex indefinitely when capture exceeds its FPS budget.
+		// Nested open/close/setter calls must use the recursive mutex directly.
+		std::lock_guard<std::mutex> admission(m_scAdmission);
+		return std::unique_lock<std::recursive_mutex>(m_mutexScFrame);
+	}
+
+	void w_Scepter::update(void)
+	{
+		ScStatus status = scInitialize();
+
+		if (status != ScStatus::SC_OK)
+		{
+			LOG_E("ScInitialize failed");
+			return;
+		}
+		m_bScInitialized = true;
+
+		while (m_pT->bRun())
+		{
+			bool opened;
+			{
+				auto lock = lockScForWork();
+				opened = open();
+			}
+			if (!opened)
+			{
+				LOG_E("Cannot open Scense");
+				m_pT->sleepT(kNsPerSec);
+				continue;
+			}
+
+			m_pT->autoFPS();
+
+			if (updateScRGBD())
+			{
+				m_pTpp->run();
+			}
+		}
+	}
+
+	void w_Scepter::updatePCL(void)
+	{
+		NULL_(m_pPCLout);
+
+		ScPCLFrame frame;
+		Mat color;
+		{
+			std::lock_guard<std::mutex> lock(m_mutexPCL);
+			IF_(!m_bPCLFrame);
+			frame = std::move(m_pclFrame);
+			m_bPCLFrame = false;
+
+			const uint64_t now = getTns();
+			const uint64_t maxAge = static_cast<uint64_t>(frame.m_colorMaxAgeMs) * kNsPerMs;
+			const uint64_t depthTime = frame.m_tDevice;
+			const uint64_t skew = depthTime > m_tColorDevice ? depthTime - m_tColorDevice
+			                                                 : m_tColorDevice - depthTime;
+			const bool sameCapture = frame.m_tStamp == m_tColorPCL;
+			const bool recent = m_tColorPCL && now >= m_tColorPCL && now - m_tColorPCL <= maxAge &&
+			    (!depthTime || !m_tColorDevice ||
+			                     skew <= static_cast<uint64_t>(frame.m_colorMaxAgeMs));
+			if (frame.m_bColor && !m_colorPCL.empty() &&
+				m_colorPCL.cols == frame.m_width && m_colorPCL.rows == frame.m_height &&
+			    (frame.m_colorMaxAgeMs == 0 ? sameCapture : recent))
+			{
+				// Each capture assigns a new owned Mat; the worker can retain this
+				// snapshot after releasing the PCL lock without another image copy.
+				color = m_colorPCL;
+			}
+		}
+
+		constexpr float kColorScale = 1.0f / 255.0f;
+		const int width = frame.m_width;
+		const int height = frame.m_height;
+		const int stride = frame.m_stride;
+		const float scale = frame.m_scale;
+		const uint64_t tStamp = frame.m_tStamp;
+
+		vector<GEOMETRY_POINT> vPCL;
+		vPCL.reserve(frame.m_points.size());
+
+		// Sample in image space so XYZ and aligned color use the same original
+		// pixel. Keep SDK conversion at native resolution to preserve calibration.
+		for (int y = 0; y < height; y += stride)
+		{
+			for (int x = 0; x < width; x += stride)
+			{
+				const size_t k = static_cast<size_t>(y) * width + x;
+				const auto &p = frame.m_points[k];
+
+				// Keep validation and scaling scalar, as in Orbbec. Eigen expression
+				// evaluation per pixel is costly in unoptimized camera/debug builds.
+				IF_CONT(!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) ||
+				        p.z <= 0 || p.z == UINT16_MAX);
+				const Vector3f vP(p.x * scale, p.y * scale, p.z * scale);
+				Vector3f vC(1.f, 1.f, 1.f);
+				if (!color.empty())
+				{
+					const uint8_t *pC = color.ptr<uint8_t>() + k * 3;
+					vC = Vector3f(pC[2] * kColorScale, pC[1] * kColorScale, pC[0] * kColorScale);
+				}
+				vPCL.push_back({vP, vC, tStamp});
+			}
+		}
+
+		transformPCL(vPCL);
+		m_pPCLout->set(vPCL, tStamp);
+	}
+
+	void w_Scepter::clearScFrames(void)
+	{
+		std::lock_guard<std::mutex> lock(m_mutexPCL);
+		m_bPCLFrame = false;
+		m_pclFrame = {};
+		m_colorPCL.release();
+		m_tColorPCL = m_tColorDevice = 0;
+	}
+
+	void w_Scepter::updateTPP(void)
+	{
+		while (m_pTpp->bRun())
+		{
+			// Bound the wait so a wakeup during processing cannot strand a frame.
+			m_pTpp->autoFPS();
+
+			updatePCL();
+		}
 	}
 }

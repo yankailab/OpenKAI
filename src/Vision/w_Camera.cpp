@@ -37,6 +37,12 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	bool w_Camera::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
 	bool w_Camera::open(void)
 	{
 		IF_F(!check());
@@ -61,12 +67,6 @@ namespace kai
 	{
 		this->w_RGBBase::close();
 		m_camera.release();
-	}
-
-	bool w_Camera::start(void)
-	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
 	}
 
 	void w_Camera::update(void)

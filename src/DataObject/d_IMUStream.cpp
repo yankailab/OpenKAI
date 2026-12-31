@@ -15,6 +15,12 @@ namespace kai
 	{
 	}
 
+	void d_IMUStream::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		d_DataObjBase::console(pConsole);
+	}
+
 	bool d_IMUStream::loadConfig(void)
 	{
 		IF_F(!this->d_DataObjBase::loadConfig());
@@ -86,12 +92,6 @@ namespace kai
 		gyro = m_dqGyro;
 		acc = m_dqAcc;
 		return getTstamp();
-	}
-
-	void d_IMUStream::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		d_DataObjBase::console(pConsole);
 	}
 
 }

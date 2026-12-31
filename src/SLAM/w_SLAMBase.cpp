@@ -66,11 +66,6 @@ namespace kai
 		return true;
 	}
 
-	bool w_SLAMBase::check(void)
-	{
-		return m_pPCLin && w_NavBase::check();
-	}
-
 	bool w_SLAMBase::start(void)
 	{
 		IF_F(!check());
@@ -90,6 +85,19 @@ namespace kai
 			m_pT->join();
 		}
 		stopTracking();
+	}
+
+	bool w_SLAMBase::check(void)
+	{
+		return m_pPCLin && w_NavBase::check();
+	}
+
+	void w_SLAMBase::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		w_NavBase::console(pConsole);
+		static_cast<w_Console *>(pConsole)->addMsg(
+		    bTracking() ? "SLAM session active" : "SLAM session stopped");
 	}
 
 	bool w_SLAMBase::startTracking(void)
@@ -137,22 +145,6 @@ namespace kai
 		return m_bTracking.load();
 	}
 
-	void w_SLAMBase::stopTrackingLocked(void)
-	{
-		setConfidence(0.0f);
-		IF_(!m_bTracking.exchange(false));
-		try
-		{
-			stopSLAM();
-		}
-		catch (const std::exception &e)
-		{
-			LOG_E(string("Cannot finish SLAM: ") + e.what());
-			m_slamError = e.what();
-			resetSLAM();
-		}
-	}
-
 	void w_SLAMBase::stopTracking(void)
 	{
 		auto lock = lockSLAM();
@@ -182,6 +174,28 @@ namespace kai
 			m_pTf->setTranslation(Vector3d::Zero());
 			m_pTf->setRotation(Quaterniond::Identity(), true);
 		}
+	}
+
+	bool w_SLAMBase::startSLAM(void)
+	{
+		return false;
+	}
+
+	void w_SLAMBase::stopSLAM(void)
+	{
+	}
+
+	void w_SLAMBase::resetSLAM(void)
+	{
+	}
+
+	void w_SLAMBase::updateSLAM(void)
+	{
+	}
+
+	bool w_SLAMBase::validInputPoint(const GEOMETRY_POINT &point) const
+	{
+		return point.m_tStamp && point.m_vP.allFinite();
 	}
 
 	bool w_SLAMBase::readPointCloud(vector<GEOMETRY_POINT> &points, uint64_t &stamp)
@@ -266,11 +280,6 @@ namespace kai
 		m_tPointCursor = points.back().m_tStamp;
 		m_tStampLastFrame = stamp;
 		return true;
-	}
-
-	bool w_SLAMBase::validInputPoint(const GEOMETRY_POINT &point) const
-	{
-		return point.m_tStamp && point.m_vP.allFinite();
 	}
 
 	bool w_SLAMBase::readIMU(Vector3d &acc, Vector3d &gyro, uint64_t &stamp)
@@ -395,29 +404,28 @@ namespace kai
 		return true;
 	}
 
-	bool w_SLAMBase::startSLAM(void)
-	{
-		return false;
-	}
-
-	void w_SLAMBase::stopSLAM(void)
-	{
-	}
-
-	void w_SLAMBase::resetSLAM(void)
-	{
-	}
-
-	void w_SLAMBase::updateSLAM(void)
-	{
-	}
-
 	std::unique_lock<std::mutex> w_SLAMBase::lockSLAM(void)
 	{
 		++m_controlWaiters;
 		std::unique_lock<std::mutex> lock(m_mtxSLAM);
 		--m_controlWaiters;
 		return lock;
+	}
+
+	void w_SLAMBase::stopTrackingLocked(void)
+	{
+		setConfidence(0.0f);
+		IF_(!m_bTracking.exchange(false));
+		try
+		{
+			stopSLAM();
+		}
+		catch (const std::exception &e)
+		{
+			LOG_E(string("Cannot finish SLAM: ") + e.what());
+			m_slamError = e.what();
+			resetSLAM();
+		}
 	}
 
 	void w_SLAMBase::update(void)
@@ -441,13 +449,5 @@ namespace kai
 				resetSLAM();
 			}
 		}
-	}
-
-	void w_SLAMBase::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		w_NavBase::console(pConsole);
-		static_cast<w_Console *>(pConsole)->addMsg(
-		    bTracking() ? "SLAM session active" : "SLAM session stopped");
 	}
 }

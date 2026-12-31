@@ -10,8 +10,6 @@ namespace kai
 
 	struct BIT_FLAG
 	{
-		uint64_t m_flag = 0;
-
 		bool bClear(void)
 		{
 			return (m_flag == 0);
@@ -42,6 +40,8 @@ namespace kai
 
 			return b;
 		}
+
+		uint64_t m_flag = 0;
 	};
 
 }

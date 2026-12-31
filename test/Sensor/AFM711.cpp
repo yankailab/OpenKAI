@@ -68,12 +68,6 @@ namespace
 
     struct Harness
     {
-        d_CANFrameStream m_rx;
-        d_CANFrameStream m_tx;
-        d_RadarObjStream m_objects;
-        JsonCfg m_cfg;
-        w_AFM711 m_driver;
-
         Harness()
         {
             m_cfg.setJson({{"class", "w_AFM711"}, {"thread", {{"fps", 200}}}});
@@ -97,6 +91,12 @@ namespace
             m_tx.get(v);
             return v;
         }
+
+        d_CANFrameStream m_rx;
+        d_CANFrameStream m_tx;
+        d_RadarObjStream m_objects;
+        JsonCfg m_cfg;
+        w_AFM711 m_driver;
     };
 
     bool near(float a, float b)
@@ -292,13 +292,13 @@ namespace
 
     struct w_Reply : w_JSONBase
     {
-        json m_last;
-
         bool sendJson(const json &j) override
         {
             m_last = j;
             return true;
         }
+
+        json m_last;
     };
 
     void commandsAndLifecycle()

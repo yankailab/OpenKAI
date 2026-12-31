@@ -8,6 +8,11 @@
 namespace kai
 {
 
+	static bool validFloat(const json &value)
+	{
+		return value.is_number() && std::isfinite(value.get<float>());
+	}
+
 	w_ActuatorBase::w_ActuatorBase()
 	{
 		m_p.init();
@@ -114,6 +119,205 @@ namespace kai
 		return true;
 	}
 
+	bool w_ActuatorBase::saveConfig(bool bExport)
+	{
+		IF_F(!w_ModuleBase::saveConfig(false));
+
+		json &j = *m_pJ;
+		j.update(actuatorConfig());
+		for (const auto &[key, pValue] : actuatorValues())
+		{
+			j[key] = pValue->get();
+		}
+		j["bfSetPower"] = m_bfSet.b(actuator_power);
+		j["bfSetID"] = m_bfSet.b(actuator_setID);
+		j["bfSetMode"] = m_bfSet.b(actuator_setMode);
+		j["bfGotoOrigin"] = m_bfSet.b(actuator_gotoOrigin);
+		j["bfClearAlarm"] = m_bfSet.b(actuator_clearAlarm);
+		j["bfMove"] = m_bfSet.b(actuator_move);
+
+		OPENKAI_RETURN_IF(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	bool w_ActuatorBase::link(InstanceMgr *pM)
+	{
+		IF_F(!this->w_ModuleBase::link(pM));
+		const json &j = *m_pJ;
+
+		string n = "";
+		jKv(j, "w_ActuatorBase", n);
+		m_pParent = static_cast<w_ActuatorBase *>(pM->findModule(n));
+
+		n = "";
+		jKv(*m_pJ, "w_TransformRigid", n);
+		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
+
+		return true;
+	}
+
+	bool w_ActuatorBase::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
+	void w_ActuatorBase::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		const int nD = 5;
+
+		pC->addMsg("ID: " + i2str(m_id), 1);
+
+		ACTUATOR_V *pV;
+
+		pV = pos();
+		pC->addMsg("p=" + f2str(pV->m_v) +
+					   ", pT=" + f2str(pV->m_vTarget) +
+					   ", pRange=[" +
+		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", pOrigin=" + f2str(m_origin) +
+					   ", pE=" + f2str(pV->m_vErr),
+		           1);
+
+		pV = speed();
+		pC->addMsg("s=" + f2str(pV->m_v) +
+					   ", sT=" + f2str(pV->m_vTarget) +
+					   ", sRange=[" +
+		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", sE=" + f2str(pV->m_vErr),
+		           1);
+
+		pV = accel();
+		pC->addMsg("a=" + f2str(pV->m_v) +
+					   ", aT=" + f2str(pV->m_vTarget) +
+					   ", aRange=[" +
+		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", aE=" + f2str(pV->m_vErr),
+		           1);
+
+		pV = brake();
+		pC->addMsg("b=" + f2str(pV->m_v) +
+					   ", bT=" + f2str(pV->m_vTarget) +
+					   ", bRange=[" +
+		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", bE=" + f2str(pV->m_vErr),
+		           1);
+
+		pV = current();
+		pC->addMsg("c=" + f2str(pV->m_v) +
+					   ", cT=" + f2str(pV->m_vTarget) +
+					   ", cRange=[" +
+		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", cE=" + f2str(pV->m_vErr),
+		           1);
+	}
+
+	void w_ActuatorBase::jsonCmd(const json &j, void *pJSONBase)
+	{
+#ifdef WITH_PROTOCOL
+		string cmd;
+		if (!pJSONBase || !jKv(j, "cmd", cmd))
+		{
+			return;
+		}
+		json reply;
+		{
+			std::lock_guard lock(m_actuatorMutex);
+			reply = actuatorReply(j, actuatorCommand(cmd, j));
+		}
+		static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
+#endif
+	}
+
+	void w_ActuatorBase::power(bool bON)
+	{
+		if (bON)
+		{
+			m_bfSet.set(actuator_power);
+		}
+		else
+		{
+			m_bfSet.clear(actuator_power);
+		}
+	}
+
+	void w_ActuatorBase::move(bool bMove)
+	{
+		if (bMove)
+		{
+			setLastCmdTime();
+			m_bfSet.set(actuator_move);
+		}
+		else
+		{
+			m_bfSet.clear(actuator_move);
+			m_bfSet.clear(actuator_gotoOrigin);
+		}
+	}
+
+	void w_ActuatorBase::setMode(int mode)
+	{
+		m_mode = mode;
+		m_bfSet.set(actuator_setMode);
+	}
+
+	void w_ActuatorBase::gotoOrigin(void)
+	{
+		m_p.setTarget(m_origin);
+		m_bfSet.set(actuator_gotoOrigin);
+	}
+
+	void w_ActuatorBase::clearAlarm(void)
+	{
+		m_bfSet.set(actuator_clearAlarm);
+	}
+
+	int w_ActuatorBase::getID(void)
+	{
+		return m_id;
+	}
+
+	bool w_ActuatorBase::bComplete(void)
+	{
+		IF_F(!m_p.bComplete());
+
+		return true;
+	}
+
+	bool w_ActuatorBase::bAlarm(void)
+	{
+		return m_bfStatus.b(actuator_alarm);
+	}
+
+	ACTUATOR_V *w_ActuatorBase::pos(void)
+	{
+		return &m_p;
+	}
+
+	ACTUATOR_V *w_ActuatorBase::speed(void)
+	{
+		return &m_s;
+	}
+
+	ACTUATOR_V *w_ActuatorBase::accel(void)
+	{
+		return &m_a;
+	}
+
+	ACTUATOR_V *w_ActuatorBase::brake(void)
+	{
+		return &m_b;
+	}
+
+	ACTUATOR_V *w_ActuatorBase::current(void)
+	{
+		return &m_c;
+	}
+
 	std::array<std::pair<string, ACTUATOR_V *>, 5> w_ActuatorBase::actuatorValues(void)
 	{
 		return {{{"p", &m_p}, {"s", &m_s}, {"a", &m_a}, {"b", &m_b}, {"c", &m_c}}};
@@ -135,11 +339,6 @@ namespace kai
 			config[key + "Range"] = {pValue->m_vRange.x(), pValue->m_vRange.y()};
 		}
 		return config;
-	}
-
-	static bool validFloat(const json &value)
-	{
-		return value.is_number() && std::isfinite(value.get<float>());
 	}
 
 	string w_ActuatorBase::applyConfig(const json &config)
@@ -309,156 +508,6 @@ namespace kai
 		return reply;
 	}
 
-	void w_ActuatorBase::jsonCmd(const json &j, void *pJSONBase)
-	{
-#ifdef WITH_PROTOCOL
-		string cmd;
-		if (!pJSONBase || !jKv(j, "cmd", cmd))
-		{
-			return;
-		}
-		json reply;
-		{
-			std::lock_guard lock(m_actuatorMutex);
-			reply = actuatorReply(j, actuatorCommand(cmd, j));
-		}
-		static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
-#endif
-	}
-
-	bool w_ActuatorBase::saveConfig(bool bExport)
-	{
-		IF_F(!w_ModuleBase::saveConfig(false));
-
-		json &j = *m_pJ;
-		j.update(actuatorConfig());
-		for (const auto &[key, pValue] : actuatorValues())
-		{
-			j[key] = pValue->get();
-		}
-		j["bfSetPower"] = m_bfSet.b(actuator_power);
-		j["bfSetID"] = m_bfSet.b(actuator_setID);
-		j["bfSetMode"] = m_bfSet.b(actuator_setMode);
-		j["bfGotoOrigin"] = m_bfSet.b(actuator_gotoOrigin);
-		j["bfClearAlarm"] = m_bfSet.b(actuator_clearAlarm);
-		j["bfMove"] = m_bfSet.b(actuator_move);
-
-		OPENKAI_RETURN_IF(!bExport, true);
-		return m_pJcfg->saveToFile();
-	}
-
-	bool w_ActuatorBase::link(InstanceMgr *pM)
-	{
-		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
-
-		string n = "";
-		jKv(j, "w_ActuatorBase", n);
-		m_pParent = static_cast<w_ActuatorBase *>(pM->findModule(n));
-
-		n = "";
-		jKv(*m_pJ, "w_TransformRigid", n);
-		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
-
-		return true;
-	}
-
-	bool w_ActuatorBase::start(void)
-	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
-	}
-
-	void w_ActuatorBase::update(void)
-	{
-		IF_(!check());
-	}
-
-	int w_ActuatorBase::getID(void)
-	{
-		return m_id;
-	}
-
-	void w_ActuatorBase::power(bool bON)
-	{
-		if (bON)
-		{
-			m_bfSet.set(actuator_power);
-		}
-		else
-		{
-			m_bfSet.clear(actuator_power);
-		}
-	}
-
-	void w_ActuatorBase::move(bool bMove)
-	{
-		if (bMove)
-		{
-			setLastCmdTime();
-			m_bfSet.set(actuator_move);
-		}
-		else
-		{
-			m_bfSet.clear(actuator_move);
-			m_bfSet.clear(actuator_gotoOrigin);
-		}
-	}
-
-	void w_ActuatorBase::setMode(int mode)
-	{
-		m_mode = mode;
-		m_bfSet.set(actuator_setMode);
-	}
-
-	void w_ActuatorBase::gotoOrigin(void)
-	{
-		m_p.setTarget(m_origin);
-		m_bfSet.set(actuator_gotoOrigin);
-	}
-
-	void w_ActuatorBase::clearAlarm(void)
-	{
-		m_bfSet.set(actuator_clearAlarm);
-	}
-
-	bool w_ActuatorBase::bAlarm(void)
-	{
-		return m_bfStatus.b(actuator_alarm);
-	}
-
-	bool w_ActuatorBase::bComplete(void)
-	{
-		IF_F(!m_p.bComplete());
-
-		return true;
-	}
-
-	ACTUATOR_V *w_ActuatorBase::pos(void)
-	{
-		return &m_p;
-	}
-
-	ACTUATOR_V *w_ActuatorBase::speed(void)
-	{
-		return &m_s;
-	}
-
-	ACTUATOR_V *w_ActuatorBase::accel(void)
-	{
-		return &m_a;
-	}
-
-	ACTUATOR_V *w_ActuatorBase::brake(void)
-	{
-		return &m_b;
-	}
-
-	ACTUATOR_V *w_ActuatorBase::current(void)
-	{
-		return &m_c;
-	}
-
 	void w_ActuatorBase::setBitFlag(ACTUATOR_BF_SET bf)
 	{
 		m_bfSet.set(bf);
@@ -477,58 +526,9 @@ namespace kai
 		return true;
 	}
 
-	void w_ActuatorBase::console(void *pConsole)
+	void w_ActuatorBase::update(void)
 	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		const int nD = 5;
-
-		pC->addMsg("ID: " + i2str(m_id), 1);
-
-		ACTUATOR_V *pV;
-
-		pV = pos();
-		pC->addMsg("p=" + f2str(pV->m_v) +
-					   ", pT=" + f2str(pV->m_vTarget) +
-					   ", pRange=[" +
-		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
-		               ", pOrigin=" + f2str(m_origin) +
-					   ", pE=" + f2str(pV->m_vErr),
-		           1);
-
-		pV = speed();
-		pC->addMsg("s=" + f2str(pV->m_v) +
-					   ", sT=" + f2str(pV->m_vTarget) +
-					   ", sRange=[" +
-		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
-		               ", sE=" + f2str(pV->m_vErr),
-		           1);
-
-		pV = accel();
-		pC->addMsg("a=" + f2str(pV->m_v) +
-					   ", aT=" + f2str(pV->m_vTarget) +
-					   ", aRange=[" +
-		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
-		               ", aE=" + f2str(pV->m_vErr),
-		           1);
-
-		pV = brake();
-		pC->addMsg("b=" + f2str(pV->m_v) +
-					   ", bT=" + f2str(pV->m_vTarget) +
-					   ", bRange=[" +
-		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
-		               ", bE=" + f2str(pV->m_vErr),
-		           1);
-
-		pV = current();
-		pC->addMsg("c=" + f2str(pV->m_v) +
-					   ", cT=" + f2str(pV->m_vTarget) +
-					   ", cRange=[" +
-		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
-		               ", cE=" + f2str(pV->m_vErr),
-		           1);
+		IF_(!check());
 	}
 
 }

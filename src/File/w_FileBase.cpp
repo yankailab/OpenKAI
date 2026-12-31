@@ -43,10 +43,6 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_FileBase::update(void)
-	{
-	}
-
 	bool w_FileBase::createDir(const string &dir)
 	{
 		string cmd;
@@ -159,6 +155,10 @@ namespace kai
 		}
 
 		return false;
+	}
+
+	void w_FileBase::update(void)
+	{
 	}
 
 }

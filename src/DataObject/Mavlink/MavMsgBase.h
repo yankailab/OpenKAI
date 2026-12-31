@@ -28,10 +28,10 @@ namespace kai
 
 	struct MavCallback
 	{
+		void callback(void *pMavMsg);
+
 		CbMavMsg m_pCbRecv = nullptr;
 		void *m_pCbInst = nullptr;
-
-		void callback(void *pMavMsg);
 	};
 
 	struct MAV_MSG_TSTAMP

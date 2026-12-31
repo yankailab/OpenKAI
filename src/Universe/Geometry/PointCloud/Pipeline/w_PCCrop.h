@@ -23,17 +23,6 @@ namespace kai
 
 	struct POINTCLOUD_VOL
 	{
-		string m_name; // Configuration entry key.
-		POINTCLOUD_VOL_TYPE m_type;
-		bool m_bInside; // true: inside valid
-
-		Vector2f m_vX = Vector2f::Zero();
-		Vector2f m_vY = Vector2f::Zero();
-		Vector2f m_vZ = Vector2f::Zero();
-
-		Vector3f m_vC = Vector3f::Zero();
-		Vector2f m_vR = Vector2f::Zero();
-
 		void init(void)
 		{
 			m_type = pc_vol_ball;
@@ -107,6 +96,17 @@ namespace kai
 			IF_F(m_bInside != bInside);
 			return true;
 		}
+
+		string m_name; // Configuration entry key.
+		POINTCLOUD_VOL_TYPE m_type;
+		bool m_bInside; // true: inside valid
+
+		Vector2f m_vX = Vector2f::Zero();
+		Vector2f m_vY = Vector2f::Zero();
+		Vector2f m_vZ = Vector2f::Zero();
+
+		Vector3f m_vC = Vector3f::Zero();
+		Vector2f m_vR = Vector2f::Zero();
 	};
 
 	class w_PCCrop : public w_ModuleBase

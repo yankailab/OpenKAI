@@ -125,6 +125,30 @@ namespace kai
 		return w_RGBBase::check();
 	}
 
+	void w_RGBDBase::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_RGBBase::console(pConsole);
+
+		NULL_(m_pTpp);
+		m_pTpp->console(pConsole);
+	}
+
+	Vector2f w_RGBDBase::getDepthRange(void)
+	{
+		return m_vRangeD;
+	}
+
+	float w_RGBDBase::getDepthScale(void)
+	{
+		return m_dScale;
+	}
+
+	float w_RGBDBase::getDepthOffset(void)
+	{
+		return m_dOfs;
+	}
+
 	void w_RGBDBase::transformPCL(vector<GEOMETRY_POINT> &points)
 	{
 		NULL_(m_pTf);
@@ -153,30 +177,6 @@ namespace kai
 					matrix[row][2] * z + matrix[row][3];
 			}
 		}
-	}
-
-	Vector2f w_RGBDBase::getDepthRange(void)
-	{
-		return m_vRangeD;
-	}
-
-	float w_RGBDBase::getDepthScale(void)
-	{
-		return m_dScale;
-	}
-
-	float w_RGBDBase::getDepthOffset(void)
-	{
-		return m_dOfs;
-	}
-
-	void w_RGBDBase::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_RGBBase::console(pConsole);
-
-		NULL_(m_pTpp);
-		m_pTpp->console(pConsole);
 	}
 
 }

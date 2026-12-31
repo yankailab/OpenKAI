@@ -69,38 +69,23 @@ namespace kai
 		return this->w_ModuleBase::check();
 	}
 
-	void w_ProtocolBase::updateW(void)
+	void w_ProtocolBase::console(void *pConsole)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
-			send();
+		if (m_pTr)
+		{
+			m_pTr->console(pConsole);
 		}
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("nCMD = " + i2str(m_nCMDrecv), 1);
 	}
 
 	void w_ProtocolBase::send(void)
 	{
 		IF_(!check());
-	}
-
-	void w_ProtocolBase::updateR(void)
-	{
-		PROTOCOL_CMD rCMD;
-		rCMD.clear();
-
-		while (m_pTr->bRun())
-		{
-			if (!readCMD(&rCMD))
-			{
-				m_pTr->autoFPS();
-				continue;
-			}
-
-			handleCMD(rCMD);
-			rCMD.clear();
-			m_nCMDrecv++;
-		}
 	}
 
 	bool w_ProtocolBase::readByte(uint8_t *pB)
@@ -153,18 +138,33 @@ namespace kai
 	{
 	}
 
-	void w_ProtocolBase::console(void *pConsole)
+	void w_ProtocolBase::updateW(void)
 	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		if (m_pTr)
+		while (m_pT->bRun())
 		{
-			m_pTr->console(pConsole);
-		}
+			m_pT->autoFPS();
 
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("nCMD = " + i2str(m_nCMDrecv), 1);
+			send();
+		}
+	}
+
+	void w_ProtocolBase::updateR(void)
+	{
+		PROTOCOL_CMD rCMD;
+		rCMD.clear();
+
+		while (m_pTr->bRun())
+		{
+			if (!readCMD(&rCMD))
+			{
+				m_pTr->autoFPS();
+				continue;
+			}
+
+			handleCMD(rCMD);
+			rCMD.clear();
+			m_nCMDrecv++;
+		}
 	}
 
 }

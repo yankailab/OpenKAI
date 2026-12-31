@@ -20,11 +20,6 @@ namespace
 {
 	struct PLY_OUTPUT_FILE
 	{
-		std::string m_path;
-		int m_descriptor = -1;
-		FILE *m_stream = nullptr;
-		bool m_created = false;
-
 		~PLY_OUTPUT_FILE()
 		{
 			if (m_stream)
@@ -40,6 +35,11 @@ namespace
 				std::remove(m_path.c_str());
 			}
 		}
+
+		std::string m_path;
+		int m_descriptor = -1;
+		FILE *m_stream = nullptr;
+		bool m_created = false;
 	};
 
 	enum PLY_FORMAT
@@ -863,6 +863,107 @@ namespace kai
 	{
 	}
 
+	bool w_PCLFile::loadConfig(void)
+	{
+		IF_F(!this->w_ModuleBase::loadConfig());
+		const json &j = *m_pJ;
+
+		jKv(j, "vfName", m_vfName);
+
+		return true;
+	}
+
+	bool w_PCLFile::saveConfig(bool bExport)
+	{
+		IF_F(!w_ModuleBase::saveConfig(false));
+
+		json &j = *m_pJ;
+		j["vfName"] = m_vfName;
+
+		OPENKAI_RETURN_IF(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	bool w_PCLFile::link(InstanceMgr *pM)
+	{
+		if (!w_ModuleBase::link(pM))
+		{
+			return false;
+		}
+
+		string tfName;
+		jKv(*m_pJ, "w_TransformRigid", tfName);
+		m_pTf =
+		    dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
+		IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
+
+		string name;
+		jKv(*m_pJ, "d_PCLFrameOut", name);
+		m_pPCLout =
+		    dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + name);
+
+		return true;
+	}
+
+	bool w_PCLFile::check(void)
+	{
+		return m_pPCLout && w_ModuleBase::check();
+	}
+
+	void w_PCLFile::clear(void)
+	{
+		if (m_pPCLout)
+		{
+			m_pPCLout->set({});
+		}
+	}
+
+	bool w_PCLFile::start(void)
+	{
+		NULL_F(m_pT);
+		// Every transform edge is linked before the first cloud is published.
+		IF_F(!open());
+		return m_pT->startThread(getUpdate, this);
+	}
+
+	bool w_PCLFile::open(void)
+	{
+		IF_F(!m_pPCLout || m_vfName.empty());
+
+		vector<GEOMETRY_POINT> vPoint;
+		bool loaded = false;
+		for (const string &f : m_vfName)
+		{
+			vector<GEOMETRY_POINT> vPointFile;
+			string err;
+			if (!readPlyFile(f, &vPointFile, &err))
+			{
+				LOG_E("PLY read failed: " + f + ", " + err);
+				continue;
+			}
+
+			loaded = true;
+			vPoint.insert(vPoint.end(), vPointFile.begin(), vPointFile.end());
+			LOG_I("File: " + f + ", Npoints: " + u642str(vPointFile.size()));
+		}
+
+		if (!loaded)
+		{
+			return false;
+		}
+
+		const uint64_t stamp = getTns();
+		const Isometry3f pose = m_pTf ? m_pTf->getPoseCombinedf() : Isometry3f::Identity();
+		for (GEOMETRY_POINT &point : vPoint)
+		{
+			point.m_vP = pose * point.m_vP;
+			point.m_tStamp = stamp;
+		}
+		m_pPCLout->set(vPoint, stamp);
+		return true;
+	}
+
 	bool w_PCLFile::savePLY(const string &path, const vector<GEOMETRY_POINT> &points,
 		string *error)
 	{
@@ -986,107 +1087,6 @@ namespace kai
 		{
 			return fail(string("Cannot save PLY: ") + e.what());
 		}
-	}
-
-	bool w_PCLFile::loadConfig(void)
-	{
-		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
-
-		jKv(j, "vfName", m_vfName);
-
-		return true;
-	}
-
-	bool w_PCLFile::saveConfig(bool bExport)
-	{
-		IF_F(!w_ModuleBase::saveConfig(false));
-
-		json &j = *m_pJ;
-		j["vfName"] = m_vfName;
-
-		OPENKAI_RETURN_IF(!bExport, true);
-		return m_pJcfg->saveToFile();
-	}
-
-	bool w_PCLFile::link(InstanceMgr *pM)
-	{
-		if (!w_ModuleBase::link(pM))
-		{
-			return false;
-		}
-
-		string tfName;
-		jKv(*m_pJ, "w_TransformRigid", tfName);
-		m_pTf =
-		    dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
-		IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
-
-		string name;
-		jKv(*m_pJ, "d_PCLFrameOut", name);
-		m_pPCLout =
-		    dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
-		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + name);
-
-		return true;
-	}
-
-	bool w_PCLFile::check(void)
-	{
-		return m_pPCLout && w_ModuleBase::check();
-	}
-
-	void w_PCLFile::clear(void)
-	{
-		if (m_pPCLout)
-		{
-			m_pPCLout->set({});
-		}
-	}
-
-	bool w_PCLFile::open(void)
-	{
-		IF_F(!m_pPCLout || m_vfName.empty());
-
-		vector<GEOMETRY_POINT> vPoint;
-		bool loaded = false;
-		for (const string &f : m_vfName)
-		{
-			vector<GEOMETRY_POINT> vPointFile;
-			string err;
-			if (!readPlyFile(f, &vPointFile, &err))
-			{
-				LOG_E("PLY read failed: " + f + ", " + err);
-				continue;
-			}
-
-			loaded = true;
-			vPoint.insert(vPoint.end(), vPointFile.begin(), vPointFile.end());
-			LOG_I("File: " + f + ", Npoints: " + u642str(vPointFile.size()));
-		}
-
-		if (!loaded)
-		{
-			return false;
-		}
-
-		const uint64_t stamp = getTns();
-		const Isometry3f pose = m_pTf ? m_pTf->getPoseCombinedf() : Isometry3f::Identity();
-		for (GEOMETRY_POINT &point : vPoint)
-		{
-			point.m_vP = pose * point.m_vP;
-			point.m_tStamp = stamp;
-		}
-		m_pPCLout->set(vPoint, stamp);
-		return true;
-	}
-
-	bool w_PCLFile::start(void)
-	{
-		NULL_F(m_pT);
-		// Every transform edge is linked before the first cloud is published.
-		IF_F(!open());
-		return m_pT->startThread(getUpdate, this);
 	}
 
 	void w_PCLFile::update(void)

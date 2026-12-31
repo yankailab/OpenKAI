@@ -32,14 +32,6 @@ namespace kai
 
 	struct BBOX_OBJ
 	{
-		OBJ_TYPE m_type = obj_unknown;
-		// bbox: pixel top-left (x,y); tag: pixel center (x,y), heading in degrees (z).
-		Vector3f m_vPos = Vector3f::Zero();
-		// bbox: width,height,depth; tag: center-to-corner radius in x.
-		Vector3f m_vDim = Vector3f::Zero();
-		vector<OBJ_CLASS> m_vClass;
-		uint64_t m_tStamp = 0;
-
 		void setType(OBJ_TYPE type)
 		{
 			m_type = type;
@@ -159,6 +151,14 @@ namespace kai
 			m_vClass.clear();
 			m_tStamp = 0;
 		}
+
+		OBJ_TYPE m_type = obj_unknown;
+		// bbox: pixel top-left (x,y); tag: pixel center (x,y), heading in degrees (z).
+		Vector3f m_vPos = Vector3f::Zero();
+		// bbox: width,height,depth; tag: center-to-corner radius in x.
+		Vector3f m_vDim = Vector3f::Zero();
+		vector<OBJ_CLASS> m_vClass;
+		uint64_t m_tStamp = 0;
 	};
 
 	class d_BBoxStream : public d_DataObjStream<BBOX_OBJ>

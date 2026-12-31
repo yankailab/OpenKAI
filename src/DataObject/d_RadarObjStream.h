@@ -15,6 +15,17 @@ namespace kai
     // The published protocol does not provide object elevation or height.
     struct RADAR_OBJ
     {
+        float range() const
+        {
+            return std::hypot(m_longitudinal, m_lateral);
+        }
+
+        float radialVelocity() const
+        {
+            const float r = range();
+            return r > 0 ? (m_longitudinal * m_vLong + m_lateral * m_vLat) / r : 0;
+        }
+
         uint8_t m_id = 0;
         uint8_t m_sensorId = 0;
         uint8_t m_dynamic = 0;
@@ -26,17 +37,6 @@ namespace kai
         float m_vLat = 0;
         float m_rcs = 0;
         uint64_t m_tStamp = 0;
-
-        float range() const
-        {
-            return std::hypot(m_longitudinal, m_lateral);
-        }
-
-        float radialVelocity() const
-        {
-            const float r = range();
-            return r > 0 ? (m_longitudinal * m_vLong + m_lateral * m_vLat) / r : 0;
-        }
     };
 
     struct RADAR_SCAN

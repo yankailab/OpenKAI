@@ -22,6 +22,15 @@ namespace kai
         }
     }
 
+    static const char *connectionState(const LVX2_STATE &state)
+    {
+        if (state == lvxState_deviceQuery)
+        {
+            return "discovering";
+        }
+        return state == lvxState_init ? "configuring" : "connected";
+    }
+
     w_Livox2::w_Livox2()
     {
         m_lvxCfg.init();
@@ -30,27 +39,6 @@ namespace kai
     w_Livox2::~w_Livox2()
     {
         stop();
-    }
-
-    void w_Livox2::stop()
-    {
-        // The worker owns the descriptors until it exits. Never join under its state lock.
-        if (m_pT)
-        {
-            m_pT->stop();
-            m_pT->join();
-        }
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        closeSockets();
-        m_started = false;
-        m_lvxState = lvxState_deviceQuery;
-        m_pending.clear();
-        m_tLastPCL = 0;
-        if (m_bIMUPreview)
-        {
-            m_imuPreview.reset();
-        }
-        m_tIMU = m_lastIMURx = 0;
     }
 
     bool w_Livox2::loadConfig()
@@ -116,6 +104,188 @@ namespace kai
     bool w_Livox2::check()
     {
         return m_pPCLout && m_pT && w_ModuleBase::check();
+    }
+
+    bool w_Livox2::start()
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        if (m_started)
+        {
+            return true;
+        }
+        if (!check())
+        {
+            return false;
+        }
+        m_lvxState = lvxState_deviceQuery;
+        m_lvxCmdPort = 0;
+        m_lastRx = m_lastDiscovery = m_lastQuery = m_lastIMURx = 0;
+        m_detectedSN.clear();
+        m_observed = json::object();
+        m_pending.clear();
+        m_configFailed = false;
+        m_tLastPCL = 0;
+        if (m_bIMUPreview)
+        {
+            m_imuPreview.reset();
+        }
+        m_tIMU = 0;
+        if (m_pIMUout)
+        {
+            m_pIMUout->clear();
+        }
+        m_lastError.clear();
+        m_started = true;
+        if (m_pT->startThread(getUpdate, this))
+        {
+            return true;
+        }
+        m_started = false;
+        closeSockets();
+        m_lastError = "Could not start Livox receive thread";
+        return false;
+    }
+
+    void w_Livox2::stop()
+    {
+        // The worker owns the descriptors until it exits. Never join under its state lock.
+        if (m_pT)
+        {
+            m_pT->stop();
+            m_pT->join();
+        }
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        closeSockets();
+        m_started = false;
+        m_lvxState = lvxState_deviceQuery;
+        m_pending.clear();
+        m_tLastPCL = 0;
+        if (m_bIMUPreview)
+        {
+            m_imuPreview.reset();
+        }
+        m_tIMU = m_lastIMURx = 0;
+    }
+
+    void w_Livox2::console(void *console)
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        w_ModuleBase::console(console);
+        if (console)
+        {
+            static_cast<w_Console *>(console)->addMsg(
+                "Livox state=" + std::to_string(m_lvxState) + " SN=" + m_detectedSN +
+                " IMU=" + std::to_string(m_imuSamples) + " " + m_lastError);
+        }
+    }
+
+    void w_Livox2::jsonCmd(const json &request, void *pJSONBase)
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
+        if (!endpoint || !request.is_object() || !request.contains("cmd") ||
+            !request.at("cmd").is_string())
+        {
+            return;
+        }
+        const string command = request.at("cmd");
+        if (command != "getConfig" && command != "setConfig" && command != "saveConfig" &&
+            command != "getIMU")
+        {
+            return;
+        }
+        json reply = {{"cmd", command}, {"module", getName()}, {"bSuccess", true}};
+        if (request.contains("requestId"))
+        {
+            reply["requestId"] = request.at("requestId");
+        }
+        try
+        {
+            if (command == "getIMU")
+            {
+                reply.update(imuValues());
+            }
+            else
+            {
+                if (command == "setConfig")
+                {
+                    json errors;
+                    reply["bSuccess"] = applyConfig(request.value("config", json()), true, errors);
+                    reply["errors"] = errors;
+                }
+                else if (command == "saveConfig")
+                {
+                    reply["bSuccess"] = saveConfig(true);
+                }
+                size_t setting = 0;
+                for (const auto &entry : m_pending)
+                {
+                    setting += entry.second.m_command.m_cmdId == kLvx2CmdSet;
+                }
+                reply["config"] = configValues();
+                reply["schema"] = controlSchema();
+                reply["deviceOpen"] = m_lvxState != lvxState_deviceQuery;
+                reply["status"] = {{"state", connectionState(m_lvxState)},
+                    {"serialNumber", m_detectedSN}, {"deviceType", m_lvxDevType},
+                    {"commandPort", m_lvxCmdPort}, {"hostIP", ipString(m_hostIP)},
+                                   {"socketsOpen", m_started},
+                                   {"pointPackets", m_pointPackets},
+                                   {"points", m_points},
+                                   {"imuSamples", m_imuSamples},
+                                   {"invalidPackets", m_invalidPackets},
+                                   {"outOfOrderPackets", m_outOfOrderPackets},
+                                   {"commandErrors", m_commandErrors},
+                                   {"commandRetries", m_commandRetries},
+                                   {"pendingCommands", m_pending.size()},
+                    {"configApplied",
+                        m_lvxState != lvxState_deviceQuery && !setting && !m_configFailed},
+                    {"lastError", m_lastError}, {"observed", m_observed}};
+                if (!m_lastError.empty())
+                {
+                    reply["error"] = m_lastError;
+                }
+            }
+        }
+        catch (const std::exception &e)
+        {
+            reply["bSuccess"] = false;
+            reply["error"] = e.what();
+        }
+        endpoint->sendJson(reply);
+    }
+
+    void w_Livox2::clear()
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        m_tLastPCL = 0;
+        if (m_pPCLout)
+        {
+            m_pPCLout->clear();
+        }
+    }
+
+    LVX2_CONFIG w_Livox2::getConfig()
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        return m_lvxCfg;
+    }
+
+    void w_Livox2::setConfig(const LVX2_CONFIG &cfg)
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        json errors;
+        const json patch = {
+            {"lvxPCLDataType", cfg.m_pclDataType}, {"lvxPatternMode", cfg.m_patternMode},
+            {"lvxDetectMode", cfg.m_detectMode}, {"lvxWorkMode", cfg.m_workMode},
+            {"lvxIMUDataEn", cfg.m_imuDataEn},
+            {"lvxHostIP", ipString(cfg.m_hostIP)},
+            {"lvxHostPortState", cfg.m_hostPortState},
+            {"lvxHostPortPCL", cfg.m_hostPortPCL},
+            {"lvxHostPortIMU", cfg.m_hostPortIMU}};
+        if (!applyConfig(patch, true, errors))
+        {
+            LOG_E(errors.dump());
+        }
     }
 
     bool w_Livox2::openSockets(string &error)
@@ -220,46 +390,6 @@ namespace kai
             fd = -1;
         }
         m_hostIP = 0;
-    }
-
-    bool w_Livox2::start()
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (m_started)
-        {
-            return true;
-        }
-        if (!check())
-        {
-            return false;
-        }
-        m_lvxState = lvxState_deviceQuery;
-        m_lvxCmdPort = 0;
-        m_lastRx = m_lastDiscovery = m_lastQuery = m_lastIMURx = 0;
-        m_detectedSN.clear();
-        m_observed = json::object();
-        m_pending.clear();
-        m_configFailed = false;
-        m_tLastPCL = 0;
-        if (m_bIMUPreview)
-        {
-            m_imuPreview.reset();
-        }
-        m_tIMU = 0;
-        if (m_pIMUout)
-        {
-            m_pIMUout->clear();
-        }
-        m_lastError.clear();
-        m_started = true;
-        if (m_pT->startThread(getUpdate, this))
-        {
-            return true;
-        }
-        m_started = false;
-        closeSockets();
-        m_lastError = "Could not start Livox receive thread";
-        return false;
     }
 
     bool w_Livox2::sendDatagram(SocketChannel channel, uint16_t port, const LIVOX2_CMD &cmd)
@@ -435,46 +565,6 @@ namespace kai
         }
     }
 
-    bool w_Livox2::recvLivoxCmd(const uint8_t *bytes, size_t length, LIVOX2_CMD *cmd, bool parity)
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (!cmd || !livox2::validCommand(bytes, length, parity))
-        {
-            ++m_invalidPackets;
-            return false;
-        }
-        static_assert(offsetof(LIVOX2_CMD, m_data) == kLvx2CommandHeaderSize,
-                      "Livox command layout");
-        memset(cmd, 0, sizeof(*cmd));
-        memcpy(cmd, bytes, length);
-        return true;
-    }
-
-    bool w_Livox2::recvLivoxData(const uint8_t *bytes, size_t length, LIVOX2_DATA *data,
-                                 bool parity)
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (!data || !livox2::validData(bytes, length, parity))
-        {
-            ++m_invalidPackets;
-            return false;
-        }
-        const uint8_t *p = bytes;
-        data->m_version = p[0];
-        data->m_length = livox2::u16(p + 1);
-        data->m_timeInterval = livox2::u16(p + 3);
-        data->m_dotNum = livox2::u16(p + 5);
-        data->m_udpCnt = livox2::u16(p + 7);
-        data->m_frameCnt = p[9];
-        data->m_dataType = p[10];
-        data->m_timeType = p[11];
-        memcpy(data->m_rsvd, p + 12, 12);
-        data->m_crc32 = livox2::u32(p + 24);
-        memcpy(data->m_timestamp, p + 28, 8);
-        memcpy(data->m_data, p + 36, data->m_length - 36);
-        return true;
-    }
-
     void w_Livox2::service(uint64_t now)
     {
         if (m_lvxState != lvxState_deviceQuery && m_lastRx && now - m_lastRx > m_timeoutNs)
@@ -540,6 +630,46 @@ namespace kai
             getLvxConfig();
             m_lastQuery = now;
         }
+    }
+
+    bool w_Livox2::recvLivoxCmd(const uint8_t *bytes, size_t length, LIVOX2_CMD *cmd, bool parity)
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        if (!cmd || !livox2::validCommand(bytes, length, parity))
+        {
+            ++m_invalidPackets;
+            return false;
+        }
+        static_assert(offsetof(LIVOX2_CMD, m_data) == kLvx2CommandHeaderSize,
+                      "Livox command layout");
+        memset(cmd, 0, sizeof(*cmd));
+        memcpy(cmd, bytes, length);
+        return true;
+    }
+
+    bool w_Livox2::recvLivoxData(const uint8_t *bytes, size_t length, LIVOX2_DATA *data,
+                                 bool parity)
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        if (!data || !livox2::validData(bytes, length, parity))
+        {
+            ++m_invalidPackets;
+            return false;
+        }
+        const uint8_t *p = bytes;
+        data->m_version = p[0];
+        data->m_length = livox2::u16(p + 1);
+        data->m_timeInterval = livox2::u16(p + 3);
+        data->m_dotNum = livox2::u16(p + 5);
+        data->m_udpCnt = livox2::u16(p + 7);
+        data->m_frameCnt = p[9];
+        data->m_dataType = p[10];
+        data->m_timeType = p[11];
+        memcpy(data->m_rsvd, p + 12, 12);
+        data->m_crc32 = livox2::u32(p + 24);
+        memcpy(data->m_timestamp, p + 28, 8);
+        memcpy(data->m_data, p + 36, data->m_length - 36);
+        return true;
     }
 
     void w_Livox2::sendDeviceQuery()
@@ -888,16 +1018,6 @@ namespace kai
         m_pPCLout->add(points);
     }
 
-    void w_Livox2::clear()
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        m_tLastPCL = 0;
-        if (m_pPCLout)
-        {
-            m_pPCLout->clear();
-        }
-    }
-
     void w_Livox2::handleIMUData(const LIVOX2_DATA &data)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
@@ -956,30 +1076,6 @@ namespace kai
                     }
                 }
             }
-        }
-    }
-
-    LVX2_CONFIG w_Livox2::getConfig()
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        return m_lvxCfg;
-    }
-
-    void w_Livox2::setConfig(const LVX2_CONFIG &cfg)
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        json errors;
-        const json patch = {
-            {"lvxPCLDataType", cfg.m_pclDataType}, {"lvxPatternMode", cfg.m_patternMode},
-            {"lvxDetectMode", cfg.m_detectMode}, {"lvxWorkMode", cfg.m_workMode},
-            {"lvxIMUDataEn", cfg.m_imuDataEn},
-            {"lvxHostIP", ipString(cfg.m_hostIP)},
-            {"lvxHostPortState", cfg.m_hostPortState},
-            {"lvxHostPortPCL", cfg.m_hostPortPCL},
-            {"lvxHostPortIMU", cfg.m_hostPortIMU}};
-        if (!applyConfig(patch, true, errors))
-        {
-            LOG_E(errors.dump());
         }
     }
 
@@ -1097,6 +1193,34 @@ namespace kai
                 {"description", "Legacy HAP setting; unsupported and unused on Mid-360"}};
         }
         return schema;
+    }
+
+    json w_Livox2::imuValues() const
+    {
+        IMUPreview::Snapshot sample;
+        if (m_bIMUPreview)
+        {
+            sample = m_imuPreview.snapshot();
+        }
+        const uint64_t now = getTns();
+        const bool open = m_lvxState != lvxState_deviceQuery;
+        const bool available = m_bIMUPreview && open && m_lvxCfg.m_imuDataEn && sample.m_tGyro &&
+                               m_lastIMURx && now - m_lastIMURx < kNsPerSec / 2;
+        return {{"enabled", static_cast<bool>(m_lvxCfg.m_imuDataEn)},
+                {"previewEnabled", m_bIMUPreview},
+                {"deviceOpen", open},
+                {"available", available},
+                {"tGyro", std::to_string(sample.m_tGyro)},
+                {"tAcc", std::to_string(sample.m_tAcc)},
+                {"tFusion", std::to_string(sample.m_tFusion)},
+                {"gyro", {sample.m_gyro.x(), sample.m_gyro.y(), sample.m_gyro.z()}},
+                {"acc", {sample.m_acc.x(), sample.m_acc.y(), sample.m_acc.z()}},
+                {"quaternion",
+                 {sample.m_quaternion.w(), sample.m_quaternion.x(), sample.m_quaternion.y(),
+                  sample.m_quaternion.z()}},
+                {"rpy", {sample.m_rpy.x(), sample.m_rpy.y(), sample.m_rpy.z()}},
+                {"fusion", true},
+                {"orientationValid", available && sample.m_orientationValid}};
     }
 
     bool w_Livox2::applyConfig(const json &patch, bool live, json &errors)
@@ -1303,129 +1427,5 @@ namespace kai
             }
         }
         return true;
-    }
-
-    json w_Livox2::imuValues() const
-    {
-        IMUPreview::Snapshot sample;
-        if (m_bIMUPreview)
-        {
-            sample = m_imuPreview.snapshot();
-        }
-        const uint64_t now = getTns();
-        const bool open = m_lvxState != lvxState_deviceQuery;
-        const bool available = m_bIMUPreview && open && m_lvxCfg.m_imuDataEn && sample.m_tGyro &&
-                               m_lastIMURx && now - m_lastIMURx < kNsPerSec / 2;
-        return {{"enabled", static_cast<bool>(m_lvxCfg.m_imuDataEn)},
-                {"previewEnabled", m_bIMUPreview},
-                {"deviceOpen", open},
-                {"available", available},
-                {"tGyro", std::to_string(sample.m_tGyro)},
-                {"tAcc", std::to_string(sample.m_tAcc)},
-                {"tFusion", std::to_string(sample.m_tFusion)},
-                {"gyro", {sample.m_gyro.x(), sample.m_gyro.y(), sample.m_gyro.z()}},
-                {"acc", {sample.m_acc.x(), sample.m_acc.y(), sample.m_acc.z()}},
-                {"quaternion",
-                 {sample.m_quaternion.w(), sample.m_quaternion.x(), sample.m_quaternion.y(),
-                  sample.m_quaternion.z()}},
-                {"rpy", {sample.m_rpy.x(), sample.m_rpy.y(), sample.m_rpy.z()}},
-                {"fusion", true},
-                {"orientationValid", available && sample.m_orientationValid}};
-    }
-
-    void w_Livox2::console(void *console)
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        w_ModuleBase::console(console);
-        if (console)
-        {
-            static_cast<w_Console *>(console)->addMsg(
-                "Livox state=" + std::to_string(m_lvxState) + " SN=" + m_detectedSN +
-                " IMU=" + std::to_string(m_imuSamples) + " " + m_lastError);
-        }
-    }
-
-    static const char *connectionState(const LVX2_STATE &state)
-    {
-        if (state == lvxState_deviceQuery)
-        {
-            return "discovering";
-        }
-        return state == lvxState_init ? "configuring" : "connected";
-    }
-
-    void w_Livox2::jsonCmd(const json &request, void *pJSONBase)
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
-        if (!endpoint || !request.is_object() || !request.contains("cmd") ||
-            !request.at("cmd").is_string())
-        {
-            return;
-        }
-        const string command = request.at("cmd");
-        if (command != "getConfig" && command != "setConfig" && command != "saveConfig" &&
-            command != "getIMU")
-        {
-            return;
-        }
-        json reply = {{"cmd", command}, {"module", getName()}, {"bSuccess", true}};
-        if (request.contains("requestId"))
-        {
-            reply["requestId"] = request.at("requestId");
-        }
-        try
-        {
-            if (command == "getIMU")
-            {
-                reply.update(imuValues());
-            }
-            else
-            {
-                if (command == "setConfig")
-                {
-                    json errors;
-                    reply["bSuccess"] = applyConfig(request.value("config", json()), true, errors);
-                    reply["errors"] = errors;
-                }
-                else if (command == "saveConfig")
-                {
-                    reply["bSuccess"] = saveConfig(true);
-                }
-                size_t setting = 0;
-                for (const auto &entry : m_pending)
-                {
-                    setting += entry.second.m_command.m_cmdId == kLvx2CmdSet;
-                }
-                reply["config"] = configValues();
-                reply["schema"] = controlSchema();
-                reply["deviceOpen"] = m_lvxState != lvxState_deviceQuery;
-                reply["status"] = {{"state", connectionState(m_lvxState)},
-                    {"serialNumber", m_detectedSN}, {"deviceType", m_lvxDevType},
-                    {"commandPort", m_lvxCmdPort}, {"hostIP", ipString(m_hostIP)},
-                                   {"socketsOpen", m_started},
-                                   {"pointPackets", m_pointPackets},
-                                   {"points", m_points},
-                                   {"imuSamples", m_imuSamples},
-                                   {"invalidPackets", m_invalidPackets},
-                                   {"outOfOrderPackets", m_outOfOrderPackets},
-                                   {"commandErrors", m_commandErrors},
-                                   {"commandRetries", m_commandRetries},
-                                   {"pendingCommands", m_pending.size()},
-                    {"configApplied",
-                        m_lvxState != lvxState_deviceQuery && !setting && !m_configFailed},
-                    {"lastError", m_lastError}, {"observed", m_observed}};
-                if (!m_lastError.empty())
-                {
-                    reply["error"] = m_lastError;
-                }
-            }
-        }
-        catch (const std::exception &e)
-        {
-            reply["bSuccess"] = false;
-            reply["error"] = e.what();
-        }
-        endpoint->sendJson(reply);
     }
 }

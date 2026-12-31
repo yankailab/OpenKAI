@@ -39,6 +39,12 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	bool w_GStreamer::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
 	bool w_GStreamer::open(void)
 	{
 		m_gst.open(m_pipeline, CAP_GSTREAMER);
@@ -73,12 +79,6 @@ namespace kai
 	{
 		this->w_RGBBase::close();
 		m_gst.release();
-	}
-
-	bool w_GStreamer::start(void)
-	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
 	}
 
 	void w_GStreamer::update(void)

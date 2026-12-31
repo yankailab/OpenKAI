@@ -9,9 +9,6 @@ namespace kai
 {
 	struct TIME_OUT
 	{
-		uint64_t m_tSet = 0;
-		uint64_t m_tOut = 0;
-
 		void setTout(uint64_t tOut)
 		{
 			m_tOut = tOut;
@@ -33,13 +30,13 @@ namespace kai
 		{
 			return (m_tSet) ? true : false;
 		}
+
+		uint64_t m_tSet = 0;
+		uint64_t m_tOut = 0;
 	};
 
 	struct INTERVAL_EVENT
 	{
-		uint64_t m_tLastEvent;
-		uint64_t m_tInterval;
-
 		void init(uint64_t uInt)
 		{
 			m_tInterval = uInt;
@@ -63,13 +60,13 @@ namespace kai
 		{
 			m_tLastEvent = tReset;
 		}
+
+		uint64_t m_tLastEvent;
+		uint64_t m_tInterval;
 	};
 
 	struct STATE_CHANGE
 	{
-		int m_state;
-		bool m_bChanged;
-
 		void init(int state)
 		{
 			m_state = state;
@@ -92,6 +89,9 @@ namespace kai
 			m_bChanged = false;
 			return true;
 		}
+
+		int m_state;
+		bool m_bChanged;
 	};
 
 }

@@ -6,9 +6,6 @@ namespace kai
 	template <typename T>
 	struct VAR_WR
 	{
-		T m_vR; // value read out
-		T m_vW; // value to be written
-
 		void init(T w, T r)
 		{
 			m_vW = w;
@@ -39,6 +36,9 @@ namespace kai
 		{
 			return (m_vR == m_vW);
 		}
+
+		T m_vR; // value read out
+		T m_vW; // value to be written
 	};
 
 }

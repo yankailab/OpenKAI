@@ -14,13 +14,6 @@ namespace kai
 	class MavRcChannels : public MavMsgBase
 	{
 	public:
-		uint16_t *m_pChan[19] = {
-		    nullptr, &m_msg.chan1_raw, &m_msg.chan2_raw, &m_msg.chan3_raw,
-		    &m_msg.chan4_raw, &m_msg.chan5_raw, &m_msg.chan6_raw, &m_msg.chan7_raw,
-		    &m_msg.chan8_raw, &m_msg.chan9_raw, &m_msg.chan10_raw, &m_msg.chan11_raw,
-		    &m_msg.chan12_raw, &m_msg.chan13_raw, &m_msg.chan14_raw, &m_msg.chan15_raw,
-		    &m_msg.chan16_raw, &m_msg.chan17_raw, &m_msg.chan18_raw};
-
 		MavRcChannels();
 
 		// for send message to IO
@@ -35,6 +28,13 @@ namespace kai
 		{
 			return m_msg;
 		}
+
+		uint16_t *m_pChan[19] = {
+		    nullptr, &m_msg.chan1_raw, &m_msg.chan2_raw, &m_msg.chan3_raw,
+		    &m_msg.chan4_raw, &m_msg.chan5_raw, &m_msg.chan6_raw, &m_msg.chan7_raw,
+		    &m_msg.chan8_raw, &m_msg.chan9_raw, &m_msg.chan10_raw, &m_msg.chan11_raw,
+		    &m_msg.chan12_raw, &m_msg.chan13_raw, &m_msg.chan14_raw, &m_msg.chan15_raw,
+		    &m_msg.chan16_raw, &m_msg.chan17_raw, &m_msg.chan18_raw};
 
 	protected:
 		mavlink_rc_channels_t m_msg{};

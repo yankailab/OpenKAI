@@ -50,23 +50,6 @@ namespace kai
 		return true;
 	}
 
-	bool w_ADIOEBYTE::open(void)
-	{
-		return true;
-	}
-
-	void w_ADIOEBYTE::close(void)
-	{
-	}
-
-	bool w_ADIOEBYTE::check(void)
-	{
-		NULL_F(m_pMB);
-		IF_F(!m_pMB->bOpen());
-
-		return this->w_ADIOBase::check();
-	}
-
 	bool w_ADIOEBYTE::start(void)
 	{
 		NULL_F(m_pT);
@@ -82,19 +65,27 @@ namespace kai
 		}
 	}
 
-	void w_ADIOEBYTE::update(void)
+	bool w_ADIOEBYTE::check(void)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			if (!m_pT->bRun())
-			{
-				break;
-			}
+		NULL_F(m_pMB);
+		IF_F(!m_pMB->bOpen());
 
-			updateW();
-			updateR();
-		}
+		return this->w_ADIOBase::check();
+	}
+
+	void w_ADIOEBYTE::close(void)
+	{
+	}
+
+	void w_ADIOEBYTE::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ADIOBase::console(pConsole);
+	}
+
+	bool w_ADIOEBYTE::open(void)
+	{
+		return true;
 	}
 
 	void w_ADIOEBYTE::updateW(void)
@@ -139,10 +130,19 @@ namespace kai
 		}
 	}
 
-	void w_ADIOEBYTE::console(void *pConsole)
+	void w_ADIOEBYTE::update(void)
 	{
-		NULL_(pConsole);
-		this->w_ADIOBase::console(pConsole);
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			if (!m_pT->bRun())
+			{
+				break;
+			}
+
+			updateW();
+			updateR();
+		}
 	}
 
 }

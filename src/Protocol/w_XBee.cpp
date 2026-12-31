@@ -56,19 +56,31 @@ namespace kai
         return this->w_ProtocolBase::check();
     }
 
-    void w_XBee::updateW(void)
+    void w_XBee::console(void *pConsole)
     {
-        while (m_pT->bRun())
-        {
-            m_pT->autoFPS();
+        NULL_(pConsole);
+        this->w_ProtocolBase::console(pConsole);
 
-            updateMesh();
-        }
+        (static_cast<w_Console *>(pConsole))
+            ->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable", 0);
     }
 
-    void w_XBee::updateMesh(void)
+    uint64_t w_XBee::getMyAddr(void)
     {
-        IF_(!check());
+        return m_myAddr;
+    }
+
+    uint64_t w_XBee::getAddr(const string &sAddr)
+    {
+        return strtoull(sAddr.c_str(), nullptr, 16);
+    }
+
+    bool w_XBee::setCbReceivePacket(CbXBeeReceivePacket pCb, void *pInst)
+    {
+        NULL_F(pInst);
+
+        m_cbReceivePacket.set(pCb, pInst);
+        return true;
     }
 
     void w_XBee::send(const string &dest, uint8_t *pB, int nB)
@@ -90,23 +102,9 @@ namespace kai
         m_pBpStreamout->add({{vector<uint8_t>(f.m_pF, f.m_pF + f.m_nF), getTns()}});
     }
 
-    void w_XBee::updateR(void)
+    void w_XBee::updateMesh(void)
     {
-        XBFrame xbFrame;
-        xbFrame.clear();
-
-        while (m_pTr->bRun())
-        {
-            if (readFrame(&xbFrame))
-            {
-                handleFrame(&xbFrame);
-                xbFrame.clear();
-            }
-            else
-            {
-                m_pTr->autoFPS();
-            }
-        }
+        IF_(!check());
     }
 
     bool w_XBee::readFrame(XBFrame *pF)
@@ -177,30 +175,32 @@ namespace kai
         }
     }
 
-    uint64_t w_XBee::getMyAddr(void)
+    void w_XBee::updateW(void)
     {
-        return m_myAddr;
+        while (m_pT->bRun())
+        {
+            m_pT->autoFPS();
+
+            updateMesh();
+        }
     }
 
-    uint64_t w_XBee::getAddr(const string &sAddr)
+    void w_XBee::updateR(void)
     {
-        return strtoull(sAddr.c_str(), nullptr, 16);
-    }
+        XBFrame xbFrame;
+        xbFrame.clear();
 
-    bool w_XBee::setCbReceivePacket(CbXBeeReceivePacket pCb, void *pInst)
-    {
-        NULL_F(pInst);
-
-        m_cbReceivePacket.set(pCb, pInst);
-        return true;
-    }
-
-    void w_XBee::console(void *pConsole)
-    {
-        NULL_(pConsole);
-        this->w_ProtocolBase::console(pConsole);
-
-        (static_cast<w_Console *>(pConsole))
-            ->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable", 0);
+        while (m_pTr->bRun())
+        {
+            if (readFrame(&xbFrame))
+            {
+                handleFrame(&xbFrame);
+                xbFrame.clear();
+            }
+            else
+            {
+                m_pTr->autoFPS();
+            }
+        }
     }
 }

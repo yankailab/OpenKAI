@@ -56,16 +56,6 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_Crop::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			filter();
-		}
-	}
-
 	void w_Crop::filter(void)
 	{
 		NULL_(m_pRGBout);
@@ -84,6 +74,16 @@ namespace kai
 		m_vSizeRGB.y() = r.height;
 
 		m_pRGBout->set(mIn(r), tStamp);
+	}
+
+	void w_Crop::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			filter();
+		}
 	}
 
 }

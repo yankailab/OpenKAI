@@ -17,16 +17,16 @@ namespace kai
 {
 	struct WSClient
 	{
+		~WSClient()
+		{
+			delete m_pWS;
+		}
+
 		w_WebSocket *m_pWS = nullptr;
 		// Accepted connections own transient configuration, outside the launch document.
 		std::shared_ptr<JsonCfg> m_pJcfg;
 		uint64_t m_wsConn = 0;
 		uint64_t m_tLastBpStreamIn = 0;
-
-		~WSClient()
-		{
-			delete m_pWS;
-		}
 	};
 
 	enum WSSOCKET_MODE

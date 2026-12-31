@@ -52,13 +52,6 @@ namespace kai
             return nullptr;
         }
 
-        // One pending snapshot; the worker owns its current job independently.
-        std::mutex m_mtxPCL;
-        std::condition_variable m_cvPCL;
-        Mat m_pendingRGB;
-        Mat m_pendingDepth;
-        uint64_t m_pendingStamp = 0;
-
         void updateTPP(void);
 
         static void *getTPP(void *pInstance)
@@ -66,6 +59,13 @@ namespace kai
             static_cast<w_YOLO26DepthEstONNX *>(pInstance)->updateTPP();
             return nullptr;
         }
+
+        // One pending snapshot; the worker owns its current job independently.
+        std::mutex m_mtxPCL;
+        std::condition_variable m_cvPCL;
+        Mat m_pendingRGB;
+        Mat m_pendingDepth;
+        uint64_t m_pendingStamp = 0;
 
     protected:
         // Depth is aligned to the input RGB, CV_32FC1 in metres; zero is invalid.

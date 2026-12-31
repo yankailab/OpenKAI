@@ -80,14 +80,13 @@ namespace kai
         return w_ModuleBase::check();
     }
 
-    void w_PCRegistICP::update(void)
+    void w_PCRegistICP::console(void *pConsole)
     {
-        while (m_pT->bRun())
-        {
-            m_pT->autoFPS();
-
-            updateRegistration();
-        }
+        NULL_(pConsole);
+        this->w_ModuleBase::console(pConsole);
+        (static_cast<w_Console *>(pConsole))
+            ->addMsg("Fitness = " + f2str(static_cast<float>(m_rr.fitness_)) +
+                     ", Inliner_rmse = " + f2str(static_cast<float>(m_rr.inlier_rmse_)));
     }
 
     void w_PCRegistICP::updateRegistration(void)
@@ -132,13 +131,14 @@ namespace kai
         m_pTf->setTranslationMatrix(m_rr.transformation_);
     }
 
-    void w_PCRegistICP::console(void *pConsole)
+    void w_PCRegistICP::update(void)
     {
-        NULL_(pConsole);
-        this->w_ModuleBase::console(pConsole);
-        (static_cast<w_Console *>(pConsole))
-            ->addMsg("Fitness = " + f2str(static_cast<float>(m_rr.fitness_)) +
-                     ", Inliner_rmse = " + f2str(static_cast<float>(m_rr.inlier_rmse_)));
+        while (m_pT->bRun())
+        {
+            m_pT->autoFPS();
+
+            updateRegistration();
+        }
     }
 
 }

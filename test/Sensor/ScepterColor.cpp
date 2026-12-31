@@ -105,14 +105,6 @@ namespace
 	// depth. Tests deliberately overwrite them before the PCL worker runs.
 	struct FakeSDK
 	{
-		ScStatus m_status = SC_OK;
-		ScFrameReady m_ready{};
-		ScFrame m_depth{};
-		ScFrame m_color{};
-		std::vector<uint16_t> m_depthPixels;
-		std::vector<uint8_t> m_colorPixels;
-		unsigned m_conversions = 0;
-
 		void capture(bool depthReady, bool colorReady, uint16_t millimeters = 1000,
 		             uint64_t depthTime = 1000, uint64_t colorTime = 1000,
 		             ScPixelFormat format = SC_PIXEL_FORMAT_BGR_888, uint16_t colorWidth = 2)
@@ -144,6 +136,14 @@ namespace
 			           1,
 			           colorTime};
 		}
+
+		ScStatus m_status = SC_OK;
+		ScFrameReady m_ready{};
+		ScFrame m_depth{};
+		ScFrame m_color{};
+		std::vector<uint16_t> m_depthPixels;
+		std::vector<uint8_t> m_colorPixels;
+		unsigned m_conversions = 0;
 	} sdk;
 
 	struct BlockedCapture
@@ -172,9 +172,6 @@ namespace
 
 	struct Fixture
 	{
-		d_PCLFrame m_cloud;
-		w_Scepter m_driver;
-
 		Fixture()
 		{
 			sdk = {};
@@ -193,6 +190,9 @@ namespace
 			}
 			return points;
 		}
+
+		d_PCLFrame m_cloud;
+		w_Scepter m_driver;
 	};
 
 	void expectCloud(const std::vector<GEOMETRY_POINT> &points, float depth, const Vector3f &color)

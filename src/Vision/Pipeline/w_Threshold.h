@@ -21,16 +21,6 @@ namespace kai
 
 	struct IMG_THRESHOLD
 	{
-		string m_name;
-		int m_type;
-		double m_vMax;
-		int m_method;
-		bool m_bAutoThr;
-		double m_thr;
-		int m_thrType;
-		int m_blockSize;
-		double m_c;
-
 		void init(void)
 		{
 			m_type = img_thr_adaptive;
@@ -42,6 +32,16 @@ namespace kai
 			m_blockSize = 3;
 			m_c = 0.0;
 		}
+
+		string m_name;
+		int m_type;
+		double m_vMax;
+		int m_method;
+		bool m_bAutoThr;
+		double m_thr;
+		int m_thrType;
+		int m_blockSize;
+		double m_c;
 	};
 
 	class w_Threshold : public w_RGBBase

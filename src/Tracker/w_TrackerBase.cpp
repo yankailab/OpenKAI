@@ -59,7 +59,7 @@ namespace kai
 		return true;
 	}
 
-	void w_TrackerBase::createTracker(void)
+	void w_TrackerBase::update(void)
 	{
 	}
 
@@ -71,16 +71,52 @@ namespace kai
 		return this->w_ModuleBase::check();
 	}
 
-	void w_TrackerBase::update(void)
+	void w_TrackerBase::draw(void *pMat)
 	{
+		NULL_(pMat);
+		IF_(!check());
+
+		Mat *pM = static_cast<Mat *>(pMat);
+		IF_(pM->empty());
+
+		std::lock_guard lock(m_mutex);
+		Scalar col;
+		if (m_trackState == track_init)
+		{
+			col = Scalar(0, 255, 255);
+			rectangle(*pM, m_newBB, col, 2);
+		}
+		else if (m_trackState == track_update)
+		{
+			col = Scalar(0, 255, 0);
+			rectangle(*pM, m_rBB, col, 2);
+		}
 	}
 
-	void w_TrackerBase::stopTrack(void)
+	void w_TrackerBase::console(void *pConsole)
 	{
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+
 		std::lock_guard lock(m_mutex);
-		m_trackState = track_stop;
-		m_iInit = m_iSet; // Cancel a pending initialization, too.
-		m_bb.setZero();
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		string msg = "Stop";
+		if (m_trackState == track_init)
+		{
+			msg = "Init";
+		}
+		else if (m_trackState == track_update)
+		{
+			msg = "Update";
+		}
+
+		pC->addMsg(msg, 1);
+		pC->addMsg("Tracking pos = (" + f2str(((m_bb.x() + m_bb.z()) / 2)) + ", " +
+		           f2str(((m_bb.y() + m_bb.w()) / 2)) + ")");
+	}
+
+	void w_TrackerBase::createTracker(void)
+	{
 	}
 
 	bool w_TrackerBase::startTrack(const Vector4f &bb)
@@ -110,48 +146,12 @@ namespace kai
 		return true;
 	}
 
-	void w_TrackerBase::console(void *pConsole)
+	void w_TrackerBase::stopTrack(void)
 	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
 		std::lock_guard lock(m_mutex);
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		string msg = "Stop";
-		if (m_trackState == track_init)
-		{
-			msg = "Init";
-		}
-		else if (m_trackState == track_update)
-		{
-			msg = "Update";
-		}
-
-		pC->addMsg(msg, 1);
-		pC->addMsg("Tracking pos = (" + f2str(((m_bb.x() + m_bb.z()) / 2)) + ", " +
-		           f2str(((m_bb.y() + m_bb.w()) / 2)) + ")");
-	}
-
-	void w_TrackerBase::draw(void *pMat)
-	{
-		NULL_(pMat);
-		IF_(!check());
-
-		Mat *pM = static_cast<Mat *>(pMat);
-		IF_(pM->empty());
-
-		std::lock_guard lock(m_mutex);
-		Scalar col;
-		if (m_trackState == track_init)
-		{
-			col = Scalar(0, 255, 255);
-			rectangle(*pM, m_newBB, col, 2);
-		}
-		else if (m_trackState == track_update)
-		{
-			col = Scalar(0, 255, 0);
-			rectangle(*pM, m_rBB, col, 2);
-		}
+		m_trackState = track_stop;
+		m_iInit = m_iSet; // Cancel a pending initialization, too.
+		m_bb.setZero();
 	}
 
 }

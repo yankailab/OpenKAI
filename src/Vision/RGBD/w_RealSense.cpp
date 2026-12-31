@@ -8,6 +8,24 @@ namespace kai
 {
     namespace
     {
+        void restoreOption(json &hardwareBefore, std::pair<const string, rs2::options> &target,
+                           json &errors, const string &key)
+        {
+            try
+            {
+                const auto id = realsense::optionId(key);
+                const auto &value = hardwareBefore[target.first][key];
+                if (realsense::optionValue(target.second, id) != value)
+                {
+                    realsense::setOption(target.second, id, value);
+                }
+            }
+            catch (const std::exception &e)
+            {
+                errors["rollback." + target.first + "." + key] = e.what();
+            }
+        }
+
         uint64_t steadyNs()
         {
             return std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -49,6 +67,24 @@ namespace kai
 
     }
 
+    template <class Entry>
+    static const char *streamFieldType(const json &v, const Entry &entry)
+    {
+        if (v.is_boolean())
+        {
+            return "bool";
+        }
+        if (v.is_string())
+        {
+            return "string";
+        }
+        if (v.is_array())
+        {
+            return entry.key() == "vRangeD" ? "range" : "size";
+        }
+        return v.is_number_integer() ? "int" : "float";
+    }
+
     w_RealSense::w_RealSense()
     {
         m_vSizeRGB = Vector2i(640, 480);
@@ -58,6 +94,274 @@ namespace kai
     w_RealSense::~w_RealSense()
     {
         stop();
+    }
+
+    bool w_RealSense::loadConfig()
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
+        IF_F(!w_ModuleBase::loadConfig());
+        // Camera settings use the same validated schema as JSON command updates.
+        json patch = json::object();
+        json errors;
+        const json values = configValues();
+        for (const auto &entry : values.items())
+        {
+            if (m_pJ->contains(entry.key()))
+            {
+                patch[entry.key()] = (*m_pJ)[entry.key()];
+            }
+        }
+        if (!applyConfig(patch, false, errors))
+        {
+            LOG_E(errors.dump());
+            return false;
+        }
+        DEL(m_pTpp);
+        m_pTpp = createThread(jK(*m_pJ, "threadPP"), "threadPP");
+        return m_pTpp != nullptr;
+    }
+
+    bool w_RealSense::saveConfig(bool bExport)
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
+        IF_F(!w_ModuleBase::saveConfig(false));
+        IF_F(m_pTpp && !m_pTpp->saveConfig(false));
+        m_pJ->update(configValues());
+        return !bExport || m_pJcfg->saveToFile();
+    }
+
+    bool w_RealSense::start()
+    {
+        if (!m_pT || !m_pTpp)
+        {
+            return false;
+        }
+        if (!m_pTpp->startThread(getTPP, this))
+        {
+            return false;
+        }
+        if (!m_pT->startThread(getUpdate, this))
+        {
+            m_pTpp->join();
+            return false;
+        }
+        return true;
+    }
+
+    void w_RealSense::stop()
+    {
+        if (m_pT)
+        {
+            m_pT->stop();
+        }
+        if (m_pTpp)
+        {
+            m_pTpp->stop();
+        }
+        if (m_pT)
+        {
+            m_pT->join();
+        }
+        if (m_pTpp)
+        {
+            m_pTpp->join();
+        }
+        close();
+    }
+
+    bool w_RealSense::open()
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
+        if (m_bOpened)
+        {
+            return true;
+        }
+        try
+        {
+            rs2::config config;
+            config.disable_all_streams();
+            if (!m_sn.empty())
+            {
+                config.enable_device(m_sn);
+            }
+            if (m_bDepth)
+            {
+                config.enable_stream(RS2_STREAM_DEPTH, m_vSizeD.x(), m_vSizeD.y(), RS2_FORMAT_Z16,
+                                     m_devFPSD);
+            }
+            if (m_bRGB)
+            {
+                config.enable_stream(RS2_STREAM_COLOR, m_vSizeRGB.x(), m_vSizeRGB.y(),
+                                     RS2_FORMAT_BGR8, m_devFPS);
+            }
+            if (m_bIR)
+            {
+                config.enable_stream(RS2_STREAM_INFRARED, 1, m_vSizeD.x(), m_vSizeD.y(),
+                                     RS2_FORMAT_Y8, m_devFPSD);
+            }
+            if (m_bIMU)
+            {
+                config.enable_stream(RS2_STREAM_ACCEL, RS2_FORMAT_MOTION_XYZ32F, m_accelFPS);
+                config.enable_stream(RS2_STREAM_GYRO, RS2_FORMAT_MOTION_XYZ32F, m_gyroFPS);
+            }
+            m_profile = config.resolve(m_pipeline);
+            m_sensors.clear();
+            for (auto sensor : m_profile.get_device().query_sensors())
+            {
+                string domain;
+                for (const auto &profile : sensor.get_stream_profiles())
+                {
+                    if (profile.stream_type() == RS2_STREAM_DEPTH)
+                    {
+                        domain = "depth";
+                        break;
+                    }
+                    if (profile.stream_type() == RS2_STREAM_COLOR)
+                    {
+                        domain = "color";
+                    }
+                    if (profile.stream_type() == RS2_STREAM_ACCEL ||
+                        profile.stream_type() == RS2_STREAM_GYRO)
+                    {
+                        domain = "motion";
+                    }
+                }
+                if (!domain.empty())
+                {
+                    m_sensors.emplace(domain, sensor);
+                }
+            }
+            // Stateful processing blocks must not carry frames across a restart.
+            m_temporal = rs2::temporal_filter();
+            m_align = rs2::align(RS2_STREAM_COLOR);
+            m_pointcloud = rs2::pointcloud();
+            m_preStreamWritable.clear();
+            discoverOptions();
+            applyOptions();
+            m_lastVideo = m_lastAccel = m_lastGyro = steadyNs();
+            m_profile = m_pipeline.start(config,
+                                         [this](rs2::frame frame)
+                                         {
+                                             receiveFrame(std::move(frame));
+                                         });
+            m_pipelineStarted = true;
+            if (m_bDepth)
+            {
+                m_dScale = m_profile.get_device().first<rs2::depth_sensor>().get_depth_scale();
+            }
+            m_bOpened = true;
+            m_lastError.clear();
+            LOG_I(string("RealSense opened: ") +
+                  m_profile.get_device().get_info(RS2_CAMERA_INFO_NAME));
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            m_lastError = e.what();
+            LOG_E("RealSense open: " + m_lastError);
+            close();
+            return false;
+        }
+    }
+
+    void w_RealSense::close()
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
+        if (m_pipelineStarted)
+        {
+            try
+            {
+                m_pipeline.stop();
+            }
+            catch (const std::exception &e)
+            {
+                LOG_E(e.what());
+            }
+            m_pipelineStarted = false;
+        }
+        rs2::frame old;
+        while (m_frames.poll_for_frame(&old))
+        {
+        }
+        m_sensors.clear();
+        {
+            std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
+            if (m_bIMUPreview)
+            {
+                m_imuPreview.reset();
+            }
+        }
+        w_RGBDBase::close();
+    }
+
+    void w_RealSense::console(void *pConsole)
+    {
+        auto lock = lockDeviceForWork();
+        w_RGBDBase::console(pConsole);
+        if (pConsole)
+        {
+            static_cast<w_Console *>(pConsole)->addMsg(
+                "RealSense frames=" + std::to_string(m_nVideo.load()) +
+            " accel=" +
+                std::to_string(m_nAccel.load()) + " gyro=" + std::to_string(m_nGyro.load()));
+        }
+    }
+
+    void w_RealSense::jsonCmd(const json &j, void *pJSONBase)
+    {
+        auto lock = lockDeviceForWork();
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
+        if (!endpoint || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+        {
+            return;
+        }
+        const string cmd = j["cmd"].get<string>();
+        if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig" && cmd != "getIMU")
+        {
+            return;
+        }
+        json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
+        if (j.contains("requestId"))
+        {
+            reply["requestId"] = j["requestId"];
+        }
+        try
+        {
+            if (cmd == "getIMU")
+            {
+                reply.update(imuValues());
+            }
+            else
+            {
+                if (cmd == "setConfig")
+                {
+                    json errors;
+                    reply["bSuccess"] = applyConfig(j.value("config", json()), true, errors);
+                    reply["errors"] = errors;
+                }
+                else if (cmd == "saveConfig")
+                {
+                    reply["bSuccess"] = saveConfig(true);
+                }
+                reply["config"] = configValues();
+                reply["schema"] = controlSchema();
+                reply["deviceOpen"] = m_bOpened;
+                reply["status"] = {{"videoFrames", m_nVideo.load()},
+                                   {"accelSamples", m_nAccel.load()},
+                                   {"gyroSamples", m_nGyro.load()},
+                                   {"lastError", m_lastError}};
+                if (!m_lastError.empty())
+                {
+                    reply["error"] = m_lastError;
+                }
+            }
+        }
+        catch (const std::exception &e)
+        {
+            reply["bSuccess"] = false;
+            reply["error"] = e.what();
+        }
+        endpoint->sendJson(reply);
     }
 
     std::unique_lock<std::recursive_mutex> w_RealSense::lockDeviceForWork() const
@@ -100,161 +404,110 @@ namespace kai
                 {"sensorOptions", m_sensorOptions}};
     }
 
-    void w_RealSense::setConfigValues(const json &j)
-    {
-        m_sn = j.at("sn").get<string>();
-        m_devFPS = j.at("devFPS");
-        m_devFPSD = j.at("devFPSD");
-        m_accelFPS = j.at("accelFPS");
-        m_gyroFPS = j.at("gyroFPS");
-        m_tOutMs = j.at("tOutMs");
-        m_vSizeRGB = Vector2i(j.at("vSizeRGB")[0].get<int>(), j.at("vSizeRGB")[1].get<int>());
-        m_vSizeD = Vector2i(j.at("vSizeD")[0].get<int>(), j.at("vSizeD")[1].get<int>());
-        m_vRangeD = Vector2f(j.at("vRangeD")[0].get<float>(), j.at("vRangeD")[1].get<float>());
-        m_dOfs = j.at("dOfs");
-        m_bRGB = j.at("bRGB");
-        m_bDepth = j.at("bDepth");
-        m_bIR = j.at("bIR");
-        m_bIMU = j.at("bIMU");
-        m_bPCL = j.at("bPCL");
-        m_bPCLRGB = j.at("bPCLRGB");
-        m_bAlign = j.at("bAlign");
-        m_bDecimation = j.at("bDecimation");
-        m_bSpatial = j.at("bSpatial");
-        m_bTemporal = j.at("bTemporal");
-        m_bHoleFilling = j.at("bHoleFilling");
-        m_bThreshold = j.at("bThreshold");
-        m_sensorOptions = j.at("sensorOptions");
-        std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-        const bool enablePreview = j.at("bIMUPreview");
-        if (enablePreview && !m_bIMUPreview)
-        {
-            m_bIMUPreview = true;
-            m_imuPreview.reset();
-        }
-        else
-        {
-            m_bIMUPreview = enablePreview;
-        }
-    }
-
-    bool w_RealSense::loadConfig()
+    json w_RealSense::controlSchema()
     {
         std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
-        IF_F(!w_ModuleBase::loadConfig());
-        // Camera settings use the same validated schema as JSON command updates.
-        json patch = json::object();
-        json errors;
+        json schema = json::array();
         const json values = configValues();
         for (const auto &entry : values.items())
         {
-            if (m_pJ->contains(entry.key()))
+            if (entry.key() == "sensorOptions")
             {
-                patch[entry.key()] = (*m_pJ)[entry.key()];
+                continue;
             }
-        }
-        if (!applyConfig(patch, false, errors))
-        {
-            LOG_E(errors.dump());
-            return false;
-        }
-        DEL(m_pTpp);
-        m_pTpp = createThread(jK(*m_pJ, "threadPP"), "threadPP");
-        return m_pTpp != nullptr;
-    }
-
-    bool w_RealSense::saveConfig(bool bExport)
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
-        IF_F(!w_ModuleBase::saveConfig(false));
-        IF_F(m_pTpp && !m_pTpp->saveConfig(false));
-        m_pJ->update(configValues());
-        return !bExport || m_pJcfg->saveToFile();
-    }
-
-    std::map<string, rs2::options> w_RealSense::optionTargets()
-    {
-        std::map<string, rs2::options> targets;
-        for (const auto &entry : m_sensors)
-        {
-            targets.emplace(entry.first, entry.second);
-        }
-        targets.emplace("decimation", m_decimation);
-        targets.emplace("spatial", m_spatial);
-        targets.emplace("temporal", m_temporal);
-        targets.emplace("holeFilling", m_holeFilling);
-        targets.emplace("threshold", m_threshold);
-        return targets;
-    }
-
-    void w_RealSense::discoverOptions()
-    {
-        for (auto &target : optionTargets())
-        {
-            for (auto option : target.second.get_supported_options())
+            const auto &v = entry.value();
+            json field = {{"key", entry.key()},
+                          {"category", "Streams and point cloud"},
+                          {"nullable", false},
+                          {"restart", true},
+                          {"type", streamFieldType(v, entry)}};
+            if (entry.key() == "bIMUPreview")
             {
-                const string key = realsense::optionName(option);
-                try
-                {
-                    if (!target.second.is_option_read_only(option))
-                    {
-                        m_preStreamWritable.insert(target.first + "." + key);
-                    }
-                }
-                catch (const std::exception &)
-                {
-                }
-                if (!m_sensorOptions.contains(target.first))
-                {
-                    m_sensorOptions[target.first] = json::object();
-                }
-                if (!m_sensorOptions[target.first].contains(key))
-                {
-                    m_sensorOptions[target.first][key] = nullptr;
-                }
+                field["label"] = "Enable IMU preview";
+                field["category"] = "IMU preview";
+                field["restart"] = false;
+                field["description"] =
+                    "Enable viewer orientation fusion and IMU snapshots. Raw IMU capture continues independently.";
             }
+            if (v.is_number_integer())
+            {
+                field["min"] = (entry.key() == "accelFPS" || entry.key() == "gyroFPS") ? 0 : 1;
+                field["max"] = entry.key() == "tOutMs" ? 60000 : 2000;
+            }
+            schema.push_back(field);
         }
-    }
-
-    void w_RealSense::applyOptions()
-    {
         auto targets = optionTargets();
         for (const auto &domain : m_sensorOptions.items())
         {
-            // Disable automatic modes before manual values: toggling auto off
-            // can restore the camera's cached exposure. Enable auto modes last.
-            vector<string> keys;
             for (const auto &entry : domain.value().items())
             {
-                if (!entry.value().is_null())
+                auto target = targets.find(domain.key());
+                json field = {{"key", entry.key()},
+                              {"type", "float"},
+                              {"nullable", true},
+                              {"supported", false}};
+                if (target != targets.end() &&
+                    target->second.supports(realsense::optionId(entry.key())))
                 {
-                    keys.push_back(entry.key());
-                }
-            }
-            std::stable_sort(keys.begin(), keys.end(),
-                [&domain](const string &a, const string &b)
-                {
-                    return optionPriority(a, domain.value()[a]) <
-                                        optionPriority(b, domain.value()[b]);
-                });
-            for (const auto &key : keys)
-            {
-                try
-                {
-                    auto target = targets.find(domain.key());
-                    if (target == targets.end())
+                    try
                     {
-                        throw std::invalid_argument("Sensor is unavailable on this device");
+                        field = realsense::optionSchema(
+                            target->second, realsense::optionId(entry.key()));
                     }
-                    realsense::setOption(target->second, realsense::optionId(key),
-                                         domain.value()[key]);
+                    catch (const std::exception &e)
+                    {
+                        field["note"] = e.what();
+                    }
                 }
-                catch (const std::exception &e)
+                if (m_preStreamWritable.count(domain.key() + "." + entry.key()))
                 {
-                    throw std::runtime_error(domain.key() + "." + key + ": " + e.what());
+                    field["readOnly"] = false;
                 }
+                field["domain"] = domain.key();
+                field["category"] = domain.key();
+                field["restart"] = true;
+                schema.push_back(field);
             }
         }
+        return schema;
+    }
+
+    json w_RealSense::imuValues() const
+    {
+        // Called with the device lock held; SDK callbacks only take the preview
+        // gate. Disabled previews never invoke the preview object, and reading
+        // snapshots never consumes the d_IMUStream used by SLAM.
+        std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
+        IMUPreview::Snapshot sample;
+        if (m_bIMUPreview)
+        {
+            sample = m_imuPreview.snapshot();
+        }
+        const uint64_t now = steadyNs();
+        const auto fresh = [now](uint64_t last)
+        {
+            return last && (last >= now || now - last <= kNsPerSec / 2);
+        };
+        const bool available = m_bIMUPreview && m_bOpened && m_bIMU && sample.m_tGyro &&
+                               sample.m_tAcc &&
+            fresh(m_lastGyro.load()) &&
+                               fresh(m_lastAccel.load());
+        return {{"enabled", m_bIMU},
+                {"previewEnabled", m_bIMUPreview},
+                {"deviceOpen", m_bOpened},
+                {"available", available},
+                // Strings preserve capture-clock nanoseconds beyond JS integer precision.
+                {"tGyro", std::to_string(sample.m_tGyro)},
+                {"tAcc", std::to_string(sample.m_tAcc)},
+                {"tFusion", std::to_string(sample.m_tFusion)},
+                {"gyro", {sample.m_gyro.x(), sample.m_gyro.y(), sample.m_gyro.z()}},
+                {"acc", {sample.m_acc.x(), sample.m_acc.y(), sample.m_acc.z()}},
+                {"quaternion",
+                 {sample.m_quaternion.w(), sample.m_quaternion.x(), sample.m_quaternion.y(),
+                  sample.m_quaternion.z()}},
+                {"rpy", {sample.m_rpy.x(), sample.m_rpy.y(), sample.m_rpy.z()}},
+                {"fusion", m_bIMUPreview},
+                {"orientationValid", available && sample.m_orientationValid}};
     }
 
     bool w_RealSense::applyConfig(const json &patch, bool live, json &errors)
@@ -459,22 +712,6 @@ namespace kai
                 {
                     continue;
                 }
-                auto restore = [&hardwareBefore, &target, &errors](const string &key)
-                {
-                    try
-                    {
-                        const auto id = realsense::optionId(key);
-                        const auto &value = hardwareBefore[target.first][key];
-                        if (realsense::optionValue(target.second, id) != value)
-                        {
-                            realsense::setOption(target.second, id, value);
-                        }
-                    }
-                    catch (const std::exception &e)
-                    {
-                        errors["rollback." + target.first + "." + key] = e.what();
-                    }
-                };
                 const auto &saved = hardwareBefore[target.first];
                 vector<string> keys;
                 for (const auto &option : saved.items())
@@ -488,7 +725,7 @@ namespace kai
                     });
                 for (const auto &key : keys)
                 {
-                    restore(key);
+                    restoreOption(hardwareBefore, target, errors, key);
                 }
             }
             if (!open())
@@ -500,215 +737,127 @@ namespace kai
         return true;
     }
 
-    template <class Entry>
-    static const char *streamFieldType(const json &v, const Entry &entry)
+    void w_RealSense::setConfigValues(const json &j)
     {
-        if (v.is_boolean())
+        m_sn = j.at("sn").get<string>();
+        m_devFPS = j.at("devFPS");
+        m_devFPSD = j.at("devFPSD");
+        m_accelFPS = j.at("accelFPS");
+        m_gyroFPS = j.at("gyroFPS");
+        m_tOutMs = j.at("tOutMs");
+        m_vSizeRGB = Vector2i(j.at("vSizeRGB")[0].get<int>(), j.at("vSizeRGB")[1].get<int>());
+        m_vSizeD = Vector2i(j.at("vSizeD")[0].get<int>(), j.at("vSizeD")[1].get<int>());
+        m_vRangeD = Vector2f(j.at("vRangeD")[0].get<float>(), j.at("vRangeD")[1].get<float>());
+        m_dOfs = j.at("dOfs");
+        m_bRGB = j.at("bRGB");
+        m_bDepth = j.at("bDepth");
+        m_bIR = j.at("bIR");
+        m_bIMU = j.at("bIMU");
+        m_bPCL = j.at("bPCL");
+        m_bPCLRGB = j.at("bPCLRGB");
+        m_bAlign = j.at("bAlign");
+        m_bDecimation = j.at("bDecimation");
+        m_bSpatial = j.at("bSpatial");
+        m_bTemporal = j.at("bTemporal");
+        m_bHoleFilling = j.at("bHoleFilling");
+        m_bThreshold = j.at("bThreshold");
+        m_sensorOptions = j.at("sensorOptions");
+        std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
+        const bool enablePreview = j.at("bIMUPreview");
+        if (enablePreview && !m_bIMUPreview)
         {
-            return "bool";
+            m_bIMUPreview = true;
+            m_imuPreview.reset();
         }
-        if (v.is_string())
+        else
         {
-            return "string";
+            m_bIMUPreview = enablePreview;
         }
-        if (v.is_array())
-        {
-            return entry.key() == "vRangeD" ? "range" : "size";
-        }
-        return v.is_number_integer() ? "int" : "float";
     }
 
-    json w_RealSense::controlSchema()
+    void w_RealSense::discoverOptions()
     {
-        std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
-        json schema = json::array();
-        const json values = configValues();
-        for (const auto &entry : values.items())
+        for (auto &target : optionTargets())
         {
-            if (entry.key() == "sensorOptions")
+            for (auto option : target.second.get_supported_options())
             {
-                continue;
+                const string key = realsense::optionName(option);
+                try
+                {
+                    if (!target.second.is_option_read_only(option))
+                    {
+                        m_preStreamWritable.insert(target.first + "." + key);
+                    }
+                }
+                catch (const std::exception &)
+                {
+                }
+                if (!m_sensorOptions.contains(target.first))
+                {
+                    m_sensorOptions[target.first] = json::object();
+                }
+                if (!m_sensorOptions[target.first].contains(key))
+                {
+                    m_sensorOptions[target.first][key] = nullptr;
+                }
             }
-            const auto &v = entry.value();
-            json field = {{"key", entry.key()},
-                          {"category", "Streams and point cloud"},
-                          {"nullable", false},
-                          {"restart", true},
-                          {"type", streamFieldType(v, entry)}};
-            if (entry.key() == "bIMUPreview")
-            {
-                field["label"] = "Enable IMU preview";
-                field["category"] = "IMU preview";
-                field["restart"] = false;
-                field["description"] =
-                    "Enable viewer orientation fusion and IMU snapshots. Raw IMU capture continues independently.";
-            }
-            if (v.is_number_integer())
-            {
-                field["min"] = (entry.key() == "accelFPS" || entry.key() == "gyroFPS") ? 0 : 1;
-                field["max"] = entry.key() == "tOutMs" ? 60000 : 2000;
-            }
-            schema.push_back(field);
         }
+    }
+
+    void w_RealSense::applyOptions()
+    {
         auto targets = optionTargets();
         for (const auto &domain : m_sensorOptions.items())
         {
+            // Disable automatic modes before manual values: toggling auto off
+            // can restore the camera's cached exposure. Enable auto modes last.
+            vector<string> keys;
             for (const auto &entry : domain.value().items())
             {
-                auto target = targets.find(domain.key());
-                json field = {{"key", entry.key()},
-                              {"type", "float"},
-                              {"nullable", true},
-                              {"supported", false}};
-                if (target != targets.end() &&
-                    target->second.supports(realsense::optionId(entry.key())))
+                if (!entry.value().is_null())
                 {
-                    try
-                    {
-                        field = realsense::optionSchema(
-                            target->second, realsense::optionId(entry.key()));
-                    }
-                    catch (const std::exception &e)
-                    {
-                        field["note"] = e.what();
-                    }
-                }
-                if (m_preStreamWritable.count(domain.key() + "." + entry.key()))
-                {
-                    field["readOnly"] = false;
-                }
-                field["domain"] = domain.key();
-                field["category"] = domain.key();
-                field["restart"] = true;
-                schema.push_back(field);
-            }
-        }
-        return schema;
-    }
-
-    bool w_RealSense::open()
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
-        if (m_bOpened)
-        {
-            return true;
-        }
-        try
-        {
-            rs2::config config;
-            config.disable_all_streams();
-            if (!m_sn.empty())
-            {
-                config.enable_device(m_sn);
-            }
-            if (m_bDepth)
-            {
-                config.enable_stream(RS2_STREAM_DEPTH, m_vSizeD.x(), m_vSizeD.y(), RS2_FORMAT_Z16,
-                                     m_devFPSD);
-            }
-            if (m_bRGB)
-            {
-                config.enable_stream(RS2_STREAM_COLOR, m_vSizeRGB.x(), m_vSizeRGB.y(),
-                                     RS2_FORMAT_BGR8, m_devFPS);
-            }
-            if (m_bIR)
-            {
-                config.enable_stream(RS2_STREAM_INFRARED, 1, m_vSizeD.x(), m_vSizeD.y(),
-                                     RS2_FORMAT_Y8, m_devFPSD);
-            }
-            if (m_bIMU)
-            {
-                config.enable_stream(RS2_STREAM_ACCEL, RS2_FORMAT_MOTION_XYZ32F, m_accelFPS);
-                config.enable_stream(RS2_STREAM_GYRO, RS2_FORMAT_MOTION_XYZ32F, m_gyroFPS);
-            }
-            m_profile = config.resolve(m_pipeline);
-            m_sensors.clear();
-            for (auto sensor : m_profile.get_device().query_sensors())
-            {
-                string domain;
-                for (const auto &profile : sensor.get_stream_profiles())
-                {
-                    if (profile.stream_type() == RS2_STREAM_DEPTH)
-                    {
-                        domain = "depth";
-                        break;
-                    }
-                    if (profile.stream_type() == RS2_STREAM_COLOR)
-                    {
-                        domain = "color";
-                    }
-                    if (profile.stream_type() == RS2_STREAM_ACCEL ||
-                        profile.stream_type() == RS2_STREAM_GYRO)
-                    {
-                        domain = "motion";
-                    }
-                }
-                if (!domain.empty())
-                {
-                    m_sensors.emplace(domain, sensor);
+                    keys.push_back(entry.key());
                 }
             }
-            // Stateful processing blocks must not carry frames across a restart.
-            m_temporal = rs2::temporal_filter();
-            m_align = rs2::align(RS2_STREAM_COLOR);
-            m_pointcloud = rs2::pointcloud();
-            m_preStreamWritable.clear();
-            discoverOptions();
-            applyOptions();
-            m_lastVideo = m_lastAccel = m_lastGyro = steadyNs();
-            m_profile = m_pipeline.start(config,
-                                         [this](rs2::frame frame)
-                                         {
-                                             receiveFrame(std::move(frame));
-                                         });
-            m_pipelineStarted = true;
-            if (m_bDepth)
+            std::stable_sort(keys.begin(), keys.end(),
+                [&domain](const string &a, const string &b)
+                {
+                    return optionPriority(a, domain.value()[a]) <
+                                        optionPriority(b, domain.value()[b]);
+                });
+            for (const auto &key : keys)
             {
-                m_dScale = m_profile.get_device().first<rs2::depth_sensor>().get_depth_scale();
+                try
+                {
+                    auto target = targets.find(domain.key());
+                    if (target == targets.end())
+                    {
+                        throw std::invalid_argument("Sensor is unavailable on this device");
+                    }
+                    realsense::setOption(target->second, realsense::optionId(key),
+                                         domain.value()[key]);
+                }
+                catch (const std::exception &e)
+                {
+                    throw std::runtime_error(domain.key() + "." + key + ": " + e.what());
+                }
             }
-            m_bOpened = true;
-            m_lastError.clear();
-            LOG_I(string("RealSense opened: ") +
-                  m_profile.get_device().get_info(RS2_CAMERA_INFO_NAME));
-            return true;
-        }
-        catch (const std::exception &e)
-        {
-            m_lastError = e.what();
-            LOG_E("RealSense open: " + m_lastError);
-            close();
-            return false;
         }
     }
 
-    void w_RealSense::close()
+    std::map<string, rs2::options> w_RealSense::optionTargets()
     {
-        std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
-        if (m_pipelineStarted)
+        std::map<string, rs2::options> targets;
+        for (const auto &entry : m_sensors)
         {
-            try
-            {
-                m_pipeline.stop();
-            }
-            catch (const std::exception &e)
-            {
-                LOG_E(e.what());
-            }
-            m_pipelineStarted = false;
+            targets.emplace(entry.first, entry.second);
         }
-        rs2::frame old;
-        while (m_frames.poll_for_frame(&old))
-        {
-        }
-        m_sensors.clear();
-        {
-            std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-            if (m_bIMUPreview)
-            {
-                m_imuPreview.reset();
-            }
-        }
-        w_RGBDBase::close();
+        targets.emplace("decimation", m_decimation);
+        targets.emplace("spatial", m_spatial);
+        targets.emplace("temporal", m_temporal);
+        targets.emplace("holeFilling", m_holeFilling);
+        targets.emplace("threshold", m_threshold);
+        return targets;
     }
 
     void w_RealSense::receiveFrame(rs2::frame frame)
@@ -760,107 +909,6 @@ namespace kai
         catch (const std::exception &e)
         {
             LOG_E(string("RealSense callback: ") + e.what());
-        }
-    }
-
-    bool w_RealSense::start()
-    {
-        if (!m_pT || !m_pTpp)
-        {
-            return false;
-        }
-        if (!m_pTpp->startThread(getTPP, this))
-        {
-            return false;
-        }
-        if (!m_pT->startThread(getUpdate, this))
-        {
-            m_pTpp->join();
-            return false;
-        }
-        return true;
-    }
-
-    void w_RealSense::stop()
-    {
-        if (m_pT)
-        {
-            m_pT->stop();
-        }
-        if (m_pTpp)
-        {
-            m_pTpp->stop();
-        }
-        if (m_pT)
-        {
-            m_pT->join();
-        }
-        if (m_pTpp)
-        {
-            m_pTpp->join();
-        }
-        close();
-    }
-
-    void w_RealSense::update()
-    {
-        while (m_pT->bRun())
-        {
-            bool retry = false;
-            {
-                auto lock = lockDeviceForWork();
-                if (!m_bOpened)
-                {
-                    retry = !open();
-                }
-                else
-                {
-                    const uint64_t now = steadyNs();
-                    const uint64_t timeout = static_cast<uint64_t>(m_tOutMs) * kNsPerMs;
-                    // A callback can publish a newer time after 'now' is read.
-                    // Guard subtraction so that race cannot underflow into a timeout.
-                    const auto expired = [now, timeout](uint64_t last)
-                    {
-                        return now > last && now - last > timeout;
-                    };
-                    if (((m_bRGB || m_bDepth || m_bIR) && expired(m_lastVideo.load())) ||
-                        (m_bIMU && (expired(m_lastAccel.load()) || expired(m_lastGyro.load()))))
-                    {
-                        m_lastError = "Camera stream timed out";
-                        LOG_E(m_lastError);
-                        close();
-                        retry = true;
-                    }
-                }
-            }
-            if (retry)
-            {
-                m_pT->sleepT(kNsPerSec);
-            }
-            m_pT->autoFPS();
-        }
-    }
-
-    void w_RealSense::updateTPP()
-    {
-        while (m_pTpp->bRun())
-        {
-            {
-                auto lock = lockDeviceForWork();
-                rs2::frameset frames;
-                if (m_bOpened && m_frames.poll_for_frame(&frames))
-                {
-                    try
-                    {
-                        processFrames(std::move(frames));
-                    }
-                    catch (const std::exception &e)
-                    {
-                        LOG_E(string("RealSense processing: ") + e.what());
-                    }
-                }
-            }
-            m_pTpp->autoFPS();
         }
     }
 
@@ -998,111 +1046,65 @@ namespace kai
         m_pPCLout->set(cloud, stamp);
     }
 
-    json w_RealSense::imuValues() const
+    void w_RealSense::update()
     {
-        // Called with the device lock held; SDK callbacks only take the preview
-        // gate. Disabled previews never invoke the preview object, and reading
-        // snapshots never consumes the d_IMUStream used by SLAM.
-        std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-        IMUPreview::Snapshot sample;
-        if (m_bIMUPreview)
+        while (m_pT->bRun())
         {
-            sample = m_imuPreview.snapshot();
-        }
-        const uint64_t now = steadyNs();
-        const auto fresh = [now](uint64_t last)
-        {
-            return last && (last >= now || now - last <= kNsPerSec / 2);
-        };
-        const bool available = m_bIMUPreview && m_bOpened && m_bIMU && sample.m_tGyro &&
-                               sample.m_tAcc &&
-            fresh(m_lastGyro.load()) &&
-                               fresh(m_lastAccel.load());
-        return {{"enabled", m_bIMU},
-                {"previewEnabled", m_bIMUPreview},
-                {"deviceOpen", m_bOpened},
-                {"available", available},
-                // Strings preserve capture-clock nanoseconds beyond JS integer precision.
-                {"tGyro", std::to_string(sample.m_tGyro)},
-                {"tAcc", std::to_string(sample.m_tAcc)},
-                {"tFusion", std::to_string(sample.m_tFusion)},
-                {"gyro", {sample.m_gyro.x(), sample.m_gyro.y(), sample.m_gyro.z()}},
-                {"acc", {sample.m_acc.x(), sample.m_acc.y(), sample.m_acc.z()}},
-                {"quaternion",
-                 {sample.m_quaternion.w(), sample.m_quaternion.x(), sample.m_quaternion.y(),
-                  sample.m_quaternion.z()}},
-                {"rpy", {sample.m_rpy.x(), sample.m_rpy.y(), sample.m_rpy.z()}},
-                {"fusion", m_bIMUPreview},
-                {"orientationValid", available && sample.m_orientationValid}};
-    }
-
-    void w_RealSense::console(void *pConsole)
-    {
-        auto lock = lockDeviceForWork();
-        w_RGBDBase::console(pConsole);
-        if (pConsole)
-        {
-            static_cast<w_Console *>(pConsole)->addMsg(
-                "RealSense frames=" + std::to_string(m_nVideo.load()) +
-            " accel=" +
-                std::to_string(m_nAccel.load()) + " gyro=" + std::to_string(m_nGyro.load()));
+            bool retry = false;
+            {
+                auto lock = lockDeviceForWork();
+                if (!m_bOpened)
+                {
+                    retry = !open();
+                }
+                else
+                {
+                    const uint64_t now = steadyNs();
+                    const uint64_t timeout = static_cast<uint64_t>(m_tOutMs) * kNsPerMs;
+                    // A callback can publish a newer time after 'now' is read.
+                    // Guard subtraction so that race cannot underflow into a timeout.
+                    const auto expired = [now, timeout](uint64_t last)
+                    {
+                        return now > last && now - last > timeout;
+                    };
+                    if (((m_bRGB || m_bDepth || m_bIR) && expired(m_lastVideo.load())) ||
+                        (m_bIMU && (expired(m_lastAccel.load()) || expired(m_lastGyro.load()))))
+                    {
+                        m_lastError = "Camera stream timed out";
+                        LOG_E(m_lastError);
+                        close();
+                        retry = true;
+                    }
+                }
+            }
+            if (retry)
+            {
+                m_pT->sleepT(kNsPerSec);
+            }
+            m_pT->autoFPS();
         }
     }
 
-    void w_RealSense::jsonCmd(const json &j, void *pJSONBase)
+    void w_RealSense::updateTPP()
     {
-        auto lock = lockDeviceForWork();
-        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
-        if (!endpoint || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+        while (m_pTpp->bRun())
         {
-            return;
-        }
-        const string cmd = j["cmd"].get<string>();
-        if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig" && cmd != "getIMU")
-        {
-            return;
-        }
-        json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
-        if (j.contains("requestId"))
-        {
-            reply["requestId"] = j["requestId"];
-        }
-        try
-        {
-            if (cmd == "getIMU")
             {
-                reply.update(imuValues());
-            }
-            else
-            {
-                if (cmd == "setConfig")
+                auto lock = lockDeviceForWork();
+                rs2::frameset frames;
+                if (m_bOpened && m_frames.poll_for_frame(&frames))
                 {
-                    json errors;
-                    reply["bSuccess"] = applyConfig(j.value("config", json()), true, errors);
-                    reply["errors"] = errors;
-                }
-                else if (cmd == "saveConfig")
-                {
-                    reply["bSuccess"] = saveConfig(true);
-                }
-                reply["config"] = configValues();
-                reply["schema"] = controlSchema();
-                reply["deviceOpen"] = m_bOpened;
-                reply["status"] = {{"videoFrames", m_nVideo.load()},
-                                   {"accelSamples", m_nAccel.load()},
-                                   {"gyroSamples", m_nGyro.load()},
-                                   {"lastError", m_lastError}};
-                if (!m_lastError.empty())
-                {
-                    reply["error"] = m_lastError;
+                    try
+                    {
+                        processFrames(std::move(frames));
+                    }
+                    catch (const std::exception &e)
+                    {
+                        LOG_E(string("RealSense processing: ") + e.what());
+                    }
                 }
             }
+            m_pTpp->autoFPS();
         }
-        catch (const std::exception &e)
-        {
-            reply["bSuccess"] = false;
-            reply["error"] = e.what();
-        }
-        endpoint->sendJson(reply);
     }
 }

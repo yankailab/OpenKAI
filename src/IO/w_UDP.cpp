@@ -46,6 +46,16 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	void w_UDP::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_IOBase::console(pConsole);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("PortLocal:" + i2str(m_portLocal));
+		pC->addMsg("PortRemote:" + i2str(m_portRemote));
+	}
+
 	bool w_UDP::open(void)
 	{
 		std::unique_lock lock(m_connectionMutex);
@@ -92,21 +102,6 @@ namespace kai
 	void w_UDP::close(void)
 	{
 		closeConnection();
-	}
-
-	void w_UDP::closeConnection(uint64_t generation)
-	{
-		std::unique_lock lock(m_connectionMutex);
-		if (generation != 0 && generation != m_connectionGeneration.load())
-		{
-			return;
-		}
-		if (m_socket >= 0)
-		{
-			::close(m_socket);
-			m_socket = -1;
-		}
-		w_IOBase::close();
 	}
 
 	void w_UDP::readPackets(void)
@@ -213,14 +208,19 @@ namespace kai
 		}
 	}
 
-	void w_UDP::console(void *pConsole)
+	void w_UDP::closeConnection(uint64_t generation)
 	{
-		NULL_(pConsole);
-		this->w_IOBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("PortLocal:" + i2str(m_portLocal));
-		pC->addMsg("PortRemote:" + i2str(m_portRemote));
+		std::unique_lock lock(m_connectionMutex);
+		if (generation != 0 && generation != m_connectionGeneration.load())
+		{
+			return;
+		}
+		if (m_socket >= 0)
+		{
+			::close(m_socket);
+			m_socket = -1;
+		}
+		w_IOBase::close();
 	}
 
 }

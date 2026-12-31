@@ -61,35 +61,6 @@ namespace kai
 		return this->w_ActuatorBase::check();
 	}
 
-	void w_OrientalMotor::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			uint64_t t = m_pT->getTfromNs();
-
-			clearAlarm();
-
-			if (!m_ieReadStatus.update(t))
-			{
-				readStatus();
-			}
-
-			if (m_ieSendCMD.update(t))
-			{
-				if (!setPos())
-				{
-					m_ieSendCMD.reset();
-				}
-
-				if (!setSpeed())
-				{
-					m_ieSendCMD.reset();
-				}
-			}
-		}
-	}
-
 	bool w_OrientalMotor::clearAlarm(void)
 	{
 		IF_F(!check());
@@ -209,6 +180,35 @@ namespace kai
 		pB[17] = 0;
 
 		return (m_pMB->writeRegisters(m_id, 88, 18, pB) == 18);
+	}
+
+	void w_OrientalMotor::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			uint64_t t = m_pT->getTfromNs();
+
+			clearAlarm();
+
+			if (!m_ieReadStatus.update(t))
+			{
+				readStatus();
+			}
+
+			if (m_ieSendCMD.update(t))
+			{
+				if (!setPos())
+				{
+					m_ieSendCMD.reset();
+				}
+
+				if (!setSpeed())
+				{
+					m_ieSendCMD.reset();
+				}
+			}
+		}
 	}
 
 }

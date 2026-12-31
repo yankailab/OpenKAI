@@ -68,19 +68,6 @@ namespace kai
 
 	struct LIVOX2_CMD
 	{
-		uint8_t m_sof;
-		uint8_t m_version;
-		uint16_t m_length;
-		uint32_t m_seqNum;
-		uint16_t m_cmdId;
-		uint8_t m_cmdType;
-		uint8_t m_senderType;
-		char m_rsvd[6];
-		uint16_t m_crc16H;
-		uint32_t m_crc32D;
-		uint8_t m_data[kLvx2DataSize];
-		int m_iD;
-
 		void init(uint16_t cmdID, uint8_t cmdType, uint32_t seqNum)
 		{
 			memset(this, 0, sizeof(*this));
@@ -124,6 +111,19 @@ namespace kai
 		{
 			addData(&v, 1);
 		}
+
+		uint8_t m_sof;
+		uint8_t m_version;
+		uint16_t m_length;
+		uint32_t m_seqNum;
+		uint16_t m_cmdId;
+		uint8_t m_cmdType;
+		uint8_t m_senderType;
+		char m_rsvd[6];
+		uint16_t m_crc16H;
+		uint32_t m_crc32D;
+		uint8_t m_data[kLvx2DataSize];
+		int m_iD;
 	};
 
 	enum LVX2_STATE
@@ -135,18 +135,6 @@ namespace kai
 
 	struct LVX2_CONFIG
 	{
-		uint8_t m_pclDataType;
-		uint8_t m_patternMode;
-		uint32_t m_hostIP;
-		uint16_t m_hostPortState;
-		uint16_t m_hostPortPCL;
-		uint16_t m_hostPortIMU;
-		uint8_t m_frameRate;
-		uint8_t m_detectMode;
-		uint8_t m_workModeAfterBoot;
-		uint8_t m_workMode;
-		uint8_t m_imuDataEn;
-
 		void init(void)
 		{
 			m_pclDataType = kLivoxLidarCartesianCoordinateHighData;
@@ -161,6 +149,18 @@ namespace kai
 			m_workMode = kLivoxLidarNormal;
 			m_imuDataEn = 1;
 		}
+
+		uint8_t m_pclDataType;
+		uint8_t m_patternMode;
+		uint32_t m_hostIP;
+		uint16_t m_hostPortState;
+		uint16_t m_hostPortPCL;
+		uint16_t m_hostPortIMU;
+		uint8_t m_frameRate;
+		uint8_t m_detectMode;
+		uint8_t m_workModeAfterBoot;
+		uint8_t m_workMode;
+		uint8_t m_imuDataEn;
 	};
 
 	class w_Livox2 : public w_ModuleBase

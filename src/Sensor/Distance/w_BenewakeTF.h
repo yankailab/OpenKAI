@@ -22,10 +22,6 @@ namespace kai
 
 	struct BENEWAKE_FRAME
 	{
-		uint8_t m_header;
-		int m_iB;
-		uint8_t *m_pB = nullptr;
-
 		void init(int nB)
 		{
 			DEL_ARRAY(m_pB);
@@ -43,6 +39,10 @@ namespace kai
 			m_header = 0;
 			m_iB = 0;
 		}
+
+		uint8_t m_header;
+		int m_iB;
+		uint8_t *m_pB = nullptr;
 	};
 
 	class w_BenewakeTF : public w_ModuleBase

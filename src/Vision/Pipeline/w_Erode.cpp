@@ -86,16 +86,6 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_Erode::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			filter();
-		}
-	}
-
 	void w_Erode::filter(void)
 	{
 		NULL_(m_pRGBout);
@@ -123,6 +113,16 @@ namespace kai
 		}
 
 		m_pRGBout->set(*pM1, tStamp);
+	}
+
+	void w_Erode::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			filter();
+		}
 	}
 
 }

@@ -50,17 +50,6 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
-	void PID::reset(void)
-	{
-		m_vVar = 0.0;
-		m_vSetPoint = 0.0;
-		m_e = 0.0;
-		m_eOld = 0.0;
-		m_eI = 0.0;
-
-		m_vOut = 0.0;
-	}
-
 	float PID::update(float v, float sp, float dT)
 	{
 		float ovdT = 0.0;
@@ -86,6 +75,31 @@ namespace kai
 	double PID::o(void)
 	{
 		return m_vOut;
+	}
+
+	void PID::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->Base::console(pConsole);
+
+		(static_cast<w_Console *>(pConsole))
+		    ->addMsg("P=" + f2str(m_p) + ", I=" + f2str(m_i) + ", iMax=" + f2str(m_iMax) +
+		                 ", D=" + f2str(m_d),
+		             1);
+		(static_cast<w_Console *>(pConsole))
+		    ->addMsg("v=" + f2str(m_vVar) + ", sp=" + f2str(m_vSetPoint) + ", vO=" + f2str(m_vOut),
+		             1);
+	}
+
+	void PID::reset(void)
+	{
+		m_vVar = 0.0;
+		m_vSetPoint = 0.0;
+		m_e = 0.0;
+		m_eOld = 0.0;
+		m_eI = 0.0;
+
+		m_vOut = 0.0;
 	}
 
 	float PID::getP(void)
@@ -146,20 +160,6 @@ namespace kai
 	void PID::setRangeOut(const Vector2f &vRout)
 	{
 		m_vRout = vRout;
-	}
-
-	void PID::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->Base::console(pConsole);
-
-		(static_cast<w_Console *>(pConsole))
-		    ->addMsg("P=" + f2str(m_p) + ", I=" + f2str(m_i) + ", iMax=" + f2str(m_iMax) +
-		                 ", D=" + f2str(m_d),
-		             1);
-		(static_cast<w_Console *>(pConsole))
-		    ->addMsg("v=" + f2str(m_vVar) + ", sp=" + f2str(m_vSetPoint) + ", vO=" + f2str(m_vOut),
-		             1);
 	}
 
 }

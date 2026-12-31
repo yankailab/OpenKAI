@@ -56,14 +56,6 @@ namespace kai
 
 	struct XDHandle
 	{
-		bool m_bInit;
-		void *m_pHDL;
-
-		CALIPARAS_RP m_rp;
-		RP_DYNPARA m_dyn;
-		RP_INPARAS m_in;
-		RP_OUTPARAS m_out;
-
 		void init(void)
 		{
 			m_bInit = false;
@@ -88,6 +80,14 @@ namespace kai
 				free(m_out.pstrRGBD);
 			}
 		}
+
+		bool m_bInit;
+		void *m_pHDL;
+
+		CALIPARAS_RP m_rp;
+		RP_DYNPARA m_dyn;
+		RP_INPARAS m_in;
+		RP_OUTPARAS m_out;
 	};
 
 	class w_XDynamics : public w_RGBDBase

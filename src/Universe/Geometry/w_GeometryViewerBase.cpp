@@ -85,24 +85,6 @@ namespace kai
 		return this->w_ModuleBase::check();
 	}
 
-	void w_GeometryViewerBase::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			updateAllGeometries();
-
-			// override this method in inherited class
-			// update front end in the inherited class
-		}
-	}
-
-	void w_GeometryViewerBase::updateAllGeometries(void)
-	{
-		// Concrete viewers own and collect their typed sources.
-	}
-
 	void w_GeometryViewerBase::resetCamPose(void)
 	{
 		m_camPose = m_camPoseDefault;
@@ -128,6 +110,24 @@ namespace kai
 	GVIEWER_CAM_PROJ w_GeometryViewerBase::getCamProj(void)
 	{
 		return m_camProj;
+	}
+
+	void w_GeometryViewerBase::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			updateAllGeometries();
+
+			// override this method in inherited class
+			// update front end in the inherited class
+		}
+	}
+
+	void w_GeometryViewerBase::updateAllGeometries(void)
+	{
+		// Concrete viewers own and collect their typed sources.
 	}
 
 	void w_GeometryViewerBase::updateCamProj(void)

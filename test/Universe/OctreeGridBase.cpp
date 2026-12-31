@@ -12,8 +12,6 @@ namespace
     {
     public:
         using w_OctreeGridBase::visitCells;
-        OCTGRID_CELL<double> m_root;
-
         ~w_ScalarGrid() override
         {
             m_root.release();
@@ -27,6 +25,8 @@ namespace
                                   return true;
                               });
         }
+
+        OCTGRID_CELL<double> m_root;
     };
 
     UUID128 pathID(const vector<unsigned> &path)

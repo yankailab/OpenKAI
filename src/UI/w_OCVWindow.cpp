@@ -102,16 +102,6 @@ namespace kai
 		return w_ModuleBase::check();
 	}
 
-	void w_OCVWindow::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			updateWindow();
-		}
-	}
-
 	void w_OCVWindow::updateWindow(void)
 	{
 		IF_(!check());
@@ -156,6 +146,16 @@ namespace kai
 		// HighGUI serializes these calls across all preview windows.
 		imshow(this->getName(), mShow);
 		waitKey(1);
+	}
+
+	void w_OCVWindow::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			updateWindow();
+		}
 	}
 
 }

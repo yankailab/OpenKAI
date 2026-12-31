@@ -18,9 +18,6 @@ namespace kai
 {
 	struct ISING_JW
 	{
-		int64_t m_j;
-		VLongBit m_w; // Ising spin indices, empty indices as DC term
-
 		void clear(void)
 		{
 			m_j = 0;
@@ -36,6 +33,9 @@ namespace kai
 		{
 			return m_w < term.m_w;
 		}
+
+		int64_t m_j;
+		VLongBit m_w; // Ising spin indices, empty indices as DC term
 	};
 
 	class w_IsingBase : public w_ModuleBase

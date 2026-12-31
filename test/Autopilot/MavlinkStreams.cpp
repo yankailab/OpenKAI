@@ -32,13 +32,6 @@ namespace
 
 	struct RTCMAssembly
 	{
-		vector<uint8_t> m_bytes;
-		std::array<vector<uint8_t>, 4> m_fragments;
-		unsigned m_received = 0;
-		unsigned m_fragmentCount = 0;
-		unsigned m_sequence = 0;
-		unsigned m_callbacks = 0;
-
 		static void receive(void *message, void *context)
 		{
 			auto &self = *static_cast<RTCMAssembly *>(context);
@@ -78,6 +71,13 @@ namespace
 				self.m_received = self.m_fragmentCount = 0;
 			}
 		}
+
+		vector<uint8_t> m_bytes;
+		std::array<vector<uint8_t>, 4> m_fragments;
+		unsigned m_received = 0;
+		unsigned m_fragmentCount = 0;
+		unsigned m_sequence = 0;
+		unsigned m_callbacks = 0;
 	};
 
 	void testAutopilotStreams(bool testEncoding)

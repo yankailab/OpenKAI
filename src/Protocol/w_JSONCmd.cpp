@@ -94,18 +94,29 @@ namespace kai
 		return this->w_JSONBase::check();
 	}
 
-	void w_JSONCmd::update(void)
+	void w_JSONCmd::console(void *pConsole)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			if (!m_pT->bRun())
-			{
-				break;
-			}
+		NULL_(pConsole);
+		this->w_JSONBase::console(pConsole);
 
-			send();
+		if (m_pTr)
+		{
+			m_pTr->console(pConsole);
 		}
+	}
+
+	void w_JSONCmd::handleJson(const string &str)
+	{
+		json j;
+		IF_(!str2JSON(str, j));
+
+		string m;
+		IF_(!jKv(j, "module", m));
+
+		Base *pB = findModule(m);
+		NULL_(pB);
+
+		pB->jsonCmd(j, static_cast<void *>(this));
 	}
 
 	void w_JSONCmd::send(void)
@@ -136,6 +147,20 @@ namespace kai
 		IF_(!check());
 	}
 
+	void w_JSONCmd::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			if (!m_pT->bRun())
+			{
+				break;
+			}
+
+			send();
+		}
+	}
+
 	void w_JSONCmd::updateR(void)
 	{
 		string strR = "";
@@ -157,20 +182,6 @@ namespace kai
 		}
 	}
 
-	void w_JSONCmd::handleJson(const string &str)
-	{
-		json j;
-		IF_(!str2JSON(str, j));
-
-		string m;
-		IF_(!jKv(j, "module", m));
-
-		Base *pB = findModule(m);
-		NULL_(pB);
-
-		pB->jsonCmd(j, static_cast<void *>(this));
-	}
-
 	Base *w_JSONCmd::findModule(const string &n)
 	{
 		for (Base *pB : m_vpB)
@@ -181,17 +192,6 @@ namespace kai
 		}
 
 		return nullptr;
-	}
-
-	void w_JSONCmd::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_JSONBase::console(pConsole);
-
-		if (m_pTr)
-		{
-			m_pTr->console(pConsole);
-		}
 	}
 
 }

@@ -7,11 +7,6 @@ namespace kai
 {
 	union UUID128
 	{
-		uint8_t m_uint8[16];
-		uint16_t m_uint16[8];
-		uint32_t m_uint32[4];
-		uint64_t m_uint64[2];
-
 		UUID128() = default;
 
 		constexpr bool operator==(uint64_t rhs) const noexcept
@@ -99,6 +94,11 @@ namespace kai
 
 			return r;
 		}
+
+		uint8_t m_uint8[16];
+		uint16_t m_uint16[8];
+		uint32_t m_uint32[4];
+		uint64_t m_uint64[2];
 	};
 
 }

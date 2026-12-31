@@ -13,6 +13,40 @@ namespace kai
 	namespace beast = boost::beast;
 	namespace ws = beast::websocket;
 
+	template <class Session>
+	static void completeHello(const std::shared_ptr<Session> &self, const beast::error_code &ec)
+	{
+		if (ec)
+		{
+			return self->close();
+		}
+		self->m_writing = false;
+		self->send();
+	}
+
+	static void
+	routeUpgrade(const std::vector<std::pair<std::string, HttpServer::Upgrade>> &handlers,
+	             beast::tcp_stream &stream, HttpServer::Request &request)
+	{
+		for (const auto &entry : handlers)
+		{
+			if (request.target() == entry.first)
+			{
+				return entry.second(std::move(stream), std::move(request));
+			}
+		}
+		auto socket = std::make_shared<beast::tcp_stream>(std::move(stream));
+		auto response = std::make_shared<beast::http::response<beast::http::string_body>>(
+		    beast::http::status::not_found, request.version());
+		response->body() = "Unknown WebSocket stream";
+		response->prepare_payload();
+		socket->expires_after(std::chrono::seconds(5));
+		beast::http::async_write(*socket, *response,
+		                         [socket, response](beast::error_code, size_t)
+		                         {
+		                         });
+	}
+
 	template <class State>
 	static void notifySessions(const std::shared_ptr<State> &state)
 	{
@@ -37,6 +71,11 @@ namespace kai
 	struct WebSocketStream::State : std::enable_shared_from_this<State>
 	{
 		struct Session;
+		State(net::io_context &i, std::string h, size_t n, Mode m)
+		    : m_io(i), m_hello(std::move(h)), m_limit(n), m_mode(m)
+		{
+		}
+
 		net::io_context &m_io;
 		const std::string m_hello;
 		const size_t m_limit;
@@ -48,23 +87,8 @@ namespace kai
 		bool m_notification = false;
 		std::unordered_map<Session *, std::weak_ptr<Session>> m_sessions;
 
-		State(net::io_context &i, std::string h, size_t n, Mode m)
-		    : m_io(i), m_hello(std::move(h)), m_limit(n), m_mode(m)
-		{
-		}
-
 		struct Session : std::enable_shared_from_this<Session>
 		{
-			std::shared_ptr<State> m_state;
-			ws::stream<beast::tcp_stream, false> m_socket;
-			beast::flat_buffer m_input{4096};
-			Frame m_sending;
-			uint64_t m_sentVersion = 0;
-			bool m_writing = true;
-			bool m_enabled = false;
-			bool m_awaitingAck = false;
-			bool m_closed = false;
-
 			Session(std::shared_ptr<State> s, beast::tcp_stream stream)
 			    : m_state(std::move(s)), m_socket(std::move(stream))
 			{
@@ -107,12 +131,7 @@ namespace kai
 					                          net::buffer(self->m_state->m_hello),
 					                          [self](beast::error_code ec, size_t)
 					                          {
-						                          if (ec)
-						                          {
-							                          return self->close();
-						                          }
-						                          self->m_writing = false;
-						                          self->send();
+						                          completeHello(self, ec);
 					                          });
 					                      self->read();
 				                      });
@@ -193,6 +212,16 @@ namespace kai
 					    self->send(); // ACK may arrive before the write completion handler.
 				    });
 			}
+
+			std::shared_ptr<State> m_state;
+			ws::stream<beast::tcp_stream, false> m_socket;
+			beast::flat_buffer m_input{4096};
+			Frame m_sending;
+			uint64_t m_sentVersion = 0;
+			bool m_writing = true;
+			bool m_enabled = false;
+			bool m_awaitingAck = false;
+			bool m_closed = false;
 		};
 	};
 
@@ -229,23 +258,7 @@ namespace kai
 		return
 		    [handlers = std::move(handlers)](beast::tcp_stream stream, HttpServer::Request request)
 		{
-			for (const auto &entry : handlers)
-			{
-				if (request.target() == entry.first)
-				{
-					return entry.second(std::move(stream), std::move(request));
-				}
-			}
-			auto socket = std::make_shared<beast::tcp_stream>(std::move(stream));
-			auto response = std::make_shared<beast::http::response<beast::http::string_body>>(
-			    beast::http::status::not_found, request.version());
-			response->body() = "Unknown WebSocket stream";
-			response->prepare_payload();
-			socket->expires_after(std::chrono::seconds(5));
-			beast::http::async_write(*socket, *response,
-			                         [socket, response](beast::error_code, size_t)
-			                         {
-			                         });
+			routeUpgrade(handlers, stream, request);
 		};
 	}
 

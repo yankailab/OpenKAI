@@ -56,14 +56,17 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_Thermal2RGB::update(void)
+	void w_Thermal2RGB::jsonCmd(const json &j, void *pJSONBase)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
+		string cmd;
+		IF_(!jKv(j, "cmd", cmd));
 
-			filter();
+		if (cmd == "setThermal")
+		{
+			jKv<float>(j, "vTrange", m_vTrange);
 		}
+
+		this->w_RGBBase::jsonCmd(j, pJSONBase);
 	}
 
 	void w_Thermal2RGB::filter(void)
@@ -87,17 +90,14 @@ namespace kai
 		m_pRGBout->set(mOut, tStamp);
 	}
 
-	void w_Thermal2RGB::jsonCmd(const json &j, void *pJSONBase)
+	void w_Thermal2RGB::update(void)
 	{
-		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
-
-		if (cmd == "setThermal")
+		while (m_pT->bRun())
 		{
-			jKv<float>(j, "vTrange", m_vTrange);
-		}
+			m_pT->autoFPS();
 
-		this->w_RGBBase::jsonCmd(j, pJSONBase);
+			filter();
+		}
 	}
 
 }

@@ -23,11 +23,6 @@ namespace kai
 {
 	struct PROTOCOL_CMD
 	{
-		uint8_t m_cmd;
-		uint16_t m_nPayload;
-		uint16_t m_iB;
-		uint8_t m_pB[kPBBufferSize];
-
 		void clear(void)
 		{
 			m_cmd = 0;
@@ -63,6 +58,11 @@ namespace kai
 
 			return false;
 		}
+
+		uint8_t m_cmd;
+		uint16_t m_nPayload;
+		uint16_t m_iB;
+		uint8_t m_pB[kPBBufferSize];
 	};
 
 	class w_ProtocolBase : public w_ModuleBase

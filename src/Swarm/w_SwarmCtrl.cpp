@@ -46,18 +46,18 @@ namespace kai
         return this->w_ModuleBase::check();
     }
 
+    void w_SwarmCtrl::console(void *pConsole)
+    {
+        NULL_(pConsole);
+        this->w_ModuleBase::console(pConsole);
+    }
+
     void w_SwarmCtrl::update(void)
     {
         while (m_pT->bRun())
         {
             m_pT->autoFPS();
         }
-    }
-
-    void w_SwarmCtrl::console(void *pConsole)
-    {
-        NULL_(pConsole);
-        this->w_ModuleBase::console(pConsole);
     }
 
 }

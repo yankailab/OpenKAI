@@ -55,16 +55,6 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_ColorConvert::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			filter();
-		}
-	}
-
 	void w_ColorConvert::filter(void)
 	{
 		Mat mOut;
@@ -76,6 +66,16 @@ namespace kai
 
 		cv::cvtColor(mIn, mOut, m_code);
 		m_pRGBout->set(mOut, tStamp);
+	}
+
+	void w_ColorConvert::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			filter();
+		}
 	}
 
 }

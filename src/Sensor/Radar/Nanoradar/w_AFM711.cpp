@@ -35,6 +35,19 @@ namespace kai
             return static_cast<int>(v);
         }
 
+        int regionPriority(const json &expected, json &regions)
+        {
+            if (!expected.at("active").get<bool>())
+            {
+                return 0;
+            }
+            const string key = std::to_string(expected.at("id").get<int>());
+            return regions.contains(key) &&
+                           expected.at("maxObjects") < regions[key].at("maxObjects")
+                       ? 1
+                       : 2;
+        }
+
         int coordinate(const json &j, double offset, int max, const string &name)
         {
             require(j.is_number(), name + " must be a number");
@@ -77,6 +90,15 @@ namespace kai
                     {"p2Long", ((d[4] << 5) | (d[5] >> 3)) * .2 - 500},
                     {"p2Lat", (((d[5] & 7) << 8) | d[6]) * .2 - 204.6}};
         }
+    }
+
+    static int settingLimit(const string &key)
+    {
+        if (key == "sensorId")
+        {
+            return 7;
+        }
+        return key == "sortIndex" ? 2 : 1;
     }
 
     w_AFM711::~w_AFM711()
@@ -184,6 +206,59 @@ namespace kai
         }
     }
 
+    void w_AFM711::console(void *console)
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        w_ModuleBase::console(console);
+        if (console)
+        {
+            static_cast<w_Console *>(console)->addMsg("AFM711 ID=" + std::to_string(m_sensorId) +
+            " scans=" + std::to_string(m_scans) + " incomplete=" + std::to_string(m_incomplete));
+        }
+    }
+
+    void w_AFM711::jsonCmd(const json &request, void *endpoint)
+    {
+#ifdef WITH_PROTOCOL
+        if (!endpoint || !request.is_object() || !request.contains("cmd") ||
+            !request["cmd"].is_string())
+        {
+            return;
+        }
+        const string cmd = request["cmd"];
+        if (cmd != "getRadar" && cmd != "getConfig" && cmd != "readSensor" && cmd != "saveSensor")
+        {
+            return;
+        }
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        json reply = {{"cmd", cmd}, {"module", getName()}, {"protocol", 1}, {"ok", true}};
+        if (request.contains("requestId"))
+        {
+            reply["requestId"] = request["requestId"];
+        }
+        try
+        {
+            require(request.contains("protocol") && request["protocol"] == 1,
+                    "Only AFM711 protocol 1 is supported");
+            if (cmd == "saveSensor")
+            {
+                saveSensor(request, getTns());
+            }
+            if (cmd == "readSensor")
+            {
+                readParameters();
+            }
+            reply.update(snapshot(getTns()));
+        }
+        catch (const std::exception &e)
+        {
+            reply["ok"] = false;
+            reply["error"] = e.what();
+        }
+        static_cast<w_JSONBase *>(endpoint)->sendJson(reply);
+#endif
+    }
+
     void w_AFM711::update()
     {
         // A documented read also establishes the peer on a UDP-server CANET.
@@ -208,40 +283,6 @@ namespace kai
             }
             service(getTns());
         }
-    }
-
-    void w_AFM711::transmit(CAN_FRAME f)
-    {
-        f.m_tStamp = m_lastTx = std::max(getTns(), m_lastTx + 1);
-        m_pCANout->add({f}, f.m_tStamp);
-    }
-
-    void w_AFM711::readParameters()
-    {
-        if (!m_pCANout || !m_writes.empty())
-        {
-            return;
-        }
-        CAN_FRAME f = message(0x500 + m_sensorId * 0x10);
-        f.m_pData[0] = 0x16; // Sensitivity read, table 21. Never a write.
-        transmit(f);
-    }
-
-    void w_AFM711::publish(bool complete, const string &reason)
-    {
-        if (!m_assembling)
-        {
-            return;
-        }
-        m_scan.m_complete = complete;
-        m_scan.m_reason = reason;
-        m_pRadarout->publish(m_scan);
-        ++m_scans;
-        if (!complete)
-        {
-            ++m_incomplete;
-        }
-        m_assembling = false;
     }
 
     void w_AFM711::receive(const CAN_FRAME &f)
@@ -406,17 +447,38 @@ namespace kai
         }
     }
 
-    json w_AFM711::config() const
+    void w_AFM711::publish(bool complete, const string &reason)
     {
-        json result = json::object();
-        for (const string key : {"sensorId", "sortIndex", "outputType"})
+        if (!m_assembling)
         {
-            if (m_state.contains(key))
-            {
-                result[key] = m_state.at(key);
-            }
+            return;
         }
-        return result;
+        m_scan.m_complete = complete;
+        m_scan.m_reason = reason;
+        m_pRadarout->publish(m_scan);
+        ++m_scans;
+        if (!complete)
+        {
+            ++m_incomplete;
+        }
+        m_assembling = false;
+    }
+
+    void w_AFM711::transmit(CAN_FRAME f)
+    {
+        f.m_tStamp = m_lastTx = std::max(getTns(), m_lastTx + 1);
+        m_pCANout->add({f}, f.m_tStamp);
+    }
+
+    void w_AFM711::readParameters()
+    {
+        if (!m_pCANout || !m_writes.empty())
+        {
+            return;
+        }
+        CAN_FRAME f = message(0x500 + m_sensorId * 0x10);
+        f.m_pData[0] = 0x16; // Sensitivity read, table 21. Never a write.
+        transmit(f);
     }
 
     json w_AFM711::snapshot(uint64_t now) const
@@ -473,13 +535,17 @@ namespace kai
                   {"orphans", m_orphans}}}};
     }
 
-    static int settingLimit(const string &key)
+    json w_AFM711::config() const
     {
-        if (key == "sensorId")
+        json result = json::object();
+        for (const string key : {"sensorId", "sortIndex", "outputType"})
         {
-            return 7;
+            if (m_state.contains(key))
+            {
+                result[key] = m_state.at(key);
+            }
         }
-        return key == "sortIndex" ? 2 : 1;
+        return result;
     }
 
     void w_AFM711::saveSensor(const json &request, uint64_t now)
@@ -575,19 +641,8 @@ namespace kai
             writes.begin(), writes.end(),
             [this](const Write &a, const Write &b)
             {
-                auto priority = [this](const Write &w)
-                {
-                    if (!w.m_expected.at("active").get<bool>())
-                    {
-                        return 0;
-                    }
-                    const string key = std::to_string(w.m_expected.at("id").get<int>());
-                    return m_regions.contains(key) &&
-                                   w.m_expected.at("maxObjects") < m_regions[key].at("maxObjects")
-                               ? 1
-                               : 2;
-                };
-                return priority(a) < priority(b);
+                return regionPriority(a.m_expected, m_regions) <
+                       regionPriority(b.m_expected, m_regions);
             });
         for (auto it = parameters.begin(); it != parameters.end(); ++it)
         {
@@ -651,6 +706,25 @@ namespace kai
         m_writeStamp = m_lastTx;
     }
 
+    void w_AFM711::finishWrite()
+    {
+        m_writes.pop_front();
+        m_save["remaining"] = m_writes.size();
+        if (m_writes.empty())
+        {
+            m_save["status"] = m_save.at("unverified").get<bool>() ? "unconfirmed" : "confirmed";
+            m_save["message"] =
+                m_save.at("unverified").get<bool>()
+                    ? "Writes submitted once. Disabled regions provide no readback; verify their settings before saving again."
+                    : "Sensor acknowledged settings / matched readback. Power-cycle persistence has not been tested.";
+            readParameters();
+        }
+        else
+        {
+            sendNext(getTns());
+        }
+    }
+
     void w_AFM711::acknowledge(uint32_t id, const uint8_t *d, uint64_t stamp)
     {
         if (m_writes.empty() || stamp <= m_writeStamp)
@@ -710,77 +784,5 @@ namespace kai
             m_parameterStamp = 0;
         }
         finishWrite();
-    }
-
-    void w_AFM711::finishWrite()
-    {
-        m_writes.pop_front();
-        m_save["remaining"] = m_writes.size();
-        if (m_writes.empty())
-        {
-            m_save["status"] = m_save.at("unverified").get<bool>() ? "unconfirmed" : "confirmed";
-            m_save["message"] =
-                m_save.at("unverified").get<bool>()
-                    ? "Writes submitted once. Disabled regions provide no readback; verify their settings before saving again."
-                    : "Sensor acknowledged settings / matched readback. Power-cycle persistence has not been tested.";
-            readParameters();
-        }
-        else
-        {
-            sendNext(getTns());
-        }
-    }
-
-    void w_AFM711::console(void *console)
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        w_ModuleBase::console(console);
-        if (console)
-        {
-            static_cast<w_Console *>(console)->addMsg("AFM711 ID=" + std::to_string(m_sensorId) +
-            " scans=" + std::to_string(m_scans) + " incomplete=" + std::to_string(m_incomplete));
-        }
-    }
-
-    void w_AFM711::jsonCmd(const json &request, void *endpoint)
-    {
-#ifdef WITH_PROTOCOL
-        if (!endpoint || !request.is_object() || !request.contains("cmd") ||
-            !request["cmd"].is_string())
-        {
-            return;
-        }
-        const string cmd = request["cmd"];
-        if (cmd != "getRadar" && cmd != "getConfig" && cmd != "readSensor" && cmd != "saveSensor")
-        {
-            return;
-        }
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        json reply = {{"cmd", cmd}, {"module", getName()}, {"protocol", 1}, {"ok", true}};
-        if (request.contains("requestId"))
-        {
-            reply["requestId"] = request["requestId"];
-        }
-        try
-        {
-            require(request.contains("protocol") && request["protocol"] == 1,
-                    "Only AFM711 protocol 1 is supported");
-            if (cmd == "saveSensor")
-            {
-                saveSensor(request, getTns());
-            }
-            if (cmd == "readSensor")
-            {
-                readParameters();
-            }
-            reply.update(snapshot(getTns()));
-        }
-        catch (const std::exception &e)
-        {
-            reply["ok"] = false;
-            reply["error"] = e.what();
-        }
-        static_cast<w_JSONBase *>(endpoint)->sendJson(reply);
-#endif
     }
 }

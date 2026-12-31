@@ -75,22 +75,10 @@ namespace kai
 		return true;
 	}
 
-	bool w_LCAlign::saveConfig(bool bExport)
+	bool w_LCAlign::start(void)
 	{
-		IF_F(!w_ModuleBase::saveConfig(false));
-
-		json &j = *m_pJ;
-		j["vCsize"] = {m_vCsize.x(), m_vCsize.y()};
-		j["vCf"] = {m_vCf.x(), m_vCf.y()};
-		j["vCc"] = {m_vCc.x(), m_vCc.y()};
-		j["aCdist"] = m_aCdist;
-		j["aCr"] = m_aCr;
-		j["aCt"] = m_aCt;
-		j["aIr"] = m_aIr;
-		j["aIt"] = m_aIt;
-
-		OPENKAI_RETURN_IF(!bExport, true);
-		return m_pJcfg->saveToFile();
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
 	}
 
 	bool w_LCAlign::check(void)
@@ -108,175 +96,6 @@ namespace kai
 		{
 			m_pPCLout->set({});
 		}
-	}
-
-	bool w_LCAlign::start(void)
-	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
-	}
-
-	void w_LCAlign::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			updateCalib();
-		}
-	}
-
-	void w_LCAlign::updateCalib(void)
-	{
-		IF_(!check());
-
-		Mat mIn;
-		m_pRGBin->get(mIn);
-		IF_(mIn.empty());
-		IF_(mIn.channels() != 3);
-
-		m_vCsize = Vector2i(mIn.cols, mIn.rows);
-		vector<GEOMETRY_POINT> input;
-		const uint64_t tStamp = m_pPCLin->get(input, 0);
-		IF_(tStamp == 0);
-		vector<GEOMETRY_POINT> output;
-		output.reserve(input.size());
-
-		const Isometry3f pose = m_pTf ? m_pTf->getPoseCombinedf() : Isometry3f::Identity();
-		for (const GEOMETRY_POINT &point : input)
-		{
-			Vector3f vP = point.m_vP;
-
-			Vector2i vPimg = Vector2i::Zero();
-			IF_CONT(!lidarToCamera(m_vCsize, vP, vPimg));
-
-			Vec3b vCol = mIn.at<Vec3b>(vPimg.y(), vPimg.x());
-			Vector3f vC(vCol[2], vCol[1], vCol[0]);
-			vC *= 1.0 / 255.0;
-
-			GEOMETRY_POINT colored = point;
-			colored.m_vP = pose * vP;
-			colored.m_vC = vC;
-			output.push_back(colored);
-		}
-
-		m_pPCLout->set(output, tStamp);
-	}
-
-	bool w_LCAlign::lidarToCamera(const Vector2i &vSizeImg, const Vector3f &vPi, Vector2i &vPo)
-	{
-		IF_F(m_mRot.empty());
-
-		pthread_mutex_lock(&m_mtxMat);
-
-		Mat p = (Mat_<float>(3, 1) << vPi.x(), vPi.y(), vPi.z());
-		Mat mpCam = m_mRot * p + m_mvT;
-		double zCamera = mpCam.at<float>(2, 0);
-		if (zCamera <= 1e-9)
-		{
-			pthread_mutex_unlock(&m_mtxMat);
-			return false;
-		}
-
-		// Project
-		vector<Point3f> vPlidar = {Point3f(vPi.x(), vPi.y(), vPi.z())};
-		vector<Point2f> vPcam;
-		projectPoints(vPlidar, m_mvR, m_mvT, m_mCam, m_mDistCoeffs, vPcam);
-
-		pthread_mutex_unlock(&m_mtxMat);
-
-		IF_F(vPcam.empty());
-
-		Point2f pCam = vPcam[0];
-		int px = std::round(pCam.x);
-		int py = std::round(pCam.y);
-		IF_F(px < 0 || px >= vSizeImg.x());
-		IF_F(py < 0 || py >= vSizeImg.y());
-
-		vPo = Vector2i(px, py);
-		return true;
-	}
-
-	void w_LCAlign::updateMatrices(void)
-	{
-		pthread_mutex_lock(&m_mtxMat);
-
-		// Camera matrix K
-		m_mCam = (Mat_<float>(3, 3) << m_vCf.x(), 0.0, m_vCc.x(),
-				  0.0, m_vCf.y(), m_vCc.y(),
-				  0.0, 0.0, 1.0);
-
-		// Distortion coefficients: [k1, k2, p1, p2, k3]
-		m_mDistCoeffs = (Mat_<float>(1, 5) << m_aCdist[0],
-						 m_aCdist[1],
-						 m_aCdist[2],
-						 m_aCdist[3],
-						 m_aCdist[4]);
-
-		// Rotation matrix (row-major)
-		m_mRot = (Mat_<float>(3, 3) << m_aCr[0], m_aCr[1], m_aCr[2],
-				  m_aCr[3], m_aCr[4], m_aCr[5],
-		          m_aCr[6], m_aCr[7], m_aCr[8]);
-
-		// Convert rotation matrix to Rodrigues vector
-		Rodrigues(m_mRot, m_mvR);
-
-		// Translation vector
-		m_mvT = (Mat_<float>(3, 1) << m_aCt[0],
-				 m_aCt[1],
-				 m_aCt[2]);
-
-		pthread_mutex_unlock(&m_mtxMat);
-	}
-
-	Vector2d w_LCAlign::getCamFocal(void)
-	{
-		return m_vCf;
-	}
-
-	Vector2d w_LCAlign::getCamCenter(void)
-	{
-		return m_vCc;
-	}
-
-	std::array<double, 5> w_LCAlign::getCamDistortion(void)
-	{
-		return m_aCdist;
-	}
-
-	std::array<double, 9> w_LCAlign::getCamR(void)
-	{
-		return m_aCr;
-	}
-
-	std::array<double, 3> w_LCAlign::getCamT(void)
-	{
-		return m_aCt;
-	}
-
-	void w_LCAlign::setCamFocal(const Vector2d &vF)
-	{
-		m_vCf = vF;
-	}
-
-	void w_LCAlign::setCamCenter(const Vector2d &vC)
-	{
-		m_vCc = vC;
-	}
-
-	void w_LCAlign::setCamDistortion(const std::array<double, 5> &aD)
-	{
-		m_aCdist = aD;
-	}
-
-	void w_LCAlign::setCamR(const std::array<double, 9> &aR)
-	{
-		m_aCr = aR;
-	}
-
-	void w_LCAlign::getCamT(const std::array<double, 3> &aT)
-	{
-		m_aCt = aT;
 	}
 
 	void w_LCAlign::console(void *pConsole)
@@ -353,6 +172,187 @@ namespace kai
 			jr["cmd"] = "savePly";
 			jr["bSuccess"] = bR;
 			pJb->sendJson(jr);
+		}
+	}
+
+	bool w_LCAlign::saveConfig(bool bExport)
+	{
+		IF_F(!w_ModuleBase::saveConfig(false));
+
+		json &j = *m_pJ;
+		j["vCsize"] = {m_vCsize.x(), m_vCsize.y()};
+		j["vCf"] = {m_vCf.x(), m_vCf.y()};
+		j["vCc"] = {m_vCc.x(), m_vCc.y()};
+		j["aCdist"] = m_aCdist;
+		j["aCr"] = m_aCr;
+		j["aCt"] = m_aCt;
+		j["aIr"] = m_aIr;
+		j["aIt"] = m_aIt;
+
+		OPENKAI_RETURN_IF(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	void w_LCAlign::updateMatrices(void)
+	{
+		pthread_mutex_lock(&m_mtxMat);
+
+		// Camera matrix K
+		m_mCam = (Mat_<float>(3, 3) << m_vCf.x(), 0.0, m_vCc.x(),
+				  0.0, m_vCf.y(), m_vCc.y(),
+				  0.0, 0.0, 1.0);
+
+		// Distortion coefficients: [k1, k2, p1, p2, k3]
+		m_mDistCoeffs = (Mat_<float>(1, 5) << m_aCdist[0],
+						 m_aCdist[1],
+						 m_aCdist[2],
+						 m_aCdist[3],
+						 m_aCdist[4]);
+
+		// Rotation matrix (row-major)
+		m_mRot = (Mat_<float>(3, 3) << m_aCr[0], m_aCr[1], m_aCr[2],
+				  m_aCr[3], m_aCr[4], m_aCr[5],
+		          m_aCr[6], m_aCr[7], m_aCr[8]);
+
+		// Convert rotation matrix to Rodrigues vector
+		Rodrigues(m_mRot, m_mvR);
+
+		// Translation vector
+		m_mvT = (Mat_<float>(3, 1) << m_aCt[0],
+				 m_aCt[1],
+				 m_aCt[2]);
+
+		pthread_mutex_unlock(&m_mtxMat);
+	}
+
+	bool w_LCAlign::lidarToCamera(const Vector2i &vSizeImg, const Vector3f &vPi, Vector2i &vPo)
+	{
+		IF_F(m_mRot.empty());
+
+		pthread_mutex_lock(&m_mtxMat);
+
+		Mat p = (Mat_<float>(3, 1) << vPi.x(), vPi.y(), vPi.z());
+		Mat mpCam = m_mRot * p + m_mvT;
+		double zCamera = mpCam.at<float>(2, 0);
+		if (zCamera <= 1e-9)
+		{
+			pthread_mutex_unlock(&m_mtxMat);
+			return false;
+		}
+
+		// Project
+		vector<Point3f> vPlidar = {Point3f(vPi.x(), vPi.y(), vPi.z())};
+		vector<Point2f> vPcam;
+		projectPoints(vPlidar, m_mvR, m_mvT, m_mCam, m_mDistCoeffs, vPcam);
+
+		pthread_mutex_unlock(&m_mtxMat);
+
+		IF_F(vPcam.empty());
+
+		Point2f pCam = vPcam[0];
+		int px = std::round(pCam.x);
+		int py = std::round(pCam.y);
+		IF_F(px < 0 || px >= vSizeImg.x());
+		IF_F(py < 0 || py >= vSizeImg.y());
+
+		vPo = Vector2i(px, py);
+		return true;
+	}
+
+	Vector2d w_LCAlign::getCamFocal(void)
+	{
+		return m_vCf;
+	}
+
+	Vector2d w_LCAlign::getCamCenter(void)
+	{
+		return m_vCc;
+	}
+
+	std::array<double, 5> w_LCAlign::getCamDistortion(void)
+	{
+		return m_aCdist;
+	}
+
+	std::array<double, 9> w_LCAlign::getCamR(void)
+	{
+		return m_aCr;
+	}
+
+	std::array<double, 3> w_LCAlign::getCamT(void)
+	{
+		return m_aCt;
+	}
+
+	void w_LCAlign::getCamT(const std::array<double, 3> &aT)
+	{
+		m_aCt = aT;
+	}
+
+	void w_LCAlign::setCamFocal(const Vector2d &vF)
+	{
+		m_vCf = vF;
+	}
+
+	void w_LCAlign::setCamCenter(const Vector2d &vC)
+	{
+		m_vCc = vC;
+	}
+
+	void w_LCAlign::setCamDistortion(const std::array<double, 5> &aD)
+	{
+		m_aCdist = aD;
+	}
+
+	void w_LCAlign::setCamR(const std::array<double, 9> &aR)
+	{
+		m_aCr = aR;
+	}
+
+	void w_LCAlign::updateCalib(void)
+	{
+		IF_(!check());
+
+		Mat mIn;
+		m_pRGBin->get(mIn);
+		IF_(mIn.empty());
+		IF_(mIn.channels() != 3);
+
+		m_vCsize = Vector2i(mIn.cols, mIn.rows);
+		vector<GEOMETRY_POINT> input;
+		const uint64_t tStamp = m_pPCLin->get(input, 0);
+		IF_(tStamp == 0);
+		vector<GEOMETRY_POINT> output;
+		output.reserve(input.size());
+
+		const Isometry3f pose = m_pTf ? m_pTf->getPoseCombinedf() : Isometry3f::Identity();
+		for (const GEOMETRY_POINT &point : input)
+		{
+			Vector3f vP = point.m_vP;
+
+			Vector2i vPimg = Vector2i::Zero();
+			IF_CONT(!lidarToCamera(m_vCsize, vP, vPimg));
+
+			Vec3b vCol = mIn.at<Vec3b>(vPimg.y(), vPimg.x());
+			Vector3f vC(vCol[2], vCol[1], vCol[0]);
+			vC *= 1.0 / 255.0;
+
+			GEOMETRY_POINT colored = point;
+			colored.m_vP = pose * vP;
+			colored.m_vC = vC;
+			output.push_back(colored);
+		}
+
+		m_pPCLout->set(output, tStamp);
+	}
+
+	void w_LCAlign::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			updateCalib();
 		}
 	}
 

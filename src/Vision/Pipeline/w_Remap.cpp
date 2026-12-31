@@ -58,71 +58,6 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_Remap::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			filter();
-		}
-	}
-
-	void w_Remap::filter(void)
-	{
-		Mat mOut;
-		NULL_(m_pRGBout);
-		NULL_(m_pRGBin);
-		Mat mIn;
-		const uint64_t tStamp = m_pRGBin->get(mIn);
-		IF_(mIn.empty());
-
-		if (!m_bReady || mIn.size() != cv::Size(m_vSizeRGB.x(), m_vSizeRGB.y()))
-		{
-			cv::Size s = mIn.size();
-			m_vSizeRGB.x() = s.width;
-			m_vSizeRGB.y() = s.height;
-			m_bReady = scaleCamMat();
-		}
-
-		if (m_bReady)
-		{
-			cv::remap(mIn, mOut, m_m1, m_m2, cv::INTER_LINEAR);
-		}
-		else
-		{
-			mOut = mIn;
-		}
-		m_pRGBout->set(mOut, tStamp);
-	}
-
-	// void w_Remap::updateCamMat(void)
-	// {
-	// 	Kiss *pKf = new Kiss();
-	// 	if (parseKiss(m_fCalib, pKf))
-	// 	{
-	// 		Kiss* pK = pKf->child("calib");
-	// 		IF_d_(pK->empty(), DEL(pKf));
-
-	// 		Mat mC = Mat::zeros(3, 3, CV_64FC1);
-	// 		= j.value("Fx", &mC.at<double>(0, 0));
-	// 		= j.value("Fy", &mC.at<double>(1, 1));
-	// 		= j.value("Cx", &mC.at<double>(0, 2));
-	// 		= j.value("Cy", &mC.at<double>(1, 2));
-	// 		mC.at<double>(2, 2) = 1.0;
-
-	// 		Mat mD = Mat::zeros(1, 5, CV_64FC1);
-	// 		= j.value("k1", &mD.at<double>(0, 0));
-	// 		= j.value("k2", &mD.at<double>(0, 1));
-	// 		= j.value("p1", &mD.at<double>(0, 2));
-	// 		= j.value("p2", &mD.at<double>(0, 3));
-	// 		= j.value("k3", &mD.at<double>(0, 4));
-
-	// 		m_bReady = setCamMatrices(mC, mD);
-	// 	}
-	// 	DEL(pKf);
-	// }
-
 	bool w_Remap::setCamMat(const Mat &mC, const Mat &mD)
 	{
 		IF_F(mC.empty() || mD.empty());
@@ -209,5 +144,70 @@ namespace kai
 	Mat w_Remap::mD(void)
 	{
 		return m_mD;
+	}
+
+	void w_Remap::filter(void)
+	{
+		Mat mOut;
+		NULL_(m_pRGBout);
+		NULL_(m_pRGBin);
+		Mat mIn;
+		const uint64_t tStamp = m_pRGBin->get(mIn);
+		IF_(mIn.empty());
+
+		if (!m_bReady || mIn.size() != cv::Size(m_vSizeRGB.x(), m_vSizeRGB.y()))
+		{
+			cv::Size s = mIn.size();
+			m_vSizeRGB.x() = s.width;
+			m_vSizeRGB.y() = s.height;
+			m_bReady = scaleCamMat();
+		}
+
+		if (m_bReady)
+		{
+			cv::remap(mIn, mOut, m_m1, m_m2, cv::INTER_LINEAR);
+		}
+		else
+		{
+			mOut = mIn;
+		}
+		m_pRGBout->set(mOut, tStamp);
+	}
+
+	// void w_Remap::updateCamMat(void)
+	// {
+	// 	Kiss *pKf = new Kiss();
+	// 	if (parseKiss(m_fCalib, pKf))
+	// 	{
+	// 		Kiss* pK = pKf->child("calib");
+	// 		IF_d_(pK->empty(), DEL(pKf));
+
+	// 		Mat mC = Mat::zeros(3, 3, CV_64FC1);
+	// 		= j.value("Fx", &mC.at<double>(0, 0));
+	// 		= j.value("Fy", &mC.at<double>(1, 1));
+	// 		= j.value("Cx", &mC.at<double>(0, 2));
+	// 		= j.value("Cy", &mC.at<double>(1, 2));
+	// 		mC.at<double>(2, 2) = 1.0;
+
+	// 		Mat mD = Mat::zeros(1, 5, CV_64FC1);
+	// 		= j.value("k1", &mD.at<double>(0, 0));
+	// 		= j.value("k2", &mD.at<double>(0, 1));
+	// 		= j.value("p1", &mD.at<double>(0, 2));
+	// 		= j.value("p2", &mD.at<double>(0, 3));
+	// 		= j.value("k3", &mD.at<double>(0, 4));
+
+	// 		m_bReady = setCamMatrices(mC, mD);
+	// 	}
+	// 	DEL(pKf);
+	// }
+
+	void w_Remap::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			filter();
+		}
 	}
 }

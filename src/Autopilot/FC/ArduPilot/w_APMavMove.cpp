@@ -70,20 +70,42 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	bool w_APMavMove::check(void)
-	{
-		NULL_F(m_pAP);
-		IF_F(!m_pAP->getMavlinkStream());
-
-		return this->w_ModuleBase::check();
-	}
-
 	void w_APMavMove::update(void)
 	{
 		while (m_pT->bRun())
 		{
 			m_pT->autoFPS();
 		}
+	}
+
+	void w_APMavMove::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+
+		string strRC = "RC chan: ";
+		for (uint16_t *pC : m_pRCChan)
+		{
+			int rc = 0;
+			if (pC)
+			{
+				rc = *pC;
+			}
+
+			strRC += i2str(rc) + " | ";
+		}
+
+		pC->addMsg(strRC);
+	}
+
+	bool w_APMavMove::check(void)
+	{
+		NULL_F(m_pAP);
+		IF_F(!m_pAP->getMavlinkStream());
+
+		return this->w_ModuleBase::check();
 	}
 
 	void w_APMavMove::setHold(void)
@@ -265,28 +287,6 @@ namespace kai
 		NULL_(m_pAP);
 		m_pAP->getMavlinkStream()->add<MavRcChannelsOverride>(
 		    m_rcOverride, m_pAP->getMySysID(), m_pAP->getMyComID());
-	}
-
-	void w_APMavMove::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-
-		string strRC = "RC chan: ";
-		for (uint16_t *pC : m_pRCChan)
-		{
-			int rc = 0;
-			if (pC)
-			{
-				rc = *pC;
-			}
-
-			strRC += i2str(rc) + " | ";
-		}
-
-		pC->addMsg(strRC);
 	}
 
 }

@@ -14,17 +14,17 @@ namespace kai
 {
 	struct AP_LAND_TAG
 	{
-		string m_configKey;
-		int m_id = -1;
-		int m_priority = 0;
-		Vector2f m_vSize = {0, FLT_MAX}; // effective size range
-		Vector2f m_vKdist = Vector2f::Zero(); // translate size into distance
-
 		float getDist(float s)
 		{
 			float c = std::clamp(s, m_vSize.x(), m_vSize.y());
 			return ((m_vSize.y() - c) / m_vSize.norm()) * m_vKdist.norm() + m_vKdist.x();
 		}
+
+		string m_configKey;
+		int m_id = -1;
+		int m_priority = 0;
+		Vector2f m_vSize = {0, FLT_MAX}; // effective size range
+		Vector2f m_vKdist = Vector2f::Zero(); // translate size into distance
 	};
 
 	class w_APMavLand : public w_APMavFollow

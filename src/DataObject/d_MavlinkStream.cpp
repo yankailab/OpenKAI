@@ -94,6 +94,12 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	void d_MavlinkStream::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		d_DataObjBase::console(pConsole);
+	}
+
 	bool d_MavlinkStream::decode(const mavlink_message_t &msg)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_receiveMutex);
@@ -110,88 +116,6 @@ namespace kai
 
 		LOG_I("Unknown MSG_ID: " + i2str(msg.msgid));
 		return false;
-	}
-
-	void d_MavlinkStream::sendSetMsgInterval()
-	{
-		for (MavMsgBase *pM : m_vpMsgRegistry)
-		{
-			IF_CONT(pM->getDesiredInterval() < 0); // desired interval not specified
-			IF_CONT(pM->bOnTime());
-
-			// MAV_CMD_SET_MESSAGE_INTERVAL uses microseconds on the wire.
-			clSetMessageInterval(pM->getID(),
-			                     (static_cast<float>(pM->getDesiredInterval())) * kUsPerNs, 0);
-		}
-	}
-
-	bool d_MavlinkStream::setMsgInterval(int id, int64_t tIntNsec)
-	{
-		IF_F(id < 0);
-		uint32_t msgID = static_cast<uint32_t>(id);
-
-		for (MavMsgBase *pM : m_vpMsgRegistry)
-		{
-			IF_CONT(pM->getID() != msgID);
-
-			pM->setDesiredInterval(tIntNsec);
-			return true;
-		}
-
-		return false;
-	}
-
-	void d_MavlinkStream::clearMsgQueue(size_t nMb)
-	{
-		std::unique_lock lock(m_sMutexMq);
-		m_vMsgQueue.clear();
-		m_iMqSet = 0;
-
-		if (nMb > 0)
-		{
-			m_nMsgQueue = nMb;
-		}
-		m_vMsgQueue.resize(m_nMsgQueue);
-		// Preserve m_tLastQueued so existing readers survive a clear or resize.
-	}
-
-	void d_MavlinkStream::addMsgQueueLocked(const MAV_MSG_TSTAMP &mT)
-	{
-		MAV_MSG_TSTAMP &queued = m_vMsgQueue[m_iMqSet];
-
-		queued.m_msgT = mT.m_msgT;
-		queued.m_tStamp = std::max(getTns(), m_tLastQueued + 1);
-		m_tLastQueued = queued.m_tStamp;
-
-		if (++m_iMqSet == m_vMsgQueue.size())
-		{
-			m_iMqSet = 0;
-		}
-	}
-
-	uint64_t d_MavlinkStream::getEncodedMsgs(vector<mavlink_message_t> &vMsg, uint64_t tStampFrom)
-	{
-		std::shared_lock lock(m_sMutexMq);
-
-		vMsg.clear();
-		uint64_t tLatest = tStampFrom;
-		OPENKAI_RETURN_IF(m_tLastQueued <= tStampFrom, tLatest);
-		size_t iMsg = m_iMqSet;
-		for (size_t n = 0; n < m_vMsgQueue.size(); ++n)
-		{
-			const MAV_MSG_TSTAMP &mT = m_vMsgQueue[iMsg];
-			if (mT.m_tStamp > tStampFrom)
-			{
-				vMsg.push_back(mT.m_msgT);
-				tLatest = mT.m_tStamp;
-			}
-			if (++iMsg == m_vMsgQueue.size())
-			{
-				iMsg = 0;
-			}
-		}
-
-		return tLatest;
 	}
 
 	// CMD_LONG
@@ -247,26 +171,6 @@ namespace kai
 		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I("cmdLongDoSetMode: " + i2str(mode));
-	}
-
-	void d_MavlinkStream::clNavSetYawSpeed(float yaw, float speed, float yawMode, uint8_t mySysID,
-	                                       uint8_t myComID)
-	{
-		mavlink_command_long_t message{};
-		message.command = MAV_CMD_NAV_SET_YAW_SPEED;
-		message.confirmation = 0;
-		message.param1 = yaw;
-		message.param2 = speed;
-		message.param3 = yawMode;
-		message.param4 = 0;
-		message.param5 = 0;
-		message.param6 = 0;
-		message.param7 = 0;
-
-		add<MavCommandLong>(message, mySysID, myComID);
-
-		LOG_I("cmdLongDoSetPositionYawTrust: yaw=" + f2str(yaw) + ", speed=" + f2str(speed) +
-		      ", yawMode=" + f2str(yawMode));
 	}
 
 	void d_MavlinkStream::clDoSetServo(int iServo, int pwm, uint8_t mySysID, uint8_t myComID)
@@ -345,6 +249,26 @@ namespace kai
 		LOG_I("cmdLongGetHomePosition");
 	}
 
+	void d_MavlinkStream::clNavSetYawSpeed(float yaw, float speed, float yawMode, uint8_t mySysID,
+	                                       uint8_t myComID)
+	{
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_NAV_SET_YAW_SPEED;
+		message.confirmation = 0;
+		message.param1 = yaw;
+		message.param2 = speed;
+		message.param3 = yawMode;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = 0;
+
+		add<MavCommandLong>(message, mySysID, myComID);
+
+		LOG_I("cmdLongDoSetPositionYawTrust: yaw=" + f2str(yaw) + ", speed=" + f2str(speed) +
+		      ", yawMode=" + f2str(yawMode));
+	}
+
 	void d_MavlinkStream::clNavTakeoff(float alt, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_command_long_t message{};
@@ -402,10 +326,86 @@ namespace kai
 		      ", responseTarget = " + i2str(static_cast<int>(responseTarget)));
 	}
 
-	void d_MavlinkStream::console(void *pConsole)
+	void d_MavlinkStream::sendSetMsgInterval()
 	{
-		NULL_(pConsole);
-		d_DataObjBase::console(pConsole);
+		for (MavMsgBase *pM : m_vpMsgRegistry)
+		{
+			IF_CONT(pM->getDesiredInterval() < 0); // desired interval not specified
+			IF_CONT(pM->bOnTime());
+
+			// MAV_CMD_SET_MESSAGE_INTERVAL uses microseconds on the wire.
+			clSetMessageInterval(pM->getID(),
+			                     (static_cast<float>(pM->getDesiredInterval())) * kUsPerNs, 0);
+		}
+	}
+
+	bool d_MavlinkStream::setMsgInterval(int id, int64_t tIntNsec)
+	{
+		IF_F(id < 0);
+		uint32_t msgID = static_cast<uint32_t>(id);
+
+		for (MavMsgBase *pM : m_vpMsgRegistry)
+		{
+			IF_CONT(pM->getID() != msgID);
+
+			pM->setDesiredInterval(tIntNsec);
+			return true;
+		}
+
+		return false;
+	}
+
+	uint64_t d_MavlinkStream::getEncodedMsgs(vector<mavlink_message_t> &vMsg, uint64_t tStampFrom)
+	{
+		std::shared_lock lock(m_sMutexMq);
+
+		vMsg.clear();
+		uint64_t tLatest = tStampFrom;
+		OPENKAI_RETURN_IF(m_tLastQueued <= tStampFrom, tLatest);
+		size_t iMsg = m_iMqSet;
+		for (size_t n = 0; n < m_vMsgQueue.size(); ++n)
+		{
+			const MAV_MSG_TSTAMP &mT = m_vMsgQueue[iMsg];
+			if (mT.m_tStamp > tStampFrom)
+			{
+				vMsg.push_back(mT.m_msgT);
+				tLatest = mT.m_tStamp;
+			}
+			if (++iMsg == m_vMsgQueue.size())
+			{
+				iMsg = 0;
+			}
+		}
+
+		return tLatest;
+	}
+
+	void d_MavlinkStream::clearMsgQueue(size_t nMb)
+	{
+		std::unique_lock lock(m_sMutexMq);
+		m_vMsgQueue.clear();
+		m_iMqSet = 0;
+
+		if (nMb > 0)
+		{
+			m_nMsgQueue = nMb;
+		}
+		m_vMsgQueue.resize(m_nMsgQueue);
+		// Preserve m_tLastQueued so existing readers survive a clear or resize.
+	}
+
+	void d_MavlinkStream::addMsgQueueLocked(const MAV_MSG_TSTAMP &mT)
+	{
+		MAV_MSG_TSTAMP &queued = m_vMsgQueue[m_iMqSet];
+
+		queued.m_msgT = mT.m_msgT;
+		queued.m_tStamp = std::max(getTns(), m_tLastQueued + 1);
+		m_tLastQueued = queued.m_tStamp;
+
+		if (++m_iMqSet == m_vMsgQueue.size())
+		{
+			m_iMqSet = 0;
+		}
 	}
 
 }

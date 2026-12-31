@@ -49,16 +49,6 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_Invert::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			filter();
-		}
-	}
-
 	void w_Invert::filter(void)
 	{
 		Mat mOut;
@@ -70,6 +60,16 @@ namespace kai
 
 		cv::bitwise_not(mIn, mOut);
 		m_pRGBout->set(mOut, tStamp);
+	}
+
+	void w_Invert::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			filter();
+		}
 	}
 
 }

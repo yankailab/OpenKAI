@@ -55,48 +55,6 @@ namespace kai
 		return this->w_ActuatorBase::check();
 	}
 
-	void w_IAI::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			uint64_t t = m_pT->getTfromNs();
-
-			// if (m_ieReadStatus.update(t))
-			// {
-			// 	readStatus();
-			// }
-
-			if (m_bfSet.b(actuator_clearAlarm, true))
-			{
-				iaiClearAlarm();
-			}
-
-			if (m_bfSet.b(actuator_gotoOrigin, true))
-			{
-				iaiGotoOrigin();
-			}
-
-			if (m_ieSendCMD.update(t))
-			{
-				if (m_bfSet.b(actuator_move))
-				{
-					if (!iaiSetPos())
-					{
-						m_ieSendCMD.reset();
-					}
-				}
-				else
-				{
-					if (!iaiStopMove())
-					{
-						m_ieSendCMD.reset();
-					}
-				}
-			}
-		}
-	}
-
 	bool w_IAI::iaiClearAlarm(void)
 	{
 		IF_F(!check());
@@ -197,6 +155,48 @@ namespace kai
 		// return (m_pMB->writeRegisters(m_id, 0x9900, 7, pB) == 7);
 
 		return true;
+	}
+
+	void w_IAI::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			uint64_t t = m_pT->getTfromNs();
+
+			// if (m_ieReadStatus.update(t))
+			// {
+			// 	readStatus();
+			// }
+
+			if (m_bfSet.b(actuator_clearAlarm, true))
+			{
+				iaiClearAlarm();
+			}
+
+			if (m_bfSet.b(actuator_gotoOrigin, true))
+			{
+				iaiGotoOrigin();
+			}
+
+			if (m_ieSendCMD.update(t))
+			{
+				if (m_bfSet.b(actuator_move))
+				{
+					if (!iaiSetPos())
+					{
+						m_ieSendCMD.reset();
+					}
+				}
+				else
+				{
+					if (!iaiStopMove())
+					{
+						m_ieSendCMD.reset();
+					}
+				}
+			}
+		}
 	}
 
 }

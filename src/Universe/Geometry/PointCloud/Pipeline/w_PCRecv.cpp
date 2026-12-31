@@ -75,32 +75,6 @@ namespace kai
 		}
 	}
 
-	void w_PCRecv::update(void)
-	{
-		vector<BYTE_PACKET> vPackets;
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			if (!check())
-			{
-				m_vPacket.clear();
-				m_vPendingPoints.clear();
-				m_tPendingStamp = 0;
-				continue;
-			}
-
-			m_pBpStreamin->get(vPackets, m_tLastBpStreamIn);
-			for (const BYTE_PACKET &packet : vPackets)
-			{
-				for (uint8_t byte : packet.m_vB)
-				{
-					inputByte(byte);
-				}
-				m_tLastBpStreamIn = packet.m_tStamp;
-			}
-		}
-	}
-
 	void w_PCRecv::inputByte(uint8_t byte)
 	{
 		if (m_vPacket.size() < sizeof(pcstream::kMagic))
@@ -185,6 +159,32 @@ namespace kai
 			m_pPCLout->set(m_vPendingPoints, stamp);
 			m_vPendingPoints.clear();
 			m_tPendingStamp = 0;
+		}
+	}
+
+	void w_PCRecv::update(void)
+	{
+		vector<BYTE_PACKET> vPackets;
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			if (!check())
+			{
+				m_vPacket.clear();
+				m_vPendingPoints.clear();
+				m_tPendingStamp = 0;
+				continue;
+			}
+
+			m_pBpStreamin->get(vPackets, m_tLastBpStreamIn);
+			for (const BYTE_PACKET &packet : vPackets)
+			{
+				for (uint8_t byte : packet.m_vB)
+				{
+					inputByte(byte);
+				}
+				m_tLastBpStreamIn = packet.m_tStamp;
+			}
 		}
 	}
 }

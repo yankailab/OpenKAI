@@ -23,94 +23,96 @@ namespace kai
 			}
 		}
 
+		json &addField(json &fields, const string &key, const string &type, const string &category,
+		               const json &value, bool nullable = false, const string &hint = "")
+		{
+			fields.push_back({{"key", key},
+			                  {"type", type},
+			                  {"category", category},
+			                  {"default", value},
+			                  {"nullable", nullable},
+			                  {"hint", hint}});
+			return fields.back();
+		}
+
+		json &addInteger(json &fields, const string &key, const string &category, const json &value,
+		                 double min, double max, bool nullable = false)
+		{
+			auto &f = addField(fields, key, "int", category, value, nullable);
+			f["min"] = min;
+			f["max"] = max;
+			return f;
+		}
+
+		json &addNumber(json &fields, const string &key, const string &category, double min,
+		                double max)
+		{
+			auto &f = addField(fields, key, "float", category, nullptr, true);
+			f["min"] = min;
+			f["max"] = max;
+			return f;
+		}
+
 		json makeSporSchema()
 		{
 			json fields = json::array();
-			auto field = [&fields](const string &key, const string &type, const string &category,
-			                       const json &value, bool nullable = false,
-			                       const string &hint = "") -> json &
-			{
-				fields.push_back({{"key", key},
-				                  {"type", type},
-				                  {"category", category},
-				                  {"default", value},
-				                  {"nullable", nullable},
-				                  {"hint", hint}});
-				return fields.back();
-			};
-			auto integer = [&field](const string &key, const string &category, const json &value,
-			                        double min, double max, bool nullable = false) -> json &
-			{
-				auto &f = field(key, "int", category, value, nullable);
-				f["min"] = min;
-				f["max"] = max;
-				return f;
-			};
-			auto number = [&field](const string &key, const string &category, double min,
-			                       double max) -> json &
-			{
-				auto &f = field(key, "float", category, nullptr, true);
-				f["min"] = min;
-				f["max"] = max;
-				return f;
-			};
-			field("address", "string", "Connection", "192.168.80.8");
-			field("localAddress", "string", "Connection", "", false,
+			addField(fields, "address", "string", "Connection", "192.168.80.8");
+			addField(fields, "localAddress", "string", "Connection", "", false,
 			      "Empty uses the OS route to the sensor.");
-			field(
+			addField(fields,
 				"sensorId", "string", "Connection", "", false,
 			      "Sensor serial/topic ID; recommended when multicast discovery is unreliable.");
-			field("protocolVersion", "string", "Connection", "2.6.0.2");
-			integer("controlPort", "Connection", 10061, 1, 65535);
-			integer("notificationPort", "Connection", 10063, 1, 65535);
-			integer("dataPort", "Connection", 10062, 4, 65535);
-			integer("publishPort", "Connection", 0, 0, 65535)["hint"] =
+			addField(fields, "protocolVersion", "string", "Connection", "2.6.0.2");
+			addInteger(fields, "controlPort", "Connection", 10061, 1, 65535);
+			addInteger(fields, "notificationPort", "Connection", 10063, 1, 65535);
+			addInteger(fields, "dataPort", "Connection", 10062, 4, 65535);
+			addInteger(fields, "publishPort", "Connection", 0, 0, 65535)["hint"] =
 			    "0 selects the effective data port minus 3.";
-			integer("timeoutMs", "Connection", 3000, 1, 600000);
-			integer("streamTimeoutMs", "Connection", 3000, 1, 600000)["hint"] =
+			addInteger(fields, "timeoutMs", "Connection", 3000, 1, 600000);
+			addInteger(fields, "streamTimeoutMs", "Connection", 3000, 1, 600000)["hint"] =
 			    "Profile receive timeout. Increase for infrequent external or software triggers.";
-			integer("uiTimeoutMs", "Connection", 8000, 1, 600000);
-			integer("reconnectMs", "Connection", 2000, 50, 600000);
-			field("ensureSdkServerEnabled", "bool", "Connection", true, false,
+			addInteger(fields, "uiTimeoutMs", "Connection", 8000, 1, 600000);
+			addInteger(fields, "reconnectMs", "Connection", 2000, 50, 600000);
+			addField(fields, "ensureSdkServerEnabled", "bool", "Connection", true, false,
 			      "Ensure SDK server and scan output are enabled before connecting.");
-			field("useDiscoveredPorts", "bool", "Connection", true, false,
+			addField(fields, "useDiscoveredPorts", "bool", "Connection", true, false,
 				"Use the ports reported by the sensor; configured native ports are used when disabled.");
-			field("autoStart", "bool", "Acquisition", true);
-			choices(integer("scanMode", "Acquisition", 1, 0, 2, true),
+			addField(fields, "autoStart", "bool", "Acquisition", true);
+			choices(addInteger(fields, "scanMode", "Acquisition", 1, 0, 2, true),
 			        {"Image (no point cloud)", "Profile", "Point cloud"});
-			number("scanRateHz", "Acquisition", 0.000001,
+			addNumber(fields, "scanRateHz", "Acquisition", 0.000001,
 			       std::numeric_limits<float>::max())["hint"] =
 			    "Native rate setter; acknowledgment only. Use either this or verified frameRateHz.";
-			number("frameRateHz", "Acquisition", 0.000001,
+			addNumber(fields, "frameRateHz", "Acquisition", 0.000001,
 			       std::numeric_limits<float>::max())["hint"] =
 			    "Verified frame rate; current sensor limits apply.";
-			choices(integer("triggerMode", "Acquisition", nullptr, 0, 3, true),
+			choices(addInteger(fields, "triggerMode", "Acquisition", nullptr, 0, 3, true),
 			        {"Continuous", "Encoder", "External input", "Software"});
-			field("externalTrigger", "bool", "Acquisition", nullptr, true,
+			addField(fields, "externalTrigger", "bool", "Acquisition", nullptr, true,
 			      "Gate acquisition on the external input.");
-			integer("exposureUs", "Exposure and laser", nullptr, 1, UINT32_MAX, true)["hint"] =
+			addInteger(fields, "exposureUs", "Exposure and laser", nullptr, 1, UINT32_MAX, true)["hint"] =
 				"Single exposure mode, microseconds. Native acknowledgment only; sensor limits apply.";
-			choices(integer("laserState", "Exposure and laser", nullptr, 0, 2, true),
+			choices(addInteger(fields, "laserState", "Exposure and laser", nullptr, 0, 2, true),
 			        {"Triggered", "Always on", "Off"});
-			choices(integer("laserTimingMode", "Exposure and laser", nullptr, 0, 1, true),
+			choices(addInteger(fields, "laserTimingMode", "Exposure and laser", nullptr, 0, 1, true),
 			        {"Normally", "Strobe"});
-			number("laserPower", "Exposure and laser", 0, 100)["hint"] =
+			addNumber(fields, "laserPower", "Exposure and laser", 0, 100)["hint"] =
 			    "Vendor power scale 0–100; not optical watts.";
-			field("brightnessEnabled", "bool", "Exposure and laser", nullptr, true,
+			addField(fields, "brightnessEnabled", "bool", "Exposure and laser", nullptr, true,
 			      "Collect per-point intensity.");
-			field("measurementOutputEnabled", "bool", "SDK output", nullptr, true,
+			addField(fields, "measurementOutputEnabled", "bool", "SDK output", nullptr, true,
 				"Configure SDK measurement output; scan output stays enabled. Measurement data is not published by this module.");
 			for (const char *key :
 				 {"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"})
 			{
-				number(key, "Sensor area",
+				addNumber(fields, key, "Sensor area",
 				       string(key).find("Range") != string::npos ? 0.000001 : -1e9, 1e9)["hint"] =
 					"Millimetres. Set all four area fields together or preserve all four. Native acknowledgment only.";
 			}
 			for (const char *key : {"transformXmm", "transformYmm", "transformZmm",
 									"transformXdeg", "transformYdeg", "transformZdeg"})
 			{
-				number(key, "Sensor transformation", -1e9, 1e9)["hint"] =
+				addNumber(fields, key, "Sensor transformation", -1e9, 1e9)["hint"] =
 				    "Manual sensor alignment: translations in millimetres, rotations in degrees.";
 			}
 			for (const char *kind : {"Gap", "Median", "Smoothing", "Decimation"})
@@ -118,32 +120,32 @@ namespace kai
 				for (const char *axis : {"X", "Y"})
 				{
 					const string prefix = string("filter") + kind + axis;
-					field(prefix + "Enabled", "bool", "Filters", nullptr, true,
+					addField(fields, prefix + "Enabled", "bool", "Filters", nullptr, true,
 						"Requires profile/point-cloud mode and uniform spacing configured on the sensor.");
-					number(prefix + "Amount", "Filters", 0,
+					addNumber(fields, prefix + "Amount", "Filters", 0,
 					       std::numeric_limits<float>::max())["hint"] =
 					    "Sensor units and limits; omitted partner preserves its current value.";
 				}
 			}
-			integer("maxNotificationBytes", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
-			integer("maxMessageBytes", "Transport limits", 64 * 1024 * 1024, 1, UINT32_MAX);
-			integer("maxFramesPerMessage", "Transport limits", 4096, 1, UINT32_MAX);
-			integer("maxLinesPerGroup", "Transport limits", 64, 1, UINT32_MAX);
-			integer("maxPointsPerLine", "Transport limits", 1024 * 1024, 1, UINT32_MAX);
-			integer("maxPointsPerMessage", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
-			field("allowUnverifiedCompression", "bool", "Transport limits", false, false,
+			addInteger(fields, "maxNotificationBytes", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
+			addInteger(fields, "maxMessageBytes", "Transport limits", 64 * 1024 * 1024, 1, UINT32_MAX);
+			addInteger(fields, "maxFramesPerMessage", "Transport limits", 4096, 1, UINT32_MAX);
+			addInteger(fields, "maxLinesPerGroup", "Transport limits", 64, 1, UINT32_MAX);
+			addInteger(fields, "maxPointsPerLine", "Transport limits", 1024 * 1024, 1, UINT32_MAX);
+			addInteger(fields, "maxPointsPerMessage", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
+			addField(fields, "allowUnverifiedCompression", "bool", "Transport limits", false, false,
 			      "Opt in to SDK compression formats that have not been verified on this sensor.");
-			auto &side = field("profileSide", "string", "Point cloud", "both");
+			auto &side = addField(fields, "profileSide", "string", "Point cloud", "both");
 			side["choices"] = json::array({{{"value", "both"}, {"label", "Both"}},
 			                               {{"value", "top"}, {"label", "Top"}},
 			                               {{"value", "bottom"}, {"label", "Bottom"}}});
-			integer("pointStride", "Point cloud", 1, 1, 1048576);
-			auto &color = field("colorMode", "string", "Point cloud", "brightness");
+			addInteger(fields, "pointStride", "Point cloud", 1, 1, 1048576);
+			auto &color = addField(fields, "colorMode", "string", "Point cloud", "brightness");
 			color["choices"] = json::array({{{"value", "brightness"}, {"label", "Intensity"}},
 			                                {{"value", "solid"}, {"label", "Solid color"}}});
-			field("fallbackColor", "array", "Point cloud", json::array({1.0, 1.0, 1.0}), false,
+			addField(fields, "fallbackColor", "array", "Point cloud", json::array({1.0, 1.0, 1.0}), false,
 			      "RGB values in [0, 1], used for solid color and profiles without intensity.");
-			auto &y = field("yOffsetM", "float", "Point cloud", 0.0, false,
+			auto &y = addField(fields, "yOffsetM", "float", "Point cloud", 0.0, false,
 			                "Profiles contain X/Z only. Publish Y at this position in metres.");
 			y["min"] = -1e6;
 			y["max"] = 1e6;
@@ -249,6 +251,124 @@ namespace kai
 
 		const char *transformKeys[] = {"transformXmm", "transformYmm", "transformZmm",
 		                               "transformXdeg", "transformYdeg", "transformZdeg"};
+
+		template <class Operation>
+		void applySetting(json &config, json &errors, std::initializer_list<string> &keys,
+		                  Operation &operation)
+		{
+			bool selected = false;
+			for (const auto &key : keys)
+			{
+				selected |= !config[key].is_null();
+			}
+			if (!selected)
+			{
+				return;
+			}
+			try
+			{
+				operation();
+			}
+			catch (const std::exception &e)
+			{
+				for (const auto &key : keys)
+				{
+					if (!config[key].is_null())
+					{
+						errors[key] = e.what();
+					}
+				}
+			}
+		}
+
+		template <class Present>
+		void applyTransformation(json &config,
+		                         const std::unique_ptr<spor::SettingsClient> &settings,
+		                         Present &present)
+		{
+			auto t = settings->transformation();
+			double *values[] = {&t.x_mm,      &t.y_mm,      &t.z_mm,
+			                    &t.x_degrees, &t.y_degrees, &t.z_degrees};
+			for (size_t i = 0; i < 6; ++i)
+			{
+				if (present(transformKeys[i]))
+				{
+					*values[i] = config[transformKeys[i]].get<double>();
+				}
+			}
+			settings->set_transformation(t);
+		}
+
+		void applyFilter(json &config, const std::unique_ptr<spor::SettingsClient> &settings,
+		                 int axis, const spor::FilterKind &kind, const string &enabled,
+		                 const string &amount)
+		{
+			const auto a = axis ? spor::FilterAxis::Y : spor::FilterAxis::X;
+			auto f = settings->filter_settings(kind, a);
+			if (!config[enabled].is_null())
+			{
+				f.enabled = config[enabled].get<bool>();
+			}
+			if (!config[amount].is_null())
+			{
+				f.amount = config[amount].get<double>();
+			}
+			settings->set_filter(kind, a, f.enabled, f.amount);
+		}
+
+		json findModel(json &device, const string &active, const char *guid)
+		{
+			json global;
+			json local;
+			for (const auto &entry : device["models"])
+			{
+				if (entry["guid"] == guid)
+				{
+					if (entry["deviceId"] == active && !active.empty())
+					{
+						local = entry["model"]["value"];
+					}
+					else if (entry["deviceId"] == "")
+					{
+						global = entry["model"]["value"];
+					}
+				}
+			}
+			if (!local.is_null())
+			{
+				return local;
+			}
+			if (!global.is_null())
+			{
+				return global;
+			}
+			throw std::runtime_error(string("Parameter model unavailable: ") + guid);
+		}
+
+		json modelChild(const json &value, int index)
+		{
+			for (const auto &entry : value.at("group"))
+			{
+				if (entry.at("index") == index)
+				{
+					return entry.at("value");
+				}
+			}
+			throw std::runtime_error("Parameter index unavailable: " + std::to_string(index));
+		}
+
+		template <class Read>
+		void inspectSetting(json &device, const string &name, Read &read)
+		{
+			try
+			{
+				read();
+			}
+			catch (const std::exception &e)
+			{
+				device["readbackErrors"][name] = e.what();
+			}
+		}
 	}
 
 	w_SporSensor::w_SporSensor()
@@ -321,681 +441,6 @@ namespace kai
 	{
 		NULL_F(m_pPCLout);
 		return w_ModuleBase::check();
-	}
-
-	json w_SporSensor::configValues(void) const
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		return m_config;
-	}
-
-	json w_SporSensor::controlSchema(void) const
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		json schema = sporSchema();
-		for (auto &spec : schema)
-		{
-			const string key = spec["key"];
-			if (m_device.contains("values") && m_device["values"].contains(key))
-			{
-				spec["current"] = m_device["values"][key];
-			}
-			if (m_device.contains("limits") && m_device["limits"].contains(key))
-			{
-				spec.update(m_device["limits"][key]);
-			}
-		}
-		return schema;
-	}
-
-	bool w_SporSensor::applyConfig(const json &patch, bool device, json &errors)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		errors = json::object();
-		if (!patch.is_object())
-		{
-			errors["config"] = "Expected a configuration object";
-			return false;
-		}
-		json candidate = m_config;
-		bool reconnect = false;
-		for (auto it = patch.begin(); it != patch.end(); ++it)
-		{
-			bool known = false;
-			for (const auto &spec : sporSchema())
-			{
-				if (spec["key"] != it.key())
-				{
-					continue;
-				}
-				known = true;
-				try
-				{
-					validateValue(it.value(), spec);
-					candidate[it.key()] = it.value();
-					if (spec.value("restart", false) && (it.value() != m_config[it.key()] ||
-					     (device && spec.value("nullable", false) && !it.value().is_null())))
-					{
-						reconnect = true;
-					}
-				}
-				catch (const std::exception &e)
-				{
-					errors[it.key()] = e.what();
-				}
-				break;
-			}
-			if (!known)
-			{
-				errors[it.key()] = "Unknown SporSensor configuration key";
-			}
-		}
-		int areaFields = 0;
-		for (const char *key : {"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"})
-		{
-			if (!candidate[key].is_null())
-			{
-				++areaFields;
-			}
-		}
-		if (areaFields != 0 && areaFields != 4)
-		{
-			errors["areaXRangeMm"] = "Set all four sensor area fields, or preserve all four";
-		}
-		if (!candidate["frameRateHz"].is_null() && !candidate["scanRateHz"].is_null())
-		{
-			errors["frameRateHz"] =
-			    "Use frameRateHz or scanRateHz; preserve the other rate setting";
-		}
-		if (!errors.empty())
-		{
-			return false;
-		}
-		const json before = m_config;
-		m_config = std::move(candidate);
-		if (patch.contains("autoStart"))
-		{
-			m_wantAcquisition = m_config["autoStart"].get<bool>();
-		}
-		if (!device || !reconnect)
-		{
-			return true;
-		}
-		if (!m_opened)
-		{
-			m_nextConnect = 0;
-			return true;
-		}
-		close();
-		const bool connected = open();
-		errors = m_errors;
-		// Keep failed settings out of subsequent saves/reconnects. Earlier
-		// successful commands can have taken effect; SDK operations are not atomic.
-		for (auto it = errors.begin(); it != errors.end(); ++it)
-		{
-			if (before.contains(it.key()))
-			{
-				m_config[it.key()] = before[it.key()];
-			}
-		}
-		if (!connected)
-		{
-			errors["connection"] = m_lastError;
-		}
-		return connected && errors.empty();
-	}
-
-	void w_SporSensor::applyDeviceSettings(void)
-	{
-		auto present = [this](const char *key)
-		{
-			return !m_config[key].is_null();
-		};
-		auto apply = [this](std::initializer_list<string> keys, auto operation)
-		{
-			bool selected = false;
-			for (const auto &key : keys)
-			{
-				selected |= !m_config[key].is_null();
-			}
-			if (!selected)
-			{
-				return;
-			}
-			try
-			{
-				operation();
-			}
-			catch (const std::exception &e)
-			{
-				for (const auto &key : keys)
-				{
-					if (!m_config[key].is_null())
-					{
-						m_errors[key] = e.what();
-					}
-				}
-			}
-		};
-		apply({"scanMode"},
-		      [this]
-		      {
-			      m_control->set_scan_mode(m_config["scanMode"].get<int>());
-		      });
-		apply({"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"},
-		      [this]
-		      {
-			      m_control->set_sensor_area({m_config["areaXRangeMm"].get<double>(),
-			                                  m_config["areaZRangeMm"].get<double>(),
-			                                  m_config["areaXStartMm"].get<double>(),
-			                                  m_config["areaZStartMm"].get<double>()});
-		      });
-		// Intensity can change exposure parameters and the maximum trigger rate.
-		apply({"brightnessEnabled"},
-		      [this]
-		      {
-			      m_settings->set_brightness_enabled(m_config["brightnessEnabled"].get<bool>());
-		      });
-		apply({"exposureUs"},
-		      [this]
-		      {
-			      m_control->set_exposure_us(m_config["exposureUs"].get<uint32_t>());
-		      });
-		apply({"laserTimingMode"},
-		      [this]
-		      {
-			      m_settings->set_laser_timing_mode(
-			          static_cast<spor::LaserTimingMode>(m_config["laserTimingMode"].get<int>()));
-		      });
-		apply({"laserPower"},
-		      [this]
-		      {
-			      m_settings->set_laser_power(m_config["laserPower"].get<double>());
-		      });
-		apply({"laserState"},
-		      [this]
-		      {
-			      m_control->set_laser_state(m_config["laserState"].get<int>());
-		      });
-		apply({"triggerMode"},
-		      [this]
-		      {
-			      m_settings->set_trigger_mode(
-			          static_cast<spor::TriggerMode>(m_config["triggerMode"].get<int>()));
-		      });
-		apply({"externalTrigger"},
-		      [this]
-		      {
-			      m_control->set_external_trigger(m_config["externalTrigger"].get<bool>());
-		      });
-		apply({"scanRateHz"},
-		      [this]
-		      {
-			      m_control->set_scan_rate(m_config["scanRateHz"].get<float>());
-		      });
-		apply({"frameRateHz"},
-		      [this]
-		      {
-			      m_settings->set_frame_rate(m_config["frameRateHz"].get<double>());
-		      });
-		apply({"transformXmm", "transformYmm", "transformZmm", "transformXdeg", "transformYdeg",
-		       "transformZdeg"},
-		      [this, &present]
-		      {
-			      auto t = m_settings->transformation();
-			      double *values[] = {&t.x_mm, &t.y_mm, &t.z_mm,
-			                          &t.x_degrees, &t.y_degrees, &t.z_degrees};
-			      for (size_t i = 0; i < 6; ++i)
-			      {
-				      if (present(transformKeys[i]))
-				      {
-					      *values[i] = m_config[transformKeys[i]].get<double>();
-				      }
-			      }
-			      m_settings->set_transformation(t);
-		      });
-		const char *names[] = {"Gap", "Median", "Smoothing", "Decimation"};
-		const spor::FilterKind kinds[] = {spor::FilterKind::GapFilling, spor::FilterKind::Median,
-		    spor::FilterKind::Smoothing, spor::FilterKind::Decimation};
-		for (size_t kind = 0; kind < 4; ++kind)
-		{
-			for (int axis = 0; axis < 2; ++axis)
-			{
-				const string prefix = string("filter") + names[kind] + (axis ? "Y" : "X");
-				const string enabled = prefix + "Enabled";
-				const string amount = prefix + "Amount";
-				apply({enabled, amount},
-				      [&axis, this, &kinds, &kind, &enabled, &amount]
-				      {
-					      const auto a = axis ? spor::FilterAxis::Y : spor::FilterAxis::X;
-					      auto f = m_settings->filter_settings(kinds[kind], a);
-					      if (!m_config[enabled].is_null())
-					      {
-						      f.enabled = m_config[enabled].get<bool>();
-					      }
-					      if (!m_config[amount].is_null())
-					      {
-						      f.amount = m_config[amount].get<double>();
-					      }
-					      m_settings->set_filter(kinds[kind], a, f.enabled, f.amount);
-				      });
-			}
-		}
-	}
-
-	void w_SporSensor::refreshDevice(void)
-	{
-		const auto project = m_settings->read_project();
-		const json raw = wireJson(project);
-		m_device["sdkServer"] = raw.value("sdk_server_state", json::object());
-		const string active = raw.at("cur_job")
-		                          .at("scan_setting")
-		                          .at("sensor_group")
-		                          .at("active_device")
-		                          .get<string>();
-		m_device["activeDeviceId"] = active;
-		m_device["models"] = json::array();
-		for (const auto &model : spor::SettingsClient::models_from_project(project))
-		{
-			m_device["models"].push_back({{"guid", model.guid},
-			                              {"deviceId", model.device_id},
-			                              {"model", wireJson(model.json)}});
-		}
-		m_device["values"] = json::object();
-		m_device["limits"] = json::object();
-		m_device["readbackErrors"] = json::object();
-		// Read the same indexed parameter models as SettingsClient, from one
-		// consistent project snapshot. Raw models remain available for inspection.
-		auto model = [this, &active](const char *guid) -> json
-		{
-			json global;
-			json local;
-			for (const auto &entry : m_device["models"])
-			{
-				if (entry["guid"] == guid)
-				{
-					if (entry["deviceId"] == active && !active.empty())
-					{
-						local = entry["model"]["value"];
-					}
-					else if (entry["deviceId"] == "")
-					{
-						global = entry["model"]["value"];
-					}
-				}
-			}
-			if (!local.is_null())
-			{
-				return local;
-			}
-			if (!global.is_null())
-			{
-				return global;
-			}
-			throw std::runtime_error(string("Parameter model unavailable: ") + guid);
-		};
-		auto child = [](const json &value, int index) -> json
-		{
-			for (const auto &entry : value.at("group"))
-			{
-				if (entry.at("index") == index)
-				{
-					return entry.at("value");
-				}
-			}
-			throw std::runtime_error("Parameter index unavailable: " + std::to_string(index));
-		};
-		auto value = [this](const string &key, const json &parameter, const char *member = "value")
-		{
-			m_device["values"][key] = parameter.at(member);
-			if (parameter.contains("range") && parameter["range"].value("use", false))
-			{
-				m_device["limits"][key] = {{"min", parameter["range"].at("min")},
-				                           {"max", parameter["range"].at("max")}};
-			}
-		};
-		auto inspect = [this](const string &name, auto read)
-		{
-			try
-			{
-				read();
-			}
-			catch (const std::exception &e)
-			{
-				m_device["readbackErrors"][name] = e.what();
-			}
-		};
-		inspect("laser",
-		        [&model, &value, &child]
-		        {
-			        const auto p = model(spor::SettingsClient::laser_model_guid);
-			        value("laserTimingMode", child(p, 0));
-			        value("laserEnable", child(p, 1));
-			        value("laserPower", child(p, 2));
-		        });
-		inspect("brightness",
-		        [&value, &model]
-		        {
-			        value("brightnessEnabled", model(spor::SettingsClient::brightness_model_guid));
-		        });
-		inspect("trigger",
-		        [&model, &child, &value]
-		        {
-			        const auto p = model(spor::SettingsClient::trigger_model_guid);
-			        const auto time = child(p, 2);
-			        value("triggerMode", child(p, 0), "active_index");
-			        value("frameRateHz", child(time, 0));
-			        value("scanRateHz", child(time, 0));
-			        value("externalTrigger", child(time, 1));
-			        value("maximumFrameRateHz", child(p, 1));
-		        });
-		inspect("transformation",
-		        [&model, &value, &child]
-		        {
-			        const auto p = model(spor::SettingsClient::transformation_model_guid);
-			        for (int i = 0; i < 6; ++i)
-			        {
-				        value(transformKeys[i], child(p, i));
-			        }
-		        });
-		const char *names[] = {"Gap", "Median", "Smoothing", "Decimation"};
-		const spor::FilterKind kinds[] = {spor::FilterKind::GapFilling, spor::FilterKind::Median,
-		    spor::FilterKind::Smoothing, spor::FilterKind::Decimation};
-		for (size_t kind = 0; kind < 4; ++kind)
-		{
-			for (int axis = 0; axis < 2; ++axis)
-			{
-				const string prefix = string("filter") + names[kind] + (axis ? "Y" : "X");
-				inspect(prefix,
-				        [&model, &kinds, &kind, &axis, &value, &prefix, &child]
-				        {
-					        const auto p = model(spor::SettingsClient::filter_model_guid(
-					            kinds[kind], axis ? spor::FilterAxis::Y : spor::FilterAxis::X));
-					        value(prefix + "Enabled", child(p, 0));
-					        value(prefix + "Amount", child(p, 1));
-				        });
-			}
-		}
-		inspect(
-		    "measurementOutputEnabled",
-		    [this]
-		    {
-			    m_device["values"]["measurementOutputEnabled"] =
-			        m_device["sdkServer"].at("data_opt_setting").at("enable_measure_block_data");
-		    });
-		m_device["readbackTimestampNs"] = getTns();
-	}
-
-	void w_SporSensor::connectStream(void)
-	{
-		auto stream = std::make_shared<spor::ProfileStream>(m_streamOptions);
-		stream->connect();
-		m_stream = std::move(stream);
-	}
-
-	bool w_SporSensor::open(void)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		if (m_opened)
-		{
-			return true;
-		}
-		m_errors = json::object();
-		try
-		{
-			spor::UiOptions ui;
-			ui.address = m_config["address"].get<string>();
-			ui.local_address = m_config["localAddress"].get<string>();
-			ui.sensor_id = m_config["sensorId"].get<string>();
-			ui.timeout = std::chrono::milliseconds(m_config["uiTimeoutMs"].get<int>());
-			m_ui = std::make_unique<spor::UiClient>(ui);
-			m_ui->connect();
-			m_settings = std::make_unique<spor::SettingsClient>(*m_ui);
-			auto server = m_config["ensureSdkServerEnabled"].get<bool>()
-			                  ?
-				m_settings->ensure_sdk_server_enabled().settings
-			                  : m_settings->sdk_server_settings();
-			if (!m_config["measurementOutputEnabled"].is_null())
-			{
-				try
-				{
-					server = m_settings
-					             ->set_measurement_output(
-					                 m_config["measurementOutputEnabled"].get<bool>())
-					             .settings;
-				}
-				catch (const std::exception &e)
-				{
-					m_errors["measurementOutputEnabled"] = e.what();
-				}
-			}
-
-			const bool discovered = m_config["useDiscoveredPorts"].get<bool>();
-			spor::Options control;
-			control.address = ui.address;
-			control.control_port =
-			    discovered ? server.control_port : m_config["controlPort"].get<uint16_t>();
-			control.notification_port = discovered ? server.notification_port
-			                                       : m_config["notificationPort"].get<uint16_t>();
-			control.protocol_version = m_config["protocolVersion"].get<string>();
-			control.timeout = std::chrono::milliseconds(m_config["timeoutMs"].get<int>());
-			control.max_notification_bytes = m_config["maxNotificationBytes"].get<size_t>();
-			m_control = std::make_unique<spor::ControlClient>(control);
-			m_control->connect();
-			m_control->stop();
-			applyDeviceSettings();
-
-			spor::StreamOptions stream;
-			stream.address = control.address;
-			stream.protocol_version = control.protocol_version;
-			stream.timeout = std::chrono::milliseconds(m_config["streamTimeoutMs"].get<int>());
-			stream.data_port = discovered ? server.data_port : m_config["dataPort"].get<uint16_t>();
-			stream.publish_port = m_config["publishPort"].get<uint16_t>();
-			stream.allow_unverified_compression =
-			    m_config["allowUnverifiedCompression"].get<bool>();
-			stream.limits.max_message_bytes = m_config["maxMessageBytes"].get<size_t>();
-			stream.limits.max_frames_per_message = m_config["maxFramesPerMessage"].get<size_t>();
-			stream.limits.max_lines_per_group = m_config["maxLinesPerGroup"].get<size_t>();
-			stream.limits.max_points_per_line = m_config["maxPointsPerLine"].get<size_t>();
-			stream.limits.max_points_per_message = m_config["maxPointsPerMessage"].get<size_t>();
-			m_streamOptions = stream;
-			connectStream();
-			m_device["effectivePorts"] = {
-			    {"control", control.control_port},
-			    {"notification", control.notification_port},
-			    {"data", stream.data_port},
-			    {"publish", stream.publish_port ? stream.publish_port : stream.data_port - 3}};
-			try
-			{
-				refreshDevice();
-			}
-			catch (const std::exception &e)
-			{
-				m_errors["readback"] = e.what();
-			}
-			if (m_wantAcquisition)
-			{
-				m_control->start();
-				m_acquiring = true;
-			}
-			m_opened = true;
-			m_lastError.clear();
-			return true;
-		}
-		catch (const std::exception &e)
-		{
-			m_lastError = e.what();
-			LOG_E("SporSensor connection failed: " + m_lastError);
-			close();
-			m_nextConnect =
-			    getTns() + static_cast<uint64_t>(m_config["reconnectMs"].get<int>()) * 1000000;
-			return false;
-		}
-	}
-
-	void w_SporSensor::close(void)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		if (m_control && m_control->connected() && m_acquiring)
-		{
-			try
-			{
-				m_control->stop();
-			}
-			catch (const std::exception &e)
-			{
-				LOG_E("SporSensor stop was not acknowledged: " + string(e.what()));
-			}
-		}
-		m_acquiring = false;
-		m_opened = false;
-		m_stream.reset();
-		m_control.reset();
-		m_settings.reset();
-		m_ui.reset();
-		if (m_pPCLout)
-		{
-			m_pPCLout->set({});
-		}
-	}
-
-	void w_SporSensor::publishFrame(const spor::ProfileFrame &frame)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		if (!m_pPCLout)
-		{
-			return;
-		}
-		const uint64_t stamp = getTns(); // SDK timestamps have no documented time unit.
-		const string side = m_config["profileSide"];
-		const string colorMode = m_config["colorMode"];
-		const size_t stride = m_config["pointStride"].get<size_t>();
-		const auto &color = m_config["fallbackColor"];
-		const Vector3f fallback(color[0].get<float>(), color[1].get<float>(),
-		                        color[2].get<float>());
-		const float y = m_config["yOffsetM"].get<float>();
-		vector<GEOMETRY_POINT> points;
-		for (const auto &line : frame.lines)
-		{
-			if ((side == "top" && line.side != spor::ProfileSide::top) ||
-			    (side == "bottom" && line.side != spor::ProfileSide::bottom))
-			{
-				continue;
-			}
-			for (size_t i = 0; i < line.points.size(); i += stride)
-			{
-				const auto &sample = line.points[i];
-				if (!sample.valid || !std::isfinite(sample.x) || !std::isfinite(sample.z) ||
-				    sample.x == spor::invalid_coordinate || sample.z == spor::invalid_coordinate)
-				{
-					continue;
-				}
-				GEOMETRY_POINT p;
-				p.m_vP = Vector3f(static_cast<float>(sample.x * 0.001), y,
-				                  static_cast<float>(sample.z * 0.001));
-				if (!p.m_vP.allFinite())
-				{
-					continue;
-				}
-				p.m_vC = fallback;
-				if (colorMode == "brightness" && line.has_brightness && i < line.brightness.size())
-				{
-					p.m_vC = Vector3f::Constant(static_cast<float>(line.brightness[i]) / 255.0f);
-				}
-				p.m_tStamp = stamp;
-				points.push_back(p);
-			}
-		}
-		m_pPCLout->set(points, stamp);
-		++m_frameCount;
-		m_frameId = frame.frame_id;
-		m_rawTimestamp = frame.timestamp;
-		m_encoder = frame.encoder;
-		m_pointCount = points.size();
-		m_lastError.clear();
-	}
-
-	void w_SporSensor::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			std::shared_ptr<spor::ProfileStream> stream;
-			{
-				std::lock_guard<std::recursive_mutex> lock(m_mutex);
-				if (!m_opened)
-				{
-					if (getTns() >= m_nextConnect)
-					{
-						open();
-					}
-				}
-				else if (m_acquiring && m_config["scanMode"] != 0)
-				{
-					stream = m_stream;
-				}
-			}
-			if (!stream)
-			{
-				m_pT->autoFPS();
-				continue;
-			}
-			// Receive already waits for the sensor. Avoid a second FPS limit
-			// here, which would create an ever-growing TCP backlog.
-			m_pT->skipSleep();
-			m_pT->autoFPS();
-			try
-			{
-				const auto frames = stream->receive();
-				std::lock_guard<std::recursive_mutex> lock(m_mutex);
-				if (m_stream == stream && m_opened && m_acquiring)
-				{
-					for (const auto &frame : frames)
-					{
-						publishFrame(frame);
-					}
-				}
-			}
-			catch (const std::exception &e)
-			{
-				std::lock_guard<std::recursive_mutex> lock(m_mutex);
-				if (m_stream != stream || !m_opened || !m_acquiring)
-				{
-					continue;
-				}
-				m_lastError = e.what();
-				if (m_pPCLout)
-				{
-					m_pPCLout->set({});
-				}
-				// Idle triggered acquisition is normal. The SDK closes a
-				// timed-out stream, so replace only that subscriber and leave
-				// native/UI channels and acquisition running.
-				if (m_lastError.find("timed out") != string::npos)
-				{
-					try
-					{
-						connectStream();
-						continue;
-					}
-					catch (const std::exception &reconnect)
-					{
-						m_lastError = reconnect.what();
-					}
-				}
-				LOG_E("SporSensor profile stream: " + m_lastError);
-				close();
-				m_nextConnect =
-				    getTns() + static_cast<uint64_t>(m_config["reconnectMs"].get<int>()) * 1000000;
-			}
-		}
-		close();
-	}
-
-	json w_SporSensor::status(void) const
-	{
-		return {{"connected", m_opened}, {"acquiring", m_acquiring}, {"frameCount", m_frameCount},
-		        {"frameId", m_frameId}, {"rawTimestamp", m_rawTimestamp}, {"encoder", m_encoder},
-		        {"pointCount", m_pointCount}, {"lastError", m_lastError}, {"errors", m_errors}};
 	}
 
 	void w_SporSensor::console(void *pConsole)
@@ -1184,5 +629,600 @@ namespace kai
 		}
 		// Sending on the JSON command transport must not hold the acquisition lock.
 		transport->sendJson(reply);
+	}
+
+	bool w_SporSensor::open(void)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		if (m_opened)
+		{
+			return true;
+		}
+		m_errors = json::object();
+		try
+		{
+			spor::UiOptions ui;
+			ui.address = m_config["address"].get<string>();
+			ui.local_address = m_config["localAddress"].get<string>();
+			ui.sensor_id = m_config["sensorId"].get<string>();
+			ui.timeout = std::chrono::milliseconds(m_config["uiTimeoutMs"].get<int>());
+			m_ui = std::make_unique<spor::UiClient>(ui);
+			m_ui->connect();
+			m_settings = std::make_unique<spor::SettingsClient>(*m_ui);
+			auto server = m_config["ensureSdkServerEnabled"].get<bool>()
+			                  ?
+				m_settings->ensure_sdk_server_enabled().settings
+			                  : m_settings->sdk_server_settings();
+			if (!m_config["measurementOutputEnabled"].is_null())
+			{
+				try
+				{
+					server = m_settings
+					             ->set_measurement_output(
+					                 m_config["measurementOutputEnabled"].get<bool>())
+					             .settings;
+				}
+				catch (const std::exception &e)
+				{
+					m_errors["measurementOutputEnabled"] = e.what();
+				}
+			}
+
+			const bool discovered = m_config["useDiscoveredPorts"].get<bool>();
+			spor::Options control;
+			control.address = ui.address;
+			control.control_port =
+			    discovered ? server.control_port : m_config["controlPort"].get<uint16_t>();
+			control.notification_port = discovered ? server.notification_port
+			                                       : m_config["notificationPort"].get<uint16_t>();
+			control.protocol_version = m_config["protocolVersion"].get<string>();
+			control.timeout = std::chrono::milliseconds(m_config["timeoutMs"].get<int>());
+			control.max_notification_bytes = m_config["maxNotificationBytes"].get<size_t>();
+			m_control = std::make_unique<spor::ControlClient>(control);
+			m_control->connect();
+			m_control->stop();
+			applyDeviceSettings();
+
+			spor::StreamOptions stream;
+			stream.address = control.address;
+			stream.protocol_version = control.protocol_version;
+			stream.timeout = std::chrono::milliseconds(m_config["streamTimeoutMs"].get<int>());
+			stream.data_port = discovered ? server.data_port : m_config["dataPort"].get<uint16_t>();
+			stream.publish_port = m_config["publishPort"].get<uint16_t>();
+			stream.allow_unverified_compression =
+			    m_config["allowUnverifiedCompression"].get<bool>();
+			stream.limits.max_message_bytes = m_config["maxMessageBytes"].get<size_t>();
+			stream.limits.max_frames_per_message = m_config["maxFramesPerMessage"].get<size_t>();
+			stream.limits.max_lines_per_group = m_config["maxLinesPerGroup"].get<size_t>();
+			stream.limits.max_points_per_line = m_config["maxPointsPerLine"].get<size_t>();
+			stream.limits.max_points_per_message = m_config["maxPointsPerMessage"].get<size_t>();
+			m_streamOptions = stream;
+			connectStream();
+			m_device["effectivePorts"] = {
+			    {"control", control.control_port},
+			    {"notification", control.notification_port},
+			    {"data", stream.data_port},
+			    {"publish", stream.publish_port ? stream.publish_port : stream.data_port - 3}};
+			try
+			{
+				refreshDevice();
+			}
+			catch (const std::exception &e)
+			{
+				m_errors["readback"] = e.what();
+			}
+			if (m_wantAcquisition)
+			{
+				m_control->start();
+				m_acquiring = true;
+			}
+			m_opened = true;
+			m_lastError.clear();
+			return true;
+		}
+		catch (const std::exception &e)
+		{
+			m_lastError = e.what();
+			LOG_E("SporSensor connection failed: " + m_lastError);
+			close();
+			m_nextConnect =
+			    getTns() + static_cast<uint64_t>(m_config["reconnectMs"].get<int>()) * 1000000;
+			return false;
+		}
+	}
+
+	void w_SporSensor::close(void)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		if (m_control && m_control->connected() && m_acquiring)
+		{
+			try
+			{
+				m_control->stop();
+			}
+			catch (const std::exception &e)
+			{
+				LOG_E("SporSensor stop was not acknowledged: " + string(e.what()));
+			}
+		}
+		m_acquiring = false;
+		m_opened = false;
+		m_stream.reset();
+		m_control.reset();
+		m_settings.reset();
+		m_ui.reset();
+		if (m_pPCLout)
+		{
+			m_pPCLout->set({});
+		}
+	}
+
+	json w_SporSensor::configValues(void) const
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		return m_config;
+	}
+
+	json w_SporSensor::controlSchema(void) const
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		json schema = sporSchema();
+		for (auto &spec : schema)
+		{
+			const string key = spec["key"];
+			if (m_device.contains("values") && m_device["values"].contains(key))
+			{
+				spec["current"] = m_device["values"][key];
+			}
+			if (m_device.contains("limits") && m_device["limits"].contains(key))
+			{
+				spec.update(m_device["limits"][key]);
+			}
+		}
+		return schema;
+	}
+
+	bool w_SporSensor::applyConfig(const json &patch, bool device, json &errors)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		errors = json::object();
+		if (!patch.is_object())
+		{
+			errors["config"] = "Expected a configuration object";
+			return false;
+		}
+		json candidate = m_config;
+		bool reconnect = false;
+		for (auto it = patch.begin(); it != patch.end(); ++it)
+		{
+			bool known = false;
+			for (const auto &spec : sporSchema())
+			{
+				if (spec["key"] != it.key())
+				{
+					continue;
+				}
+				known = true;
+				try
+				{
+					validateValue(it.value(), spec);
+					candidate[it.key()] = it.value();
+					if (spec.value("restart", false) && (it.value() != m_config[it.key()] ||
+					     (device && spec.value("nullable", false) && !it.value().is_null())))
+					{
+						reconnect = true;
+					}
+				}
+				catch (const std::exception &e)
+				{
+					errors[it.key()] = e.what();
+				}
+				break;
+			}
+			if (!known)
+			{
+				errors[it.key()] = "Unknown SporSensor configuration key";
+			}
+		}
+		int areaFields = 0;
+		for (const char *key : {"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"})
+		{
+			if (!candidate[key].is_null())
+			{
+				++areaFields;
+			}
+		}
+		if (areaFields != 0 && areaFields != 4)
+		{
+			errors["areaXRangeMm"] = "Set all four sensor area fields, or preserve all four";
+		}
+		if (!candidate["frameRateHz"].is_null() && !candidate["scanRateHz"].is_null())
+		{
+			errors["frameRateHz"] =
+			    "Use frameRateHz or scanRateHz; preserve the other rate setting";
+		}
+		if (!errors.empty())
+		{
+			return false;
+		}
+		const json before = m_config;
+		m_config = std::move(candidate);
+		if (patch.contains("autoStart"))
+		{
+			m_wantAcquisition = m_config["autoStart"].get<bool>();
+		}
+		if (!device || !reconnect)
+		{
+			return true;
+		}
+		if (!m_opened)
+		{
+			m_nextConnect = 0;
+			return true;
+		}
+		close();
+		const bool connected = open();
+		errors = m_errors;
+		// Keep failed settings out of subsequent saves/reconnects. Earlier
+		// successful commands can have taken effect; SDK operations are not atomic.
+		for (auto it = errors.begin(); it != errors.end(); ++it)
+		{
+			if (before.contains(it.key()))
+			{
+				m_config[it.key()] = before[it.key()];
+			}
+		}
+		if (!connected)
+		{
+			errors["connection"] = m_lastError;
+		}
+		return connected && errors.empty();
+	}
+
+	void w_SporSensor::publishFrame(const spor::ProfileFrame &frame)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		if (!m_pPCLout)
+		{
+			return;
+		}
+		const uint64_t stamp = getTns(); // SDK timestamps have no documented time unit.
+		const string side = m_config["profileSide"];
+		const string colorMode = m_config["colorMode"];
+		const size_t stride = m_config["pointStride"].get<size_t>();
+		const auto &color = m_config["fallbackColor"];
+		const Vector3f fallback(color[0].get<float>(), color[1].get<float>(),
+		                        color[2].get<float>());
+		const float y = m_config["yOffsetM"].get<float>();
+		vector<GEOMETRY_POINT> points;
+		for (const auto &line : frame.lines)
+		{
+			if ((side == "top" && line.side != spor::ProfileSide::top) ||
+			    (side == "bottom" && line.side != spor::ProfileSide::bottom))
+			{
+				continue;
+			}
+			for (size_t i = 0; i < line.points.size(); i += stride)
+			{
+				const auto &sample = line.points[i];
+				if (!sample.valid || !std::isfinite(sample.x) || !std::isfinite(sample.z) ||
+				    sample.x == spor::invalid_coordinate || sample.z == spor::invalid_coordinate)
+				{
+					continue;
+				}
+				GEOMETRY_POINT p;
+				p.m_vP = Vector3f(static_cast<float>(sample.x * 0.001), y,
+				                  static_cast<float>(sample.z * 0.001));
+				if (!p.m_vP.allFinite())
+				{
+					continue;
+				}
+				p.m_vC = fallback;
+				if (colorMode == "brightness" && line.has_brightness && i < line.brightness.size())
+				{
+					p.m_vC = Vector3f::Constant(static_cast<float>(line.brightness[i]) / 255.0f);
+				}
+				p.m_tStamp = stamp;
+				points.push_back(p);
+			}
+		}
+		m_pPCLout->set(points, stamp);
+		++m_frameCount;
+		m_frameId = frame.frame_id;
+		m_rawTimestamp = frame.timestamp;
+		m_encoder = frame.encoder;
+		m_pointCount = points.size();
+		m_lastError.clear();
+	}
+
+	void w_SporSensor::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			std::shared_ptr<spor::ProfileStream> stream;
+			{
+				std::lock_guard<std::recursive_mutex> lock(m_mutex);
+				if (!m_opened)
+				{
+					if (getTns() >= m_nextConnect)
+					{
+						open();
+					}
+				}
+				else if (m_acquiring && m_config["scanMode"] != 0)
+				{
+					stream = m_stream;
+				}
+			}
+			if (!stream)
+			{
+				m_pT->autoFPS();
+				continue;
+			}
+			// Receive already waits for the sensor. Avoid a second FPS limit
+			// here, which would create an ever-growing TCP backlog.
+			m_pT->skipSleep();
+			m_pT->autoFPS();
+			try
+			{
+				const auto frames = stream->receive();
+				std::lock_guard<std::recursive_mutex> lock(m_mutex);
+				if (m_stream == stream && m_opened && m_acquiring)
+				{
+					for (const auto &frame : frames)
+					{
+						publishFrame(frame);
+					}
+				}
+			}
+			catch (const std::exception &e)
+			{
+				std::lock_guard<std::recursive_mutex> lock(m_mutex);
+				if (m_stream != stream || !m_opened || !m_acquiring)
+				{
+					continue;
+				}
+				m_lastError = e.what();
+				if (m_pPCLout)
+				{
+					m_pPCLout->set({});
+				}
+				// Idle triggered acquisition is normal. The SDK closes a
+				// timed-out stream, so replace only that subscriber and leave
+				// native/UI channels and acquisition running.
+				if (m_lastError.find("timed out") != string::npos)
+				{
+					try
+					{
+						connectStream();
+						continue;
+					}
+					catch (const std::exception &reconnect)
+					{
+						m_lastError = reconnect.what();
+					}
+				}
+				LOG_E("SporSensor profile stream: " + m_lastError);
+				close();
+				m_nextConnect =
+				    getTns() + static_cast<uint64_t>(m_config["reconnectMs"].get<int>()) * 1000000;
+			}
+		}
+		close();
+	}
+
+	void w_SporSensor::applyDeviceSettings(void)
+	{
+		auto present = [this](const char *key)
+		{
+			return !m_config[key].is_null();
+		};
+		auto apply = [this](std::initializer_list<string> keys, auto operation)
+		{
+			applySetting(m_config, m_errors, keys, operation);
+		};
+		apply({"scanMode"},
+		      [this]
+		      {
+			      m_control->set_scan_mode(m_config["scanMode"].get<int>());
+		      });
+		apply({"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"},
+		      [this]
+		      {
+			      m_control->set_sensor_area({m_config["areaXRangeMm"].get<double>(),
+			                                  m_config["areaZRangeMm"].get<double>(),
+			                                  m_config["areaXStartMm"].get<double>(),
+			                                  m_config["areaZStartMm"].get<double>()});
+		      });
+		// Intensity can change exposure parameters and the maximum trigger rate.
+		apply({"brightnessEnabled"},
+		      [this]
+		      {
+			      m_settings->set_brightness_enabled(m_config["brightnessEnabled"].get<bool>());
+		      });
+		apply({"exposureUs"},
+		      [this]
+		      {
+			      m_control->set_exposure_us(m_config["exposureUs"].get<uint32_t>());
+		      });
+		apply({"laserTimingMode"},
+		      [this]
+		      {
+			      m_settings->set_laser_timing_mode(
+			          static_cast<spor::LaserTimingMode>(m_config["laserTimingMode"].get<int>()));
+		      });
+		apply({"laserPower"},
+		      [this]
+		      {
+			      m_settings->set_laser_power(m_config["laserPower"].get<double>());
+		      });
+		apply({"laserState"},
+		      [this]
+		      {
+			      m_control->set_laser_state(m_config["laserState"].get<int>());
+		      });
+		apply({"triggerMode"},
+		      [this]
+		      {
+			      m_settings->set_trigger_mode(
+			          static_cast<spor::TriggerMode>(m_config["triggerMode"].get<int>()));
+		      });
+		apply({"externalTrigger"},
+		      [this]
+		      {
+			      m_control->set_external_trigger(m_config["externalTrigger"].get<bool>());
+		      });
+		apply({"scanRateHz"},
+		      [this]
+		      {
+			      m_control->set_scan_rate(m_config["scanRateHz"].get<float>());
+		      });
+		apply({"frameRateHz"},
+		      [this]
+		      {
+			      m_settings->set_frame_rate(m_config["frameRateHz"].get<double>());
+		      });
+		apply({"transformXmm", "transformYmm", "transformZmm", "transformXdeg", "transformYdeg",
+		       "transformZdeg"},
+		      [this, &present]
+		      {
+			      applyTransformation(m_config, m_settings, present);
+		      });
+		const char *names[] = {"Gap", "Median", "Smoothing", "Decimation"};
+		const spor::FilterKind kinds[] = {spor::FilterKind::GapFilling, spor::FilterKind::Median,
+		    spor::FilterKind::Smoothing, spor::FilterKind::Decimation};
+		for (size_t kind = 0; kind < 4; ++kind)
+		{
+			for (int axis = 0; axis < 2; ++axis)
+			{
+				const string prefix = string("filter") + names[kind] + (axis ? "Y" : "X");
+				const string enabled = prefix + "Enabled";
+				const string amount = prefix + "Amount";
+				apply({enabled, amount},
+				      [&axis, this, &kinds, &kind, &enabled, &amount]
+				      {
+					      applyFilter(m_config, m_settings, axis, kinds[kind], enabled, amount);
+				      });
+			}
+		}
+	}
+
+	void w_SporSensor::refreshDevice(void)
+	{
+		const auto project = m_settings->read_project();
+		const json raw = wireJson(project);
+		m_device["sdkServer"] = raw.value("sdk_server_state", json::object());
+		const string active = raw.at("cur_job")
+		                          .at("scan_setting")
+		                          .at("sensor_group")
+		                          .at("active_device")
+		                          .get<string>();
+		m_device["activeDeviceId"] = active;
+		m_device["models"] = json::array();
+		for (const auto &model : spor::SettingsClient::models_from_project(project))
+		{
+			m_device["models"].push_back({{"guid", model.guid},
+			                              {"deviceId", model.device_id},
+			                              {"model", wireJson(model.json)}});
+		}
+		m_device["values"] = json::object();
+		m_device["limits"] = json::object();
+		m_device["readbackErrors"] = json::object();
+		// Read the same indexed parameter models as SettingsClient, from one
+		// consistent project snapshot. Raw models remain available for inspection.
+		auto model = [this, &active](const char *guid) -> json
+		{
+			return findModel(m_device, active, guid);
+		};
+		auto child = [](const json &value, int index) -> json
+		{
+			return modelChild(value, index);
+		};
+		auto value = [this](const string &key, const json &parameter, const char *member = "value")
+		{
+			m_device["values"][key] = parameter.at(member);
+			if (parameter.contains("range") && parameter["range"].value("use", false))
+			{
+				m_device["limits"][key] = {{"min", parameter["range"].at("min")},
+				                           {"max", parameter["range"].at("max")}};
+			}
+		};
+		auto inspect = [this](const string &name, auto read)
+		{
+			inspectSetting(m_device, name, read);
+		};
+		inspect("laser",
+		        [&model, &value, &child]
+		        {
+			        const auto p = model(spor::SettingsClient::laser_model_guid);
+			        value("laserTimingMode", child(p, 0));
+			        value("laserEnable", child(p, 1));
+			        value("laserPower", child(p, 2));
+		        });
+		inspect("brightness",
+		        [&value, &model]
+		        {
+			        value("brightnessEnabled", model(spor::SettingsClient::brightness_model_guid));
+		        });
+		inspect("trigger",
+		        [&model, &child, &value]
+		        {
+			        const auto p = model(spor::SettingsClient::trigger_model_guid);
+			        const auto time = child(p, 2);
+			        value("triggerMode", child(p, 0), "active_index");
+			        value("frameRateHz", child(time, 0));
+			        value("scanRateHz", child(time, 0));
+			        value("externalTrigger", child(time, 1));
+			        value("maximumFrameRateHz", child(p, 1));
+		        });
+		inspect("transformation",
+		        [&model, &value, &child]
+		        {
+			        const auto p = model(spor::SettingsClient::transformation_model_guid);
+			        for (int i = 0; i < 6; ++i)
+			        {
+				        value(transformKeys[i], child(p, i));
+			        }
+		        });
+		const char *names[] = {"Gap", "Median", "Smoothing", "Decimation"};
+		const spor::FilterKind kinds[] = {spor::FilterKind::GapFilling, spor::FilterKind::Median,
+		    spor::FilterKind::Smoothing, spor::FilterKind::Decimation};
+		for (size_t kind = 0; kind < 4; ++kind)
+		{
+			for (int axis = 0; axis < 2; ++axis)
+			{
+				const string prefix = string("filter") + names[kind] + (axis ? "Y" : "X");
+				inspect(prefix,
+				        [&model, &kinds, &kind, &axis, &value, &prefix, &child]
+				        {
+					        const auto p = model(spor::SettingsClient::filter_model_guid(
+					            kinds[kind], axis ? spor::FilterAxis::Y : spor::FilterAxis::X));
+					        value(prefix + "Enabled", child(p, 0));
+					        value(prefix + "Amount", child(p, 1));
+				        });
+			}
+		}
+		inspect(
+		    "measurementOutputEnabled",
+		    [this]
+		    {
+			    m_device["values"]["measurementOutputEnabled"] =
+			        m_device["sdkServer"].at("data_opt_setting").at("enable_measure_block_data");
+		    });
+		m_device["readbackTimestampNs"] = getTns();
+	}
+
+	void w_SporSensor::connectStream(void)
+	{
+		auto stream = std::make_shared<spor::ProfileStream>(m_streamOptions);
+		stream->connect();
+		m_stream = std::move(stream);
+	}
+
+	json w_SporSensor::status(void) const
+	{
+		return {{"connected", m_opened}, {"acquiring", m_acquiring}, {"frameCount", m_frameCount},
+		        {"frameId", m_frameId}, {"rawTimestamp", m_rawTimestamp}, {"encoder", m_encoder},
+		        {"pointCount", m_pointCount}, {"lastError", m_lastError}, {"errors", m_errors}};
 	}
 }

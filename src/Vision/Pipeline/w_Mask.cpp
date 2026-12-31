@@ -55,16 +55,6 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_Mask::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			filter();
-		}
-	}
-
 	void w_Mask::filter(void)
 	{
 		NULL_(m_pRGBout);
@@ -83,6 +73,16 @@ namespace kai
 		mIn.copyTo(mBg, mMask);
 
 		m_pRGBout->set(mBg, tStamp);
+	}
+
+	void w_Mask::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			filter();
+		}
 	}
 
 }

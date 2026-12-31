@@ -74,98 +74,6 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
-	bool w_Modbus::validConfigLocked(void)
-	{
-		IF_Le_F(m_type != "RTU" && m_type != "TCP", "Modbus type must be RTU or TCP");
-		IF_Le_F(m_nErrReconnect < 0, "Modbus error threshold must be nonnegative");
-		IF_Le_F(m_tOutUSec >= 1000000 || (m_tOutSec == 0 && m_tOutUSec == 0),
-		        "Invalid Modbus response timeout");
-		if (m_type == "RTU")
-		{
-			IF_Le_F(m_rtuPort.empty() || m_rtuBaud <= 0, "Invalid Modbus RTU port or baud rate");
-			IF_Le_F(m_rtuParity != "N" && m_rtuParity != "E" && m_rtuParity != "O",
-			        "Modbus RTU parity must be N, E or O");
-			IF_Le_F(m_rtuDataBits < 5 || m_rtuDataBits > 8, "Invalid Modbus RTU data bits");
-			IF_Le_F(m_rtuStopBits != 1 && m_rtuStopBits != 2, "Invalid Modbus RTU stop bits");
-		}
-		else
-		{
-			IF_Le_F(m_tcpAddr.empty() || m_tcpPort < 1 || m_tcpPort > 65535,
-			        "Invalid Modbus TCP address or port");
-		}
-		return true;
-	}
-
-	bool w_Modbus::open(void)
-	{
-		std::lock_guard<std::mutex> lock(m_mutex);
-		m_bConnectRequested = true;
-		return openLocked();
-	}
-
-	bool w_Modbus::openLocked(void)
-	{
-		OPENKAI_RETURN_IF(m_bOpened, true);
-		IF_F(!validConfigLocked());
-
-		if (m_type == "RTU")
-		{
-			m_pMb = modbus_new_rtu(m_rtuPort.c_str(), m_rtuBaud, m_rtuParity[0],
-				m_rtuDataBits, m_rtuStopBits);
-		}
-		else
-		{
-			m_pMb = modbus_new_tcp(m_tcpAddr.c_str(), m_tcpPort);
-		}
-
-		if (!m_pMb)
-		{
-			LOG_E("Cannot create the libmodbus context: " + string(modbus_strerror(errno)));
-			return false;
-		}
-		modbus_set_debug(m_pMb, m_bModbusDebug);
-		if (modbus_set_response_timeout(m_pMb, m_tOutSec, m_tOutUSec) != 0)
-		{
-			LOG_E("Modbus set response timeout failed: " + string(modbus_strerror(errno)));
-			closeLocked();
-			return false;
-		}
-		if (modbus_connect(m_pMb) != 0)
-		{
-			LOG_E("Modbus connection failed: " + string(modbus_strerror(errno)));
-			closeLocked();
-			return false;
-		}
-		m_bOpened = true;
-		m_iErr = 0;
-		return true;
-	}
-
-	bool w_Modbus::bOpen(void)
-	{
-		std::lock_guard<std::mutex> lock(m_mutex);
-		return m_bOpened;
-	}
-
-	void w_Modbus::close(void)
-	{
-		std::lock_guard<std::mutex> lock(m_mutex);
-		m_bConnectRequested = false;
-		closeLocked();
-	}
-
-	void w_Modbus::closeLocked(void)
-	{
-		if (m_pMb)
-		{
-			modbus_close(m_pMb);
-			modbus_free(m_pMb);
-			m_pMb = nullptr;
-		}
-		m_bOpened = false;
-		m_iErr = 0;
-	}
-
 	bool w_Modbus::start(void)
 	{
 		NULL_F(m_pT);
@@ -187,40 +95,24 @@ namespace kai
 		return checkLocked();
 	}
 
-	bool w_Modbus::checkLocked(void)
+	bool w_Modbus::open(void)
 	{
-		return m_pMb && m_bOpened && w_ModuleBase::check();
+		std::lock_guard<std::mutex> lock(m_mutex);
+		m_bConnectRequested = true;
+		return openLocked();
 	}
 
-	void w_Modbus::update(void)
+	bool w_Modbus::bOpen(void)
 	{
-		while (m_pT->bRun())
-		{
-			bool retry = false;
-			{
-				std::lock_guard<std::mutex> lock(m_mutex);
-				if (m_bConnectRequested)
-				{
-					if (m_bOpened && m_iErr > m_nErrReconnect)
-					{
-						closeLocked();
-						retry = true;
-					}
-					else if (!m_bOpened)
-					{
-						retry = !openLocked();
-					}
-				}
-			}
-			if (retry)
-			{
-				m_pT->sleepT(kNsPerSec);
-			}
-			else
-			{
-				m_pT->autoFPS();
-			}
-		}
+		std::lock_guard<std::mutex> lock(m_mutex);
+		return m_bOpened;
+	}
+
+	void w_Modbus::close(void)
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		m_bConnectRequested = false;
+		closeLocked();
 	}
 
 	void w_Modbus::setType(const string &value)
@@ -528,6 +420,114 @@ namespace kai
 		modbus_flush(m_pMb);
 
 		return r;
+	}
+
+	bool w_Modbus::validConfigLocked(void)
+	{
+		IF_Le_F(m_type != "RTU" && m_type != "TCP", "Modbus type must be RTU or TCP");
+		IF_Le_F(m_nErrReconnect < 0, "Modbus error threshold must be nonnegative");
+		IF_Le_F(m_tOutUSec >= 1000000 || (m_tOutSec == 0 && m_tOutUSec == 0),
+		        "Invalid Modbus response timeout");
+		if (m_type == "RTU")
+		{
+			IF_Le_F(m_rtuPort.empty() || m_rtuBaud <= 0, "Invalid Modbus RTU port or baud rate");
+			IF_Le_F(m_rtuParity != "N" && m_rtuParity != "E" && m_rtuParity != "O",
+			        "Modbus RTU parity must be N, E or O");
+			IF_Le_F(m_rtuDataBits < 5 || m_rtuDataBits > 8, "Invalid Modbus RTU data bits");
+			IF_Le_F(m_rtuStopBits != 1 && m_rtuStopBits != 2, "Invalid Modbus RTU stop bits");
+		}
+		else
+		{
+			IF_Le_F(m_tcpAddr.empty() || m_tcpPort < 1 || m_tcpPort > 65535,
+			        "Invalid Modbus TCP address or port");
+		}
+		return true;
+	}
+
+	bool w_Modbus::openLocked(void)
+	{
+		OPENKAI_RETURN_IF(m_bOpened, true);
+		IF_F(!validConfigLocked());
+
+		if (m_type == "RTU")
+		{
+			m_pMb = modbus_new_rtu(m_rtuPort.c_str(), m_rtuBaud, m_rtuParity[0],
+				m_rtuDataBits, m_rtuStopBits);
+		}
+		else
+		{
+			m_pMb = modbus_new_tcp(m_tcpAddr.c_str(), m_tcpPort);
+		}
+
+		if (!m_pMb)
+		{
+			LOG_E("Cannot create the libmodbus context: " + string(modbus_strerror(errno)));
+			return false;
+		}
+		modbus_set_debug(m_pMb, m_bModbusDebug);
+		if (modbus_set_response_timeout(m_pMb, m_tOutSec, m_tOutUSec) != 0)
+		{
+			LOG_E("Modbus set response timeout failed: " + string(modbus_strerror(errno)));
+			closeLocked();
+			return false;
+		}
+		if (modbus_connect(m_pMb) != 0)
+		{
+			LOG_E("Modbus connection failed: " + string(modbus_strerror(errno)));
+			closeLocked();
+			return false;
+		}
+		m_bOpened = true;
+		m_iErr = 0;
+		return true;
+	}
+
+	void w_Modbus::closeLocked(void)
+	{
+		if (m_pMb)
+		{
+			modbus_close(m_pMb);
+			modbus_free(m_pMb);
+			m_pMb = nullptr;
+		}
+		m_bOpened = false;
+		m_iErr = 0;
+	}
+
+	bool w_Modbus::checkLocked(void)
+	{
+		return m_pMb && m_bOpened && w_ModuleBase::check();
+	}
+
+	void w_Modbus::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			bool retry = false;
+			{
+				std::lock_guard<std::mutex> lock(m_mutex);
+				if (m_bConnectRequested)
+				{
+					if (m_bOpened && m_iErr > m_nErrReconnect)
+					{
+						closeLocked();
+						retry = true;
+					}
+					else if (!m_bOpened)
+					{
+						retry = !openLocked();
+					}
+				}
+			}
+			if (retry)
+			{
+				m_pT->sleepT(kNsPerSec);
+			}
+			else
+			{
+				m_pT->autoFPS();
+			}
+		}
 	}
 
 }

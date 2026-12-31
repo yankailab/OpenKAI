@@ -18,23 +18,6 @@ namespace kai
 {
 	struct XBFrameTransitRequest
 	{
-		// buffer
-		uint8_t m_pF[kXBFrameSize];
-		uint16_t m_nF;
-
-		// header
-		uint16_t m_length;
-
-		// API ID
-		uint8_t m_fType = 0x10;
-		uint8_t m_fID = 1;
-		uint64_t m_destAddr = kXBBroadcastAddress; // Broadcast address
-		uint16_t m_destAddr16 = 0xFFFE;
-		uint8_t m_brRadius = 0;
-		uint8_t m_options = 0;
-		uint8_t m_pD[kXBPayloadSize];
-		uint8_t m_nD;
-
 		bool encode(uint8_t *pD, int nD)
 		{
 			IF_F(nD > kXBPayloadSize);
@@ -63,21 +46,27 @@ namespace kai
 
 			return true;
 		}
-	};
 
-	struct XBFrameReceivePacket
-	{
+		// buffer
+		uint8_t m_pF[kXBFrameSize];
+		uint16_t m_nF;
+
 		// header
 		uint16_t m_length;
 
 		// API ID
-		uint8_t m_fType = 0x90;
-		uint64_t m_srcAddr = 0x000000000000FFFF;
-		uint16_t m_srcAddr16 = 0xFFFE;
+		uint8_t m_fType = 0x10;
+		uint8_t m_fID = 1;
+		uint64_t m_destAddr = kXBBroadcastAddress; // Broadcast address
+		uint16_t m_destAddr16 = 0xFFFE;
+		uint8_t m_brRadius = 0;
 		uint8_t m_options = 0;
 		uint8_t m_pD[kXBPayloadSize];
 		uint8_t m_nD;
+	};
 
+	struct XBFrameReceivePacket
+	{
 		bool decode(uint8_t *pB, int nB)
 		{
 			IF_F(nB > kXBPayloadSize);
@@ -100,14 +89,21 @@ namespace kai
 
 			return true;
 		}
+
+		// header
+		uint16_t m_length;
+
+		// API ID
+		uint8_t m_fType = 0x90;
+		uint64_t m_srcAddr = 0x000000000000FFFF;
+		uint16_t m_srcAddr16 = 0xFFFE;
+		uint8_t m_options = 0;
+		uint8_t m_pD[kXBPayloadSize];
+		uint8_t m_nD;
 	};
 
 	struct XBFrame
 	{
-		int m_length;
-		int m_iB;
-		uint8_t m_pB[kXBFrameSize];
-
 		void clear(void)
 		{
 			m_length = 0;
@@ -136,15 +132,16 @@ namespace kai
 
 			return false;
 		}
+
+		int m_length;
+		int m_iB;
+		uint8_t m_pB[kXBFrameSize];
 	};
 
 	typedef void (*CbXBeeReceivePacket)(void *pInst, XBFrameReceivePacket d);
 
 	struct XBCallbackReceivePacket
 	{
-		CbXBeeReceivePacket m_pCb = nullptr;
-		void *m_pInst = nullptr;
-
 		void set(CbXBeeReceivePacket pCb, void *pPinst)
 		{
 			m_pCb = pCb;
@@ -165,6 +162,9 @@ namespace kai
 
 			m_pCb(m_pInst, d);
 		}
+
+		CbXBeeReceivePacket m_pCb = nullptr;
+		void *m_pInst = nullptr;
 	};
 
 	class w_XBee : public w_ProtocolBase

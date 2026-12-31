@@ -13,10 +13,6 @@ namespace kai
 	{
 		struct MergeVoxel
 		{
-			int64_t m_x = 0;
-			int64_t m_y = 0;
-			int64_t m_z = 0;
-
 			bool set(const Vector3f &position, float size)
 			{
 				const Eigen::Vector3d index = (position.cast<double>() / size).array().floor();
@@ -37,6 +33,10 @@ namespace kai
 			{
 				return m_x == other.m_x && m_y == other.m_y && m_z == other.m_z;
 			}
+
+			int64_t m_x = 0;
+			int64_t m_y = 0;
+			int64_t m_z = 0;
 		};
 
 		struct MergeVoxelHash
@@ -135,16 +135,6 @@ namespace kai
 		}
 	}
 
-	void w_PCMerge::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			updateMerge();
-		}
-	}
-
 	void w_PCMerge::updateMerge(void)
 	{
 		IF_(!check());
@@ -210,6 +200,16 @@ namespace kai
 		// Keep the input clock domain. Equal merged timestamps are unchanged
 		// to downstream timestamp consumers, including changes to older inputs.
 		m_pPCLout->set(points, stamp);
+	}
+
+	void w_PCMerge::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			updateMerge();
+		}
 	}
 
 }

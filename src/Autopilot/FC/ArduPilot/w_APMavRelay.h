@@ -13,15 +13,15 @@ namespace kai
 
 	struct APRelay
 	{
-		string m_configKey;
-		uint8_t m_iChan;
-		bool m_bRelay;
-
 		void init(void)
 		{
 			m_iChan = 9;
 			m_bRelay = false;
 		}
+
+		string m_configKey;
+		uint8_t m_iChan;
+		bool m_bRelay;
 	};
 
 	class w_APMavRelay : public w_ModuleBase

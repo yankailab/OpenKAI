@@ -340,8 +340,9 @@ namespace kai
 		}
 
 	protected:
-		std::recursive_mutex m_receiveMutex;
 		void clearMsgQueue(size_t nMb = 0);
+
+		std::recursive_mutex m_receiveMutex;
 
 		std::shared_mutex m_sMutexMq;
 		// Retains the newest m_nMsgQueue messages in enqueue order.

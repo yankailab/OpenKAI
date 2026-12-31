@@ -13,15 +13,15 @@ namespace kai
 
 	struct AP_SERVO
 	{
-		string m_configKey;
-		uint8_t m_iChan;
-		uint16_t m_pwm;
-
 		void init(void)
 		{
 			m_iChan = 9;
 			m_pwm = 1500;
 		}
+
+		string m_configKey;
+		uint8_t m_iChan;
+		uint16_t m_pwm;
 	};
 
 	class w_APMavServo : public w_ModuleBase

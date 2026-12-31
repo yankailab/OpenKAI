@@ -116,47 +116,6 @@ namespace kai
 		return true;
 	}
 
-	bool w_WebSelectableOctGrid::includes(const VIEWER_GEOMETRY_SOURCE &source,
-	                                      webselectableoctgrid::Type type) const
-	{
-		return source.m_bVisible &&
-		       (type == webselectableoctgrid::Type::Points ? source.m_nP > 0 : source.m_nL > 0);
-	}
-
-	std::string w_WebSelectableOctGrid::hello(webselectableoctgrid::Type type) const
-	{
-		json j;
-		j["type"] = "hello";
-		j["version"] = webselectableoctgrid::kVersion;
-		j["stream"] = webselectableoctgrid::name(type);
-		j["autoBound"] = m_autoBound;
-		j["showGrid"] = m_showGrid;
-		j["background"] = {m_background.x(), m_background.y(), m_background.z()};
-		j["camera"] = {
-		    {"eye", {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()}},
-		    {"target", {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(), m_camPose.m_vLookAt.z()}},
-		    {"up", {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()}},
-		    {"type", m_camProj.m_type},
-		    {"fov", m_camProj.m_fov},
-		    {"near", std::max(0.001f, m_camProj.m_vNF.x())},
-		    {"far", m_camProj.m_vNF.y() == FLT_MAX ? 1000000.f : m_camProj.m_vNF.y()},
-		    {"lr", {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()}},
-		    {"bt", {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()}}};
-		j["objects"] = json::array();
-		uint32_t id = 0;
-		for (const auto &source : m_sources.m_vGeometry)
-		{
-			j["objects"].push_back(
-			    {{"id", id++}, {"name", source.m_name}, {"selectableGrid", false}});
-		}
-		for (const auto &source : m_sources.m_vGrid)
-		{
-			j["objects"].push_back(
-			    {{"id", id++}, {"name", source.m_name}, {"selectableGrid", true}});
-		}
-		return j.dump();
-	}
-
 	bool w_WebSelectableOctGrid::start()
 	{
 		IF_F(m_running || !m_pT);
@@ -192,6 +151,75 @@ namespace kai
 			return false;
 		}
 		return true;
+	}
+
+	void w_WebSelectableOctGrid::stop()
+	{
+		{
+			std::lock_guard<std::mutex> lock(m_waitMutex);
+			m_running = false;
+		}
+		m_wakeup.notify_all();
+		if (m_worker.joinable())
+		{
+			m_worker.join();
+		}
+		m_http->stop();
+		for (auto &stream : m_streams)
+		{
+			if (stream.m_transport)
+			{
+				stream.m_transport->stop();
+			}
+		}
+		if (m_pT)
+		{
+			m_pT->stop();
+		}
+	}
+
+	void w_WebSelectableOctGrid::pause()
+	{
+		m_paused = true;
+	}
+
+	void w_WebSelectableOctGrid::resume()
+	{
+		m_paused = false;
+	}
+
+	void w_WebSelectableOctGrid::console(void *console)
+	{
+		w_GeometryViewerBase::console(console);
+		if (console)
+		{
+			for (const auto &stream : m_streams)
+			{
+				static_cast<w_Console *>(console)->addMsg(
+				    string(webselectableoctgrid::name(stream.m_type)) + " clients: " +
+				    std::to_string(stream.m_transport ? stream.m_transport->nClient() : 0) +
+				    ", frame bytes: " + std::to_string(stream.m_bytes.load()));
+			}
+		}
+	}
+
+	void w_WebSelectableOctGrid::updateAllGeometries()
+	{
+		for (auto &stream : m_streams)
+		{
+			if (stream.m_transport->nClient())
+			{
+				try
+				{
+					publish(stream);
+				}
+				catch (const std::exception &e)
+				{
+					LOG_E(string(webselectableoctgrid::name(stream.m_type)) +
+					      " stream: " + e.what());
+				}
+			}
+		}
 	}
 
 	void w_WebSelectableOctGrid::update()
@@ -241,58 +269,28 @@ namespace kai
 		}
 	}
 
-	void w_WebSelectableOctGrid::stop()
+	bool w_WebSelectableOctGrid::includes(const VIEWER_GEOMETRY_SOURCE &source,
+	                                      webselectableoctgrid::Type type) const
 	{
-		{
-			std::lock_guard<std::mutex> lock(m_waitMutex);
-			m_running = false;
-		}
-		m_wakeup.notify_all();
-		if (m_worker.joinable())
-		{
-			m_worker.join();
-		}
-		m_http->stop();
-		for (auto &stream : m_streams)
-		{
-			if (stream.m_transport)
-			{
-				stream.m_transport->stop();
-			}
-		}
-		if (m_pT)
-		{
-			m_pT->stop();
-		}
+		return source.m_bVisible &&
+		       (type == webselectableoctgrid::Type::Points ? source.m_nP > 0 : source.m_nL > 0);
 	}
 
-	void w_WebSelectableOctGrid::pause()
+	void w_WebSelectableOctGrid::collectCells(const VIEWER_GRID_SOURCE &source,
+	                                          std::vector<uint8_t> &frame, uint32_t id,
+	                                          uint64_t expiry)
 	{
-		m_paused = true;
-	}
-
-	void w_WebSelectableOctGrid::resume()
-	{
-		m_paused = false;
-	}
-
-	void w_WebSelectableOctGrid::updateAllGeometries()
-	{
-		for (auto &stream : m_streams)
+		source.m_pGrid->get(&m_cells, expiry, static_cast<size_t>(source.m_nC));
+		float bounds[6];
+		for (size_t axis = 0; axis < 3; ++axis)
 		{
-			if (stream.m_transport->nClient())
-			{
-				try
-				{
-					publish(stream);
-				}
-				catch (const std::exception &e)
-				{
-					LOG_E(string(webselectableoctgrid::name(stream.m_type)) +
-					      " stream: " + e.what());
-				}
-			}
+			const float center = m_cells.m_header.m_vPorigin[axis];
+			const float half = m_cells.m_header.m_vRootCellSize[axis] * .5f;
+			bounds[axis] = center - half;
+			bounds[axis + 3] = center + half;
 		}
+		const float opacity = std::clamp(source.m_matCol.w(), 0.f, 1.f);
+		webselectableoctgrid::cells(frame, id, opacity, bounds, m_cells);
 	}
 
 	void w_WebSelectableOctGrid::publish(Stream &stream)
@@ -368,35 +366,37 @@ namespace kai
 		stream.m_bPublished = true;
 	}
 
-	void w_WebSelectableOctGrid::collectCells(const VIEWER_GRID_SOURCE &source,
-	                                          std::vector<uint8_t> &frame, uint32_t id,
-	                                          uint64_t expiry)
+	std::string w_WebSelectableOctGrid::hello(webselectableoctgrid::Type type) const
 	{
-		source.m_pGrid->get(&m_cells, expiry, static_cast<size_t>(source.m_nC));
-		float bounds[6];
-		for (size_t axis = 0; axis < 3; ++axis)
+		json j;
+		j["type"] = "hello";
+		j["version"] = webselectableoctgrid::kVersion;
+		j["stream"] = webselectableoctgrid::name(type);
+		j["autoBound"] = m_autoBound;
+		j["showGrid"] = m_showGrid;
+		j["background"] = {m_background.x(), m_background.y(), m_background.z()};
+		j["camera"] = {
+		    {"eye", {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()}},
+		    {"target", {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(), m_camPose.m_vLookAt.z()}},
+		    {"up", {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()}},
+		    {"type", m_camProj.m_type},
+		    {"fov", m_camProj.m_fov},
+		    {"near", std::max(0.001f, m_camProj.m_vNF.x())},
+		    {"far", m_camProj.m_vNF.y() == FLT_MAX ? 1000000.f : m_camProj.m_vNF.y()},
+		    {"lr", {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()}},
+		    {"bt", {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()}}};
+		j["objects"] = json::array();
+		uint32_t id = 0;
+		for (const auto &source : m_sources.m_vGeometry)
 		{
-			const float center = m_cells.m_header.m_vPorigin[axis];
-			const float half = m_cells.m_header.m_vRootCellSize[axis] * .5f;
-			bounds[axis] = center - half;
-			bounds[axis + 3] = center + half;
+			j["objects"].push_back(
+			    {{"id", id++}, {"name", source.m_name}, {"selectableGrid", false}});
 		}
-		const float opacity = std::clamp(source.m_matCol.w(), 0.f, 1.f);
-		webselectableoctgrid::cells(frame, id, opacity, bounds, m_cells);
-	}
-
-	void w_WebSelectableOctGrid::console(void *console)
-	{
-		w_GeometryViewerBase::console(console);
-		if (console)
+		for (const auto &source : m_sources.m_vGrid)
 		{
-			for (const auto &stream : m_streams)
-			{
-				static_cast<w_Console *>(console)->addMsg(
-				    string(webselectableoctgrid::name(stream.m_type)) + " clients: " +
-				    std::to_string(stream.m_transport ? stream.m_transport->nClient() : 0) +
-				    ", frame bytes: " + std::to_string(stream.m_bytes.load()));
-			}
+			j["objects"].push_back(
+			    {{"id", id++}, {"name", source.m_name}, {"selectableGrid", true}});
 		}
+		return j.dump();
 	}
 }

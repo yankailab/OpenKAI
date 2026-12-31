@@ -44,6 +44,16 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	void w_TCPClient::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_IOBase::console(pConsole);
+
+		string msg =
+		    "Peer IP: " + m_strAddr + ":" + i2str(m_port) + ((m_bClient) ? "; Client" : "; Server");
+		(static_cast<w_Console *>(pConsole))->addMsg(msg);
+	}
+
 	bool w_TCPClient::open(void)
 	{
 		std::unique_lock<std::shared_mutex> lock(m_connectionMutex);
@@ -107,21 +117,6 @@ namespace kai
 	void w_TCPClient::close(void)
 	{
 		closeConnection();
-	}
-
-	void w_TCPClient::closeConnection(uint64_t generation)
-	{
-		std::unique_lock<std::shared_mutex> lock(m_connectionMutex);
-		if (generation != 0 && generation != m_connectionGeneration)
-		{
-			return;
-		}
-		if (m_socket >= 0)
-		{
-			::close(m_socket);
-			m_socket = -1;
-		}
-		w_IOBase::close();
 	}
 
 	void w_TCPClient::readPackets(void)
@@ -248,14 +243,19 @@ namespace kai
 		return true;
 	}
 
-	void w_TCPClient::console(void *pConsole)
+	void w_TCPClient::closeConnection(uint64_t generation)
 	{
-		NULL_(pConsole);
-		this->w_IOBase::console(pConsole);
-
-		string msg =
-		    "Peer IP: " + m_strAddr + ":" + i2str(m_port) + ((m_bClient) ? "; Client" : "; Server");
-		(static_cast<w_Console *>(pConsole))->addMsg(msg);
+		std::unique_lock<std::shared_mutex> lock(m_connectionMutex);
+		if (generation != 0 && generation != m_connectionGeneration)
+		{
+			return;
+		}
+		if (m_socket >= 0)
+		{
+			::close(m_socket);
+			m_socket = -1;
+		}
+		w_IOBase::close();
 	}
 
 }

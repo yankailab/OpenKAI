@@ -15,17 +15,17 @@ namespace kai
 
 	struct DEPTH_ROI
 	{
-		string m_configKey;
-		uint8_t m_orientation;
-		Vector4f m_roi = Vector4f::Zero();
-		float m_minD;
-
 		void init(void)
 		{
 			m_minD = 0.0;
 			m_orientation = 0;
 			m_roi.setZero();
 		}
+
+		string m_configKey;
+		uint8_t m_orientation;
+		Vector4f m_roi = Vector4f::Zero();
+		float m_minD;
 	};
 
 	class w_APMavDepthVision : public w_ModuleBase

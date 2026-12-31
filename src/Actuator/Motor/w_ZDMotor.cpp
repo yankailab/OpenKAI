@@ -62,35 +62,6 @@ namespace kai
 		return this->w_ActuatorBase::check();
 	}
 
-	void w_ZDMotor::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			if (!m_bfStatus.b(actuator_ready))
-			{
-				setup();
-			}
-			else
-			{
-				// readStatus();
-				clearAlarm();
-				updateMove();
-			}
-		}
-	}
-
-	void w_ZDMotor::setup(void)
-	{
-		// IF_(!setMode());
-		// IF_(!setAccel());
-		// IF_(!setBrake());
-		// IF_(!power(true));
-
-		m_bfStatus.set(actuator_ready);
-	}
-
 	bool w_ZDMotor::setPower(bool bON)
 	{
 		// IF_F(!check());
@@ -110,18 +81,23 @@ namespace kai
 		return true;
 	}
 
-	void w_ZDMotor::updateMove(void)
-	{
-		IF_(!check());
-
-		setSpeed();
-	}
-
 	bool w_ZDMotor::setMode(void)
 	{
 		IF_F(!check());
 
 		IF_F(m_pMB->writeRegister(m_id, 0x2032, m_iMode) != 1);
+
+		return true;
+	}
+
+	bool w_ZDMotor::setSpeed(void)
+	{
+		IF_F(!check());
+
+		uint16_t v = m_s.getTarget();
+		int16_t d = (v >= 0) ? 1 : 2;
+		IF_F(m_pMB->writeRegister(m_id, 0x2000, d) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2001, abs(v)) != 1);
 
 		return true;
 	}
@@ -146,26 +122,6 @@ namespace kai
 		return true;
 	}
 
-	bool w_ZDMotor::setSpeed(void)
-	{
-		IF_F(!check());
-
-		uint16_t v = m_s.getTarget();
-		int16_t d = (v >= 0) ? 1 : 2;
-		IF_F(m_pMB->writeRegister(m_id, 0x2000, d) != 1);
-		IF_F(m_pMB->writeRegister(m_id, 0x2001, abs(v)) != 1);
-
-		return true;
-	}
-
-	bool w_ZDMotor::stopMove(void)
-	{
-		IF_F(!check());
-
-		IF_F(m_pMB->writeBit(m_id, 3, true) != 1);
-		return true;
-	}
-
 	bool w_ZDMotor::bComplete(void)
 	{
 		IF_F(!check());
@@ -175,6 +131,14 @@ namespace kai
 		IF_F(r != 1);
 
 		return (b == 1) ? true : false;
+	}
+
+	bool w_ZDMotor::stopMove(void)
+	{
+		IF_F(!check());
+
+		IF_F(m_pMB->writeBit(m_id, 3, true) != 1);
+		return true;
 	}
 
 	bool w_ZDMotor::readStatus(void)
@@ -201,6 +165,42 @@ namespace kai
 		IF_F(m_pMB->writeRegister(m_id, 0x2000, 0x07) != 1);
 
 		return true;
+	}
+
+	void w_ZDMotor::setup(void)
+	{
+		// IF_(!setMode());
+		// IF_(!setAccel());
+		// IF_(!setBrake());
+		// IF_(!power(true));
+
+		m_bfStatus.set(actuator_ready);
+	}
+
+	void w_ZDMotor::updateMove(void)
+	{
+		IF_(!check());
+
+		setSpeed();
+	}
+
+	void w_ZDMotor::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			if (!m_bfStatus.b(actuator_ready))
+			{
+				setup();
+			}
+			else
+			{
+				// readStatus();
+				clearAlarm();
+				updateMove();
+			}
+		}
 	}
 
 }

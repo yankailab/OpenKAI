@@ -16,6 +16,12 @@ namespace kai
 	{
 	}
 
+	void d_CANFrameStream::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		d_DataObjStream::console(pConsole);
+	}
+
 	bool d_CANFrameStream::loadConfig(void)
 	{
 		IF_F(!this->d_DataObjStream::loadConfig());
@@ -63,12 +69,6 @@ namespace kai
 		updateTstamp();
 
 		return true;
-	}
-
-	void d_CANFrameStream::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		d_DataObjStream::console(pConsole);
 	}
 
 }

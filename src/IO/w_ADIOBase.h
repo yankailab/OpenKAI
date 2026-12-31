@@ -25,12 +25,6 @@ namespace kai
 
 	struct ADIO_PORT
 	{
-		bool m_bDigital;
-		ADIO_PORT_TYPE m_type;
-		uint16_t m_addr;
-		float m_vW; // value to be written
-		float m_vR; // value read
-
 		void clear(void)
 		{
 			m_bDigital = true;
@@ -73,6 +67,12 @@ namespace kai
 		{
 			return (m_vR > 0.5);
 		}
+
+		bool m_bDigital;
+		ADIO_PORT_TYPE m_type;
+		uint16_t m_addr;
+		float m_vW; // value to be written
+		float m_vR; // value read
 	};
 
 	class w_ADIOBase : public w_ModuleBase

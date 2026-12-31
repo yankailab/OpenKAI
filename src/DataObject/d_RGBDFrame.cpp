@@ -14,6 +14,12 @@ namespace kai
 	{
 	}
 
+	void d_RGBDFrame::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		d_DataObjBase::console(pConsole);
+	}
+
 	void d_RGBDFrame::set(const Mat &rgb, const Mat &depth, uint64_t tStamp)
 	{
 		std::unique_lock lock(m_sMutex);
@@ -28,12 +34,6 @@ namespace kai
 		m_mRGB.copyTo(rgb);
 		m_mD.copyTo(depth);
 		return getTstamp();
-	}
-
-	void d_RGBDFrame::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		d_DataObjBase::console(pConsole);
 	}
 
 }

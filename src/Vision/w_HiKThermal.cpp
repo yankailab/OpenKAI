@@ -43,6 +43,12 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	bool w_HiKThermal::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
 	bool w_HiKThermal::open(void)
 	{
 		IF_F(!check());
@@ -72,6 +78,174 @@ namespace kai
 
 		uvcStreamClose();
 		uvcClose();
+	}
+
+	int w_HiKThermal::usbGetLen(unsigned short wValue)
+	{
+		int r;
+		unsigned char pData[2];
+		int len = 2;
+
+		r = usbCtrlTransfer(kReqTypeGet, kReqGetLen, wValue, 0x0a00, pData, len, 0);
+		OPENKAI_RETURN_IF(r == len, *(reinterpret_cast<unsigned short *>(pData)));
+
+		return -1;
+	}
+
+	int w_HiKThermal::usbGetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
+	{
+		// int r, c = 0;
+		int r;
+
+		r = usbCtrlTransfer(kReqTypeGet, kReqGetCur, wValue, 0x0a00, pData, len, 0);
+		OPENKAI_RETURN_IF(r == len, len);
+
+		return -1;
+	}
+
+	int w_HiKThermal::usbGetErrno(void)
+	{
+		int len;
+		unsigned char pData[4];
+
+		len = usbGetLen(kXUCSIDErrorCode);
+		if (len < 0)
+		{
+			return -1;
+		}
+		if (usbGetCur(kXUCSIDErrorCode, pData, 1) < 0)
+		{
+			return -1;
+		}
+
+		printf("errno = %d\n", pData[0]);
+		return static_cast<int>(pData[0]);
+	}
+
+	int w_HiKThermal::usbSetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
+	{
+		// int r, c = 0;
+		int r;
+
+		r = usbCtrlTransfer(kReqTypeSet, kReqSetCur, wValue, 0x0a00, pData, len, 0);
+		OPENKAI_RETURN_IF(r == len, len);
+
+		return -1;
+	}
+
+	bool w_HiKThermal::usbSetCurFunc(unsigned short csID, unsigned char subID)
+	{
+		int len;
+
+		len = usbGetLen(kXUCSIDCommandSwitch);
+		IF_F(len != 2);
+
+		unsigned char pFunc[2];
+		pFunc[0] = (csID >> 8) & 0xff;
+		pFunc[1] = subID;
+
+		IF_F(usbSetCur(kXUCSIDCommandSwitch, pFunc, 2) < 0);
+
+		return true;
+	}
+
+	int w_HiKThermal::usbSetCurData(unsigned short csID, unsigned char *pB)
+	{
+		int len;
+
+		len = usbGetLen(csID);
+		OPENKAI_RETURN_IF(len < 0, -1);
+
+		OPENKAI_RETURN_IF(usbSetCur(csID, pB, len) < 0, -1);
+
+		return len;
+	}
+
+	int w_HiKThermal::usbGetCurData(unsigned short csID, unsigned char *pB)
+	{
+		int len;
+
+		len = usbGetLen(csID);
+		OPENKAI_RETURN_IF(len < 0, -1);
+
+		OPENKAI_RETURN_IF(usbGetCur(csID, pB, len) < 0, -1);
+
+		return len;
+	}
+
+	int w_HiKThermal::usbCtrlTransfer(unsigned char bmRequestType, unsigned char bRequest,
+	                                  unsigned short wValue, unsigned short wIndex,
+	                                  unsigned char *data, uint16_t wLength, unsigned int timeout)
+	{
+		return libusb_control_transfer(uvc_get_libusb_handle(m_pHandleDev), bmRequestType, bRequest,
+		                               wValue, wIndex,
+									   data, wLength, timeout);
+	}
+
+	bool w_HiKThermal::getProtocolVersion(void)
+	{
+		int len;
+		unsigned char pData[4];
+
+		len = usbGetLen(kXUCSIDProtocolVer);
+		IF_F(len < 0);
+
+		IF_F(usbGetCur(kXUCSIDProtocolVer, pData, len) < 0);
+		printf("\n--- proto version: %s ---\n\n", pData);
+
+		return true;
+	}
+
+	bool w_HiKThermal::setStreamType(unsigned char type)
+	{
+		unsigned char pData[1600] = {0};
+
+		IF_F(!usbSetCurFunc(kXUCSIDThermal, kThermalStreamParam));
+
+		IF_F(usbGetCurData(kXUCSIDThermal, pData) < 0);
+
+		printf("0: chnlid = %d, stream_type = %d\n", pData[0], pData[1]);
+
+		OPENKAI_RETURN_IF(pData[1] == type, true);
+
+		pData[1] = type;
+		IF_F(usbSetCurData(kXUCSIDThermal, pData) < 0);
+
+		usbGetCurData(kXUCSIDThermal, pData);
+		printf("1: chnlid = %d, stream_type = %d\n", pData[0], pData[1]);
+
+		OPENKAI_RETURN_IF(pData[1] == type, true);
+		return false;
+	}
+
+	bool w_HiKThermal::getDeviceInfo(void)
+	{
+		unsigned char pB[1600];
+
+		printf("\n--- starting getDeviceInfo ----\n");
+		IF_F(!usbSetCurFunc(kXUCSIDSystem, kSystemDeviceInfo));
+		IF_F(usbGetCurData(kXUCSIDSystem, pB) < 0);
+
+		uint8_t *ptr = pB;
+		printf("\nfirmwareVersion: %s\n", ptr);
+		ptr += 64;
+		printf("encoderVersion: %s\n", ptr);
+		ptr += 64;
+		printf("hardwareVersion: %s\n", ptr);
+		ptr += 64;
+		printf("deviceName: %s\n", ptr);
+		ptr += 64;
+		printf("protocolVersion: %s\n", ptr);
+		ptr += 4;
+		printf("serialNumber: %s\n\n", ptr);
+
+		char *pFW = reinterpret_cast<char *>(pB);
+		pFW = strstr(pFW, "BUILD");
+		pFW += 6;
+		unsigned int fwVer = static_cast<unsigned int>(strtol(pFW, nullptr, 10));
+		printf("FW ver = %u\n", fwVer);
+
+		return true;
 	}
 
 	bool w_HiKThermal::uvcOpen(void)
@@ -223,12 +397,6 @@ namespace kai
 		NULL_(pMat);
 	}
 
-	bool w_HiKThermal::start(void)
-	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
-	}
-
 	void w_HiKThermal::update(void)
 	{
 		while (m_pT->bRun())
@@ -281,174 +449,6 @@ namespace kai
 				m_pRGBout->set(mC);
 			}
 		}
-	}
-
-	int w_HiKThermal::usbCtrlTransfer(unsigned char bmRequestType, unsigned char bRequest,
-	                                  unsigned short wValue, unsigned short wIndex,
-	                                  unsigned char *data, uint16_t wLength, unsigned int timeout)
-	{
-		return libusb_control_transfer(uvc_get_libusb_handle(m_pHandleDev), bmRequestType, bRequest,
-		                               wValue, wIndex,
-									   data, wLength, timeout);
-	}
-
-	int w_HiKThermal::usbGetLen(unsigned short wValue)
-	{
-		int r;
-		unsigned char pData[2];
-		int len = 2;
-
-		r = usbCtrlTransfer(kReqTypeGet, kReqGetLen, wValue, 0x0a00, pData, len, 0);
-		OPENKAI_RETURN_IF(r == len, *(reinterpret_cast<unsigned short *>(pData)));
-
-		return -1;
-	}
-
-	int w_HiKThermal::usbGetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
-	{
-		// int r, c = 0;
-		int r;
-
-		r = usbCtrlTransfer(kReqTypeGet, kReqGetCur, wValue, 0x0a00, pData, len, 0);
-		OPENKAI_RETURN_IF(r == len, len);
-
-		return -1;
-	}
-
-	int w_HiKThermal::usbGetErrno(void)
-	{
-		int len;
-		unsigned char pData[4];
-
-		len = usbGetLen(kXUCSIDErrorCode);
-		if (len < 0)
-		{
-			return -1;
-		}
-		if (usbGetCur(kXUCSIDErrorCode, pData, 1) < 0)
-		{
-			return -1;
-		}
-
-		printf("errno = %d\n", pData[0]);
-		return static_cast<int>(pData[0]);
-	}
-
-	int w_HiKThermal::usbSetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
-	{
-		// int r, c = 0;
-		int r;
-
-		r = usbCtrlTransfer(kReqTypeSet, kReqSetCur, wValue, 0x0a00, pData, len, 0);
-		OPENKAI_RETURN_IF(r == len, len);
-
-		return -1;
-	}
-
-	bool w_HiKThermal::usbSetCurFunc(unsigned short csID, unsigned char subID)
-	{
-		int len;
-
-		len = usbGetLen(kXUCSIDCommandSwitch);
-		IF_F(len != 2);
-
-		unsigned char pFunc[2];
-		pFunc[0] = (csID >> 8) & 0xff;
-		pFunc[1] = subID;
-
-		IF_F(usbSetCur(kXUCSIDCommandSwitch, pFunc, 2) < 0);
-
-		return true;
-	}
-
-	int w_HiKThermal::usbSetCurData(unsigned short csID, unsigned char *pB)
-	{
-		int len;
-
-		len = usbGetLen(csID);
-		OPENKAI_RETURN_IF(len < 0, -1);
-
-		OPENKAI_RETURN_IF(usbSetCur(csID, pB, len) < 0, -1);
-
-		return len;
-	}
-
-	int w_HiKThermal::usbGetCurData(unsigned short csID, unsigned char *pB)
-	{
-		int len;
-
-		len = usbGetLen(csID);
-		OPENKAI_RETURN_IF(len < 0, -1);
-
-		OPENKAI_RETURN_IF(usbGetCur(csID, pB, len) < 0, -1);
-
-		return len;
-	}
-
-	bool w_HiKThermal::getProtocolVersion(void)
-	{
-		int len;
-		unsigned char pData[4];
-
-		len = usbGetLen(kXUCSIDProtocolVer);
-		IF_F(len < 0);
-
-		IF_F(usbGetCur(kXUCSIDProtocolVer, pData, len) < 0);
-		printf("\n--- proto version: %s ---\n\n", pData);
-
-		return true;
-	}
-
-	bool w_HiKThermal::setStreamType(unsigned char type)
-	{
-		unsigned char pData[1600] = {0};
-
-		IF_F(!usbSetCurFunc(kXUCSIDThermal, kThermalStreamParam));
-
-		IF_F(usbGetCurData(kXUCSIDThermal, pData) < 0);
-
-		printf("0: chnlid = %d, stream_type = %d\n", pData[0], pData[1]);
-
-		OPENKAI_RETURN_IF(pData[1] == type, true);
-
-		pData[1] = type;
-		IF_F(usbSetCurData(kXUCSIDThermal, pData) < 0);
-
-		usbGetCurData(kXUCSIDThermal, pData);
-		printf("1: chnlid = %d, stream_type = %d\n", pData[0], pData[1]);
-
-		OPENKAI_RETURN_IF(pData[1] == type, true);
-		return false;
-	}
-
-	bool w_HiKThermal::getDeviceInfo(void)
-	{
-		unsigned char pB[1600];
-
-		printf("\n--- starting getDeviceInfo ----\n");
-		IF_F(!usbSetCurFunc(kXUCSIDSystem, kSystemDeviceInfo));
-		IF_F(usbGetCurData(kXUCSIDSystem, pB) < 0);
-
-		uint8_t *ptr = pB;
-		printf("\nfirmwareVersion: %s\n", ptr);
-		ptr += 64;
-		printf("encoderVersion: %s\n", ptr);
-		ptr += 64;
-		printf("hardwareVersion: %s\n", ptr);
-		ptr += 64;
-		printf("deviceName: %s\n", ptr);
-		ptr += 64;
-		printf("protocolVersion: %s\n", ptr);
-		ptr += 4;
-		printf("serialNumber: %s\n\n", ptr);
-
-		char *pFW = reinterpret_cast<char *>(pB);
-		pFW = strstr(pFW, "BUILD");
-		pFW += 6;
-		unsigned int fwVer = static_cast<unsigned int>(strtol(pFW, nullptr, 10));
-		printf("FW ver = %u\n", fwVer);
-
-		return true;
 	}
 
 }

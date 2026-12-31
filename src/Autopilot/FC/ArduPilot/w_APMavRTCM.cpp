@@ -58,34 +58,13 @@ namespace kai
 		return this->w_ProtocolBase::check();
 	}
 
-	void w_APMavRTCM::updateW(void)
+	void w_APMavRTCM::console(void *pConsole)
 	{
-		while (m_pT->bRun())
-		{
-			writeMsg();
+		NULL_(pConsole);
+		this->w_RTCMCast::console(pConsole);
 
-			m_pT->sleepT(0);
-		}
-	}
-
-	void w_APMavRTCM::writeMsg(void)
-	{
-		IF_(!check());
-
-		// uint64_t tNow = getTns();
-
-		for (size_t i = 0; i < m_vMsg.size(); i++)
-		{
-			RTCM_MSG *pM = &m_vMsg[i];
-			uint64_t tLr = pM->m_tLastRecv;
-
-			IF_CONT(pM->m_tLastRecv == 0);
-			IF_CONT(pM->m_tLastSent == tLr);
-
-			IF_CONT(!writeMavlink(pM));
-
-			pM->m_tLastSent = tLr;
-		}
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("iSeq = " + i2str(m_iSeq));
 	}
 
 	bool w_APMavRTCM::writeMavlink(RTCM_MSG *pM)
@@ -133,24 +112,23 @@ namespace kai
 		return true;
 	}
 
-	void w_APMavRTCM::updateR(void)
+	void w_APMavRTCM::writeMsg(void)
 	{
-		RTCM_MSG rtcmMsg;
-		rtcmMsg.init();
+		IF_(!check());
 
-		while (m_pTr->bRun())
+		// uint64_t tNow = getTns();
+
+		for (size_t i = 0; i < m_vMsg.size(); i++)
 		{
-			if (readMsg(&rtcmMsg))
-			{
-				handleMsg(rtcmMsg);
-				m_pT->run();
-				rtcmMsg.init();
-				m_nCMDrecv++;
+			RTCM_MSG *pM = &m_vMsg[i];
+			uint64_t tLr = pM->m_tLastRecv;
 
-				continue;
-			}
+			IF_CONT(pM->m_tLastRecv == 0);
+			IF_CONT(pM->m_tLastSent == tLr);
 
-			m_pTr->autoFPS();
+			IF_CONT(!writeMavlink(pM));
+
+			pM->m_tLastSent = tLr;
 		}
 	}
 
@@ -183,13 +161,35 @@ namespace kai
 		m_vMsg.push_back(m);
 	}
 
-	void w_APMavRTCM::console(void *pConsole)
+	void w_APMavRTCM::updateW(void)
 	{
-		NULL_(pConsole);
-		this->w_RTCMCast::console(pConsole);
+		while (m_pT->bRun())
+		{
+			writeMsg();
 
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("iSeq = " + i2str(m_iSeq));
+			m_pT->sleepT(0);
+		}
+	}
+
+	void w_APMavRTCM::updateR(void)
+	{
+		RTCM_MSG rtcmMsg;
+		rtcmMsg.init();
+
+		while (m_pTr->bRun())
+		{
+			if (readMsg(&rtcmMsg))
+			{
+				handleMsg(rtcmMsg);
+				m_pT->run();
+				rtcmMsg.init();
+				m_nCMDrecv++;
+
+				continue;
+			}
+
+			m_pTr->autoFPS();
+		}
 	}
 
 }

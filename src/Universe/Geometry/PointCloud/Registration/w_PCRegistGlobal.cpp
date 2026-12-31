@@ -84,14 +84,21 @@ namespace kai
         return w_ModuleBase::check();
     }
 
-    void w_PCRegistGlobal::update(void)
+    void w_PCRegistGlobal::console(void *pConsole)
     {
-        while (m_pT->bRun())
-        {
-            m_pT->autoFPS();
+        NULL_(pConsole);
+        this->w_ModuleBase::console(pConsole);
+        (static_cast<w_Console *>(pConsole))
+            ->addMsg("Fitness = " + f2str(static_cast<float>(m_rr.fitness_)) +
+                     ", Inliner_rmse = " + f2str(static_cast<float>(m_rr.inlier_rmse_)));
+    }
 
-            updateRegistration();
-        }
+    std::shared_ptr<Feature> w_PCRegistGlobal::preprocess(open3d::geometry::PointCloud &pc)
+    {
+        pc.EstimateNormals(open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNNormal));
+        return ComputeFPFHFeature(
+            pc,
+            open3d::geometry::KDTreeSearchParamHybrid(m_rFeature, m_maxNNFPFH));
     }
 
     void w_PCRegistGlobal::updateRegistration(void)
@@ -120,21 +127,14 @@ namespace kai
         // m_pTf->setTranslationMatrix(m_rr.transformation_);
     }
 
-    std::shared_ptr<Feature> w_PCRegistGlobal::preprocess(open3d::geometry::PointCloud &pc)
+    void w_PCRegistGlobal::update(void)
     {
-        pc.EstimateNormals(open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNNormal));
-        return ComputeFPFHFeature(
-            pc,
-            open3d::geometry::KDTreeSearchParamHybrid(m_rFeature, m_maxNNFPFH));
-    }
+        while (m_pT->bRun())
+        {
+            m_pT->autoFPS();
 
-    void w_PCRegistGlobal::console(void *pConsole)
-    {
-        NULL_(pConsole);
-        this->w_ModuleBase::console(pConsole);
-        (static_cast<w_Console *>(pConsole))
-            ->addMsg("Fitness = " + f2str(static_cast<float>(m_rr.fitness_)) +
-                     ", Inliner_rmse = " + f2str(static_cast<float>(m_rr.inlier_rmse_)));
+            updateRegistration();
+        }
     }
 
 }

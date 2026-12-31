@@ -37,11 +37,6 @@ namespace kai
 
 	struct IMGUI_VIEWER_BOX
 	{
-		UUID128 m_id = 0;
-		Vector3f m_vCenter = Vector3f::Zero();
-		Vector3f m_vSize = Vector3f::Zero();
-		Vector4f m_vC{0, 0, 0, 1};
-
 		template <typename F>
 		void forEachEdge(F draw) const
 		{
@@ -63,6 +58,11 @@ namespace kai
 				}
 			}
 		}
+
+		UUID128 m_id = 0;
+		Vector3f m_vCenter = Vector3f::Zero();
+		Vector3f m_vSize = Vector3f::Zero();
+		Vector4f m_vC{0, 0, 0, 1};
 	};
 
 	struct IMGUI_VIEWER_GEOMETRY
@@ -74,6 +74,10 @@ namespace kai
 	// Render snapshot: values only, no module pointers or source configuration.
 	struct IMGUI_VIEWER_OBJ
 	{
+		const vector<IMGUI_VIEWER_POINT> &points(void) const;
+		const vector<IMGUI_VIEWER_LINE> &lines(void) const;
+		void clearGeometry(void);
+
 		string m_name;
 
 		float m_matPointSize = 2.0;
@@ -83,10 +87,6 @@ namespace kai
 		std::shared_ptr<const IMGUI_VIEWER_GEOMETRY> m_geometry;
 		SELECTABLE_OCTGRID_HEADER m_gridHeader;
 		vector<IMGUI_VIEWER_BOX> m_vBox;
-
-		const vector<IMGUI_VIEWER_POINT> &points(void) const;
-		const vector<IMGUI_VIEWER_LINE> &lines(void) const;
-		void clearGeometry(void);
 	};
 
 	class w_ImGuiSelectableOctGrid : public w_GeometryViewerBase

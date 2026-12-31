@@ -9,10 +9,6 @@ namespace kai
     template <typename T>
     struct RingBuffer
     {
-        T *m_pT = nullptr;
-        int m_nT = 0;
-        int m_iT = 0;
-
         bool alloc(int nP)
         {
             IF_F(nP <= 0);
@@ -90,6 +86,10 @@ namespace kai
 
             return &m_pT[i];
         }
+
+        T *m_pT = nullptr;
+        int m_nT = 0;
+        int m_iT = 0;
     };
 
 }

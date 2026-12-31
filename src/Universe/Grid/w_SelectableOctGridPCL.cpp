@@ -245,11 +245,6 @@ namespace kai
 		return true;
 	}
 
-	bool w_SelectableOctGridPCL::check(void)
-	{
-		return w_ModuleBase::check() && m_pOGPCL && m_pOGPCL->check();
-	}
-
 	bool w_SelectableOctGridPCL::start(void)
 	{
 		IF_F(!check());
@@ -264,18 +259,63 @@ namespace kai
 		}
 	}
 
-	void w_SelectableOctGridPCL::update(void)
+	bool w_SelectableOctGridPCL::check(void)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			if (!m_pT->bRun())
-			{
-				break;
-			}
+		return w_ModuleBase::check() && m_pOGPCL && m_pOGPCL->check();
+	}
 
+	void w_SelectableOctGridPCL::jsonCmd(const json &j, void *pJSONBase)
+	{
+		string cmd;
+		IF_(!jKv(j, "cmd", cmd));
+		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", false}};
+		if (const json *requestId = jK(j, "requestId"))
+		{
+			reply["requestId"] = *requestId;
+		}
+		string error;
+		if (!m_pOGPCL)
+		{
+			error = "No linked w_OctreeGridPCL";
+		}
+		else
+		{
+			// Serialize Apply, Load and Save against updates and one another.
 			std::lock_guard<std::mutex> gridLock(m_pOGPCL->m_gridMutex);
-			updateDrawAssets();
+			if (cmd == "getGridConfig" || cmd == "setGridConfig")
+			{
+				if (cmd == "getGridConfig" || applyGridConfig(j, error))
+				{
+					reply.update(gridConfigJSON());
+				}
+			}
+			else if (cmd == "getCellSelection" || cmd == "setCellSelection")
+			{
+				if (cmd == "getCellSelection" || applyCellSelection(j, error))
+				{
+					reply.update(cellSelectionJSON());
+				}
+			}
+			else if (cmd == "saveConfig")
+			{
+				if (!saveConfigLocked(true))
+				{
+					error = "Saving the grid configuration file failed";
+				}
+			}
+			else
+			{
+				error = "Unsupported selectable grid command";
+			}
+		}
+		reply["bSuccess"] = error.empty();
+		if (!error.empty())
+		{
+			reply["error"] = error;
+		}
+		if (pJSONBase)
+		{
+			static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
 		}
 	}
 
@@ -284,6 +324,33 @@ namespace kai
 		NULL_F(m_pOGPCL);
 		std::lock_guard<std::mutex> gridLock(m_pOGPCL->m_gridMutex);
 		return saveConfigLocked(bExport);
+	}
+
+	int w_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS *pOut, uint64_t tExpire,
+	                                size_t nMaxCells)
+	{
+		OPENKAI_RETURN_IF_NULL(pOut, 0);
+		std::lock_guard<std::mutex> lock(m_cellsMutex);
+		pOut->m_header = m_cells.m_header;
+		const size_t n = bExpired(m_cells.m_header.m_tStamp, tExpire)
+		                     ? 0
+		                     : std::min(nMaxCells, m_cells.m_vCell.size());
+		pOut->m_vCell.assign(m_cells.m_vCell.begin(), m_cells.m_vCell.begin() + n);
+		return static_cast<int>(n);
+	}
+
+	void w_SelectableOctGridPCL::updateDrawAssets(void)
+	{
+		IF_(!check());
+		NULL_(m_pOGPCL->m_pCell);
+
+		// Traverse outside the publication lock so viewers only wait for a swap.
+		m_buildCells.clear();
+		addCellsRecursive(m_pOGPCL->m_pCell, m_nPminBuild, m_buildCells, m_nMaxCells,
+		                  m_bColCellOcc ? &m_vColCellOcc : nullptr);
+		std::lock_guard<std::mutex> lock(m_cellsMutex);
+		m_cells.m_header = gridHeader();
+		m_cells.m_vCell.swap(m_buildCells);
 	}
 
 	bool w_SelectableOctGridPCL::saveConfigLocked(bool bExport)
@@ -311,75 +378,6 @@ namespace kai
 			return false;
 		}
 		return m_pJcfg->saveToFile();
-	}
-
-	json w_SelectableOctGridPCL::gridRootJSON(void) const
-	{
-		json j = json::object();
-		j["vPorigin"] = {json(m_pOGPCL->m_vPorigin.x()).dump(),
-		                 json(m_pOGPCL->m_vPorigin.y()).dump(),
-		                 json(m_pOGPCL->m_vPorigin.z()).dump()};
-		j["vRootCellSize"] = {json(m_pOGPCL->m_vRootCellSize.x()).dump(),
-		                      json(m_pOGPCL->m_vRootCellSize.y()).dump(),
-		                      json(m_pOGPCL->m_vRootCellSize.z()).dump()};
-		return j;
-	}
-
-	json w_SelectableOctGridPCL::gridConfigJSON(void) const
-	{
-		json j = gridRootJSON();
-		j.update({{"dTexpireCell", std::to_string(m_pOGPCL->m_dTexpireCell)},
-		          {"dTexpirePCL", std::to_string(m_pOGPCL->m_dTexpirePCL)},
-		          {"nMaxCells", std::to_string(m_nMaxCells)},
-		          {"nMaxLevel", std::to_string(m_pOGPCL->m_nMaxLevel)},
-		          {"nPminBuild", std::to_string(m_nPminBuild)},
-		          {"nWfilMed", std::to_string(m_pOGPCL->m_nWfilMed)},
-		          {"nWfilAvr", std::to_string(m_pOGPCL->m_nWfilAvr)}});
-		return j;
-	}
-
-	json w_SelectableOctGridPCL::cellSelectionJSON(void)
-	{
-		json j = gridRootJSON();
-		j["nMaxLevel"] = m_pOGPCL->m_nMaxLevel;
-		j["cellIDs"] = m_pOGPCL->selectedCellIDsJSON();
-		j["tStamp"] = std::to_string(getTns());
-		return j;
-	}
-
-	SELECTABLE_OCTGRID_HEADER w_SelectableOctGridPCL::gridHeader(void) const
-	{
-		const auto &origin = m_pOGPCL->m_vPorigin;
-		const auto &size = m_pOGPCL->m_vRootCellSize;
-		return {{origin.x(), origin.y(), origin.z()}, {size.x(), size.y(), size.z()},
-		        static_cast<uint32_t>(m_pOGPCL->m_nMaxLevel), getTns()};
-	}
-
-	void w_SelectableOctGridPCL::updateDrawAssets(void)
-	{
-		IF_(!check());
-		NULL_(m_pOGPCL->m_pCell);
-
-		// Traverse outside the publication lock so viewers only wait for a swap.
-		m_buildCells.clear();
-		addCellsRecursive(m_pOGPCL->m_pCell, m_nPminBuild, m_buildCells, m_nMaxCells,
-		                  m_bColCellOcc ? &m_vColCellOcc : nullptr);
-		std::lock_guard<std::mutex> lock(m_cellsMutex);
-		m_cells.m_header = gridHeader();
-		m_cells.m_vCell.swap(m_buildCells);
-	}
-
-	int w_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS *pOut, uint64_t tExpire,
-	                                size_t nMaxCells)
-	{
-		OPENKAI_RETURN_IF_NULL(pOut, 0);
-		std::lock_guard<std::mutex> lock(m_cellsMutex);
-		pOut->m_header = m_cells.m_header;
-		const size_t n = bExpired(m_cells.m_header.m_tStamp, tExpire)
-		                     ? 0
-		                     : std::min(nMaxCells, m_cells.m_vCell.size());
-		pOut->m_vCell.assign(m_cells.m_vCell.begin(), m_cells.m_vCell.begin() + n);
-		return static_cast<int>(n);
 	}
 
 	bool w_SelectableOctGridPCL::applyGridConfig(const json &j, string &error)
@@ -495,58 +493,60 @@ namespace kai
 		return true;
 	}
 
-	void w_SelectableOctGridPCL::jsonCmd(const json &j, void *pJSONBase)
+	json w_SelectableOctGridPCL::gridRootJSON(void) const
 	{
-		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
-		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", false}};
-		if (const json *requestId = jK(j, "requestId"))
+		json j = json::object();
+		j["vPorigin"] = {json(m_pOGPCL->m_vPorigin.x()).dump(),
+		                 json(m_pOGPCL->m_vPorigin.y()).dump(),
+		                 json(m_pOGPCL->m_vPorigin.z()).dump()};
+		j["vRootCellSize"] = {json(m_pOGPCL->m_vRootCellSize.x()).dump(),
+		                      json(m_pOGPCL->m_vRootCellSize.y()).dump(),
+		                      json(m_pOGPCL->m_vRootCellSize.z()).dump()};
+		return j;
+	}
+
+	json w_SelectableOctGridPCL::gridConfigJSON(void) const
+	{
+		json j = gridRootJSON();
+		j.update({{"dTexpireCell", std::to_string(m_pOGPCL->m_dTexpireCell)},
+		          {"dTexpirePCL", std::to_string(m_pOGPCL->m_dTexpirePCL)},
+		          {"nMaxCells", std::to_string(m_nMaxCells)},
+		          {"nMaxLevel", std::to_string(m_pOGPCL->m_nMaxLevel)},
+		          {"nPminBuild", std::to_string(m_nPminBuild)},
+		          {"nWfilMed", std::to_string(m_pOGPCL->m_nWfilMed)},
+		          {"nWfilAvr", std::to_string(m_pOGPCL->m_nWfilAvr)}});
+		return j;
+	}
+
+	json w_SelectableOctGridPCL::cellSelectionJSON(void)
+	{
+		json j = gridRootJSON();
+		j["nMaxLevel"] = m_pOGPCL->m_nMaxLevel;
+		j["cellIDs"] = m_pOGPCL->selectedCellIDsJSON();
+		j["tStamp"] = std::to_string(getTns());
+		return j;
+	}
+
+	SELECTABLE_OCTGRID_HEADER w_SelectableOctGridPCL::gridHeader(void) const
+	{
+		const auto &origin = m_pOGPCL->m_vPorigin;
+		const auto &size = m_pOGPCL->m_vRootCellSize;
+		return {{origin.x(), origin.y(), origin.z()}, {size.x(), size.y(), size.z()},
+		        static_cast<uint32_t>(m_pOGPCL->m_nMaxLevel), getTns()};
+	}
+
+	void w_SelectableOctGridPCL::update(void)
+	{
+		while (m_pT->bRun())
 		{
-			reply["requestId"] = *requestId;
-		}
-		string error;
-		if (!m_pOGPCL)
-		{
-			error = "No linked w_OctreeGridPCL";
-		}
-		else
-		{
-			// Serialize Apply, Load and Save against updates and one another.
+			m_pT->autoFPS();
+			if (!m_pT->bRun())
+			{
+				break;
+			}
+
 			std::lock_guard<std::mutex> gridLock(m_pOGPCL->m_gridMutex);
-			if (cmd == "getGridConfig" || cmd == "setGridConfig")
-			{
-				if (cmd == "getGridConfig" || applyGridConfig(j, error))
-				{
-					reply.update(gridConfigJSON());
-				}
-			}
-			else if (cmd == "getCellSelection" || cmd == "setCellSelection")
-			{
-				if (cmd == "getCellSelection" || applyCellSelection(j, error))
-				{
-					reply.update(cellSelectionJSON());
-				}
-			}
-			else if (cmd == "saveConfig")
-			{
-				if (!saveConfigLocked(true))
-				{
-					error = "Saving the grid configuration file failed";
-				}
-			}
-			else
-			{
-				error = "Unsupported selectable grid command";
-			}
-		}
-		reply["bSuccess"] = error.empty();
-		if (!error.empty())
-		{
-			reply["error"] = error;
-		}
-		if (pJSONBase)
-		{
-			static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
+			updateDrawAssets();
 		}
 	}
 }

@@ -21,6 +21,27 @@ static void require(bool value, const char *message)
     }
 }
 
+namespace
+{
+    auto fetch(kai::HttpServer &server, std::string target, http::verb method = http::verb::get)
+    {
+        boost::asio::io_context io;
+        boost::beast::tcp_stream stream(io);
+        stream.connect({boost::asio::ip::make_address("127.0.0.1"), server.port()});
+        http::request<http::empty_body> request{method, target, 11};
+        request.set(http::field::host, "localhost");
+        http::write(stream, request);
+        boost::beast::flat_buffer buffer;
+        http::response_parser<http::string_body> parser;
+        if (method == http::verb::head)
+        {
+            parser.skip(true);
+        }
+        http::read(stream, buffer, parser);
+        return parser.release();
+    }
+}
+
 int main()
 {
     const auto dir = fs::temp_directory_path() / ("openkai-http-test-" + std::to_string(getpid()));
@@ -55,47 +76,30 @@ int main()
         mounts.emplace_back("/models", (dir / "models").string());
         const bool started = server.start("127.0.0.1", 0, webRoot.string(), {}, &error, 32, mounts);
         require(started, error.c_str());
-        auto get = [&server](std::string target, http::verb method = http::verb::get)
-        {
-            boost::asio::io_context io;
-            boost::beast::tcp_stream stream(io);
-            stream.connect({boost::asio::ip::make_address("127.0.0.1"), server.port()});
-            http::request<http::empty_body> request{method, target, 11};
-            request.set(http::field::host, "localhost");
-            http::write(stream, request);
-            boost::beast::flat_buffer buffer;
-            http::response_parser<http::string_body> parser;
-            if (method == http::verb::head)
-            {
-                parser.skip(true);
-            }
-            http::read(stream, buffer, parser);
-            return parser.release();
-        };
-        require(get("/").body() == "viewer", "default web root changed");
-        const auto css = get("/common/css/theme.css");
+        require(fetch(server, "/").body() == "viewer", "default web root changed");
+        const auto css = fetch(server, "/common/css/theme.css");
         require(css.result() == http::status::ok && css.body() == "body { color: white; }",
                 "shared CSS mount failed");
         require(css[http::field::content_type] == "text/css; charset=utf-8", "CSS MIME incorrect");
-        require(get("/common/js/theme.js").body() == "export const theme = 'dark';",
+        require(fetch(server, "/common/js/theme.js").body() == "export const theme = 'dark';",
                 "shared JavaScript mount failed");
-        require(get("/common/img/icon.png")[http::field::content_type] == "image/png",
+        require(fetch(server, "/common/img/icon.png")[http::field::content_type] == "image/png",
                 "shared image MIME incorrect");
-        require(get("/common-other").body() == "local asset",
+        require(fetch(server, "/common-other").body() == "local asset",
                 "shared mount prefix boundary failed");
-        require(get("/private.txt").result() == http::status::not_found,
+        require(fetch(server, "/private.txt").result() == http::status::not_found,
                 "shared assets widened web root");
-        const auto model = get("/models/drone/quad.glb?v=1");
+        const auto model = fetch(server, "/models/drone/quad.glb?v=1");
         require(model.result() == http::status::ok && model.body() == "glb-test",
                 "model mount failed");
         require(model[http::field::content_type] == "model/gltf-binary", "GLB MIME incorrect");
-        require(get("/models/decoder.wasm")[http::field::content_type] == "application/wasm",
+        require(fetch(server, "/models/decoder.wasm")[http::field::content_type] == "application/wasm",
                 "WASM MIME incorrect");
-        const auto head = get("/models/drone/quad.glb", http::verb::head);
+        const auto head = fetch(server, "/models/drone/quad.glb", http::verb::head);
         require(head.result() == http::status::ok && head.body().empty() &&
                     head[http::field::content_length] == "8",
                 "HEAD failed");
-        require(get("/models-other").body() == "ordinary root file",
+        require(fetch(server, "/models-other").body() == "ordinary root file",
                 "mount prefix boundary failed");
         for (const auto *target : {"/models/../private.txt", "/models/%2e%2e/private.txt",
                                    "/models/%2e%2e%2fprivate.txt", "/models/escape.txt",
@@ -104,14 +108,14 @@ int main()
                                    "/common/%2e%2e/viewer/test/index.html",
                                    "/common/escape.txt"})
         {
-            require(get(target).result() == http::status::forbidden,
+            require(fetch(server, target).result() == http::status::forbidden,
                     "path escaped configured root");
         }
-        require(get("/models/%00").result() == http::status::bad_request,
+        require(fetch(server, "/models/%00").result() == http::status::bad_request,
                 "invalid encoded path accepted");
-        require(get("/models/missing").result() == http::status::not_found,
+        require(fetch(server, "/models/missing").result() == http::status::not_found,
                 "missing asset response incorrect");
-        require(get("/models/drone/quad.glb", http::verb::post).result() ==
+        require(fetch(server, "/models/drone/quad.glb", http::verb::post).result() ==
                     http::status::method_not_allowed,
                 "mount accepted write");
         server.stop();

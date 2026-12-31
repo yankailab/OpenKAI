@@ -71,15 +71,6 @@ namespace kai
 		return m_pBpStreamout && m_pPCLin && !m_vPacket.empty() && w_ModuleBase::check();
 	}
 
-	void w_PCSend::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			sendPC();
-		}
-	}
-
 	void w_PCSend::sendPC(void)
 	{
 		if (!check())
@@ -135,6 +126,15 @@ namespace kai
 		if (m_tInt > 0)
 		{
 			m_pT->sleepT(m_tInt);
+		}
+	}
+
+	void w_PCSend::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			sendPC();
 		}
 	}
 }

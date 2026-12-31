@@ -50,6 +50,12 @@ namespace kai
 		return w_ModuleBase::check();
 	}
 
+	void w_SATBase::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+	}
+
 	void w_SATBase::clear(void)
 	{
 		m_cnf = "";
@@ -203,12 +209,6 @@ namespace kai
 	int w_SATBase::getNclause(void)
 	{
 		return m_vC.size();
-	}
-
-	void w_SATBase::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
 	}
 
 }

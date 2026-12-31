@@ -83,17 +83,25 @@ namespace kai
 		return true;
 	}
 
-	bool w_DetectorBase::loadModel(void)
-	{
-		return true;
-	}
-
 	bool w_DetectorBase::check(void)
 	{
 		NULL_F(m_pRGBin);
 		NULL_F(m_pBBout);
 
 		return this->w_ModuleBase::check();
+	}
+
+	void w_DetectorBase::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+
+		// w_Console *pC = (w_Console *)pConsole;
+	}
+
+	bool w_DetectorBase::loadModel(void)
+	{
+		return true;
 	}
 
 	int w_DetectorBase::getClassIdx(string &className)
@@ -121,14 +129,6 @@ namespace kai
 		}
 
 		return m_vClass[iClass];
-	}
-
-	void w_DetectorBase::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		// w_Console *pC = (w_Console *)pConsole;
 	}
 
 }

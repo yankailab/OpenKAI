@@ -49,16 +49,6 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_HistEqualize::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			filter();
-		}
-	}
-
 	void w_HistEqualize::filter(void)
 	{
 		Mat mOut;
@@ -84,6 +74,16 @@ namespace kai
 		    mIn, mOut,
 		    COLOR_YCrCb2BGR);
 		m_pRGBout->set(mOut, tStamp);
+	}
+
+	void w_HistEqualize::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			filter();
+		}
 	}
 
 }

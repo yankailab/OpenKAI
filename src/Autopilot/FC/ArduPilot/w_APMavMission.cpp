@@ -64,16 +64,6 @@ namespace kai
 		clearMavlinkCallbacks();
 	}
 
-	void w_APMavMission::clearMavlinkCallbacks(void)
-	{
-		NULL_(m_pMavStreamin);
-
-		m_pMavStreamin->get<MavMissionRequestInt>()->clearCbRecv(sCbMavRecvMissionRequestInt, this);
-		m_pMavStreamin->get<MavMissionAck>()->clearCbRecv(sCbMavRecvMissionAck, this);
-		m_pMavStreamin->get<MavMissionCount>()->clearCbRecv(sCbMavRecvMissionCount, this);
-		m_pMavStreamin->get<MavMissionItemInt>()->clearCbRecv(sCbMavRecvMissionItemInt, this);
-	}
-
 	bool w_APMavMission::check(void)
 	{
 		NULL_F(m_pAP);
@@ -82,15 +72,54 @@ namespace kai
 		return this->w_ModuleBase::check();
 	}
 
-	void w_APMavMission::update(void)
+	void w_APMavMission::console(void *pConsole)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
-			downloadMission();
-			updateMission();
-		}
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("mState = " + i2str(m_mState), 1);
+
+		pC->addMsg("Upload------", 1);
+		pC->addMsg("iMissionUL = " + i2str(m_vMissionUL.size()), 1);
+
+		pC->addMsg("Download----", 1);
+		pC->addMsg("mIdxDL = " + i2str(m_mIdxDL), 1);
+		pC->addMsg("nMissionDL = " + i2str(m_nMissionDL), 1);
+		pC->addMsg("iMissionDL = " + i2str(m_iMissionDL), 1);
+	}
+
+	void w_APMavMission::clearMission(void)
+	{
+		m_vMissionDL.clear();
+		m_mIdxDL = -1;
+	}
+
+	// Download
+	void w_APMavMission::downloadMission(void)
+	{
+		IF_(m_mState == apMission_DL_missionRequestList);
+		IF_(m_mState == apMission_DL_missionCount);
+		IF_(m_mState == apMission_DL_missionRequestInt);
+		IF_(m_mState == apMission_DL_missionAck);
+
+		m_mState = apMission_DL_missionRequestList;
+	}
+
+	// Upload
+	void w_APMavMission::uploadMission(void)
+	{
+		// TODO:
+	}
+
+	void w_APMavMission::clearMavlinkCallbacks(void)
+	{
+		NULL_(m_pMavStreamin);
+
+		m_pMavStreamin->get<MavMissionRequestInt>()->clearCbRecv(sCbMavRecvMissionRequestInt, this);
+		m_pMavStreamin->get<MavMissionAck>()->clearCbRecv(sCbMavRecvMissionAck, this);
+		m_pMavStreamin->get<MavMissionCount>()->clearCbRecv(sCbMavRecvMissionCount, this);
+		m_pMavStreamin->get<MavMissionItemInt>()->clearCbRecv(sCbMavRecvMissionItemInt, this);
 	}
 
 	void w_APMavMission::updateMission(void)
@@ -158,16 +187,15 @@ namespace kai
 		}
 	}
 
-	void w_APMavMission::clearMission(void)
+	void w_APMavMission::update(void)
 	{
-		m_vMissionDL.clear();
-		m_mIdxDL = -1;
-	}
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
 
-	// Upload
-	void w_APMavMission::uploadMission(void)
-	{
-		// TODO:
+			downloadMission();
+			updateMission();
+		}
 	}
 
 	void w_APMavMission::sendMissionCount(void)
@@ -215,17 +243,6 @@ namespace kai
 		mavlink_mission_request_list_t d{};
 		// d.mission_type = ;
 		m_pAP->getMavlinkStream()->add<MavMissionRequestList>(d);
-	}
-
-	// Download
-	void w_APMavMission::downloadMission(void)
-	{
-		IF_(m_mState == apMission_DL_missionRequestList);
-		IF_(m_mState == apMission_DL_missionCount);
-		IF_(m_mState == apMission_DL_missionRequestInt);
-		IF_(m_mState == apMission_DL_missionAck);
-
-		m_mState = apMission_DL_missionRequestList;
 	}
 
 	void w_APMavMission::cbMavRecvMissionCount(void *pMsg)
@@ -324,23 +341,6 @@ namespace kai
 
 		mavlink_mission_item_reached_t d{};
 		m_pAP->getMavlinkStream()->add<MavMissionItemReached>(d);
-	}
-
-	void w_APMavMission::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("mState = " + i2str(m_mState), 1);
-
-		pC->addMsg("Upload------", 1);
-		pC->addMsg("iMissionUL = " + i2str(m_vMissionUL.size()), 1);
-
-		pC->addMsg("Download----", 1);
-		pC->addMsg("mIdxDL = " + i2str(m_mIdxDL), 1);
-		pC->addMsg("nMissionDL = " + i2str(m_nMissionDL), 1);
-		pC->addMsg("iMissionDL = " + i2str(m_iMissionDL), 1);
 	}
 
 }

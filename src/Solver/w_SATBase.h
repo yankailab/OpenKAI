@@ -17,8 +17,6 @@ namespace kai
 {
 	struct BOOLEAN_VAR
 	{
-		int8_t m_v = 0; // 0/1 = true/false
-
 		void assign(int v)
 		{
 			m_v = v;
@@ -28,12 +26,12 @@ namespace kai
 		{
 			return m_v;
 		}
+
+		int8_t m_v = 0; // 0/1 = true/false
 	};
 
 	struct SAT_CLAUSE
 	{
-		vector<int> m_vL; // var index from 1, +/- sign = negation
-
 		void clear(void)
 		{
 			m_vL.clear();
@@ -51,6 +49,8 @@ namespace kai
 
 			return m_vL[i];
 		}
+
+		vector<int> m_vL; // var index from 1, +/- sign = negation
 	};
 
 	class w_SATBase : public w_ModuleBase

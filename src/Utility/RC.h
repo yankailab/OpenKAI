@@ -12,20 +12,6 @@ namespace kai
 
 	struct RC_CHANNEL
 	{
-		uint8_t m_iChan = 0;
-
-		uint16_t m_rawL = 500;
-		uint16_t m_rawM = 1500;
-		uint16_t m_rawH = 2500;
-		uint16_t m_raw = m_rawM;
-		uint16_t m_rawDz = 1;
-		float m_bH;
-		float m_bL;
-		float m_v = 0.5; // normalized to 0.0 ~ 1.0
-
-		vector<int> m_vDiv;
-		int m_i = 0;
-
 		void update(void)
 		{
 			m_bH = m_rawH - m_rawM;
@@ -84,6 +70,20 @@ namespace kai
 		{
 			return m_i;
 		}
+
+		uint8_t m_iChan = 0;
+
+		uint16_t m_rawL = 500;
+		uint16_t m_rawM = 1500;
+		uint16_t m_rawH = 2500;
+		uint16_t m_raw = m_rawM;
+		uint16_t m_rawDz = 1;
+		float m_bH;
+		float m_bL;
+		float m_v = 0.5; // normalized to 0.0 ~ 1.0
+
+		vector<int> m_vDiv;
+		int m_i = 0;
 	};
 
 }

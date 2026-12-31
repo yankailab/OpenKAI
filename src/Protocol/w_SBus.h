@@ -23,19 +23,6 @@ namespace kai
 {
 	struct SBUS_FRAME
 	{
-		int m_iB;
-		int m_nBframe = kSBusBufferSize;
-		uint8_t m_pB[kSBusBufferSize];
-
-		uint8_t m_flag;
-		bool m_bLostFrame;
-		bool m_bFailSafe;
-		bool m_bCh17;
-		bool m_bCh18;
-		RC_CHANNEL m_pRC[kSBusChannels];
-		uint64_t m_timeOutNsec = kNsPerSec;
-		uint64_t m_tLastRecv;
-
 		void clear(void)
 		{
 			m_iB = 0;
@@ -180,6 +167,19 @@ namespace kai
 
 			m_pB[34] = checksum(&m_pB[1], 33);
 		}
+
+		int m_iB;
+		int m_nBframe = kSBusBufferSize;
+		uint8_t m_pB[kSBusBufferSize];
+
+		uint8_t m_flag;
+		bool m_bLostFrame;
+		bool m_bFailSafe;
+		bool m_bCh17;
+		bool m_bCh18;
+		RC_CHANNEL m_pRC[kSBusChannels];
+		uint64_t m_timeOutNsec = kNsPerSec;
+		uint64_t m_tLastRecv;
 	};
 
 	class w_SBus : public w_ProtocolBase

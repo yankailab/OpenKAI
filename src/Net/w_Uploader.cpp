@@ -62,59 +62,23 @@ namespace kai
 		return this->w_FileBase::check();
 	}
 
-	void w_Uploader::update(void)
+	void w_Uploader::console(void *pConsole)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			updateFileList();
-			updateUpload();
-		}
-	}
-
-	void w_Uploader::updateFileList(void)
-	{
-		vector<string> vFile;
-		IF_(!getDirFileList(m_dir, &vFile, &m_vExt));
-
-		for (string f : vFile)
-		{
-			addFile(f);
-		}
-	}
-
-	void w_Uploader::updateUpload(void)
-	{
+		NULL_(pConsole);
+		this->w_FileBase::console(pConsole);
 		IF_(!check());
 
-		while (!m_vFiles.empty())
-		{
-			m_fName = m_vFiles.back();
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("Uploading: " + m_fName);
+	}
 
-			bool bR;
-			switch (m_method)
-			{
-			case uploader_http:
-				bR = uploadByHttp(m_url, m_fName);
-				break;
+	bool w_Uploader::addFile(const string &fName)
+	{
+		IF_F(fName.empty());
+		OPENKAI_RETURN_IF(bFileInList(fName), true);
 
-			case uploader_curl:
-				bR = uploadByCurl(m_fName);
-				break;
-			}
-
-			if (bR && m_bRemoveAfterUpload)
-			{
-				// upload success
-				LOG_I("Uploaded: " + m_fName);
-				string cmd = "rm " + m_fName;
-				system(cmd.c_str());
-				m_vFiles.pop_back();
-			}
-
-			m_fName = "";
-		}
+		m_vFiles.push_back(fName);
+		return true;
 	}
 
 	bool w_Uploader::uploadByCurl(const string &fName)
@@ -179,15 +143,6 @@ namespace kai
 		return true;
 	}
 
-	bool w_Uploader::addFile(const string &fName)
-	{
-		IF_F(fName.empty());
-		OPENKAI_RETURN_IF(bFileInList(fName), true);
-
-		m_vFiles.push_back(fName);
-		return true;
-	}
-
 	bool w_Uploader::bFileInList(const string &fName)
 	{
 		for (string f : m_vFiles)
@@ -198,14 +153,59 @@ namespace kai
 		return false;
 	}
 
-	void w_Uploader::console(void *pConsole)
+	void w_Uploader::updateFileList(void)
 	{
-		NULL_(pConsole);
-		this->w_FileBase::console(pConsole);
+		vector<string> vFile;
+		IF_(!getDirFileList(m_dir, &vFile, &m_vExt));
+
+		for (string f : vFile)
+		{
+			addFile(f);
+		}
+	}
+
+	void w_Uploader::updateUpload(void)
+	{
 		IF_(!check());
 
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("Uploading: " + m_fName);
+		while (!m_vFiles.empty())
+		{
+			m_fName = m_vFiles.back();
+
+			bool bR;
+			switch (m_method)
+			{
+			case uploader_http:
+				bR = uploadByHttp(m_url, m_fName);
+				break;
+
+			case uploader_curl:
+				bR = uploadByCurl(m_fName);
+				break;
+			}
+
+			if (bR && m_bRemoveAfterUpload)
+			{
+				// upload success
+				LOG_I("Uploaded: " + m_fName);
+				string cmd = "rm " + m_fName;
+				system(cmd.c_str());
+				m_vFiles.pop_back();
+			}
+
+			m_fName = "";
+		}
+	}
+
+	void w_Uploader::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			updateFileList();
+			updateUpload();
+		}
 	}
 
 }

@@ -43,14 +43,6 @@ namespace kai
         return m_pT->startThread(getUpdate, this);
     }
 
-    void w_CamCalib::update(void)
-    {
-        IF_(m_path.empty());
-
-        calibRGB(m_path.c_str());
-        exit(0);
-    }
-
     bool w_CamCalib::calibRGB(const char *pPath)
     {
         vector<vector<Point3f>> vvPobj; // 3D points for each checkerboard image
@@ -130,5 +122,13 @@ namespace kai
     Mat w_CamCalib::mD(void)
     {
         return m_mD;
+    }
+
+    void w_CamCalib::update(void)
+    {
+        IF_(m_path.empty());
+
+        calibRGB(m_path.c_str());
+        exit(0);
     }
 }

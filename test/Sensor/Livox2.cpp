@@ -280,15 +280,6 @@ namespace
 
     struct DriverFixture
     {
-        JsonCfg m_config;
-        d_PCLStream m_cloud;
-        d_IMUStream m_imu;
-        w_Livox2 m_driver;
-        uint16_t m_commandPort;
-        uint16_t m_statePort;
-        uint16_t m_pointPort;
-        uint16_t m_imuPort;
-
         explicit DriverFixture(uint16_t queryPort, const char *hostIP = "0.0.0.0")
         {
             // Reserve all ports together so the kernel cannot choose one twice.
@@ -308,6 +299,15 @@ namespace
             assert(m_driver.loadConfig());
             Access::outputs(m_driver, m_cloud, m_imu);
         }
+
+        JsonCfg m_config;
+        d_PCLStream m_cloud;
+        d_IMUStream m_imu;
+        w_Livox2 m_driver;
+        uint16_t m_commandPort;
+        uint16_t m_statePort;
+        uint16_t m_pointPort;
+        uint16_t m_imuPort;
     };
 
     template <class Predicate>

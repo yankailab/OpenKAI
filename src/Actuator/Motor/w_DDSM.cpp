@@ -14,6 +14,51 @@ namespace kai
 		return id >= 1 && id <= 253 && id != 0xC8;
 	}
 
+	static string validateDDSM(const json &config)
+	{
+		if (!config.is_object())
+		{
+			return "Expected config";
+		}
+
+		struct Limit
+		{
+			string m_key;
+			int m_min;
+			int m_max;
+		};
+
+		static const Limit limits[] = {
+		    {"s", -330, 330}, {"c", -32767, 32767}, {"p", 0, 32767},
+									   {"a", 0, 255}, {"b", 0, 1}};
+		for (const auto &limit : limits)
+		{
+			const json *target = jK(config, limit.m_key + "Target");
+			const json *range = jK(config, limit.m_key + "Range");
+			if (target &&
+			    (!target->is_number_integer() || *target < limit.m_min || *target > limit.m_max))
+			{
+				return "Invalid DDSM target: " + limit.m_key;
+			}
+			if (range && (!range->is_array() || range->size() != 2 || (*range)[0] < limit.m_min ||
+			              (*range)[1] > limit.m_max))
+			{
+				return "Range exceeds DDSM limits: " + limit.m_key;
+			}
+		}
+		const json *origin = jK(config, "pOrigin");
+		if (origin && (!origin->is_number_integer() || *origin < 0 || *origin > 32767))
+		{
+			return "Position origin must be in 0–32767";
+		}
+		const json *timeout = jK(config, "tCmdTimeoutNs");
+		if (timeout && (*timeout < 250 * kNsPerMs || *timeout > 5 * kNsPerSec))
+		{
+			return "Command timeout must be 250–5000 ms";
+		}
+		return "";
+	}
+
 	w_DDSM::w_DDSM()
 	{
 		m_id = 1;
@@ -132,374 +177,63 @@ namespace kai
 		return m_pBpStreamout && w_ActuatorBase::check();
 	}
 
-	bool w_DDSM::connected(void)
+	void w_DDSM::console(void *pConsole)
 	{
-		return m_tFeedback && getTns() - m_tFeedback < kNsPerSec;
-	}
-
-	uint64_t w_DDSM::serialGeneration(void)
-	{
-#ifdef WITH_IO
-		if (m_pSerial)
+		NULL_(pConsole);
+		std::lock_guard lock(m_actuatorMutex);
+		w_ActuatorBase::console(pConsole);
+		if (m_pBpStreamin)
 		{
-			return m_pSerial->openGeneration();
-		}
-#endif
-		return 1; // Standalone packet streams have no serial connection to monitor.
-	}
-
-	bool w_DDSM::outputReady(bool allowNoFeedback)
-	{
-		if (!serialGeneration() || bAlarm() || m_bfSet.b(actuator_setMode) || m_findID || m_tFindID)
-		{
-			return false;
-		}
-		// A received mode mismatch must never be treated as missing feedback.
-		return connected() ? m_feedbackMode == m_mode : allowNoFeedback && m_mode != ddsm_pos;
-	}
-
-	void w_DDSM::sendMode(void)
-	{
-		sendFrame(
-		    {static_cast<uint8_t>(m_id), 0xA0, 0, 0, 0, 0, 0, 0, 0, static_cast<uint8_t>(m_mode)});
-	}
-
-	void w_DDSM::sendFrame(vector<uint8_t> data)
-	{
-		if (data[1] != 0xA0)
-		{
-			data[9] = crc8Maxim(data.data(), 9);
-			m_query = data[1] == 0x74;
-		}
-		m_tRequest = getTns();
-		m_pBpStreamout->add({{data, m_tRequest}});
-	}
-
-	void w_DDSM::setOutput(int16_t value, bool brake)
-	{
-		const bool speed = m_mode == ddsm_speed;
-		// If a current-mode switch is lost, limit acceleration in the default speed loop.
-		const bool unconfirmedCurrent =
-		    m_mode == ddsm_current && value && m_allowNoFeedback && !connected();
-		uint8_t ramp = 0;
-		if (speed)
-		{
-			ramp = static_cast<uint8_t>(std::clamp(m_a.getTarget(), 0.f, 255.f));
-		}
-		else if (unconfirmedCurrent)
-		{
-			ramp = 255;
-		}
-		const uint8_t hold = speed && brake ? 0xFF : 0;
-		sendFrame(
-		    {static_cast<uint8_t>(m_id), 0x64, static_cast<uint8_t>(value >> 8),
-		           static_cast<uint8_t>(value), 0, 0, ramp, hold, 0, 0});
-	}
-
-	void w_DDSM::stopOutput(bool brake)
-	{
-		move(false);
-		if (m_driving || brake)
-		{
-			// Zero in position mode means move to the zero angle. Exit that loop instead.
-			if (m_mode == ddsm_pos || (connected() && m_feedbackMode == ddsm_pos))
+			auto *pC = static_cast<w_Console *>(pConsole);
+			if (m_standalone)
 			{
-				m_mode = ddsm_speed;
-				sendMode();
-				m_tFeedback = 0;
+				pC->addMsg(m_driving ? "Standalone output active" : "Standalone waiting for serial",
+				           1);
 			}
-			else
-			{
-				const int repeats = m_allowNoFeedback ? 3 : 1;
-				for (int i = 0; i < repeats; ++i)
-				{
-					setOutput(0, brake);
-				}
-			}
+			pC->addMsg(connected()
+			               ? "Mode: " + i2str(m_feedbackMode) + " Error: " + i2str(m_errorCode)
+			               : "Waiting for motor feedback",
+			           1);
 		}
-		m_driving = false;
-		m_allowNoFeedback = false;
-		m_standalone = false;
 	}
 
-	void w_DDSM::update(void)
+	void w_DDSM::jsonCmd(const json &j, void *pJSONBase)
 	{
-		while (m_pT->bRun())
+#ifdef WITH_PROTOCOL
+		string cmd;
+		if (!pJSONBase || !jKv(j, "cmd", cmd))
 		{
-			m_pT->autoFPS();
-			if (!m_pT->bRun())
-			{
-				break;
-			}
+			return;
+		}
+		json reply;
+		{
 			std::lock_guard lock(m_actuatorMutex);
-			// The serial worker may start after the actuator. Bind once, never rearm on reconnect.
-			if (m_standalone && !m_txGeneration)
+			reply = actuatorReply(j, motorCommand(cmd, j));
+			json &status = reply["status"];
+			status["connected"] = connected();
+			const bool ready = outputReady(false);
+			status["ready"] = ready;
+			if (m_pSerial)
 			{
-				m_txGeneration = serialGeneration();
-				if (!m_txGeneration)
-				{
-					continue;
-				}
+				status["serialOpen"] = serialGeneration() != 0;
 			}
-			const uint8_t id = m_id;
-			const uint64_t now = getTns();
-			// Leave one serial cycle between the last addressed query and discovery.
-			if (m_findID)
-			{
-				m_findID = false;
-				m_tFindID = now;
-				sendFrame({0xC8, 0x64, 0, 0, 0, 0, 0, 0, 0, 0});
-				continue;
-			}
-			if (m_tFindID && now - m_tFindID < kNsPerSec / 2)
-			{
-				continue;
-			}
-			m_tFindID = 0;
-			if (m_bfSet.b(actuator_setID, true))
-			{
-				for (int i = 0; i < 5; i++)
-				{
-					sendFrame({0xAA, 0x55, 0x53, id, 0, 0, 0, 0, 0, 0});
-				}
-				continue;
-			}
-			if (m_bfSet.b(actuator_setMode, true))
-			{
-				sendMode();
-				continue;
-			}
-
-			// A linked serial port keeps viewer controls active even with no receive stream.
-			// Legacy output-only streams without this link are driven by their parent.
-			if (m_pBpStreamin || m_pSerial)
-			{
-				if (!m_bfSet.b(actuator_power) || !m_bfSet.b(actuator_move) ||
-				    !outputReady(m_allowNoFeedback) || (!m_standalone && bCmdTimeout()) ||
-				    (m_pSerial && m_txGeneration != serialGeneration()))
-				{
-					if (m_driving || m_bfSet.b(actuator_move))
-					{
-						stopOutput();
-						power(false);
-					}
-					else if (m_pBpStreamin && m_ieReadStatus.update(now))
-					{
-						sendFrame({id, 0x74, 0, 0, 0, 0, 0, 0, 0, 0});
-					}
-					continue;
-				}
-			}
-			if (!m_ieSendCMD.update(now))
-			{
-				continue;
-			}
-			if (m_allowNoFeedback && !connected())
-			{
-				// Reassert the requested loop before each unconfirmed target.
-				sendMode();
-			}
-			if (m_mode == ddsm_speed)
-			{
-				setOutput(std::clamp(m_s.getTarget(), -330.f, 330.f), m_b.getTarget() > 0);
-			}
-			else if (m_mode == ddsm_current)
-			{
-				setOutput(std::clamp(m_c.getTarget(), -32767.f, 32767.f));
-			}
-			else if (m_mode == ddsm_pos)
-			{
-				setOutput(std::clamp(m_p.getTarget(), 0.f, 32767.f));
-			}
-			++m_txCount;
-			m_driving = true;
+			status["txReady"] = outputReady(true);
+			status["txActive"] = m_driving;
+			status["txCount"] = m_txCount;
+			status["rxCount"] = m_rxCount;
+			status["rxBytes"] = m_rxBytes;
+			status["allowNoFeedback"] = m_allowNoFeedback;
+			status["standaloneNoFeedback"] = m_standalone;
+			status["mode"] = m_feedbackMode;
+			status["findingID"] = m_findID || m_tFindID;
+			status["complete"] = ready && m_mode == ddsm_pos && bComplete();
+			status["temperature"] = m_temperature;
+			status["errorCode"] = m_errorCode;
+			status["ageMs"] =
+			    m_tFeedback ? static_cast<int64_t>((getTns() - m_tFeedback) / kNsPerMs) : -1;
 		}
-		std::lock_guard lock(m_actuatorMutex);
-		stopOutput();
-		power(false);
-#ifdef WITH_IO
-		// The serial writer is asynchronous. Let it consume the final zero before teardown.
-		if (m_pSerial && m_txGeneration && m_tRequest)
-		{
-			m_pSerial->waitForWrite(m_tRequest, m_txGeneration);
-		}
+		static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
 #endif
-	}
-
-	void w_DDSM::updateR(void)
-	{
-		while (m_pTr->bRun())
-		{
-			m_pTr->autoFPS();
-			readCMD();
-		}
-	}
-
-	void w_DDSM::readCMD(void)
-	{
-		vector<BYTE_PACKET> packets;
-		m_pBpStreamin->get(packets, m_tLastPacket);
-		std::lock_guard lock(m_actuatorMutex);
-		for (const BYTE_PACKET &packet : packets)
-		{
-			m_tLastPacket = packet.m_tStamp;
-			m_rxBytes += packet.m_vB.size();
-			if (m_findID || (!m_driving && packet.m_tStamp < m_tRequest))
-			{
-				continue;
-			}
-			m_rx.insert(m_rx.end(), packet.m_vB.begin(), packet.m_vB.end());
-			size_t offset = 0;
-			while (offset + kDDSMCommandBytes <= m_rx.size())
-			{
-				uint8_t *data = m_rx.data() + offset;
-				if ((!m_tFindID && data[0] != m_id) || !validID(data[0]) ||
-				    data[1] < ddsm_current || data[1] > ddsm_pos || crc8Maxim(data, 9) != data[9])
-				{
-					++offset;
-					continue;
-				}
-
-				++m_rxCount;
-				m_id = data[0];
-				m_tFindID = 0;
-				m_tFeedback = packet.m_tStamp;
-				m_feedbackMode = data[1];
-				m_c.set(static_cast<int16_t>(data[2] << 8 | data[3]));
-				m_s.set(static_cast<int16_t>(data[4] << 8 | data[5]));
-				// DDSM115 uses the same reply header for 0x74 queries and 0x64 drive commands.
-				if (m_query)
-				{
-					m_temperature = data[6];
-					m_p.set(std::round(data[7] * 32767.f / 255.f));
-				}
-				else
-				{
-					m_p.set(data[6] << 8 | data[7]);
-				}
-				m_errorCode = data[8];
-				m_bfStatus.clearAll();
-				m_bfStatus.set(m_errorCode ? actuator_alarm : actuator_ready);
-				if (m_s.get() != 0)
-				{
-					m_bfStatus.set(actuator_moving);
-				}
-				// A later frame in this batch must not mask a fault or conflicting mode.
-				if (m_driving && (m_errorCode || m_feedbackMode != m_mode))
-				{
-					stopOutput();
-					power(false);
-				}
-				offset += kDDSMCommandBytes;
-			}
-			m_rx.erase(m_rx.begin(), m_rx.begin() + offset);
-		}
-	}
-
-	static string validateDDSM(const json &config)
-	{
-		if (!config.is_object())
-		{
-			return "Expected config";
-		}
-
-		struct Limit
-		{
-			string m_key;
-			int m_min;
-			int m_max;
-		};
-
-		static const Limit limits[] = {
-		    {"s", -330, 330}, {"c", -32767, 32767}, {"p", 0, 32767},
-									   {"a", 0, 255}, {"b", 0, 1}};
-		for (const auto &limit : limits)
-		{
-			const json *target = jK(config, limit.m_key + "Target");
-			const json *range = jK(config, limit.m_key + "Range");
-			if (target &&
-			    (!target->is_number_integer() || *target < limit.m_min || *target > limit.m_max))
-			{
-				return "Invalid DDSM target: " + limit.m_key;
-			}
-			if (range && (!range->is_array() || range->size() != 2 || (*range)[0] < limit.m_min ||
-			              (*range)[1] > limit.m_max))
-			{
-				return "Range exceeds DDSM limits: " + limit.m_key;
-			}
-		}
-		const json *origin = jK(config, "pOrigin");
-		if (origin && (!origin->is_number_integer() || *origin < 0 || *origin > 32767))
-		{
-			return "Position origin must be in 0–32767";
-		}
-		const json *timeout = jK(config, "tCmdTimeoutNs");
-		if (timeout && (*timeout < 250 * kNsPerMs || *timeout > 5 * kNsPerSec))
-		{
-			return "Command timeout must be 250–5000 ms";
-		}
-		return "";
-	}
-
-	string w_DDSM::addressCommand(const string &cmd, const json &j)
-	{
-		if (m_bfSet.b(actuator_power))
-		{
-			return "Disable output before changing motor ID";
-		}
-		if (cmd != "selectID" && (!j.contains("singleMotor") || j["singleMotor"] != true))
-		{
-			return "Confirm only one motor is connected";
-		}
-		if (cmd == "setID" && !connected())
-		{
-			return "Find a motor before writing its ID";
-		}
-		if (cmd == "findID")
-		{
-			m_findID = true;
-		}
-		else
-		{
-			const json *id = jK(j, "id");
-			if (!id || !id->is_number_integer() || *id < 1 || *id > 253 || !validID(id->get<int>()))
-			{
-				return "Use ID 1–253, excluding 200";
-			}
-			m_id = id->get<int>();
-			if (cmd == "setID")
-			{
-				setBitFlag(actuator_setID);
-			}
-		}
-		m_rx.clear();
-		m_tFeedback = 0;
-		m_temperature = -1;
-		m_bfStatus.clearAll();
-		return "";
-	}
-
-	string w_DDSM::startMove(const json &j, bool allowNoFeedback)
-	{
-		if (!j.contains("on") || j["on"] != true || (j.contains("mode") && j["mode"] != m_mode))
-		{
-			return "Check the move flag and selected mode";
-		}
-		if (const json *target = jK(j, "target"))
-		{
-			// Install the selected target and start in the same critical section.
-			ACTUATOR_V *values[] = {nullptr, &m_c, &m_s, &m_p};
-			ACTUATOR_V *value = values[m_mode];
-			if (!target->is_number_integer() || *target < value->m_vRange.x() ||
-			    *target > value->m_vRange.y())
-			{
-				return "Target outside the configured limits";
-			}
-			value->setTarget(target->get<float>());
-		}
-		m_allowNoFeedback = allowNoFeedback && m_mode != ddsm_pos;
-		move(true);
-		return "";
 	}
 
 	string w_DDSM::motorCommand(const string &cmd, const json &j)
@@ -623,62 +357,328 @@ namespace kai
 		return actuatorCommand(cmd, j);
 	}
 
-	void w_DDSM::jsonCmd(const json &j, void *pJSONBase)
+	string w_DDSM::addressCommand(const string &cmd, const json &j)
 	{
-#ifdef WITH_PROTOCOL
-		string cmd;
-		if (!pJSONBase || !jKv(j, "cmd", cmd))
+		if (m_bfSet.b(actuator_power))
 		{
-			return;
+			return "Disable output before changing motor ID";
 		}
-		json reply;
+		if (cmd != "selectID" && (!j.contains("singleMotor") || j["singleMotor"] != true))
 		{
-			std::lock_guard lock(m_actuatorMutex);
-			reply = actuatorReply(j, motorCommand(cmd, j));
-			json &status = reply["status"];
-			status["connected"] = connected();
-			const bool ready = outputReady(false);
-			status["ready"] = ready;
-			if (m_pSerial)
+			return "Confirm only one motor is connected";
+		}
+		if (cmd == "setID" && !connected())
+		{
+			return "Find a motor before writing its ID";
+		}
+		if (cmd == "findID")
+		{
+			m_findID = true;
+		}
+		else
+		{
+			const json *id = jK(j, "id");
+			if (!id || !id->is_number_integer() || *id < 1 || *id > 253 || !validID(id->get<int>()))
 			{
-				status["serialOpen"] = serialGeneration() != 0;
+				return "Use ID 1–253, excluding 200";
 			}
-			status["txReady"] = outputReady(true);
-			status["txActive"] = m_driving;
-			status["txCount"] = m_txCount;
-			status["rxCount"] = m_rxCount;
-			status["rxBytes"] = m_rxBytes;
-			status["allowNoFeedback"] = m_allowNoFeedback;
-			status["standaloneNoFeedback"] = m_standalone;
-			status["mode"] = m_feedbackMode;
-			status["findingID"] = m_findID || m_tFindID;
-			status["complete"] = ready && m_mode == ddsm_pos && bComplete();
-			status["temperature"] = m_temperature;
-			status["errorCode"] = m_errorCode;
-			status["ageMs"] =
-			    m_tFeedback ? static_cast<int64_t>((getTns() - m_tFeedback) / kNsPerMs) : -1;
+			m_id = id->get<int>();
+			if (cmd == "setID")
+			{
+				setBitFlag(actuator_setID);
+			}
 		}
-		static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
+		m_rx.clear();
+		m_tFeedback = 0;
+		m_temperature = -1;
+		m_bfStatus.clearAll();
+		return "";
+	}
+
+	string w_DDSM::startMove(const json &j, bool allowNoFeedback)
+	{
+		if (!j.contains("on") || j["on"] != true || (j.contains("mode") && j["mode"] != m_mode))
+		{
+			return "Check the move flag and selected mode";
+		}
+		if (const json *target = jK(j, "target"))
+		{
+			// Install the selected target and start in the same critical section.
+			ACTUATOR_V *values[] = {nullptr, &m_c, &m_s, &m_p};
+			ACTUATOR_V *value = values[m_mode];
+			if (!target->is_number_integer() || *target < value->m_vRange.x() ||
+			    *target > value->m_vRange.y())
+			{
+				return "Target outside the configured limits";
+			}
+			value->setTarget(target->get<float>());
+		}
+		m_allowNoFeedback = allowNoFeedback && m_mode != ddsm_pos;
+		move(true);
+		return "";
+	}
+
+	bool w_DDSM::connected(void)
+	{
+		return m_tFeedback && getTns() - m_tFeedback < kNsPerSec;
+	}
+
+	bool w_DDSM::outputReady(bool allowNoFeedback)
+	{
+		if (!serialGeneration() || bAlarm() || m_bfSet.b(actuator_setMode) || m_findID || m_tFindID)
+		{
+			return false;
+		}
+		// A received mode mismatch must never be treated as missing feedback.
+		return connected() ? m_feedbackMode == m_mode : allowNoFeedback && m_mode != ddsm_pos;
+	}
+
+	uint64_t w_DDSM::serialGeneration(void)
+	{
+#ifdef WITH_IO
+		if (m_pSerial)
+		{
+			return m_pSerial->openGeneration();
+		}
+#endif
+		return 1; // Standalone packet streams have no serial connection to monitor.
+	}
+
+	void w_DDSM::sendMode(void)
+	{
+		sendFrame(
+		    {static_cast<uint8_t>(m_id), 0xA0, 0, 0, 0, 0, 0, 0, 0, static_cast<uint8_t>(m_mode)});
+	}
+
+	void w_DDSM::sendFrame(vector<uint8_t> data)
+	{
+		if (data[1] != 0xA0)
+		{
+			data[9] = crc8Maxim(data.data(), 9);
+			m_query = data[1] == 0x74;
+		}
+		m_tRequest = getTns();
+		m_pBpStreamout->add({{data, m_tRequest}});
+	}
+
+	void w_DDSM::setOutput(int16_t value, bool brake)
+	{
+		const bool speed = m_mode == ddsm_speed;
+		// If a current-mode switch is lost, limit acceleration in the default speed loop.
+		const bool unconfirmedCurrent =
+		    m_mode == ddsm_current && value && m_allowNoFeedback && !connected();
+		uint8_t ramp = 0;
+		if (speed)
+		{
+			ramp = static_cast<uint8_t>(std::clamp(m_a.getTarget(), 0.f, 255.f));
+		}
+		else if (unconfirmedCurrent)
+		{
+			ramp = 255;
+		}
+		const uint8_t hold = speed && brake ? 0xFF : 0;
+		sendFrame(
+		    {static_cast<uint8_t>(m_id), 0x64, static_cast<uint8_t>(value >> 8),
+		           static_cast<uint8_t>(value), 0, 0, ramp, hold, 0, 0});
+	}
+
+	void w_DDSM::stopOutput(bool brake)
+	{
+		move(false);
+		if (m_driving || brake)
+		{
+			// Zero in position mode means move to the zero angle. Exit that loop instead.
+			if (m_mode == ddsm_pos || (connected() && m_feedbackMode == ddsm_pos))
+			{
+				m_mode = ddsm_speed;
+				sendMode();
+				m_tFeedback = 0;
+			}
+			else
+			{
+				const int repeats = m_allowNoFeedback ? 3 : 1;
+				for (int i = 0; i < repeats; ++i)
+				{
+					setOutput(0, brake);
+				}
+			}
+		}
+		m_driving = false;
+		m_allowNoFeedback = false;
+		m_standalone = false;
+	}
+
+	void w_DDSM::readCMD(void)
+	{
+		vector<BYTE_PACKET> packets;
+		m_pBpStreamin->get(packets, m_tLastPacket);
+		std::lock_guard lock(m_actuatorMutex);
+		for (const BYTE_PACKET &packet : packets)
+		{
+			m_tLastPacket = packet.m_tStamp;
+			m_rxBytes += packet.m_vB.size();
+			if (m_findID || (!m_driving && packet.m_tStamp < m_tRequest))
+			{
+				continue;
+			}
+			m_rx.insert(m_rx.end(), packet.m_vB.begin(), packet.m_vB.end());
+			size_t offset = 0;
+			while (offset + kDDSMCommandBytes <= m_rx.size())
+			{
+				uint8_t *data = m_rx.data() + offset;
+				if ((!m_tFindID && data[0] != m_id) || !validID(data[0]) ||
+				    data[1] < ddsm_current || data[1] > ddsm_pos || crc8Maxim(data, 9) != data[9])
+				{
+					++offset;
+					continue;
+				}
+
+				++m_rxCount;
+				m_id = data[0];
+				m_tFindID = 0;
+				m_tFeedback = packet.m_tStamp;
+				m_feedbackMode = data[1];
+				m_c.set(static_cast<int16_t>(data[2] << 8 | data[3]));
+				m_s.set(static_cast<int16_t>(data[4] << 8 | data[5]));
+				// DDSM115 uses the same reply header for 0x74 queries and 0x64 drive commands.
+				if (m_query)
+				{
+					m_temperature = data[6];
+					m_p.set(std::round(data[7] * 32767.f / 255.f));
+				}
+				else
+				{
+					m_p.set(data[6] << 8 | data[7]);
+				}
+				m_errorCode = data[8];
+				m_bfStatus.clearAll();
+				m_bfStatus.set(m_errorCode ? actuator_alarm : actuator_ready);
+				if (m_s.get() != 0)
+				{
+					m_bfStatus.set(actuator_moving);
+				}
+				// A later frame in this batch must not mask a fault or conflicting mode.
+				if (m_driving && (m_errorCode || m_feedbackMode != m_mode))
+				{
+					stopOutput();
+					power(false);
+				}
+				offset += kDDSMCommandBytes;
+			}
+			m_rx.erase(m_rx.begin(), m_rx.begin() + offset);
+		}
+	}
+
+	void w_DDSM::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			if (!m_pT->bRun())
+			{
+				break;
+			}
+			std::lock_guard lock(m_actuatorMutex);
+			// The serial worker may start after the actuator. Bind once, never rearm on reconnect.
+			if (m_standalone && !m_txGeneration)
+			{
+				m_txGeneration = serialGeneration();
+				if (!m_txGeneration)
+				{
+					continue;
+				}
+			}
+			const uint8_t id = m_id;
+			const uint64_t now = getTns();
+			// Leave one serial cycle between the last addressed query and discovery.
+			if (m_findID)
+			{
+				m_findID = false;
+				m_tFindID = now;
+				sendFrame({0xC8, 0x64, 0, 0, 0, 0, 0, 0, 0, 0});
+				continue;
+			}
+			if (m_tFindID && now - m_tFindID < kNsPerSec / 2)
+			{
+				continue;
+			}
+			m_tFindID = 0;
+			if (m_bfSet.b(actuator_setID, true))
+			{
+				for (int i = 0; i < 5; i++)
+				{
+					sendFrame({0xAA, 0x55, 0x53, id, 0, 0, 0, 0, 0, 0});
+				}
+				continue;
+			}
+			if (m_bfSet.b(actuator_setMode, true))
+			{
+				sendMode();
+				continue;
+			}
+
+			// A linked serial port keeps viewer controls active even with no receive stream.
+			// Legacy output-only streams without this link are driven by their parent.
+			if (m_pBpStreamin || m_pSerial)
+			{
+				if (!m_bfSet.b(actuator_power) || !m_bfSet.b(actuator_move) ||
+				    !outputReady(m_allowNoFeedback) || (!m_standalone && bCmdTimeout()) ||
+				    (m_pSerial && m_txGeneration != serialGeneration()))
+				{
+					if (m_driving || m_bfSet.b(actuator_move))
+					{
+						stopOutput();
+						power(false);
+					}
+					else if (m_pBpStreamin && m_ieReadStatus.update(now))
+					{
+						sendFrame({id, 0x74, 0, 0, 0, 0, 0, 0, 0, 0});
+					}
+					continue;
+				}
+			}
+			if (!m_ieSendCMD.update(now))
+			{
+				continue;
+			}
+			if (m_allowNoFeedback && !connected())
+			{
+				// Reassert the requested loop before each unconfirmed target.
+				sendMode();
+			}
+			if (m_mode == ddsm_speed)
+			{
+				setOutput(std::clamp(m_s.getTarget(), -330.f, 330.f), m_b.getTarget() > 0);
+			}
+			else if (m_mode == ddsm_current)
+			{
+				setOutput(std::clamp(m_c.getTarget(), -32767.f, 32767.f));
+			}
+			else if (m_mode == ddsm_pos)
+			{
+				setOutput(std::clamp(m_p.getTarget(), 0.f, 32767.f));
+			}
+			++m_txCount;
+			m_driving = true;
+		}
+		std::lock_guard lock(m_actuatorMutex);
+		stopOutput();
+		power(false);
+#ifdef WITH_IO
+		// The serial writer is asynchronous. Let it consume the final zero before teardown.
+		if (m_pSerial && m_txGeneration && m_tRequest)
+		{
+			m_pSerial->waitForWrite(m_tRequest, m_txGeneration);
+		}
 #endif
 	}
 
-	void w_DDSM::console(void *pConsole)
+	void w_DDSM::updateR(void)
 	{
-		NULL_(pConsole);
-		std::lock_guard lock(m_actuatorMutex);
-		w_ActuatorBase::console(pConsole);
-		if (m_pBpStreamin)
+		while (m_pTr->bRun())
 		{
-			auto *pC = static_cast<w_Console *>(pConsole);
-			if (m_standalone)
-			{
-				pC->addMsg(m_driving ? "Standalone output active" : "Standalone waiting for serial",
-				           1);
-			}
-			pC->addMsg(connected()
-			               ? "Mode: " + i2str(m_feedbackMode) + " Error: " + i2str(m_errorCode)
-			               : "Waiting for motor feedback",
-			           1);
+			m_pTr->autoFPS();
+			readCMD();
 		}
 	}
 }

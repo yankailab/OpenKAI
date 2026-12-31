@@ -55,6 +55,12 @@ namespace kai
 		return true;
 	}
 
+	void w_WebSocket::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_IOBase::console(pConsole);
+	}
+
 	d_BytePacketStream *w_WebSocket::getBytePacketStreamIn(void)
 	{
 		return m_pBpStreamin;
@@ -63,12 +69,6 @@ namespace kai
 	d_BytePacketStream *w_WebSocket::getBytePacketStreamOut(void)
 	{
 		return m_pBpStreamout;
-	}
-
-	void w_WebSocket::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_IOBase::console(pConsole);
 	}
 
 }

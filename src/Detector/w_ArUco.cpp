@@ -55,14 +55,11 @@ namespace kai
 		return this->w_DetectorBase::check();
 	}
 
-	void w_ArUco::update(void)
+	void w_ArUco::console(void *pConsole)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			detect();
-		}
+		NULL_(pConsole);
+		this->w_DetectorBase::console(pConsole);
+		IF_(!check());
 	}
 
 	void w_ArUco::detect(void)
@@ -125,11 +122,14 @@ namespace kai
 		m_pBBout->add(vBB, tStamp);
 	}
 
-	void w_ArUco::console(void *pConsole)
+	void w_ArUco::update(void)
 	{
-		NULL_(pConsole);
-		this->w_DetectorBase::console(pConsole);
-		IF_(!check());
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			detect();
+		}
 	}
 
 }

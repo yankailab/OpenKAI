@@ -102,15 +102,174 @@ namespace kai
 		return this->w_AutopilotBase::check();
 	}
 
-	void w_APMavBase::update(void)
+	void w_APMavBase::console(void *pConsole)
 	{
-		while (m_pT->bRun())
+		NULL_(pConsole);
+		this->w_AutopilotBase::console(pConsole);
+		NULL_(m_pMavStreamin);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		const auto &position = m_pMavStreamin->get<MavLocalPositionNED>()->get();
+		const auto &heartbeat = m_pMavStreamin->get<MavHeartbeat>()->get();
+		const auto &imu = m_pMavStreamin->get<MavRawIMU>()->get();
+
+		pC->addMsg("-Local Pos-", 1);
+		pC->addMsg("\tx=\t" + f2str(position.x) +
+					   "\ty=\t" + f2str(position.y) +
+					   "\tz=\t" + f2str(position.z),
+		           1);
+
+		pC->addMsg("-System-", 1);
+		pC->addMsg("\tstatus=\t" + i2str(heartbeat.system_status));
+
+		pC->addMsg("-Sensor-", 1);
+		pC->addMsg("\txAcc=\t" + i2str(static_cast<int32_t>(imu.xacc)) + "\tyAcc=\t" +
+		               i2str(static_cast<int32_t>(imu.yacc)) + "\tzAcc=\t" +
+		               i2str(static_cast<int32_t>(imu.zacc)),
+		           1);
+		pC->addMsg("\txGyro=\t" + i2str(static_cast<int32_t>(imu.xgyro)) + "\tyGyro=\t" +
+		               i2str(static_cast<int32_t>(imu.ygyro)) + "\tzGyro=\t" +
+		               i2str(static_cast<int32_t>(imu.zgyro)),
+		           1);
+		pC->addMsg("\txMag=\t" + i2str(static_cast<int32_t>(imu.xmag)) + "\tyMag=\t" +
+		               i2str(static_cast<int32_t>(imu.ymag)) + "\tzMag=\t" +
+		               i2str(static_cast<int32_t>(imu.zmag)),
+		           1);
+	}
+
+	void w_APMavBase::jsonCmd(const json &j, void *pJSONBase)
+	{
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
+		string cmd;
+		IF_(!jKv(j, "cmd", cmd));
+
+		if (cmd == "setArm")
 		{
-			m_pT->autoFPS();
+			bool bArm = false;
+			jKv(j, "bArm", bArm);
 
-			updateApMavRecv();
+			NULL_(pJb);
+			json jr = json::object();
+			jr["cmd"] = "setArm";
+			jr["bSuccess"] = true;
+			pJb->sendJson(jr);
+		}
+	}
 
-			updateApMavSend();
+	AP_MODE w_APMavBase::getMode(void)
+	{
+		return m_modeFC;
+	}
+
+	AP_ARM w_APMavBase::getArm(void)
+	{
+		return m_armFC;
+	}
+
+	void w_APMavBase::setCustomMode(int32_t m)
+	{
+		m_customMode = m;
+	}
+
+	int32_t w_APMavBase::getCustomMode(void)
+	{
+		return m_customModeFC;
+	}
+
+	d_MavlinkStream *w_APMavBase::getMavlinkStream(void)
+	{
+		return m_pMavStreamin;
+	}
+
+	int w_APMavBase::getMyType(void)
+	{
+		return m_myType;
+	}
+
+	uint8_t w_APMavBase::getMySysID(void)
+	{
+		return m_mySysID;
+	}
+
+	uint8_t w_APMavBase::getMyComID(void)
+	{
+		return m_myComID;
+	}
+
+	uint8_t w_APMavBase::getTargetSysID(void)
+	{
+		return m_targetSysID;
+	}
+
+	uint8_t w_APMavBase::getTargetComID(void)
+	{
+		return m_targetComID;
+	}
+
+	void w_APMavBase::setMount(AP_MOUNT &m)
+	{
+		IF_(!check());
+
+		m_pMavStreamin->add<MavMountControl>(m.m_control);
+		m_pMavStreamin->add<MavMountConfigure>(m.m_config);
+
+		mavlink_param_set_t message{};
+		message.param_type = MAV_PARAM_TYPE_INT8;
+		string id;
+
+		message.param_value = m.m_config.stab_pitch;
+		id = "MNT_STAB_TILT";
+		strcpy(message.param_id, id.c_str());
+		m_pMavStreamin->add<MavParamSet>(message);
+
+		message.param_value = m.m_config.stab_roll;
+		id = "MNT_STAB_ROLL";
+		strcpy(message.param_id, id.c_str());
+		m_pMavStreamin->add<MavParamSet>(message);
+	}
+
+	int w_APMavBase::getGPSFixType(void)
+	{
+		return m_gpsFixType;
+	}
+
+	int w_APMavBase::getGPSHAcc(void)
+	{
+		return m_gpsHacc;
+	}
+
+	void w_APMavBase::updateApMavSend(void)
+	{
+		IF_(!check());
+
+		if (m_armFC != m_arm)
+		{
+			m_pMavStreamin->clComponentArmDisarm(m_arm == apArm_arm);
+		}
+
+		if (m_customModeFC != m_customMode)
+		{
+			mavlink_set_mode_t message{};
+			message.base_mode = MAV_MODE_FLAG_CUSTOM_MODE_ENABLED;
+			message.custom_mode = m_customMode;
+			m_pMavStreamin->add<MavSetMode>(message);
+		}
+
+		uint64_t tNow = getTns();
+
+		// Send Heartbeat
+		if (m_ieSendHB.update(tNow))
+		{
+			mavlink_heartbeat_t heartbeat{};
+			heartbeat.type = m_myType;
+			heartbeat.autopilot = MAV_AUTOPILOT_INVALID;
+			heartbeat.system_status = MAV_STATE_ACTIVE;
+			m_pMavStreamin->add<MavHeartbeat>(heartbeat);
+		}
+
+		if (m_ieSendMsgInt.update(tNow))
+		{
+			m_pMavStreamin->sendSetMsgInterval();
 		}
 	}
 
@@ -183,174 +342,15 @@ namespace kai
 		}
 	}
 
-	void w_APMavBase::updateApMavSend(void)
+	void w_APMavBase::update(void)
 	{
-		IF_(!check());
-
-		if (m_armFC != m_arm)
+		while (m_pT->bRun())
 		{
-			m_pMavStreamin->clComponentArmDisarm(m_arm == apArm_arm);
-		}
+			m_pT->autoFPS();
 
-		if (m_customModeFC != m_customMode)
-		{
-			mavlink_set_mode_t message{};
-			message.base_mode = MAV_MODE_FLAG_CUSTOM_MODE_ENABLED;
-			message.custom_mode = m_customMode;
-			m_pMavStreamin->add<MavSetMode>(message);
-		}
+			updateApMavRecv();
 
-		uint64_t tNow = getTns();
-
-		// Send Heartbeat
-		if (m_ieSendHB.update(tNow))
-		{
-			mavlink_heartbeat_t heartbeat{};
-			heartbeat.type = m_myType;
-			heartbeat.autopilot = MAV_AUTOPILOT_INVALID;
-			heartbeat.system_status = MAV_STATE_ACTIVE;
-			m_pMavStreamin->add<MavHeartbeat>(heartbeat);
-		}
-
-		if (m_ieSendMsgInt.update(tNow))
-		{
-			m_pMavStreamin->sendSetMsgInterval();
-		}
-	}
-
-	AP_MODE w_APMavBase::getMode(void)
-	{
-		return m_modeFC;
-	}
-
-	AP_ARM w_APMavBase::getArm(void)
-	{
-		return m_armFC;
-	}
-
-	void w_APMavBase::setCustomMode(int32_t m)
-	{
-		m_customMode = m;
-	}
-
-	int32_t w_APMavBase::getCustomMode(void)
-	{
-		return m_customModeFC;
-	}
-
-	void w_APMavBase::setMount(AP_MOUNT &m)
-	{
-		IF_(!check());
-
-		m_pMavStreamin->add<MavMountControl>(m.m_control);
-		m_pMavStreamin->add<MavMountConfigure>(m.m_config);
-
-		mavlink_param_set_t message{};
-		message.param_type = MAV_PARAM_TYPE_INT8;
-		string id;
-
-		message.param_value = m.m_config.stab_pitch;
-		id = "MNT_STAB_TILT";
-		strcpy(message.param_id, id.c_str());
-		m_pMavStreamin->add<MavParamSet>(message);
-
-		message.param_value = m.m_config.stab_roll;
-		id = "MNT_STAB_ROLL";
-		strcpy(message.param_id, id.c_str());
-		m_pMavStreamin->add<MavParamSet>(message);
-	}
-
-	int w_APMavBase::getGPSFixType(void)
-	{
-		return m_gpsFixType;
-	}
-
-	int w_APMavBase::getGPSHAcc(void)
-	{
-		return m_gpsHacc;
-	}
-
-	d_MavlinkStream *w_APMavBase::getMavlinkStream(void)
-	{
-		return m_pMavStreamin;
-	}
-
-	int w_APMavBase::getMyType(void)
-	{
-		return m_myType;
-	}
-
-	uint8_t w_APMavBase::getMySysID(void)
-	{
-		return m_mySysID;
-	}
-
-	uint8_t w_APMavBase::getMyComID(void)
-	{
-		return m_myComID;
-	}
-
-	uint8_t w_APMavBase::getTargetSysID(void)
-	{
-		return m_targetSysID;
-	}
-
-	uint8_t w_APMavBase::getTargetComID(void)
-	{
-		return m_targetComID;
-	}
-
-	void w_APMavBase::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_AutopilotBase::console(pConsole);
-		NULL_(m_pMavStreamin);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		const auto &position = m_pMavStreamin->get<MavLocalPositionNED>()->get();
-		const auto &heartbeat = m_pMavStreamin->get<MavHeartbeat>()->get();
-		const auto &imu = m_pMavStreamin->get<MavRawIMU>()->get();
-
-		pC->addMsg("-Local Pos-", 1);
-		pC->addMsg("\tx=\t" + f2str(position.x) +
-					   "\ty=\t" + f2str(position.y) +
-					   "\tz=\t" + f2str(position.z),
-		           1);
-
-		pC->addMsg("-System-", 1);
-		pC->addMsg("\tstatus=\t" + i2str(heartbeat.system_status));
-
-		pC->addMsg("-Sensor-", 1);
-		pC->addMsg("\txAcc=\t" + i2str(static_cast<int32_t>(imu.xacc)) + "\tyAcc=\t" +
-		               i2str(static_cast<int32_t>(imu.yacc)) + "\tzAcc=\t" +
-		               i2str(static_cast<int32_t>(imu.zacc)),
-		           1);
-		pC->addMsg("\txGyro=\t" + i2str(static_cast<int32_t>(imu.xgyro)) + "\tyGyro=\t" +
-		               i2str(static_cast<int32_t>(imu.ygyro)) + "\tzGyro=\t" +
-		               i2str(static_cast<int32_t>(imu.zgyro)),
-		           1);
-		pC->addMsg("\txMag=\t" + i2str(static_cast<int32_t>(imu.xmag)) + "\tyMag=\t" +
-		               i2str(static_cast<int32_t>(imu.ymag)) + "\tzMag=\t" +
-		               i2str(static_cast<int32_t>(imu.zmag)),
-		           1);
-	}
-
-	void w_APMavBase::jsonCmd(const json &j, void *pJSONBase)
-	{
-		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
-		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
-
-		if (cmd == "setArm")
-		{
-			bool bArm = false;
-			jKv(j, "bArm", bArm);
-
-			NULL_(pJb);
-			json jr = json::object();
-			jr["cmd"] = "setArm";
-			jr["bSuccess"] = true;
-			pJb->sendJson(jr);
+			updateApMavSend();
 		}
 	}
 

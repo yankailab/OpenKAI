@@ -79,11 +79,6 @@ namespace kai
 		return true;
 	}
 
-	bool w_WebMavlinkStream::check()
-	{
-		return m_pMavStreamin && w_ModuleBase::check();
-	}
-
 	bool w_WebMavlinkStream::start()
 	{
 		IF_F(m_running || !check());
@@ -112,6 +107,55 @@ namespace kai
 			return false;
 		}
 		return true;
+	}
+
+	bool w_WebMavlinkStream::check()
+	{
+		return m_pMavStreamin && w_ModuleBase::check();
+	}
+
+	void w_WebMavlinkStream::stop()
+	{
+		{
+			std::lock_guard<std::mutex> lock(m_waitMutex);
+			m_running = false;
+		}
+		m_wakeup.notify_all();
+		if (m_worker.joinable())
+		{
+			m_worker.join();
+		}
+		m_http->stop();
+		if (m_transport)
+		{
+			m_transport->stop();
+		}
+		if (m_pT)
+		{
+			m_pT->stop();
+		}
+	}
+
+	void w_WebMavlinkStream::pause()
+	{
+		m_paused = true;
+	}
+
+	void w_WebMavlinkStream::resume()
+	{
+		m_paused = false;
+	}
+
+	void w_WebMavlinkStream::console(void *pConsole)
+	{
+		w_ModuleBase::console(pConsole);
+		if (pConsole)
+		{
+			static_cast<w_Console *>(pConsole)->addMsg(
+			    "MAVLink clients: " +
+			std::to_string(m_transport ? m_transport->nClient() : 0) +
+			    ", frame bytes: " + std::to_string(m_frameBytes.load()));
+		}
 	}
 
 	void w_WebMavlinkStream::update()
@@ -181,49 +225,5 @@ namespace kai
 		auto frame = std::make_shared<std::vector<uint8_t>>(payload.begin(), payload.end());
 		m_frameBytes = frame->size();
 		m_transport->publish(frame);
-	}
-
-	void w_WebMavlinkStream::stop()
-	{
-		{
-			std::lock_guard<std::mutex> lock(m_waitMutex);
-			m_running = false;
-		}
-		m_wakeup.notify_all();
-		if (m_worker.joinable())
-		{
-			m_worker.join();
-		}
-		m_http->stop();
-		if (m_transport)
-		{
-			m_transport->stop();
-		}
-		if (m_pT)
-		{
-			m_pT->stop();
-		}
-	}
-
-	void w_WebMavlinkStream::pause()
-	{
-		m_paused = true;
-	}
-
-	void w_WebMavlinkStream::resume()
-	{
-		m_paused = false;
-	}
-
-	void w_WebMavlinkStream::console(void *pConsole)
-	{
-		w_ModuleBase::console(pConsole);
-		if (pConsole)
-		{
-			static_cast<w_Console *>(pConsole)->addMsg(
-			    "MAVLink clients: " +
-			std::to_string(m_transport ? m_transport->nClient() : 0) +
-			    ", frame bytes: " + std::to_string(m_frameBytes.load()));
-		}
 	}
 }

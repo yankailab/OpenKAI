@@ -191,6 +191,63 @@ namespace kai
         return true;
     }
 
+    bool w_YOLO26DepthEstONNX::start(void)
+    {
+        IF_F(!check());
+        IF_F(m_pT->bRun() || (m_pTpp && m_pTpp->bRun()));
+        if (m_bPCL || m_bPCLRGB)
+        {
+            NULL_F(m_pTpp);
+            if (!m_pTpp->startThread(getTPP, this))
+            {
+                stop();
+                return false;
+            }
+        }
+        if (!m_pT->startThread(getUpdate, this))
+        {
+            stop();
+            return false;
+        }
+        return true;
+    }
+
+    void w_YOLO26DepthEstONNX::stop(void)
+    {
+        // Do not use check(): partial initialization must also be stoppable.
+        if (m_pT)
+        {
+            m_pT->stop();
+        }
+        {
+            std::lock_guard<std::mutex> lock(m_mtxPCL);
+            if (m_pTpp)
+            {
+                m_pTpp->stop();
+            }
+        }
+        m_cvPCL.notify_all();
+        if (m_pT)
+        {
+            m_pT->join();
+        }
+        if (m_pTpp)
+        {
+            m_pTpp->join();
+        }
+
+        std::lock_guard<std::mutex> lock(m_mtxPCL);
+        m_pendingRGB.release();
+        m_pendingDepth.release();
+        m_pendingStamp = 0;
+    }
+
+    bool w_YOLO26DepthEstONNX::check(void)
+    {
+        return m_pSession && m_pRGBin && m_pDout &&
+               (!(m_bPCL || m_bPCLRGB) || m_pPCLout) && w_ModuleBase::check();
+    }
+
     bool w_YOLO26DepthEstONNX::loadModel(void)
     {
         m_pSession.reset();
@@ -254,103 +311,13 @@ namespace kai
         return true;
     }
 
-    bool w_YOLO26DepthEstONNX::start(void)
+    void w_YOLO26DepthEstONNX::console(void *pConsole)
     {
-        IF_F(!check());
-        IF_F(m_pT->bRun() || (m_pTpp && m_pTpp->bRun()));
-        if (m_bPCL || m_bPCLRGB)
-        {
-            NULL_F(m_pTpp);
-            if (!m_pTpp->startThread(getTPP, this))
-            {
-                stop();
-                return false;
-            }
-        }
-        if (!m_pT->startThread(getUpdate, this))
-        {
-            stop();
-            return false;
-        }
-        return true;
-    }
-
-    void w_YOLO26DepthEstONNX::stop(void)
-    {
-        // Do not use check(): partial initialization must also be stoppable.
-        if (m_pT)
-        {
-            m_pT->stop();
-        }
-        {
-            std::lock_guard<std::mutex> lock(m_mtxPCL);
-            if (m_pTpp)
-            {
-                m_pTpp->stop();
-            }
-        }
-        m_cvPCL.notify_all();
-        if (m_pT)
-        {
-            m_pT->join();
-        }
+        NULL_(pConsole);
+        w_DetectorBase::console(pConsole);
         if (m_pTpp)
         {
-            m_pTpp->join();
-        }
-
-        std::lock_guard<std::mutex> lock(m_mtxPCL);
-        m_pendingRGB.release();
-        m_pendingDepth.release();
-        m_pendingStamp = 0;
-    }
-
-    w_Thread *w_YOLO26DepthEstONNX::getThread(const string &name)
-    {
-        if (name == "threadPP")
-        {
-            return m_pTpp;
-        }
-        return w_DetectorBase::getThread(name);
-    }
-
-    bool w_YOLO26DepthEstONNX::check(void)
-    {
-        return m_pSession && m_pRGBin && m_pDout &&
-               (!(m_bPCL || m_bPCLRGB) || m_pPCLout) && w_ModuleBase::check();
-    }
-
-    void w_YOLO26DepthEstONNX::update(void)
-    {
-        while (m_pT->bRun())
-        {
-            m_pT->autoFPS();
-
-            detect();
-        }
-    }
-
-    void w_YOLO26DepthEstONNX::detect(void)
-    {
-        IF_(!check());
-
-        Mat input;
-        const uint64_t stamp = m_pRGBin->get(input);
-        IF_(!stamp || stamp == m_tLastInput || input.empty());
-
-        m_tLastInput = stamp;
-        Mat depth;
-        IF_(!estimateDepth(input, depth));
-
-        // Publish depth immediately; cloud generation overlaps the next inference.
-        m_pDout->set(input, depth, stamp);
-        if (m_pDepthout)
-        {
-            m_pDepthout->set(depth, stamp);
-        }
-        if (m_pPCLout && (m_bPCL || m_bPCLRGB))
-        {
-            queuePointCloud(input, depth, stamp);
+            m_pTpp->console(pConsole);
         }
     }
 
@@ -449,66 +416,6 @@ namespace kai
         return true;
     }
 
-    void w_YOLO26DepthEstONNX::queuePointCloud(const Mat &rgb, const Mat &depth, uint64_t stamp)
-    {
-        {
-            std::lock_guard<std::mutex> lock(m_mtxPCL);
-            // detect() owns fresh Mats each time. Retaining their references
-            // keeps this matched snapshot immutable without copying its pixels.
-            m_pendingRGB = rgb;
-            m_pendingDepth = depth;
-            m_pendingStamp = stamp;
-        }
-        m_cvPCL.notify_one();
-    }
-
-    void w_YOLO26DepthEstONNX::updateTPP(void)
-    {
-        while (true)
-        {
-            {
-                std::unique_lock<std::mutex> lock(m_mtxPCL);
-                // The predicate retains work even if notification precedes wait.
-                m_cvPCL.wait(lock,
-                             [this]
-                             {
-                                 return m_pendingStamp != 0 || !m_pTpp->bRun();
-                             });
-                if (!m_pTpp->bRun())
-                {
-                    break;
-                }
-            }
-            // Track worker FPS without adding a delay to frame-ready wakeups.
-            m_pTpp->skipSleep();
-            m_pTpp->autoFPS();
-            updatePCL();
-        }
-    }
-
-    void w_YOLO26DepthEstONNX::updatePCL(void)
-    {
-        Mat rgb;
-        Mat depth;
-        uint64_t stamp;
-        {
-            std::lock_guard<std::mutex> lock(m_mtxPCL);
-            IF_(!m_pendingStamp);
-            rgb = std::move(m_pendingRGB);
-            depth = std::move(m_pendingDepth);
-            stamp = m_pendingStamp;
-            m_pendingStamp = 0;
-        }
-
-        // Inference only holds the handoff mutex briefly, never during PCL work.
-        vector<GEOMETRY_POINT> cloud;
-        makePointCloud(rgb, depth, stamp, cloud);
-        if (m_pPCLout)
-        {
-            m_pPCLout->set(cloud, stamp);
-        }
-    }
-
     void w_YOLO26DepthEstONNX::makePointCloud(const Mat &rgb, const Mat &depth, uint64_t stamp,
                                               vector<GEOMETRY_POINT> &cloud) const
     {
@@ -551,13 +458,106 @@ namespace kai
         }
     }
 
-    void w_YOLO26DepthEstONNX::console(void *pConsole)
+    void w_YOLO26DepthEstONNX::detect(void)
     {
-        NULL_(pConsole);
-        w_DetectorBase::console(pConsole);
-        if (m_pTpp)
+        IF_(!check());
+
+        Mat input;
+        const uint64_t stamp = m_pRGBin->get(input);
+        IF_(!stamp || stamp == m_tLastInput || input.empty());
+
+        m_tLastInput = stamp;
+        Mat depth;
+        IF_(!estimateDepth(input, depth));
+
+        // Publish depth immediately; cloud generation overlaps the next inference.
+        m_pDout->set(input, depth, stamp);
+        if (m_pDepthout)
         {
-            m_pTpp->console(pConsole);
+            m_pDepthout->set(depth, stamp);
+        }
+        if (m_pPCLout && (m_bPCL || m_bPCLRGB))
+        {
+            queuePointCloud(input, depth, stamp);
+        }
+    }
+
+    void w_YOLO26DepthEstONNX::queuePointCloud(const Mat &rgb, const Mat &depth, uint64_t stamp)
+    {
+        {
+            std::lock_guard<std::mutex> lock(m_mtxPCL);
+            // detect() owns fresh Mats each time. Retaining their references
+            // keeps this matched snapshot immutable without copying its pixels.
+            m_pendingRGB = rgb;
+            m_pendingDepth = depth;
+            m_pendingStamp = stamp;
+        }
+        m_cvPCL.notify_one();
+    }
+
+    void w_YOLO26DepthEstONNX::updatePCL(void)
+    {
+        Mat rgb;
+        Mat depth;
+        uint64_t stamp;
+        {
+            std::lock_guard<std::mutex> lock(m_mtxPCL);
+            IF_(!m_pendingStamp);
+            rgb = std::move(m_pendingRGB);
+            depth = std::move(m_pendingDepth);
+            stamp = m_pendingStamp;
+            m_pendingStamp = 0;
+        }
+
+        // Inference only holds the handoff mutex briefly, never during PCL work.
+        vector<GEOMETRY_POINT> cloud;
+        makePointCloud(rgb, depth, stamp, cloud);
+        if (m_pPCLout)
+        {
+            m_pPCLout->set(cloud, stamp);
+        }
+    }
+
+    w_Thread *w_YOLO26DepthEstONNX::getThread(const string &name)
+    {
+        if (name == "threadPP")
+        {
+            return m_pTpp;
+        }
+        return w_DetectorBase::getThread(name);
+    }
+
+    void w_YOLO26DepthEstONNX::update(void)
+    {
+        while (m_pT->bRun())
+        {
+            m_pT->autoFPS();
+
+            detect();
+        }
+    }
+
+    void w_YOLO26DepthEstONNX::updateTPP(void)
+    {
+        while (true)
+        {
+            {
+                std::unique_lock<std::mutex> lock(m_mtxPCL);
+                // The predicate retains work even if notification precedes wait.
+                m_cvPCL.wait(lock,
+                             [this]
+                             {
+                                 return m_pendingStamp != 0 || !m_pTpp->bRun();
+                             });
+                if (!m_pTpp->bRun())
+                {
+                    break;
+                }
+            }
+            // Track worker FPS without adding a delay to frame-ready wakeups.
+            m_pTpp->skipSleep();
+            m_pTpp->autoFPS();
+            updatePCL();
         }
     }
 }

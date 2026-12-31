@@ -64,33 +64,6 @@ namespace kai
 		return true;
 	}
 
-	void w_HttpServer::update()
-	{
-		while (m_running)
-		{
-			std::string error;
-			if (m_http->start(m_host, static_cast<uint16_t>(m_port), m_root, {}, &error,
-			                  m_maxClients))
-			{
-				LOG_I("HttpServer: http://" + m_host + ":" + i2str(m_port) + "/");
-				std::unique_lock<std::mutex> lock(m_waitMutex);
-				m_wakeup.wait(lock,
-				              [this]
-				              {
-					              return !m_running;
-				              });
-				break;
-			}
-			LOG_E("HTTP initialization failed; retrying: " + error);
-			std::unique_lock<std::mutex> lock(m_waitMutex);
-			m_wakeup.wait_for(lock, std::chrono::seconds(1),
-			                  [this]
-			                  {
-				                  return !m_running;
-			                  });
-		}
-	}
-
 	void w_HttpServer::stop()
 	{
 		{
@@ -123,5 +96,32 @@ namespace kai
 	bool w_HttpServer::bStopped()
 	{
 		return !m_running;
+	}
+
+	void w_HttpServer::update()
+	{
+		while (m_running)
+		{
+			std::string error;
+			if (m_http->start(m_host, static_cast<uint16_t>(m_port), m_root, {}, &error,
+			                  m_maxClients))
+			{
+				LOG_I("HttpServer: http://" + m_host + ":" + i2str(m_port) + "/");
+				std::unique_lock<std::mutex> lock(m_waitMutex);
+				m_wakeup.wait(lock,
+				              [this]
+				              {
+					              return !m_running;
+				              });
+				break;
+			}
+			LOG_E("HTTP initialization failed; retrying: " + error);
+			std::unique_lock<std::mutex> lock(m_waitMutex);
+			m_wakeup.wait_for(lock, std::chrono::seconds(1),
+			                  [this]
+			                  {
+				                  return !m_running;
+			                  });
+		}
 	}
 }

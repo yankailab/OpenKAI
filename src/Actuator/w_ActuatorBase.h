@@ -45,11 +45,6 @@ namespace kai
 
 	struct ACTUATOR_V
 	{
-		float m_v;
-		float m_vTarget;
-		float m_vErr; // acceptable err range
-		Vector2f m_vRange = Vector2f::Zero();
-
 		void init(void)
 		{
 			m_v = 0.0;
@@ -112,6 +107,11 @@ namespace kai
 		{
 			return m_vErr;
 		}
+
+		float m_v;
+		float m_vTarget;
+		float m_vErr; // acceptable err range
+		Vector2f m_vRange = Vector2f::Zero();
 	};
 
 	class w_ActuatorBase : public w_ModuleBase

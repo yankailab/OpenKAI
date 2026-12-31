@@ -94,6 +94,20 @@ namespace kai
 		return w_ModuleBase::check();
 	}
 
+	void w_SocketCAN::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		w_ModuleBase::console(pConsole);
+		if (m_pTr)
+		{
+			m_pTr->console(pConsole);
+		}
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("bOpen = " + i2str(m_bOpened.load()), 1);
+		pC->addMsg("nFrameRecv = " + i2str(m_nFrameRecv.load()), 1);
+	}
+
 	void w_SocketCAN::pause(void)
 	{
 		if (m_pT)
@@ -154,15 +168,6 @@ namespace kai
 		return (!m_pT || m_pT->bStopped()) && (!m_pTr || m_pTr->bStopped());
 	}
 
-	w_Thread *w_SocketCAN::getThread(const string &name)
-	{
-		if (m_pTr && m_pTr->getName() == name)
-		{
-			return m_pTr;
-		}
-		return w_ModuleBase::getThread(name);
-	}
-
 	bool w_SocketCAN::open(void)
 	{
 		std::unique_lock lock(m_connectionMutex);
@@ -215,46 +220,6 @@ namespace kai
 			m_socket = -1;
 		}
 		m_iErr = 0;
-	}
-
-	void w_SocketCAN::updateW(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			if (!m_pT->bRun())
-			{
-				break;
-			}
-
-			// The sender owns reconnects, including receive-only configurations.
-			if (m_iErr.load() > m_nErrReconnect)
-			{
-				close();
-			}
-			if (!bOpen() && !open())
-			{
-				m_pT->sleepT(kNsPerSec);
-				continue;
-			}
-			sendFrame();
-		}
-	}
-
-	void w_SocketCAN::updateR(void)
-	{
-		while (m_pTr->bRun())
-		{
-			m_pTr->autoFPS();
-			if (!m_pTr->bRun())
-			{
-				break;
-			}
-			if (readFrame())
-			{
-				m_pTr->skipSleep();
-			}
-		}
 	}
 
 	bool w_SocketCAN::sendFrame(void)
@@ -348,18 +313,53 @@ namespace kai
 		return true;
 	}
 
-	void w_SocketCAN::console(void *pConsole)
+	w_Thread *w_SocketCAN::getThread(const string &name)
 	{
-		NULL_(pConsole);
-		w_ModuleBase::console(pConsole);
-		if (m_pTr)
+		if (m_pTr && m_pTr->getName() == name)
 		{
-			m_pTr->console(pConsole);
+			return m_pTr;
 		}
+		return w_ModuleBase::getThread(name);
+	}
 
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("bOpen = " + i2str(m_bOpened.load()), 1);
-		pC->addMsg("nFrameRecv = " + i2str(m_nFrameRecv.load()), 1);
+	void w_SocketCAN::updateW(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			if (!m_pT->bRun())
+			{
+				break;
+			}
+
+			// The sender owns reconnects, including receive-only configurations.
+			if (m_iErr.load() > m_nErrReconnect)
+			{
+				close();
+			}
+			if (!bOpen() && !open())
+			{
+				m_pT->sleepT(kNsPerSec);
+				continue;
+			}
+			sendFrame();
+		}
+	}
+
+	void w_SocketCAN::updateR(void)
+	{
+		while (m_pTr->bRun())
+		{
+			m_pTr->autoFPS();
+			if (!m_pTr->bRun())
+			{
+				break;
+			}
+			if (readFrame())
+			{
+				m_pTr->skipSleep();
+			}
+		}
 	}
 
 }

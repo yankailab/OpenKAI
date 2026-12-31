@@ -6,220 +6,6 @@
 
 namespace kai
 {
-	w_GeoFence::w_GeoFence()
-	{
-		m_vP.setZero();
-		m_vPnext.setZero();
-	}
-
-	w_GeoFence::~w_GeoFence()
-	{
-		if (m_pT)
-		{
-			m_pT->join();
-		}
-	}
-
-	bool w_GeoFence::loadConfig(void)
-	{
-		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
-
-		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		jKv(j, "type", m_type);
-		jKv(j, "estD", m_estD);
-		jKv<double>(j, "vP", m_vP);
-		jKv(j, "vPolygon", m_vPolygon);
-		evaluateFencePolygon();
-
-		return true;
-	}
-
-	bool w_GeoFence::link(InstanceMgr *pM)
-	{
-		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
-
-		string n = "";
-		jKv(j, "w_JSONBase", n);
-		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		m_pJb = static_cast<w_JSONBase *>(pM->findModule(n));
-
-		return true;
-	}
-
-	bool w_GeoFence::saveConfig(bool bExport)
-	{
-		IF_F(!w_ModuleBase::saveConfig(false));
-
-		{
-			std::lock_guard<std::mutex> lock(m_fenceMutex);
-			json &j = *m_pJ;
-			j["type"] = m_type;
-			j["estD"] = m_estD;
-			j["vP"] = {m_vP[0], m_vP[1]};
-			j["vPolygon"] = m_vPolygon;
-		}
-
-		OPENKAI_RETURN_IF(!bExport, true);
-		return m_pJcfg->saveToFile();
-	}
-
-	bool w_GeoFence::start(void)
-	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
-	}
-
-	void w_GeoFence::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			updateFencePolygon();
-			sendFence();
-		}
-	}
-
-	GeoFenceType w_GeoFence::getType(void)
-	{
-		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		return m_type;
-	}
-
-	void w_GeoFence::sendFence(void)
-	{
-		json j = json::object();
-		w_JSONBase *pJb;
-		{
-			std::lock_guard<std::mutex> lock(m_fenceMutex);
-			pJb = m_pJb;
-			NULL_(pJb);
-			j["cmd"] = "geoFence";
-			j["vP"] = {m_vP.x(), m_vP.y()}; // lat lon
-			j["vPnext"] = {m_vPnext.x(), m_vPnext.y()};
-			j["bValid"] = m_status.m_bValid;
-			j["bBreach"] = m_status.m_bCurrentBreach || m_status.m_bPredictedBreach;
-			j["bCurrentBreach"] = m_status.m_bCurrentBreach;
-			j["bPredictedBreach"] = m_status.m_bPredictedBreach;
-			j["bTurnRequired"] = m_status.m_bTurnRequired;
-			j["attackDeg"] = m_status.m_attackDeg;
-			j["reflectedHdgDeg"] = m_status.m_reflectedHdgDeg;
-			j["turnDeg"] = m_status.m_turnDeg;
-		}
-		pJb->sendJson(j);
-	}
-
-	void w_GeoFence::setPosHdg(const Vector2d &vP, float hdgDeg)
-	{
-		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		m_vP = vP;
-		m_hdg = hdgDeg;
-		evaluateFencePolygon();
-	}
-
-	void w_GeoFence::setPolygon(const vector<vector<double>> &vvCoord)
-	{
-		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		m_vPolygon = vvCoord;
-		m_type = GeoFencePolygon;
-		evaluateFencePolygon();
-	}
-
-	bool w_GeoFence::bBreach(void)
-	{
-		const GeoFenceStatus status = getStatus();
-		return status.m_bCurrentBreach || status.m_bPredictedBreach;
-	}
-
-	GeoFenceStatus w_GeoFence::getStatus(void)
-	{
-		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		return m_status;
-	}
-
-	void w_GeoFence::getP(Vector2d *pP, Vector2d *pPnext)
-	{
-		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		if (pP)
-		{
-			*pP = m_vP;
-		}
-
-		if (pPnext)
-		{
-			*pPnext = m_vPnext;
-		}
-	}
-
-	void w_GeoFence::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		pC->addMsg("bValid: " + i2str(m_status.m_bValid));
-		pC->addMsg("bBreach: " + i2str(m_status.m_bCurrentBreach || m_status.m_bPredictedBreach));
-		pC->addMsg("nPolygonVertices:" + i2str(m_vPolygon.size()));
-		pC->addMsg("vP: (" + lf2str(m_vP.x(), 7) + ", " + lf2str(m_vP.y(), 7) + ")");
-		pC->addMsg("hdg: " + f2str(m_hdg));
-	}
-
-	void w_GeoFence::jsonCmd(const json &j, void *pJSONBase)
-	{
-		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
-		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
-
-		if (cmd == "setGeoFence")
-		{
-			string type;
-			jKv(j, "type", type);
-
-			if (type == "polygon")
-			{
-				vector<vector<double>> polygon;
-				try
-				{
-					jKv(j, "vPolygon", polygon);
-				}
-				catch (const json::exception &)
-				{
-					polygon.clear();
-				}
-				setPolygon(polygon);
-			}
-
-			const bool bSuccess = type == "polygon" && getStatus().m_bValid && saveConfig(true);
-
-			NULL_(pJb);
-			json jr = json::object();
-			jr["cmd"] = "setGeoFence";
-			jr["bSuccess"] = bSuccess;
-			pJb->sendJson(jr);
-
-			std::lock_guard<std::mutex> lock(m_fenceMutex);
-			m_pJb = pJb;
-		}
-		if (cmd == "loadGeoFence")
-		{
-			NULL_(pJb);
-
-			json jr = json::object();
-			jr["cmd"] = "loadGeoFence";
-			jr["bSuccess"] = true;
-			{
-				std::lock_guard<std::mutex> lock(m_fenceMutex);
-				jr["type"] = m_type == GeoFencePolygon ? "polygon" : "circle";
-				jr["vPolygon"] = m_vPolygon;
-				m_pJb = pJb;
-			}
-			pJb->sendJson(jr);
-		}
-	}
-
 	namespace
 	{
 		constexpr double kPi = 3.14159265358979323846;
@@ -336,6 +122,209 @@ namespace kai
 			double m_t;
 			Vector2d m_outward;
 		};
+	}
+
+	w_GeoFence::w_GeoFence()
+	{
+		m_vP.setZero();
+		m_vPnext.setZero();
+	}
+
+	w_GeoFence::~w_GeoFence()
+	{
+		if (m_pT)
+		{
+			m_pT->join();
+		}
+	}
+
+	bool w_GeoFence::loadConfig(void)
+	{
+		IF_F(!this->w_ModuleBase::loadConfig());
+		const json &j = *m_pJ;
+
+		std::lock_guard<std::mutex> lock(m_fenceMutex);
+		jKv(j, "type", m_type);
+		jKv(j, "estD", m_estD);
+		jKv<double>(j, "vP", m_vP);
+		jKv(j, "vPolygon", m_vPolygon);
+		evaluateFencePolygon();
+
+		return true;
+	}
+
+	bool w_GeoFence::link(InstanceMgr *pM)
+	{
+		IF_F(!this->w_ModuleBase::link(pM));
+		const json &j = *m_pJ;
+
+		string n = "";
+		jKv(j, "w_JSONBase", n);
+		std::lock_guard<std::mutex> lock(m_fenceMutex);
+		m_pJb = static_cast<w_JSONBase *>(pM->findModule(n));
+
+		return true;
+	}
+
+	bool w_GeoFence::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
+	void w_GeoFence::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		std::lock_guard<std::mutex> lock(m_fenceMutex);
+		pC->addMsg("bValid: " + i2str(m_status.m_bValid));
+		pC->addMsg("bBreach: " + i2str(m_status.m_bCurrentBreach || m_status.m_bPredictedBreach));
+		pC->addMsg("nPolygonVertices:" + i2str(m_vPolygon.size()));
+		pC->addMsg("vP: (" + lf2str(m_vP.x(), 7) + ", " + lf2str(m_vP.y(), 7) + ")");
+		pC->addMsg("hdg: " + f2str(m_hdg));
+	}
+
+	void w_GeoFence::jsonCmd(const json &j, void *pJSONBase)
+	{
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
+		string cmd;
+		IF_(!jKv(j, "cmd", cmd));
+
+		if (cmd == "setGeoFence")
+		{
+			string type;
+			jKv(j, "type", type);
+
+			if (type == "polygon")
+			{
+				vector<vector<double>> polygon;
+				try
+				{
+					jKv(j, "vPolygon", polygon);
+				}
+				catch (const json::exception &)
+				{
+					polygon.clear();
+				}
+				setPolygon(polygon);
+			}
+
+			const bool bSuccess = type == "polygon" && getStatus().m_bValid && saveConfig(true);
+
+			NULL_(pJb);
+			json jr = json::object();
+			jr["cmd"] = "setGeoFence";
+			jr["bSuccess"] = bSuccess;
+			pJb->sendJson(jr);
+
+			std::lock_guard<std::mutex> lock(m_fenceMutex);
+			m_pJb = pJb;
+		}
+		if (cmd == "loadGeoFence")
+		{
+			NULL_(pJb);
+
+			json jr = json::object();
+			jr["cmd"] = "loadGeoFence";
+			jr["bSuccess"] = true;
+			{
+				std::lock_guard<std::mutex> lock(m_fenceMutex);
+				jr["type"] = m_type == GeoFencePolygon ? "polygon" : "circle";
+				jr["vPolygon"] = m_vPolygon;
+				m_pJb = pJb;
+			}
+			pJb->sendJson(jr);
+		}
+	}
+
+	bool w_GeoFence::saveConfig(bool bExport)
+	{
+		IF_F(!w_ModuleBase::saveConfig(false));
+
+		{
+			std::lock_guard<std::mutex> lock(m_fenceMutex);
+			json &j = *m_pJ;
+			j["type"] = m_type;
+			j["estD"] = m_estD;
+			j["vP"] = {m_vP[0], m_vP[1]};
+			j["vPolygon"] = m_vPolygon;
+		}
+
+		OPENKAI_RETURN_IF(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	GeoFenceType w_GeoFence::getType(void)
+	{
+		std::lock_guard<std::mutex> lock(m_fenceMutex);
+		return m_type;
+	}
+
+	void w_GeoFence::setPosHdg(const Vector2d &vP, float hdgDeg)
+	{
+		std::lock_guard<std::mutex> lock(m_fenceMutex);
+		m_vP = vP;
+		m_hdg = hdgDeg;
+		evaluateFencePolygon();
+	}
+
+	void w_GeoFence::setPolygon(const vector<vector<double>> &vvCoord)
+	{
+		std::lock_guard<std::mutex> lock(m_fenceMutex);
+		m_vPolygon = vvCoord;
+		m_type = GeoFencePolygon;
+		evaluateFencePolygon();
+	}
+
+	bool w_GeoFence::bBreach(void)
+	{
+		const GeoFenceStatus status = getStatus();
+		return status.m_bCurrentBreach || status.m_bPredictedBreach;
+	}
+
+	GeoFenceStatus w_GeoFence::getStatus(void)
+	{
+		std::lock_guard<std::mutex> lock(m_fenceMutex);
+		return m_status;
+	}
+
+	void w_GeoFence::getP(Vector2d *pP, Vector2d *pPnext)
+	{
+		std::lock_guard<std::mutex> lock(m_fenceMutex);
+		if (pP)
+		{
+			*pP = m_vP;
+		}
+
+		if (pPnext)
+		{
+			*pPnext = m_vPnext;
+		}
+	}
+
+	void w_GeoFence::sendFence(void)
+	{
+		json j = json::object();
+		w_JSONBase *pJb;
+		{
+			std::lock_guard<std::mutex> lock(m_fenceMutex);
+			pJb = m_pJb;
+			NULL_(pJb);
+			j["cmd"] = "geoFence";
+			j["vP"] = {m_vP.x(), m_vP.y()}; // lat lon
+			j["vPnext"] = {m_vPnext.x(), m_vPnext.y()};
+			j["bValid"] = m_status.m_bValid;
+			j["bBreach"] = m_status.m_bCurrentBreach || m_status.m_bPredictedBreach;
+			j["bCurrentBreach"] = m_status.m_bCurrentBreach;
+			j["bPredictedBreach"] = m_status.m_bPredictedBreach;
+			j["bTurnRequired"] = m_status.m_bTurnRequired;
+			j["attackDeg"] = m_status.m_attackDeg;
+			j["reflectedHdgDeg"] = m_status.m_reflectedHdgDeg;
+			j["turnDeg"] = m_status.m_turnDeg;
+		}
+		pJb->sendJson(j);
 	}
 
 	void w_GeoFence::updateFencePolygon(void)
@@ -497,6 +486,17 @@ namespace kai
 			m_status.m_reflectedHdgDeg = static_cast<float>(vectorToHeadingDeg(reflected));
 			m_status.m_turnDeg =
 			    static_cast<float>(signedAngleDeg(m_status.m_reflectedHdgDeg - heading));
+		}
+	}
+
+	void w_GeoFence::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			updateFencePolygon();
+			sendFence();
 		}
 	}
 

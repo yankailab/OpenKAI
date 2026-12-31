@@ -49,6 +49,12 @@ namespace kai
 		return w_ModuleBase::check();
 	}
 
+	void w_IsingBase::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+	}
+
 	void w_IsingBase::clear(void)
 	{
 		m_probIsing = "";
@@ -267,12 +273,6 @@ namespace kai
 		}
 
 		return m_vSpinAssign.end();
-	}
-
-	void w_IsingBase::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
 	}
 
 }

@@ -16,13 +16,6 @@ namespace kai
 {
 	struct OCTGRID_CELL_PCL
 	{
-		int m_nP = 0;
-		int m_nPfiltered = 0;
-		Median<int> m_filMed;
-		Average<int64_t> m_filAvr; // Sum counts without overflowing int.
-		Vector4f m_vC = {1, 1, 1, 1}; // default color
-		uint64_t m_tStamp = 0; // last updated time stamp
-
 		void clear(void)
 		{
 			m_nP = 0;
@@ -32,6 +25,13 @@ namespace kai
 			m_vC.setConstant(1);
 			m_tStamp = 0;
 		}
+
+		int m_nP = 0;
+		int m_nPfiltered = 0;
+		Median<int> m_filMed;
+		Average<int64_t> m_filAvr; // Sum counts without overflowing int.
+		Vector4f m_vC = {1, 1, 1, 1}; // default color
+		uint64_t m_tStamp = 0; // last updated time stamp
 	};
 
 	class w_OctreeGridPCL : public w_OctreeGridBase

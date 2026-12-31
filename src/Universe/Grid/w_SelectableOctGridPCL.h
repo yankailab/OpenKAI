@@ -16,9 +16,6 @@ namespace kai
 	// low word first, both in memory and on the wire.
 	struct SELECTABLE_OCTGRID_CELL
 	{
-		uint8_t m_id[16] = {};
-		uint8_t m_vC[4] = {0, 0, 0, 255}; // RGBA8
-
 		void setID(const UUID128 &id)
 		{
 			for (unsigned i = 0; i < 16; ++i)
@@ -36,6 +33,9 @@ namespace kai
 			}
 			return result;
 		}
+
+		uint8_t m_id[16] = {};
+		uint8_t m_vC[4] = {0, 0, 0, 255}; // RGBA8
 	};
 
 	static_assert(sizeof(SELECTABLE_OCTGRID_CELL) == 20, "Grid cells must occupy exactly 20 bytes");

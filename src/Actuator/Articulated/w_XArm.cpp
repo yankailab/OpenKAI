@@ -54,25 +54,6 @@ namespace kai
 		return this->w_ActuatorBase::check();
 	}
 
-	void w_XArm::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			if (!m_bfStatus.b(actuator_powered))
-			{
-				if (!power(true))
-				{
-					m_pT->sleepT(kNsPerSec);
-					continue;
-				}
-			}
-
-			readState();
-		}
-	}
-
 	bool w_XArm::power(bool bON)
 	{
 		IF_F(bON == m_bfStatus.b(actuator_powered));
@@ -101,6 +82,25 @@ namespace kai
 
 		fp32 angles[7];
 		m_pArm->get_servo_angle(angles);
+	}
+
+	void w_XArm::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			if (!m_bfStatus.b(actuator_powered))
+			{
+				if (!power(true))
+				{
+					m_pT->sleepT(kNsPerSec);
+					continue;
+				}
+			}
+
+			readState();
+		}
 	}
 
 }

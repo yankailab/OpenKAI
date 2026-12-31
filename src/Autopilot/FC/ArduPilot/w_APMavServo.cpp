@@ -108,18 +108,6 @@ namespace kai
 		}
 	}
 
-	void w_APMavServo::updateServo(void)
-	{
-		IF_(!check());
-
-		d_MavlinkStream *pMavout = m_pAP->getMavlinkStream();
-
-		for (AP_SERVO s : m_vServo)
-		{
-			pMavout->clDoSetServo(s.m_iChan, s.m_pwm);
-		}
-	}
-
 	void w_APMavServo::console(void *pConsole)
 	{
 		NULL_(pConsole);
@@ -132,6 +120,18 @@ namespace kai
 			    ->addMsg("Chan:" + i2str(static_cast<int>(s.m_iChan)) +
 			                 ", pwm=" + i2str(static_cast<int>(s.m_pwm)),
 			             1);
+		}
+	}
+
+	void w_APMavServo::updateServo(void)
+	{
+		IF_(!check());
+
+		d_MavlinkStream *pMavout = m_pAP->getMavlinkStream();
+
+		for (AP_SERVO s : m_vServo)
+		{
+			pMavout->clDoSetServo(s.m_iChan, s.m_pwm);
 		}
 	}
 

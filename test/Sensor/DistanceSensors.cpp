@@ -35,11 +35,6 @@ namespace
 
 	struct Streams
 	{
-		JsonCfg m_cfg;
-		InstanceMgr m_instances;
-		d_BytePacketStream *m_pBytesout = nullptr;
-		d_PCLFrame *m_pPCLin = nullptr;
-
 		Streams(void)
 		{
 			m_cfg.setJson({
@@ -109,6 +104,11 @@ namespace
 			std::this_thread::sleep_for(30ms);
 			assert(m_pPCLin->getTstamp() == stamp);
 		}
+
+		JsonCfg m_cfg;
+		InstanceMgr m_instances;
+		d_BytePacketStream *m_pBytesout = nullptr;
+		d_PCLFrame *m_pPCLin = nullptr;
 	};
 
 	void checksum(vector<uint8_t> &bytes)

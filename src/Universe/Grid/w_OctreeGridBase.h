@@ -32,16 +32,6 @@ namespace kai
 	template <typename T>
 	struct OCTGRID_CELL
 	{
-		// 128-bit cell ID, from MSB to LSB:
-		// [127:126] two reserved bits, zero
-		// [125:6] forty three-bit child indices, starting at bits 125:123
-		// and ending at bits 8:6. Unused path segments are zero.
-		// [5:0] six-bit depth (0 = root, 40 = deepest)
-		UUID128 m_id = 0;
-		T *m_pT = nullptr;
-		OCTGRID_CELL *m_pParent = nullptr;
-		OCTGRID_CELL *m_pChild[kOctants] = {};
-
 		// Child index: 4bX+2bY+bZ; each bit is 0 for the negative half, 1 for positive.
 
 		OCTGRID_CELL *addChild(uint8_t iC)
@@ -120,6 +110,16 @@ namespace kai
 				m_pChild[i] = nullptr;
 			}
 		}
+
+		// 128-bit cell ID, from MSB to LSB:
+		// [127:126] two reserved bits, zero
+		// [125:6] forty three-bit child indices, starting at bits 125:123
+		// and ending at bits 8:6. Unused path segments are zero.
+		// [5:0] six-bit depth (0 = root, 40 = deepest)
+		UUID128 m_id = 0;
+		T *m_pT = nullptr;
+		OCTGRID_CELL *m_pParent = nullptr;
+		OCTGRID_CELL *m_pChild[kOctants] = {};
 	};
 
 	// Grid geometry and typed cell traversal; subclasses own their payloads and roots.

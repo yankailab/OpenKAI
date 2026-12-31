@@ -51,18 +51,74 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_GPS::update(void)
+	void w_GPS::console(void *pConsole)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
-			if (readNMEA())
-			{
-				decodeNMEA();
-				m_msg = "";
-			}
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		if (!m_pBpStreamin)
+		{
+			pC->addMsg("Input stream unavailable");
+			return;
 		}
+
+		// RMC
+		pC->addMsg("RMC");
+		pC->addMsg("Raw: lat=" + i2str(m_rmc.latitude.value) + "/" + i2str(m_rmc.latitude.scale) +
+		           ", lon=" + i2str(m_rmc.longitude.value) + "/" + i2str(m_rmc.longitude.scale) +
+		           ", spd=" + i2str(m_rmc.speed.value) + "/" + i2str(m_rmc.speed.scale));
+
+		pC->addMsg("Fixed-point: lat=" + i2str(minmea_rescale(&m_rmc.latitude, 1000)) +
+		           ", lon=" + i2str(minmea_rescale(&m_rmc.longitude, 1000)) +
+		           ", spd=" + i2str(minmea_rescale(&m_rmc.speed, 1000)));
+
+		pC->addMsg("Floating-point: lat=" + f2str(minmea_tocoord(&m_rmc.latitude)) +
+		           ", lon=" + f2str(minmea_tocoord(&m_rmc.longitude)) +
+		           ", spd=" + f2str(minmea_tofloat(&m_rmc.speed)));
+
+		// GGA
+		pC->addMsg("GGA");
+		pC->addMsg("Fix quality: " + i2str(m_gga.fix_quality));
+
+		// GST
+		pC->addMsg("GST");
+		pC->addMsg("Raw latErr=" + i2str(m_gst.latitude_error_deviation.value) + "/" +
+		           i2str(m_gst.latitude_error_deviation.scale) +
+		           ", lonErr=" + i2str(m_gst.longitude_error_deviation.value) + "/" +
+		           i2str(m_gst.longitude_error_deviation.scale) +
+		           ", altErr=" + i2str(m_gst.altitude_error_deviation.value) + "/" +
+		           i2str(m_gst.altitude_error_deviation.scale));
+
+		pC->addMsg(
+		    "Fixed-point: latErr=" + i2str(minmea_rescale(&m_gst.latitude_error_deviation, 10)) +
+		    ", lonErr=" + i2str(minmea_rescale(&m_gst.longitude_error_deviation, 10)) +
+		    ", altErr=" + i2str(minmea_rescale(&m_gst.altitude_error_deviation, 10)));
+
+		pC->addMsg(
+		    "Floating-point: latErr=" + f2str(minmea_tofloat(&m_gst.latitude_error_deviation)) +
+		    ", lonErr=" + f2str(minmea_tofloat(&m_gst.longitude_error_deviation)) +
+		    ", altErr=" + f2str(minmea_tofloat(&m_gst.altitude_error_deviation)));
+
+		// GSV
+		pC->addMsg("GSV");
+		pC->addMsg("nMessage: " + i2str(m_gsv.msg_nr) + "/" + i2str(m_gsv.total_msgs));
+		pC->addMsg("nSattelites: " + i2str(m_gsv.total_sats));
+
+		// VTG
+		pC->addMsg("VTG");
+		pC->addMsg("True track degrees: " + f2str(minmea_tofloat(&m_vtg.true_track_degrees)));
+		pC->addMsg("Magnetic track degrees: " +
+		           f2str(minmea_tofloat(&m_vtg.magnetic_track_degrees)));
+		pC->addMsg("Speed knots: " + f2str(minmea_tofloat(&m_vtg.speed_knots)));
+		pC->addMsg("speed kph: " + f2str(minmea_tofloat(&m_vtg.speed_kph)));
+
+		// ZDA
+		pC->addMsg("ZDA");
+		pC->addMsg("" + i2str(m_zda.time.hours) + ":" + i2str(m_zda.time.minutes) + ":" +
+		           i2str(m_zda.time.seconds) + " " + i2str(m_zda.date.day) + "." +
+		           i2str(m_zda.date.month) + "." + i2str(m_zda.date.year) + " UTC%+" +
+		           i2str(m_zda.hour_offset) + ":" + i2str(m_zda.minute_offset));
 	}
 
 	bool w_GPS::readByte(uint8_t *pB)
@@ -256,74 +312,18 @@ namespace kai
 		}
 	}
 
-	void w_GPS::console(void *pConsole)
+	void w_GPS::update(void)
 	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		if (!m_pBpStreamin)
+		while (m_pT->bRun())
 		{
-			pC->addMsg("Input stream unavailable");
-			return;
+			m_pT->autoFPS();
+
+			if (readNMEA())
+			{
+				decodeNMEA();
+				m_msg = "";
+			}
 		}
-
-		// RMC
-		pC->addMsg("RMC");
-		pC->addMsg("Raw: lat=" + i2str(m_rmc.latitude.value) + "/" + i2str(m_rmc.latitude.scale) +
-		           ", lon=" + i2str(m_rmc.longitude.value) + "/" + i2str(m_rmc.longitude.scale) +
-		           ", spd=" + i2str(m_rmc.speed.value) + "/" + i2str(m_rmc.speed.scale));
-
-		pC->addMsg("Fixed-point: lat=" + i2str(minmea_rescale(&m_rmc.latitude, 1000)) +
-		           ", lon=" + i2str(minmea_rescale(&m_rmc.longitude, 1000)) +
-		           ", spd=" + i2str(minmea_rescale(&m_rmc.speed, 1000)));
-
-		pC->addMsg("Floating-point: lat=" + f2str(minmea_tocoord(&m_rmc.latitude)) +
-		           ", lon=" + f2str(minmea_tocoord(&m_rmc.longitude)) +
-		           ", spd=" + f2str(minmea_tofloat(&m_rmc.speed)));
-
-		// GGA
-		pC->addMsg("GGA");
-		pC->addMsg("Fix quality: " + i2str(m_gga.fix_quality));
-
-		// GST
-		pC->addMsg("GST");
-		pC->addMsg("Raw latErr=" + i2str(m_gst.latitude_error_deviation.value) + "/" +
-		           i2str(m_gst.latitude_error_deviation.scale) +
-		           ", lonErr=" + i2str(m_gst.longitude_error_deviation.value) + "/" +
-		           i2str(m_gst.longitude_error_deviation.scale) +
-		           ", altErr=" + i2str(m_gst.altitude_error_deviation.value) + "/" +
-		           i2str(m_gst.altitude_error_deviation.scale));
-
-		pC->addMsg(
-		    "Fixed-point: latErr=" + i2str(minmea_rescale(&m_gst.latitude_error_deviation, 10)) +
-		    ", lonErr=" + i2str(minmea_rescale(&m_gst.longitude_error_deviation, 10)) +
-		    ", altErr=" + i2str(minmea_rescale(&m_gst.altitude_error_deviation, 10)));
-
-		pC->addMsg(
-		    "Floating-point: latErr=" + f2str(minmea_tofloat(&m_gst.latitude_error_deviation)) +
-		    ", lonErr=" + f2str(minmea_tofloat(&m_gst.longitude_error_deviation)) +
-		    ", altErr=" + f2str(minmea_tofloat(&m_gst.altitude_error_deviation)));
-
-		// GSV
-		pC->addMsg("GSV");
-		pC->addMsg("nMessage: " + i2str(m_gsv.msg_nr) + "/" + i2str(m_gsv.total_msgs));
-		pC->addMsg("nSattelites: " + i2str(m_gsv.total_sats));
-
-		// VTG
-		pC->addMsg("VTG");
-		pC->addMsg("True track degrees: " + f2str(minmea_tofloat(&m_vtg.true_track_degrees)));
-		pC->addMsg("Magnetic track degrees: " +
-		           f2str(minmea_tofloat(&m_vtg.magnetic_track_degrees)));
-		pC->addMsg("Speed knots: " + f2str(minmea_tofloat(&m_vtg.speed_knots)));
-		pC->addMsg("speed kph: " + f2str(minmea_tofloat(&m_vtg.speed_kph)));
-
-		// ZDA
-		pC->addMsg("ZDA");
-		pC->addMsg("" + i2str(m_zda.time.hours) + ":" + i2str(m_zda.time.minutes) + ":" +
-		           i2str(m_zda.time.seconds) + " " + i2str(m_zda.date.day) + "." +
-		           i2str(m_zda.date.month) + "." + i2str(m_zda.date.year) + " UTC%+" +
-		           i2str(m_zda.hour_offset) + ":" + i2str(m_zda.minute_offset));
 	}
 
 }

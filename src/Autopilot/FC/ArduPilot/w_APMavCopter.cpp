@@ -44,16 +44,51 @@ namespace kai
 		return this->w_APMavBase::check();
 	}
 
-	void w_APMavCopter::update(void)
+	void w_APMavCopter::console(void *pConsole)
 	{
-		while (m_pT->bRun())
+		NULL_(pConsole);
+		this->w_APMavBase::console(pConsole);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+
+		pC->addMsg("-Custom Mode-", 1);
+		pC->addMsg("\tcustom mode=\t" + i2str(getCustomMode()) + "\t" + getModeName(), 1);
+	}
+
+	void w_APMavCopter::jsonCmd(const json &j, void *pJSONBase)
+	{
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
+		string cmd;
+		IF_(!jKv(j, "cmd", cmd));
+	}
+
+	string w_APMavCopter::getModeName(void)
+	{
+		uint8_t iModeR = m_customModeFC;
+		if (iModeR >= kAPCopterCustomModes)
 		{
-			m_pT->autoFPS();
-
-			updateApMavRecv();
-
-			updateApMavSend();
+			return "?";
 		}
+		if (iModeR < 0)
+		{
+			return "?";
+		}
+
+		return kAPCopterCustomModeName[iModeR];
+	}
+
+	void w_APMavCopter::takeOff(float alt)
+	{
+		IF_(!check());
+
+		m_pMavStreamin->clNavTakeoff(alt);
+	}
+
+	void w_APMavCopter::updateApMavSend(void)
+	{
+		this->w_APMavBase::updateApMavSend();
+
+		IF_(!check());
 	}
 
 	void w_APMavCopter::updateApMavRecv(void)
@@ -100,51 +135,16 @@ namespace kai
 		}
 	}
 
-	void w_APMavCopter::updateApMavSend(void)
+	void w_APMavCopter::update(void)
 	{
-		this->w_APMavBase::updateApMavSend();
-
-		IF_(!check());
-	}
-
-	string w_APMavCopter::getModeName(void)
-	{
-		uint8_t iModeR = m_customModeFC;
-		if (iModeR >= kAPCopterCustomModes)
+		while (m_pT->bRun())
 		{
-			return "?";
+			m_pT->autoFPS();
+
+			updateApMavRecv();
+
+			updateApMavSend();
 		}
-		if (iModeR < 0)
-		{
-			return "?";
-		}
-
-		return kAPCopterCustomModeName[iModeR];
-	}
-
-	void w_APMavCopter::takeOff(float alt)
-	{
-		IF_(!check());
-
-		m_pMavStreamin->clNavTakeoff(alt);
-	}
-
-	void w_APMavCopter::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_APMavBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-
-		pC->addMsg("-Custom Mode-", 1);
-		pC->addMsg("\tcustom mode=\t" + i2str(getCustomMode()) + "\t" + getModeName(), 1);
-	}
-
-	void w_APMavCopter::jsonCmd(const json &j, void *pJSONBase)
-	{
-		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
-		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
 	}
 
 }

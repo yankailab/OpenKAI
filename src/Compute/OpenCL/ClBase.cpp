@@ -58,69 +58,6 @@ namespace kai
         return true;
     }
 
-    bool ClBase::setupCL(void)
-    {
-        cl_platform_id platform;
-        cl_int r;
-
-        r = clGetPlatformIDs(1, &platform, nullptr);
-        IF_F(r != CL_SUCCESS);
-
-        r = clGetDeviceIDs(platform, CL_DEVICE_TYPE_GPU, 1, &m_clDev, nullptr);
-        IF_F(r != CL_SUCCESS);
-
-        m_clContext = clCreateContext(m_pCLContextProps, 1, &m_clDev, nullptr, nullptr, &r);
-        IF_F(r != CL_SUCCESS);
-
-        m_clCmdQ = clCreateCommandQueueWithProperties(m_clContext, m_clDev, m_pCLQProp, &r);
-        IF_F(r != CL_SUCCESS);
-
-        return true;
-    }
-
-    bool ClBase::setupKernel(void)
-    {
-        FILE *fp = fopen(m_fKernel.c_str(), "r");
-        IF_F(!fp);
-
-        cl_int r;
-
-        char *pSrc = static_cast<char *>(malloc(kClSourceBytes));
-        size_t nSrc = fread(pSrc, 1, kClSourceBytes, fp);
-        fclose(fp);
-
-        m_clProgram = clCreateProgramWithSource(m_clContext, 1, const_cast<const char **>(&pSrc),
-                                                static_cast<const size_t *>(&nSrc), &r);
-        free(pSrc);
-        IF_F(r != CL_SUCCESS);
-
-        r = clBuildProgram(m_clProgram, 1, &m_clDev, m_buildOpt.c_str(), nullptr, nullptr);
-        if (r == CL_SUCCESS)
-        {
-            m_clKernel = clCreateKernel(m_clProgram, m_kName.c_str(), &r);
-            IF_F(r != CL_SUCCESS);
-
-            return true;
-        }
-
-        LOG_E("clBuildProgram: " + i2str(r));
-
-        size_t nLog;
-        r = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, 0, nullptr, &nLog);
-        IF_F(r != CL_SUCCESS);
-
-        char *pLog = static_cast<char *>(malloc(nLog));
-        NULL_F(pLog);
-
-        r = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, nLog, pLog, nullptr);
-        IF_F(r != CL_SUCCESS);
-
-        fprintf(stderr, "clProgramBuild:\n%s\n", pLog);
-        free(pLog);
-
-        return false;
-    }
-
     void ClBase::getPlatformInfo(void)
     {
         cl_uint platformNumber = 0;
@@ -211,6 +148,69 @@ namespace kai
                 LOG_I(str);
             }
         }
+    }
+
+    bool ClBase::setupCL(void)
+    {
+        cl_platform_id platform;
+        cl_int r;
+
+        r = clGetPlatformIDs(1, &platform, nullptr);
+        IF_F(r != CL_SUCCESS);
+
+        r = clGetDeviceIDs(platform, CL_DEVICE_TYPE_GPU, 1, &m_clDev, nullptr);
+        IF_F(r != CL_SUCCESS);
+
+        m_clContext = clCreateContext(m_pCLContextProps, 1, &m_clDev, nullptr, nullptr, &r);
+        IF_F(r != CL_SUCCESS);
+
+        m_clCmdQ = clCreateCommandQueueWithProperties(m_clContext, m_clDev, m_pCLQProp, &r);
+        IF_F(r != CL_SUCCESS);
+
+        return true;
+    }
+
+    bool ClBase::setupKernel(void)
+    {
+        FILE *fp = fopen(m_fKernel.c_str(), "r");
+        IF_F(!fp);
+
+        cl_int r;
+
+        char *pSrc = static_cast<char *>(malloc(kClSourceBytes));
+        size_t nSrc = fread(pSrc, 1, kClSourceBytes, fp);
+        fclose(fp);
+
+        m_clProgram = clCreateProgramWithSource(m_clContext, 1, const_cast<const char **>(&pSrc),
+                                                static_cast<const size_t *>(&nSrc), &r);
+        free(pSrc);
+        IF_F(r != CL_SUCCESS);
+
+        r = clBuildProgram(m_clProgram, 1, &m_clDev, m_buildOpt.c_str(), nullptr, nullptr);
+        if (r == CL_SUCCESS)
+        {
+            m_clKernel = clCreateKernel(m_clProgram, m_kName.c_str(), &r);
+            IF_F(r != CL_SUCCESS);
+
+            return true;
+        }
+
+        LOG_E("clBuildProgram: " + i2str(r));
+
+        size_t nLog;
+        r = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, 0, nullptr, &nLog);
+        IF_F(r != CL_SUCCESS);
+
+        char *pLog = static_cast<char *>(malloc(nLog));
+        NULL_F(pLog);
+
+        r = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, nLog, pLog, nullptr);
+        IF_F(r != CL_SUCCESS);
+
+        fprintf(stderr, "clProgramBuild:\n%s\n", pLog);
+        free(pLog);
+
+        return false;
     }
 
 }

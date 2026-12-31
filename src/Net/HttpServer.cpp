@@ -72,24 +72,8 @@ namespace kai
 
 	struct HttpServer::Impl
 	{
-		net::io_context m_io{1};
-		Tcp::acceptor m_acceptor{m_io};
-		std::thread m_worker;
-		fs::path m_root;
-		std::vector<std::pair<std::string, fs::path>> m_mounts;
-		Upgrade m_upgrade;
-		size_t m_active = 0;
-		size_t m_limit = 32;
-		uint16_t m_boundPort = 0;
-		bool m_started = false;
-
 		struct Session : std::enable_shared_from_this<Session>
 		{
-			Impl &m_server;
-			beast::tcp_stream m_stream;
-			beast::flat_buffer m_buffer{16384};
-			http::request_parser<http::string_body> m_parser;
-
 			Session(Impl &s, Tcp::socket socket) : m_server(s), m_stream(std::move(socket))
 			{
 				++m_server.m_active;
@@ -255,10 +239,16 @@ namespace kai
 				r.body() = std::move(body);
 				send(std::move(r));
 			}
+
+			Impl &m_server;
+			beast::tcp_stream m_stream;
+			beast::flat_buffer m_buffer{16384};
+			http::request_parser<http::string_body> m_parser;
 		};
 
 		void accept()
 		{
+			// Keep this callback body here so optimized builds retain its exported operator.
 			m_acceptor.async_accept(
 			    [this](beast::error_code ec, Tcp::socket socket)
 			    {
@@ -274,6 +264,17 @@ namespace kai
 				    }
 			    });
 		}
+
+		net::io_context m_io{1};
+		Tcp::acceptor m_acceptor{m_io};
+		std::thread m_worker;
+		fs::path m_root;
+		std::vector<std::pair<std::string, fs::path>> m_mounts;
+		Upgrade m_upgrade;
+		size_t m_active = 0;
+		size_t m_limit = 32;
+		uint16_t m_boundPort = 0;
+		bool m_started = false;
 	};
 
 	HttpServer::HttpServer() : m_impl(new Impl)
@@ -288,11 +289,6 @@ namespace kai
 	net::io_context &HttpServer::context()
 	{
 		return m_impl->m_io;
-	}
-
-	uint16_t HttpServer::port() const
-	{
-		return m_impl->m_boundPort;
 	}
 
 	bool HttpServer::start(const std::string &host, uint16_t port, const std::string &root,
@@ -388,5 +384,10 @@ namespace kai
 		}
 		beast::error_code ignored;
 		m_impl->m_acceptor.close(ignored);
+	}
+
+	uint16_t HttpServer::port() const
+	{
+		return m_impl->m_boundPort;
 	}
 }

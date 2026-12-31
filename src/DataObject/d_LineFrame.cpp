@@ -14,6 +14,12 @@ namespace kai
 	{
 	}
 
+	void d_LineFrame::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		d_DataObjBase::console(pConsole);
+	}
+
 	void d_LineFrame::set(const vector<GEOMETRY_LINE> &src, uint64_t tStamp)
 	{
 		std::unique_lock lock(m_sMutex);
@@ -26,12 +32,6 @@ namespace kai
 		std::shared_lock lock(m_sMutex);
 		dest = m_vLines;
 		return getTstamp();
-	}
-
-	void d_LineFrame::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		d_DataObjBase::console(pConsole);
 	}
 
 }

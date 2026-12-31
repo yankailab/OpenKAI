@@ -132,42 +132,6 @@ namespace kai
         return m_pPCLout && w_ModuleBase::check();
     }
 
-    bool w_E1R::openSockets(const json &config, string &error)
-    {
-        const string ip = config.at("bindIP");
-        const int buffer = config.at("receiveBufferBytes");
-        const int msop = openUDP(ip, config.at("msopPort"), buffer, error);
-        if (msop < 0)
-        {
-            return false;
-        }
-        const int difop = openUDP(ip, config.at("difopPort"), buffer, error);
-        if (difop < 0)
-        {
-            close(msop);
-            return false;
-        }
-        closeSockets();
-        m_msopSocket = msop;
-        m_difopSocket = difop;
-        ++m_socketGeneration;
-        return true;
-    }
-
-    void w_E1R::closeSockets()
-    {
-        if (m_msopSocket >= 0)
-        {
-            close(m_msopSocket);
-        }
-        if (m_difopSocket >= 0)
-        {
-            close(m_difopSocket);
-        }
-        m_msopSocket = m_difopSocket = -1;
-        ++m_socketGeneration;
-    }
-
     bool w_E1R::start()
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
@@ -208,6 +172,354 @@ namespace kai
         closeSockets();
         m_started = false;
         m_haveSequence = false;
+    }
+
+    void w_E1R::console(void *pConsole)
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        w_ModuleBase::console(pConsole);
+        if (pConsole)
+        {
+            static_cast<w_Console *>(pConsole)->addMsg(
+                "E1R " + statusValues().at("state").get<string>() +
+            " " + m_selectedIP +
+                " points=" + std::to_string(m_points) + " " + m_lastError);
+        }
+    }
+
+    void w_E1R::jsonCmd(const json &request, void *pJSONBase)
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
+        if (!endpoint || !request.is_object() || !request.contains("cmd") ||
+            !request.at("cmd").is_string())
+        {
+            return;
+        }
+        const string command = request.at("cmd");
+        const bool set = command == "setConfig" || command == "config.set";
+        const bool save = command == "saveConfig" || command == "config.save";
+        if (!set && !save && command != "getConfig" && command != "config.get" &&
+            command != "config.schema" && command != "status")
+        {
+            return;
+        }
+        json reply = {{"cmd", command}, {"module", getName()}, {"bSuccess", true}};
+        if (request.contains("requestId"))
+        {
+            reply["requestId"] = request.at("requestId");
+        }
+        try
+        {
+            if (set)
+            {
+                json errors;
+                reply["bSuccess"] = applyConfig(request.value("config", json()), true, errors);
+                reply["errors"] = errors;
+            }
+            else if (save)
+            {
+                reply["bSuccess"] = saveConfig(true);
+            }
+            reply["config"] = configValues();
+            reply["schema"] = controlSchema();
+            reply["status"] = statusValues();
+            reply["deviceOpen"] = reply["status"]["deviceOpen"];
+            if (!m_lastError.empty())
+            {
+                reply["error"] = m_lastError;
+            }
+        }
+        catch (const std::exception &e)
+        {
+            reply["bSuccess"] = false;
+            reply["error"] = e.what();
+        }
+        endpoint->sendJson(reply);
+    }
+
+    void w_E1R::clear()
+    {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
+        m_haveSequence = false;
+        if (m_pPCLout)
+        {
+            m_pPCLout->clear();
+        }
+    }
+
+    json w_E1R::configValues() const
+    {
+        json values = m_config;
+        for (const auto &field : kDeviceFields)
+        {
+            values[field.first] = m_observed.value(field.second, json());
+        }
+        return values;
+    }
+
+    json w_E1R::controlSchema() const
+    {
+        json schema = json::object();
+        schema["deviceIP"] = {
+            {"type", "string"},
+            {"label", "LiDAR source IPv4"},
+            {"category", "Network"},
+            {"description",
+                "192.168.1.200 is the factory address; 0.0.0.0 accepts the first valid E1R sender. This is a host filter and does not change the sensor address."}};
+        schema["bindIP"] = {{"type", "string"}, {"label", "Host bind IPv4"},
+            {"category", "Network"},
+            {"description",
+                "0.0.0.0 listens on all host interfaces. The host must own the LiDAR destination address (factory default 192.168.1.102)."}};
+        for (const char *key : {"msopPort", "difopPort"})
+        {
+            schema[key] = {
+                {"type", "integer"},
+                {"label", key == string("msopPort") ? "Host MSOP UDP port" : "Host DIFOP UDP port"},
+                {"category", "Network"},
+                {"min", 1},
+                {"max", 65535},
+                {"description", "Host listen port; does not change the sensor destination port."}};
+        }
+        schema["receiveBufferBytes"] = {
+            {"type", "integer"},
+            {"label", "UDP receive buffer (bytes)"},
+            {"category", "Network"},
+            {"min", 65536},
+            {"max", 67108864},
+            {"description", "Requested socket buffer; the operating system may cap this value."}};
+        schema["tOutSec"] = {{"type", "integer"},
+                             {"label", "Disconnect timeout (s)"},
+                             {"category", "Network"},
+                             {"min", 1},
+                             {"max", 120}};
+        schema["bReflectivity"] = {
+            {"type", "bool"}, {"label", "Reflectivity coloring"}, {"category", "Point cloud"}};
+        schema["bDropNoise"] = {
+            {"type", "bool"},
+            {"label", "Filter noisy point attributes"},
+            {"category", "Point cloud"},
+            {"description",
+                "Keep normal (1) and unclassified (0, used by firmware 8.1.1) points; reject noise (2) and unknown attributes. Zero ranges are always discarded."}};
+        schema["bUseSensorTime"] = {{"type", "bool"}, {"label", "Use sensor timestamps"},
+            {"category", "Point cloud"},
+            {"description",
+                "When disabled, timestamp packets with host monotonic receive time, retaining per-point offsets."}};
+        schema["vRangeD"] = {{"type", "range"},
+                             {"label", "Distance range (m)"},
+                             {"category", "Point cloud"},
+                             {"length", 2},
+                             {"min", 0},
+                             {"max", 327.675}};
+        schema["vColorDefault"] = {{"type", "array"},
+                                   {"label", "Default RGB color"},
+                                   {"category", "Point cloud"},
+                                   {"length", 3},
+                                   {"min", 0},
+                                   {"max", 1}};
+        for (const auto &field : kDeviceFields)
+        {
+            schema[field.first] = {
+                {"type", "string"},
+                {"label", field.second},
+                {"category", "Sensor (DIFOP)"}, {"readOnly", true},
+                {"description",
+                    "Observed sensor value. The supplied E1R manual defines output-only DIFOP; a supported device write protocol was not supplied."}};
+        }
+        return schema;
+    }
+
+    json w_E1R::statusValues() const
+    {
+        const uint64_t now = getTns();
+        const uint64_t last = std::max(m_lastMSOP, m_lastDIFOP);
+        const uint64_t timeout = m_config.at("tOutSec").get<uint64_t>() * kNsPerSec;
+        const bool connected = m_started && last && now - last < timeout;
+        const bool streaming = connected && m_lastMSOP && now - m_lastMSOP < timeout;
+        const char *stateName = nullptr;
+        if (!m_lastError.empty())
+        {
+            stateName = "error";
+        }
+        else if (!m_started)
+        {
+            stateName = "stopped";
+        }
+        else if (streaming)
+        {
+            stateName = "streaming";
+        }
+        else if (connected)
+        {
+            stateName = "device information only";
+        }
+        else
+        {
+            stateName = last ? "disconnected" : "waiting";
+        }
+        const string state = stateName;
+        return {{"state", state},
+                {"deviceOpen", connected},
+                {"sourceIP", m_selectedIP},
+                {"pointPackets", m_pointPackets},
+                {"difopPackets", m_difopPackets},
+                {"points", m_points},
+                {"droppedPackets", m_droppedPackets},
+                {"invalidPackets", m_invalidPackets},
+                {"outOfOrderPackets", m_outOfOrderPackets},
+                {"clockResets", m_clockResets},
+                {"lastPacketAgeMs", last ? json((now - last) / kNsPerMs) : json()},
+                {"lastMSOPAgeMs", m_lastMSOP ? json((now - m_lastMSOP) / kNsPerMs) : json()},
+                {"lastDIFOPAgeMs", m_lastDIFOP ? json((now - m_lastDIFOP) / kNsPerMs) : json()},
+                {"deviceControlSupported", false},
+                {"lastError", m_lastError},
+                {"observed", m_observed}};
+    }
+
+    bool w_E1R::applyConfig(const json &patch, bool live, json &errors)
+    {
+        errors = json::object();
+        if (!patch.is_object())
+        {
+            errors["config"] = "Expected an object";
+            return false;
+        }
+        const json schema = controlSchema();
+        const json values = configValues();
+        json next = m_config;
+        for (const auto &field : patch.items())
+        {
+            if (!schema.contains(field.key()))
+            {
+                errors[field.key()] = "Unknown parameter";
+                continue;
+            }
+            const json &spec = schema.at(field.key());
+            const json &value = field.value();
+            if (spec.value("readOnly", false))
+            {
+                if (value != values.at(field.key()))
+                {
+                    errors[field.key()] =
+                        "Sensor parameter is read-only: no supported E1R device write protocol was supplied";
+                }
+                continue;
+            }
+            bool valid = true;
+            const string type = spec.at("type");
+            if (type == "string")
+            {
+                valid = validIP(value);
+            }
+            else if (type == "bool")
+            {
+                valid = value.is_boolean();
+            }
+            else if (type == "array" || type == "range")
+            {
+                valid = value.is_array() && value.size() == spec.at("length").get<size_t>();
+                if (valid)
+                {
+                    for (const auto &element : value)
+                    {
+                        if (!element.is_number() || !std::isfinite(element.get<double>()) ||
+                            element.get<double>() < spec.at("min").get<double>() ||
+                            element.get<double>() > spec.at("max").get<double>())
+                        {
+                            valid = false;
+                        }
+                    }
+                }
+                if (valid && field.key() == "vRangeD")
+                {
+                    valid = value[0].get<double>() < value[1].get<double>();
+                }
+            }
+            else
+            {
+                valid = value.is_number_integer() &&
+                        value.get<double>() >= spec.at("min").get<double>() &&
+                        value.get<double>() <= spec.at("max").get<double>();
+            }
+            if (!valid)
+            {
+                errors[field.key()] = "Invalid type or value outside supported range";
+                continue;
+            }
+            next[field.key()] = value;
+        }
+        if (next.at("msopPort") == next.at("difopPort"))
+        {
+            errors["difopPort"] = "MSOP and DIFOP host ports must differ";
+        }
+        if (!errors.empty())
+        {
+            return false;
+        }
+        bool networkChanged = false;
+        for (const char *key : {"bindIP", "msopPort", "difopPort", "receiveBufferBytes"})
+        {
+            networkChanged |= next.at(key) != m_config.at(key);
+        }
+        if (live && m_started && networkChanged)
+        {
+            string error;
+            if (!openSockets(next, error))
+            {
+                errors["network"] = error;
+                return false;
+            }
+        }
+        if (next != m_config)
+        {
+            if (networkChanged || next.at("deviceIP") != m_config.at("deviceIP"))
+            {
+                m_haveSequence = false;
+                m_selectedIP.clear();
+                m_lastMSOP = m_lastDIFOP = 0;
+                m_observed = json::object();
+                m_timedOut = false;
+                m_lastError.clear();
+            }
+            m_config = next;
+        }
+        return true;
+    }
+
+    bool w_E1R::openSockets(const json &config, string &error)
+    {
+        const string ip = config.at("bindIP");
+        const int buffer = config.at("receiveBufferBytes");
+        const int msop = openUDP(ip, config.at("msopPort"), buffer, error);
+        if (msop < 0)
+        {
+            return false;
+        }
+        const int difop = openUDP(ip, config.at("difopPort"), buffer, error);
+        if (difop < 0)
+        {
+            close(msop);
+            return false;
+        }
+        closeSockets();
+        m_msopSocket = msop;
+        m_difopSocket = difop;
+        ++m_socketGeneration;
+        return true;
+    }
+
+    void w_E1R::closeSockets()
+    {
+        if (m_msopSocket >= 0)
+        {
+            close(m_msopSocket);
+        }
+        if (m_difopSocket >= 0)
+        {
+            close(m_difopSocket);
+        }
+        m_msopSocket = m_difopSocket = -1;
+        ++m_socketGeneration;
     }
 
     void w_E1R::update()
@@ -477,317 +789,5 @@ namespace kai
                            {"timeStatus", packet.m_timeStatus},
                            {"phyMode", packet.m_phyMode},
                            {"timestampUs", std::to_string(packet.m_timestampUs)}});
-    }
-
-    void w_E1R::clear()
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        m_haveSequence = false;
-        if (m_pPCLout)
-        {
-            m_pPCLout->clear();
-        }
-    }
-
-    json w_E1R::configValues() const
-    {
-        json values = m_config;
-        for (const auto &field : kDeviceFields)
-        {
-            values[field.first] = m_observed.value(field.second, json());
-        }
-        return values;
-    }
-
-    json w_E1R::controlSchema() const
-    {
-        json schema = json::object();
-        schema["deviceIP"] = {
-            {"type", "string"},
-            {"label", "LiDAR source IPv4"},
-            {"category", "Network"},
-            {"description",
-                "192.168.1.200 is the factory address; 0.0.0.0 accepts the first valid E1R sender. This is a host filter and does not change the sensor address."}};
-        schema["bindIP"] = {{"type", "string"}, {"label", "Host bind IPv4"},
-            {"category", "Network"},
-            {"description",
-                "0.0.0.0 listens on all host interfaces. The host must own the LiDAR destination address (factory default 192.168.1.102)."}};
-        for (const char *key : {"msopPort", "difopPort"})
-        {
-            schema[key] = {
-                {"type", "integer"},
-                {"label", key == string("msopPort") ? "Host MSOP UDP port" : "Host DIFOP UDP port"},
-                {"category", "Network"},
-                {"min", 1},
-                {"max", 65535},
-                {"description", "Host listen port; does not change the sensor destination port."}};
-        }
-        schema["receiveBufferBytes"] = {
-            {"type", "integer"},
-            {"label", "UDP receive buffer (bytes)"},
-            {"category", "Network"},
-            {"min", 65536},
-            {"max", 67108864},
-            {"description", "Requested socket buffer; the operating system may cap this value."}};
-        schema["tOutSec"] = {{"type", "integer"},
-                             {"label", "Disconnect timeout (s)"},
-                             {"category", "Network"},
-                             {"min", 1},
-                             {"max", 120}};
-        schema["bReflectivity"] = {
-            {"type", "bool"}, {"label", "Reflectivity coloring"}, {"category", "Point cloud"}};
-        schema["bDropNoise"] = {
-            {"type", "bool"},
-            {"label", "Filter noisy point attributes"},
-            {"category", "Point cloud"},
-            {"description",
-                "Keep normal (1) and unclassified (0, used by firmware 8.1.1) points; reject noise (2) and unknown attributes. Zero ranges are always discarded."}};
-        schema["bUseSensorTime"] = {{"type", "bool"}, {"label", "Use sensor timestamps"},
-            {"category", "Point cloud"},
-            {"description",
-                "When disabled, timestamp packets with host monotonic receive time, retaining per-point offsets."}};
-        schema["vRangeD"] = {{"type", "range"},
-                             {"label", "Distance range (m)"},
-                             {"category", "Point cloud"},
-                             {"length", 2},
-                             {"min", 0},
-                             {"max", 327.675}};
-        schema["vColorDefault"] = {{"type", "array"},
-                                   {"label", "Default RGB color"},
-                                   {"category", "Point cloud"},
-                                   {"length", 3},
-                                   {"min", 0},
-                                   {"max", 1}};
-        for (const auto &field : kDeviceFields)
-        {
-            schema[field.first] = {
-                {"type", "string"},
-                {"label", field.second},
-                {"category", "Sensor (DIFOP)"}, {"readOnly", true},
-                {"description",
-                    "Observed sensor value. The supplied E1R manual defines output-only DIFOP; a supported device write protocol was not supplied."}};
-        }
-        return schema;
-    }
-
-    bool w_E1R::applyConfig(const json &patch, bool live, json &errors)
-    {
-        errors = json::object();
-        if (!patch.is_object())
-        {
-            errors["config"] = "Expected an object";
-            return false;
-        }
-        const json schema = controlSchema();
-        const json values = configValues();
-        json next = m_config;
-        for (const auto &field : patch.items())
-        {
-            if (!schema.contains(field.key()))
-            {
-                errors[field.key()] = "Unknown parameter";
-                continue;
-            }
-            const json &spec = schema.at(field.key());
-            const json &value = field.value();
-            if (spec.value("readOnly", false))
-            {
-                if (value != values.at(field.key()))
-                {
-                    errors[field.key()] =
-                        "Sensor parameter is read-only: no supported E1R device write protocol was supplied";
-                }
-                continue;
-            }
-            bool valid = true;
-            const string type = spec.at("type");
-            if (type == "string")
-            {
-                valid = validIP(value);
-            }
-            else if (type == "bool")
-            {
-                valid = value.is_boolean();
-            }
-            else if (type == "array" || type == "range")
-            {
-                valid = value.is_array() && value.size() == spec.at("length").get<size_t>();
-                if (valid)
-                {
-                    for (const auto &element : value)
-                    {
-                        if (!element.is_number() || !std::isfinite(element.get<double>()) ||
-                            element.get<double>() < spec.at("min").get<double>() ||
-                            element.get<double>() > spec.at("max").get<double>())
-                        {
-                            valid = false;
-                        }
-                    }
-                }
-                if (valid && field.key() == "vRangeD")
-                {
-                    valid = value[0].get<double>() < value[1].get<double>();
-                }
-            }
-            else
-            {
-                valid = value.is_number_integer() &&
-                        value.get<double>() >= spec.at("min").get<double>() &&
-                        value.get<double>() <= spec.at("max").get<double>();
-            }
-            if (!valid)
-            {
-                errors[field.key()] = "Invalid type or value outside supported range";
-                continue;
-            }
-            next[field.key()] = value;
-        }
-        if (next.at("msopPort") == next.at("difopPort"))
-        {
-            errors["difopPort"] = "MSOP and DIFOP host ports must differ";
-        }
-        if (!errors.empty())
-        {
-            return false;
-        }
-        bool networkChanged = false;
-        for (const char *key : {"bindIP", "msopPort", "difopPort", "receiveBufferBytes"})
-        {
-            networkChanged |= next.at(key) != m_config.at(key);
-        }
-        if (live && m_started && networkChanged)
-        {
-            string error;
-            if (!openSockets(next, error))
-            {
-                errors["network"] = error;
-                return false;
-            }
-        }
-        if (next != m_config)
-        {
-            if (networkChanged || next.at("deviceIP") != m_config.at("deviceIP"))
-            {
-                m_haveSequence = false;
-                m_selectedIP.clear();
-                m_lastMSOP = m_lastDIFOP = 0;
-                m_observed = json::object();
-                m_timedOut = false;
-                m_lastError.clear();
-            }
-            m_config = next;
-        }
-        return true;
-    }
-
-    json w_E1R::statusValues() const
-    {
-        const uint64_t now = getTns();
-        const uint64_t last = std::max(m_lastMSOP, m_lastDIFOP);
-        const uint64_t timeout = m_config.at("tOutSec").get<uint64_t>() * kNsPerSec;
-        const bool connected = m_started && last && now - last < timeout;
-        const bool streaming = connected && m_lastMSOP && now - m_lastMSOP < timeout;
-        const char *stateName = nullptr;
-        if (!m_lastError.empty())
-        {
-            stateName = "error";
-        }
-        else if (!m_started)
-        {
-            stateName = "stopped";
-        }
-        else if (streaming)
-        {
-            stateName = "streaming";
-        }
-        else if (connected)
-        {
-            stateName = "device information only";
-        }
-        else
-        {
-            stateName = last ? "disconnected" : "waiting";
-        }
-        const string state = stateName;
-        return {{"state", state},
-                {"deviceOpen", connected},
-                {"sourceIP", m_selectedIP},
-                {"pointPackets", m_pointPackets},
-                {"difopPackets", m_difopPackets},
-                {"points", m_points},
-                {"droppedPackets", m_droppedPackets},
-                {"invalidPackets", m_invalidPackets},
-                {"outOfOrderPackets", m_outOfOrderPackets},
-                {"clockResets", m_clockResets},
-                {"lastPacketAgeMs", last ? json((now - last) / kNsPerMs) : json()},
-                {"lastMSOPAgeMs", m_lastMSOP ? json((now - m_lastMSOP) / kNsPerMs) : json()},
-                {"lastDIFOPAgeMs", m_lastDIFOP ? json((now - m_lastDIFOP) / kNsPerMs) : json()},
-                {"deviceControlSupported", false},
-                {"lastError", m_lastError},
-                {"observed", m_observed}};
-    }
-
-    void w_E1R::console(void *pConsole)
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        w_ModuleBase::console(pConsole);
-        if (pConsole)
-        {
-            static_cast<w_Console *>(pConsole)->addMsg(
-                "E1R " + statusValues().at("state").get<string>() +
-            " " + m_selectedIP +
-                " points=" + std::to_string(m_points) + " " + m_lastError);
-        }
-    }
-
-    void w_E1R::jsonCmd(const json &request, void *pJSONBase)
-    {
-        std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
-        if (!endpoint || !request.is_object() || !request.contains("cmd") ||
-            !request.at("cmd").is_string())
-        {
-            return;
-        }
-        const string command = request.at("cmd");
-        const bool set = command == "setConfig" || command == "config.set";
-        const bool save = command == "saveConfig" || command == "config.save";
-        if (!set && !save && command != "getConfig" && command != "config.get" &&
-            command != "config.schema" && command != "status")
-        {
-            return;
-        }
-        json reply = {{"cmd", command}, {"module", getName()}, {"bSuccess", true}};
-        if (request.contains("requestId"))
-        {
-            reply["requestId"] = request.at("requestId");
-        }
-        try
-        {
-            if (set)
-            {
-                json errors;
-                reply["bSuccess"] = applyConfig(request.value("config", json()), true, errors);
-                reply["errors"] = errors;
-            }
-            else if (save)
-            {
-                reply["bSuccess"] = saveConfig(true);
-            }
-            reply["config"] = configValues();
-            reply["schema"] = controlSchema();
-            reply["status"] = statusValues();
-            reply["deviceOpen"] = reply["status"]["deviceOpen"];
-            if (!m_lastError.empty())
-            {
-                reply["error"] = m_lastError;
-            }
-        }
-        catch (const std::exception &e)
-        {
-            reply["bSuccess"] = false;
-            reply["error"] = e.what();
-        }
-        endpoint->sendJson(reply);
     }
 }

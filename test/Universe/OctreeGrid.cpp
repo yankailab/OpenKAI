@@ -64,24 +64,25 @@ namespace
             updateGrid();
         }
 
+        static void ageCell(uint64_t stamp, OCTGRID_CELL<OCTGRID_CELL_PCL> *cell)
+        {
+            if (!cell)
+            {
+                return;
+            }
+            if (auto *value = cell->getT())
+            {
+                value->m_tStamp = stamp;
+            }
+            for (unsigned i = 0; i < kOctants; ++i)
+            {
+                ageCell(stamp, cell->getChild(i));
+            }
+        }
+
         void ageCells(uint64_t stamp)
         {
-            auto age = [stamp](auto &&self, OCTGRID_CELL<OCTGRID_CELL_PCL> *cell) -> void
-            {
-                if (!cell)
-                {
-                    return;
-                }
-                if (auto *value = cell->getT())
-                {
-                    value->m_tStamp = stamp;
-                }
-                for (unsigned i = 0; i < kOctants; ++i)
-                {
-                    self(self, cell->getChild(i));
-                }
-            };
-            age(age, m_pCell);
+            ageCell(stamp, m_pCell);
         }
     };
 
@@ -101,12 +102,6 @@ namespace
 
     struct Fixture
     {
-        JsonCfg m_config;
-        w_BackendHarness m_backend;
-        w_GridHarness m_grid;
-        d_PCLFrame m_input;
-        string m_configPath;
-
         explicit Fixture(json settings, bool persist = false)
         {
             json editor = {{"class", "w_SelectableOctGridPCL"}, {"w_OctreeGridPCL", "grid"}};
@@ -164,18 +159,24 @@ namespace
             m_backend.tick();
             m_grid.tick();
         }
+
+        JsonCfg m_config;
+        w_BackendHarness m_backend;
+        w_GridHarness m_grid;
+        d_PCLFrame m_input;
+        string m_configPath;
     };
 
     class w_GridReplyTransport : public w_JSONBase
     {
     public:
-        vector<json> m_replies;
-
         bool sendJson(const json &reply) override
         {
             m_replies.push_back(reply);
             return true;
         }
+
+        vector<json> m_replies;
     };
 
     json gridCommand(w_GridHarness &grid, json command)

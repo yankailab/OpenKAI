@@ -125,6 +125,11 @@ namespace kai
 		return this->w_ModuleBase::check();
 	}
 
+	void w_OctreeGridBase::updateOctree(void)
+	{
+		IF_(!check());
+	}
+
 	void w_OctreeGridBase::update(void)
 	{
 		while (m_pT->bRun())
@@ -133,11 +138,6 @@ namespace kai
 
 			updateOctree();
 		}
-	}
-
-	void w_OctreeGridBase::updateOctree(void)
-	{
-		IF_(!check());
 	}
 
 }

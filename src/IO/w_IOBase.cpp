@@ -65,6 +65,16 @@ namespace kai
 		return true;
 	}
 
+	void w_IOBase::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+		if (m_pTr)
+		{
+			m_pTr->console(pConsole);
+		}
+	}
+
 	bool w_IOBase::start(void)
 	{
 		if (!m_pT || !m_pTr || !bStopped())
@@ -140,6 +150,31 @@ namespace kai
 		return (!m_pT || m_pT->bStopped()) && (!m_pTr || m_pTr->bStopped());
 	}
 
+	bool w_IOBase::open(void)
+	{
+		return false;
+	}
+
+	bool w_IOBase::bOpen(void)
+	{
+		return (m_ioStatus == io_opened);
+	}
+
+	void w_IOBase::close(void)
+	{
+		m_ioStatus = io_closed;
+	}
+
+	IO_STATUS w_IOBase::getIOStatus(void)
+	{
+		return m_ioStatus.load();
+	}
+
+	void w_IOBase::setIOStatus(IO_STATUS s)
+	{
+		m_ioStatus = s;
+	}
+
 	w_Thread *w_IOBase::getThread(const string &name)
 	{
 		if (m_pTr && m_pTr->getName() == name)
@@ -147,6 +182,14 @@ namespace kai
 			return m_pTr;
 		}
 		return w_ModuleBase::getThread(name);
+	}
+
+	void w_IOBase::readPackets(void)
+	{
+	}
+
+	void w_IOBase::writePackets(void)
+	{
 	}
 
 	void w_IOBase::updateW(void)
@@ -173,10 +216,6 @@ namespace kai
 		}
 	}
 
-	void w_IOBase::writePackets(void)
-	{
-	}
-
 	void w_IOBase::updateR(void)
 	{
 		while (m_pTr->bRun())
@@ -191,45 +230,6 @@ namespace kai
 			{
 				readPackets();
 			}
-		}
-	}
-
-	void w_IOBase::readPackets(void)
-	{
-	}
-
-	bool w_IOBase::open(void)
-	{
-		return false;
-	}
-
-	bool w_IOBase::bOpen(void)
-	{
-		return (m_ioStatus == io_opened);
-	}
-
-	void w_IOBase::close(void)
-	{
-		m_ioStatus = io_closed;
-	}
-
-	IO_STATUS w_IOBase::getIOStatus(void)
-	{
-		return m_ioStatus.load();
-	}
-
-	void w_IOBase::setIOStatus(IO_STATUS s)
-	{
-		m_ioStatus = s;
-	}
-
-	void w_IOBase::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-		if (m_pTr)
-		{
-			m_pTr->console(pConsole);
 		}
 	}
 

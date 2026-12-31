@@ -143,18 +143,18 @@ namespace kai
 		return true;
 	}
 
-	bool w_APMavFollow::start(void)
-	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
-	}
-
 	bool w_APMavFollow::check(void)
 	{
 		NULL_F(m_pBBin);
 		IF_F(m_pTracker && (!m_pBBTrackin || m_pBBTrackin == m_pBBin));
 
 		return this->w_APMavMove::check();
+	}
+
+	bool w_APMavFollow::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
 	}
 
 	void w_APMavFollow::update(void)
@@ -179,6 +179,62 @@ namespace kai
 		}
 	}
 
+	void w_APMavFollow::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_APMavMove::console(pConsole);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+
+		pC->addMsg("vPsp  = (" + f2str(m_vPsp.x()) + ", " + f2str(m_vPsp.y()) + ", " +
+		               f2str(m_vPsp.z()) + ", " + f2str(m_vPsp.w()) + ")",
+		           1);
+		pC->addMsg("vPvar = (" + f2str(m_vPvar.x()) + ", " + f2str(m_vPvar.y()) + ", " +
+		               f2str(m_vPvar.z()) + ", " + f2str(m_vPvar.w()) + ")",
+		           1);
+		pC->addMsg("vSpd  = (" + f2str(m_vSpd.x()) + ", " + f2str(m_vSpd.y()) + ", " +
+		               f2str(m_vSpd.z()) + ", " + f2str(m_vSpd.w()) + ")",
+		           1);
+		pC->addMsg("", 1);
+
+		pC->addMsg("vTbb     = (" + f2str(m_vTargetBB.x()) + ", " + f2str(m_vTargetBB.y()) + ", " +
+		               f2str(m_vTargetBB.z()) + ", " + f2str(m_vTargetBB.w()) + ")",
+		           1);
+		Vector2f c = ((m_vTargetBB.head<2>() + m_vTargetBB.tail<2>()) / 2);
+		pC->addMsg("vTcenter = (" + f2str(c.x()) + ", " + f2str(c.y()) + ")", 1);
+		pC->addMsg("vTsize   = (" + f2str((m_vTargetBB.z() - m_vTargetBB.x())) + ", " +
+		               f2str((m_vTargetBB.w() - m_vTargetBB.y())) + ")",
+		           1);
+		pC->addMsg("vTarea   = " + f2str(std::abs((m_vTargetBB.z() - m_vTargetBB.x()) *
+		                                          (m_vTargetBB.w() - m_vTargetBB.y()))),
+		    1);
+		pC->addMsg("", 1);
+
+		if (m_bTarget)
+		{
+			pC->addMsg("Target found", 1);
+		}
+		else
+		{
+			pC->addMsg("Target not found", 1);
+		}
+	}
+
+	void w_APMavFollow::draw(void *pMat)
+	{
+		NULL_(pMat);
+		IF_(!check());
+
+#ifdef USE_OPENCV
+		Mat *pM = static_cast<Mat *>(pMat);
+		IF_(pM->empty());
+		IF_(!m_bTarget);
+
+		Rect r = bb2Rect(bbScale(m_vTargetBB, pM->cols, pM->rows));
+		rectangle(*pM, r, Scalar(255, 0, 0), 3);
+#endif
+	}
+
 	void w_APMavFollow::onPause(void)
 	{
 		clearPID();
@@ -192,6 +248,41 @@ namespace kai
 		{
 			m_pTracker->stopTrack();
 		}
+	}
+
+	void w_APMavFollow::clearPID(void)
+	{
+		m_tLastPIDUpdate = 0;
+
+		if (m_pPitch)
+		{
+			m_pPitch->reset();
+		}
+		if (m_pRoll)
+		{
+			m_pRoll->reset();
+		}
+		if (m_pAlt)
+		{
+			m_pAlt->reset();
+		}
+		if (m_pYaw)
+		{
+			m_pYaw->reset();
+		}
+	}
+
+	void w_APMavFollow::updatePID(void)
+	{
+		uint64_t tNow = getTns();
+		float dTs =
+		    (m_tLastPIDUpdate == 0) ? 0 : (static_cast<float>(tNow - m_tLastPIDUpdate)) * kSecPerNs;
+		m_tLastPIDUpdate = tNow;
+
+		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;
+		m_vSpd.y() = (m_pRoll) ? m_pRoll->update(m_vPvar.y(), m_vPsp.y(), dTs) : 0;
+		m_vSpd.z() = (m_pAlt) ? m_pAlt->update(m_vPvar.z(), m_vPsp.z(), dTs) : 0;
+		m_vSpd.w() = (m_pYaw) ? m_pYaw->update(dHdg<float>(m_vPsp.w(), m_vPvar.w()), 0.0, dTs) : 0;
 	}
 
 	bool w_APMavFollow::updateTarget(void)
@@ -288,6 +379,32 @@ namespace kai
 		return true;
 	}
 
+	bool w_APMavFollow::findTarget(void)
+	{
+		IF_F(!check());
+
+		vector<BBOX_OBJ> vObjects;
+		Vector3f vDim;
+		IF_F(!readTargetObjects(m_pBBin, vObjects, vDim));
+
+		uint64_t tNow = getTns();
+		uint64_t tNewest = 0;
+		int topProb = -1;
+		for (const BBOX_OBJ &object : vObjects)
+		{
+			IF_CONT(object.getTopClassID() != m_iClass || !bTargetFresh(object, tNow));
+			IF_CONT(object.m_tStamp < tNewest);
+			IF_CONT(object.m_tStamp == tNewest && object.getTopClassProb() < topProb);
+			IF_CONT(!getTargetBB(object, vDim, m_vTargetBB));
+			tNewest = object.m_tStamp;
+			topProb = object.getTopClassProb();
+		}
+
+		IF_F(!tNewest);
+		m_tTargetUpdate = tNewest;
+		return true;
+	}
+
 	bool w_APMavFollow::readTargetObjects(d_BBoxStream *pStreamin, vector<BBOX_OBJ> &vObjects,
 	                                      Vector3f &vDim)
 	{
@@ -316,123 +433,6 @@ namespace kai
 		// PID setpoints and tracker commands use normalized image coordinates.
 		vBB = bb.cwiseQuotient(Vector4f(vDim.x(), vDim.y(), vDim.x(), vDim.y()));
 		return true;
-	}
-
-	bool w_APMavFollow::findTarget(void)
-	{
-		IF_F(!check());
-
-		vector<BBOX_OBJ> vObjects;
-		Vector3f vDim;
-		IF_F(!readTargetObjects(m_pBBin, vObjects, vDim));
-
-		uint64_t tNow = getTns();
-		uint64_t tNewest = 0;
-		int topProb = -1;
-		for (const BBOX_OBJ &object : vObjects)
-		{
-			IF_CONT(object.getTopClassID() != m_iClass || !bTargetFresh(object, tNow));
-			IF_CONT(object.m_tStamp < tNewest);
-			IF_CONT(object.m_tStamp == tNewest && object.getTopClassProb() < topProb);
-			IF_CONT(!getTargetBB(object, vDim, m_vTargetBB));
-			tNewest = object.m_tStamp;
-			topProb = object.getTopClassProb();
-		}
-
-		IF_F(!tNewest);
-		m_tTargetUpdate = tNewest;
-		return true;
-	}
-
-	void w_APMavFollow::updatePID(void)
-	{
-		uint64_t tNow = getTns();
-		float dTs =
-		    (m_tLastPIDUpdate == 0) ? 0 : (static_cast<float>(tNow - m_tLastPIDUpdate)) * kSecPerNs;
-		m_tLastPIDUpdate = tNow;
-
-		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;
-		m_vSpd.y() = (m_pRoll) ? m_pRoll->update(m_vPvar.y(), m_vPsp.y(), dTs) : 0;
-		m_vSpd.z() = (m_pAlt) ? m_pAlt->update(m_vPvar.z(), m_vPsp.z(), dTs) : 0;
-		m_vSpd.w() = (m_pYaw) ? m_pYaw->update(dHdg<float>(m_vPsp.w(), m_vPvar.w()), 0.0, dTs) : 0;
-	}
-
-	void w_APMavFollow::clearPID(void)
-	{
-		m_tLastPIDUpdate = 0;
-
-		if (m_pPitch)
-		{
-			m_pPitch->reset();
-		}
-		if (m_pRoll)
-		{
-			m_pRoll->reset();
-		}
-		if (m_pAlt)
-		{
-			m_pAlt->reset();
-		}
-		if (m_pYaw)
-		{
-			m_pYaw->reset();
-		}
-	}
-
-	void w_APMavFollow::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_APMavMove::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-
-		pC->addMsg("vPsp  = (" + f2str(m_vPsp.x()) + ", " + f2str(m_vPsp.y()) + ", " +
-		               f2str(m_vPsp.z()) + ", " + f2str(m_vPsp.w()) + ")",
-		           1);
-		pC->addMsg("vPvar = (" + f2str(m_vPvar.x()) + ", " + f2str(m_vPvar.y()) + ", " +
-		               f2str(m_vPvar.z()) + ", " + f2str(m_vPvar.w()) + ")",
-		           1);
-		pC->addMsg("vSpd  = (" + f2str(m_vSpd.x()) + ", " + f2str(m_vSpd.y()) + ", " +
-		               f2str(m_vSpd.z()) + ", " + f2str(m_vSpd.w()) + ")",
-		           1);
-		pC->addMsg("", 1);
-
-		pC->addMsg("vTbb     = (" + f2str(m_vTargetBB.x()) + ", " + f2str(m_vTargetBB.y()) + ", " +
-		               f2str(m_vTargetBB.z()) + ", " + f2str(m_vTargetBB.w()) + ")",
-		           1);
-		Vector2f c = ((m_vTargetBB.head<2>() + m_vTargetBB.tail<2>()) / 2);
-		pC->addMsg("vTcenter = (" + f2str(c.x()) + ", " + f2str(c.y()) + ")", 1);
-		pC->addMsg("vTsize   = (" + f2str((m_vTargetBB.z() - m_vTargetBB.x())) + ", " +
-		               f2str((m_vTargetBB.w() - m_vTargetBB.y())) + ")",
-		           1);
-		pC->addMsg("vTarea   = " + f2str(std::abs((m_vTargetBB.z() - m_vTargetBB.x()) *
-		                                          (m_vTargetBB.w() - m_vTargetBB.y()))),
-		    1);
-		pC->addMsg("", 1);
-
-		if (m_bTarget)
-		{
-			pC->addMsg("Target found", 1);
-		}
-		else
-		{
-			pC->addMsg("Target not found", 1);
-		}
-	}
-
-	void w_APMavFollow::draw(void *pMat)
-	{
-		NULL_(pMat);
-		IF_(!check());
-
-#ifdef USE_OPENCV
-		Mat *pM = static_cast<Mat *>(pMat);
-		IF_(pM->empty());
-		IF_(!m_bTarget);
-
-		Rect r = bb2Rect(bbScale(m_vTargetBB, pM->cols, pM->rows));
-		rectangle(*pM, r, Scalar(255, 0, 0), 3);
-#endif
 	}
 
 }

@@ -133,68 +133,30 @@ namespace kai
 		}
 	}
 
-	bool w_APMavVisionEstimate::updateVisionEstimate(void)
+	void w_APMavVisionEstimate::console(void *pConsole)
 	{
-		IF_F(!check());
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
-		m_bNaN = bNaN();
-		IF_F(m_bNaN);
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		string msg;
+		msg = "vPos = (" + f2str(m_dPos.x, 3) + ", " + f2str(m_dPos.y, 3) + ", " +
+		      f2str(m_dPos.z, 3) + ")";
+		pC->addMsg(msg, 1);
 
-// IF_F(m_pNav->bError());
+		msg = "vYPR = (" + f2str(m_dPos.roll, 3) + ", " + f2str(m_dPos.pitch, 3) + ", " +
+		      f2str(m_dPos.yaw, 3) + ")";
+		pC->addMsg(msg, 1);
 
-		m_conf = m_pNav->confidence();
-		m_covPose = m_linearAccelCov * std::pow(10, 3 - static_cast<int>(m_conf));
-		m_covTwist = m_angularVelCov * std::pow(10, 1 - static_cast<int>(m_conf));
-		updateResetCounter();
+		msg = "vSpd = (" + f2str(m_dSpd.x, 3) + ", " + f2str(m_dSpd.y, 3) + ", " +
+		      f2str(m_dSpd.z, 3) + ")";
+		pC->addMsg(msg, 1);
 
-		if (m_bPos)
-		{
-			sendPosEstimate();
-		}
+		msg = "iReset = " + i2str(m_iReset);
+		pC->addMsg(msg, 1);
 
-		if (m_bSpd)
-		{
-			sendSpeedEstimate();
-		}
-
-		return true;
-	}
-
-	bool w_APMavVisionEstimate::bNaN(void)
-	{
-		IF_F(!check());
-
-		// Vector3f v = m_pNav->t();
-		// OPENKAI_RETURN_IF(isnan(v.x()), true);
-		// OPENKAI_RETURN_IF(isnan(v.y()), true);
-		// OPENKAI_RETURN_IF(isnan(v.z()), true);
-
-		// v = m_pNav->v();
-		// OPENKAI_RETURN_IF(isnan(v.x()), true);
-		// OPENKAI_RETURN_IF(isnan(v.y()), true);
-		// OPENKAI_RETURN_IF(isnan(v.z()), true);
-
-		return false;
-	}
-
-	void w_APMavVisionEstimate::updateResetCounter(void)
-	{
-		// Vector3f vT = m_pNav->t();
-		// Vector3f vV = m_pNav->v();
-
-		// Vector3f dvT = vT - m_vTprev;
-		// Vector3f dvV = vV - m_vVprev;
-		// m_vTprev = vT;
-		// m_vVprev = vV;
-
-		// float dT = dvT.norm();
-		// float dV = dvV.norm();
-
-		// IF_((dT < m_thrJumpPos) && (dV < m_thrJumpSpd));
-
-		// m_iReset++;
-		// if (m_iReset > 255)
-		// 	m_iReset = 1;
+		msg = "bNaN = " + i2str(m_bNaN);
+		pC->addMsg(msg, 1);
 	}
 
 	void w_APMavVisionEstimate::sendPosEstimate(void)
@@ -246,30 +208,68 @@ namespace kai
 		// m_pAP->getMavlinkStream()->add<MavVisionSpeedEstimate>(m_dSpd);
 	}
 
-	void w_APMavVisionEstimate::console(void *pConsole)
+	void w_APMavVisionEstimate::updateResetCounter(void)
 	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
+		// Vector3f vT = m_pNav->t();
+		// Vector3f vV = m_pNav->v();
 
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		string msg;
-		msg = "vPos = (" + f2str(m_dPos.x, 3) + ", " + f2str(m_dPos.y, 3) + ", " +
-		      f2str(m_dPos.z, 3) + ")";
-		pC->addMsg(msg, 1);
+		// Vector3f dvT = vT - m_vTprev;
+		// Vector3f dvV = vV - m_vVprev;
+		// m_vTprev = vT;
+		// m_vVprev = vV;
 
-		msg = "vYPR = (" + f2str(m_dPos.roll, 3) + ", " + f2str(m_dPos.pitch, 3) + ", " +
-		      f2str(m_dPos.yaw, 3) + ")";
-		pC->addMsg(msg, 1);
+		// float dT = dvT.norm();
+		// float dV = dvV.norm();
 
-		msg = "vSpd = (" + f2str(m_dSpd.x, 3) + ", " + f2str(m_dSpd.y, 3) + ", " +
-		      f2str(m_dSpd.z, 3) + ")";
-		pC->addMsg(msg, 1);
+		// IF_((dT < m_thrJumpPos) && (dV < m_thrJumpSpd));
 
-		msg = "iReset = " + i2str(m_iReset);
-		pC->addMsg(msg, 1);
+		// m_iReset++;
+		// if (m_iReset > 255)
+		// 	m_iReset = 1;
+	}
 
-		msg = "bNaN = " + i2str(m_bNaN);
-		pC->addMsg(msg, 1);
+	bool w_APMavVisionEstimate::bNaN(void)
+	{
+		IF_F(!check());
+
+		// Vector3f v = m_pNav->t();
+		// OPENKAI_RETURN_IF(isnan(v.x()), true);
+		// OPENKAI_RETURN_IF(isnan(v.y()), true);
+		// OPENKAI_RETURN_IF(isnan(v.z()), true);
+
+		// v = m_pNav->v();
+		// OPENKAI_RETURN_IF(isnan(v.x()), true);
+		// OPENKAI_RETURN_IF(isnan(v.y()), true);
+		// OPENKAI_RETURN_IF(isnan(v.z()), true);
+
+		return false;
+	}
+
+	bool w_APMavVisionEstimate::updateVisionEstimate(void)
+	{
+		IF_F(!check());
+
+		m_bNaN = bNaN();
+		IF_F(m_bNaN);
+
+// IF_F(m_pNav->bError());
+
+		m_conf = m_pNav->confidence();
+		m_covPose = m_linearAccelCov * std::pow(10, 3 - static_cast<int>(m_conf));
+		m_covTwist = m_angularVelCov * std::pow(10, 1 - static_cast<int>(m_conf));
+		updateResetCounter();
+
+		if (m_bPos)
+		{
+			sendPosEstimate();
+		}
+
+		if (m_bSpd)
+		{
+			sendSpeedEstimate();
+		}
+
+		return true;
 	}
 
 }

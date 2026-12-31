@@ -73,6 +73,48 @@ namespace kai
 			OPENKAI_RETURN_IF(pCell->getT(), true);
 			return bHasChild(pCell);
 		}
+
+		void updateFilters(OCTGRID_CELL<OCTGRID_CELL_PCL> *cell, bool bReset,
+		                   const int &medianWindow, const int &averageWindow)
+		{
+			if (!cell)
+			{
+				return;
+			}
+			if (auto *pPcl = cell->getT())
+			{
+				if (bReset)
+				{
+					pPcl->m_filMed.init(medianWindow);
+					pPcl->m_filAvr.init(averageWindow);
+				}
+				pPcl->m_nPfiltered =
+				    static_cast<int>(pPcl->m_filAvr.update(pPcl->m_filMed.update(pPcl->m_nP)));
+			}
+			for (int i = 0; i < kOctants; ++i)
+			{
+				updateFilters(cell->getChild(i), bReset, medianWindow, averageWindow);
+			}
+		}
+
+		bool addPointToCell(OCTGRID_CELL<OCTGRID_CELL_PCL> *cell, bool bAdd,
+		                    const GEOMETRY_POINT &gP, const uint64_t &tNow, const int &medianWindow,
+		                    const int &averageWindow)
+		{
+			OCTGRID_CELL_PCL *pPcl = cell->getT();
+			if (!pPcl && bAdd)
+			{
+				pPcl = cell->addT();
+				pPcl->m_filMed.init(medianWindow);
+				pPcl->m_filAvr.init(averageWindow);
+			}
+			if (!pPcl)
+			{
+				return false;
+			}
+			updatePCLCell(pPcl, gP, tNow);
+			return true;
+		}
 	}
 
 	w_OctreeGridPCL::w_OctreeGridPCL()
@@ -107,70 +149,6 @@ namespace kai
 			return c - 'A' + 10;
 		}
 		return -1;
-	}
-
-	bool w_OctreeGridPCL::readSelectionID(const json &j, UUID128 &id)
-	{
-		IF_F(!j.is_string());
-		const auto &s = j.get_ref<const string &>();
-		IF_F(s.size() != 32);
-		id = UUID128(0);
-		for (size_t i = 0; i < 16; ++i)
-		{
-			const int high = hex(s[i * 2]);
-			const int low = hex(s[i * 2 + 1]);
-			IF_F(high < 0 || low < 0);
-			id.m_uint64[i / 8] |= static_cast<uint64_t>(high * 16 + low) << (8 * (i % 8));
-		}
-		return true;
-	}
-
-	string w_OctreeGridPCL::writeSelectionID(const UUID128 &id)
-	{
-		static const char hex[] = "0123456789abcdef";
-		string result(32, '0');
-		for (size_t i = 0; i < 16; ++i)
-		{
-			const uint8_t byte = static_cast<uint8_t>(id.m_uint64[i / 8] >> (8 * (i % 8)));
-			result[i * 2] = hex[byte >> 4];
-			result[i * 2 + 1] = hex[byte & 15];
-		}
-		return result;
-	}
-
-	json w_OctreeGridPCL::selectedCellIDsJSON(void) const
-	{
-		json ids = json::array();
-		for (const auto &id : m_vSelectedCells)
-		{
-			ids.push_back(writeSelectionID(id));
-		}
-		return ids;
-	}
-
-	vector<UUID128> w_OctreeGridPCL::getSelectedCells(void)
-	{
-		std::lock_guard<std::mutex> gridLock(m_gridMutex);
-		return m_vSelectedCells;
-	}
-
-	bool w_OctreeGridPCL::bSelectedOccupied(float threshold)
-	{
-		std::lock_guard<std::mutex> gridLock(m_gridMutex);
-		const uint64_t now = getTns();
-		const uint64_t expire =
-		    m_dTexpireCell > 0 && now > m_dTexpireCell ? now - m_dTexpireCell : 0;
-		for (const auto &id : m_vSelectedCells)
-		{
-			const auto *cell = getCell(id);
-			const auto *pPcl = cell ? cell->getT() : nullptr;
-			if (pPcl && pPcl->m_nPfiltered > 0 && pPcl->m_tStamp > 0 &&
-			    !bExpired(pPcl->m_tStamp, expire) && pPcl->m_nPfiltered > threshold)
-			{
-				return true;
-			}
-		}
-		return false;
 	}
 
 	bool w_OctreeGridPCL::loadConfig(void)
@@ -223,24 +201,6 @@ namespace kai
 		return saveConfigLocked(bExport);
 	}
 
-	bool w_OctreeGridPCL::saveConfigLocked(bool bExport)
-	{
-		IF_F(!w_OctreeGridBase::saveConfig(false));
-
-		json &j = *m_pJ;
-		j["dTexpireCell"] = m_dTexpireCell;
-		j["dTexpirePCL"] = m_dTexpirePCL;
-		j["nWfilMed"] = m_nWfilMed;
-		j["nWfilAvr"] = m_nWfilAvr;
-		j["d_PCLFrameVectorIn"] = m_vPCLFramesIn;
-		j["vSelectedCells"] = selectedCellIDsJSON();
-		j.erase("nP");
-		j.erase("vGeometryBase");
-
-		OPENKAI_RETURN_IF(!bExport, true);
-		return m_pJcfg->saveToFile();
-	}
-
 	bool w_OctreeGridPCL::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_OctreeGridBase::link(pM));
@@ -269,19 +229,50 @@ namespace kai
 		return this->w_OctreeGridBase::check();
 	}
 
-	void w_OctreeGridPCL::update(void)
+	vector<UUID128> w_OctreeGridPCL::getSelectedCells(void)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			if (!m_pT->bRun())
-			{
-				break;
-			}
+		std::lock_guard<std::mutex> gridLock(m_gridMutex);
+		return m_vSelectedCells;
+	}
 
-			std::lock_guard<std::mutex> gridLock(m_gridMutex);
-			updateGrid();
+	bool w_OctreeGridPCL::bSelectedOccupied(float threshold)
+	{
+		std::lock_guard<std::mutex> gridLock(m_gridMutex);
+		const uint64_t now = getTns();
+		const uint64_t expire =
+		    m_dTexpireCell > 0 && now > m_dTexpireCell ? now - m_dTexpireCell : 0;
+		for (const auto &id : m_vSelectedCells)
+		{
+			const auto *cell = getCell(id);
+			const auto *pPcl = cell ? cell->getT() : nullptr;
+			if (pPcl && pPcl->m_nPfiltered > 0 && pPcl->m_tStamp > 0 &&
+			    !bExpired(pPcl->m_tStamp, expire) && pPcl->m_nPfiltered > threshold)
+			{
+				return true;
+			}
 		}
+		return false;
+	}
+
+	OCTGRID_CELL<OCTGRID_CELL_PCL> *w_OctreeGridPCL::addCellPoint(
+	    const GEOMETRY_POINT &gP, const uint64_t &tNow, int nMaxLevTo, bool bAdd)
+	{
+		return visitCells(m_pCell, gP.m_vP, nMaxLevTo, bAdd,
+		                  [&bAdd, this, &gP, &tNow](OCTGRID_CELL<OCTGRID_CELL_PCL> *cell)
+		                  {
+			                  return addPointToCell(cell, bAdd, gP, tNow, m_nWfilMed,
+			                                        m_nWfilAvr);
+		                  });
+	}
+
+	OCTGRID_CELL<OCTGRID_CELL_PCL> *w_OctreeGridPCL::getCell(const Vector3f &vP, int nMaxLevTo)
+	{
+		return w_OctreeGridBase::getCell(m_pCell, vP, nMaxLevTo);
+	}
+
+	OCTGRID_CELL<OCTGRID_CELL_PCL> *w_OctreeGridPCL::getCell(const UUID128 &id)
+	{
+		return w_OctreeGridBase::getCell(m_pCell, id);
 	}
 
 	void w_OctreeGridPCL::updateGrid(void)
@@ -291,38 +282,6 @@ namespace kai
 		updatePoint();
 		deleteExpiredCells();
 		updatePointFilters();
-	}
-
-	void w_OctreeGridPCL::updatePointFilters(bool bReset)
-	{
-		auto updateFilters = [this, bReset](auto &&self,
-		                                    OCTGRID_CELL<OCTGRID_CELL_PCL> *cell) -> void
-		{
-			NULL_(cell);
-			if (auto *pPcl = cell->getT())
-			{
-				if (bReset)
-				{
-					pPcl->m_filMed.init(m_nWfilMed);
-					pPcl->m_filAvr.init(m_nWfilAvr);
-				}
-				pPcl->m_nPfiltered =
-				    static_cast<int>(pPcl->m_filAvr.update(pPcl->m_filMed.update(pPcl->m_nP)));
-			}
-			for (int i = 0; i < kOctants; ++i)
-			{
-				self(self, cell->getChild(i));
-			}
-		};
-		updateFilters(updateFilters, m_pCell);
-	}
-
-	void w_OctreeGridPCL::resetPointInputs(void)
-	{
-		for (PointInput &input : m_vPointInputs)
-		{
-			input.m_tStamp = 0;
-		}
 	}
 
 	void w_OctreeGridPCL::updatePoint(void)
@@ -364,35 +323,6 @@ namespace kai
 		}
 	}
 
-	OCTGRID_CELL<OCTGRID_CELL_PCL> *w_OctreeGridPCL::addCellPoint(
-	    const GEOMETRY_POINT &gP, const uint64_t &tNow, int nMaxLevTo, bool bAdd)
-	{
-		return visitCells(m_pCell, gP.m_vP, nMaxLevTo, bAdd,
-		                  [&bAdd, this, &gP, &tNow](OCTGRID_CELL<OCTGRID_CELL_PCL> *cell)
-		                  {
-			                  OCTGRID_CELL_PCL *pPcl = cell->getT();
-			                  if (!pPcl && bAdd)
-			                  {
-				                  pPcl = cell->addT();
-				                  pPcl->m_filMed.init(m_nWfilMed);
-				                  pPcl->m_filAvr.init(m_nWfilAvr);
-			                  }
-			                  NULL_F(pPcl);
-			                  updatePCLCell(pPcl, gP, tNow);
-			                  return true;
-		                  });
-	}
-
-	OCTGRID_CELL<OCTGRID_CELL_PCL> *w_OctreeGridPCL::getCell(const Vector3f &vP, int nMaxLevTo)
-	{
-		return w_OctreeGridBase::getCell(m_pCell, vP, nMaxLevTo);
-	}
-
-	OCTGRID_CELL<OCTGRID_CELL_PCL> *w_OctreeGridPCL::getCell(const UUID128 &id)
-	{
-		return w_OctreeGridBase::getCell(m_pCell, id);
-	}
-
 	void w_OctreeGridPCL::deleteExpiredCells(void)
 	{
 		IF_(!m_pCell);
@@ -406,6 +336,91 @@ namespace kai
 		}
 
 		bKeepCell(m_pCell, tExpire);
+	}
+
+	void w_OctreeGridPCL::updatePointFilters(bool bReset)
+	{
+		updateFilters(m_pCell, bReset, m_nWfilMed, m_nWfilAvr);
+	}
+
+	void w_OctreeGridPCL::resetPointInputs(void)
+	{
+		for (PointInput &input : m_vPointInputs)
+		{
+			input.m_tStamp = 0;
+		}
+	}
+
+	bool w_OctreeGridPCL::saveConfigLocked(bool bExport)
+	{
+		IF_F(!w_OctreeGridBase::saveConfig(false));
+
+		json &j = *m_pJ;
+		j["dTexpireCell"] = m_dTexpireCell;
+		j["dTexpirePCL"] = m_dTexpirePCL;
+		j["nWfilMed"] = m_nWfilMed;
+		j["nWfilAvr"] = m_nWfilAvr;
+		j["d_PCLFrameVectorIn"] = m_vPCLFramesIn;
+		j["vSelectedCells"] = selectedCellIDsJSON();
+		j.erase("nP");
+		j.erase("vGeometryBase");
+
+		OPENKAI_RETURN_IF(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	json w_OctreeGridPCL::selectedCellIDsJSON(void) const
+	{
+		json ids = json::array();
+		for (const auto &id : m_vSelectedCells)
+		{
+			ids.push_back(writeSelectionID(id));
+		}
+		return ids;
+	}
+
+	bool w_OctreeGridPCL::readSelectionID(const json &j, UUID128 &id)
+	{
+		IF_F(!j.is_string());
+		const auto &s = j.get_ref<const string &>();
+		IF_F(s.size() != 32);
+		id = UUID128(0);
+		for (size_t i = 0; i < 16; ++i)
+		{
+			const int high = hex(s[i * 2]);
+			const int low = hex(s[i * 2 + 1]);
+			IF_F(high < 0 || low < 0);
+			id.m_uint64[i / 8] |= static_cast<uint64_t>(high * 16 + low) << (8 * (i % 8));
+		}
+		return true;
+	}
+
+	string w_OctreeGridPCL::writeSelectionID(const UUID128 &id)
+	{
+		static const char hex[] = "0123456789abcdef";
+		string result(32, '0');
+		for (size_t i = 0; i < 16; ++i)
+		{
+			const uint8_t byte = static_cast<uint8_t>(id.m_uint64[i / 8] >> (8 * (i % 8)));
+			result[i * 2] = hex[byte >> 4];
+			result[i * 2 + 1] = hex[byte & 15];
+		}
+		return result;
+	}
+
+	void w_OctreeGridPCL::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			if (!m_pT->bRun())
+			{
+				break;
+			}
+
+			std::lock_guard<std::mutex> gridLock(m_gridMutex);
+			updateGrid();
+		}
 	}
 
 }

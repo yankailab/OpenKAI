@@ -103,21 +103,18 @@ namespace kai
         return this->w_AutopilotBase::check();
     }
 
-    void w_ApDrive::update(void)
+    void w_ApDrive::console(void *pConsole)
     {
-        while (m_pT->bRun())
+        NULL_(pConsole);
+        this->w_AutopilotBase::console(pConsole);
+
+        w_Console *pC = static_cast<w_Console *>(pConsole);
+        pC->addMsg("nSpd = " + f2str(m_nSpd) + ", nDir = " + f2str(m_nDir) +
+                   ", nStr = " + f2str(m_nStr));
+        for (size_t i = 0; i < m_vM.size(); i++)
         {
-            m_pT->autoFPS();
-
-            if (m_nSpd < 0.0)
-            {
-                m_nStr *= -1.0;
-            }
-
-            for (DRIVE_MOTOR &m : m_vM)
-            {
-                m.update(m_nSpd * m_nDir, m_nStr);
-            }
+            DRIVE_MOTOR *pM = &m_vM[i];
+            pC->addMsg("iMotor" + i2str(static_cast<int>(i)) + ": spd=" + f2str(pM->m_spd));
         }
     }
 
@@ -158,18 +155,21 @@ namespace kai
         return m_vM[iM].m_spd;
     }
 
-    void w_ApDrive::console(void *pConsole)
+    void w_ApDrive::update(void)
     {
-        NULL_(pConsole);
-        this->w_AutopilotBase::console(pConsole);
-
-        w_Console *pC = static_cast<w_Console *>(pConsole);
-        pC->addMsg("nSpd = " + f2str(m_nSpd) + ", nDir = " + f2str(m_nDir) +
-                   ", nStr = " + f2str(m_nStr));
-        for (size_t i = 0; i < m_vM.size(); i++)
+        while (m_pT->bRun())
         {
-            DRIVE_MOTOR *pM = &m_vM[i];
-            pC->addMsg("iMotor" + i2str(static_cast<int>(i)) + ": spd=" + f2str(pM->m_spd));
+            m_pT->autoFPS();
+
+            if (m_nSpd < 0.0)
+            {
+                m_nStr *= -1.0;
+            }
+
+            for (DRIVE_MOTOR &m : m_vM)
+            {
+                m.update(m_nSpd * m_nDir, m_nStr);
+            }
         }
     }
 

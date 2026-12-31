@@ -37,38 +37,6 @@ namespace kai
         return m_pJcfg->saveToFile();
     }
 
-    w_Thread *w_ModuleBase::createThread(json *pJ, const string &name)
-    {
-        IF_N(name.empty() || !m_pJcfg || !m_pJ);
-
-        if (!pJ)
-        {
-            (*m_pJ)[name] = json::object();
-            pJ = &(*m_pJ)[name];
-        }
-        OPENKAI_LOG_RETURN_IF(!pJ->is_object(), "JSON is not an object: " + name, nullptr);
-
-        w_Thread *pT = new w_Thread();
-        pT->setName(name);
-        pT->setConfig(m_pJcfg, pJ);
-        if (!pT->loadConfig())
-        {
-            delete pT;
-            LOG_E("thread.loadConfig() failed: " + name);
-            return nullptr;
-        }
-
-        return pT;
-    }
-
-    w_Thread *w_ModuleBase::getThread(const string &name)
-    {
-        NULL_N(m_pT);
-        IF_N(m_pT->getName() != name);
-
-        return m_pT;
-    }
-
     bool w_ModuleBase::link(InstanceMgr *pM)
     {
         NULL_F(pM);
@@ -89,8 +57,12 @@ namespace kai
         return true;
     }
 
-    void w_ModuleBase::update(void)
+    void w_ModuleBase::console(void *pConsole)
     {
+        this->Base::console(pConsole);
+
+        NULL_(m_pT);
+        m_pT->console(pConsole);
     }
 
     bool w_ModuleBase::bRun(void)
@@ -151,12 +123,40 @@ namespace kai
     {
     }
 
-    void w_ModuleBase::console(void *pConsole)
+    w_Thread *w_ModuleBase::createThread(json *pJ, const string &name)
     {
-        this->Base::console(pConsole);
+        IF_N(name.empty() || !m_pJcfg || !m_pJ);
 
-        NULL_(m_pT);
-        m_pT->console(pConsole);
+        if (!pJ)
+        {
+            (*m_pJ)[name] = json::object();
+            pJ = &(*m_pJ)[name];
+        }
+        OPENKAI_LOG_RETURN_IF(!pJ->is_object(), "JSON is not an object: " + name, nullptr);
+
+        w_Thread *pT = new w_Thread();
+        pT->setName(name);
+        pT->setConfig(m_pJcfg, pJ);
+        if (!pT->loadConfig())
+        {
+            delete pT;
+            LOG_E("thread.loadConfig() failed: " + name);
+            return nullptr;
+        }
+
+        return pT;
+    }
+
+    w_Thread *w_ModuleBase::getThread(const string &name)
+    {
+        NULL_N(m_pT);
+        IF_N(m_pT->getName() != name);
+
+        return m_pT;
+    }
+
+    void w_ModuleBase::update(void)
+    {
     }
 
 }

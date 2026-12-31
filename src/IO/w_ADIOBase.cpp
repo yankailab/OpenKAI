@@ -80,42 +80,6 @@ namespace kai
 		return true;
 	}
 
-	void w_ADIOBase::updateW(void)
-	{
-	}
-
-	void w_ADIOBase::updateR(void)
-	{
-	}
-
-	bool w_ADIOBase::writeD(int iPort, bool b)
-	{
-		IF_F(iPort < 0 || static_cast<size_t>(iPort) >= m_vPort.size());
-
-		return m_vPort[iPort].writeD(b);
-	}
-
-	bool w_ADIOBase::writeA(int iPort, float v)
-	{
-		IF_F(iPort < 0 || static_cast<size_t>(iPort) >= m_vPort.size());
-
-		return m_vPort[iPort].writeA(v);
-	}
-
-	bool w_ADIOBase::readD(int iPort)
-	{
-		IF_F(iPort < 0 || static_cast<size_t>(iPort) >= m_vPort.size());
-
-		return m_vPort[iPort].readD();
-	}
-
-	float w_ADIOBase::readA(int iPort)
-	{
-		IF_F(iPort < 0 || static_cast<size_t>(iPort) >= m_vPort.size());
-
-		return m_vPort[iPort].readA();
-	}
-
 	void w_ADIOBase::console(void *pConsole)
 	{
 		NULL_(pConsole);
@@ -145,6 +109,42 @@ namespace kai
 			str += " |";
 			pC->addMsg(str);
 		}
+	}
+
+	bool w_ADIOBase::writeD(int iPort, bool b)
+	{
+		IF_F(iPort < 0 || static_cast<size_t>(iPort) >= m_vPort.size());
+
+		return m_vPort[iPort].writeD(b);
+	}
+
+	bool w_ADIOBase::readD(int iPort)
+	{
+		IF_F(iPort < 0 || static_cast<size_t>(iPort) >= m_vPort.size());
+
+		return m_vPort[iPort].readD();
+	}
+
+	bool w_ADIOBase::writeA(int iPort, float v)
+	{
+		IF_F(iPort < 0 || static_cast<size_t>(iPort) >= m_vPort.size());
+
+		return m_vPort[iPort].writeA(v);
+	}
+
+	float w_ADIOBase::readA(int iPort)
+	{
+		IF_F(iPort < 0 || static_cast<size_t>(iPort) >= m_vPort.size());
+
+		return m_vPort[iPort].readA();
+	}
+
+	void w_ADIOBase::updateW(void)
+	{
+	}
+
+	void w_ADIOBase::updateR(void)
+	{
 	}
 
 }

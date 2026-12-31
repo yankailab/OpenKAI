@@ -58,13 +58,71 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_TCPServer::update(void)
+	void w_TCPServer::console(void *pConsole)
 	{
-		while (m_pT->bRun())
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+
+		string msg = "Server port: " + i2str(m_listenPort);
+		(static_cast<w_Console *>(pConsole))->addMsg(msg);
+
+		for (auto itr = m_lClient.begin(); itr != m_lClient.end(); ++itr)
 		{
-			if (!handler())
+			(static_cast<w_TCPClient *>(*itr))->console(pConsole);
+		}
+	}
+
+	w_TCPClient *w_TCPServer::getFirstSocket(void)
+	{
+		OPENKAI_RETURN_IF(m_lClient.empty(), nullptr);
+
+		return m_lClient.front();
+	}
+
+	bool w_TCPServer::setup(void)
+	{
+		OPENKAI_RETURN_IF(m_socket >= 0, true);
+
+		// Create socket
+		const int fd = socket(AF_INET, SOCK_STREAM, 0);
+		IF_F(fd < 0);
+
+		// Prepare the sockaddr_in structure
+		m_serverAddr.sin_family = AF_INET;
+		m_serverAddr.sin_addr.s_addr = INADDR_ANY;
+		m_serverAddr.sin_port = htons(m_listenPort);
+
+		int yes = 1;
+		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&yes),
+		               sizeof(yes)) < 0 ||
+		    bind(fd, reinterpret_cast<struct sockaddr *>(&m_serverAddr), sizeof(m_serverAddr)) <
+		        0 ||
+		    listen(fd, m_nListen) < 0)
+		{
+			close(fd);
+			return false;
+		}
+
+		// Publish only a complete listener; update() retries failed setup attempts.
+		m_socket = fd;
+		return true;
+	}
+
+	void w_TCPServer::cleanupClient(void)
+	{
+		auto itr = m_lClient.begin();
+		while (itr != m_lClient.end())
+		{
+			w_TCPClient *pClient = *itr;
+			if (pClient->getIOStatus() != io_opened)
 			{
-				m_pT->sleepT(kNsPerSec);
+				itr = m_lClient.erase(itr);
+				delete pClient;
+				LOG_I("Deleted disconnected socket");
+			}
+			else
+			{
+				itr++;
 			}
 		}
 	}
@@ -108,72 +166,14 @@ namespace kai
 		return false;
 	}
 
-	void w_TCPServer::cleanupClient(void)
+	void w_TCPServer::update(void)
 	{
-		auto itr = m_lClient.begin();
-		while (itr != m_lClient.end())
+		while (m_pT->bRun())
 		{
-			w_TCPClient *pClient = *itr;
-			if (pClient->getIOStatus() != io_opened)
+			if (!handler())
 			{
-				itr = m_lClient.erase(itr);
-				delete pClient;
-				LOG_I("Deleted disconnected socket");
+				m_pT->sleepT(kNsPerSec);
 			}
-			else
-			{
-				itr++;
-			}
-		}
-	}
-
-	bool w_TCPServer::setup(void)
-	{
-		OPENKAI_RETURN_IF(m_socket >= 0, true);
-
-		// Create socket
-		const int fd = socket(AF_INET, SOCK_STREAM, 0);
-		IF_F(fd < 0);
-
-		// Prepare the sockaddr_in structure
-		m_serverAddr.sin_family = AF_INET;
-		m_serverAddr.sin_addr.s_addr = INADDR_ANY;
-		m_serverAddr.sin_port = htons(m_listenPort);
-
-		int yes = 1;
-		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&yes),
-		               sizeof(yes)) < 0 ||
-		    bind(fd, reinterpret_cast<struct sockaddr *>(&m_serverAddr), sizeof(m_serverAddr)) <
-		        0 ||
-		    listen(fd, m_nListen) < 0)
-		{
-			close(fd);
-			return false;
-		}
-
-		// Publish only a complete listener; update() retries failed setup attempts.
-		m_socket = fd;
-		return true;
-	}
-
-	w_TCPClient *w_TCPServer::getFirstSocket(void)
-	{
-		OPENKAI_RETURN_IF(m_lClient.empty(), nullptr);
-
-		return m_lClient.front();
-	}
-
-	void w_TCPServer::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		string msg = "Server port: " + i2str(m_listenPort);
-		(static_cast<w_Console *>(pConsole))->addMsg(msg);
-
-		for (auto itr = m_lClient.begin(); itr != m_lClient.end(); ++itr)
-		{
-			(static_cast<w_TCPClient *>(*itr))->console(pConsole);
 		}
 	}
 

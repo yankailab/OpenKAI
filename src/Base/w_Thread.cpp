@@ -86,6 +86,18 @@ namespace kai
 		return true;
 	}
 
+	void w_Thread::console(void *pConsole)
+	{
+		NULL_(pConsole);
+
+		string msg = "FPS: " + i2str(m_fps);
+		string t = " " + this->getName();
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg(t, COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
+		pC->addMsg(msg, COLOR_PAIR(kConsoleColFPS) | A_BOLD, kConsoleXFPS);
+	}
+
 	bool w_Thread::bStopped(void)
 	{
 		return (m_state == thread_stop);
@@ -263,6 +275,11 @@ namespace kai
 		return m_targetFPS;
 	}
 
+	uint64_t w_Thread::getDtNs(void)
+	{
+		return m_dTns;
+	}
+
 	uint64_t w_Thread::getTfromNs(void)
 	{
 		return m_tFromNs;
@@ -271,22 +288,5 @@ namespace kai
 	uint64_t w_Thread::getTtoNs(void)
 	{
 		return m_tToNs;
-	}
-
-	uint64_t w_Thread::getDtNs(void)
-	{
-		return m_dTns;
-	}
-
-	void w_Thread::console(void *pConsole)
-	{
-		NULL_(pConsole);
-
-		string msg = "FPS: " + i2str(m_fps);
-		string t = " " + this->getName();
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg(t, COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
-		pC->addMsg(msg, COLOR_PAIR(kConsoleColFPS) | A_BOLD, kConsoleXFPS);
 	}
 }

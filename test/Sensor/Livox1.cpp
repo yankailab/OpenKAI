@@ -255,15 +255,6 @@ namespace
 
     struct DriverFixture
     {
-        JsonCfg m_config;
-        d_PCLStream m_cloud;
-        d_IMUStream m_imu;
-        w_Livox1 m_driver;
-        uint16_t m_broadcastPort;
-        uint16_t m_commandPort;
-        uint16_t m_pointPort;
-        uint16_t m_imuPort;
-
         explicit DriverFixture(uint16_t sensorPort)
         {
             UdpEndpoint broadcast;
@@ -287,6 +278,15 @@ namespace
             assert(m_driver.loadConfig());
             Access::outputs(m_driver, m_cloud, m_imu);
         }
+
+        JsonCfg m_config;
+        d_PCLStream m_cloud;
+        d_IMUStream m_imu;
+        w_Livox1 m_driver;
+        uint16_t m_broadcastPort;
+        uint16_t m_commandPort;
+        uint16_t m_pointPort;
+        uint16_t m_imuPort;
     };
 
     template <class Predicate>

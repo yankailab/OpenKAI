@@ -20,11 +20,6 @@ namespace kai
 
 	struct FOLLOW_TARGET_FILT
 	{
-		Median<float> m_med;
-		Predict<float> m_pred;
-		int m_nWmed = 3;
-		float m_kTpred = 0.0f;
-
 		bool init(int nWmed, float kT)
 		{
 			m_nWmed = std::max(nWmed, 3);
@@ -45,6 +40,11 @@ namespace kai
 		{
 			return m_pred.update(m_med.update(v), dT);
 		}
+
+		Median<float> m_med;
+		Predict<float> m_pred;
+		int m_nWmed = 3;
+		float m_kTpred = 0.0f;
 	};
 
 	class w_APMavFollow : public w_APMavMove

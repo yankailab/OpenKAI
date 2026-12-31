@@ -80,23 +80,6 @@ namespace kai
 		return true;
 	}
 
-	bool w_USRCANET::open(void)
-	{
-		return bOpen();
-	}
-
-	bool w_USRCANET::bOpen(void)
-	{
-		return ((m_pCANFramein != nullptr) == (m_pBpStreamout != nullptr)) &&
-		       ((m_pBpStreamin != nullptr) == (m_pCANFrameout != nullptr)) &&
-		       (m_pCANFramein || m_pCANFrameout);
-	}
-
-	void w_USRCANET::close(void)
-	{
-		// The linked byte streams own the transport connection.
-	}
-
 	bool w_USRCANET::start(void)
 	{
 		IF_F(!check() || !bStopped());
@@ -113,6 +96,20 @@ namespace kai
 	{
 		IF_F(!m_pTr || !bOpen());
 		return w_ModuleBase::check();
+	}
+
+	void w_USRCANET::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		w_ModuleBase::console(pConsole);
+		if (m_pTr)
+		{
+			m_pTr->console(pConsole);
+		}
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("bOpen = " + i2str(bOpen()), 1);
+		pC->addMsg("nFrameRecv = " + i2str(m_nFrameRecv.load()), 1);
 	}
 
 	bool w_USRCANET::bRun(void)
@@ -175,39 +172,21 @@ namespace kai
 		}
 	}
 
-	w_Thread *w_USRCANET::getThread(const string &name)
+	bool w_USRCANET::open(void)
 	{
-		if (m_pTr && m_pTr->getName() == name)
-		{
-			return m_pTr;
-		}
-		return w_ModuleBase::getThread(name);
+		return bOpen();
 	}
 
-	void w_USRCANET::updateW(void)
+	bool w_USRCANET::bOpen(void)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-			if (!m_pT->bRun())
-			{
-				break;
-			}
-			sendFrame();
-		}
+		return ((m_pCANFramein != nullptr) == (m_pBpStreamout != nullptr)) &&
+		       ((m_pBpStreamin != nullptr) == (m_pCANFrameout != nullptr)) &&
+		       (m_pCANFramein || m_pCANFrameout);
 	}
 
-	void w_USRCANET::updateR(void)
+	void w_USRCANET::close(void)
 	{
-		while (m_pTr->bRun())
-		{
-			m_pTr->autoFPS();
-			if (!m_pTr->bRun())
-			{
-				break;
-			}
-			readFrame();
-		}
+		// The linked byte streams own the transport connection.
 	}
 
 	bool w_USRCANET::sendFrame(void)
@@ -303,18 +282,39 @@ namespace kai
 		return true;
 	}
 
-	void w_USRCANET::console(void *pConsole)
+	w_Thread *w_USRCANET::getThread(const string &name)
 	{
-		NULL_(pConsole);
-		w_ModuleBase::console(pConsole);
-		if (m_pTr)
+		if (m_pTr && m_pTr->getName() == name)
 		{
-			m_pTr->console(pConsole);
+			return m_pTr;
 		}
+		return w_ModuleBase::getThread(name);
+	}
 
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("bOpen = " + i2str(bOpen()), 1);
-		pC->addMsg("nFrameRecv = " + i2str(m_nFrameRecv.load()), 1);
+	void w_USRCANET::updateW(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			if (!m_pT->bRun())
+			{
+				break;
+			}
+			sendFrame();
+		}
+	}
+
+	void w_USRCANET::updateR(void)
+	{
+		while (m_pTr->bRun())
+		{
+			m_pTr->autoFPS();
+			if (!m_pTr->bRun())
+			{
+				break;
+			}
+			readFrame();
+		}
 	}
 
 }

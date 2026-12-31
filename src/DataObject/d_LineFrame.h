@@ -15,11 +15,6 @@ namespace kai
 {
     struct GEOMETRY_LINE
     {
-        Vector3f m_vPa = Vector3f::Zero(); // line from
-        Vector3f m_vPb = Vector3f::Zero(); // line to
-        Vector3f m_vC{0, 0, 0};            // color
-        uint64_t m_tStamp = 0;                 // nanosecond timestamp, 0: invalid, >= 1 valid
-
         void clear(void)
         {
             m_vPa.setZero();
@@ -27,6 +22,11 @@ namespace kai
             m_vC.setZero();
             m_tStamp = 0;
         }
+
+        Vector3f m_vPa = Vector3f::Zero(); // line from
+        Vector3f m_vPb = Vector3f::Zero(); // line to
+        Vector3f m_vC{0, 0, 0};            // color
+        uint64_t m_tStamp = 0;                 // nanosecond timestamp, 0: invalid, >= 1 valid
     };
 
     class d_LineFrame : public d_DataObjBase

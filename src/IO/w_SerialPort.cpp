@@ -56,6 +56,12 @@ namespace kai
 		return true;
 	}
 
+	void w_SerialPort::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_IOBase::console(pConsole);
+	}
+
 	bool w_SerialPort::open(void)
 	{
 		std::unique_lock<std::shared_mutex> lock(m_connectionMutex);
@@ -92,21 +98,6 @@ namespace kai
 		closeConnection();
 	}
 
-	void w_SerialPort::closeConnection(uint64_t generation)
-	{
-		std::unique_lock<std::shared_mutex> lock(m_connectionMutex);
-		if (generation != 0 && generation != m_connectionGeneration)
-		{
-			return;
-		}
-		if (m_fd >= 0)
-		{
-			::close(m_fd);
-			m_fd = -1;
-		}
-		w_IOBase::close();
-	}
-
 	void w_SerialPort::waitForWrite(uint64_t stamp, uint64_t generation)
 	{
 		const uint64_t deadline = getTns() + 250 * kNsPerMs;
@@ -118,6 +109,52 @@ namespace kai
 				break;
 			}
 			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
+	}
+
+	void w_SerialPort::readPackets(void)
+	{
+		if (!m_pBpStreamout)
+		{
+			return;
+		}
+
+		uint8_t pB[kSerialBufferSize];
+		while (bOpen())
+		{
+			if (m_pTr && !m_pTr->bRun())
+			{
+				return;
+			}
+
+			ssize_t nR;
+			int error;
+			uint64_t generation;
+			{
+				std::shared_lock<std::shared_mutex> lock(m_connectionMutex);
+				if (!bOpen() || m_fd < 0)
+				{
+					return;
+				}
+				generation = m_connectionGeneration;
+				nR = ::read(m_fd, pB, sizeof(pB));
+				error = errno;
+			}
+			if (nR > 0)
+			{
+				m_pBpStreamout->add({{vector<uint8_t>(pB, pB + nR), getTns()}});
+				continue;
+			}
+			if (nR < 0 && error == EINTR)
+			{
+				continue;
+			}
+			if (nR < 0 && error != EAGAIN && error != EWOULDBLOCK)
+			{
+				LOG_E("read error: " + i2str(error));
+				closeConnection(generation);
+			}
+			return;
 		}
 	}
 
@@ -188,52 +225,6 @@ namespace kai
 		m_bpWrite.clear();
 		m_iWrite = 0;
 		return true;
-	}
-
-	void w_SerialPort::readPackets(void)
-	{
-		if (!m_pBpStreamout)
-		{
-			return;
-		}
-
-		uint8_t pB[kSerialBufferSize];
-		while (bOpen())
-		{
-			if (m_pTr && !m_pTr->bRun())
-			{
-				return;
-			}
-
-			ssize_t nR;
-			int error;
-			uint64_t generation;
-			{
-				std::shared_lock<std::shared_mutex> lock(m_connectionMutex);
-				if (!bOpen() || m_fd < 0)
-				{
-					return;
-				}
-				generation = m_connectionGeneration;
-				nR = ::read(m_fd, pB, sizeof(pB));
-				error = errno;
-			}
-			if (nR > 0)
-			{
-				m_pBpStreamout->add({{vector<uint8_t>(pB, pB + nR), getTns()}});
-				continue;
-			}
-			if (nR < 0 && error == EINTR)
-			{
-				continue;
-			}
-			if (nR < 0 && error != EAGAIN && error != EWOULDBLOCK)
-			{
-				LOG_E("read error: " + i2str(error));
-				closeConnection(generation);
-			}
-			return;
-		}
 	}
 
 	bool w_SerialPort::setup(void)
@@ -391,10 +382,19 @@ namespace kai
 		return true;
 	}
 
-	void w_SerialPort::console(void *pConsole)
+	void w_SerialPort::closeConnection(uint64_t generation)
 	{
-		NULL_(pConsole);
-		this->w_IOBase::console(pConsole);
+		std::unique_lock<std::shared_mutex> lock(m_connectionMutex);
+		if (generation != 0 && generation != m_connectionGeneration)
+		{
+			return;
+		}
+		if (m_fd >= 0)
+		{
+			::close(m_fd);
+			m_fd = -1;
+		}
+		w_IOBase::close();
 	}
 
 }

@@ -108,50 +108,37 @@ namespace kai
 		return this->w_ActuatorBase::check();
 	}
 
-	void w_HYMCURS485::update(void)
+	bool w_HYMCURS485::setSlaveID(uint16_t iSlave)
 	{
-		// setSlaveID(3);
-		//  setBaudrate(115200);
-		//  saveData();
+		IF_F(!check());
 
-		while (!initPos())
-		{
-			;
-		}
+		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setSlaveID, 1, &iSlave) != 1);
+		m_pT->sleepT(m_cmdInt);
 
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			if (!m_bfSet.b(actuator_move, true))
-			{
-				while (!stopMove())
-				{
-					;
-				}
-				while (!readStatus())
-				{
-					;
-				}
-				pos()->setTargetCurrent();
-			}
-
-			// m_pA->m_p.m_vTarget = -m_pA->m_p.m_vTarget;
-
-			updateMove();
-		}
+		return true;
 	}
 
-	void w_HYMCURS485::updateMove(void)
+	bool w_HYMCURS485::setBaudrate(uint32_t baudrate)
 	{
-		IF_(!check());
+		IF_F(!check());
 
-		IF_(!bComplete()); // Moving
-		IF_(!readStatus());
-		IF_(!setPos());
-		IF_(!setSpeed());
-		IF_(!setAccel());
-		move();
+		uint16_t bd;
+		bd = baudrate & 0xFFFF;
+		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setBaudL, 1, &bd) != 1);
+		bd = baudrate >> 16;
+		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setBaudH, 1, &bd) != 1);
+		m_pT->sleepT(m_cmdInt);
+
+		return true;
+	}
+
+	bool w_HYMCURS485::saveData(void)
+	{
+		IF_F(!check());
+
+		IF_F(m_pMB->writeBit(m_iSlave, m_addr.m_saveData, true) != 1);
+		m_pT->sleepT(m_cmdInt);
+		return true;
 	}
 
 	bool w_HYMCURS485::setDistPerRound(int32_t dpr)
@@ -221,37 +208,29 @@ namespace kai
 		return true;
 	}
 
-	bool w_HYMCURS485::setSlaveID(uint16_t iSlave)
+	bool w_HYMCURS485::resetPos(void)
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setSlaveID, 1, &iSlave) != 1);
+		IF_F(m_pMB->writeBit(m_iSlave, m_addr.m_resPos, true) != 1);
 		m_pT->sleepT(m_cmdInt);
+
+		ACTUATOR_V *pP = pos();
+		pP->set(0);
 
 		return true;
 	}
 
-	bool w_HYMCURS485::setBaudrate(uint32_t baudrate)
+	bool w_HYMCURS485::bComplete(void)
 	{
 		IF_F(!check());
 
-		uint16_t bd;
-		bd = baudrate & 0xFFFF;
-		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setBaudL, 1, &bd) != 1);
-		bd = baudrate >> 16;
-		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setBaudH, 1, &bd) != 1);
+		uint16_t b;
+		int r = m_pMB->readRegisters(m_iSlave, m_addr.m_bComplete, 1, &b);
+		IF_F(r != 1);
 		m_pT->sleepT(m_cmdInt);
 
-		return true;
-	}
-
-	bool w_HYMCURS485::saveData(void)
-	{
-		IF_F(!check());
-
-		IF_F(m_pMB->writeBit(m_iSlave, m_addr.m_saveData, true) != 1);
-		m_pT->sleepT(m_cmdInt);
-		return true;
+		return (b == 1) ? true : false;
 	}
 
 	bool w_HYMCURS485::move(void)
@@ -269,19 +248,6 @@ namespace kai
 
 		IF_F(m_pMB->writeBit(m_iSlave, m_addr.m_stop, true) != 1);
 		m_pT->sleepT(m_cmdInt);
-		return true;
-	}
-
-	bool w_HYMCURS485::resetPos(void)
-	{
-		IF_F(!check());
-
-		IF_F(m_pMB->writeBit(m_iSlave, m_addr.m_resPos, true) != 1);
-		m_pT->sleepT(m_cmdInt);
-
-		ACTUATOR_V *pP = pos();
-		pP->set(0);
-
 		return true;
 	}
 
@@ -332,18 +298,6 @@ namespace kai
 		return true;
 	}
 
-	bool w_HYMCURS485::bComplete(void)
-	{
-		IF_F(!check());
-
-		uint16_t b;
-		int r = m_pMB->readRegisters(m_iSlave, m_addr.m_bComplete, 1, &b);
-		IF_F(r != 1);
-		m_pT->sleepT(m_cmdInt);
-
-		return (b == 1) ? true : false;
-	}
-
 	bool w_HYMCURS485::readStatus(void)
 	{
 		IF_F(!check());
@@ -360,6 +314,52 @@ namespace kai
 		pP->set(p);
 
 		return true;
+	}
+
+	void w_HYMCURS485::updateMove(void)
+	{
+		IF_(!check());
+
+		IF_(!bComplete()); // Moving
+		IF_(!readStatus());
+		IF_(!setPos());
+		IF_(!setSpeed());
+		IF_(!setAccel());
+		move();
+	}
+
+	void w_HYMCURS485::update(void)
+	{
+		// setSlaveID(3);
+		//  setBaudrate(115200);
+		//  saveData();
+
+		while (!initPos())
+		{
+			;
+		}
+
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			if (!m_bfSet.b(actuator_move, true))
+			{
+				while (!stopMove())
+				{
+					;
+				}
+				while (!readStatus())
+				{
+					;
+				}
+				pos()->setTargetCurrent();
+			}
+
+			// m_pA->m_p.m_vTarget = -m_pA->m_p.m_vTarget;
+
+			updateMove();
+		}
 	}
 
 }

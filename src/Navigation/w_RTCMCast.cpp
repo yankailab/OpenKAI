@@ -108,13 +108,20 @@ namespace kai
 		return this->w_ProtocolBase::check();
 	}
 
-	void w_RTCMCast::updateW(void)
+	void w_RTCMCast::console(void *pConsole)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
+		NULL_(pConsole);
+		this->w_ProtocolBase::console(pConsole);
 
-			sendMsg();
+		uint64_t tNow = getTns();
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		for (RTCM_MSG &m : m_vMsg)
+		{
+			RTCM_MSG *pM = &m;
+			pC->addMsg("msgID: " + i2str(pM->m_msgID) + ", nB=" + i2str(pM->m_nB) +
+			           ", nRecv=" + i2str(pM->m_nRecv) + ", tIntSec=" + f2str(pM->m_tIntSec, 2) +
+			           ", bTout=" + i2str(pM->m_tOutRecv.bTout(tNow)));
 		}
 	}
 
@@ -148,27 +155,6 @@ namespace kai
 
 			pM->m_tLastSent = tLr;
 			pM->m_ieSend.reset(tNow);
-		}
-	}
-
-	void w_RTCMCast::updateR(void)
-	{
-		RTCM_MSG rtcmMsg;
-		rtcmMsg.init();
-
-		while (m_pTr->bRun())
-		{
-			if (readMsg(&rtcmMsg))
-			{
-				handleMsg(rtcmMsg);
-				m_pT->run();
-				rtcmMsg.init();
-				m_nCMDrecv++;
-
-				continue;
-			}
-
-			m_pTr->autoFPS();
 		}
 	}
 
@@ -213,20 +199,34 @@ namespace kai
 		m_vMsg.push_back(m);
 	}
 
-	void w_RTCMCast::console(void *pConsole)
+	void w_RTCMCast::updateW(void)
 	{
-		NULL_(pConsole);
-		this->w_ProtocolBase::console(pConsole);
-
-		uint64_t tNow = getTns();
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		for (RTCM_MSG &m : m_vMsg)
+		while (m_pT->bRun())
 		{
-			RTCM_MSG *pM = &m;
-			pC->addMsg("msgID: " + i2str(pM->m_msgID) + ", nB=" + i2str(pM->m_nB) +
-			           ", nRecv=" + i2str(pM->m_nRecv) + ", tIntSec=" + f2str(pM->m_tIntSec, 2) +
-			           ", bTout=" + i2str(pM->m_tOutRecv.bTout(tNow)));
+			m_pT->autoFPS();
+
+			sendMsg();
+		}
+	}
+
+	void w_RTCMCast::updateR(void)
+	{
+		RTCM_MSG rtcmMsg;
+		rtcmMsg.init();
+
+		while (m_pTr->bRun())
+		{
+			if (readMsg(&rtcmMsg))
+			{
+				handleMsg(rtcmMsg);
+				m_pT->run();
+				rtcmMsg.init();
+				m_nCMDrecv++;
+
+				continue;
+			}
+
+			m_pTr->autoFPS();
 		}
 	}
 

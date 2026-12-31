@@ -49,18 +49,6 @@ namespace kai
 		return this->w_DetectorBase::check();
 	}
 
-	void w_Contour::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			detect();
-
-			OPENKAI_ON_PAUSE;
-		}
-	}
-
 	void w_Contour::detect(void)
 	{
 		IF_(!check());
@@ -95,5 +83,17 @@ namespace kai
 		}
 
 		m_pBBout->add(vBB, tStamp);
+	}
+
+	void w_Contour::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			detect();
+
+			OPENKAI_ON_PAUSE;
+		}
 	}
 }

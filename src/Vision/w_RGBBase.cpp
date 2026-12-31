@@ -55,21 +55,6 @@ namespace kai
 		return true;
 	}
 
-	bool w_RGBBase::open(void)
-	{
-		return false;
-	}
-
-	bool w_RGBBase::bOpened(void)
-	{
-		return m_bOpened;
-	}
-
-	void w_RGBBase::close(void)
-	{
-		m_bOpened = false;
-	}
-
 	bool w_RGBBase::check(void)
 	{
 		return w_ModuleBase::check();
@@ -85,6 +70,21 @@ namespace kai
 	{
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
+	}
+
+	bool w_RGBBase::open(void)
+	{
+		return false;
+	}
+
+	bool w_RGBBase::bOpened(void)
+	{
+		return m_bOpened;
+	}
+
+	void w_RGBBase::close(void)
+	{
+		m_bOpened = false;
 	}
 
 }

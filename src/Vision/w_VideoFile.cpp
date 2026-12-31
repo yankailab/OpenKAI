@@ -36,6 +36,18 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	bool w_VideoFile::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
+	void w_VideoFile::close(void)
+	{
+		this->w_RGBBase::close();
+		m_vc.release();
+	}
+
 	bool w_VideoFile::open(void)
 	{
 		m_vc.open(m_videoFile);
@@ -60,18 +72,6 @@ namespace kai
 
 		m_bOpened = true;
 		return true;
-	}
-
-	void w_VideoFile::close(void)
-	{
-		this->w_RGBBase::close();
-		m_vc.release();
-	}
-
-	bool w_VideoFile::start(void)
-	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
 	}
 
 	void w_VideoFile::update(void)

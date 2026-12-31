@@ -10,10 +10,6 @@ namespace kai
 {
 	struct AP_MOUNT
 	{
-		bool m_bEnable;
-		mavlink_mount_control_t m_control;
-		mavlink_mount_configure_t m_config;
-
 		void init(void)
 		{
 			m_bEnable = false;
@@ -26,6 +22,10 @@ namespace kai
 			m_config.stab_yaw = 0;
 			m_config.mount_mode = 2;
 		}
+
+		bool m_bEnable;
+		mavlink_mount_control_t m_control;
+		mavlink_mount_configure_t m_config;
 	};
 
 	class w_APMavBase : public w_AutopilotBase

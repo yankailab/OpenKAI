@@ -61,24 +61,13 @@ namespace kai
         return this->w_ProtocolBase::check();
     }
 
-    void w_JSONBase::updateW(void)
+    void w_JSONBase::console(void *pConsole)
     {
-        while (m_pT->bRun())
-        {
-            m_pT->autoFPS();
+        NULL_(pConsole);
+        this->w_ProtocolBase::console(pConsole);
 
-            send();
-        }
-    }
-
-    void w_JSONBase::send(void)
-    {
-        IF_(!check());
-
-        if (m_ieSendHB.update(m_pT->getTfromNs()))
-        {
-            // sendHeartbeat();
-        }
+        (static_cast<w_Console *>(pConsole))
+            ->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable", 1);
     }
 
     bool w_JSONBase::sendJson(const json &j)
@@ -92,6 +81,16 @@ namespace kai
         return true;
     }
 
+    void w_JSONBase::send(void)
+    {
+        IF_(!check());
+
+        if (m_ieSendHB.update(m_pT->getTfromNs()))
+        {
+            // sendHeartbeat();
+        }
+    }
+
     void w_JSONBase::sendHeartbeat(void)
     {
         json j = json::object();
@@ -100,24 +99,6 @@ namespace kai
         j["t"] = li2str(m_pT->getTfromNs());
 
         sendJson(j);
-    }
-
-    void w_JSONBase::updateR(void)
-    {
-        string strR = "";
-
-        while (m_pTr->bRun())
-        {
-            if (!recvJson(&strR))
-            {
-                m_pTr->autoFPS();
-                continue;
-            }
-
-            handleJson(strR);
-            strR.clear();
-            m_nCMDrecv++;
-        }
     }
 
     bool w_JSONBase::recvJson(string *pStr)
@@ -145,17 +126,6 @@ namespace kai
     {
     }
 
-    bool w_JSONBase::str2JSON(const string &str, json &j)
-    {
-        JsonCfg jCfg;
-        IF_F(!jCfg.parseStr(str));
-        j = *jCfg.getJson();
-
-        IF_F(!j.is_object());
-
-        return true;
-    }
-
     void w_JSONBase::md5(const string &str, string *pDigest)
     {
         unsigned char digest[EVP_MAX_MD_SIZE];
@@ -168,13 +138,43 @@ namespace kai
         LOG_I("md5: " + *pDigest);
     }
 
-    void w_JSONBase::console(void *pConsole)
+    bool w_JSONBase::str2JSON(const string &str, json &j)
     {
-        NULL_(pConsole);
-        this->w_ProtocolBase::console(pConsole);
+        JsonCfg jCfg;
+        IF_F(!jCfg.parseStr(str));
+        j = *jCfg.getJson();
 
-        (static_cast<w_Console *>(pConsole))
-            ->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable", 1);
+        IF_F(!j.is_object());
+
+        return true;
+    }
+
+    void w_JSONBase::updateW(void)
+    {
+        while (m_pT->bRun())
+        {
+            m_pT->autoFPS();
+
+            send();
+        }
+    }
+
+    void w_JSONBase::updateR(void)
+    {
+        string strR = "";
+
+        while (m_pTr->bRun())
+        {
+            if (!recvJson(&strR))
+            {
+                m_pTr->autoFPS();
+                continue;
+            }
+
+            handleJson(strR);
+            strR.clear();
+            m_nCMDrecv++;
+        }
     }
 
 }

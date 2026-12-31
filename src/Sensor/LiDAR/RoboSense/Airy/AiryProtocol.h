@@ -132,15 +132,6 @@ namespace kai
 
         struct Calibration
         {
-            bool m_valid = false;
-            uint8_t m_installMode = 0xff; // 0: normal, 1: side, 2: Airy M; 0xff: legacy M schedule.
-            uint16_t m_rpm = 600;
-            uint16_t m_fovStart = 0;
-            uint16_t m_fovEnd = 36000;
-            std::array<int16_t, 96> m_vertical{};
-            std::array<int16_t, 96> m_horizontal{}; // Signed hundredths of a degree.
-            std::array<uint16_t, 96> m_rings{};
-
             bool operator==(const Calibration &other) const
             {
                 return m_valid == other.m_valid && m_installMode == other.m_installMode &&
@@ -155,6 +146,15 @@ namespace kai
             {
                 return !(*this == other);
             }
+
+            bool m_valid = false;
+            uint8_t m_installMode = 0xff; // 0: normal, 1: side, 2: Airy M; 0xff: legacy M schedule.
+            uint16_t m_rpm = 600;
+            uint16_t m_fovStart = 0;
+            uint16_t m_fovEnd = 36000;
+            std::array<int16_t, 96> m_vertical{};
+            std::array<int16_t, 96> m_horizontal{}; // Signed hundredths of a degree.
+            std::array<uint16_t, 96> m_rings{};
         };
 
         struct Difop

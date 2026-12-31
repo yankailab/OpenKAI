@@ -55,19 +55,56 @@ namespace kai
 		return this->w_ModuleBase::check();
 	}
 
-	void w_AutopilotBase::update(void)
+	void w_AutopilotBase::console(void *pConsole)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
-			updateAutopilot();
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("-State-", 1);
+		const char *armMsg = "\tARM: unknown";
+		switch (getArm())
+		{
+		case apArm_disarm:
+			armMsg = "\tARM: disarmed";
+			break;
+		case apArm_arm:
+			armMsg = "\tARM: armed";
+			break;
+		default:
+			break;
 		}
+		pC->addMsg(armMsg, 1);
+
+		pC->addMsg("-Mode-", 1);
+		pC->addMsg("\tapMode:" + i2str(getMode()), 1);
+
+		pC->addMsg("Global Pos-----------------------", 1);
+		pC->addMsg(
+		    "\tlat=\t" + lf2str(m_vPosGlobal.x(), 7) + "\tlon=\t" + lf2str(m_vPosGlobal.y(), 7), 1);
+		pC->addMsg("\talt=\t" + lf2str(m_vPosGlobal.z(), 2) + "\trelAlt=\t" + lf2str(m_rAlt, 2), 1);
+		pC->addMsg("\thdg=\t" + lf2str(m_vPosGlobal.w(), 2), 1);
+
+		pC->addMsg("-Home Pos-", 1);
+		pC->addMsg("\tlat=\t" + f2str(m_vPosHome.x(), 7) + "\tlon=\t" + f2str(m_vPosHome.y(), 7) +
+		               "\talt=\t" + f2str(m_vPosHome.z(), 7),
+		           1);
+
+		pC->addMsg("-Velocity-", 1);
+		pC->addMsg("\tvx=\t" + f2str(m_vVelocity.x()) +
+					   "\tvy=\t" + f2str(m_vVelocity.y()) +
+		               "\tvz=\t" + f2str(m_vVelocity.z()),
+		           1);
+
+		pC->addMsg("-Battery-", 1);
+		pC->addMsg("\tbatt=\t" + f2str(m_battery));
 	}
 
-	void w_AutopilotBase::updateAutopilot(void)
+	void w_AutopilotBase::jsonCmd(const json &j, void *pJSONBase)
 	{
-		IF_(!check());
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
+		string cmd;
+		IF_(!jKv(j, "cmd", cmd));
 	}
 
 	AP_TYPE w_AutopilotBase::getType(void)
@@ -122,56 +159,19 @@ namespace kai
 		return m_battery;
 	}
 
-	void w_AutopilotBase::console(void *pConsole)
+	void w_AutopilotBase::updateAutopilot(void)
 	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("-State-", 1);
-		const char *armMsg = "\tARM: unknown";
-		switch (getArm())
-		{
-		case apArm_disarm:
-			armMsg = "\tARM: disarmed";
-			break;
-		case apArm_arm:
-			armMsg = "\tARM: armed";
-			break;
-		default:
-			break;
-		}
-		pC->addMsg(armMsg, 1);
-
-		pC->addMsg("-Mode-", 1);
-		pC->addMsg("\tapMode:" + i2str(getMode()), 1);
-
-		pC->addMsg("Global Pos-----------------------", 1);
-		pC->addMsg(
-		    "\tlat=\t" + lf2str(m_vPosGlobal.x(), 7) + "\tlon=\t" + lf2str(m_vPosGlobal.y(), 7), 1);
-		pC->addMsg("\talt=\t" + lf2str(m_vPosGlobal.z(), 2) + "\trelAlt=\t" + lf2str(m_rAlt, 2), 1);
-		pC->addMsg("\thdg=\t" + lf2str(m_vPosGlobal.w(), 2), 1);
-
-		pC->addMsg("-Home Pos-", 1);
-		pC->addMsg("\tlat=\t" + f2str(m_vPosHome.x(), 7) + "\tlon=\t" + f2str(m_vPosHome.y(), 7) +
-		               "\talt=\t" + f2str(m_vPosHome.z(), 7),
-		           1);
-
-		pC->addMsg("-Velocity-", 1);
-		pC->addMsg("\tvx=\t" + f2str(m_vVelocity.x()) +
-					   "\tvy=\t" + f2str(m_vVelocity.y()) +
-		               "\tvz=\t" + f2str(m_vVelocity.z()),
-		           1);
-
-		pC->addMsg("-Battery-", 1);
-		pC->addMsg("\tbatt=\t" + f2str(m_battery));
+		IF_(!check());
 	}
 
-	void w_AutopilotBase::jsonCmd(const json &j, void *pJSONBase)
+	void w_AutopilotBase::update(void)
 	{
-		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
-		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			updateAutopilot();
+		}
 	}
 
 }

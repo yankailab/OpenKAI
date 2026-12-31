@@ -59,16 +59,6 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_InRange::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			filter();
-		}
-	}
-
 	void w_InRange::filter(void)
 	{
 		Mat mOut;
@@ -82,6 +72,16 @@ namespace kai
 					cv::Scalar(m_vL.x(), m_vL.y(), m_vL.z()),
 		            cv::Scalar(m_vH.x(), m_vH.y(), m_vH.z()), mOut);
 		m_pRGBout->set(mOut, tStamp);
+	}
+
+	void w_InRange::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			filter();
+		}
 	}
 
 }

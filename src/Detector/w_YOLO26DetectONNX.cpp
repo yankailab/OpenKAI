@@ -6,6 +6,24 @@
 namespace kai
 {
 
+	static bool clipBox(const Mat &input, BBOX_OBJ &bb)
+	{
+		float left = std::max(0.0f, bb.m_vPos.x());
+		float top = std::max(0.0f, bb.m_vPos.y());
+		float right = std::min(static_cast<float>(input.cols),
+			bb.m_vPos.x() + bb.m_vDim.x());
+		float bottom = std::min(static_cast<float>(input.rows),
+			bb.m_vPos.y() + bb.m_vDim.y());
+		if (right <= left || bottom <= top)
+		{
+			return true;
+		}
+
+		bb.setPos(Vector3f(left, top, 0));
+		bb.setDim(Vector3f(right - left, bottom - top, 0));
+		return false;
+	}
+
 	w_YOLO26DetectONNX::w_YOLO26DetectONNX()
 	    : m_env(ORT_LOGGING_LEVEL_WARNING, "OpenKAI_w_YOLO26DetectONNX"),
 	      m_memoryInfo(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault))
@@ -82,6 +100,26 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	bool w_YOLO26DetectONNX::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
+	bool w_YOLO26DetectONNX::check(void)
+	{
+		NULL_F(m_pSession);
+
+		return this->w_DetectorBase::check();
+	}
+
+	void w_YOLO26DetectONNX::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_DetectorBase::console(pConsole);
+		IF_(!check());
+	}
+
 	bool w_YOLO26DetectONNX::loadModel(void)
 	{
 		DEL(m_pSession);
@@ -107,45 +145,14 @@ namespace kai
 		return true;
 	}
 
-	bool w_YOLO26DetectONNX::start(void)
+	Mat w_YOLO26DetectONNX::formatToSquare(const Mat &mSrc)
 	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
-	}
-
-	bool w_YOLO26DetectONNX::check(void)
-	{
-		NULL_F(m_pSession);
-
-		return this->w_DetectorBase::check();
-	}
-
-	void w_YOLO26DetectONNX::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			detect();
-		}
-	}
-
-	static bool clipBox(const Mat &input, BBOX_OBJ &bb)
-	{
-		float left = std::max(0.0f, bb.m_vPos.x());
-		float top = std::max(0.0f, bb.m_vPos.y());
-		float right = std::min(static_cast<float>(input.cols),
-			bb.m_vPos.x() + bb.m_vDim.x());
-		float bottom = std::min(static_cast<float>(input.rows),
-			bb.m_vPos.y() + bb.m_vDim.y());
-		if (right <= left || bottom <= top)
-		{
-			return true;
-		}
-
-		bb.setPos(Vector3f(left, top, 0));
-		bb.setDim(Vector3f(right - left, bottom - top, 0));
-		return false;
+		int col = mSrc.cols;
+		int row = mSrc.rows;
+		int maxSide = MAX(col, row);
+		cv::Mat mResult = Mat::zeros(maxSide, maxSide, CV_8UC3);
+		mSrc.copyTo(mResult(Rect(0, 0, col, row)));
+		return mResult;
 	}
 
 	void w_YOLO26DetectONNX::detect(void)
@@ -366,20 +373,13 @@ namespace kai
 		return true;
 	}
 
-	Mat w_YOLO26DetectONNX::formatToSquare(const Mat &mSrc)
+	void w_YOLO26DetectONNX::update(void)
 	{
-		int col = mSrc.cols;
-		int row = mSrc.rows;
-		int maxSide = MAX(col, row);
-		cv::Mat mResult = Mat::zeros(maxSide, maxSide, CV_8UC3);
-		mSrc.copyTo(mResult(Rect(0, 0, col, row)));
-		return mResult;
-	}
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
 
-	void w_YOLO26DetectONNX::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_DetectorBase::console(pConsole);
-		IF_(!check());
+			detect();
+		}
 	}
 }

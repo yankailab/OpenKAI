@@ -100,6 +100,59 @@ namespace kai
 		return this->w_ModuleBase::check();
 	}
 
+	void w_Mavlink::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+		if (m_pTr)
+		{
+			m_pTr->console(pConsole);
+		}
+		IF_(!check());
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+		pC->addMsg("d_BytePacketStream linked", 0);
+		pC->addMsg("devSysID = " + i2str(m_devSysID) + " devComID = " + i2str(m_devComID));
+		pC->addMsg("Dropped packets = " + i2str(m_nDroppedPackets.load()));
+	}
+
+	bool w_Mavlink::readMessage(mavlink_message_t *pMsg)
+	{
+		NULL_F(m_pBpStreamin);
+		NULL_F(pMsg);
+
+		if (m_iPacketIn == m_vPacketIn.size())
+		{
+			m_pBpStreamin->get(m_vPacketIn, m_tLastBpStreamIn);
+			m_iPacketIn = 0;
+			m_iByteIn = 0;
+		}
+
+		while (m_iPacketIn < m_vPacketIn.size())
+		{
+			const BYTE_PACKET &packet = m_vPacketIn[m_iPacketIn];
+			m_tLastBpStreamIn = packet.m_tStamp;
+
+			while (m_iByteIn < packet.m_vB.size())
+			{
+				uint8_t result =
+				    mavlink_frame_char(m_iMavComm, packet.m_vB[m_iByteIn++], pMsg, &m_status);
+				m_nDroppedPackets = m_status.packet_rx_drop_count;
+				OPENKAI_RETURN_IF(result == 1, true);
+
+				if (result == 2)
+				{
+					LOG_I(" -> DROPPED PACKETS:" + i2str(m_status.packet_rx_drop_count));
+				}
+			}
+
+			m_iPacketIn++;
+			m_iByteIn = 0;
+		}
+
+		return false;
+	}
+
 	void w_Mavlink::updateW(void)
 	{
 		vector<mavlink_message_t> vMsg;
@@ -153,59 +206,6 @@ namespace kai
 
 			m_pMavStreamout->decode(msg);
 		}
-	}
-
-	bool w_Mavlink::readMessage(mavlink_message_t *pMsg)
-	{
-		NULL_F(m_pBpStreamin);
-		NULL_F(pMsg);
-
-		if (m_iPacketIn == m_vPacketIn.size())
-		{
-			m_pBpStreamin->get(m_vPacketIn, m_tLastBpStreamIn);
-			m_iPacketIn = 0;
-			m_iByteIn = 0;
-		}
-
-		while (m_iPacketIn < m_vPacketIn.size())
-		{
-			const BYTE_PACKET &packet = m_vPacketIn[m_iPacketIn];
-			m_tLastBpStreamIn = packet.m_tStamp;
-
-			while (m_iByteIn < packet.m_vB.size())
-			{
-				uint8_t result =
-				    mavlink_frame_char(m_iMavComm, packet.m_vB[m_iByteIn++], pMsg, &m_status);
-				m_nDroppedPackets = m_status.packet_rx_drop_count;
-				OPENKAI_RETURN_IF(result == 1, true);
-
-				if (result == 2)
-				{
-					LOG_I(" -> DROPPED PACKETS:" + i2str(m_status.packet_rx_drop_count));
-				}
-			}
-
-			m_iPacketIn++;
-			m_iByteIn = 0;
-		}
-
-		return false;
-	}
-
-	void w_Mavlink::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-		if (m_pTr)
-		{
-			m_pTr->console(pConsole);
-		}
-		IF_(!check());
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("d_BytePacketStream linked", 0);
-		pC->addMsg("devSysID = " + i2str(m_devSysID) + " devComID = " + i2str(m_devComID));
-		pC->addMsg("Dropped packets = " + i2str(m_nDroppedPackets.load()));
 	}
 
 }

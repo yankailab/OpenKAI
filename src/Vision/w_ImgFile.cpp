@@ -36,6 +36,12 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	bool w_ImgFile::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
 	bool w_ImgFile::open(void)
 	{
 		Mat m = imread(m_file);
@@ -54,12 +60,6 @@ namespace kai
 
 		m_bOpened = true;
 		return true;
-	}
-
-	bool w_ImgFile::start(void)
-	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
 	}
 
 	void w_ImgFile::update(void)

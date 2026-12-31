@@ -103,30 +103,30 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_LeddarVu::update(void)
+	void w_LeddarVu::console(void *pConsole)
 	{
-		while (m_pT->bRun())
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+
+		w_Console *pC = static_cast<w_Console *>(pConsole);
+
+		string msg;
+		msg += "nDiv=" + i2str(m_nDiv);
+		msg += ", nDet=" + i2str(m_nDetection);
+		msg += ", lightSrcPwr=" + i2str(m_lightSrcPwr);
+		msg += ", tStamp=" + i2str(static_cast<int>(m_pT->getTfromNs()));
+		pC->addMsg(msg);
+
+		NULL_(m_pPCLout);
+		vector<GEOMETRY_POINT> points;
+		m_pPCLout->get(points);
+		msg = "";
+		for (const GEOMETRY_POINT &point : points)
 		{
-			if (!m_pMb)
-			{
-				if (!open())
-				{
-					m_pT->sleepT(kNsPerSec);
-					continue;
-				}
-			}
-
-			m_pT->autoFPS();
-
-			if (m_bUse0x41)
-			{
-				updateLidarFast();
-			}
-			else
-			{
-				updateLidar();
-			}
+			float d = point.m_tStamp ? point.m_vP.norm() : -1;
+			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
 		}
+		pC->addMsg(msg + " |");
 	}
 
 	bool w_LeddarVu::open(void)
@@ -333,30 +333,30 @@ namespace kai
 		return true;
 	}
 
-	void w_LeddarVu::console(void *pConsole)
+	void w_LeddarVu::update(void)
 	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		w_Console *pC = static_cast<w_Console *>(pConsole);
-
-		string msg;
-		msg += "nDiv=" + i2str(m_nDiv);
-		msg += ", nDet=" + i2str(m_nDetection);
-		msg += ", lightSrcPwr=" + i2str(m_lightSrcPwr);
-		msg += ", tStamp=" + i2str(static_cast<int>(m_pT->getTfromNs()));
-		pC->addMsg(msg);
-
-		NULL_(m_pPCLout);
-		vector<GEOMETRY_POINT> points;
-		m_pPCLout->get(points);
-		msg = "";
-		for (const GEOMETRY_POINT &point : points)
+		while (m_pT->bRun())
 		{
-			float d = point.m_tStamp ? point.m_vP.norm() : -1;
-			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
+			if (!m_pMb)
+			{
+				if (!open())
+				{
+					m_pT->sleepT(kNsPerSec);
+					continue;
+				}
+			}
+
+			m_pT->autoFPS();
+
+			if (m_bUse0x41)
+			{
+				updateLidarFast();
+			}
+			else
+			{
+				updateLidar();
+			}
 		}
-		pC->addMsg(msg + " |");
 	}
 
 }

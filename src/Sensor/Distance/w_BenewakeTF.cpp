@@ -68,23 +68,31 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_BenewakeTF::update(void)
+	void w_BenewakeTF::console(void *pConsole)
 	{
-		while (m_pT->bRun())
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+
+		NULL_(m_pPCLout);
+		vector<GEOMETRY_POINT> points;
+		m_pPCLout->get(points);
+		string msg = "nDiv=" + i2str(points.size());
+		for (const GEOMETRY_POINT &point : points)
 		{
-			if (!m_pBpStreamin || !m_pPCLout)
-			{
-				m_pT->sleepT(kNsPerSec);
-				continue;
-			}
-
-			m_pT->autoFPS();
-
-			while (readCMD())
-			{
-				handleCMD();
-			}
+			float d = point.m_tStamp ? point.m_vP.norm() : -1;
+			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
 		}
+		(static_cast<w_Console *>(pConsole))->addMsg(msg + " |");
+	}
+
+	uint8_t w_BenewakeTF::verifyCheckSum(const uint8_t *data, size_t dataLength)
+	{
+		uint8_t sum = 0;
+		for (size_t i = 0; i < dataLength - 1; i++)
+		{
+			sum += data[i];
+		}
+		return sum == data[dataLength - 1];
 	}
 
 	bool w_BenewakeTF::readByte(uint8_t *pB)
@@ -145,31 +153,23 @@ namespace kai
 		m_pPCLout->set({point}, tStamp);
 	}
 
-	uint8_t w_BenewakeTF::verifyCheckSum(const uint8_t *data, size_t dataLength)
+	void w_BenewakeTF::update(void)
 	{
-		uint8_t sum = 0;
-		for (size_t i = 0; i < dataLength - 1; i++)
+		while (m_pT->bRun())
 		{
-			sum += data[i];
-		}
-		return sum == data[dataLength - 1];
-	}
+			if (!m_pBpStreamin || !m_pPCLout)
+			{
+				m_pT->sleepT(kNsPerSec);
+				continue;
+			}
 
-	void w_BenewakeTF::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
+			m_pT->autoFPS();
 
-		NULL_(m_pPCLout);
-		vector<GEOMETRY_POINT> points;
-		m_pPCLout->get(points);
-		string msg = "nDiv=" + i2str(points.size());
-		for (const GEOMETRY_POINT &point : points)
-		{
-			float d = point.m_tStamp ? point.m_vP.norm() : -1;
-			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
+			while (readCMD())
+			{
+				handleCMD();
+			}
 		}
-		(static_cast<w_Console *>(pConsole))->addMsg(msg + " |");
 	}
 
 }

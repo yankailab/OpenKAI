@@ -76,23 +76,43 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_TOFSense::update(void)
+	void w_TOFSense::console(void *pConsole)
 	{
-		while (m_pT->bRun())
+		NULL_(pConsole);
+		this->w_ModuleBase::console(pConsole);
+
+		NULL_(m_pPCLout);
+		vector<GEOMETRY_POINT> points;
+		m_pPCLout->get(points);
+		string msg = "nDiv=" + i2str(points.size());
+		for (const GEOMETRY_POINT &point : points)
 		{
-			if (!m_pBpStreamin || !m_pPCLout)
-			{
-				m_pT->sleepT(kNsPerSec);
-				continue;
-			}
-
-			m_pT->autoFPS();
-
-			while (readCMD())
-			{
-				handleCMD();
-			}
+			float d = point.m_tStamp ? point.m_vP.norm() : -1;
+			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
 		}
+		(static_cast<w_Console *>(pConsole))->addMsg(msg + " |");
+	}
+
+	int32_t w_TOFSense::int24Value(uint8_t *pD)
+	{
+		OPENKAI_RETURN_IF_NULL(pD, -1);
+
+		int32_t value = pD[0] | (pD[1] << 8) | (pD[2] << 16);
+		if (value & 0x800000)
+		{
+			value -= 0x1000000;
+		}
+		return value;
+	}
+
+	uint8_t w_TOFSense::verifyCheckSum(const uint8_t *data, size_t dataLength)
+	{
+		uint8_t sum = 0;
+		for (size_t i = 0; i < dataLength - 1; i++)
+		{
+			sum += data[i];
+		}
+		return sum == data[dataLength - 1];
 	}
 
 	bool w_TOFSense::readByte(uint8_t *pB)
@@ -168,43 +188,23 @@ namespace kai
 		m_pPCLout->set(m_vPoints, tStamp);
 	}
 
-	int32_t w_TOFSense::int24Value(uint8_t *pD)
+	void w_TOFSense::update(void)
 	{
-		OPENKAI_RETURN_IF_NULL(pD, -1);
-
-		int32_t value = pD[0] | (pD[1] << 8) | (pD[2] << 16);
-		if (value & 0x800000)
+		while (m_pT->bRun())
 		{
-			value -= 0x1000000;
-		}
-		return value;
-	}
+			if (!m_pBpStreamin || !m_pPCLout)
+			{
+				m_pT->sleepT(kNsPerSec);
+				continue;
+			}
 
-	uint8_t w_TOFSense::verifyCheckSum(const uint8_t *data, size_t dataLength)
-	{
-		uint8_t sum = 0;
-		for (size_t i = 0; i < dataLength - 1; i++)
-		{
-			sum += data[i];
-		}
-		return sum == data[dataLength - 1];
-	}
+			m_pT->autoFPS();
 
-	void w_TOFSense::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		this->w_ModuleBase::console(pConsole);
-
-		NULL_(m_pPCLout);
-		vector<GEOMETRY_POINT> points;
-		m_pPCLout->get(points);
-		string msg = "nDiv=" + i2str(points.size());
-		for (const GEOMETRY_POINT &point : points)
-		{
-			float d = point.m_tStamp ? point.m_vP.norm() : -1;
-			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
+			while (readCMD())
+			{
+				handleCMD();
+			}
 		}
-		(static_cast<w_Console *>(pConsole))->addMsg(msg + " |");
 	}
 
 }

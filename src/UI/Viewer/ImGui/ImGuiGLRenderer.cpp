@@ -139,6 +139,63 @@ namespace kai
 	}
 
 #if defined(OKAI_IMGUI_VIEWER_GL)
+	void ImGuiGLRenderer::release(void)
+	{
+		if (m_vboP != 0)
+		{
+			glDeleteBuffers(1, &m_vboP);
+		}
+		if (m_vaoP != 0)
+		{
+			glDeleteVertexArrays(1, &m_vaoP);
+		}
+		if (m_vboL != 0)
+		{
+			glDeleteBuffers(1, &m_vboL);
+		}
+		if (m_vaoL != 0)
+		{
+			glDeleteVertexArrays(1, &m_vaoL);
+		}
+		if (m_vboC != 0)
+		{
+			glDeleteBuffers(1, &m_vboC);
+		}
+		if (m_vaoC != 0)
+		{
+			glDeleteVertexArrays(1, &m_vaoC);
+		}
+
+		m_vaoP = 0;
+		m_vboP = 0;
+		m_vaoL = 0;
+		m_vboL = 0;
+		m_vaoC = 0;
+		m_vboC = 0;
+		m_vPointUpload.clear();
+		m_vLineUpload.clear();
+		m_vCellUpload.clear();
+		m_vPointBatch.clear();
+		m_vLineBatch.clear();
+		m_vCellBatch.clear();
+		m_vDrawCmd.clear();
+		m_nPoints = 0;
+		m_nLines = 0;
+		m_nCellVertices = 0;
+		m_bPendingUpload = false;
+
+		if (m_program != 0)
+		{
+			glDeleteProgram(m_program);
+			m_program = 0;
+		}
+
+		m_bReady = false;
+		m_bInitTried = false;
+		m_uploadedVersion = 0;
+		m_pendingVersion = 0;
+	}
+
 	bool ImGuiGLRenderer::render(const IMGUI_VIEWER_GL_FRAME &frame)
 	{
 		IF_F(!init());
@@ -293,63 +350,6 @@ namespace kai
 
 		m_bReady = true;
 		return true;
-	}
-
-	void ImGuiGLRenderer::release(void)
-	{
-		if (m_vboP != 0)
-		{
-			glDeleteBuffers(1, &m_vboP);
-		}
-		if (m_vaoP != 0)
-		{
-			glDeleteVertexArrays(1, &m_vaoP);
-		}
-		if (m_vboL != 0)
-		{
-			glDeleteBuffers(1, &m_vboL);
-		}
-		if (m_vaoL != 0)
-		{
-			glDeleteVertexArrays(1, &m_vaoL);
-		}
-		if (m_vboC != 0)
-		{
-			glDeleteBuffers(1, &m_vboC);
-		}
-		if (m_vaoC != 0)
-		{
-			glDeleteVertexArrays(1, &m_vaoC);
-		}
-
-		m_vaoP = 0;
-		m_vboP = 0;
-		m_vaoL = 0;
-		m_vboL = 0;
-		m_vaoC = 0;
-		m_vboC = 0;
-		m_vPointUpload.clear();
-		m_vLineUpload.clear();
-		m_vCellUpload.clear();
-		m_vPointBatch.clear();
-		m_vLineBatch.clear();
-		m_vCellBatch.clear();
-		m_vDrawCmd.clear();
-		m_nPoints = 0;
-		m_nLines = 0;
-		m_nCellVertices = 0;
-		m_bPendingUpload = false;
-
-		if (m_program != 0)
-		{
-			glDeleteProgram(m_program);
-			m_program = 0;
-		}
-
-		m_bReady = false;
-		m_bInitTried = false;
-		m_uploadedVersion = 0;
-		m_pendingVersion = 0;
 	}
 
 	bool ImGuiGLRenderer::uploadPreparedSnapshot(void)
@@ -638,16 +638,6 @@ namespace kai
 		glUniform4f(m_locOrtho, l, r, b, t);
 	}
 #else
-	bool ImGuiGLRenderer::render(const IMGUI_VIEWER_GL_FRAME &)
-	{
-		return false;
-	}
-
-	bool ImGuiGLRenderer::init(void)
-	{
-		return false;
-	}
-
 	void ImGuiGLRenderer::release(void)
 	{
 		m_vPointUpload.clear();
@@ -664,6 +654,16 @@ namespace kai
 		m_nPoints = 0;
 		m_nLines = 0;
 		m_nCellVertices = 0;
+	}
+
+	bool ImGuiGLRenderer::render(const IMGUI_VIEWER_GL_FRAME &)
+	{
+		return false;
+	}
+
+	bool ImGuiGLRenderer::init(void)
+	{
+		return false;
 	}
 
 	bool ImGuiGLRenderer::uploadPreparedSnapshot(void)

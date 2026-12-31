@@ -159,249 +159,6 @@ namespace kai
 		onPause();
 	}
 
-	void w_APRoverLiDAR::resetAvoidance(void)
-	{
-		m_bumperState = bumperClear;
-		m_bFenceTurning = false;
-	}
-
-	void w_APRoverLiDAR::stopControl(bool cutterOff)
-	{
-		m_dMode = apLiDAR_modeStandby;
-		m_btnPressed = apLiDAR_btnNone;
-		m_bDirectControl = false;
-		resetAvoidance();
-		setSteerSpeed(0, 0);
-		if (cutterOff)
-		{
-			m_bServoON = false;
-		}
-	}
-
-	void w_APRoverLiDAR::onPause(void)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
-		stopControl(true);
-		// Keep neutral/cutter-off overrides while paused; resume requires a new command.
-		if (w_APMavMove::check())
-		{
-			updateDrive();
-		}
-	}
-
-	bool w_APRoverLiDAR::getNavigation(Vector4d &position)
-	{
-		NULL_F(m_pAP);
-		auto *pMavStreamin = m_pAP->getMavlinkStream();
-		NULL_F(pMavStreamin);
-		mavlink_global_position_int_t msg{};
-		uint64_t timestamp = 0;
-		IF_F(!pMavStreamin->snapshot<MavGlobalPositionINT>(msg, timestamp));
-		IF_F(getTns() - timestamp > m_tOutNav || msg.hdg >= 36000);
-		// GLOBAL_POSITION_INT uses centidegrees; UINT16_MAX means unknown heading.
-		position = Vector4d(msg.lat * 1e-7, msg.lon * 1e-7, msg.alt * 1e-3, msg.hdg * 1e-2);
-		return true;
-	}
-
-	bool w_APRoverLiDAR::updateCtrl(void)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
-		if (!check())
-		{
-			stopControl(true);
-			return false;
-		}
-
-		updateButton();
-		if (m_bEmergencyBtn)
-		{
-			stopControl(true);
-			return true;
-		}
-
-		const bool manualCommand = m_btnPressed != apLiDAR_btnNone || m_bDirectControl;
-		if (m_dMode == apLiDAR_modeManual && manualCommand && getTns() - m_tLastBtn > m_tOutBtn)
-		{
-			stopControl(false);
-		}
-
-		Vector4d position;
-		const bool navigationValid = getNavigation(position);
-		if (navigationValid)
-		{
-			m_pGfence->setPosHdg(Vector2d(position.x(), position.y()), position.w());
-		}
-
-		if (m_dMode == apLiDAR_modeStandby)
-		{
-			setSteerSpeed(0, 0);
-			return true;
-		}
-		const auto fence = m_pGfence->getStatus();
-		if (m_dMode == apLiDAR_modeAuto && (!navigationValid || !fence.m_bValid))
-		{
-			stopControl(true);
-			return true;
-		}
-
-		// Compare ArduRover custom modes, not the framework's AP_MODE enum.
-		if (m_pAP->getCustomMode() != m_apModeMove)
-		{
-			m_pAP->setCustomMode(m_apModeMove);
-			setSteerSpeed(0, 0);
-			return true;
-		}
-		// Releasing the emergency button restores manual mode; a new command arms it.
-		if (m_dMode == apLiDAR_modeManual && !manualCommand)
-		{
-			setSteerSpeed(0, 0);
-			return true;
-		}
-		m_pAP->setArm(apArm_arm);
-		if (m_pAP->getArm() != apArm_arm)
-		{
-			setSteerSpeed(0, 0);
-			return true;
-		}
-
-		if (m_dMode == apLiDAR_modeManual)
-		{
-			resetAvoidance();
-			if (m_btnPressed == apLiDAR_btnForward)
-			{
-				setSteerSpeed(0, m_speedGo);
-			}
-			else if (m_btnPressed == apLiDAR_btnBackward)
-			{
-				setSteerSpeed(0, -m_speedGo);
-			}
-			else if (m_btnPressed == apLiDAR_btnLeft)
-			{
-				setSteerSpeed(-m_steerTurn, 0);
-			}
-			else if (m_btnPressed == apLiDAR_btnRight)
-			{
-				setSteerSpeed(m_steerTurn, 0);
-			}
-			else if (m_bDirectControl)
-			{
-				setSteerSpeed(m_directSteer, m_directSpeed);
-			}
-			else
-			{
-				setSteerSpeed(0, 0);
-			}
-		}
-		else if (m_dMode == apLiDAR_modeAuto)
-		{
-			updateAuto(position.w(), fence);
-		}
-		return true;
-	}
-
-	void w_APRoverLiDAR::updateAuto(float heading, const GeoFenceStatus &fence)
-	{
-		// Contact takes priority over prediction: back away until the bumper releases.
-		if (m_bBumper)
-		{
-			m_bumperState = bumperReverse;
-			m_bFenceTurning = false;
-			setSteerSpeed(0, -m_speedGo);
-			return;
-		}
-		if (m_bumperState == bumperReverse)
-		{
-			m_bumperTargetHdg = heading + m_bumperTurnDeg;
-			m_bumperState = bumperTurn;
-		}
-		if (m_bumperState == bumperTurn)
-		{
-			float remaining = headingDelta(m_bumperTargetHdg, heading);
-			const float direction = m_bumperTurnDeg < 0 ? -1.0f : 1.0f;
-			if (std::fabs(remaining) == 180.0f)
-			{
-				remaining = 180.0f * direction;
-			}
-			// Accept passing the target between samples as well as reaching its tolerance.
-			if (std::fabs(remaining) > m_hdgToleranceDeg && remaining * direction > 0)
-			{
-				setSteerSpeed(direction * m_steerTurn, 0);
-				return;
-			}
-			m_bumperState = bumperClear;
-		}
-
-		if (fence.m_bTurnRequired)
-		{
-			if (!m_bFenceTurning)
-			{
-				m_fenceTurnDir = fence.m_turnDeg < 0 ? -1.0f : 1.0f;
-				m_bFenceTurning = true;
-			}
-			setSteerSpeed(m_fenceTurnDir * m_steerTurn, 0);
-			return;
-		}
-		if (m_pOctGrid->bSelectedOccupied(m_octGridOccu))
-		{
-			// Keep a fence encounter's direction until both hazards clear, avoiding
-			// a right obstacle turn that steers back into a left fence turn.
-			setSteerSpeed((m_bFenceTurning ? m_fenceTurnDir : 1.0f) * m_steerTurn, 0);
-		}
-		else
-		{
-			m_bFenceTurning = false;
-			setSteerSpeed(0, m_speedGo);
-		}
-	}
-
-	void w_APRoverLiDAR::setSteerSpeed(float steer, float spd)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
-		m_steer = std::isfinite(steer) ? constrain(steer, -1.0f, 1.0f) : 0;
-		m_speed = std::isfinite(spd) ? constrain(spd, -1.0f, 1.0f) : 0;
-	}
-
-	void w_APRoverLiDAR::updateButton(void)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
-		NULL_(m_pAP);
-		auto *pMavStreamin = m_pAP->getMavlinkStream();
-		NULL_(pMavStreamin);
-		mavlink_button_change_t msg{};
-		uint64_t timestamp = 0;
-		if (pMavStreamin->snapshot<MavButtonChange>(msg, timestamp))
-		{
-			const bool emergencyWasPressed = m_bEmergencyBtn;
-			// ArduPilot reports raw pin levels, including pull-ups, not logical presses.
-			m_bEmergencyBtn = ((msg.state & (1u << 0)) != 0) != m_bEmergencyActiveLow;
-			m_bBumper = ((msg.state & (1u << 1)) != 0) != m_bBumperActiveLow;
-			if (!m_tButtonState || m_buttonState != msg.state)
-			{
-				LOG_I("BUTTON_CHANGE state=" + i2str(msg.state) +
-				      ", emergency=" + i2str(m_bEmergencyBtn) + ", bumper=" + i2str(m_bBumper));
-			}
-			m_buttonState = msg.state;
-			m_tButtonState = timestamp;
-			if (emergencyWasPressed && !m_bEmergencyBtn)
-			{
-				// Return to manual without restoring old movement or cutter commands.
-				stopControl(true);
-				m_dMode = apLiDAR_modeManual;
-			}
-		}
-	}
-
-	void w_APRoverLiDAR::updateDrive(void)
-	{
-		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
-		setRCChan(m_iRCServo, m_bServoON ? m_pwmServoON : m_pwmServoOFF, false);
-		setRCChan(m_iRCSteer,
-		          constrain(m_steer * m_pwmD + m_pwmM, m_pwmM - m_pwmD, m_pwmM + m_pwmD), false);
-		setRCChan(m_iRCThrottle,
-		          constrain(m_speed * m_pwmD + m_pwmM, m_pwmM - m_pwmD, m_pwmM + m_pwmD),
-		          true); // flash cmd to AP mavlink
-	}
-
 	void w_APRoverLiDAR::console(void *pConsole)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
@@ -560,6 +317,249 @@ namespace kai
 			jr["error"] = error;
 		}
 		pJb->sendJson(jr);
+	}
+
+	void w_APRoverLiDAR::setSteerSpeed(float steer, float spd)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
+		m_steer = std::isfinite(steer) ? constrain(steer, -1.0f, 1.0f) : 0;
+		m_speed = std::isfinite(spd) ? constrain(spd, -1.0f, 1.0f) : 0;
+	}
+
+	void w_APRoverLiDAR::onPause(void)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
+		stopControl(true);
+		// Keep neutral/cutter-off overrides while paused; resume requires a new command.
+		if (w_APMavMove::check())
+		{
+			updateDrive();
+		}
+	}
+
+	void w_APRoverLiDAR::updateButton(void)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
+		NULL_(m_pAP);
+		auto *pMavStreamin = m_pAP->getMavlinkStream();
+		NULL_(pMavStreamin);
+		mavlink_button_change_t msg{};
+		uint64_t timestamp = 0;
+		if (pMavStreamin->snapshot<MavButtonChange>(msg, timestamp))
+		{
+			const bool emergencyWasPressed = m_bEmergencyBtn;
+			// ArduPilot reports raw pin levels, including pull-ups, not logical presses.
+			m_bEmergencyBtn = ((msg.state & (1u << 0)) != 0) != m_bEmergencyActiveLow;
+			m_bBumper = ((msg.state & (1u << 1)) != 0) != m_bBumperActiveLow;
+			if (!m_tButtonState || m_buttonState != msg.state)
+			{
+				LOG_I("BUTTON_CHANGE state=" + i2str(msg.state) +
+				      ", emergency=" + i2str(m_bEmergencyBtn) + ", bumper=" + i2str(m_bBumper));
+			}
+			m_buttonState = msg.state;
+			m_tButtonState = timestamp;
+			if (emergencyWasPressed && !m_bEmergencyBtn)
+			{
+				// Return to manual without restoring old movement or cutter commands.
+				stopControl(true);
+				m_dMode = apLiDAR_modeManual;
+			}
+		}
+	}
+
+	bool w_APRoverLiDAR::updateCtrl(void)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
+		if (!check())
+		{
+			stopControl(true);
+			return false;
+		}
+
+		updateButton();
+		if (m_bEmergencyBtn)
+		{
+			stopControl(true);
+			return true;
+		}
+
+		const bool manualCommand = m_btnPressed != apLiDAR_btnNone || m_bDirectControl;
+		if (m_dMode == apLiDAR_modeManual && manualCommand && getTns() - m_tLastBtn > m_tOutBtn)
+		{
+			stopControl(false);
+		}
+
+		Vector4d position;
+		const bool navigationValid = getNavigation(position);
+		if (navigationValid)
+		{
+			m_pGfence->setPosHdg(Vector2d(position.x(), position.y()), position.w());
+		}
+
+		if (m_dMode == apLiDAR_modeStandby)
+		{
+			setSteerSpeed(0, 0);
+			return true;
+		}
+		const auto fence = m_pGfence->getStatus();
+		if (m_dMode == apLiDAR_modeAuto && (!navigationValid || !fence.m_bValid))
+		{
+			stopControl(true);
+			return true;
+		}
+
+		// Compare ArduRover custom modes, not the framework's AP_MODE enum.
+		if (m_pAP->getCustomMode() != m_apModeMove)
+		{
+			m_pAP->setCustomMode(m_apModeMove);
+			setSteerSpeed(0, 0);
+			return true;
+		}
+		// Releasing the emergency button restores manual mode; a new command arms it.
+		if (m_dMode == apLiDAR_modeManual && !manualCommand)
+		{
+			setSteerSpeed(0, 0);
+			return true;
+		}
+		m_pAP->setArm(apArm_arm);
+		if (m_pAP->getArm() != apArm_arm)
+		{
+			setSteerSpeed(0, 0);
+			return true;
+		}
+
+		if (m_dMode == apLiDAR_modeManual)
+		{
+			resetAvoidance();
+			if (m_btnPressed == apLiDAR_btnForward)
+			{
+				setSteerSpeed(0, m_speedGo);
+			}
+			else if (m_btnPressed == apLiDAR_btnBackward)
+			{
+				setSteerSpeed(0, -m_speedGo);
+			}
+			else if (m_btnPressed == apLiDAR_btnLeft)
+			{
+				setSteerSpeed(-m_steerTurn, 0);
+			}
+			else if (m_btnPressed == apLiDAR_btnRight)
+			{
+				setSteerSpeed(m_steerTurn, 0);
+			}
+			else if (m_bDirectControl)
+			{
+				setSteerSpeed(m_directSteer, m_directSpeed);
+			}
+			else
+			{
+				setSteerSpeed(0, 0);
+			}
+		}
+		else if (m_dMode == apLiDAR_modeAuto)
+		{
+			updateAuto(position.w(), fence);
+		}
+		return true;
+	}
+
+	void w_APRoverLiDAR::updateDrive(void)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
+		setRCChan(m_iRCServo, m_bServoON ? m_pwmServoON : m_pwmServoOFF, false);
+		setRCChan(m_iRCSteer,
+		          constrain(m_steer * m_pwmD + m_pwmM, m_pwmM - m_pwmD, m_pwmM + m_pwmD), false);
+		setRCChan(m_iRCThrottle,
+		          constrain(m_speed * m_pwmD + m_pwmM, m_pwmM - m_pwmD, m_pwmM + m_pwmD),
+		          true); // flash cmd to AP mavlink
+	}
+
+	bool w_APRoverLiDAR::getNavigation(Vector4d &position)
+	{
+		NULL_F(m_pAP);
+		auto *pMavStreamin = m_pAP->getMavlinkStream();
+		NULL_F(pMavStreamin);
+		mavlink_global_position_int_t msg{};
+		uint64_t timestamp = 0;
+		IF_F(!pMavStreamin->snapshot<MavGlobalPositionINT>(msg, timestamp));
+		IF_F(getTns() - timestamp > m_tOutNav || msg.hdg >= 36000);
+		// GLOBAL_POSITION_INT uses centidegrees; UINT16_MAX means unknown heading.
+		position = Vector4d(msg.lat * 1e-7, msg.lon * 1e-7, msg.alt * 1e-3, msg.hdg * 1e-2);
+		return true;
+	}
+
+	void w_APRoverLiDAR::resetAvoidance(void)
+	{
+		m_bumperState = bumperClear;
+		m_bFenceTurning = false;
+	}
+
+	void w_APRoverLiDAR::stopControl(bool cutterOff)
+	{
+		m_dMode = apLiDAR_modeStandby;
+		m_btnPressed = apLiDAR_btnNone;
+		m_bDirectControl = false;
+		resetAvoidance();
+		setSteerSpeed(0, 0);
+		if (cutterOff)
+		{
+			m_bServoON = false;
+		}
+	}
+
+	void w_APRoverLiDAR::updateAuto(float heading, const GeoFenceStatus &fence)
+	{
+		// Contact takes priority over prediction: back away until the bumper releases.
+		if (m_bBumper)
+		{
+			m_bumperState = bumperReverse;
+			m_bFenceTurning = false;
+			setSteerSpeed(0, -m_speedGo);
+			return;
+		}
+		if (m_bumperState == bumperReverse)
+		{
+			m_bumperTargetHdg = heading + m_bumperTurnDeg;
+			m_bumperState = bumperTurn;
+		}
+		if (m_bumperState == bumperTurn)
+		{
+			float remaining = headingDelta(m_bumperTargetHdg, heading);
+			const float direction = m_bumperTurnDeg < 0 ? -1.0f : 1.0f;
+			if (std::fabs(remaining) == 180.0f)
+			{
+				remaining = 180.0f * direction;
+			}
+			// Accept passing the target between samples as well as reaching its tolerance.
+			if (std::fabs(remaining) > m_hdgToleranceDeg && remaining * direction > 0)
+			{
+				setSteerSpeed(direction * m_steerTurn, 0);
+				return;
+			}
+			m_bumperState = bumperClear;
+		}
+
+		if (fence.m_bTurnRequired)
+		{
+			if (!m_bFenceTurning)
+			{
+				m_fenceTurnDir = fence.m_turnDeg < 0 ? -1.0f : 1.0f;
+				m_bFenceTurning = true;
+			}
+			setSteerSpeed(m_fenceTurnDir * m_steerTurn, 0);
+			return;
+		}
+		if (m_pOctGrid->bSelectedOccupied(m_octGridOccu))
+		{
+			// Keep a fence encounter's direction until both hazards clear, avoiding
+			// a right obstacle turn that steers back into a left fence turn.
+			setSteerSpeed((m_bFenceTurning ? m_fenceTurnDir : 1.0f) * m_steerTurn, 0);
+		}
+		else
+		{
+			m_bFenceTurning = false;
+			setSteerSpeed(0, m_speedGo);
+		}
 	}
 
 }

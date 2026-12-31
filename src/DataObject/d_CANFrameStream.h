@@ -17,13 +17,6 @@ namespace kai
 {
 	struct CAN_FRAME
 	{
-		uint32_t m_id = 0;
-		uint8_t m_pData[kCANFrameBufferSize]{};
-		uint8_t m_nData = 0;
-		bool m_bExtended = false;
-		bool m_bRTR = false;
-		uint64_t m_tStamp = 0;
-
 		void clear(void)
 		{
 			m_id = 0;
@@ -33,6 +26,13 @@ namespace kai
 			m_bRTR = false;
 			m_tStamp = 0;
 		}
+
+		uint32_t m_id = 0;
+		uint8_t m_pData[kCANFrameBufferSize]{};
+		uint8_t m_nData = 0;
+		bool m_bExtended = false;
+		bool m_bRTR = false;
+		uint64_t m_tStamp = 0;
 	};
 
 	class d_CANFrameStream : public d_DataObjStream<CAN_FRAME>

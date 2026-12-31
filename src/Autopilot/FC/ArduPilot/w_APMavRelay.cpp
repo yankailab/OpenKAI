@@ -108,18 +108,6 @@ namespace kai
 		}
 	}
 
-	void w_APMavRelay::updateRelay(void)
-	{
-		IF_(!check());
-
-		d_MavlinkStream *pMavout = m_pAP->getMavlinkStream();
-
-		for (APRelay s : m_vRelay)
-		{
-			pMavout->clDoSetRelay(s.m_iChan, s.m_bRelay);
-		}
-	}
-
 	void w_APMavRelay::console(void *pConsole)
 	{
 		NULL_(pConsole);
@@ -132,6 +120,18 @@ namespace kai
 			    ->addMsg("Chan:" + i2str(static_cast<int>(s.m_iChan)) +
 			                 ", bRelay=" + i2str(static_cast<int>(s.m_bRelay)),
 			             1);
+		}
+	}
+
+	void w_APMavRelay::updateRelay(void)
+	{
+		IF_(!check());
+
+		d_MavlinkStream *pMavout = m_pAP->getMavlinkStream();
+
+		for (APRelay s : m_vRelay)
+		{
+			pMavout->clDoSetRelay(s.m_iChan, s.m_bRelay);
 		}
 	}
 

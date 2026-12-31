@@ -16,10 +16,6 @@ namespace kai
 
 	struct BYTE_PACKET
 	{
-		vector<uint8_t> m_vB;
-		uint64_t m_tStamp = 0;
-		uint64_t m_connectionGeneration = 0; // optional transport session; 0 is unknown
-
 		bool clear(size_t nB = 0)
 		{
 			m_vB.clear();
@@ -62,6 +58,10 @@ namespace kai
 		{
 			return m_tStamp;
 		}
+
+		vector<uint8_t> m_vB;
+		uint64_t m_tStamp = 0;
+		uint64_t m_connectionGeneration = 0; // optional transport session; 0 is unknown
 	};
 
 	class d_BytePacketStream : public d_DataObjStream<BYTE_PACKET>

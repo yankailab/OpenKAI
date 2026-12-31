@@ -63,45 +63,29 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_D2RGB::update(void)
+	void w_D2RGB::draw(void *pMat)
 	{
-		while (m_pT->bRun())
+		NULL_(pMat);
+		IF_(!check());
+
+		if (m_bMeasure)
 		{
-			m_pT->autoFPS();
+			Mat *pM = static_cast<Mat *>(pMat);
+			IF_(pM->empty());
 
-			filter();
+			Vector4f vRoi(0.4, 0.4, 0.6, 0.6);
+			Vector4i bb = Vector4i::Zero();
+			bb.x() = vRoi.x() * pM->cols;
+			bb.y() = vRoi.y() * pM->rows;
+			bb.z() = vRoi.z() * pM->cols;
+			bb.w() = vRoi.w() * pM->rows;
+			Rect r = bb2Rect(bb);
+			rectangle(*pM, r, Scalar(128, 128, 128), 2);
+
+			putText(*pM, f2str(d(bb)),
+					Point(r.x + 15, r.y + 25),
+					FONT_HERSHEY_SIMPLEX, 0.6, Scalar(128, 128, 128), 2);
 		}
-	}
-
-	void w_D2RGB::filter(void)
-	{
-		NULL_(m_pDin);
-
-		Mat mDepth;
-		const uint64_t tStamp = m_pDin->get(mDepth);
-		IF_(!tStamp || tStamp <= m_tLastInput || mDepth.empty() || mDepth.type() != CV_32FC1);
-
-		Mat mGray;
-		Mat mRGB;
-		cv::normalize(mDepth, mGray, 0, 255, cv::NORM_MINMAX, CV_8UC1);
-		cv::applyColorMap(mGray, mRGB, cv::COLORMAP_JET);
-
-		if (m_pRGBout)
-		{
-			m_pRGBout->set(mRGB, tStamp);
-		}
-
-		if (m_pDout)
-		{
-			m_pDout->set(mDepth, tStamp);
-		}
-
-		if (m_pRGBDout)
-		{
-			m_pRGBDout->set(mRGB, mDepth, tStamp);
-		}
-
-		m_tLastInput = tStamp;
 	}
 
 	float w_D2RGB::d(const Vector4i &bb)
@@ -144,28 +128,44 @@ namespace kai
 		                          (vRangeD.y() - vRangeD.x()));
 	}
 
-	void w_D2RGB::draw(void *pMat)
+	void w_D2RGB::filter(void)
 	{
-		NULL_(pMat);
-		IF_(!check());
+		NULL_(m_pDin);
 
-		if (m_bMeasure)
+		Mat mDepth;
+		const uint64_t tStamp = m_pDin->get(mDepth);
+		IF_(!tStamp || tStamp <= m_tLastInput || mDepth.empty() || mDepth.type() != CV_32FC1);
+
+		Mat mGray;
+		Mat mRGB;
+		cv::normalize(mDepth, mGray, 0, 255, cv::NORM_MINMAX, CV_8UC1);
+		cv::applyColorMap(mGray, mRGB, cv::COLORMAP_JET);
+
+		if (m_pRGBout)
 		{
-			Mat *pM = static_cast<Mat *>(pMat);
-			IF_(pM->empty());
+			m_pRGBout->set(mRGB, tStamp);
+		}
 
-			Vector4f vRoi(0.4, 0.4, 0.6, 0.6);
-			Vector4i bb = Vector4i::Zero();
-			bb.x() = vRoi.x() * pM->cols;
-			bb.y() = vRoi.y() * pM->rows;
-			bb.z() = vRoi.z() * pM->cols;
-			bb.w() = vRoi.w() * pM->rows;
-			Rect r = bb2Rect(bb);
-			rectangle(*pM, r, Scalar(128, 128, 128), 2);
+		if (m_pDout)
+		{
+			m_pDout->set(mDepth, tStamp);
+		}
 
-			putText(*pM, f2str(d(bb)),
-					Point(r.x + 15, r.y + 25),
-					FONT_HERSHEY_SIMPLEX, 0.6, Scalar(128, 128, 128), 2);
+		if (m_pRGBDout)
+		{
+			m_pRGBDout->set(mRGB, mDepth, tStamp);
+		}
+
+		m_tLastInput = tStamp;
+	}
+
+	void w_D2RGB::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			filter();
 		}
 	}
 

@@ -82,14 +82,16 @@ namespace kai
 		}
 	}
 
-	void w_Console::update(void)
+	void w_Console::addMsg(const string &msg, int iLine)
 	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
+		addMsg(msg, COLOR_PAIR(kConsoleColMsg), kConsoleXMsg, iLine);
+	}
 
-			updateConsole();
-		}
+	void w_Console::addMsg(const string &msg, int iCol, int iX, int iLine)
+	{
+		attrset(iCol);
+		m_iY += iLine;
+		mvaddstr(m_iY, iX, msg.c_str());
 	}
 
 	void w_Console::updateConsole(void)
@@ -108,16 +110,14 @@ namespace kai
 		}
 	}
 
-	void w_Console::addMsg(const string &msg, int iLine)
+	void w_Console::update(void)
 	{
-		addMsg(msg, COLOR_PAIR(kConsoleColMsg), kConsoleXMsg, iLine);
-	}
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
 
-	void w_Console::addMsg(const string &msg, int iCol, int iX, int iLine)
-	{
-		attrset(iCol);
-		m_iY += iLine;
-		mvaddstr(m_iY, iX, msg.c_str());
+			updateConsole();
+		}
 	}
 
 }

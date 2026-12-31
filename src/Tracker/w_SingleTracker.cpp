@@ -34,6 +34,12 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	bool w_SingleTracker::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
 	void w_SingleTracker::createTracker(void)
 	{
 		// if (m_trackerType == "mil")
@@ -44,22 +50,6 @@ namespace kai
 		// m_pTracker = TrackerCSRT::create();
 		// else
 		m_pTracker = TrackerKCF::create();
-	}
-
-	bool w_SingleTracker::start(void)
-	{
-		NULL_F(m_pT);
-		return m_pT->startThread(getUpdate, this);
-	}
-
-	void w_SingleTracker::update(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			track();
-		}
 	}
 
 	void w_SingleTracker::track(void)
@@ -128,6 +118,16 @@ namespace kai
 				m_pBBout->add({bb}, tStamp);
 				m_tPublished = tStamp;
 			}
+		}
+	}
+
+	void w_SingleTracker::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			track();
 		}
 	}
 

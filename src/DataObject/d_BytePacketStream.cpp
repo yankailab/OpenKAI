@@ -44,6 +44,12 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
+	void d_BytePacketStream::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		d_DataObjStream::console(pConsole);
+	}
+
 	bool d_BytePacketStream::clear(size_t nPacket, size_t nPacketBuf)
 	{
 		std::unique_lock lock(m_sMutex);
@@ -74,12 +80,6 @@ namespace kai
 		updateTstamp();
 
 		return true;
-	}
-
-	void d_BytePacketStream::console(void *pConsole)
-	{
-		NULL_(pConsole);
-		d_DataObjStream::console(pConsole);
 	}
 
 }

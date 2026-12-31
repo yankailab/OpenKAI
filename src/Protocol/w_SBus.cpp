@@ -79,81 +79,6 @@ namespace kai
 		return this->w_ProtocolBase::check();
 	}
 
-	void w_SBus::updateW(void)
-	{
-		while (m_pT->bRun())
-		{
-			m_pT->autoFPS();
-
-			send();
-		}
-	}
-
-	void w_SBus::send(void)
-	{
-		IF_(!check());
-	}
-
-	void w_SBus::updateR(void)
-	{
-		while (m_pTr->bRun())
-		{
-			if (!readSbus(&m_frame))
-			{
-				m_pTr->autoFPS();
-				continue;
-			}
-
-			if (m_bRawSbus)
-			{
-				m_frame.decodeRaw();
-			}
-			else
-			{
-				m_frame.decode();
-			}
-
-			m_frame.m_tLastRecv = getTns();
-			m_frame.clear();
-		}
-	}
-
-	bool w_SBus::readSbus(SBUS_FRAME *pF)
-	{
-		IF_F(!check());
-		NULL_F(pF);
-
-		uint8_t b;
-		while (readByte(&b))
-		{
-			bool r = pF->input(b);
-
-			IF_CONT(!r);
-
-			OPENKAI_RETURN_IF(m_bRawSbus, true);
-			OPENKAI_RETURN_IF(pF->bChecksum(), true);
-
-			pF->clear();
-			continue;
-		}
-
-		return false;
-	}
-
-	uint16_t w_SBus::raw(int iChan)
-	{
-		OPENKAI_RETURN_IF(iChan >= kSBusChannels, 0);
-
-		return m_frame.m_pRC[iChan].raw();
-	}
-
-	float w_SBus::v(int iChan)
-	{
-		OPENKAI_RETURN_IF(iChan >= kSBusChannels, 0);
-
-		return m_frame.m_pRC[iChan].v();
-	}
-
 	void w_SBus::console(void *pConsole)
 	{
 		NULL_(pConsole);
@@ -183,6 +108,81 @@ namespace kai
 		if (m_frame.bFailSafe())
 		{
 			pC->addMsg("FailSafe");
+		}
+	}
+
+	uint16_t w_SBus::raw(int iChan)
+	{
+		OPENKAI_RETURN_IF(iChan >= kSBusChannels, 0);
+
+		return m_frame.m_pRC[iChan].raw();
+	}
+
+	float w_SBus::v(int iChan)
+	{
+		OPENKAI_RETURN_IF(iChan >= kSBusChannels, 0);
+
+		return m_frame.m_pRC[iChan].v();
+	}
+
+	void w_SBus::send(void)
+	{
+		IF_(!check());
+	}
+
+	bool w_SBus::readSbus(SBUS_FRAME *pF)
+	{
+		IF_F(!check());
+		NULL_F(pF);
+
+		uint8_t b;
+		while (readByte(&b))
+		{
+			bool r = pF->input(b);
+
+			IF_CONT(!r);
+
+			OPENKAI_RETURN_IF(m_bRawSbus, true);
+			OPENKAI_RETURN_IF(pF->bChecksum(), true);
+
+			pF->clear();
+			continue;
+		}
+
+		return false;
+	}
+
+	void w_SBus::updateW(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			send();
+		}
+	}
+
+	void w_SBus::updateR(void)
+	{
+		while (m_pTr->bRun())
+		{
+			if (!readSbus(&m_frame))
+			{
+				m_pTr->autoFPS();
+				continue;
+			}
+
+			if (m_bRawSbus)
+			{
+				m_frame.decodeRaw();
+			}
+			else
+			{
+				m_frame.decode();
+			}
+
+			m_frame.m_tLastRecv = getTns();
+			m_frame.clear();
 		}
 	}
 

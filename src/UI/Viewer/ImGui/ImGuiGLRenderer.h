@@ -32,12 +32,12 @@ namespace kai
 		~ImGuiGLRenderer();
 
 		bool bReady(void) const;
-		void release(void);
-
 		bool prepareSnapshot(const vector<IMGUI_VIEWER_OBJ> &vGO,
-							 size_t nP,
-							 size_t nL,
+		                     size_t nP,
+		                     size_t nL,
 		                     unsigned long long version);
+
+		void release(void);
 		bool render(const IMGUI_VIEWER_GL_FRAME &frame);
 
 	private:

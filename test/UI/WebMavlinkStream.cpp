@@ -166,6 +166,21 @@ namespace
 		assert(stream.pending() == 0); // The viewer never enqueues outbound MAVLink messages.
 	}
 
+	void writePositions(d_Stream &stream, std::atomic<bool> &complete)
+	{
+		for (int i = 1; i <= 10000; ++i)
+		{
+			mavlink_global_position_int_t position{};
+			position.lat = i;
+			position.lon = -i;
+			position.alt = i * 10;
+			mavlink_message_t encoded{};
+			mavlink_msg_global_position_int_encode(1, 1, &encoded, &position);
+			assert(stream.decode(encoded));
+		}
+		complete = true;
+	}
+
 	void concurrentSnapshotTest()
 	{
 		d_Stream stream;
@@ -173,17 +188,7 @@ namespace
 		std::thread writer(
 		    [&stream, &complete]
 		    {
-			    for (int i = 1; i <= 10000; ++i)
-			    {
-				    mavlink_global_position_int_t position{};
-				    position.lat = i;
-				    position.lon = -i;
-				    position.alt = i * 10;
-				    mavlink_message_t encoded{};
-				    mavlink_msg_global_position_int_encode(1, 1, &encoded, &position);
-				    assert(stream.decode(encoded));
-			    }
-			    complete = true;
+			    writePositions(stream, complete);
 		    });
 		while (!complete)
 		{

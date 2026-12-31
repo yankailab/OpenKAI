@@ -12,13 +12,6 @@ namespace kai
 {
     struct DRIVE_MOTOR
     {
-        string m_configKey;
-        float m_kSpd = 1.0; // velocity +/-
-        float m_kStr = 1.0;
-        float m_spd = 0.0;
-        ;
-        w_ActuatorBase *m_pActuator = nullptr;
-
         void update(float nSpd, float nStr)
         {
             m_spd = nSpd * m_kSpd + nStr * m_kStr;
@@ -26,6 +19,13 @@ namespace kai
             NULL_(m_pActuator);
             m_pActuator->speed()->setTarget(m_spd);
         }
+
+        string m_configKey;
+        float m_kSpd = 1.0; // velocity +/-
+        float m_kStr = 1.0;
+        float m_spd = 0.0;
+        ;
+        w_ActuatorBase *m_pActuator = nullptr;
     };
 
     class w_ApDrive : public w_AutopilotBase

@@ -23,6 +23,44 @@ namespace kai
 	namespace webglim
 	{
 		template <class Session>
+		static void completeHello(const std::shared_ptr<Session> &self, const beast::error_code &ec)
+		{
+			if (ec)
+			{
+				return self->close();
+			}
+			self->m_writing = false;
+			self->send();
+		}
+
+		template <class State>
+		static void upgradeStream(const std::shared_ptr<State> &state, beast::tcp_stream &stream,
+		                          HttpServer::Request &request)
+		{
+			if (request.target() != "/stream/glim")
+			{
+				auto socket = std::make_shared<beast::tcp_stream>(std::move(stream));
+				auto response = std::make_shared<beast::http::response<beast::http::string_body>>(
+				    beast::http::status::not_found, request.version());
+				response->body() = "Unknown GLIM stream";
+				response->prepare_payload();
+				socket->expires_after(std::chrono::seconds(5));
+				beast::http::async_write(*socket, *response,
+				                         [socket, response](beast::error_code, size_t)
+				                         {
+				                         });
+				return;
+			}
+			if (state->m_clients >= state->m_limit)
+			{
+				return;
+			}
+			auto session = std::make_shared<typename State::Session>(state, std::move(stream));
+			state->m_sessions[session.get()] = session;
+			session->accept(std::move(request));
+		}
+
+		template <class Session>
 		static void handleRead(const std::shared_ptr<Session> &self, beast::error_code &ec)
 		{
 			if (ec)
@@ -80,6 +118,11 @@ namespace kai
 		struct Stream::State : std::enable_shared_from_this<State>
 		{
 			struct Session;
+			State(net::io_context &i, std::string h, size_t n)
+			    : m_io(i), m_hello(std::move(h)), m_limit(n)
+			{
+			}
+
 			net::io_context &m_io;
 			const std::string m_hello;
 			const size_t m_limit;
@@ -92,11 +135,6 @@ namespace kai
 			bool m_notification = false;
 			std::unordered_map<Session *, std::weak_ptr<Session>> m_sessions;
 
-			State(net::io_context &i, std::string h, size_t n)
-			    : m_io(i), m_hello(std::move(h)), m_limit(n)
-			{
-			}
-
 			struct Session : std::enable_shared_from_this<Session>
 			{
 				struct Delivered
@@ -107,20 +145,6 @@ namespace kai
 					uint64_t m_tStamp = 0;
 					size_t m_totalPoints = 0;
 				};
-
-				std::shared_ptr<State> m_state;
-				ws::stream<beast::tcp_stream, false> m_socket;
-				beast::flat_buffer m_input{4096};
-				std::vector<uint8_t> m_sending;
-				std::unordered_map<uint64_t, Delivered> m_delivered;
-				uint64_t m_session = 0;
-				uint64_t m_tStamp = 0;
-				size_t m_cursor = 0;
-				bool m_haveSession = false;
-				bool m_writing = true;
-				bool m_enabled = false;
-				bool m_awaitingAck = false;
-				bool m_closed = false;
 
 				Session(std::shared_ptr<State> s, beast::tcp_stream stream)
 				    : m_state(std::move(s)), m_socket(std::move(stream))
@@ -163,12 +187,7 @@ namespace kai
 						                          net::buffer(self->m_state->m_hello),
 						                          [self](beast::error_code ec, size_t)
 						                          {
-							                          if (ec)
-							                          {
-								                          return self->close();
-							                          }
-							                          self->m_writing = false;
-							                          self->send();
+							                          completeHello(self, ec);
 						                          });
 						                      self->read();
 					                      });
@@ -335,6 +354,20 @@ namespace kai
 						}
 					}
 				}
+
+				std::shared_ptr<State> m_state;
+				ws::stream<beast::tcp_stream, false> m_socket;
+				beast::flat_buffer m_input{4096};
+				std::vector<uint8_t> m_sending;
+				std::unordered_map<uint64_t, Delivered> m_delivered;
+				uint64_t m_session = 0;
+				uint64_t m_tStamp = 0;
+				size_t m_cursor = 0;
+				bool m_haveSession = false;
+				bool m_writing = true;
+				bool m_enabled = false;
+				bool m_awaitingAck = false;
+				bool m_closed = false;
 			};
 		};
 
@@ -349,28 +382,7 @@ namespace kai
 		{
 			return [state = m_state](beast::tcp_stream stream, HttpServer::Request request)
 			{
-				if (request.target() != "/stream/glim")
-				{
-					auto socket = std::make_shared<beast::tcp_stream>(std::move(stream));
-					auto response =
-					    std::make_shared<beast::http::response<beast::http::string_body>>(
-					        beast::http::status::not_found, request.version());
-					response->body() = "Unknown GLIM stream";
-					response->prepare_payload();
-					socket->expires_after(std::chrono::seconds(5));
-					beast::http::async_write(*socket, *response,
-					                         [socket, response](beast::error_code, size_t)
-					                         {
-					                         });
-					return;
-				}
-				if (state->m_clients >= state->m_limit)
-				{
-					return;
-				}
-				auto session = std::make_shared<State::Session>(state, std::move(stream));
-				state->m_sessions[session.get()] = session;
-				session->accept(std::move(request));
+				upgradeStream(state, stream, request);
 			};
 		}
 
@@ -499,32 +511,6 @@ namespace kai
 		return true;
 	}
 
-	std::string w_WebGLIM::hello() const
-	{
-		return json{{"type", "hello"},
-		            {"protocol", "openkai.glim"},
-		            {"version", webglim::kVersion},
-		            {"stream", "glim"},
-		            {"maxSubmapPoints", webglim::kMaxSubmapPoints},
-		            {"maxChunkPoints", webglim::kMaxChunkPoints},
-		            {"autoBound", m_autoBound},
-		            {"showGrid", m_showGrid},
-		            {"pointSize", m_pointSize},
-		            {"background", {m_background.x(), m_background.y(), m_background.z()}},
-		            {"camera",
-		             {{"eye", {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()}},
-		              {"target",
-		               {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(), m_camPose.m_vLookAt.z()}},
-		              {"up", {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()}},
-		              {"type", m_camProj.m_type},
-		              {"fov", m_camProj.m_fov},
-		              {"near", std::max(0.001f, m_camProj.m_vNF.x())},
-		              {"far", m_camProj.m_vNF.y() == FLT_MAX ? 1000000.f : m_camProj.m_vNF.y()},
-		              {"lr", {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()}},
-		              {"bt", {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()}}}}}
-		    .dump();
-	}
-
 	bool w_WebGLIM::start()
 	{
 		IF_F(m_running || !m_pT || !m_pPCLMapin);
@@ -549,6 +535,49 @@ namespace kai
 			return false;
 		}
 		return true;
+	}
+
+	void w_WebGLIM::stop()
+	{
+		{
+			std::lock_guard<std::mutex> lock(m_waitMutex);
+			m_running = false;
+		}
+		m_wakeup.notify_all();
+		if (m_worker.joinable())
+		{
+			m_worker.join();
+		}
+		if (m_http)
+		{
+			m_http->stop();
+		}
+		if (m_stream)
+		{
+			m_stream->stop();
+		}
+		// Destroy pending IO handlers while their state and HttpServer still exist.
+		m_http.reset();
+		m_stream.reset();
+		if (m_pT)
+		{
+			m_pT->stop();
+		}
+	}
+
+	void w_WebGLIM::pause()
+	{
+		m_paused = true;
+	}
+
+	void w_WebGLIM::resume()
+	{
+		m_paused = false;
+	}
+
+	void w_WebGLIM::console(void *console)
+	{
+		w_GeometryViewerBase::console(console);
 	}
 
 	void w_WebGLIM::update()
@@ -613,46 +642,29 @@ namespace kai
 		m_tStamp = timestamp;
 	}
 
-	void w_WebGLIM::stop()
+	std::string w_WebGLIM::hello() const
 	{
-		{
-			std::lock_guard<std::mutex> lock(m_waitMutex);
-			m_running = false;
-		}
-		m_wakeup.notify_all();
-		if (m_worker.joinable())
-		{
-			m_worker.join();
-		}
-		if (m_http)
-		{
-			m_http->stop();
-		}
-		if (m_stream)
-		{
-			m_stream->stop();
-		}
-		// Destroy pending IO handlers while their state and HttpServer still exist.
-		m_http.reset();
-		m_stream.reset();
-		if (m_pT)
-		{
-			m_pT->stop();
-		}
-	}
-
-	void w_WebGLIM::pause()
-	{
-		m_paused = true;
-	}
-
-	void w_WebGLIM::resume()
-	{
-		m_paused = false;
-	}
-
-	void w_WebGLIM::console(void *console)
-	{
-		w_GeometryViewerBase::console(console);
+		return json{{"type", "hello"},
+		            {"protocol", "openkai.glim"},
+		            {"version", webglim::kVersion},
+		            {"stream", "glim"},
+		            {"maxSubmapPoints", webglim::kMaxSubmapPoints},
+		            {"maxChunkPoints", webglim::kMaxChunkPoints},
+		            {"autoBound", m_autoBound},
+		            {"showGrid", m_showGrid},
+		            {"pointSize", m_pointSize},
+		            {"background", {m_background.x(), m_background.y(), m_background.z()}},
+		            {"camera",
+		             {{"eye", {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()}},
+		              {"target",
+		               {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(), m_camPose.m_vLookAt.z()}},
+		              {"up", {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()}},
+		              {"type", m_camProj.m_type},
+		              {"fov", m_camProj.m_fov},
+		              {"near", std::max(0.001f, m_camProj.m_vNF.x())},
+		              {"far", m_camProj.m_vNF.y() == FLT_MAX ? 1000000.f : m_camProj.m_vNF.y()},
+		              {"lr", {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()}},
+		              {"bt", {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()}}}}}
+		    .dump();
 	}
 }

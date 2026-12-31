@@ -29,22 +29,6 @@ namespace kai
 {
 	struct RTCM_MSG
 	{
-		string m_configKey;
-		// rtcm msg data
-		uint16_t m_msgID;
-		uint16_t m_nPayload;
-		uint16_t m_nB;
-		uint8_t m_pB[kRTCMBufferSize];
-
-		// control params
-		INTERVAL_EVENT m_ieSend; // interval to send to clients
-		TIME_OUT m_tOutRecv; // do not send after this timeout in receiving the msg
-		uint64_t m_tLastRecv;
-		uint64_t m_tLastSent;
-		float m_tIntSec;
-		bool m_bSendOnceOnly;
-		int m_nRecv;
-
 		void init(uint64_t ieSend = kNsPerSec, uint64_t tOut = kNsPerSec * 10)
 		{
 			m_msgID = 0;
@@ -119,6 +103,22 @@ namespace kai
 
 			return true;
 		}
+
+		string m_configKey;
+		// rtcm msg data
+		uint16_t m_msgID;
+		uint16_t m_nPayload;
+		uint16_t m_nB;
+		uint8_t m_pB[kRTCMBufferSize];
+
+		// control params
+		INTERVAL_EVENT m_ieSend; // interval to send to clients
+		TIME_OUT m_tOutRecv; // do not send after this timeout in receiving the msg
+		uint64_t m_tLastRecv;
+		uint64_t m_tLastSent;
+		float m_tIntSec;
+		bool m_bSendOnceOnly;
+		int m_nRecv;
 	};
 
 	class w_RTCMCast : public w_ProtocolBase
