@@ -24,33 +24,33 @@ namespace kai
     bool w_XDynamics::loadConfig(void)
     {
         IF_F(!w_RGBDBase::loadConfig());
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        jKv(j, "xdDevType", m_xdDevType);
-        jKv(j, "xdProductType", m_xdProductType);
-        jKv<int>(j, "vPhaseInt", m_xdCtrl.m_vPhaseInt);
-        jKv<int>(j, "vSpaceInt", m_xdCtrl.m_vSpaceInt);
-        jKv<int>(j, "vFreq", m_xdCtrl.m_vFreq);
-        jKv(j, "binning", m_xdCtrl.m_binning);
-        jKv(j, "phaseMode", m_xdCtrl.m_phaseMode);
-        jKv(j, "mirrorMode", m_xdCtrl.m_mirrorMode);
-        jKv(j, "algMode", m_xdCtrl.m_algMode);
-        jKv(j, "rgbStride", m_xdCtrl.m_rgbStride);
-        jKv(j, "rgbFmt", m_xdCtrl.m_rgbFmt);
-        jKv(j, "bAE", m_xdCtrl.m_bAE);
-        jKv(j, "preDist", m_xdCtrl.m_preDist);
+        jKv(config, "xdDevType", m_xdDevType);
+        jKv(config, "xdProductType", m_xdProductType);
+        jKv<int>(config, "vPhaseInt", m_xdCtrl.m_vPhaseInt);
+        jKv<int>(config, "vSpaceInt", m_xdCtrl.m_vSpaceInt);
+        jKv<int>(config, "vFreq", m_xdCtrl.m_vFreq);
+        jKv(config, "binning", m_xdCtrl.m_binning);
+        jKv(config, "phaseMode", m_xdCtrl.m_phaseMode);
+        jKv(config, "mirrorMode", m_xdCtrl.m_mirrorMode);
+        jKv(config, "algMode", m_xdCtrl.m_algMode);
+        jKv(config, "rgbStride", m_xdCtrl.m_rgbStride);
+        jKv(config, "rgbFmt", m_xdCtrl.m_rgbFmt);
+        jKv(config, "bAE", m_xdCtrl.m_bAE);
+        jKv(config, "preDist", m_xdCtrl.m_preDist);
 
-        jKv(j, "dTdnMethod", m_xdCtrl.m_dTdnMethod);
-        jKv(j, "dTdnLev", m_xdCtrl.m_dTdnLev);
-        jKv(j, "dSdnMethod", m_xdCtrl.m_dSdnMethod);
-        jKv(j, "dSdnLev", m_xdCtrl.m_dSdnLev);
+        jKv(config, "dTdnMethod", m_xdCtrl.m_dTdnMethod);
+        jKv(config, "dTdnLev", m_xdCtrl.m_dTdnLev);
+        jKv(config, "dSdnMethod", m_xdCtrl.m_dSdnMethod);
+        jKv(config, "dSdnLev", m_xdCtrl.m_dSdnLev);
 
-        jKv(j, "gTdnMethod", m_xdCtrl.m_gTdnMethod);
-        jKv(j, "gTdnLev", m_xdCtrl.m_gTdnLev);
-        jKv(j, "gSdnMethod", m_xdCtrl.m_gSdnMethod);
-        jKv(j, "gSdnLev", m_xdCtrl.m_gSdnLev);
+        jKv(config, "gTdnMethod", m_xdCtrl.m_gTdnMethod);
+        jKv(config, "gTdnLev", m_xdCtrl.m_gTdnLev);
+        jKv(config, "gSdnMethod", m_xdCtrl.m_gSdnMethod);
+        jKv(config, "gSdnLev", m_xdCtrl.m_gSdnLev);
 
-        jKv(j, "dFlyPixLev", m_xdCtrl.m_dFlyPixLev);
+        jKv(config, "dFlyPixLev", m_xdCtrl.m_dFlyPixLev);
 
         return true;
     }
@@ -59,31 +59,31 @@ namespace kai
     {
         IF_F(!w_RGBDBase::saveConfig(false));
 
-        json &j = *m_pJ;
-        j["xdDevType"] = m_xdDevType;
-        j["xdProductType"] = m_xdProductType;
-        j["vPhaseInt"] = {m_xdCtrl.m_vPhaseInt.x(), m_xdCtrl.m_vPhaseInt.y(),
+        json &config = *m_pJ;
+        config["xdDevType"] = m_xdDevType;
+        config["xdProductType"] = m_xdProductType;
+        config["vPhaseInt"] = {m_xdCtrl.m_vPhaseInt.x(), m_xdCtrl.m_vPhaseInt.y(),
                           m_xdCtrl.m_vPhaseInt.z(), m_xdCtrl.m_vPhaseInt.w()};
-        j["vSpaceInt"] = {m_xdCtrl.m_vSpaceInt.x(), m_xdCtrl.m_vSpaceInt.y(),
+        config["vSpaceInt"] = {m_xdCtrl.m_vSpaceInt.x(), m_xdCtrl.m_vSpaceInt.y(),
                           m_xdCtrl.m_vSpaceInt.z(), m_xdCtrl.m_vSpaceInt.w()};
-        j["vFreq"] = {m_xdCtrl.m_vFreq.x(), m_xdCtrl.m_vFreq.y()};
-        j["binning"] = m_xdCtrl.m_binning;
-        j["phaseMode"] = m_xdCtrl.m_phaseMode;
-        j["mirrorMode"] = m_xdCtrl.m_mirrorMode;
-        j["algMode"] = m_xdCtrl.m_algMode;
-        j["rgbStride"] = m_xdCtrl.m_rgbStride;
-        j["rgbFmt"] = m_xdCtrl.m_rgbFmt;
-        j["bAE"] = m_xdCtrl.m_bAE;
-        j["preDist"] = m_xdCtrl.m_preDist;
-        j["dTdnMethod"] = m_xdCtrl.m_dTdnMethod;
-        j["dTdnLev"] = m_xdCtrl.m_dTdnLev;
-        j["dSdnMethod"] = m_xdCtrl.m_dSdnMethod;
-        j["dSdnLev"] = m_xdCtrl.m_dSdnLev;
-        j["gTdnMethod"] = m_xdCtrl.m_gTdnMethod;
-        j["gTdnLev"] = m_xdCtrl.m_gTdnLev;
-        j["gSdnMethod"] = m_xdCtrl.m_gSdnMethod;
-        j["gSdnLev"] = m_xdCtrl.m_gSdnLev;
-        j["dFlyPixLev"] = m_xdCtrl.m_dFlyPixLev;
+        config["vFreq"] = {m_xdCtrl.m_vFreq.x(), m_xdCtrl.m_vFreq.y()};
+        config["binning"] = m_xdCtrl.m_binning;
+        config["phaseMode"] = m_xdCtrl.m_phaseMode;
+        config["mirrorMode"] = m_xdCtrl.m_mirrorMode;
+        config["algMode"] = m_xdCtrl.m_algMode;
+        config["rgbStride"] = m_xdCtrl.m_rgbStride;
+        config["rgbFmt"] = m_xdCtrl.m_rgbFmt;
+        config["bAE"] = m_xdCtrl.m_bAE;
+        config["preDist"] = m_xdCtrl.m_preDist;
+        config["dTdnMethod"] = m_xdCtrl.m_dTdnMethod;
+        config["dTdnLev"] = m_xdCtrl.m_dTdnLev;
+        config["dSdnMethod"] = m_xdCtrl.m_dSdnMethod;
+        config["dSdnLev"] = m_xdCtrl.m_dSdnLev;
+        config["gTdnMethod"] = m_xdCtrl.m_gTdnMethod;
+        config["gTdnLev"] = m_xdCtrl.m_gTdnLev;
+        config["gSdnMethod"] = m_xdCtrl.m_gSdnMethod;
+        config["gSdnLev"] = m_xdCtrl.m_gSdnLev;
+        config["dFlyPixLev"] = m_xdCtrl.m_dFlyPixLev;
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
@@ -253,8 +253,8 @@ namespace kai
         XdynRegParams_t regParams;
         pStream->GetCaliRegParams(regParams);
 
-        bool r = initHDL(&regParams, m_vSizeD.x(), m_vSizeD.y(), m_vSizeRGB.x(), m_vSizeRGB.y());
-        if (!r)
+        bool bInitialized = initHDL(&regParams, m_vSizeD.x(), m_vSizeD.y(), m_vSizeRGB.x(), m_vSizeRGB.y());
+        if (!bInitialized)
         {
             LOG_E("initHDL failed");
             return false;
@@ -366,13 +366,13 @@ namespace kai
         const uint64_t tStamp = getTns();
         for (unsigned int i = 0; i < m_xdHDL.m_out.uiOutRGBDLen; i++)
         {
-            const RGBD_POINT_CLOUD &p = m_xdHDL.m_out.pstrRGBD[i];
-            const Vector3f vP = Vector3f(p.fX, p.fY, p.fZ) * 0.001f;
+            const RGBD_POINT_CLOUD &cloud = m_xdHDL.m_out.pstrRGBD[i];
+            const Vector3f vP = Vector3f(cloud.fX, cloud.fY, cloud.fZ) * 0.001f;
             if (!vP.allFinite() || vP.z() <= 0)
             {
                 continue;
             }
-            const Vector3f vC = Vector3f(p.r, p.g, p.b) / 255.0f;
+            const Vector3f vC = Vector3f(cloud.r, cloud.g, cloud.b) / 255.0f;
             vPCL.push_back({vP, vC, tStamp});
         }
         transformPCL(vPCL);

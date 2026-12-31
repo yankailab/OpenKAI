@@ -19,7 +19,7 @@ namespace kai
 		virtual ~Base();
 
 		void setConfig(JsonCfg *pJcfg, json *pJ);
-		void setName(const string &n);
+		void setName(const string &name);
 		string getName(void);
 		string getClass(void);
 
@@ -27,7 +27,7 @@ namespace kai
 		virtual bool saveConfig(bool bExport = false);
 
 		virtual void console(void *pConsole);
-		virtual void jsonCmd(const json &j, void *pJSONBase);
+		virtual void jsonCmd(const json &request, void *pJSONBase);
 
 	protected:
 		JsonCfg *m_pJcfg = nullptr;

@@ -71,7 +71,7 @@ namespace kai
 		// Caller holds m_gridMutex. Used by the editor's coherent Apply/Save operations.
 		bool saveConfigLocked(bool bExport);
 		json selectedCellIDsJSON(void) const;
-		static bool readSelectionID(const json &j, UUID128 &id);
+		static bool readSelectionID(const json &node, UUID128 &id);
 		static string writeSelectionID(const UUID128 &id);
 
 	private:

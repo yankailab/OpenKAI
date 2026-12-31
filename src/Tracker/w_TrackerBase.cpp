@@ -20,10 +20,10 @@ namespace kai
 	bool w_TrackerBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "trackerType", m_trackerType);
-		jKv(j, "margin", m_margin);
+		jKv(config, "trackerType", m_trackerType);
+		jKv(config, "margin", m_margin);
 
 		return true;
 	}
@@ -32,9 +32,9 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["trackerType"] = m_trackerType;
-		j["margin"] = m_margin;
+		json &config = *m_pJ;
+		config["trackerType"] = m_trackerType;
+		config["margin"] = m_margin;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -43,18 +43,18 @@ namespace kai
 	bool w_TrackerBase::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(m_pRGBin == nullptr, "d_RGBFrameIn not found: " + n);
+		string instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(m_pRGBin == nullptr, "d_RGBFrameIn not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_BBoxStreamOut", n);
+		instanceName = "";
+		jKv(config, "d_BBoxStreamOut", instanceName);
 		m_pBBout =
-		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(m_pBBout == nullptr, "d_BBoxStreamOut not found: " + n);
+		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(m_pBBout == nullptr, "d_BBoxStreamOut not found: " + instanceName);
 
 		return true;
 	}

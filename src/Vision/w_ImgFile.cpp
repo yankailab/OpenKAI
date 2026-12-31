@@ -18,9 +18,9 @@ namespace kai
 	bool w_ImgFile::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "file", m_file);
+		jKv(config, "file", m_file);
 
 		return true;
 	}
@@ -29,8 +29,8 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["file"] = m_file;
+		json &config = *m_pJ;
+		config["file"] = m_file;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -44,8 +44,8 @@ namespace kai
 
 	bool w_ImgFile::open(void)
 	{
-		Mat m = imread(m_file);
-		if (m.empty())
+		Mat image = imread(m_file);
+		if (image.empty())
 		{
 			LOG_E("Cannot open file: " + m_file);
 			return false;
@@ -53,10 +53,10 @@ namespace kai
 
 		if (m_pRGBout)
 		{
-			m_pRGBout->set(m);
+			m_pRGBout->set(image);
 		}
-		m_vSizeRGB.x() = m.cols;
-		m_vSizeRGB.y() = m.rows;
+		m_vSizeRGB.x() = image.cols;
+		m_vSizeRGB.y() = image.rows;
 
 		m_bOpened = true;
 		return true;

@@ -91,12 +91,12 @@ namespace kai
 		bool open(void) override;
 		void close(void) override;
 
-		static void sCbGetFrame(uvc_frame *pFrame, void *p)
+		static void sCbGetFrame(uvc_frame *pFrame, void *pInstance)
 		{
 			NULL_(pFrame);
-			NULL_(p);
+			NULL_(pInstance);
 
-			(static_cast<w_HiKThermal *>(p))->cbGetFrame(pFrame);
+			(static_cast<w_HiKThermal *>(pInstance))->cbGetFrame(pFrame);
 		};
 
 	private:

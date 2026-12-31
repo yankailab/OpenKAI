@@ -35,12 +35,12 @@ namespace kai
 		void stop(void) override;
 		virtual bool check(void) override;
 		void console(void *pConsole) override;
-		void jsonCmd(const json &j, void *pJSONBase) override;
+		void jsonCmd(const json &request, void *pJSONBase) override;
 
 	protected:
-		string motorCommand(const string &cmd, const json &j);
-		string addressCommand(const string &cmd, const json &j);
-		string startMove(const json &j, bool allowNoFeedback);
+		string motorCommand(const string &cmd, const json &request);
+		string addressCommand(const string &cmd, const json &request);
+		string startMove(const json &request, bool allowNoFeedback);
 		bool connected(void);
 		bool outputReady(bool allowNoFeedback);
 		uint64_t serialGeneration(void);

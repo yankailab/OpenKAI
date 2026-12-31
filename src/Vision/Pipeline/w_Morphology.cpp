@@ -18,10 +18,10 @@ namespace kai
 	bool w_Morphology::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		m_vFilter.clear();
-		const json *pJF = jK(j, "filters");
+		const json *pJF = jK(config, "filters");
 		OPENKAI_RETURN_IF(!pJF || !pJF->is_object(), true);
 		const json &jF = *pJF;
 
@@ -30,19 +30,19 @@ namespace kai
 			const json &jEntry = it.value();
 			IF_CONT(!jEntry.is_object());
 
-			IMG_MORPH m;
-			m.init();
-			m.m_name = it.key();
-			jKv(jEntry, "morphOp", m.m_morphOp);
-			jKv(jEntry, "nItr", m.m_nItr);
-			jKv(jEntry, "kShape", m.m_kShape);
-			jKv(jEntry, "kW", m.m_kW);
-			jKv(jEntry, "kH", m.m_kH);
-			jKv(jEntry, "aX", m.m_aX);
-			jKv(jEntry, "aY", m.m_aY);
-			m.updateKernel();
+			IMG_MORPH morphology;
+			morphology.init();
+			morphology.m_name = it.key();
+			jKv(jEntry, "morphOp", morphology.m_morphOp);
+			jKv(jEntry, "nItr", morphology.m_nItr);
+			jKv(jEntry, "kShape", morphology.m_kShape);
+			jKv(jEntry, "kW", morphology.m_kW);
+			jKv(jEntry, "kH", morphology.m_kH);
+			jKv(jEntry, "aX", morphology.m_aX);
+			jKv(jEntry, "aY", morphology.m_aY);
+			morphology.updateKernel();
 
-			m_vFilter.push_back(m);
+			m_vFilter.push_back(morphology);
 		}
 
 		return true;
@@ -52,10 +52,10 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 		for (const IMG_MORPH &filter : m_vFilter)
 		{
-			json &jFilter = j["filters"][filter.m_name];
+			json &jFilter = config["filters"][filter.m_name];
 			jFilter["morphOp"] = filter.m_morphOp;
 			jFilter["nItr"] = filter.m_nItr;
 			jFilter["kShape"] = filter.m_kShape;
@@ -72,11 +72,11 @@ namespace kai
 	bool w_Morphology::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		string instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pRGBin);
 
 		return true;

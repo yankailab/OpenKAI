@@ -21,10 +21,10 @@ namespace kai
 	bool d_BytePacketStream::loadConfig(void)
 	{
 		IF_F(!this->d_DataObjStream::loadConfig());
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 
-		jKv(j, "nPacket", m_nPacket);
-		jKv(j, "nPbuf", m_nPbuf);
+		jKv(config, "nPacket", m_nPacket);
+		jKv(config, "nPbuf", m_nPbuf);
 		IF_Le_F(m_nPacket <= 0, "Invalid d_BytePacketStream capacity");
 
 		return clear(m_nPacket, m_nPbuf);
@@ -35,9 +35,9 @@ namespace kai
 		IF_F(!this->d_DataObjStream::saveConfig(false));
 		{
 			std::shared_lock lock(m_sMutex);
-			json &j = *m_pJ;
-			j["nPacket"] = m_nPacket;
-			j["nPbuf"] = m_nPbuf;
+			json &config = *m_pJ;
+			config["nPacket"] = m_nPacket;
+			config["nPbuf"] = m_nPbuf;
 		}
 
 		OPENKAI_RETURN_IF(!bExport, true);

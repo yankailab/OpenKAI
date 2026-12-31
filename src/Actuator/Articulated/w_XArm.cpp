@@ -17,11 +17,11 @@ namespace kai
 	bool w_XArm::loadConfig(void)
 	{
 		IF_F(!this->w_ActuatorBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "ip", m_ip);
-		jKv(j, "mode", m_mode);
-		jKv(j, "state", m_state);
+		jKv(config, "ip", m_ip);
+		jKv(config, "mode", m_mode);
+		jKv(config, "state", m_state);
 
 		m_pArm = new XArmAPI(m_ip, false, true);
 
@@ -32,10 +32,10 @@ namespace kai
 	{
 		IF_F(!w_ActuatorBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["ip"] = m_ip;
-		j["mode"] = m_mode;
-		j["state"] = m_state;
+		json &config = *m_pJ;
+		config["ip"] = m_ip;
+		config["mode"] = m_mode;
+		config["state"] = m_state;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -56,7 +56,7 @@ namespace kai
 
 	bool w_XArm::power(bool bON)
 	{
-		IF_F(bON == m_bfStatus.b(actuator_powered));
+		IF_F(bON == m_bfStatus.readBit(actuator_powered));
 
 		if (bON)
 		{
@@ -90,7 +90,7 @@ namespace kai
 		{
 			m_pT->autoFPS();
 
-			if (!m_bfStatus.b(actuator_powered))
+			if (!m_bfStatus.readBit(actuator_powered))
 			{
 				if (!power(true))
 				{

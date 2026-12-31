@@ -23,10 +23,10 @@ namespace kai
 	bool w_TCPClient::loadConfig(void)
 	{
 		IF_F(!this->w_IOBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "addr", m_strAddr);
-		jKv(j, "port", m_port);
+		jKv(config, "addr", m_strAddr);
+		jKv(config, "port", m_port);
 		m_bClient = true;
 
 		return true;
@@ -36,9 +36,9 @@ namespace kai
 	{
 		IF_F(!w_IOBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["addr"] = m_strAddr;
-		j["port"] = m_port;
+		json &config = *m_pJ;
+		config["addr"] = m_strAddr;
+		config["port"] = m_port;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

@@ -28,29 +28,29 @@ namespace kai
 	{
 		IF_F(!this->w_APMavMove::loadConfig());
 		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "steer", m_steer);
-		jKv(j, "speed", m_speed);
-		jKv(j, "pwmM", m_pwmM);
-		jKv(j, "pwmD", m_pwmD);
-		jKv(j, "iRCSteer", m_iRCSteer);
-		jKv(j, "iRCThrottle", m_iRCThrottle);
+		jKv(config, "steer", m_steer);
+		jKv(config, "speed", m_speed);
+		jKv(config, "pwmM", m_pwmM);
+		jKv(config, "pwmD", m_pwmD);
+		jKv(config, "iRCSteer", m_iRCSteer);
+		jKv(config, "iRCThrottle", m_iRCThrottle);
 
-		jKv(j, "tOutBtn", m_tOutBtn);
-		jKv(j, "apModeMove", m_apModeMove);
-		jKv(j, "octGridOccu", m_octGridOccu);
-		jKv(j, "speedGo", m_speedGo);
-		jKv(j, "steerTurn", m_steerTurn);
-		jKv(j, "bumperTurnDeg", m_bumperTurnDeg);
-		jKv(j, "hdgToleranceDeg", m_hdgToleranceDeg);
-		jKv(j, "tOutNav", m_tOutNav);
+		jKv(config, "tOutBtn", m_tOutBtn);
+		jKv(config, "apModeMove", m_apModeMove);
+		jKv(config, "octGridOccu", m_octGridOccu);
+		jKv(config, "speedGo", m_speedGo);
+		jKv(config, "steerTurn", m_steerTurn);
+		jKv(config, "bumperTurnDeg", m_bumperTurnDeg);
+		jKv(config, "hdgToleranceDeg", m_hdgToleranceDeg);
+		jKv(config, "tOutNav", m_tOutNav);
 
-		jKv(j, "iRCServo", m_iRCServo);
-		jKv(j, "pwmServoON", m_pwmServoON);
-		jKv(j, "pwmServoOFF", m_pwmServoOFF);
-		jKv(j, "bEmergencyActiveLow", m_bEmergencyActiveLow);
-		jKv(j, "bBumperActiveLow", m_bBumperActiveLow);
+		jKv(config, "iRCServo", m_iRCServo);
+		jKv(config, "pwmServoON", m_pwmServoON);
+		jKv(config, "pwmServoOFF", m_pwmServoOFF);
+		jKv(config, "bEmergencyActiveLow", m_bEmergencyActiveLow);
+		jKv(config, "bBumperActiveLow", m_bBumperActiveLow);
 
 		IF_Le_F(!std::isfinite(m_speedGo) || m_speedGo <= 0 || m_speedGo > 1 ||
 		            !std::isfinite(m_steerTurn) || m_steerTurn <= 0 || m_steerTurn > 1,
@@ -70,26 +70,26 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
 		IF_F(!w_APMavMove::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["steer"] = m_steer;
-		j["speed"] = m_speed;
-		j["pwmM"] = m_pwmM;
-		j["pwmD"] = m_pwmD;
-		j["iRCSteer"] = m_iRCSteer;
-		j["iRCThrottle"] = m_iRCThrottle;
-		j["tOutBtn"] = m_tOutBtn;
-		j["apModeMove"] = m_apModeMove;
-		j["octGridOccu"] = m_octGridOccu;
-		j["speedGo"] = m_speedGo;
-		j["steerTurn"] = m_steerTurn;
-		j["bumperTurnDeg"] = m_bumperTurnDeg;
-		j["hdgToleranceDeg"] = m_hdgToleranceDeg;
-		j["tOutNav"] = m_tOutNav;
-		j["iRCServo"] = m_iRCServo;
-		j["pwmServoON"] = m_pwmServoON;
-		j["pwmServoOFF"] = m_pwmServoOFF;
-		j["bEmergencyActiveLow"] = m_bEmergencyActiveLow;
-		j["bBumperActiveLow"] = m_bBumperActiveLow;
+		json &config = *m_pJ;
+		config["steer"] = m_steer;
+		config["speed"] = m_speed;
+		config["pwmM"] = m_pwmM;
+		config["pwmD"] = m_pwmD;
+		config["iRCSteer"] = m_iRCSteer;
+		config["iRCThrottle"] = m_iRCThrottle;
+		config["tOutBtn"] = m_tOutBtn;
+		config["apModeMove"] = m_apModeMove;
+		config["octGridOccu"] = m_octGridOccu;
+		config["speedGo"] = m_speedGo;
+		config["steerTurn"] = m_steerTurn;
+		config["bumperTurnDeg"] = m_bumperTurnDeg;
+		config["hdgToleranceDeg"] = m_hdgToleranceDeg;
+		config["tOutNav"] = m_tOutNav;
+		config["iRCServo"] = m_iRCServo;
+		config["pwmServoON"] = m_pwmServoON;
+		config["pwmServoOFF"] = m_pwmServoOFF;
+		config["bEmergencyActiveLow"] = m_bEmergencyActiveLow;
+		config["bBumperActiveLow"] = m_bBumperActiveLow;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -98,19 +98,19 @@ namespace kai
 	bool w_APRoverLiDAR::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_APMavMove::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
+		string instanceName;
 
-		n = "";
-		jKv(j, "w_OctreeGridPCL", n);
-		m_pOctGrid = dynamic_cast<w_OctreeGridPCL *>(static_cast<Base *>(pM->findModule(n)));
-		IF_Le_F(!m_pOctGrid, "w_OctreeGridPCL not found: " + n);
+		instanceName = "";
+		jKv(config, "w_OctreeGridPCL", instanceName);
+		m_pOctGrid = dynamic_cast<w_OctreeGridPCL *>(static_cast<Base *>(pM->findModule(instanceName)));
+		IF_Le_F(!m_pOctGrid, "w_OctreeGridPCL not found: " + instanceName);
 
-		n = "";
-		jKv(j, "w_GeoFence", n);
-		m_pGfence = static_cast<w_GeoFence *>(pM->findModule(n));
-		IF_Le_F(!m_pGfence, "w_GeoFence not found: " + n);
+		instanceName = "";
+		jKv(config, "w_GeoFence", instanceName);
+		m_pGfence = static_cast<w_GeoFence *>(pM->findModule(instanceName));
+		IF_Le_F(!m_pGfence, "w_GeoFence not found: " + instanceName);
 
 		return true;
 	}
@@ -179,12 +179,12 @@ namespace kai
 		pC->addMsg("bumperState = " + i2str(m_bumperState));
 	}
 
-	void w_APRoverLiDAR::jsonCmd(const json &j, void *pJSONBase)
+	void w_APRoverLiDAR::jsonCmd(const json &request, void *pJSONBase)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
 		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
 		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
+		IF_(!jKv(request, "cmd", cmd));
 
 		updateButton();
 		if (m_bEmergencyBtn)
@@ -196,32 +196,32 @@ namespace kai
 		string error;
 		if (cmd == "setSteerSpeed")
 		{
-			const json *steer = jK(j, "steer");
-			const json *speed = jK(j, "speed");
+			const json *steer = jK(request, "steer");
+			const json *speed = jK(request, "speed");
 			bSuccess =
 			    !m_bEmergencyBtn && steer && speed && steer->is_number() && speed->is_number();
 			if (bSuccess)
 			{
-				const float s = steer->get<float>();
-				const float v = speed->get<float>();
-				bSuccess = std::isfinite(s) && std::isfinite(v);
+				const float steerValue = steer->get<float>();
+				const float speedValue = speed->get<float>();
+				bSuccess = std::isfinite(steerValue) && std::isfinite(speedValue);
 				if (bSuccess)
 				{
 					resetAvoidance();
 					m_dMode = apLiDAR_modeManual;
 					m_btnPressed = apLiDAR_btnNone;
 					m_bDirectControl = true;
-					m_directSteer = s;
-					m_directSpeed = v;
+					m_directSteer = steerValue;
+					m_directSpeed = speedValue;
 					m_tLastBtn = getTns();
-					setSteerSpeed(s, v);
+					setSteerSpeed(steerValue, speedValue);
 				}
 			}
 		}
 		else if (cmd == "ctrlBtn")
 		{
 			string btn;
-			jKv(j, "btn", btn);
+			jKv(request, "btn", btn);
 			AP_LIDAR_BTN pressed = apLiDAR_btnNone;
 			if (btn == "F")
 			{
@@ -286,7 +286,7 @@ namespace kai
 		}
 		else if (cmd == "setServo")
 		{
-			const json *servoON = jK(j, "bServoON");
+			const json *servoON = jK(request, "bServoON");
 			bSuccess = servoON && (servoON->is_boolean() ||
 				(servoON->is_number_integer() && (*servoON == 0 || *servoON == 1)));
 			if (bSuccess)

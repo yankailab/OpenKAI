@@ -21,15 +21,15 @@ namespace kai
 	bool PID::loadConfig(void)
 	{
 		IF_F(!this->Base::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "p", m_p);
-		jKv(j, "i", m_i);
-		jKv(j, "iMax", m_iMax);
-		jKv(j, "d", m_d);
+		jKv(config, "p", m_p);
+		jKv(config, "i", m_i);
+		jKv(config, "iMax", m_iMax);
+		jKv(config, "d", m_d);
 
-		jKv<float>(j, "vRin", m_vRin);
-		jKv<float>(j, "vRout", m_vRout);
+		jKv<float>(config, "vRin", m_vRin);
+		jKv<float>(config, "vRout", m_vRout);
 
 		return true;
 	}
@@ -38,19 +38,19 @@ namespace kai
 	{
 		IF_F(!Base::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["p"] = m_p;
-		j["i"] = m_i;
-		j["iMax"] = m_iMax;
-		j["d"] = m_d;
-		j["vRin"] = {m_vRin.x(), m_vRin.y()};
-		j["vRout"] = {m_vRout.x(), m_vRout.y()};
+		json &config = *m_pJ;
+		config["p"] = m_p;
+		config["i"] = m_i;
+		config["iMax"] = m_iMax;
+		config["d"] = m_d;
+		config["vRin"] = {m_vRin.x(), m_vRin.y()};
+		config["vRout"] = {m_vRout.x(), m_vRout.y()};
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
-	float PID::update(float v, float sp, float dT)
+	float PID::update(float input, float sp, float dT)
 	{
 		float ovdT = 0.0;
 		if (dT != 0.0)
@@ -58,7 +58,7 @@ namespace kai
 			ovdT = 1.0 / dT;
 		}
 
-		m_vVar = std::clamp(v, m_vRin.x(), m_vRin.y());
+		m_vVar = std::clamp(input, m_vRin.x(), m_vRin.y());
 		m_vSetPoint = sp;
 
 		m_eOld = m_e;
@@ -66,13 +66,13 @@ namespace kai
 		m_eI += m_e * dT;
 
 		// P,I,D should be of the same symbol
-		float o = m_p * m_e + m_d * (m_e - m_eOld) * ovdT + constrain(m_i * m_eI, -m_iMax, m_iMax);
+		float output = m_p * m_e + m_d * (m_e - m_eOld) * ovdT + constrain(m_i * m_eI, -m_iMax, m_iMax);
 
-		m_vOut = std::clamp(o, m_vRout.x(), m_vRout.y());
+		m_vOut = std::clamp(output, m_vRout.x(), m_vRout.y());
 		return m_vOut;
 	}
 
-	double PID::o(void)
+	double PID::output(void)
 	{
 		return m_vOut;
 	}

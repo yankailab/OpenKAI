@@ -52,7 +52,7 @@ namespace kai
 			return nullptr;
 		}
 
-		Base *findModule(const string &n);
+		Base *findModule(const string &name);
 
 	protected:
 		vector<Base *> m_vpB;

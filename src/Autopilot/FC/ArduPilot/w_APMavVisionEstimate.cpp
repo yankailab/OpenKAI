@@ -28,17 +28,17 @@ namespace kai
 	bool w_APMavVisionEstimate::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "bPos", m_bPos);
-		jKv(j, "bSpd", m_bSpd);
-		jKv(j, "thrJumpPos", m_thrJumpPos);
-		jKv(j, "thrJumpSpd", m_thrJumpSpd);
-		jKv<int>(j, "vAxisRPY", m_vAxisRPY);
-		jKv(j, "apModeInError", m_apModeInError);
+		jKv(config, "bPos", m_bPos);
+		jKv(config, "bSpd", m_bSpd);
+		jKv(config, "thrJumpPos", m_thrJumpPos);
+		jKv(config, "thrJumpSpd", m_thrJumpSpd);
+		jKv<int>(config, "vAxisRPY", m_vAxisRPY);
+		jKv(config, "apModeInError", m_apModeInError);
 
 		vector<float> vT;
-		jKv<float>(j, "mTsensor2aero", vT);
+		jKv<float>(config, "mTsensor2aero", vT);
 		if (vT.size() == 16)
 		{
 			m_mTsensor2aero = Eigen::Matrix4f{{vT[0], vT[1], vT[2], vT[3]},
@@ -55,13 +55,13 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["bPos"] = m_bPos;
-		j["bSpd"] = m_bSpd;
-		j["thrJumpPos"] = m_thrJumpPos;
-		j["thrJumpSpd"] = m_thrJumpSpd;
-		j["apModeInError"] = m_apModeInError;
-		j["vAxisRPY"] = {m_vAxisRPY[0], m_vAxisRPY[1], m_vAxisRPY[2]};
+		json &config = *m_pJ;
+		config["bPos"] = m_bPos;
+		config["bSpd"] = m_bSpd;
+		config["thrJumpPos"] = m_thrJumpPos;
+		config["thrJumpSpd"] = m_thrJumpSpd;
+		config["apModeInError"] = m_apModeInError;
+		config["vAxisRPY"] = {m_vAxisRPY[0], m_vAxisRPY[1], m_vAxisRPY[2]};
 		json values = json::array();
 		for (int row = 0; row < 4; ++row)
 		{
@@ -70,7 +70,7 @@ namespace kai
 				values.push_back(m_mTsensor2aero(row, col));
 			}
 		}
-		j["mTsensor2aero"] = values;
+		config["mTsensor2aero"] = values;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -79,18 +79,18 @@ namespace kai
 	bool w_APMavVisionEstimate::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
+		string instanceName;
 
-		n = "";
-		jKv(j, "w_APMavBase", n);
-		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
+		instanceName = "";
+		jKv(config, "w_APMavBase", instanceName);
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(instanceName));
 		NULL_F(m_pAP);
 
-		n = "";
-		jKv(j, "w_NavBase", n);
-		m_pNav = static_cast<w_NavBase *>(pM->findModule(n));
+		instanceName = "";
+		jKv(config, "w_NavBase", instanceName);
+		m_pNav = static_cast<w_NavBase *>(pM->findModule(instanceName));
 		NULL_F(m_pNav);
 
 		return true;

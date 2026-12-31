@@ -36,19 +36,19 @@ namespace kai
 	bool w_ProtocolBase::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
-		jKv(j, "d_BytePacketStreamIn", n);
+		string instanceName;
+		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 
-		n.clear();
-		jKv(j, "d_BytePacketStreamOut", n);
+		instanceName.clear();
+		jKv(config, "d_BytePacketStreamOut", instanceName);
 		m_pBpStreamout =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pBpStreamout, "d_BytePacketStreamOut not found: " + instanceName);
 		IF_F(!m_pBpStreamin && !m_pBpStreamout);
 
 		return true;
@@ -122,10 +122,10 @@ namespace kai
 		IF_F(!check());
 		NULL_F(pCmd);
 
-		uint8_t b;
-		while (readByte(&b))
+		uint8_t byte;
+		while (readByte(&byte))
 		{
-			if (pCmd->input(b))
+			if (pCmd->input(byte))
 			{
 				return true;
 			}

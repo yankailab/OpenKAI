@@ -19,9 +19,9 @@ namespace kai
 	bool w_Crop::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv<int>(j, "vRoi", m_vRoi);
+		jKv<int>(config, "vRoi", m_vRoi);
 
 		return true;
 	}
@@ -30,8 +30,8 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["vRoi"] = {m_vRoi.x(), m_vRoi.y(), m_vRoi.z(), m_vRoi.w()};
+		json &config = *m_pJ;
+		config["vRoi"] = {m_vRoi.x(), m_vRoi.y(), m_vRoi.z(), m_vRoi.w()};
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -40,11 +40,11 @@ namespace kai
 	bool w_Crop::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		string instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pRGBin);
 
 		return true;
@@ -64,16 +64,16 @@ namespace kai
 		const uint64_t tStamp = m_pRGBin->get(mIn);
 		IF_(mIn.empty());
 
-		Rect r;
-		r.x = constrain(m_vRoi.x(), 0, mIn.cols);
-		r.y = constrain(m_vRoi.y(), 0, mIn.rows);
-		r.width = m_vRoi.z() - r.x;
-		r.height = m_vRoi.w() - r.y;
+		Rect rect;
+		rect.x = constrain(m_vRoi.x(), 0, mIn.cols);
+		rect.y = constrain(m_vRoi.y(), 0, mIn.rows);
+		rect.width = m_vRoi.z() - rect.x;
+		rect.height = m_vRoi.w() - rect.y;
 
-		m_vSizeRGB.x() = r.width;
-		m_vSizeRGB.y() = r.height;
+		m_vSizeRGB.x() = rect.width;
+		m_vSizeRGB.y() = rect.height;
 
-		m_pRGBout->set(mIn(r), tStamp);
+		m_pRGBout->set(mIn(rect), tStamp);
 	}
 
 	void w_Crop::update(void)

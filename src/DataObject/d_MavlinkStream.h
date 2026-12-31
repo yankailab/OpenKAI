@@ -113,7 +113,7 @@ namespace kai
 		void clDoSetMode(int mode, uint8_t mySysID = 0, uint8_t myComID = 0);
 		void clDoSetServo(int iServo, int pwm, uint8_t mySysID = 0, uint8_t myComID = 0);
 		void clDoSetRelay(int iRelay, bool bRelay, uint8_t mySysID = 0, uint8_t myComID = 0);
-		void clDoSetHome(bool bUseCurrent, float r, float p, float y, float lat, float lon,
+		void clDoSetHome(bool bUseCurrent, float roll, float pitch, float yaw, float lat, float lon,
 		                 float alt, uint8_t mySysID = 0, uint8_t myComID = 0);
 		void clGetHomePosition(uint8_t mySysID = 0, uint8_t myComID = 0);
 		void clNavSetYawSpeed(float yaw, float speed, float yawMode, uint8_t mySysID = 0,

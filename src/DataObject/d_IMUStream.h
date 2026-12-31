@@ -18,8 +18,8 @@ namespace kai
 	public:
 		struct IMU_DATA
 		{
-			uint64_t m_t = 0; // capture timestamp in nanoseconds
-			Vector3f m_v = Vector3f::Zero();
+			uint64_t m_tCaptureNs = 0; // capture timestamp in nanoseconds
+			Vector3f m_value = Vector3f::Zero();
 		};
 
 		d_IMUStream();

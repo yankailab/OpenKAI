@@ -26,21 +26,21 @@ namespace kai
 			IF_F(!w_ModuleBase::loadConfig());
 		}
 		closeLocked();
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "bModbusDebug", m_bModbusDebug);
-		jKv(j, "nErrReconnect", m_nErrReconnect);
-		jKv(j, "rtuPort", m_rtuPort);
-		jKv(j, "rtuParity", m_rtuParity);
-		jKv(j, "rtuBaud", m_rtuBaud);
-		jKv(j, "rtuDataBits", m_rtuDataBits);
-		jKv(j, "rtuStopBits", m_rtuStopBits);
-		jKv(j, "tcpAddr", m_tcpAddr);
-		jKv(j, "tcpPort", m_tcpPort);
-		jKv(j, "tIntervalUsec", m_tIntervalUsec);
-		jKv(j, "tOutSec", m_tOutSec);
-		jKv(j, "tOutUSec", m_tOutUSec);
-		jKv(j, "modbusType", m_type);
+		jKv(config, "bModbusDebug", m_bModbusDebug);
+		jKv(config, "nErrReconnect", m_nErrReconnect);
+		jKv(config, "rtuPort", m_rtuPort);
+		jKv(config, "rtuParity", m_rtuParity);
+		jKv(config, "rtuBaud", m_rtuBaud);
+		jKv(config, "rtuDataBits", m_rtuDataBits);
+		jKv(config, "rtuStopBits", m_rtuStopBits);
+		jKv(config, "tcpAddr", m_tcpAddr);
+		jKv(config, "tcpPort", m_tcpPort);
+		jKv(config, "tIntervalUsec", m_tIntervalUsec);
+		jKv(config, "tOutSec", m_tOutSec);
+		jKv(config, "tOutUSec", m_tOutUSec);
+		jKv(config, "modbusType", m_type);
 
 		if (!validConfigLocked())
 		{
@@ -55,20 +55,20 @@ namespace kai
 		std::lock_guard<std::mutex> lock(m_mutex);
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["bModbusDebug"] = m_bModbusDebug;
-		j["nErrReconnect"] = m_nErrReconnect;
-		j["rtuPort"] = m_rtuPort;
-		j["rtuParity"] = m_rtuParity;
-		j["rtuBaud"] = m_rtuBaud;
-		j["rtuDataBits"] = m_rtuDataBits;
-		j["rtuStopBits"] = m_rtuStopBits;
-		j["tcpAddr"] = m_tcpAddr;
-		j["tcpPort"] = m_tcpPort;
-		j["tIntervalUsec"] = m_tIntervalUsec;
-		j["tOutSec"] = m_tOutSec;
-		j["tOutUSec"] = m_tOutUSec;
-		j["modbusType"] = m_type;
+		json &config = *m_pJ;
+		config["bModbusDebug"] = m_bModbusDebug;
+		config["nErrReconnect"] = m_nErrReconnect;
+		config["rtuPort"] = m_rtuPort;
+		config["rtuParity"] = m_rtuParity;
+		config["rtuBaud"] = m_rtuBaud;
+		config["rtuDataBits"] = m_rtuDataBits;
+		config["rtuStopBits"] = m_rtuStopBits;
+		config["tcpAddr"] = m_tcpAddr;
+		config["tcpPort"] = m_tcpPort;
+		config["tIntervalUsec"] = m_tIntervalUsec;
+		config["tOutSec"] = m_tOutSec;
+		config["tOutUSec"] = m_tOutUSec;
+		config["modbusType"] = m_type;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -268,12 +268,12 @@ namespace kai
 		OPENKAI_RETURN_IF(!checkLocked(), -1);
 		OPENKAI_RETURN_IF_NULL(pB, -1);
 
-		int r = -1;
+		int result = -1;
 
 		if (modbus_set_slave(m_pMb, iSlave) == 0)
 		{
-			r = modbus_read_input_bits(m_pMb, addr, nB, pB);
-			if (r == -1)
+			result = modbus_read_input_bits(m_pMb, addr, nB, pB);
+			if (result == -1)
 			{
 				m_iErr++;
 				LOG_I("Modbus_read_input_bits (2) failed: " + string(modbus_strerror(errno)));
@@ -282,7 +282,7 @@ namespace kai
 
 		modbus_flush(m_pMb);
 
-		return r;
+		return result;
 	}
 
 	// Function code: 3
@@ -292,12 +292,12 @@ namespace kai
 		OPENKAI_RETURN_IF(!checkLocked(), -1);
 		OPENKAI_RETURN_IF_NULL(pB, -1);
 
-		int r = -1;
+		int result = -1;
 
 		if (modbus_set_slave(m_pMb, iSlave) == 0)
 		{
-			r = modbus_read_registers(m_pMb, addr, nRegister, pB);
-			if (r == -1)
+			result = modbus_read_registers(m_pMb, addr, nRegister, pB);
+			if (result == -1)
 			{
 				m_iErr++;
 				LOG_I("Modbus_read_registers (3) failed: " + string(modbus_strerror(errno)));
@@ -306,7 +306,7 @@ namespace kai
 
 		modbus_flush(m_pMb);
 
-		return r;
+		return result;
 	}
 
 	// Function code: 5
@@ -315,12 +315,12 @@ namespace kai
 		std::lock_guard<std::mutex> lock(m_mutex);
 		OPENKAI_RETURN_IF(!checkLocked(), -1);
 
-		int r = -1;
+		int result = -1;
 
 		if (modbus_set_slave(m_pMb, iSlave) == 0)
 		{
-			r = modbus_write_bit(m_pMb, addr, bStatus);
-			if (r == -1)
+			result = modbus_write_bit(m_pMb, addr, bStatus);
+			if (result == -1)
 			{
 				m_iErr++;
 				LOG_I("Modbus_write_bit (5) failed: " + string(modbus_strerror(errno)));
@@ -330,21 +330,21 @@ namespace kai
 		modbus_flush(m_pMb);
 		usleep(m_tIntervalUsec);
 
-		return r;
+		return result;
 	}
 
 	// Function code: 6
-	int w_Modbus::writeRegister(int iSlave, int addr, int v)
+	int w_Modbus::writeRegister(int iSlave, int addr, int value)
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
 		OPENKAI_RETURN_IF(!checkLocked(), -1);
 
-		int r = -1;
+		int result = -1;
 
 		if (modbus_set_slave(m_pMb, iSlave) == 0)
 		{
-			r = modbus_write_register(m_pMb, addr, v);
-			if (r == -1)
+			result = modbus_write_register(m_pMb, addr, value);
+			if (result == -1)
 			{
 				m_iErr++;
 				LOG_I("Modbus_write_register (6) failed: " + string(modbus_strerror(errno)));
@@ -354,7 +354,7 @@ namespace kai
 		modbus_flush(m_pMb);
 		usleep(m_tIntervalUsec);
 
-		return r;
+		return result;
 	}
 
 	// Function code: 10
@@ -364,12 +364,12 @@ namespace kai
 		OPENKAI_RETURN_IF(!checkLocked(), -1);
 		OPENKAI_RETURN_IF_NULL(pB, -1);
 
-		int r = -1;
+		int result = -1;
 
 		if (modbus_set_slave(m_pMb, iSlave) == 0)
 		{
-			r = modbus_write_registers(m_pMb, addr, nRegister, pB);
-			if (r == -1)
+			result = modbus_write_registers(m_pMb, addr, nRegister, pB);
+			if (result == -1)
 			{
 				m_iErr++;
 				LOG_I("Modbus_write_registers (10) failed: " + string(modbus_strerror(errno)));
@@ -378,7 +378,7 @@ namespace kai
 
 		modbus_flush(m_pMb);
 
-		return r;
+		return result;
 	}
 
 	int w_Modbus::sendRawRequest(uint8_t *pB, int nB)
@@ -387,8 +387,8 @@ namespace kai
 		OPENKAI_RETURN_IF(!checkLocked(), -1);
 		OPENKAI_RETURN_IF_NULL(pB, -1);
 
-		int r = modbus_send_raw_request(m_pMb, pB, nB);
-		if (r == -1)
+		int result = modbus_send_raw_request(m_pMb, pB, nB);
+		if (result == -1)
 		{
 			m_iErr++;
 			LOG_I("Modbus_send_raw_request failed: " + string(modbus_strerror(errno)));
@@ -396,7 +396,7 @@ namespace kai
 
 		modbus_flush(m_pMb);
 
-		return r;
+		return result;
 	}
 
 	int w_Modbus::sendRawRequest(int iSlave, uint8_t *pB, int nB)
@@ -405,12 +405,12 @@ namespace kai
 		OPENKAI_RETURN_IF(!checkLocked(), -1);
 		OPENKAI_RETURN_IF_NULL(pB, -1);
 
-		int r = -1;
+		int result = -1;
 
 		if (modbus_set_slave(m_pMb, iSlave) == 0)
 		{
-			r = modbus_send_raw_request(m_pMb, pB, nB);
-			if (r == -1)
+			result = modbus_send_raw_request(m_pMb, pB, nB);
+			if (result == -1)
 			{
 				m_iErr++;
 				LOG_I("Modbus_send_raw_request failed: " + string(modbus_strerror(errno)));
@@ -419,7 +419,7 @@ namespace kai
 
 		modbus_flush(m_pMb);
 
-		return r;
+		return result;
 	}
 
 	bool w_Modbus::validConfigLocked(void)

@@ -25,7 +25,7 @@ namespace kai
 		virtual bool start(void) override;
 		virtual void console(void *pConsole) override;
 
-		virtual void set(int iChan, uint16_t v);
+		virtual void set(int iChan, uint16_t value);
 		virtual uint16_t getRaw(int iChan);
 
 	protected:

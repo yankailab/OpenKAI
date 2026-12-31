@@ -35,16 +35,16 @@ namespace kai
 			m_tLastRecv = 0;
 		}
 
-		bool input(uint8_t b)
+		bool input(uint8_t byte)
 		{
 			if (m_iB > 0)
 			{
-				m_pB[m_iB++] = b;
+				m_pB[m_iB++] = byte;
 				OPENKAI_RETURN_IF(m_iB == m_nBframe, true);
 			}
-			else if (b == kSBusHeader)
+			else if (byte == kSBusHeader)
 			{
-				m_pB[0] = b;
+				m_pB[0] = byte;
 				m_iB = 1;
 			}
 
@@ -67,9 +67,9 @@ namespace kai
 		{
 			OPENKAI_RETURN_IF(m_bFailSafe, true);
 
-			uint64_t t = getTns();
-			IF_F(t <= m_tLastRecv);
-			OPENKAI_RETURN_IF(t - m_tLastRecv > m_timeOutNsec, true);
+			uint64_t nowNs = getTns();
+			IF_F(nowNs <= m_tLastRecv);
+			OPENKAI_RETURN_IF(nowNs - m_tLastRecv > m_timeOutNsec, true);
 
 			return false;
 		}
@@ -105,8 +105,8 @@ namespace kai
 		{
 			for (int i = 0; i < 16; i++)
 			{
-				int j = i * 2;
-				m_pRC[i].set(static_cast<uint16_t>(m_pB[j + 1] << 8 | m_pB[j + 2]));
+				int offset = i * 2;
+				m_pRC[i].set(static_cast<uint16_t>(m_pB[offset + 1] << 8 | m_pB[offset + 2]));
 			}
 
 			m_flag = m_pB[kSBusBufferSize - 2];
@@ -160,9 +160,9 @@ namespace kai
 		{
 			for (int i = 0; i < 16; i++)
 			{
-				int j = i * 2;
-				m_pB[j + 1] = static_cast<uint8_t>(m_pRC[i].raw() >> 8);
-				m_pB[j + 2] = static_cast<uint8_t>(m_pRC[i].raw() & 0x00FF);
+				int offset = i * 2;
+				m_pB[offset + 1] = static_cast<uint8_t>(m_pRC[i].raw() >> 8);
+				m_pB[offset + 2] = static_cast<uint8_t>(m_pRC[i].raw() & 0x00FF);
 			}
 
 			m_pB[34] = checksum(&m_pB[1], 33);
@@ -196,7 +196,7 @@ namespace kai
 		virtual void console(void *pConsole) override;
 
 		uint16_t raw(int iChan);
-		float v(int iChan);
+		float channelValue(int iChan);
 
 	protected:
 		virtual void send(void) override;

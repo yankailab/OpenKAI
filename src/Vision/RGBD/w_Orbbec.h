@@ -217,7 +217,7 @@ namespace kai
 		void stop(void) override;
 		virtual bool check(void) override;
 		virtual void console(void *pConsole) override;
-		virtual void jsonCmd(const json &j, void *pJSONBase) override;
+		virtual void jsonCmd(const json &request, void *pJSONBase) override;
 
 		virtual bool saveConfig(bool bExport) override;
 
@@ -377,11 +377,11 @@ namespace kai
 			return nullptr;
 		}
 
-		uint64_t frameTsNs(const std::shared_ptr<ob::Frame> &f)
+		uint64_t frameTsNs(const std::shared_ptr<ob::Frame> &frame)
 		{
 			// Depth and IMU share the device capture clock. Host arrival times
 			// contain USB jitter and can be identical for a batch of IMU samples.
-			return f->getTimeStampUs() * kNsPerUs;
+			return frame->getTimeStampUs() * kNsPerUs;
 		}
 
 	protected:

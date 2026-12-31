@@ -20,25 +20,25 @@ namespace kai
 			m_flag = 0;
 		}
 
-		void set(int i)
+		void set(int bitIdx)
 		{
-			m_flag |= (1 << i);
+			m_flag |= (1 << bitIdx);
 		}
 
-		void clear(int i)
+		void clear(int bitIdx)
 		{
-			m_flag &= ~(1 << i);
+			m_flag &= ~(1 << bitIdx);
 		}
 
-		bool b(int i, bool bClearAfterRead = false)
+		bool readBit(int bitIdx, bool bClearAfterRead = false)
 		{
-			bool b = m_flag & (1 << i);
+			bool bSet = m_flag & (1 << bitIdx);
 			if (bClearAfterRead)
 			{
-				clear(i);
+				clear(bitIdx);
 			}
 
-			return b;
+			return bSet;
 		}
 
 		uint64_t m_flag = 0;

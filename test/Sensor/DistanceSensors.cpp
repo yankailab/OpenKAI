@@ -41,9 +41,9 @@ namespace
 			    {"bytes", {{"class", "d_BytePacketStream"}}},
 			    {"points", {{"class", "d_PCLFrame"}}},
 			});
-			json &j = *m_cfg.getJson();
-			assert(m_instances.addDataObject("bytes", &m_cfg, &j["bytes"]));
-			assert(m_instances.addDataObject("points", &m_cfg, &j["points"]));
+			json &config = *m_cfg.getJson();
+			assert(m_instances.addDataObject("bytes", &m_cfg, &config["bytes"]));
+			assert(m_instances.addDataObject("points", &m_cfg, &config["points"]));
 			assert(m_instances.initAll());
 			m_pBytesout = static_cast<d_BytePacketStream *>(m_instances.findDataObject("bytes"));
 			m_pPCLin = static_cast<d_PCLFrame *>(m_instances.findDataObject("points"));
@@ -55,9 +55,9 @@ namespace
 			settings["d_BytePacketStreamIn"] = "bytes";
 			settings["d_PCLFrameOut"] = "points";
 			settings["thread"] = {{"fps", 200}};
-			json &j = (*m_cfg.getJson())["sensor"];
-			j = settings;
-			sensor.setConfig(&m_cfg, &j);
+			json &config = (*m_cfg.getJson())["sensor"];
+			config = settings;
+			sensor.setConfig(&m_cfg, &config);
 			sensor.setName(name);
 			assert(sensor.loadConfig());
 			assert(sensor.link(&m_instances));
@@ -68,13 +68,13 @@ namespace
 				{
 					for (size_t i = 0; i < 2; i++)
 					{
-						assert(std::abs(j["vRange"][i].get<double>() -
+						assert(std::abs(config["vRange"][i].get<double>() -
 						                it.value()[i].get<double>()) < 1e-6);
 					}
 				}
 				else if (it.key() != "thread")
 				{
-					assert(j[it.key()] == it.value());
+					assert(config[it.key()] == it.value());
 				}
 			}
 		}
@@ -297,20 +297,20 @@ namespace
 		Streams streams;
 		w_TOFSense sensor;
 		streams.configure(sensor, "w_TOFSense");
-		json &j = (*streams.m_cfg.getJson())["sensor"];
-		j["d_PCLFrameOut"] = "bytes";
+		json &config = (*streams.m_cfg.getJson())["sensor"];
+		config["d_PCLFrameOut"] = "bytes";
 		assert(!sensor.link(&streams.m_instances));
-		j.erase("d_PCLFrameOut");
+		config.erase("d_PCLFrameOut");
 		assert(!sensor.link(&streams.m_instances));
-		j["nDiv"] = 0;
+		config["nDiv"] = 0;
 		assert(!sensor.loadConfig());
-		j["nDiv"] = 257;
+		config["nDiv"] = 257;
 		assert(!sensor.loadConfig());
-		j["nDiv"] = 1;
-		j["fovH"] = 0;
+		config["nDiv"] = 1;
+		config["fovH"] = 0;
 		assert(!sensor.loadConfig());
-		j["fovH"] = 90;
-		j["vRange"] = {10, 1};
+		config["fovH"] = 90;
+		config["vRange"] = {10, 1};
 		assert(!sensor.loadConfig());
 	}
 }

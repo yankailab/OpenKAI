@@ -17,15 +17,15 @@ namespace kai
 	bool w_Uploader::loadConfig(void)
 	{
 		IF_F(!this->w_FileBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "dir", m_dir);
+		jKv(config, "dir", m_dir);
 		m_dir = checkDirName(m_dir);
-		jKv(j, "bRemoveAfterUpload", m_bRemoveAfterUpload);
-		jKv(j, "method", m_method);
-		jKv(j, "url", m_url);
-		jKv(j, "cmd", m_cmd);
-		jKv(j, "bConfirmCmdResult", m_bConfirmCmdResult);
+		jKv(config, "bRemoveAfterUpload", m_bRemoveAfterUpload);
+		jKv(config, "method", m_method);
+		jKv(config, "url", m_url);
+		jKv(config, "cmd", m_cmd);
+		jKv(config, "bConfirmCmdResult", m_bConfirmCmdResult);
 
 		if (m_method == uploader_http)
 		{
@@ -39,13 +39,13 @@ namespace kai
 	{
 		IF_F(!w_FileBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["dir"] = m_dir;
-		j["bRemoveAfterUpload"] = m_bRemoveAfterUpload;
-		j["method"] = m_method;
-		j["url"] = m_url;
-		j["cmd"] = m_cmd;
-		j["bConfirmCmdResult"] = m_bConfirmCmdResult;
+		json &config = *m_pJ;
+		config["dir"] = m_dir;
+		config["bRemoveAfterUpload"] = m_bRemoveAfterUpload;
+		config["method"] = m_method;
+		config["url"] = m_url;
+		config["cmd"] = m_cmd;
+		config["bConfirmCmdResult"] = m_bConfirmCmdResult;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

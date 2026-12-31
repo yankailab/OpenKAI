@@ -19,7 +19,7 @@ namespace kai
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual double v(int x);
+		virtual double value(int x);
 
 	protected:
 		PolyFit m_fit;

@@ -20,12 +20,12 @@ namespace kai
     bool w_PCRegistGlobal::loadConfig(void)
     {
         IF_F(!this->w_ModuleBase::loadConfig());
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        jKv(j, "rNormal", m_rNormal);
-        jKv(j, "rFeature", m_rFeature);
-        jKv(j, "maxNNNormal", m_maxNNNormal);
-        jKv(j, "maxNNFPFH", m_maxNNFPFH);
+        jKv(config, "rNormal", m_rNormal);
+        jKv(config, "rFeature", m_rFeature);
+        jKv(config, "maxNNNormal", m_maxNNNormal);
+        jKv(config, "maxNNFPFH", m_maxNNFPFH);
 
         return true;
     }
@@ -34,11 +34,11 @@ namespace kai
     {
         IF_F(!w_ModuleBase::saveConfig(false));
 
-        json &j = *m_pJ;
-        j["rNormal"] = m_rNormal;
-        j["rFeature"] = m_rFeature;
-        j["maxNNNormal"] = m_maxNNNormal;
-        j["maxNNFPFH"] = m_maxNNFPFH;
+        json &config = *m_pJ;
+        config["rNormal"] = m_rNormal;
+        config["rFeature"] = m_rFeature;
+        config["maxNNNormal"] = m_maxNNNormal;
+        config["maxNNFPFH"] = m_maxNNFPFH;
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
@@ -47,24 +47,24 @@ namespace kai
     bool w_PCRegistGlobal::link(InstanceMgr *pM)
     {
         IF_F(!this->w_ModuleBase::link(pM));
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        string n;
+        string instanceName;
 
-        n = "";
-        jKv(j, "d_PCLFrameSourceIn", n);
-        m_pSrcin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!m_pSrcin, "d_PCLFrameSourceIn not found: " + n);
+        instanceName = "";
+        jKv(config, "d_PCLFrameSourceIn", instanceName);
+        m_pSrcin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F(!m_pSrcin, "d_PCLFrameSourceIn not found: " + instanceName);
 
-        n = "";
-        jKv(j, "d_PCLFrameTargetIn", n);
-        m_pTgtin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!m_pTgtin, "d_PCLFrameTargetIn not found: " + n);
+        instanceName = "";
+        jKv(config, "d_PCLFrameTargetIn", instanceName);
+        m_pTgtin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F(!m_pTgtin, "d_PCLFrameTargetIn not found: " + instanceName);
 
-        n = "";
-        jKv(j, "_PCtransform", n);
-        m_pTf = static_cast<_PCtransform *>(pM->findModule(n));
-        IF_Le_F(!m_pTf, "_PCtransform not found: " + n);
+        instanceName = "";
+        jKv(config, "_PCtransform", instanceName);
+        m_pTf = static_cast<_PCtransform *>(pM->findModule(instanceName));
+        IF_Le_F(!m_pTf, "_PCtransform not found: " + instanceName);
 
         return true;
     }

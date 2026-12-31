@@ -16,9 +16,9 @@ namespace kai
 	namespace fs = std::filesystem;
 	using Tcp = net::ip::tcp;
 
-	static std::string mimeType(const fs::path &p)
+	static std::string mimeType(const fs::path &filePath)
 	{
-		const auto ext = p.extension().string();
+		const auto ext = filePath.extension().string();
 		if (ext == ".html")
 		{
 			return "text/html; charset=utf-8";
@@ -74,7 +74,7 @@ namespace kai
 	{
 		struct Session : std::enable_shared_from_this<Session>
 		{
-			Session(Impl &s, Tcp::socket socket) : m_server(s), m_stream(std::move(socket))
+			Session(Impl &server, Tcp::socket socket) : m_server(server), m_stream(std::move(socket))
 			{
 				++m_server.m_active;
 				m_parser.header_limit(8192);
@@ -119,11 +119,11 @@ namespace kai
 
 			void fail(http::status status)
 			{
-				http::response<http::string_body> r{status, 11};
-				r.set(http::field::content_type, "text/plain; charset=utf-8");
-				r.body() = std::string(http::obsolete_reason(status));
-				r.prepare_payload();
-				send(std::move(r));
+				http::response<http::string_body> errorResponse{status, 11};
+				errorResponse.set(http::field::content_type, "text/plain; charset=utf-8");
+				errorResponse.body() = std::string(http::obsolete_reason(status));
+				errorResponse.prepare_payload();
+				send(std::move(errorResponse));
 			}
 
 			void respond()
@@ -143,41 +143,41 @@ namespace kai
 				target = target.substr(0, target.find('?'));
 				// Decode before checking containment, including encoded traversal/separators.
 				std::string decoded;
-				for (size_t i = 0; i < target.size(); ++i)
+				for (size_t charIdx = 0; charIdx < target.size(); ++charIdx)
 				{
-					unsigned char c = target[i];
-					if (c == '%')
+					unsigned char ch = target[charIdx];
+					if (ch == '%')
 					{
 						// The shared library exports this call operator from the inline session.
-						auto hex = [](char h) -> int
+						auto hex = [](char digit) -> int
 						{
-							if (h >= '0' && h <= '9')
+							if (digit >= '0' && digit <= '9')
 							{
-								return h - '0';
+								return digit - '0';
 							}
-							if (h >= 'a' && h <= 'f')
+							if (digit >= 'a' && digit <= 'f')
 							{
-								return h - 'a' + 10;
+								return digit - 'a' + 10;
 							}
-							if (h >= 'A' && h <= 'F')
+							if (digit >= 'A' && digit <= 'F')
 							{
-								return h - 'A' + 10;
+								return digit - 'A' + 10;
 							}
 							return -1;
 						};
-						if (i + 2 >= target.size() || hex(target[i + 1]) < 0 ||
-						    hex(target[i + 2]) < 0)
+						if (charIdx + 2 >= target.size() || hex(target[charIdx + 1]) < 0 ||
+						    hex(target[charIdx + 2]) < 0)
 						{
 							return fail(http::status::bad_request);
 						}
-						c = hex(target[i + 1]) * 16 + hex(target[i + 2]);
-						i += 2;
+						ch = hex(target[charIdx + 1]) * 16 + hex(target[charIdx + 2]);
+						charIdx += 2;
 					}
-					if (c < 32 || c == 127 || c == '\\' || c == ':')
+					if (ch < 32 || ch == 127 || ch == '\\' || ch == ':')
 					{
 						return fail(http::status::bad_request);
 					}
-					decoded += static_cast<char>(c);
+					decoded += static_cast<char>(ch);
 				}
 				if (decoded.empty() || decoded.front() != '/')
 				{
@@ -207,10 +207,10 @@ namespace kai
 				{
 					return fail(http::status::not_found);
 				}
-				auto p = path.begin();
-				for (auto r = root->begin(); r != root->end(); ++r, ++p)
+				auto component = path.begin();
+				for (auto r = root->begin(); r != root->end(); ++r, ++component)
 				{
-					if (p == path.end() || *p != *r)
+					if (component == path.end() || *component != *r)
 					{
 						return fail(http::status::forbidden);
 					}
@@ -228,16 +228,16 @@ namespace kai
 				}
 				if (req.method() == http::verb::head)
 				{
-					http::response<http::empty_body> r{http::status::ok, 11};
-					r.set(http::field::content_type, mimeType(path));
-					r.content_length(body.size());
-					return send(std::move(r));
+					http::response<http::empty_body> headResponse{http::status::ok, 11};
+					headResponse.set(http::field::content_type, mimeType(path));
+					headResponse.content_length(body.size());
+					return send(std::move(headResponse));
 				}
-				http::response<http::file_body> r{http::status::ok, 11};
-				r.set(http::field::content_type, mimeType(path));
-				r.content_length(body.size());
-				r.body() = std::move(body);
-				send(std::move(r));
+				http::response<http::file_body> fileResponse{http::status::ok, 11};
+				fileResponse.set(http::field::content_type, mimeType(path));
+				fileResponse.content_length(body.size());
+				fileResponse.body() = std::move(body);
+				send(std::move(fileResponse));
 			}
 
 			Impl &m_server;
@@ -338,9 +338,9 @@ namespace kai
 				m_impl->m_mounts.emplace_back(prefix, std::move(directory));
 			}
 			std::sort(m_impl->m_mounts.begin(), m_impl->m_mounts.end(),
-			          [](const auto &a, const auto &b)
+			          [](const auto &left, const auto &right)
 			          {
-				          return a.first.size() > b.first.size();
+				          return left.first.size() > right.first.size();
 			          });
 			Tcp::resolver resolver(m_impl->m_io);
 			auto endpoint = resolver.resolve(host, std::to_string(port), Tcp::resolver::passive)
@@ -362,11 +362,11 @@ namespace kai
 			m_impl->m_started = true;
 			return true;
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
 			if (error)
 			{
-				*error = e.what();
+				*error = cause.what();
 			}
 			beast::error_code ignored;
 			m_impl->m_acceptor.close(ignored);

@@ -58,17 +58,17 @@ void testRGBDTransform(void)
          {"cloud", {{"class", "d_PCLFrame"}}},
          {"camera", {{"class", "w_RGBDBase"}, {"d_PCLFrameOut", "cloud"}}}
     });
-    json &j = *cfg.getJson();
+    json &config = *cfg.getJson();
     InstanceMgr instances;
-    assert(instances.addModule("parent", &cfg, &j["parent"]));
-    assert(instances.addModule("mount", &cfg, &j["mount"]));
-    assert(instances.addDataObject("cloud", &cfg, &j["cloud"]));
+    assert(instances.addModule("parent", &cfg, &config["parent"]));
+    assert(instances.addModule("mount", &cfg, &config["mount"]));
+    assert(instances.addDataObject("cloud", &cfg, &config["cloud"]));
     assert(instances.initAll());
     assert(instances.linkAll());
 
     w_RGBDTransformHarness camera;
     camera.setName("camera");
-    camera.setConfig(&cfg, &j["camera"]);
+    camera.setConfig(&cfg, &config["camera"]);
     assert(camera.loadConfig());
     assert(camera.link(&instances));
     const vector<GEOMETRY_POINT> original = {
@@ -82,7 +82,7 @@ void testRGBDTransform(void)
         assert(points[i].m_vP == original[i].m_vP);
     }
 
-    j["camera"]["w_TransformRigid"] = "mount";
+    config["camera"]["w_TransformRigid"] = "mount";
     assert(camera.link(&instances));
     camera.transformPCL(points);
     assert(points[0].m_vP.isApprox(Vector3f(10, 3, 3)));
@@ -101,11 +101,11 @@ void testRGBDTransform(void)
     assert(points[1].m_vP.isApprox(Vector3f(19, 1, 2)));
 
     // Invalid references fail during linking, while an omitted transform stays optional.
-    j["camera"]["w_TransformRigid"] = "missing";
+    config["camera"]["w_TransformRigid"] = "missing";
     assert(!camera.link(&instances));
-    j["camera"]["w_TransformRigid"] = "cloud";
+    config["camera"]["w_TransformRigid"] = "cloud";
     assert(!camera.link(&instances));
-    j["camera"].erase("w_TransformRigid");
+    config["camera"].erase("w_TransformRigid");
     assert(camera.link(&instances));
     points = original;
     camera.transformPCL(points);

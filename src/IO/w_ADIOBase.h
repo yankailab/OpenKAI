@@ -39,17 +39,17 @@ namespace kai
 			return m_bDigital;
 		}
 
-		bool writeA(float v)
+		bool writeA(float value)
 		{
 			IF_F(m_bDigital);
 
-			m_vW = v;
+			m_vW = value;
 			return true;
 		}
 
-		bool writeD(bool v)
+		bool writeD(bool value)
 		{
-			m_vW = (v) ? 1 : 0;
+			m_vW = (value) ? 1 : 0;
 			return true;
 		}
 
@@ -86,9 +86,9 @@ namespace kai
 		virtual bool link(InstanceMgr *pM) override;
 		virtual void console(void *pConsole) override;
 
-		virtual bool writeD(int iPort, bool b);
+		virtual bool writeD(int iPort, bool value);
 		virtual bool readD(int iPort);
-		virtual bool writeA(int iPort, float v);
+		virtual bool writeA(int iPort, float value);
 		virtual float readA(int iPort);
 
 	protected:

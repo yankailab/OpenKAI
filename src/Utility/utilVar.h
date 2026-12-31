@@ -6,20 +6,20 @@ namespace kai
 	template <typename T>
 	struct VAR_WR
 	{
-		void init(T w, T r)
+		void init(T writeValue, T readValue)
 		{
-			m_vW = w;
-			m_vR = r;
+			m_vW = writeValue;
+			m_vR = readValue;
 		}
 
-		void setRead(T v)
+		void setRead(T value)
 		{
-			m_vR = v;
+			m_vR = value;
 		}
 
-		void setWrite(T v)
+		void setWrite(T value)
 		{
-			m_vW = v;
+			m_vW = value;
 		}
 
 		T getRead(void)

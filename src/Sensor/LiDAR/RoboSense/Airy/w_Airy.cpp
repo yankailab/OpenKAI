@@ -256,10 +256,10 @@ namespace kai
                 reply["error"] = m_lastError;
             }
         }
-        catch (const std::exception &e)
+        catch (const std::exception &cause)
         {
             reply["bSuccess"] = false;
-            reply["error"] = e.what();
+            reply["error"] = cause.what();
         }
         endpoint->sendJson(reply);
     }
@@ -703,7 +703,7 @@ namespace kai
 
     void w_Airy::receive(int fd, int kind)
     {
-        for (unsigned i = 0; i < 512; ++i)
+        for (unsigned packetIdx = 0; packetIdx < 512; ++packetIdx)
         {
             uint8_t bytes[2048];
             sockaddr_in source{};

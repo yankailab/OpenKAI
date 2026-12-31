@@ -20,9 +20,9 @@ namespace kai
 	bool w_SATBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "fName", m_fName);
+		jKv(config, "fName", m_fName);
 
 		return true;
 	}
@@ -31,8 +31,8 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["fName"] = m_fName;
+		json &config = *m_pJ;
+		config["fName"] = m_fName;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -80,17 +80,17 @@ namespace kai
 		// cnf file input
 		vector<string> vLines = splitBy(cnf, '\n');
 
-		size_t i;
+		size_t lineIdx;
 
 		// find header
 		int nV = 0;
 		int nC = 0;
-		for (i = 0; i < vLines.size(); i++)
+		for (lineIdx = 0; lineIdx < vLines.size(); lineIdx++)
 		{
-			IF_CONT(vLines[i].empty());
+			IF_CONT(vLines[lineIdx].empty());
 
 			// p cnf <variables> <clauses>
-			vector<string> vL = splitBy(vLines[i], ' ');
+			vector<string> vL = splitBy(vLines[lineIdx], ' ');
 			IF_CONT(vL[0] == "c");
 			IF_CONT(vL[0] != "p");
 
@@ -108,29 +108,29 @@ namespace kai
 		m_vV.resize(nV);
 
 		// clauses
-		for (i++; i < vLines.size(); i++)
+		for (lineIdx++; lineIdx < vLines.size(); lineIdx++)
 		{
-			IF_CONT(vLines[i].empty());
+			IF_CONT(vLines[lineIdx].empty());
 
-			vector<string> vL = splitBy(vLines[i], ' ');
+			vector<string> vL = splitBy(vLines[lineIdx], ' ');
 			IF_CONT(vL[0] == "c");
 			IF_CONT(vL[0] == "p");
 
-			SAT_CLAUSE c;
-			c.clear();
+			SAT_CLAUSE clause;
+			clause.clear();
 
 			int iL = 0;
 			while (vL[iL] != "0")
 			{
 				int literal = atoi(vL[iL++].c_str());
 				IF_Le_F((literal == 0) || (abs(literal) > nV),
-				        "Invalid Literal idx in line: " + i2str(i) +
+				        "Invalid Literal idx in line: " + i2str(lineIdx) +
 				            ", Literal: " + i2str(literal));
-				c.addLiteral(literal);
+				clause.addLiteral(literal);
 			}
 			IF_CONT(iL <= 0);
 
-			m_vC.push_back(c);
+			m_vC.push_back(clause);
 		}
 
 		return true;
@@ -139,9 +139,9 @@ namespace kai
 	bool w_SATBase::bSatisfied(void)
 	{
 		int nS = 0;
-		for (size_t i = 0; i < m_vC.size(); i++)
+		for (size_t clauseIdx = 0; clauseIdx < m_vC.size(); clauseIdx++)
 		{
-			SAT_CLAUSE *pC = &m_vC[i];
+			SAT_CLAUSE *pC = &m_vC[clauseIdx];
 			int nT = 0;
 
 			for (size_t j = 0; j < pC->m_vL.size(); j++)
@@ -149,8 +149,8 @@ namespace kai
 				int literal = pC->getLiteral(j);
 				IF_F(literal == 0); // error
 
-				int v = m_vV[abs(literal)].v();
-				nT += (literal < 0) ? 1 - v : v;
+				int value = m_vV[abs(literal)].value();
+				nT += (literal < 0) ? 1 - value : value;
 
 				if (nT > 0)
 				{
@@ -160,7 +160,7 @@ namespace kai
 
 			if (nT <= 0)
 			{
-				LOG_I("Unsatified: " + i2str(i));
+				LOG_I("Unsatified: " + i2str(clauseIdx));
 			}
 			else
 			{
@@ -175,22 +175,22 @@ namespace kai
 
 	void w_SATBase::printSolution(void)
 	{
-		string s = "";
+		string solution = "";
 		for (size_t i = 1; i < m_vV.size(); i++)
 		{
-			int v = m_vV[i].v();
-			s += i2str(v) + " ";
+			int value = m_vV[i].value();
+			solution += i2str(value) + " ";
 		}
 
-		LOG_I("Assign: " + s);
+		LOG_I("Assign: " + solution);
 	}
 
-	BOOLEAN_VAR *w_SATBase::getVar(int i)
+	BOOLEAN_VAR *w_SATBase::getVar(int idx)
 	{
-		IF_N(i < 1); // var idx starts from 1
-		IF_N(m_vV.size() <= static_cast<size_t>(i));
+		IF_N(idx < 1); // var idx starts from 1
+		IF_N(m_vV.size() <= static_cast<size_t>(idx));
 
-		return &m_vV[i];
+		return &m_vV[idx];
 	}
 
 	int w_SATBase::getNvar(void)
@@ -198,12 +198,12 @@ namespace kai
 		return m_vV.size();
 	}
 
-	SAT_CLAUSE *w_SATBase::getClause(int i)
+	SAT_CLAUSE *w_SATBase::getClause(int idx)
 	{
-		IF_N(i < 0);
-		IF_N(m_vC.size() <= static_cast<size_t>(i));
+		IF_N(idx < 0);
+		IF_N(m_vC.size() <= static_cast<size_t>(idx));
 
-		return &m_vC[i];
+		return &m_vC[idx];
 	}
 
 	int w_SATBase::getNclause(void)

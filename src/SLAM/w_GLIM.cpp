@@ -59,11 +59,11 @@ namespace kai
 			glim::EstimationFrame::ConstPtr m_lastFrame;
 		};
 
-		void checkParameterRange(const json &v, const string &name, double low, double high,
+		void checkParameterRange(const json &value, const string &name, double low, double high,
 		                         bool integer = false)
 		{
-			if (!v.is_number() || (integer && !v.is_number_integer()) ||
-			    !std::isfinite(v.get<double>()) || v.get<double>() < low || v.get<double>() > high)
+			if (!value.is_number() || (integer && !value.is_number_integer()) ||
+			    !std::isfinite(value.get<double>()) || value.get<double>() < low || value.get<double>() > high)
 			{
 				throw std::invalid_argument(name + " must be " +
 				                            (integer ? "an integer" : "a number") + " between " +
@@ -143,26 +143,26 @@ namespace kai
 	bool w_GLIM::loadConfig(void)
 	{
 		IF_F(!w_SLAMBase::loadConfig());
-		const json &j = *m_pJ;
-		jKv(j, "configPath", m_configPath);
-		jKv(j, "bMapping", m_bMapping);
-		jKv(j, "nMinPoints", m_nMinPoints);
-		jKv(j, "nMapPoints", m_nMapPoints);
-		jKv(j, "nLiveFrames", m_nLiveFrames);
-		jKv(j, "tMapUpdateNs", m_mapIntervalNs);
-		jKv(j, "bPublishLiveMap", m_bPublishLiveMap);
-		jKv(j, "exportPath", m_exportPath);
+		const json &config = *m_pJ;
+		jKv(config, "configPath", m_configPath);
+		jKv(config, "bMapping", m_bMapping);
+		jKv(config, "nMinPoints", m_nMinPoints);
+		jKv(config, "nMapPoints", m_nMapPoints);
+		jKv(config, "nLiveFrames", m_nLiveFrames);
+		jKv(config, "tMapUpdateNs", m_mapIntervalNs);
+		jKv(config, "bPublishLiveMap", m_bPublishLiveMap);
+		jKv(config, "exportPath", m_exportPath);
 		IF_Le_F(m_configPath.empty(), "GLIM configPath is required");
 		IF_Le_F(m_nMinPoints < 10, "GLIM nMinPoints must be at least 10");
 		IF_Le_F(m_nMapPoints < 1 || m_nLiveFrames < 1, "GLIM map limits must be positive");
 		try
 		{
 			m_parameters = parameterDefaults();
-			applyParameters(validatedParameters(j.value("parameters", json::object())));
+			applyParameters(validatedParameters(config.value("parameters", json::object())));
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
-			LOG_E(e.what());
+			LOG_E(cause.what());
 			return false;
 		}
 		m_session = getTns();
@@ -172,9 +172,9 @@ namespace kai
 	bool w_GLIM::link(InstanceMgr *pM)
 	{
 		IF_F(!w_SLAMBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 		string name;
-		jKv(j, "d_PCLFrameOut", name);
+		jKv(config, "d_PCLFrameOut", name);
 		m_pGlobalMapout = name.empty() ? nullptr
 		                               : dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(
 		                                     pM->findDataObject(name)));
@@ -182,25 +182,25 @@ namespace kai
 		IF_Le_F(m_pGlobalMapout && m_pGlobalMapout == m_pPCLin,
 		        "GLIM input and output must be different d_PCLFrame streams");
 		name.clear();
-		jKv(j, "d_PCLMapOut", name);
+		jKv(config, "d_PCLMapOut", name);
 		m_pSubmapStreamout =
 		    dynamic_cast<d_PCLMap *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
 		IF_Le_F(!name.empty() && !m_pSubmapStreamout, "Cannot find d_PCLMapOut: " + name);
 		return true;
 	}
 
-	void w_GLIM::jsonCmd(const json &j, void *pJSONBase)
+	void w_GLIM::jsonCmd(const json &request, void *pJSONBase)
 	{
 		auto *transport = static_cast<w_JSONBase *>(pJSONBase);
-		if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+		if (!transport || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
 		{
 			return;
 		}
-		const string cmd = j["cmd"].get<string>();
+		const string cmd = request["cmd"].get<string>();
 		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
-		if (j.contains("requestId"))
+		if (request.contains("requestId"))
 		{
-			reply["requestId"] = j["requestId"];
+			reply["requestId"] = request["requestId"];
 		}
 		try
 		{
@@ -223,7 +223,7 @@ namespace kai
 				{
 					throw std::runtime_error("Stop SLAM before changing parameters");
 				}
-				applyParameters(validatedParameters(j.at("config")));
+				applyParameters(validatedParameters(request.at("config")));
 			}
 			else if (cmd == "saveConfig")
 			{
@@ -235,7 +235,7 @@ namespace kai
 			}
 			else if (cmd == "savePointCloud")
 			{
-				string path = j.value("path", string());
+				string path = request.value("path", string());
 				if (path.empty())
 				{
 					std::filesystem::create_directories(m_exportPath);
@@ -276,10 +276,10 @@ namespace kai
 				reply["error"] = reply["status"]["error"];
 			}
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
 			reply["bSuccess"] = false;
-			reply["error"] = e.what();
+			reply["error"] = cause.what();
 		}
 		transport->sendJson(reply);
 	}
@@ -290,7 +290,7 @@ namespace kai
 		const float quality = confidence();
 		const Isometry3d pose =
 		    mapCorrection() * (m_pTf ? m_pTf->getPoseCombined() : Isometry3d::Identity());
-		const Quaterniond q(pose.linear());
+		const Quaterniond orientation(pose.linear());
 		const auto &r = pose.linear();
 		const Vector3d angles(std::atan2(r(2, 1), r(2, 2)),
 		    std::atan2(-r(2, 0), std::hypot(r(2, 1), r(2, 2))), std::atan2(r(1, 0), r(0, 0)));
@@ -303,7 +303,7 @@ namespace kai
 		    {"error", m_slamError},
 		    {"mapping", m_bMapping},
 		    {"position", {pose.translation().x(), pose.translation().y(), pose.translation().z()}},
-		    {"orientation", {q.x(), q.y(), q.z(), q.w()}},
+		    {"orientation", {orientation.x(), orientation.y(), orientation.z(), orientation.w()}},
 		    {"angles", {angles.x() * 180 / M_PI, angles.y() * 180 / M_PI, angles.z() * 180 / M_PI}},
 		    {"poseTimestampNs", std::to_string(m_latestFrame ? sec2nsec(m_latestFrame->stamp) : 0)},
 		    {"inputTimestampNs", std::to_string(m_tStampLastFrame)},
@@ -344,17 +344,17 @@ namespace kai
 
 		IF_F(!w_SLAMBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["configPath"] = m_configPath;
-		j["bMapping"] = m_bMapping;
-		j["nMinPoints"] = m_nMinPoints;
-		j["nMapPoints"] = m_nMapPoints;
-		j["nLiveFrames"] = m_nLiveFrames;
-		j["tMapUpdateNs"] = m_mapIntervalNs;
-		j["bPublishLiveMap"] = m_bPublishLiveMap;
-		j["exportPath"] = m_exportPath;
+		json &config = *m_pJ;
+		config["configPath"] = m_configPath;
+		config["bMapping"] = m_bMapping;
+		config["nMinPoints"] = m_nMinPoints;
+		config["nMapPoints"] = m_nMapPoints;
+		config["nLiveFrames"] = m_nLiveFrames;
+		config["tMapUpdateNs"] = m_mapIntervalNs;
+		config["bPublishLiveMap"] = m_bPublishLiveMap;
+		config["exportPath"] = m_exportPath;
 
-		json &parameters = j["parameters"];
+		json &parameters = config["parameters"];
 		if (!parameters.is_object())
 		{
 			parameters = json::object();
@@ -403,9 +403,9 @@ namespace kai
 			m_globalMapping->save(path);
 			return true;
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
-			LOG_E(string("Cannot save GLIM map: ") + e.what());
+			LOG_E(string("Cannot save GLIM map: ") + cause.what());
 			return false;
 		}
 	}
@@ -432,21 +432,21 @@ namespace kai
 		IF_Le_F(odomLibrary.empty(), "Missing GLIM odometry so_name");
 		if (odomLibrary == "libodometry_estimation_ct.so")
 		{
-			glim::OdometryEstimationCTParams p;
-			const auto &v = m_parameters["odometry"];
-			p.ivox_resolution = v["voxelResolution"].get<double>();
-			p.lm_max_iterations = v["iterations"].get<int>();
-			p.num_threads = v["threads"].get<int>();
-			m_odometry = std::make_shared<glim::OdometryEstimationCT>(p);
+			glim::OdometryEstimationCTParams parameters;
+			const auto &odometry = m_parameters["odometry"];
+			parameters.ivox_resolution = odometry["voxelResolution"].get<double>();
+			parameters.lm_max_iterations = odometry["iterations"].get<int>();
+			parameters.num_threads = odometry["threads"].get<int>();
+			m_odometry = std::make_shared<glim::OdometryEstimationCT>(parameters);
 		}
 		else if (odomLibrary == "libodometry_estimation_cpu.so")
 		{
-			glim::OdometryEstimationCPUParams p;
-			const auto &v = m_parameters["odometry"];
-			p.ivox_resolution = p.vgicp_resolution = v["voxelResolution"].get<double>();
-			p.max_iterations = v["iterations"].get<int>();
-			p.num_threads = v["threads"].get<int>();
-			m_odometry = std::make_shared<glim::OdometryEstimationCPU>(p);
+			glim::OdometryEstimationCPUParams parameters;
+			const auto &odometry = m_parameters["odometry"];
+			parameters.ivox_resolution = parameters.vgicp_resolution = odometry["voxelResolution"].get<double>();
+			parameters.max_iterations = odometry["iterations"].get<int>();
+			parameters.num_threads = odometry["threads"].get<int>();
+			m_odometry = std::make_shared<glim::OdometryEstimationCPU>(parameters);
 		}
 		else
 		{
@@ -484,21 +484,21 @@ namespace kai
 			IF_Le_F(subLibrary.empty() || globalLibrary.empty(), "Missing GLIM mapping so_name");
 			if (m_parameters.contains("submap"))
 			{
-				glim::SubMappingParams p;
-				const auto &v = m_parameters["submap"];
-				p.max_num_keyframes = v["keyframes"].get<int>();
-				p.keyframe_update_strategy = v["keyframeStrategy"].get<string>();
-				p.keyframe_update_interval_trans = v["keyframeTranslation"].get<double>();
-				p.keyframe_update_interval_rot = v["keyframeRotation"].get<double>();
-				p.max_keyframe_overlap = v["maxOverlap"].get<double>();
-				p.submap_downsample_resolution = v["voxelResolution"].get<double>();
-				if (p.enable_imu)
+				glim::SubMappingParams parameters;
+				const auto &submap = m_parameters["submap"];
+				parameters.max_num_keyframes = submap["keyframes"].get<int>();
+				parameters.keyframe_update_strategy = submap["keyframeStrategy"].get<string>();
+				parameters.keyframe_update_interval_trans = submap["keyframeTranslation"].get<double>();
+				parameters.keyframe_update_interval_rot = submap["keyframeRotation"].get<double>();
+				parameters.max_keyframe_overlap = submap["maxOverlap"].get<double>();
+				parameters.submap_downsample_resolution = submap["voxelResolution"].get<double>();
+				if (parameters.enable_imu)
 				{
-					m_subMapping = std::make_shared<glim::SubMapping>(p);
+					m_subMapping = std::make_shared<glim::SubMapping>(parameters);
 				}
 				else
 				{
-					m_subMapping = std::make_shared<IMUFreeSubMapping>(p);
+					m_subMapping = std::make_shared<IMUFreeSubMapping>(parameters);
 				}
 			}
 			else
@@ -507,17 +507,17 @@ namespace kai
 			}
 			if (m_parameters.contains("global"))
 			{
-				glim::GlobalMappingParams p;
-				const auto &v = m_parameters["global"];
-				p.submap_voxel_resolution = v["voxelResolution"].get<double>();
-				p.submap_voxel_resolution_max =
+				glim::GlobalMappingParams parameters;
+				const auto &global = m_parameters["global"];
+				parameters.submap_voxel_resolution = global["voxelResolution"].get<double>();
+				parameters.submap_voxel_resolution_max =
 				    globalConfig.has_param("global_mapping", "submap_voxel_resolution_max")
 				        ?
-					std::max(p.submap_voxel_resolution, p.submap_voxel_resolution_max)
-				        : p.submap_voxel_resolution;
-				p.max_implicit_loop_distance = v["loopDistance"].get<double>();
-				p.min_implicit_loop_overlap = v["loopOverlap"].get<double>();
-				m_globalMapping = std::make_shared<glim::GlobalMapping>(p);
+					std::max(parameters.submap_voxel_resolution, parameters.submap_voxel_resolution_max)
+				        : parameters.submap_voxel_resolution;
+				parameters.max_implicit_loop_distance = global["loopDistance"].get<double>();
+				parameters.min_implicit_loop_overlap = global["loopOverlap"].get<double>();
+				m_globalMapping = std::make_shared<glim::GlobalMapping>(parameters);
 			}
 			else
 			{
@@ -649,13 +649,13 @@ namespace kai
 			uint64_t scanEnd = stamp;
 			for (const auto &point : m_vInputPoints)
 			{
-				const float *p = point.m_vP.data();
+				const float *pPoint = point.m_vP.data();
 				if (!m_bGlobalShutter && point.m_tStamp < stamp)
 				{
 					throw std::runtime_error(
 					    "LiDAR point timestamp precedes frame start; check capture timestamps");
 				}
-				raw->points.emplace_back(p[0], p[1], p[2], 1.0);
+				raw->points.emplace_back(pPoint[0], pPoint[1], pPoint[2], 1.0);
 				// Subtract nanoseconds before conversion to retain precision even
 				// when a synchronized sensor uses an absolute epoch timestamp.
 				raw->times.push_back(
@@ -833,63 +833,63 @@ namespace kai
 			return glim::Config(
 			    (std::filesystem::path(m_configPath) / root.value(name, name + ".json")).string());
 		};
-		const auto p = config("config_preprocess");
+		const auto preprocess = config("config_preprocess");
 		json result = {
 		    {"bMapping", m_bMapping}, {"nMinPoints", m_nMinPoints},
 		    {"preprocess", {
-				{"distanceNear", p.param<double>("preprocess", "distance_near_thresh", 1.0)},
-		      {"distanceFar", p.param<double>("preprocess", "distance_far_thresh", 100.0)},
-		      {"voxelResolution", p.param<double>("preprocess", "downsample_resolution", .15)},
-		      {"targetPoints", p.param<int>("preprocess", "random_downsample_target", 0)},
-		      {"kNeighbors", p.param<int>("preprocess", "k_correspondences", 8)},
-		      {"threads", p.param<int>("preprocess", "num_threads", 2)}}}};
-		const auto o = config("config_odometry");
-		const auto odometryLibrary = o.param<string>("odometry_estimation", "so_name", "");
+				{"distanceNear", preprocess.param<double>("preprocess", "distance_near_thresh", 1.0)},
+		      {"distanceFar", preprocess.param<double>("preprocess", "distance_far_thresh", 100.0)},
+		      {"voxelResolution", preprocess.param<double>("preprocess", "downsample_resolution", .15)},
+		      {"targetPoints", preprocess.param<int>("preprocess", "random_downsample_target", 0)},
+		      {"kNeighbors", preprocess.param<int>("preprocess", "k_correspondences", 8)},
+		      {"threads", preprocess.param<int>("preprocess", "num_threads", 2)}}}};
+		const auto odometry = config("config_odometry");
+		const auto odometryLibrary = odometry.param<string>("odometry_estimation", "so_name", "");
 		if (odometryLibrary == "libodometry_estimation_ct.so")
 		{
 			result["odometry"] = {
-			    {"voxelResolution", o.param<double>("odometry_estimation", "ivox_resolution", 1.0)},
-			    {"iterations", o.param<int>("odometry_estimation", "lm_max_iterations", 10)},
-			    {"threads", o.param<int>("odometry_estimation", "num_threads", 2)}};
+			    {"voxelResolution", odometry.param<double>("odometry_estimation", "ivox_resolution", 1.0)},
+			    {"iterations", odometry.param<int>("odometry_estimation", "lm_max_iterations", 10)},
+			    {"threads", odometry.param<int>("odometry_estimation", "num_threads", 2)}};
 		}
 		else if (odometryLibrary == "libodometry_estimation_cpu.so")
 		{
 			result["odometry"] = {
 			    {"voxelResolution",
-			     o.param<double>(
+			     odometry.param<double>(
 			         "odometry_estimation",
-			         o.param<string>("odometry_estimation", "registration_type", "VGICP") == "GICP"
+			         odometry.param<string>("odometry_estimation", "registration_type", "VGICP") == "GICP"
 			             ? "ivox_resolution"
 			             : "vgicp_resolution",
 			         .5)},
-			    {"iterations", o.param<int>("odometry_estimation", "max_iterations", 5)},
-			    {"threads", o.param<int>("odometry_estimation", "num_threads", 2)}};
+			    {"iterations", odometry.param<int>("odometry_estimation", "max_iterations", 5)},
+			    {"threads", odometry.param<int>("odometry_estimation", "num_threads", 2)}};
 		}
-		const auto s = config("config_sub_mapping");
-		if (s.param<string>("sub_mapping", "so_name", "") == "libsub_mapping.so")
+		const auto submapConfig = config("config_sub_mapping");
+		if (submapConfig.param<string>("sub_mapping", "so_name", "") == "libsub_mapping.so")
 		{
 			result["submap"] = {
-			    {"keyframes", s.param<int>("sub_mapping", "max_num_keyframes", 15)},
+			    {"keyframes", submapConfig.param<int>("sub_mapping", "max_num_keyframes", 15)},
 			    {"keyframeStrategy",
-			     s.param<string>("sub_mapping", "keyframe_update_strategy", "OVERLAP")},
+			     submapConfig.param<string>("sub_mapping", "keyframe_update_strategy", "OVERLAP")},
 			    {"keyframeTranslation",
-			     s.param<double>("sub_mapping", "keyframe_update_interval_trans", 1.0)},
+			     submapConfig.param<double>("sub_mapping", "keyframe_update_interval_trans", 1.0)},
 			    {"keyframeRotation",
-			     s.param<double>("sub_mapping", "keyframe_update_interval_rot", 3.15)},
-			    {"maxOverlap", s.param<double>("sub_mapping", "max_keyframe_overlap", .8)},
+			     submapConfig.param<double>("sub_mapping", "keyframe_update_interval_rot", 3.15)},
+			    {"maxOverlap", submapConfig.param<double>("sub_mapping", "max_keyframe_overlap", .8)},
 			    {"voxelResolution",
-			     s.param<double>("sub_mapping", "submap_downsample_resolution", .25)}};
+			     submapConfig.param<double>("sub_mapping", "submap_downsample_resolution", .25)}};
 		}
-		const auto g = config("config_global_mapping");
-		if (g.param<string>("global_mapping", "so_name", "") == "libglobal_mapping.so")
+		const auto globalConfig = config("config_global_mapping");
+		if (globalConfig.param<string>("global_mapping", "so_name", "") == "libglobal_mapping.so")
 		{
 			result["global"] = {
 			    {"voxelResolution",
-			     g.param<double>("global_mapping", "submap_voxel_resolution", 1.0)},
+			     globalConfig.param<double>("global_mapping", "submap_voxel_resolution", 1.0)},
 			    {"loopDistance",
-			     g.param<double>("global_mapping", "max_implicit_loop_distance", 100.0)},
+			     globalConfig.param<double>("global_mapping", "max_implicit_loop_distance", 100.0)},
 			    {"loopOverlap",
-			     g.param<double>("global_mapping", "min_implicit_loop_overlap", .1)}};
+			     globalConfig.param<double>("global_mapping", "min_implicit_loop_overlap", .1)}};
 		}
 		return result;
 	}
@@ -933,53 +933,53 @@ namespace kai
 			throw std::invalid_argument("bMapping must be a boolean");
 		}
 		checkParameterRange(result["nMinPoints"], "nMinPoints", 10, 1000000, true);
-		const auto &p = result["preprocess"];
-		checkParameterRange(p["distanceNear"], "preprocess.distanceNear", 0, 100000);
-		checkParameterRange(p["distanceFar"], "preprocess.distanceFar", .001, 100000);
-		if (p["distanceFar"].get<double>() <= p["distanceNear"].get<double>())
+		const auto &preprocess = result["preprocess"];
+		checkParameterRange(preprocess["distanceNear"], "preprocess.distanceNear", 0, 100000);
+		checkParameterRange(preprocess["distanceFar"], "preprocess.distanceFar", .001, 100000);
+		if (preprocess["distanceFar"].get<double>() <= preprocess["distanceNear"].get<double>())
 		{
 			throw std::invalid_argument("distanceFar must exceed distanceNear");
 		}
-		checkParameterRange(p["voxelResolution"], "preprocess.voxelResolution", .001, 1000);
-		checkParameterRange(p["targetPoints"], "preprocess.targetPoints", 0, 1000000, true);
-		checkParameterRange(p["kNeighbors"], "preprocess.kNeighbors", 3, 1000, true);
-		checkParameterRange(p["threads"], "preprocess.threads", 1, 128, true);
-		if (result["nMinPoints"].get<int>() <= p["kNeighbors"].get<int>())
+		checkParameterRange(preprocess["voxelResolution"], "preprocess.voxelResolution", .001, 1000);
+		checkParameterRange(preprocess["targetPoints"], "preprocess.targetPoints", 0, 1000000, true);
+		checkParameterRange(preprocess["kNeighbors"], "preprocess.kNeighbors", 3, 1000, true);
+		checkParameterRange(preprocess["threads"], "preprocess.threads", 1, 128, true);
+		if (result["nMinPoints"].get<int>() <= preprocess["kNeighbors"].get<int>())
 		{
 			throw std::invalid_argument("nMinPoints must exceed kNeighbors");
 		}
-		if (p["targetPoints"].get<int>() &&
-		    p["targetPoints"].get<int>() < result["nMinPoints"].get<int>())
+		if (preprocess["targetPoints"].get<int>() &&
+		    preprocess["targetPoints"].get<int>() < result["nMinPoints"].get<int>())
 		{
 			throw std::invalid_argument(
 			    "targetPoints must be zero (automatic) or at least nMinPoints");
 		}
 		if (result.contains("odometry"))
 		{
-			const auto &o = result["odometry"];
-			checkParameterRange(o["voxelResolution"], "odometry.voxelResolution", .001, 1000);
-			checkParameterRange(o["iterations"], "odometry.iterations", 1, 1000, true);
-			checkParameterRange(o["threads"], "odometry.threads", 1, 128, true);
+			const auto &odometry = result["odometry"];
+			checkParameterRange(odometry["voxelResolution"], "odometry.voxelResolution", .001, 1000);
+			checkParameterRange(odometry["iterations"], "odometry.iterations", 1, 1000, true);
+			checkParameterRange(odometry["threads"], "odometry.threads", 1, 128, true);
 		}
 		if (result.contains("submap"))
 		{
-			const auto &s = result["submap"];
-			checkParameterRange(s["keyframes"], "submap.keyframes", 2, 1000, true);
-			if (s["keyframeStrategy"] != "OVERLAP" && s["keyframeStrategy"] != "DISPLACEMENT")
+			const auto &submap = result["submap"];
+			checkParameterRange(submap["keyframes"], "submap.keyframes", 2, 1000, true);
+			if (submap["keyframeStrategy"] != "OVERLAP" && submap["keyframeStrategy"] != "DISPLACEMENT")
 			{
 				throw std::invalid_argument("keyframeStrategy must be OVERLAP or DISPLACEMENT");
 			}
-			checkParameterRange(s["keyframeTranslation"], "submap.keyframeTranslation", 0, 10000);
-			checkParameterRange(s["keyframeRotation"], "submap.keyframeRotation", 0, 2 * M_PI);
-			checkParameterRange(s["maxOverlap"], "submap.maxOverlap", 0, 1);
-			checkParameterRange(s["voxelResolution"], "submap.voxelResolution", .001, 1000);
+			checkParameterRange(submap["keyframeTranslation"], "submap.keyframeTranslation", 0, 10000);
+			checkParameterRange(submap["keyframeRotation"], "submap.keyframeRotation", 0, 2 * M_PI);
+			checkParameterRange(submap["maxOverlap"], "submap.maxOverlap", 0, 1);
+			checkParameterRange(submap["voxelResolution"], "submap.voxelResolution", .001, 1000);
 		}
 		if (result.contains("global"))
 		{
-			const auto &g = result["global"];
-			checkParameterRange(g["voxelResolution"], "global.voxelResolution", .001, 1000);
-			checkParameterRange(g["loopDistance"], "global.loopDistance", 0, 100000);
-			checkParameterRange(g["loopOverlap"], "global.loopOverlap", 0, 1);
+			const auto &global = result["global"];
+			checkParameterRange(global["voxelResolution"], "global.voxelResolution", .001, 1000);
+			checkParameterRange(global["loopDistance"], "global.loopDistance", 0, 100000);
+			checkParameterRange(global["loopOverlap"], "global.loopOverlap", 0, 1);
 		}
 		return result;
 	}
@@ -1001,9 +1001,9 @@ namespace kai
 		{
 			submaps.reserve(m_submaps.size());
 		}
-		for (size_t i = 0; i < m_submaps.size(); ++i)
+		for (size_t submapIdx = 0; submapIdx < m_submaps.size(); ++submapIdx)
 		{
-			const auto &source = m_submaps[i];
+			const auto &source = m_submaps[submapIdx];
 			if (!m_pSubmapStreamout)
 			{
 				if (source->frame)
@@ -1013,7 +1013,7 @@ namespace kai
 				continue;
 			}
 			d_PCLMap::Submap submap;
-			submap.m_id = i;
+			submap.m_id = submapIdx;
 			submap.m_pose = source->T_world_origin;
 			submap.m_tStamp =
 			    source->odom_frames.empty() ? 0 : sec2nsec(source->odom_frames.back()->stamp);

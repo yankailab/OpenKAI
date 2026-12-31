@@ -53,7 +53,7 @@ namespace kai
 		virtual void console(void *pConsole) override;
 
 		int nClient(void);
-		w_WebSocket *getClient(int i);
+		w_WebSocket *getClient(int idx);
 
 	private:
 		struct Backend;

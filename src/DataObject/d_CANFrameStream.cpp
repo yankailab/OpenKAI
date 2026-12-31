@@ -26,9 +26,9 @@ namespace kai
 	{
 		IF_F(!this->d_DataObjStream::loadConfig());
 		std::unique_lock lock(m_sMutex);
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 
-		jKv(j, "nBuf", m_nBuf);
+		jKv(config, "nBuf", m_nBuf);
 
 		lock.unlock();
 		return clear(m_nBuf);
@@ -39,8 +39,8 @@ namespace kai
 		IF_F(!this->d_DataObjStream::saveConfig(false));
 		{
 			std::shared_lock lock(m_sMutex);
-			json &j = *m_pJ;
-			j["nBuf"] = m_nBuf;
+			json &config = *m_pJ;
+			config["nBuf"] = m_nBuf;
 		}
 
 		OPENKAI_RETURN_IF(!bExport, true);

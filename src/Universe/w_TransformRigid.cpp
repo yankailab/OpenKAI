@@ -23,10 +23,10 @@ namespace kai
     bool w_TransformRigid::loadConfig(void)
     {
         IF_F(!this->w_ModuleBase::loadConfig());
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        jKv<double>(j, "vT", m_vT);
-        jKv<double>(j, "vR", m_vR.coeffs());
+        jKv<double>(config, "vT", m_vT);
+        jKv<double>(config, "vR", m_vR.coeffs());
         IF_Le_F(!m_vT.allFinite() || !m_vR.coeffs().allFinite() || m_vR.norm() <= 0.0 ||
                     !std::isfinite(m_vR.norm()), "Invalid rigid transform");
         setRotation(m_vR, true);
@@ -38,10 +38,10 @@ namespace kai
     {
         IF_F(!this->w_ModuleBase::link(pM));
 
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
         string nP;
-        jKv(j, "w_TransformRigidParent", nP);
+        jKv(config, "w_TransformRigidParent", nP);
         w_TransformRigid *pParent =
             dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(nP)));
         IF_Le_F(!nP.empty() && !pParent, "w_TransformRigidParent not found: " + nP);
@@ -51,7 +51,7 @@ namespace kai
         }
 
         vector<string> vN;
-        jKv(j, "w_TransformRigidChildren", vN);
+        jKv(config, "w_TransformRigidChildren", vN);
         for (const string &n : vN)
         {
             w_TransformRigid *pTf =
@@ -90,23 +90,23 @@ namespace kai
                    ", " + f2str(m_vR.w()) + ")");
     }
 
-    void w_TransformRigid::jsonCmd(const json &j, void *pJSONBase)
+    void w_TransformRigid::jsonCmd(const json &request, void *pJSONBase)
     {
         auto *transport = static_cast<w_JSONBase *>(pJSONBase);
-        if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+        if (!transport || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
         {
             return;
         }
-        const string cmd = j["cmd"].get<string>();
+        const string cmd = request["cmd"].get<string>();
         if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig")
         {
             return;
         }
 
         json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
-        if (j.contains("requestId"))
+        if (request.contains("requestId"))
         {
-            reply["requestId"] = j["requestId"];
+            reply["requestId"] = request["requestId"];
         }
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtxPose);
@@ -114,7 +114,7 @@ namespace kai
             {
                 if (cmd == "setConfig")
                 {
-                    const json config = j.value("config", json());
+                    const json config = request.value("config", json());
                     if (!config.is_object())
                     {
                         throw std::invalid_argument("Expected a config object");
@@ -134,18 +134,18 @@ namespace kai
                             throw std::invalid_argument(key + " requires three finite numbers");
                         }
                         Vector3d &target = key == "vT" ? translation : angles;
-                        for (size_t i = 0; i < 3; ++i)
+                        for (size_t axis = 0; axis < 3; ++axis)
                         {
-                            const json &value = values[i];
+                            const json &value = values[axis];
                             if (value.is_number())
                             {
-                                target[i] = value.get<double>();
+                                target[axis] = value.get<double>();
                             }
                             else if (value.is_string())
                             {
                                 const string text = value.get<string>();
                                 size_t consumed = 0;
-                                target[i] = std::stod(text, &consumed);
+                                target[axis] = std::stod(text, &consumed);
                                 if (consumed != text.size())
                                 {
                                     throw std::invalid_argument(
@@ -156,7 +156,7 @@ namespace kai
                             {
                                 throw std::invalid_argument(key + " requires three finite numbers");
                             }
-                            if (!std::isfinite(target[i]))
+                            if (!std::isfinite(target[axis]))
                             {
                                 throw std::invalid_argument(key + " requires three finite numbers");
                             }
@@ -182,10 +182,10 @@ namespace kai
                     }
                 }
             }
-            catch (const std::exception &e)
+            catch (const std::exception &cause)
             {
                 reply["bSuccess"] = false;
-                reply["error"] = e.what();
+                reply["error"] = cause.what();
             }
             // Quaternion setters may have changed the pose since the last console request.
             updateEulerAngles();
@@ -201,9 +201,9 @@ namespace kai
         IF_F(!w_ModuleBase::saveConfig(false));
 
         std::lock_guard<std::recursive_mutex> lock(m_mtxPose);
-        json &j = *m_pJ;
-        j["vT"] = {m_vT.x(), m_vT.y(), m_vT.z()};
-        j["vR"] = {m_vR.x(), m_vR.y(), m_vR.z(), m_vR.w()};
+        json &config = *m_pJ;
+        config["vT"] = {m_vT.x(), m_vT.y(), m_vT.z()};
+        config["vR"] = {m_vR.x(), m_vR.y(), m_vR.z(), m_vR.w()};
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();

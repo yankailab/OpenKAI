@@ -84,8 +84,8 @@ namespace kai
 			m_nD = m_length - 12;
 			memcpy(m_pD, &pB[15], m_nD);
 
-			uint8_t s = checksum(&pB[3], m_length);
-			IF_F(pB[m_length + 3] != s);
+			uint8_t expectedChecksum = checksum(&pB[3], m_length);
+			IF_F(pB[m_length + 3] != expectedChecksum);
 
 			return true;
 		}
@@ -110,11 +110,11 @@ namespace kai
 			m_iB = 0;
 		}
 
-		bool input(uint8_t b)
+		bool input(uint8_t byte)
 		{
 			if (m_iB > 0)
 			{
-				m_pB[m_iB++] = b;
+				m_pB[m_iB++] = byte;
 
 				if (m_iB == 3)
 				{
@@ -123,9 +123,9 @@ namespace kai
 
 				OPENKAI_RETURN_IF(m_iB == m_length + 4, true);
 			}
-			else if (b == kXBDelim)
+			else if (byte == kXBDelim)
 			{
-				m_pB[0] = b;
+				m_pB[0] = byte;
 				m_iB = 1;
 				m_length = 0;
 			}
@@ -138,7 +138,7 @@ namespace kai
 		uint8_t m_pB[kXBFrameSize];
 	};
 
-	typedef void (*CbXBeeReceivePacket)(void *pInst, XBFrameReceivePacket d);
+	typedef void (*CbXBeeReceivePacket)(void *pInst, XBFrameReceivePacket packet);
 
 	struct XBCallbackReceivePacket
 	{
@@ -153,14 +153,14 @@ namespace kai
 			return (m_pCb && m_pInst) ? true : false;
 		}
 
-		void call(XBFrameReceivePacket d)
+		void call(XBFrameReceivePacket frame)
 		{
 			if (!bValid())
 			{
 				return;
 			}
 
-			m_pCb(m_pInst, d);
+			m_pCb(m_pInst, frame);
 		}
 
 		CbXBeeReceivePacket m_pCb = nullptr;

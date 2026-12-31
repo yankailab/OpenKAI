@@ -162,7 +162,7 @@ namespace kai
 		void getCameraBasis(Vector3f *pForward, Vector3f *pRight, Vector3f *pUp);
 		void orbit(float dYaw, float dPitch);
 		void pan(float dx, float dy, const Vector2f &vCanvasSize);
-		void zoom(float d);
+		void zoom(float delta);
 		bool camBound(void);
 
 		void snapshotLock(void);

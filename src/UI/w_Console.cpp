@@ -46,10 +46,10 @@ namespace kai
 	bool w_Console::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		vector<string> vB;
-		jKv(j, "vBASE", vB);
+		jKv(config, "vBASE", vB);
 		m_vpB.clear();
 		for (string n : vB)
 		{

@@ -61,32 +61,32 @@ namespace kai::webmavlink
 		mavlink_heartbeat_t heartbeat{};
 		if (stream.snapshot<MavHeartbeat>(heartbeat, timestamp))
 		{
-			json j = age(timestamp, nowNs, staleAfterMs);
-			j["armed"] = (heartbeat.base_mode & MAV_MODE_FLAG_SAFETY_ARMED) != 0;
-			j["baseMode"] = heartbeat.base_mode;
-			j["customMode"] = heartbeat.custom_mode;
-			j["systemStatus"] = heartbeat.system_status;
-			j["vehicleType"] = heartbeat.type;
-			j["autopilot"] = heartbeat.autopilot;
-			result["connected"] = !j["stale"].get<bool>();
-			result["heartbeat"] = std::move(j);
+			json message = age(timestamp, nowNs, staleAfterMs);
+			message["armed"] = (heartbeat.base_mode & MAV_MODE_FLAG_SAFETY_ARMED) != 0;
+			message["baseMode"] = heartbeat.base_mode;
+			message["customMode"] = heartbeat.custom_mode;
+			message["systemStatus"] = heartbeat.system_status;
+			message["vehicleType"] = heartbeat.type;
+			message["autopilot"] = heartbeat.autopilot;
+			result["connected"] = !message["stale"].get<bool>();
+			result["heartbeat"] = std::move(message);
 		}
 
 		mavlink_global_position_int_t position{};
 		if (stream.snapshot<MavGlobalPositionINT>(position, timestamp))
 		{
-			json j = age(timestamp, nowNs, staleAfterMs);
-			j["valid"] = coordinates(position.lat, position.lon);
-			j["latitudeDeg"] = position.lat * 1e-7;
-			j["longitudeDeg"] = position.lon * 1e-7;
-			j["altitudeMslM"] = position.alt * 0.001;
-			j["relativeAltitudeM"] = position.relative_alt * 0.001;
-			j["velocityNedMps"] = {position.vx * 0.01, position.vy * 0.01, position.vz * 0.01};
-			j["groundSpeedMps"] =
+			json message = age(timestamp, nowNs, staleAfterMs);
+			message["valid"] = coordinates(position.lat, position.lon);
+			message["latitudeDeg"] = position.lat * 1e-7;
+			message["longitudeDeg"] = position.lon * 1e-7;
+			message["altitudeMslM"] = position.alt * 0.001;
+			message["relativeAltitudeM"] = position.relative_alt * 0.001;
+			message["velocityNedMps"] = {position.vx * 0.01, position.vy * 0.01, position.vz * 0.01};
+			message["groundSpeedMps"] =
 			    std::hypot(static_cast<double>(position.vx), static_cast<double>(position.vy)) *
 			    0.01;
-			j["headingDeg"] = position.hdg <= 35999 ? json(position.hdg * 0.01) : json(nullptr);
-			result["position"] = std::move(j);
+			message["headingDeg"] = position.hdg <= 35999 ? json(position.hdg * 0.01) : json(nullptr);
+			result["position"] = std::move(message);
 		}
 
 		mavlink_attitude_t euler{};
@@ -111,25 +111,25 @@ namespace kai::webmavlink
 			    validQuaternion && (!validEuler || quaternionTime >= eulerTime);
 			const bool valid = useQuaternion || validEuler;
 			const uint64_t stamp = useQuaternion || !hasEuler ? quaternionTime : eulerTime;
-			json j = age(stamp, nowNs, staleAfterMs);
-			j["valid"] = valid;
-			j["source"] = useQuaternion ? "ATTITUDE_QUATERNION" : "ATTITUDE";
-			double w = 1;
-			double x = 0;
-			double y = 0;
-			double z = 0;
+			json message = age(stamp, nowNs, staleAfterMs);
+			message["valid"] = valid;
+			message["source"] = useQuaternion ? "ATTITUDE_QUATERNION" : "ATTITUDE";
+			double quatW = 1;
+			double quatX = 0;
+			double quatY = 0;
+			double quatZ = 0;
 			double roll = 0;
 			double pitch = 0;
 			double yaw = 0;
 			if (useQuaternion)
 			{
-				w = quaternion.q1 / norm;
-				x = quaternion.q2 / norm;
-				y = quaternion.q3 / norm;
-				z = quaternion.q4 / norm;
-				roll = std::atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y));
-				pitch = std::asin(std::clamp(2 * (w * y - z * x), -1.0, 1.0));
-				yaw = std::atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
+				quatW = quaternion.q1 / norm;
+				quatX = quaternion.q2 / norm;
+				quatY = quaternion.q3 / norm;
+				quatZ = quaternion.q4 / norm;
+				roll = std::atan2(2 * (quatW * quatX + quatY * quatZ), 1 - 2 * (quatX * quatX + quatY * quatY));
+				pitch = std::asin(std::clamp(2 * (quatW * quatY - quatZ * quatX), -1.0, 1.0));
+				yaw = std::atan2(2 * (quatW * quatZ + quatX * quatY), 1 - 2 * (quatY * quatY + quatZ * quatZ));
 			}
 			else if (validEuler)
 			{
@@ -142,48 +142,48 @@ namespace kai::webmavlink
 				const double sp = std::sin(pitch / 2);
 				const double cy = std::cos(yaw / 2);
 				const double sy = std::sin(yaw / 2);
-				w = cr * cp * cy + sr * sp * sy;
-				x = sr * cp * cy - cr * sp * sy;
-				y = cr * sp * cy + sr * cp * sy;
-				z = cr * cp * sy - sr * sp * cy;
+				quatW = cr * cp * cy + sr * sp * sy;
+				quatX = sr * cp * cy - cr * sp * sy;
+				quatY = cr * sp * cy + sr * cp * sy;
+				quatZ = cr * cp * sy - sr * sp * cy;
 			}
-			j["rollRad"] = valid ? json(roll) : json(nullptr);
-			j["pitchRad"] = valid ? json(pitch) : json(nullptr);
-			j["yawRad"] = valid ? json(yaw) : json(nullptr);
-			j["quaternionWxyz"] = valid ? json::array({w, x, y, z}) : json(nullptr);
-			j["angularVelocityRadS"] =
+			message["rollRad"] = valid ? json(roll) : json(nullptr);
+			message["pitchRad"] = valid ? json(pitch) : json(nullptr);
+			message["yawRad"] = valid ? json(yaw) : json(nullptr);
+			message["quaternionWxyz"] = valid ? json::array({quatW, quatX, quatY, quatZ}) : json(nullptr);
+			message["angularVelocityRadS"] =
 			    useQuaternion
 			        ? json::array({finite(quaternion.rollspeed), finite(quaternion.pitchspeed),
 			                       finite(quaternion.yawspeed)})
 			        :
 				json::array({finite(euler.rollspeed), finite(euler.pitchspeed),
 			                       finite(euler.yawspeed)});
-			result["attitude"] = std::move(j);
+			result["attitude"] = std::move(message);
 		}
 
 		mavlink_sys_status_t system{};
 		if (stream.snapshot<MavSysStatus>(system, timestamp))
 		{
-			json j = age(timestamp, nowNs, staleAfterMs);
-			j["voltageV"] = system.voltage_battery != UINT16_MAX
+			json message = age(timestamp, nowNs, staleAfterMs);
+			message["voltageV"] = system.voltage_battery != UINT16_MAX
 			                    ? json(system.voltage_battery * 0.001)
 			                    : json(nullptr);
-			j["currentA"] =
+			message["currentA"] =
 			    system.current_battery != -1 ? json(system.current_battery * 0.01) : json(nullptr);
-			j["remainingPct"] = percent(system.battery_remaining);
-			j["loadPct"] = system.load <= 1000 ? json(system.load * 0.1) : json(nullptr);
-			result["system"] = j;
-			j.erase("loadPct");
-			j["source"] = "SYS_STATUS";
-			j["temperatureC"] = j["consumedMah"] = j["id"] = nullptr;
-			result["battery"] = std::move(j);
+			message["remainingPct"] = percent(system.battery_remaining);
+			message["loadPct"] = system.load <= 1000 ? json(system.load * 0.1) : json(nullptr);
+			result["system"] = message;
+			message.erase("loadPct");
+			message["source"] = "SYS_STATUS";
+			message["temperatureC"] = message["consumedMah"] = message["id"] = nullptr;
+			result["battery"] = std::move(message);
 		}
 		mavlink_battery_status_t battery{};
 		if (stream.snapshot<MavBatteryStatus>(battery, timestamp) &&
 		    (result["battery"].is_null() || timestamp + staleAfterMs * 1000000 > nowNs ||
 		     result["battery"]["stale"].get<bool>()))
 		{
-			json j = age(timestamp, nowNs, staleAfterMs);
+			json message = age(timestamp, nowNs, staleAfterMs);
 			uint32_t voltage = 0;
 			bool hasVoltage = false;
 			for (size_t i = 0; i < 10; ++i)
@@ -202,59 +202,59 @@ namespace kai::webmavlink
 					hasVoltage = true;
 				}
 			}
-			j["source"] = "BATTERY_STATUS";
-			j["id"] = battery.id;
-			j["voltageV"] = hasVoltage ? json(voltage * 0.001) : json(nullptr);
-			j["currentA"] = battery.current_battery != -1 ? json(battery.current_battery * 0.01)
+			message["source"] = "BATTERY_STATUS";
+			message["id"] = battery.id;
+			message["voltageV"] = hasVoltage ? json(voltage * 0.001) : json(nullptr);
+			message["currentA"] = battery.current_battery != -1 ? json(battery.current_battery * 0.01)
 			                                              : json(nullptr);
-			j["remainingPct"] = percent(battery.battery_remaining);
-			j["temperatureC"] =
+			message["remainingPct"] = percent(battery.battery_remaining);
+			message["temperatureC"] =
 			    battery.temperature != INT16_MAX ? json(battery.temperature * 0.01) : json(nullptr);
-			j["consumedMah"] = battery.current_consumed >= 0
+			message["consumedMah"] = battery.current_consumed >= 0
 			                       ? json(static_cast<int32_t>(battery.current_consumed))
 			                       : json(nullptr);
-			result["battery"] = std::move(j);
+			result["battery"] = std::move(message);
 		}
 
 		mavlink_gps_raw_int_t gps{};
 		if (stream.snapshot<MavGpsRawINT>(gps, timestamp))
 		{
-			json j = age(timestamp, nowNs, staleAfterMs);
-			j["valid"] = gps.fix_type >= 3 && coordinates(gps.lat, gps.lon);
-			j["fixType"] = gps.fix_type;
-			j["satellitesVisible"] =
+			json message = age(timestamp, nowNs, staleAfterMs);
+			message["valid"] = gps.fix_type >= 3 && coordinates(gps.lat, gps.lon);
+			message["fixType"] = gps.fix_type;
+			message["satellitesVisible"] =
 			    gps.satellites_visible != UINT8_MAX ? json(gps.satellites_visible) : json(nullptr);
-			j["hdop"] = gps.eph != UINT16_MAX ? json(gps.eph * 0.01) : json(nullptr);
-			j["vdop"] = gps.epv != UINT16_MAX ? json(gps.epv * 0.01) : json(nullptr);
-			j["latitudeDeg"] = gps.lat * 1e-7;
-			j["longitudeDeg"] = gps.lon * 1e-7;
-			j["altitudeMslM"] = gps.alt * 0.001;
+			message["hdop"] = gps.eph != UINT16_MAX ? json(gps.eph * 0.01) : json(nullptr);
+			message["vdop"] = gps.epv != UINT16_MAX ? json(gps.epv * 0.01) : json(nullptr);
+			message["latitudeDeg"] = gps.lat * 1e-7;
+			message["longitudeDeg"] = gps.lon * 1e-7;
+			message["altitudeMslM"] = gps.alt * 0.001;
 			// Zero also denotes an absent MAVLink 2 extension; do not imply known ellipsoid height.
-			j["altitudeEllipsoidM"] =
+			message["altitudeEllipsoidM"] =
 			    gps.alt_ellipsoid != 0 ? json(gps.alt_ellipsoid * 0.001) : json(nullptr);
-			result["gps"] = std::move(j);
+			result["gps"] = std::move(message);
 		}
 
 		mavlink_home_position_t home{};
 		if (stream.snapshot<MavHomePosition>(home, timestamp))
 		{
-			json j = age(timestamp, nowNs, staleAfterMs);
-			j["valid"] = coordinates(home.latitude, home.longitude);
-			j["latitudeDeg"] = home.latitude * 1e-7;
-			j["longitudeDeg"] = home.longitude * 1e-7;
-			j["altitudeMslM"] = home.altitude * 0.001;
-			result["home"] = std::move(j);
+			json message = age(timestamp, nowNs, staleAfterMs);
+			message["valid"] = coordinates(home.latitude, home.longitude);
+			message["latitudeDeg"] = home.latitude * 1e-7;
+			message["longitudeDeg"] = home.longitude * 1e-7;
+			message["altitudeMslM"] = home.altitude * 0.001;
+			result["home"] = std::move(message);
 		}
 
 		mavlink_statustext_t status{};
 		if (stream.snapshot<MavStatusText>(status, timestamp))
 		{
-			json j = age(timestamp, nowNs, staleAfterMs);
-			j["severity"] = status.severity;
-			j["text"] = std::string(status.text, strnlen(status.text, sizeof(status.text)));
-			j["id"] = static_cast<uint16_t>(status.id);
-			j["chunkSeq"] = status.chunk_seq;
-			result["statusText"] = std::move(j);
+			json message = age(timestamp, nowNs, staleAfterMs);
+			message["severity"] = status.severity;
+			message["text"] = std::string(status.text, strnlen(status.text, sizeof(status.text)));
+			message["id"] = static_cast<uint16_t>(status.id);
+			message["chunkSeq"] = status.chunk_seq;
+			result["statusText"] = std::move(message);
 		}
 		return result;
 	}

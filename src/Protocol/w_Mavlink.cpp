@@ -16,20 +16,20 @@ namespace kai
 	{
 		stop();
 		IF_F(!this->w_ModuleBase::loadConfig());
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 
-		if (!j.contains("threadR"))
+		if (!config.contains("threadR"))
 		{
-			j["threadR"] = {{"fps", m_pT->getTargetFPS()}};
+			config["threadR"] = {{"fps", m_pT->getTargetFPS()}};
 		}
 
 		DEL(m_pTr);
-		m_pTr = createThread(jK(j, "threadR"), "threadR");
+		m_pTr = createThread(jK(config, "threadR"), "threadR");
 		NULL_F(m_pTr);
 
-		jKv(j, "devSysID", m_devSysID);
-		jKv(j, "devComID", m_devComID);
-		jKv(j, "iMavComm", m_iMavComm);
+		jKv(config, "devSysID", m_devSysID);
+		jKv(config, "devComID", m_devComID);
+		jKv(config, "iMavComm", m_iMavComm);
 
 		m_status = {};
 		m_nDroppedPackets = 0;
@@ -42,10 +42,10 @@ namespace kai
 		IF_F(!w_ModuleBase::saveConfig(false));
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
-		json &j = *m_pJ;
-		j["devSysID"] = m_devSysID;
-		j["devComID"] = m_devComID;
-		j["iMavComm"] = m_iMavComm;
+		json &config = *m_pJ;
+		config["devSysID"] = m_devSysID;
+		config["devComID"] = m_devComID;
+		config["iMavComm"] = m_iMavComm;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -54,26 +54,26 @@ namespace kai
 	bool w_Mavlink::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
+		string instanceName;
 
-		jKv(j, "d_BytePacketStreamIn", n);
+		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 
-		n.clear();
-		jKv(j, "d_BytePacketStreamOut", n);
+		instanceName.clear();
+		jKv(config, "d_BytePacketStreamOut", instanceName);
 		m_pBpStreamout =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + instanceName);
 
-		n.clear();
-		jKv(j, "d_MavlinkStreamOut", n);
+		instanceName.clear();
+		jKv(config, "d_MavlinkStreamOut", instanceName);
 		m_pMavStreamout =
-		    dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pMavStreamout, "d_MavlinkStream not found: " + n);
+		    dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pMavStreamout, "d_MavlinkStream not found: " + instanceName);
 
 		return true;
 	}

@@ -19,9 +19,9 @@ namespace kai
 	bool w_IsingBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "fName", m_fName);
+		jKv(config, "fName", m_fName);
 
 		return true;
 	}
@@ -30,8 +30,8 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["fName"] = m_fName;
+		json &config = *m_pJ;
+		config["fName"] = m_fName;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -80,18 +80,18 @@ namespace kai
 		// probIsing file input
 		vector<string> vLines = splitBy(probIsing, '\n');
 
-		size_t i;
+		size_t lineIdx;
 
 		// find header
 		int nT;
-		for (i = 0; i < vLines.size(); i++)
+		for (lineIdx = 0; lineIdx < vLines.size(); lineIdx++)
 		{
-			IF_CONT(vLines[i].empty());
+			IF_CONT(vLines[lineIdx].empty());
 
 			// header format
 			// c comment
 			// p Ising <Ising spin number> <Ising term number>
-			vector<string> vL = splitBy(vLines[i], ' ');
+			vector<string> vL = splitBy(vLines[lineIdx], ' ');
 			IF_CONT(vL[0] == "c");
 			IF_CONT(vL[0] != "p");
 
@@ -108,15 +108,15 @@ namespace kai
 		ISING_JW term;
 		std::set<VLongBit> setJw;
 
-		for (i++; i < vLines.size(); i++)
+		for (lineIdx++; lineIdx < vLines.size(); lineIdx++)
 		{
-			IF_CONT(vLines[i].empty());
+			IF_CONT(vLines[lineIdx].empty());
 
 			// line format
 			// <Ising interaction J> <Ising interaction spin indices> 0
 			// Lack of <Ising interaction J> term means DC term in Ising
 
-			vector<string> vL = splitBy(vLines[i], ' ');
+			vector<string> vL = splitBy(vLines[lineIdx], ' ');
 			IF_CONT(vL.size() < 2);
 			IF_CONT(vL[0] == "c");
 			IF_CONT(vL[0] == "p");
@@ -126,12 +126,12 @@ namespace kai
 			int iL = 1;
 			while (static_cast<size_t>(iL) < vL.size() && vL[iL] != "0")
 			{
-				int s = atoi(vL[iL++].c_str());
-				IF_Le_F(s > m_nSpin, "Spin exceeds max index, line: " + i2str(i));
-				term.addSpin(s);
+				int spinIdx = atoi(vL[iL++].c_str());
+				IF_Le_F(spinIdx > m_nSpin, "Spin exceeds max index, line: " + i2str(lineIdx));
+				term.addSpin(spinIdx);
 			}
 
-			IF_Le_F(!setJw.insert(term.m_w).second, "Ising term re-defined, line: " + i2str(i));
+			IF_Le_F(!setJw.insert(term.m_w).second, "Ising term re-defined, line: " + i2str(lineIdx));
 
 			m_vJw.push_back(term);
 		}
@@ -141,7 +141,7 @@ namespace kai
 
 	double w_IsingBase::energy(void)
 	{
-		double e = 0;
+		double totalEnergy = 0;
 		vector<int64_t> vSpinJ(m_nSpin + 1, 0);
 		for (const ISING_JW &term : m_vSpinAssign)
 		{
@@ -152,21 +152,21 @@ namespace kai
 			vSpinJ[vP[0]] = term.m_j;
 		}
 
-		for (size_t i = 0; i < m_vJw.size(); i++)
+		for (size_t termIdx = 0; termIdx < m_vJw.size(); termIdx++)
 		{
-			ISING_JW *pJw = &m_vJw[i];
+			ISING_JW *pJw = &m_vJw[termIdx];
 			VLongBit *pWb = &pJw->m_w;
 
 			int64_t interaction = pJw->m_j;
-			for (uint64_t s : pWb->getVp())
+			for (uint64_t spinIdx : pWb->getVp())
 			{
-				if (s > static_cast<uint64_t>(m_nSpin))
+				if (spinIdx > static_cast<uint64_t>(m_nSpin))
 				{
 					interaction = 0;
 					break;
 				}
 
-				const int64_t sJ = vSpinJ[s];
+				const int64_t sJ = vSpinJ[spinIdx];
 				if (!sJ)
 				{
 					interaction = 0;
@@ -176,17 +176,17 @@ namespace kai
 				interaction *= sJ;
 			}
 
-			e += interaction;
+			totalEnergy += interaction;
 		}
 
-		LOG_I("Energy: " + lf2str(e));
-		return e;
+		LOG_I("Energy: " + lf2str(totalEnergy));
+		return totalEnergy;
 	}
 
 	void w_IsingBase::printSolution(void)
 	{
-		string s = "";
-		s.reserve(m_vSpinAssign.size() * 4);
+		string solution = "";
+		solution.reserve(m_vSpinAssign.size() * 4);
 		for (const ISING_JW &term : m_vSpinAssign)
 		{
 			const vector<uint64_t> &vP = term.m_w.getVp();
@@ -194,13 +194,13 @@ namespace kai
 
 			if (term.m_j < 0)
 			{
-				s += "-";
+				solution += "-";
 			}
 
-			s += i2str(static_cast<int>(vP[0])) + " ";
+			solution += i2str(static_cast<int>(vP[0])) + " ";
 		}
 
-		LOG_I("Assign: " + s);
+		LOG_I("Assign: " + solution);
 	}
 
 	void w_IsingBase::addJw(const ISING_JW &term)
@@ -221,12 +221,12 @@ namespace kai
 		std::sort(m_vJw.begin(), m_vJw.end());
 	}
 
-	ISING_JW *w_IsingBase::getJw(const VLongBit &w)
+	ISING_JW *w_IsingBase::getJw(const VLongBit &spinMask)
 	{
 		for (size_t i = 0; i < m_vJw.size(); i++)
 		{
 			ISING_JW *pJw = &m_vJw[i];
-			IF_CONT(pJw->m_w != w);
+			IF_CONT(pJw->m_w != spinMask);
 
 			return pJw;
 		}
@@ -234,40 +234,40 @@ namespace kai
 		return nullptr;
 	}
 
-	bool w_IsingBase::assignSpin(const VLongBit &w, int8_t s)
+	bool w_IsingBase::assignSpin(const VLongBit &spinMask, int8_t spin)
 	{
-		auto it = findSpinAssign(w);
+		auto it = findSpinAssign(spinMask);
 		IF_F(it != m_vSpinAssign.end());
 
 		ISING_JW term;
-		term.m_w = w;
-		term.m_j = s;
+		term.m_w = spinMask;
+		term.m_j = spin;
 		m_vSpinAssign.insert(it, term);
 
 		return true;
 	}
 
-	void w_IsingBase::clearSpinAssign(const VLongBit &w)
+	void w_IsingBase::clearSpinAssign(const VLongBit &spinMask)
 	{
-		auto it = findSpinAssign(w);
+		auto it = findSpinAssign(spinMask);
 		IF_(it == m_vSpinAssign.end());
 
 		m_vSpinAssign.erase(it);
 	}
 
-	int8_t w_IsingBase::getSpinAssign(const VLongBit &w)
+	int8_t w_IsingBase::getSpinAssign(const VLongBit &spinMask)
 	{
-		auto it = findSpinAssign(w);
+		auto it = findSpinAssign(spinMask);
 		OPENKAI_RETURN_IF(it == m_vSpinAssign.end(), 0);
 
 		return static_cast<int8_t>(it->m_j);
 	}
 
-	vector<ISING_JW>::iterator w_IsingBase::findSpinAssign(const VLongBit &w)
+	vector<ISING_JW>::iterator w_IsingBase::findSpinAssign(const VLongBit &spinMask)
 	{
 		for (auto it = m_vSpinAssign.begin(); it != m_vSpinAssign.end(); ++it)
 		{
-			IF_CONT(it->m_w != w);
+			IF_CONT(it->m_w != spinMask);
 
 			return it;
 		}

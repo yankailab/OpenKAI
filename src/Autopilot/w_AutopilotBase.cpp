@@ -14,9 +14,9 @@ namespace kai
 	bool w_AutopilotBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "type", m_type);
+		jKv(config, "type", m_type);
 
 		return true;
 	}
@@ -25,8 +25,8 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["type"] = m_type;
+		json &config = *m_pJ;
+		config["type"] = m_type;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -100,11 +100,11 @@ namespace kai
 		pC->addMsg("\tbatt=\t" + f2str(m_battery));
 	}
 
-	void w_AutopilotBase::jsonCmd(const json &j, void *pJSONBase)
+	void w_AutopilotBase::jsonCmd(const json &request, void *pJSONBase)
 	{
 		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
 		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
+		IF_(!jKv(request, "cmd", cmd));
 	}
 
 	AP_TYPE w_AutopilotBase::getType(void)
@@ -112,15 +112,15 @@ namespace kai
 		return m_type;
 	}
 
-	bool w_AutopilotBase::setMode(AP_MODE m)
+	bool w_AutopilotBase::setMode(AP_MODE mode)
 	{
-		m_mode = m;
+		m_mode = mode;
 		return true;
 	}
 
-	bool w_AutopilotBase::setArm(AP_ARM a)
+	bool w_AutopilotBase::setArm(AP_ARM arm)
 	{
-		m_arm = a;
+		m_arm = arm;
 		return true;
 	}
 

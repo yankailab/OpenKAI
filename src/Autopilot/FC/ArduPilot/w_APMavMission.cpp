@@ -15,9 +15,9 @@ namespace kai
 	bool w_APMavMission::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "tOutSec", m_tOutSec);
+		jKv(config, "tOutSec", m_tOutSec);
 
 		return true;
 	}
@@ -26,8 +26,8 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["tOutSec"] = m_tOutSec;
+		json &config = *m_pJ;
+		config["tOutSec"] = m_tOutSec;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -36,11 +36,11 @@ namespace kai
 	bool w_APMavMission::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_APMavBase", n);
-		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
+		string instanceName = "";
+		jKv(config, "w_APMavBase", instanceName);
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(instanceName));
 		NULL_F(m_pAP);
 
 		return true;
@@ -200,10 +200,10 @@ namespace kai
 
 	void w_APMavMission::sendMissionCount(void)
 	{
-		mavlink_mission_count_t d{};
-		d.count = m_vMissionDL.size();
+		mavlink_mission_count_t payload{};
+		payload.count = m_vMissionDL.size();
 
-		m_pAP->getMavlinkStream()->add<MavMissionCount>(d);
+		m_pAP->getMavlinkStream()->add<MavMissionCount>(payload);
 	}
 
 	void w_APMavMission::cbMavRecvMissionRequestInt(void *pMsg)
@@ -215,10 +215,10 @@ namespace kai
 		// MavMissionRequestInt *pM = (MavMissionRequestInt *)pMsg;
 
 		// reply the requested mission item
-		mavlink_mission_item_int_t d{};
+		mavlink_mission_item_int_t payload{};
 		// d.seq = ;
 		// d.mission_type = ;
-		m_pAP->getMavlinkStream()->add<MavMissionItemInt>(d);
+		m_pAP->getMavlinkStream()->add<MavMissionItemInt>(payload);
 
 		// restart timeout
 		m_tOut.reStart(getTns());
@@ -240,9 +240,9 @@ namespace kai
 
 	void w_APMavMission::sendMissionRequestList(void)
 	{
-		mavlink_mission_request_list_t d{};
+		mavlink_mission_request_list_t payload{};
 		// d.mission_type = ;
-		m_pAP->getMavlinkStream()->add<MavMissionRequestList>(d);
+		m_pAP->getMavlinkStream()->add<MavMissionRequestList>(payload);
 	}
 
 	void w_APMavMission::cbMavRecvMissionCount(void *pMsg)
@@ -262,10 +262,10 @@ namespace kai
 
 	void w_APMavMission::sendMissionRequestInt(void)
 	{
-		mavlink_mission_request_int_t d{};
-		d.mission_type = MAV_MISSION_TYPE_MISSION;
-		d.seq = m_iMissionDL;
-		m_pAP->getMavlinkStream()->add<MavMissionRequestInt>(d);
+		mavlink_mission_request_int_t payload{};
+		payload.mission_type = MAV_MISSION_TYPE_MISSION;
+		payload.seq = m_iMissionDL;
+		m_pAP->getMavlinkStream()->add<MavMissionRequestInt>(payload);
 	}
 
 	void w_APMavMission::cbMavRecvMissionItemInt(void *pMsg)
@@ -277,8 +277,8 @@ namespace kai
 		MavMissionItemInt *pM = static_cast<MavMissionItemInt *>(pMsg);
 		IF_(pM->get().seq < m_iMissionDL);
 
-		AP_MISSION m;
-		m.m_missionType = pM->get().mission_type;
+		AP_MISSION mission;
+		mission.m_missionType = pM->get().mission_type;
 		// TODO:
 
 		m_iMissionDL++;
@@ -291,8 +291,8 @@ namespace kai
 
 	void w_APMavMission::sendMissionAck(void)
 	{
-		mavlink_mission_ack_t d{};
-		m_pAP->getMavlinkStream()->add<MavMissionAck>(d);
+		mavlink_mission_ack_t payload{};
+		m_pAP->getMavlinkStream()->add<MavMissionAck>(payload);
 	}
 
 	void w_APMavMission::checkTimeOut(void)
@@ -307,40 +307,40 @@ namespace kai
 	{
 		IF_(!check());
 
-		mavlink_mission_current_t d{};
-		m_pAP->getMavlinkStream()->add<MavMissionCurrent>(d);
+		mavlink_mission_current_t payload{};
+		m_pAP->getMavlinkStream()->add<MavMissionCurrent>(payload);
 	}
 
 	void w_APMavMission::missionSetCurrent(void)
 	{
 		IF_(!check());
 
-		mavlink_mission_set_current_t d{};
-		m_pAP->getMavlinkStream()->add<MavMissionSetCurrent>(d);
+		mavlink_mission_set_current_t payload{};
+		m_pAP->getMavlinkStream()->add<MavMissionSetCurrent>(payload);
 	}
 
 	void w_APMavMission::statusText(void)
 	{
 		IF_(!check());
 
-		mavlink_statustext_t d{};
-		m_pAP->getMavlinkStream()->add<MavStatusText>(d);
+		mavlink_statustext_t payload{};
+		m_pAP->getMavlinkStream()->add<MavStatusText>(payload);
 	}
 
 	void w_APMavMission::missionClearAll(void)
 	{
 		IF_(!check());
 
-		mavlink_mission_clear_all_t d{};
-		m_pAP->getMavlinkStream()->add<MavMissionClearAll>(d);
+		mavlink_mission_clear_all_t payload{};
+		m_pAP->getMavlinkStream()->add<MavMissionClearAll>(payload);
 	}
 
 	void w_APMavMission::missionItemReached(void)
 	{
 		IF_(!check());
 
-		mavlink_mission_item_reached_t d{};
-		m_pAP->getMavlinkStream()->add<MavMissionItemReached>(d);
+		mavlink_mission_item_reached_t payload{};
+		m_pAP->getMavlinkStream()->add<MavMissionItemReached>(payload);
 	}
 
 }

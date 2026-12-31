@@ -140,8 +140,8 @@ namespace kai::realsense
 
     inline std::string optionName(rs2_option id)
     {
-        const auto i = static_cast<int>(id);
-        return i >= 0 && i < RS2_OPTION_COUNT ? kOptionNames[i] : "";
+        const auto idx = static_cast<int>(id);
+        return idx >= 0 && idx < RS2_OPTION_COUNT ? kOptionNames[idx] : "";
     }
 
     inline rs2_option optionId(const std::string &name)
@@ -273,8 +273,8 @@ namespace kai::realsense
             }
             for (const auto &coordinate : value)
             {
-                const auto n = optionInteger(coordinate);
-                if (n < 0 || n > INT16_MAX)
+                const auto value = optionInteger(coordinate);
+                if (value < 0 || value > INT16_MAX)
                 {
                     throw std::invalid_argument("Rectangle coordinates must be in [0,32767]");
                 }
@@ -377,9 +377,9 @@ namespace kai::realsense
             if (steps <= 256 && std::abs(steps - std::round(steps)) < 1e-4)
             {
                 Json choices = Json::array();
-                for (int i = 0; i <= static_cast<int>(std::round(steps)); ++i)
+                for (int stepIdx = 0; stepIdx <= static_cast<int>(std::round(steps)); ++stepIdx)
                 {
-                    const float number = range.min + i * range.step;
+                    const float number = range.min + stepIdx * range.step;
                     const char *label = nullptr;
                     try
                     {

@@ -16,14 +16,14 @@ namespace kai
 	bool w_HYMCURS485::loadConfig(void)
 	{
 		IF_F(!this->w_ActuatorBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "iSlave", m_iSlave);
-		jKv(j, "dpr", m_dpr);
-		jKv(j, "dInit", m_dInit);
-		jKv(j, "cmdInt", m_cmdInt);
+		jKv(config, "iSlave", m_iSlave);
+		jKv(config, "dpr", m_dpr);
+		jKv(config, "dInit", m_dInit);
+		jKv(config, "cmdInt", m_cmdInt);
 
-		const json *pJa = jK(j, "addr");
+		const json *pJa = jK(config, "addr");
 		if (pJa && pJa->is_object())
 		{
 			const json &ja = *pJa;
@@ -51,13 +51,13 @@ namespace kai
 	{
 		IF_F(!w_ActuatorBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["iSlave"] = m_iSlave;
-		j["dpr"] = m_dpr;
-		j["dInit"] = m_dInit;
-		j["cmdInt"] = m_cmdInt;
+		json &config = *m_pJ;
+		config["iSlave"] = m_iSlave;
+		config["dpr"] = m_dpr;
+		config["dInit"] = m_dInit;
+		config["cmdInt"] = m_cmdInt;
 
-		json &addr = j["addr"];
+		json &addr = config["addr"];
 		if (!addr.is_object())
 		{
 			addr = json::object();
@@ -84,12 +84,12 @@ namespace kai
 	bool w_HYMCURS485::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ActuatorBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_Modbus", n);
-		m_pMB = static_cast<w_Modbus *>(pM->findModule(n));
-		IF_Le_F(!m_pMB, "w_Modbus not found: " + n);
+		string instanceName = "";
+		jKv(config, "w_Modbus", instanceName);
+		m_pMB = static_cast<w_Modbus *>(pM->findModule(instanceName));
+		IF_Le_F(!m_pMB, "w_Modbus not found: " + instanceName);
 
 		return true;
 	}
@@ -160,7 +160,7 @@ namespace kai
 
 		ACTUATOR_V *pP = pos();
 		int32_t step = pP->getDtarget();
-		// int32_t step = m_pA->m_p.m_vTarget;
+		// int32_t step = m_pA->m_position.m_vTarget;
 		IF_F(step == 0);
 		int32_t ds = abs(step);
 
@@ -182,8 +182,8 @@ namespace kai
 		IF_F(!check());
 
 		ACTUATOR_V *pS = speed();
-		uint16_t b = pS->getTarget();
-		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setSpd, 1, &b) != 1);
+		uint16_t speedValue = pS->getTarget();
+		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setSpd, 1, &speedValue) != 1);
 		m_pT->sleepT(m_cmdInt);
 
 		return true;
@@ -194,8 +194,8 @@ namespace kai
 		IF_F(!check());
 
 		ACTUATOR_V *pA = accel();
-		uint16_t b = pA->getTarget();
-		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setAcc, 1, &b) != 1);
+		uint16_t acceleration = pA->getTarget();
+		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setAcc, 1, &acceleration) != 1);
 		m_pT->sleepT(m_cmdInt);
 
 		return true;
@@ -225,12 +225,12 @@ namespace kai
 	{
 		IF_F(!check());
 
-		uint16_t b;
-		int r = m_pMB->readRegisters(m_iSlave, m_addr.m_bComplete, 1, &b);
-		IF_F(r != 1);
+		uint16_t registerValue;
+		int result = m_pMB->readRegisters(m_iSlave, m_addr.m_bComplete, 1, &registerValue);
+		IF_F(result != 1);
 		m_pT->sleepT(m_cmdInt);
 
-		return (b == 1) ? true : false;
+		return (registerValue == 1) ? true : false;
 	}
 
 	bool w_HYMCURS485::move(void)
@@ -304,14 +304,14 @@ namespace kai
 		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
 
 		uint16_t pB[2];
-		int r = m_pMB->readRegisters(m_iSlave, m_addr.m_readStat, 2, pB);
-		IF_F(r != 2);
+		int result = m_pMB->readRegisters(m_iSlave, m_addr.m_readStat, 2, pB);
+		IF_F(result != 2);
 		m_pT->sleepT(m_cmdInt);
 
 		ACTUATOR_V *pP = pos();
 		// int p = OPENKAI_MAKE32(pB[0], pB[1]);
-		int16_t p = pB[1];
-		pP->set(p);
+		int16_t position = pB[1];
+		pP->set(position);
 
 		return true;
 	}
@@ -343,7 +343,7 @@ namespace kai
 		{
 			m_pT->autoFPS();
 
-			if (!m_bfSet.b(actuator_move, true))
+			if (!m_bfSet.readBit(actuator_move, true))
 			{
 				while (!stopMove())
 				{
@@ -356,7 +356,7 @@ namespace kai
 				pos()->setTargetCurrent();
 			}
 
-			// m_pA->m_p.m_vTarget = -m_pA->m_p.m_vTarget;
+			// m_pA->m_position.m_vTarget = -m_pA->m_position.m_vTarget;
 
 			updateMove();
 		}

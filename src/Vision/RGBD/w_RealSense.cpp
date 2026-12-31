@@ -20,9 +20,9 @@ namespace kai
                     realsense::setOption(target.second, id, value);
                 }
             }
-            catch (const std::exception &e)
+            catch (const std::exception &cause)
             {
-                errors["rollback." + target.first + "." + key] = e.what();
+                errors["rollback." + target.first + "." + key] = cause.what();
             }
         }
 
@@ -68,21 +68,21 @@ namespace kai
     }
 
     template <class Entry>
-    static const char *streamFieldType(const json &v, const Entry &entry)
+    static const char *streamFieldType(const json &settingValue, const Entry &entry)
     {
-        if (v.is_boolean())
+        if (settingValue.is_boolean())
         {
             return "bool";
         }
-        if (v.is_string())
+        if (settingValue.is_string())
         {
             return "string";
         }
-        if (v.is_array())
+        if (settingValue.is_array())
         {
             return entry.key() == "vRangeD" ? "range" : "size";
         }
-        return v.is_number_integer() ? "int" : "float";
+        return settingValue.is_number_integer() ? "int" : "float";
     }
 
     w_RealSense::w_RealSense()
@@ -255,9 +255,9 @@ namespace kai
                   m_profile.get_device().get_info(RS2_CAMERA_INFO_NAME));
             return true;
         }
-        catch (const std::exception &e)
+        catch (const std::exception &cause)
         {
-            m_lastError = e.what();
+            m_lastError = cause.what();
             LOG_E("RealSense open: " + m_lastError);
             close();
             return false;
@@ -273,9 +273,9 @@ namespace kai
             {
                 m_pipeline.stop();
             }
-            catch (const std::exception &e)
+            catch (const std::exception &cause)
             {
-                LOG_E(e.what());
+                LOG_E(cause.what());
             }
             m_pipelineStarted = false;
         }
@@ -307,23 +307,23 @@ namespace kai
         }
     }
 
-    void w_RealSense::jsonCmd(const json &j, void *pJSONBase)
+    void w_RealSense::jsonCmd(const json &request, void *pJSONBase)
     {
         auto lock = lockDeviceForWork();
         auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
-        if (!endpoint || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+        if (!endpoint || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
         {
             return;
         }
-        const string cmd = j["cmd"].get<string>();
+        const string cmd = request["cmd"].get<string>();
         if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig" && cmd != "getIMU")
         {
             return;
         }
         json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
-        if (j.contains("requestId"))
+        if (request.contains("requestId"))
         {
-            reply["requestId"] = j["requestId"];
+            reply["requestId"] = request["requestId"];
         }
         try
         {
@@ -336,7 +336,7 @@ namespace kai
                 if (cmd == "setConfig")
                 {
                     json errors;
-                    reply["bSuccess"] = applyConfig(j.value("config", json()), true, errors);
+                    reply["bSuccess"] = applyConfig(request.value("config", json()), true, errors);
                     reply["errors"] = errors;
                 }
                 else if (cmd == "saveConfig")
@@ -356,10 +356,10 @@ namespace kai
                 }
             }
         }
-        catch (const std::exception &e)
+        catch (const std::exception &cause)
         {
             reply["bSuccess"] = false;
-            reply["error"] = e.what();
+            reply["error"] = cause.what();
         }
         endpoint->sendJson(reply);
     }
@@ -415,12 +415,12 @@ namespace kai
             {
                 continue;
             }
-            const auto &v = entry.value();
+            const auto &fieldValue = entry.value();
             json field = {{"key", entry.key()},
                           {"category", "Streams and point cloud"},
                           {"nullable", false},
                           {"restart", true},
-                          {"type", streamFieldType(v, entry)}};
+                          {"type", streamFieldType(fieldValue, entry)}};
             if (entry.key() == "bIMUPreview")
             {
                 field["label"] = "Enable IMU preview";
@@ -429,7 +429,7 @@ namespace kai
                 field["description"] =
                     "Enable viewer orientation fusion and IMU snapshots. Raw IMU capture continues independently.";
             }
-            if (v.is_number_integer())
+            if (fieldValue.is_number_integer())
             {
                 field["min"] = (entry.key() == "accelFPS" || entry.key() == "gyroFPS") ? 0 : 1;
                 field["max"] = entry.key() == "tOutMs" ? 60000 : 2000;
@@ -454,9 +454,9 @@ namespace kai
                         field = realsense::optionSchema(
                             target->second, realsense::optionId(entry.key()));
                     }
-                    catch (const std::exception &e)
+                    catch (const std::exception &cause)
                     {
-                        field["note"] = e.what();
+                        field["note"] = cause.what();
                     }
                 }
                 if (m_preStreamWritable.count(domain.key() + "." + entry.key()))
@@ -535,7 +535,7 @@ namespace kai
         for (const auto &entry : patch.items())
         {
             const auto &key = entry.key();
-            const auto &v = entry.value();
+            const auto &settingValue = entry.value();
             try
             {
                 if (!before.contains(key))
@@ -544,11 +544,11 @@ namespace kai
                 }
                 if (key == "sensorOptions")
                 {
-                    if (!v.is_object())
+                    if (!settingValue.is_object())
                     {
                         throw std::invalid_argument("Expected an object of option domains");
                     }
-                    for (const auto &domain : v.items())
+                    for (const auto &domain : settingValue.items())
                     {
                         if (!domains.count(domain.key()) || !domain.value().is_object())
                         {
@@ -586,19 +586,19 @@ namespace kai
                                 }
                                 next[key][domain.key()][opt.key()] = opt.value();
                             }
-                            catch (const std::exception &e)
+                            catch (const std::exception &cause)
                             {
-                                errors[path] = e.what();
+                                errors[path] = cause.what();
                             }
                         }
                     }
                     continue;
                 }
-                if (before[key].is_boolean() && !v.is_boolean())
+                if (before[key].is_boolean() && !settingValue.is_boolean())
                 {
                     throw std::invalid_argument("Expected a boolean");
                 }
-                if (before[key].is_string() && !v.is_string())
+                if (before[key].is_string() && !settingValue.is_string())
                 {
                     throw std::invalid_argument("Expected a string");
                 }
@@ -606,23 +606,23 @@ namespace kai
                 {
                     const int minimum = key == "accelFPS" || key == "gyroFPS" ? 0 : 1;
                     const int maximum = key == "tOutMs" ? 60000 : 2000;
-                    if (!v.is_number_integer() || v.get<double>() < minimum ||
-                        v.get<double>() > maximum)
+                    if (!settingValue.is_number_integer() || settingValue.get<double>() < minimum ||
+                        settingValue.get<double>() > maximum)
                     {
                         throw std::invalid_argument("Integer outside supported bounds");
                     }
                 }
-                if (key == "dOfs" && (!v.is_number() || !std::isfinite(v.get<float>())))
+                if (key == "dOfs" && (!settingValue.is_number() || !std::isfinite(settingValue.get<float>())))
                 {
                     throw std::invalid_argument("Expected a finite distance");
                 }
                 if (before[key].is_array())
                 {
-                    if (!v.is_array() || v.size() != 2)
+                    if (!settingValue.is_array() || settingValue.size() != 2)
                     {
                         throw std::invalid_argument("Expected two numbers");
                     }
-                    for (const auto &n : v)
+                    for (const auto &n : settingValue)
                     {
                         if (!n.is_number() || !std::isfinite(n.get<float>()))
                         {
@@ -635,16 +635,16 @@ namespace kai
                         }
                     }
                     if (key == "vRangeD" &&
-                        (v[0].get<double>() < 0 || v[1].get<double>() <= v[0].get<double>()))
+                        (settingValue[0].get<double>() < 0 || settingValue[1].get<double>() <= settingValue[0].get<double>()))
                     {
                         throw std::invalid_argument("Expected 0 <= minimum < maximum");
                     }
                 }
-                next[key] = v;
+                next[key] = settingValue;
             }
-            catch (const std::exception &e)
+            catch (const std::exception &cause)
             {
-                errors[key] = e.what();
+                errors[key] = cause.what();
             }
         }
         if (!next["bRGB"].get<bool>() &&
@@ -719,9 +719,9 @@ namespace kai
                     keys.push_back(option.key());
                 }
                 std::stable_sort(keys.begin(), keys.end(),
-                    [&saved](const string &a, const string &b)
+                    [&saved](const string &left, const string &right)
                     {
-                        return optionPriority(a, saved[a]) < optionPriority(b, saved[b]);
+                        return optionPriority(left, saved[left]) < optionPriority(right, saved[right]);
                     });
                 for (const auto &key : keys)
                 {
@@ -737,33 +737,33 @@ namespace kai
         return true;
     }
 
-    void w_RealSense::setConfigValues(const json &j)
+    void w_RealSense::setConfigValues(const json &config)
     {
-        m_sn = j.at("sn").get<string>();
-        m_devFPS = j.at("devFPS");
-        m_devFPSD = j.at("devFPSD");
-        m_accelFPS = j.at("accelFPS");
-        m_gyroFPS = j.at("gyroFPS");
-        m_tOutMs = j.at("tOutMs");
-        m_vSizeRGB = Vector2i(j.at("vSizeRGB")[0].get<int>(), j.at("vSizeRGB")[1].get<int>());
-        m_vSizeD = Vector2i(j.at("vSizeD")[0].get<int>(), j.at("vSizeD")[1].get<int>());
-        m_vRangeD = Vector2f(j.at("vRangeD")[0].get<float>(), j.at("vRangeD")[1].get<float>());
-        m_dOfs = j.at("dOfs");
-        m_bRGB = j.at("bRGB");
-        m_bDepth = j.at("bDepth");
-        m_bIR = j.at("bIR");
-        m_bIMU = j.at("bIMU");
-        m_bPCL = j.at("bPCL");
-        m_bPCLRGB = j.at("bPCLRGB");
-        m_bAlign = j.at("bAlign");
-        m_bDecimation = j.at("bDecimation");
-        m_bSpatial = j.at("bSpatial");
-        m_bTemporal = j.at("bTemporal");
-        m_bHoleFilling = j.at("bHoleFilling");
-        m_bThreshold = j.at("bThreshold");
-        m_sensorOptions = j.at("sensorOptions");
+        m_sn = config.at("sn").get<string>();
+        m_devFPS = config.at("devFPS");
+        m_devFPSD = config.at("devFPSD");
+        m_accelFPS = config.at("accelFPS");
+        m_gyroFPS = config.at("gyroFPS");
+        m_tOutMs = config.at("tOutMs");
+        m_vSizeRGB = Vector2i(config.at("vSizeRGB")[0].get<int>(), config.at("vSizeRGB")[1].get<int>());
+        m_vSizeD = Vector2i(config.at("vSizeD")[0].get<int>(), config.at("vSizeD")[1].get<int>());
+        m_vRangeD = Vector2f(config.at("vRangeD")[0].get<float>(), config.at("vRangeD")[1].get<float>());
+        m_dOfs = config.at("dOfs");
+        m_bRGB = config.at("bRGB");
+        m_bDepth = config.at("bDepth");
+        m_bIR = config.at("bIR");
+        m_bIMU = config.at("bIMU");
+        m_bPCL = config.at("bPCL");
+        m_bPCLRGB = config.at("bPCLRGB");
+        m_bAlign = config.at("bAlign");
+        m_bDecimation = config.at("bDecimation");
+        m_bSpatial = config.at("bSpatial");
+        m_bTemporal = config.at("bTemporal");
+        m_bHoleFilling = config.at("bHoleFilling");
+        m_bThreshold = config.at("bThreshold");
+        m_sensorOptions = config.at("sensorOptions");
         std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-        const bool enablePreview = j.at("bIMUPreview");
+        const bool enablePreview = config.at("bIMUPreview");
         if (enablePreview && !m_bIMUPreview)
         {
             m_bIMUPreview = true;
@@ -820,10 +820,10 @@ namespace kai
                 }
             }
             std::stable_sort(keys.begin(), keys.end(),
-                [&domain](const string &a, const string &b)
+                [&domain](const string &left, const string &right)
                 {
-                    return optionPriority(a, domain.value()[a]) <
-                                        optionPriority(b, domain.value()[b]);
+                    return optionPriority(left, domain.value()[left]) <
+                                        optionPriority(right, domain.value()[right]);
                 });
             for (const auto &key : keys)
             {
@@ -837,9 +837,9 @@ namespace kai
                     realsense::setOption(target->second, realsense::optionId(key),
                                          domain.value()[key]);
                 }
-                catch (const std::exception &e)
+                catch (const std::exception &cause)
                 {
-                    throw std::runtime_error(domain.key() + "." + key + ": " + e.what());
+                    throw std::runtime_error(domain.key() + "." + key + ": " + cause.what());
                 }
             }
         }
@@ -868,7 +868,7 @@ namespace kai
         {
             if (auto motion = frame.as<rs2::motion_frame>())
             {
-                const auto v = motion.get_motion_data();
+                const auto sample = motion.get_motion_data();
                 const uint64_t stamp = frameNs(motion);
                 if (motion.get_profile().stream_type() == RS2_STREAM_ACCEL)
                 {
@@ -876,12 +876,12 @@ namespace kai
                     ++m_nAccel;
                     if (m_pIMUout)
                     {
-                        m_pIMUout->addAcc({v.x, v.y, v.z}, stamp);
+                        m_pIMUout->addAcc({sample.x, sample.y, sample.z}, stamp);
                     }
                     std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
                     if (m_bIMUPreview)
                     {
-                        m_imuPreview.addAcc({v.x, v.y, v.z}, stamp);
+                        m_imuPreview.addAcc({sample.x, sample.y, sample.z}, stamp);
                     }
                 }
                 else if (motion.get_profile().stream_type() == RS2_STREAM_GYRO)
@@ -890,12 +890,12 @@ namespace kai
                     ++m_nGyro;
                     if (m_pIMUout)
                     {
-                        m_pIMUout->addGyro({v.x, v.y, v.z}, stamp);
+                        m_pIMUout->addGyro({sample.x, sample.y, sample.z}, stamp);
                     }
                     std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
                     if (m_bIMUPreview)
                     {
-                        m_imuPreview.addGyro({v.x, v.y, v.z}, stamp);
+                        m_imuPreview.addGyro({sample.x, sample.y, sample.z}, stamp);
                     }
                 }
             }
@@ -906,9 +906,9 @@ namespace kai
                 m_frames.enqueue(std::move(frames));
             }
         }
-        catch (const std::exception &e)
+        catch (const std::exception &cause)
         {
-            LOG_E(string("RealSense callback: ") + e.what());
+            LOG_E(string("RealSense callback: ") + cause.what());
         }
     }
 
@@ -1015,32 +1015,32 @@ namespace kai
         const auto *uvs = points.get_texture_coordinates();
         vector<GEOMETRY_POINT> cloud;
         cloud.reserve(points.size());
-        for (size_t i = 0; i < points.size(); ++i)
+        for (size_t pointIdx = 0; pointIdx < points.size(); ++pointIdx)
         {
-            const auto &p = vertices[i];
-            if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) || p.z <= 0)
+            const auto &vertex = vertices[pointIdx];
+            if (!std::isfinite(vertex.x) || !std::isfinite(vertex.y) || !std::isfinite(vertex.z) || vertex.z <= 0)
             {
                 continue;
             }
-            const float z = p.z + m_dOfs;
+            const float z = vertex.z + m_dOfs;
             if (z <= 0 || z < m_vRangeD.x() || z > m_vRangeD.y())
             {
                 continue;
             }
-            Vector3f point(p.x * z / p.z, p.y * z / p.z, z);
-            Vector3f c(1, 1, 1);
+            Vector3f point(vertex.x * z / vertex.z, vertex.y * z / vertex.z, z);
+            Vector3f color(1, 1, 1);
             if (m_bPCLRGB && !rgb.empty())
             {
-                const auto &uv = uvs[i];
+                const auto &uv = uvs[pointIdx];
                 if (std::isfinite(uv.u) && std::isfinite(uv.v) && uv.u >= 0 && uv.u < 1 &&
                     uv.v >= 0 && uv.v < 1)
                 {
                     const Vec3b pixel = rgb.at<Vec3b>(static_cast<int>(uv.v * rgb.rows),
                                                       static_cast<int>(uv.u * rgb.cols));
-                    c = Vector3f(pixel[2], pixel[1], pixel[0]) / 255.0f;
+                    color = Vector3f(pixel[2], pixel[1], pixel[0]) / 255.0f;
                 }
             }
-            cloud.push_back({point, c, stamp});
+            cloud.push_back({point, color, stamp});
         }
         transformPCL(cloud);
         m_pPCLout->set(cloud, stamp);
@@ -1098,9 +1098,9 @@ namespace kai
                     {
                         processFrames(std::move(frames));
                     }
-                    catch (const std::exception &e)
+                    catch (const std::exception &cause)
                     {
-                        LOG_E(string("RealSense processing: ") + e.what());
+                        LOG_E(string("RealSense processing: ") + cause.what());
                     }
                 }
             }

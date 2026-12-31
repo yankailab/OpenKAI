@@ -34,22 +34,22 @@ namespace kai
 
 		using FilterBase<T>::update;
 
-		T update(T v, T dT)
+		T update(T input, T dT)
 		{
-			FilterBase<T>::add(v);
+			FilterBase<T>::add(input);
 
 			if (FilterBase<T>::m_vV.size() < static_cast<size_t>(FilterBase<T>::m_nW))
 			{
-				FilterBase<T>::m_v = v;
-				return FilterBase<T>::m_v;
+				FilterBase<T>::m_output = input;
+				return FilterBase<T>::m_output;
 			}
 
-			size_t s = FilterBase<T>::m_vV.size();
-			T p = FilterBase<T>::m_vV.at(s - 2);
-			T q = FilterBase<T>::m_vV.at(s - 1);
+			size_t count = FilterBase<T>::m_vV.size();
+			T p = FilterBase<T>::m_vV.at(count - 2);
+			T q = FilterBase<T>::m_vV.at(count - 1);
 
-			FilterBase<T>::m_v = q + (q - p) * dT * m_kT;
-			return FilterBase<T>::m_v;
+			FilterBase<T>::m_output = q + (q - p) * dT * m_kT;
+			return FilterBase<T>::m_output;
 		}
 
 	protected:

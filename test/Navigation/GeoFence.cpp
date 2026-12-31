@@ -22,8 +22,8 @@ namespace
 		vector<vector<double>> result;
 		for (const auto &p : points)
 		{
-			const auto g = geo(p.x(), p.y());
-			result.push_back({g.x(), g.y()});
+			const auto position = geo(p.x(), p.y());
+			result.push_back({position.x(), position.y()});
 		}
 		return result;
 	}

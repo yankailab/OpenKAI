@@ -19,12 +19,12 @@ namespace kai
 	bool w_D2RGB::loadConfig(void)
 	{
 		IF_F(!w_RGBDBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "nHistLev", m_nHistLev);
-		jKv(j, "iHistFrom", m_iHistFrom);
-		jKv(j, "minHistD", m_minHistD);
-		jKv(j, "bMeasure", m_bMeasure);
+		jKv(config, "nHistLev", m_nHistLev);
+		jKv(config, "iHistFrom", m_iHistFrom);
+		jKv(config, "minHistD", m_minHistD);
+		jKv(config, "bMeasure", m_bMeasure);
 		m_tLastInput = 0;
 
 		return true;
@@ -34,11 +34,11 @@ namespace kai
 	{
 		IF_F(!w_RGBDBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["nHistLev"] = m_nHistLev;
-		j["iHistFrom"] = m_iHistFrom;
-		j["minHistD"] = m_minHistD;
-		j["bMeasure"] = m_bMeasure;
+		json &config = *m_pJ;
+		config["nHistLev"] = m_nHistLev;
+		config["iHistFrom"] = m_iHistFrom;
+		config["minHistD"] = m_minHistD;
+		config["bMeasure"] = m_bMeasure;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -47,11 +47,11 @@ namespace kai
 	bool w_D2RGB::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBDBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_RGBFrameDepthIn", n);
-		m_pDin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		string instanceName = "";
+		jKv(config, "d_RGBFrameDepthIn", instanceName);
+		m_pDin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pDin);
 
 		return true;
@@ -79,16 +79,16 @@ namespace kai
 			bb.y() = vRoi.y() * pM->rows;
 			bb.z() = vRoi.z() * pM->cols;
 			bb.w() = vRoi.w() * pM->rows;
-			Rect r = bb2Rect(bb);
-			rectangle(*pM, r, Scalar(128, 128, 128), 2);
+			Rect rect = bb2Rect(bb);
+			rectangle(*pM, rect, Scalar(128, 128, 128), 2);
 
-			putText(*pM, f2str(d(bb)),
-					Point(r.x + 15, r.y + 25),
+			putText(*pM, f2str(depth(bb)),
+					Point(rect.x + 15, rect.y + 25),
 					FONT_HERSHEY_SIMPLEX, 0.6, Scalar(128, 128, 128), 2);
 		}
 	}
 
-	float w_D2RGB::d(const Vector4i &bb)
+	float w_D2RGB::depth(const Vector4i &bb)
 	{
 		OPENKAI_RETURN_IF_NULL(m_pDin, -1);
 		Mat mDepth;
@@ -97,9 +97,9 @@ namespace kai
 		OPENKAI_RETURN_IF(m_nHistLev <= 0 || m_iHistFrom < 0 || m_iHistFrom >= m_nHistLev, -1);
 		OPENKAI_RETURN_IF(!m_vRangeD.allFinite() || m_vRangeD.x() >= m_vRangeD.y(), -1);
 
-		Rect r = bb2Rect(bb) & Rect(0, 0, mDepth.cols, mDepth.rows);
-		OPENKAI_RETURN_IF(r.empty(), -1);
-		Mat mRoi = mDepth(r);
+		Rect rect = bb2Rect(bb) & Rect(0, 0, mDepth.cols, mDepth.rows);
+		OPENKAI_RETURN_IF(rect.empty(), -1);
+		Mat mRoi = mDepth(rect);
 		Vector2f vRangeD = m_vRangeD;
 		vector<int> vHistLev = {m_nHistLev};
 		vector<float> vRange = {vRangeD.x(), vRangeD.y()};

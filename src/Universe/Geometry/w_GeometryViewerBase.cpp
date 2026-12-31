@@ -20,27 +20,27 @@ namespace kai
 	bool w_GeometryViewerBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv<int>(j, "vWinSize", m_vWinSize);
-		jKv(j, "bFullScreen", m_bFullScreen);
+		jKv<int>(config, "vWinSize", m_vWinSize);
+		jKv(config, "bFullScreen", m_bFullScreen);
 
-		jKv(j, "camProjType", m_camProj.m_type);
-		jKv(j, "camFov", m_camProj.m_fov);
-		jKv<float>(j, "vCamLR", m_camProj.m_vLR);
-		jKv<float>(j, "vCamBT", m_camProj.m_vBT);
-		jKv<float>(j, "vCamNF", m_camProj.m_vNF);
+		jKv(config, "camProjType", m_camProj.m_type);
+		jKv(config, "camFov", m_camProj.m_fov);
+		jKv<float>(config, "vCamLR", m_camProj.m_vLR);
+		jKv<float>(config, "vCamBT", m_camProj.m_vBT);
+		jKv<float>(config, "vCamNF", m_camProj.m_vNF);
 
-		jKv<float>(j, "vCamLookAt", m_camPose.m_vLookAt);
-		jKv<float>(j, "vCamEye", m_camPose.m_vEye);
-		jKv<float>(j, "vCamUp", m_camPose.m_vUp);
+		jKv<float>(config, "vCamLookAt", m_camPose.m_vLookAt);
+		jKv<float>(config, "vCamEye", m_camPose.m_vEye);
+		jKv<float>(config, "vCamUp", m_camPose.m_vUp);
 		m_camPoseDefault = m_camPose;
 
-		jKv<float>(j, "vCoR", m_vCoR);
-		jKv(j, "dTexpire", m_dTexpire);
+		jKv<float>(config, "vCoR", m_vCoR);
+		jKv(config, "dTexpire", m_dTexpire);
 
-		jKv(j, "nPbuf", m_nPbuf);
-		jKv(j, "nLbuf", m_nLbuf);
+		jKv(config, "nPbuf", m_nPbuf);
+		jKv(config, "nLbuf", m_nLbuf);
 
 		IF_Le_F(m_nPbuf < 0 || m_nLbuf < 0, "Negative geometry rendering limit");
 
@@ -51,22 +51,22 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["vWinSize"] = {m_vWinSize.x(), m_vWinSize.y()};
-		j["bFullScreen"] = m_bFullScreen;
-		j["camProjType"] = m_camProj.m_type;
-		j["camFov"] = m_camProj.m_fov;
-		j["vCamLR"] = {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()};
-		j["vCamBT"] = {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()};
-		j["vCamNF"] = {m_camProj.m_vNF.x(), m_camProj.m_vNF.y()};
-		j["vCamLookAt"] = {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(),
+		json &config = *m_pJ;
+		config["vWinSize"] = {m_vWinSize.x(), m_vWinSize.y()};
+		config["bFullScreen"] = m_bFullScreen;
+		config["camProjType"] = m_camProj.m_type;
+		config["camFov"] = m_camProj.m_fov;
+		config["vCamLR"] = {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()};
+		config["vCamBT"] = {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()};
+		config["vCamNF"] = {m_camProj.m_vNF.x(), m_camProj.m_vNF.y()};
+		config["vCamLookAt"] = {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(),
 		                   m_camPose.m_vLookAt.z()};
-		j["vCamEye"] = {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()};
-		j["vCamUp"] = {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()};
-		j["vCoR"] = {m_vCoR.x(), m_vCoR.y(), m_vCoR.z()};
-		j["dTexpire"] = m_dTexpire;
-		j["nPbuf"] = m_nPbuf;
-		j["nLbuf"] = m_nLbuf;
+		config["vCamEye"] = {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()};
+		config["vCamUp"] = {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()};
+		config["vCoR"] = {m_vCoR.x(), m_vCoR.y(), m_vCoR.z()};
+		config["dTexpire"] = m_dTexpire;
+		config["nPbuf"] = m_nPbuf;
+		config["nLbuf"] = m_nLbuf;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

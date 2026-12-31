@@ -50,21 +50,21 @@ namespace kai
 	{
 		IF_F(!octgridValidCellID(id, maxLevel));
 		const unsigned depth = octgridCellDepth(id);
-		std::array<double, 3> c = {origin[0], origin[1], origin[2]};
-		std::array<double, 3> s = {rootSize[0], rootSize[1], rootSize[2]};
+		std::array<double, 3> cellCenter = {origin[0], origin[1], origin[2]};
+		std::array<double, 3> cellSize = {rootSize[0], rootSize[1], rootSize[2]};
 		for (unsigned level = 0; level < depth; ++level)
 		{
 			const unsigned child = octgridCellChild(id, level);
 			for (unsigned axis = 0; axis < 3; ++axis)
 			{
-				c[axis] += s[axis] * ((child & (4 >> axis)) ? 0.25 : -0.25);
-				s[axis] *= 0.5;
+				cellCenter[axis] += cellSize[axis] * ((child & (4 >> axis)) ? 0.25 : -0.25);
+				cellSize[axis] *= 0.5;
 			}
 		}
 		for (unsigned axis = 0; axis < 3; ++axis)
 		{
-			center[axis] = static_cast<float>(c[axis]);
-			size[axis] = static_cast<float>(s[axis]);
+			center[axis] = static_cast<float>(cellCenter[axis]);
+			size[axis] = static_cast<float>(cellSize[axis]);
 		}
 		return true;
 	}
@@ -80,10 +80,10 @@ namespace kai
 	bool w_OctreeGridBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
-		jKv<float>(j, "vPorigin", m_vPorigin);
-		jKv<float>(j, "vRootCellSize", m_vRootCellSize);
-		jKv(j, "nMaxLevel", m_nMaxLevel);
+		const json &config = *m_pJ;
+		jKv<float>(config, "vPorigin", m_vPorigin);
+		jKv<float>(config, "vRootCellSize", m_vRootCellSize);
+		jKv(config, "nMaxLevel", m_nMaxLevel);
 
 		IF_Le_F(m_nMaxLevel < 0 || m_nMaxLevel > kOctGridMaxLevel,
 		        "Invalid nMaxLevel: " + i2str(m_nMaxLevel));
@@ -98,10 +98,10 @@ namespace kai
 	bool w_OctreeGridBase::saveConfig(bool bExport)
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
-		json &j = *m_pJ;
-		j["vPorigin"] = {m_vPorigin.x(), m_vPorigin.y(), m_vPorigin.z()};
-		j["vRootCellSize"] = {m_vRootCellSize.x(), m_vRootCellSize.y(), m_vRootCellSize.z()};
-		j["nMaxLevel"] = m_nMaxLevel;
+		json &config = *m_pJ;
+		config["vPorigin"] = {m_vPorigin.x(), m_vPorigin.y(), m_vPorigin.z()};
+		config["vRootCellSize"] = {m_vRootCellSize.x(), m_vRootCellSize.y(), m_vRootCellSize.z()};
+		config["nMaxLevel"] = m_nMaxLevel;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

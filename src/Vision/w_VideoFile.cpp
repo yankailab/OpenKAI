@@ -18,9 +18,9 @@ namespace kai
 	bool w_VideoFile::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "videoFile", m_videoFile);
+		jKv(config, "videoFile", m_videoFile);
 
 		return true;
 	}
@@ -29,8 +29,8 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["videoFile"] = m_videoFile;
+		json &config = *m_pJ;
+		config["videoFile"] = m_videoFile;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

@@ -23,7 +23,7 @@ namespace kai
 		virtual bool check(void) override;
 		virtual void console(void *pConsole) override;
 
-		virtual bool sendJson(const json &j);
+		virtual bool sendJson(const json &message);
 
 	protected:
 		virtual void send(void) override;
@@ -32,7 +32,7 @@ namespace kai
 		virtual bool recvJson(string *pStr);
 		virtual void handleJson(const string &str);
 		virtual void md5(const string &str, string *pDigest);
-		virtual bool str2JSON(const string &str, json &j);
+		virtual bool str2JSON(const string &str, json &node);
 
 	private:
 		void updateW(void);

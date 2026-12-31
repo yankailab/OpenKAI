@@ -48,11 +48,11 @@ namespace kai
 			m_nRecv = 0;
 		}
 
-		bool input(uint8_t b)
+		bool input(uint8_t byte)
 		{
 			if (m_nB > 0)
 			{
-				m_pB[m_nB++] = b;
+				m_pB[m_nB++] = byte;
 
 				if (m_nB == 3)
 				{
@@ -69,9 +69,9 @@ namespace kai
 					return true;
 				}
 			}
-			else if (b == kRTCMBegin)
+			else if (byte == kRTCMBegin)
 			{
-				m_pB[0] = b;
+				m_pB[0] = byte;
 				m_nB = 1;
 				m_nPayload = 0;
 			}
@@ -79,27 +79,27 @@ namespace kai
 			return false;
 		}
 
-		bool operator==(const RTCM_MSG &m)
+		bool operator==(const RTCM_MSG &message)
 		{
-			IF_F(m_msgID != m.m_msgID);
-			IF_F(m_nPayload != m.m_nPayload);
-			IF_F(m_nB != m.m_nB);
+			IF_F(m_msgID != message.m_msgID);
+			IF_F(m_nPayload != message.m_nPayload);
+			IF_F(m_nB != message.m_nB);
 
 			for (int i = 0; i < m_nB; i++)
 			{
-				IF_F(m_pB[i] != m.m_pB[i]);
+				IF_F(m_pB[i] != message.m_pB[i]);
 			}
 
 			return true;
 		}
 
-		bool updateTo(const RTCM_MSG &m)
+		bool updateTo(const RTCM_MSG &message)
 		{
-			IF_F(m_msgID != m.m_msgID);
+			IF_F(m_msgID != message.m_msgID);
 
-			m_nPayload = m.m_nPayload;
-			m_nB = m.m_nB;
-			memcpy(m_pB, m.m_pB, m_nB);
+			m_nPayload = message.m_nPayload;
+			m_nB = message.m_nB;
+			memcpy(m_pB, message.m_pB, m_nB);
 
 			return true;
 		}

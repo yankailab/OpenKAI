@@ -19,13 +19,13 @@ inline std::string deleteNonASCII(const char *pStr)
 		return asc;
 	}
 
-	int i = 0;
-	while (pStr[i] != 0)
+	int idx = 0;
+	while (pStr[idx] != 0)
 	{
-		char c = pStr[i++];
-		IF_CONT(c < 0);
-		IF_CONT(c >= 128);
-		asc += c;
+		char ch = pStr[idx++];
+		IF_CONT(ch < 0);
+		IF_CONT(ch >= 128);
+		asc += ch;
 	}
 	return asc;
 }
@@ -38,13 +38,13 @@ inline std::string deleteNonNumber(const char *pStr)
 		return asc;
 	}
 
-	int i = 0;
-	while (pStr[i] != 0)
+	int idx = 0;
+	while (pStr[idx] != 0)
 	{
-		char c = pStr[i++];
-		IF_CONT(c < 48);
-		IF_CONT(c > 57);
-		asc += c;
+		char ch = pStr[idx++];
+		IF_CONT(ch < 48);
+		IF_CONT(ch > 57);
+		asc += ch;
 	}
 	return asc;
 }
@@ -81,47 +81,47 @@ inline std::string getFileExt(std::string &file)
 
 constexpr int kUtilBufferSize = 64;
 
-inline std::string i2str(int v)
+inline std::string i2str(int value)
 {
 	char buf[kUtilBufferSize];
-	snprintf(buf, kUtilBufferSize, "%d", v);
+	snprintf(buf, kUtilBufferSize, "%d", value);
 	return std::string(buf);
 }
 
-inline std::string li2str(long v)
+inline std::string li2str(long value)
 {
 	char buf[kUtilBufferSize];
-	snprintf(buf, kUtilBufferSize, "%ld", v);
+	snprintf(buf, kUtilBufferSize, "%ld", value);
 	return std::string(buf);
 }
 
-inline std::string f2str(float v)
+inline std::string f2str(float value)
 {
 	char buf[kUtilBufferSize];
-	snprintf(buf, kUtilBufferSize, "%.3f", v);
+	snprintf(buf, kUtilBufferSize, "%.3f", value);
 	return std::string(buf);
 }
 
-inline std::string f2str(float v, int nDigit)
+inline std::string f2str(float value, int nDigit)
 {
 	char buf[kUtilBufferSize];
 	std::string format = "%." + i2str(nDigit) + "f";
-	snprintf(buf, kUtilBufferSize, format.c_str(), static_cast<float>(v));
+	snprintf(buf, kUtilBufferSize, format.c_str(), static_cast<float>(value));
 	return std::string(buf);
 }
 
-inline std::string lf2str(double v)
+inline std::string lf2str(double value)
 {
 	char buf[kUtilBufferSize];
-	snprintf(buf, kUtilBufferSize, "%.3f", static_cast<double>(v));
+	snprintf(buf, kUtilBufferSize, "%.3f", static_cast<double>(value));
 	return std::string(buf);
 }
 
-inline std::string lf2str(double v, int nDigit)
+inline std::string lf2str(double value, int nDigit)
 {
 	char buf[kUtilBufferSize];
 	std::string format = "%." + i2str(nDigit) + "f";
-	snprintf(buf, kUtilBufferSize, format.c_str(), static_cast<double>(v));
+	snprintf(buf, kUtilBufferSize, format.c_str(), static_cast<double>(value));
 	return std::string(buf);
 }
 
@@ -140,19 +140,19 @@ inline void trimJson(std::string *pStr)
 	}
 }
 
-inline std::vector<std::string> splitBy(std::string str, char c)
+inline std::vector<std::string> splitBy(std::string str, char delimiter)
 {
-	std::vector<std::string> v;
+	std::vector<std::string> values;
 	std::string buf = "";
 	std::stringstream ss;
 
 	ss << str;
-	while (getline(ss, buf, c))
+	while (getline(ss, buf, delimiter))
 	{
-		v.push_back(buf);
+		values.push_back(buf);
 	}
 
-	return v;
+	return values;
 }
 
 #endif

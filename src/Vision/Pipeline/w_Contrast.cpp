@@ -18,10 +18,10 @@ namespace kai
 	bool w_Contrast::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "alpha", m_alpha);
-		jKv(j, "beta", m_beta);
+		jKv(config, "alpha", m_alpha);
+		jKv(config, "beta", m_beta);
 
 		return true;
 	}
@@ -30,9 +30,9 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["alpha"] = m_alpha;
-		j["beta"] = m_beta;
+		json &config = *m_pJ;
+		config["alpha"] = m_alpha;
+		config["beta"] = m_beta;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -41,11 +41,11 @@ namespace kai
 	bool w_Contrast::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		string instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pRGBin);
 
 		return true;

@@ -17,63 +17,63 @@ namespace kai
 		// One field list drives JSON persistence, validation and the browser schema.
 		// Function pointers (hot-plug callback/user data) stay in C++ only.
 		template <typename F>
-		void visitScControls(ScCtrl &c, F f)
+		void visitScControls(ScCtrl &control, F visitor)
 		{
-			const char *ip = reinterpret_cast<const char *>(c.m_timeSync.ip);
-			string ntpIP(ip, strnlen(ip, sizeof(c.m_timeSync.ip)));
-			f("scScanTime", c.m_tScan, "Streams and point cloud");
-			f("scPixelFormat", c.m_pixelFormat, "Streams and point cloud");
-			f("scFrameRate", c.m_frameRate, "Streams and point cloud");
-			f("scToFWidth", c.m_resolutionToF.width, "Streams and point cloud");
-			f("scToFHeight", c.m_resolutionToF.height, "Streams and point cloud");
-			f("scColorWidth", c.m_resolutionRGB.width, "Streams and point cloud");
-			f("scColorHeight", c.m_resolutionRGB.height, "Streams and point cloud");
-			f("scTransformColorToDepth", c.m_bTransformRGBToDepth, "Streams and point cloud");
-			f("scTransformDepthToColor", c.m_bTransformDepthToRGB, "Streams and point cloud");
-			f("scWorkMode", c.m_workMode, "Trigger");
-			f("scSoftwareTriggerFrameCount", c.m_softwareTriggerFrameCount, "Trigger");
-			f("scHWTriggerWidth", c.m_hwTrigger.width, "Trigger");
-			f("scHWTriggerInterval", c.m_hwTrigger.interval, "Trigger");
-			f("scHWTriggerPolarity", c.m_hwTrigger.polarity, "Trigger");
-			f("scAutoExposureToF", c.m_bAutoExposureToF, "ToF exposure");
-			f("scExposureTimeToF", c.m_tExposureToF, "ToF exposure");
-			f("scHDR", c.m_bHDR, "ToF exposure");
-			f("scHDRExposureTimes", c.m_tExposureHDR, "ToF exposure");
-			f("scWDR", c.m_bWDR, "ToF exposure");
-			f("scWDRExposureTimes", c.m_tExposureWDR, "ToF exposure");
-			f("scAutoExposureRGB", c.m_bAutoExposureRGB, "Color");
-			f("scExposureTimeRGB", c.m_tExposureRGB, "Color");
-			f("scColorGain", c.m_gainRGB, "Color");
-			f("scColorAECMaxExposureTime", c.m_tAECMaxExposureRGB, "Color");
-			f("scColorAECROIX", c.m_aecROIRGBOrigin.x, "Color");
-			f("scColorAECROIY", c.m_aecROIRGBOrigin.y, "Color");
-			f("scColorAECROIWidth", c.m_aecROIRGBSize.width, "Color");
-			f("scColorAECROIHeight", c.m_aecROIRGBSize.height, "Color");
-			f("scTimeFilterEnabled", c.m_timeFilter.enable, "Filters and IR");
-			f("scTimeFilterThreshold", c.m_timeFilter.threshold, "Filters and IR");
-			f("scConfidenceFilterEnabled", c.m_confidenceFilter.enable, "Filters and IR");
-			f("scConfidenceFilterThreshold", c.m_confidenceFilter.threshold, "Filters and IR");
-			f("scFlyingPixelFilterEnabled", c.m_flyingPixelFilter.enable, "Filters and IR");
-			f("scFlyingPixelFilterThreshold", c.m_flyingPixelFilter.threshold, "Filters and IR");
-			f("scFillHoleEnabled", c.m_bFillHole, "Filters and IR");
-			f("scSpatialFilterEnabled", c.m_bSpatialFilter, "Filters and IR");
-			f("scIRGMMGain", c.m_irGMMGain, "Filters and IR");
-			f("scIRGMMCorrectionEnabled", c.m_irGMMCorrection.enable, "Filters and IR");
-			f("scIRGMMCorrectionThreshold", c.m_irGMMCorrection.threshold, "Filters and IR");
-			f("scDHCPEnabled", c.m_bDHCP, "Network and time");
-			f("scDeviceIPAddr", c.m_deviceIPAddr, "Network and time");
-			f("scDeviceSubnetMask", c.m_deviceSubnetMask, "Network and time");
-			f("scTimeSyncMode", c.m_timeSync.flag, "Network and time");
-			f("scNTPServerIP", ntpIP, "Network and time");
-			f("scAIModuleEnabled", c.m_bAIModule, "AI module");
-			f("scAIModuleWorkMode", c.m_aiWorkMode, "AI module");
-			f("scAIModuleParams", c.m_aiParams, "AI module");
-			f("scAIModuleInputFrames", c.m_aiInputFrames, "AI module");
-			f("scAIModulePreviewFrames", c.m_aiPreviewFrames, "AI module");
-			f("scParamsJsonFile", c.m_paramsJsonFile, "SDK preset");
-			memset(c.m_timeSync.ip, 0, sizeof(c.m_timeSync.ip));
-			memcpy(c.m_timeSync.ip, ntpIP.data(),
-			       std::min(ntpIP.size(), sizeof(c.m_timeSync.ip) - 1));
+			const char *ip = reinterpret_cast<const char *>(control.m_timeSync.ip);
+			string ntpIP(ip, strnlen(ip, sizeof(control.m_timeSync.ip)));
+			visitor("scScanTime", control.m_tScan, "Streams and point cloud");
+			visitor("scPixelFormat", control.m_pixelFormat, "Streams and point cloud");
+			visitor("scFrameRate", control.m_frameRate, "Streams and point cloud");
+			visitor("scToFWidth", control.m_resolutionToF.width, "Streams and point cloud");
+			visitor("scToFHeight", control.m_resolutionToF.height, "Streams and point cloud");
+			visitor("scColorWidth", control.m_resolutionRGB.width, "Streams and point cloud");
+			visitor("scColorHeight", control.m_resolutionRGB.height, "Streams and point cloud");
+			visitor("scTransformColorToDepth", control.m_bTransformRGBToDepth, "Streams and point cloud");
+			visitor("scTransformDepthToColor", control.m_bTransformDepthToRGB, "Streams and point cloud");
+			visitor("scWorkMode", control.m_workMode, "Trigger");
+			visitor("scSoftwareTriggerFrameCount", control.m_softwareTriggerFrameCount, "Trigger");
+			visitor("scHWTriggerWidth", control.m_hwTrigger.width, "Trigger");
+			visitor("scHWTriggerInterval", control.m_hwTrigger.interval, "Trigger");
+			visitor("scHWTriggerPolarity", control.m_hwTrigger.polarity, "Trigger");
+			visitor("scAutoExposureToF", control.m_bAutoExposureToF, "ToF exposure");
+			visitor("scExposureTimeToF", control.m_tExposureToF, "ToF exposure");
+			visitor("scHDR", control.m_bHDR, "ToF exposure");
+			visitor("scHDRExposureTimes", control.m_tExposureHDR, "ToF exposure");
+			visitor("scWDR", control.m_bWDR, "ToF exposure");
+			visitor("scWDRExposureTimes", control.m_tExposureWDR, "ToF exposure");
+			visitor("scAutoExposureRGB", control.m_bAutoExposureRGB, "Color");
+			visitor("scExposureTimeRGB", control.m_tExposureRGB, "Color");
+			visitor("scColorGain", control.m_gainRGB, "Color");
+			visitor("scColorAECMaxExposureTime", control.m_tAECMaxExposureRGB, "Color");
+			visitor("scColorAECROIX", control.m_aecROIRGBOrigin.x, "Color");
+			visitor("scColorAECROIY", control.m_aecROIRGBOrigin.y, "Color");
+			visitor("scColorAECROIWidth", control.m_aecROIRGBSize.width, "Color");
+			visitor("scColorAECROIHeight", control.m_aecROIRGBSize.height, "Color");
+			visitor("scTimeFilterEnabled", control.m_timeFilter.enable, "Filters and IR");
+			visitor("scTimeFilterThreshold", control.m_timeFilter.threshold, "Filters and IR");
+			visitor("scConfidenceFilterEnabled", control.m_confidenceFilter.enable, "Filters and IR");
+			visitor("scConfidenceFilterThreshold", control.m_confidenceFilter.threshold, "Filters and IR");
+			visitor("scFlyingPixelFilterEnabled", control.m_flyingPixelFilter.enable, "Filters and IR");
+			visitor("scFlyingPixelFilterThreshold", control.m_flyingPixelFilter.threshold, "Filters and IR");
+			visitor("scFillHoleEnabled", control.m_bFillHole, "Filters and IR");
+			visitor("scSpatialFilterEnabled", control.m_bSpatialFilter, "Filters and IR");
+			visitor("scIRGMMGain", control.m_irGMMGain, "Filters and IR");
+			visitor("scIRGMMCorrectionEnabled", control.m_irGMMCorrection.enable, "Filters and IR");
+			visitor("scIRGMMCorrectionThreshold", control.m_irGMMCorrection.threshold, "Filters and IR");
+			visitor("scDHCPEnabled", control.m_bDHCP, "Network and time");
+			visitor("scDeviceIPAddr", control.m_deviceIPAddr, "Network and time");
+			visitor("scDeviceSubnetMask", control.m_deviceSubnetMask, "Network and time");
+			visitor("scTimeSyncMode", control.m_timeSync.flag, "Network and time");
+			visitor("scNTPServerIP", ntpIP, "Network and time");
+			visitor("scAIModuleEnabled", control.m_bAIModule, "AI module");
+			visitor("scAIModuleWorkMode", control.m_aiWorkMode, "AI module");
+			visitor("scAIModuleParams", control.m_aiParams, "AI module");
+			visitor("scAIModuleInputFrames", control.m_aiInputFrames, "AI module");
+			visitor("scAIModulePreviewFrames", control.m_aiPreviewFrames, "AI module");
+			visitor("scParamsJsonFile", control.m_paramsJsonFile, "SDK preset");
+			memset(control.m_timeSync.ip, 0, sizeof(control.m_timeSync.ip));
+			memcpy(control.m_timeSync.ip, ntpIP.data(),
+			       std::min(ntpIP.size(), sizeof(control.m_timeSync.ip) - 1));
 		}
 
 		template <typename T>
@@ -111,99 +111,99 @@ namespace kai
 			{
 				spec["type"] = "pairs";
 			}
-			const string k(key);
-			if (k == "scTimeFilterThreshold")
+			const string controlKey(key);
+			if (controlKey == "scTimeFilterThreshold")
 			{
 				spec["min"] = 1;
 				spec["max"] = 6;
 			}
-			if (k == "scConfidenceFilterThreshold" || k == "scIRGMMCorrectionThreshold")
+			if (controlKey == "scConfidenceFilterThreshold" || controlKey == "scIRGMMCorrectionThreshold")
 			{
 				spec["min"] = 1;
 				spec["max"] = 100;
 			}
-			if (k == "scFlyingPixelFilterThreshold")
+			if (controlKey == "scFlyingPixelFilterThreshold")
 			{
 				spec["min"] = 1;
 				spec["max"] = 16;
 			}
-			if (k == "scSoftwareTriggerFrameCount")
+			if (controlKey == "scSoftwareTriggerFrameCount")
 			{
 				spec["min"] = 1;
 				spec["max"] = 10;
 			}
-			if (k == "scHWTriggerPolarity")
+			if (controlKey == "scHWTriggerPolarity")
 			{
 				spec["max"] = 1;
 			}
-			if (k == "scTimeSyncMode")
+			if (controlKey == "scTimeSyncMode")
 			{
 				spec["max"] = 2;
 			}
-			if (k == "scPixelFormat")
+			if (controlKey == "scPixelFormat")
 			{
 				spec["min"] = 3;
 				spec["max"] = 6;
 				spec["hint"] = "3: RGB JPEG, 4: BGR JPEG, 5: RGB, 6: BGR";
 			}
-			if (k == "scWorkMode")
+			if (controlKey == "scWorkMode")
 			{
 				spec["hint"] = "0: active, 1: hardware trigger, 2: software trigger";
 			}
-			if (k == "scAIModuleWorkMode")
+			if (controlKey == "scAIModuleWorkMode")
 			{
 				spec["hint"] = "0: continuous, 1: single run, 2: single report";
 			}
-			if (k == "scTimeSyncMode")
+			if (controlKey == "scTimeSyncMode")
 			{
 				spec["hint"] = "0: off, 1: NTP, 2: PTP";
 			}
-			if (k == "scFrameRate" || k == "scScanTime" || k.find("ExposureTime") != string::npos ||
-			    k == "scToFWidth" || k == "scToFHeight" || k == "scColorWidth" ||
-			    k == "scColorHeight" ||
-				k == "scColorAECROIWidth" || k == "scColorAECROIHeight")
+			if (controlKey == "scFrameRate" || controlKey == "scScanTime" || controlKey.find("ExposureTime") != string::npos ||
+			    controlKey == "scToFWidth" || controlKey == "scToFHeight" || controlKey == "scColorWidth" ||
+			    controlKey == "scColorHeight" ||
+				controlKey == "scColorAECROIWidth" || controlKey == "scColorAECROIHeight")
 			{
 				spec["min"] = 1;
 			}
-			if (k == "scDeviceIPAddr" || k == "scDeviceSubnetMask" || k == "scNTPServerIP")
+			if (controlKey == "scDeviceIPAddr" || controlKey == "scDeviceSubnetMask" || controlKey == "scNTPServerIP")
 			{
 				spec["maxLength"] = 15;
 			}
-			if (k == "scParamsJsonFile")
+			if (controlKey == "scParamsJsonFile")
 			{
 				spec["hint"] =
 				    "Optional SDK preset path on the backend; applied before explicit controls.";
 			}
-			if (k == "scHDRExposureTimes" || k == "scWDRExposureTimes")
+			if (controlKey == "scHDRExposureTimes" || controlKey == "scWDRExposureTimes")
 			{
 				spec["example"] = json::array({json::array({0, 4000}), json::array({1, 1000})});
 				spec["hint"] = "JSON pairs [frame index, exposure in microseconds].";
 			}
-			if (k == "scAIModuleParams")
+			if (controlKey == "scAIModuleParams")
 			{
 				spec["example"] = json::array({json::array({0, json::array({1, 2})})});
 				spec["hint"] = "JSON pairs [parameter ID, byte array]; IDs depend on the camera.";
 			}
-			if (k == "scAIModuleInputFrames" || k == "scAIModulePreviewFrames")
+			if (controlKey == "scAIModuleInputFrames" || controlKey == "scAIModulePreviewFrames")
 			{
 				spec["example"] = json::array({json::array({0, true})});
 				spec["hint"] =
 				    "JSON pairs [frame type, enabled]. Types: 0 depth, 1 IR, 3 color, 4 aligned color, 5 aligned depth.";
 			}
-			if (k == "scFrameRate" || k == "scWorkMode" || k == "scPixelFormat" ||
-			    k == "scToFWidth" || k == "scToFHeight" || k == "scColorWidth" ||
-			    k == "scColorHeight" ||
-				k == "scTransformColorToDepth" ||
-			    k == "scTransformDepthToColor" || k == "scParamsJsonFile")
+			if (controlKey == "scFrameRate" || controlKey == "scWorkMode" || controlKey == "scPixelFormat" ||
+			    controlKey == "scToFWidth" || controlKey == "scToFHeight" || controlKey == "scColorWidth" ||
+			    controlKey == "scColorHeight" ||
+				controlKey == "scTransformColorToDepth" ||
+			    controlKey == "scTransformDepthToColor" || controlKey == "scParamsJsonFile")
 			{
 				spec["restart"] = true;
 			}
 			return spec;
 		}
 
-		bool scInteger(const json &v, double low, double high)
+		bool scInteger(const json &value, double low, double high)
 		{
-			return v.is_number_integer() && v.get<double>() >= low && v.get<double>() <= high;
+			return value.is_number_integer() && value.get<double>() >= low && value.get<double>() <= high;
 		}
 
 		static uint32_t moduleIndexLimit(bool bytes, bool frames)
@@ -215,30 +215,30 @@ namespace kai
 			return frames ? 5 : UINT8_MAX;
 		}
 
-		void validateScValue(const json &v, const json &spec)
+		void validateScValue(const json &settingValue, const json &spec)
 		{
 			const string type = spec["type"];
 			const string key = spec["key"];
 			bool valid = false;
 			if (type == "bool")
 			{
-				valid = v.is_boolean();
+				valid = settingValue.is_boolean();
 			}
 			else if (type == "int")
 			{
-				valid = scInteger(v, spec["min"].get<double>(), spec["max"].get<double>());
+				valid = scInteger(settingValue, spec["min"].get<double>(), spec["max"].get<double>());
 			}
 			else if (type == "float")
 			{
-				valid = v.is_number() && std::isfinite(v.get<double>()) && v >= spec["min"] &&
-				        v <= spec["max"];
+				valid = settingValue.is_number() && std::isfinite(settingValue.get<double>()) && settingValue >= spec["min"] &&
+				        settingValue <= spec["max"];
 			}
 			else if (type == "string")
 			{
-				valid = v.is_string();
+				valid = settingValue.is_string();
 				if (valid)
 				{
-					const auto &text = v.get_ref<const string &>();
+					const auto &text = settingValue.get_ref<const string &>();
 					valid = text.find('\0') == string::npos &&
 					        text.size() <= spec.value("maxLength", static_cast<size_t>(4096));
 					if (valid && spec.contains("maxLength") && !text.empty())
@@ -250,11 +250,11 @@ namespace kai
 			}
 			else if (type == "pairs")
 			{
-				valid = v.is_array();
+				valid = settingValue.is_array();
 				std::set<uint32_t> seen;
 				if (valid)
 				{
-					for (const auto &pair : v)
+					for (const auto &pair : settingValue)
 					{
 						const bool bytes = key == "scAIModuleParams";
 						const bool frames =
@@ -451,27 +451,27 @@ namespace kai
 	bool w_Scepter::loadConfig(void)
 	{
 		IF_F(!w_RGBDBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		json startup = json::object();
 		for (const auto &spec : controlSchema())
 		{
 			const string key = spec["key"];
-			auto it = j.find(key);
-			if (it != j.end())
+			auto it = config.find(key);
+			if (it != config.end())
 			{
 				startup[key] = *it;
 			}
 		}
 
 		// Explicit sc options take precedence over the common RGBD settings.
-		if (const json *pJthread = jK(j, "thread"))
+		if (const json *pJthread = jK(config, "thread"))
 		{
 			jKv(*pJthread, "fps", m_scCtrl.m_frameRate);
 		}
 		m_scCtrl.m_resolutionToF = {static_cast<uint16_t>(m_vSizeD.x()),
 		                            static_cast<uint16_t>(m_vSizeD.y())};
-		if (!j.contains("vSizeD"))
+		if (!config.contains("vSizeD"))
 		{
 			m_scCtrl.m_resolutionToF = {640, 480};
 		}
@@ -519,15 +519,15 @@ namespace kai
 		return this->w_RGBDBase::check();
 	}
 
-	void w_Scepter::jsonCmd(const json &j, void *pJSONBase)
+	void w_Scepter::jsonCmd(const json &request, void *pJSONBase)
 	{
 		auto *transport = static_cast<w_JSONBase *>(pJSONBase);
-		if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+		if (!transport || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
 		{
 			return;
 		}
 
-		const string cmd = j["cmd"].get<string>();
+		const string cmd = request["cmd"].get<string>();
 		if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig")
 		{
 			return;
@@ -535,9 +535,9 @@ namespace kai
 
 		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
 
-		if (j.contains("requestId"))
+		if (request.contains("requestId"))
 		{
-			reply["requestId"] = j["requestId"];
+			reply["requestId"] = request["requestId"];
 		}
 		{
 			auto lock = lockScForWork();
@@ -546,7 +546,7 @@ namespace kai
 				if (cmd == "setConfig")
 				{
 					json errors;
-					reply["bSuccess"] = applyConfig(j.value("config", json()), true, errors);
+					reply["bSuccess"] = applyConfig(request.value("config", json()), true, errors);
 					reply["errors"] = errors;
 				}
 				else if (cmd == "saveConfig")
@@ -562,10 +562,10 @@ namespace kai
 					reply["schema"] = controlSchema();
 				}
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
 				reply["bSuccess"] = false;
-				reply["error"] = e.what();
+				reply["error"] = cause.what();
 			}
 			reply["config"] = configValues();
 			reply["deviceOpen"] = m_bOpened;
@@ -1114,15 +1114,15 @@ namespace kai
 
 	json w_Scepter::configValues(void)
 	{
-		json j = {{"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIR", m_bIR},
+		json config = {{"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIR", m_bIR},
 		          {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB}, {"pclStride", m_pclStride},
 		          {"pclColorMaxAgeMs", m_pclColorMaxAgeMs}, {"dScale", m_dScale}};
 		visitScControls(m_scCtrl,
-		                [&j](const char *key, auto &value, const char *)
+		                [&config](const char *key, auto &value, const char *)
 		                {
-			                j[key] = value;
+			                config[key] = value;
 		                });
-		return j;
+		return config;
 	}
 
 	json w_Scepter::controlSchema(void)
@@ -1172,9 +1172,9 @@ namespace kai
 				}
 				validateScValue(it.value(), specs[it.key()]);
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
-				errors[it.key()] = e.what();
+				errors[it.key()] = cause.what();
 			}
 		}
 		IF_F(!errors.empty());
@@ -1288,9 +1288,9 @@ namespace kai
 		// Setters cache their requested value before calling the SDK. On failure,
 		// restore that control's previous value so the browser sees accepted state.
 		const json before = configValues();
-		const ScCtrl c = requested; // callers may pass m_scCtrl itself
-		m_scCtrl = c;
-		if (!c.m_paramsJsonFile.empty() && changed.contains("scParamsJsonFile"))
+		const ScCtrl control = requested; // callers may pass m_scCtrl itself
+		m_scCtrl = control;
+		if (!control.m_paramsJsonFile.empty() && changed.contains("scParamsJsonFile"))
 		{
 			all = true;
 		}
@@ -1323,207 +1323,207 @@ namespace kai
 			applyIndexedControls(all, selectedKeys, before, errors, key, active, stored,
 			                     entries, setter);
 		};
-		apply({"scParamsJsonFile"}, !c.m_paramsJsonFile.empty(),
-		      [this, &c]
+		apply({"scParamsJsonFile"}, !control.m_paramsJsonFile.empty(),
+		      [this, &control]
 		      {
-			      return setParamsByJson(c.m_paramsJsonFile);
+			      return setParamsByJson(control.m_paramsJsonFile);
 		      });
 		apply({"scFrameRate"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setFrameRate(c.m_frameRate);
+			      return setFrameRate(control.m_frameRate);
 		      });
 		apply({"scWorkMode"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setWorkMode(c.m_workMode);
+			      return setWorkMode(control.m_workMode);
 		      });
 		apply({"scSoftwareTriggerFrameCount"}, m_scCtrl.m_workMode == SC_SOFTWARE_TRIGGER_MODE,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setSoftwareTriggerParameter(c.m_softwareTriggerFrameCount);
+			      return setSoftwareTriggerParameter(control.m_softwareTriggerFrameCount);
 		      });
 		apply({"scHWTriggerWidth", "scHWTriggerInterval", "scHWTriggerPolarity"},
 		      m_scCtrl.m_workMode == SC_HARDWARE_TRIGGER_MODE,
-		      [this, &c]
+		      [this, &control]
 		      {
 			      return setInputSignalParamsForHWTrigger(
-			          c.m_hwTrigger.width, c.m_hwTrigger.interval, c.m_hwTrigger.polarity);
+			          control.m_hwTrigger.width, control.m_hwTrigger.interval, control.m_hwTrigger.polarity);
 		      });
 		apply({"scToFWidth", "scToFHeight"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setToFResolution(c.m_resolutionToF.width, c.m_resolutionToF.height);
+			      return setToFResolution(control.m_resolutionToF.width, control.m_resolutionToF.height);
 		      });
 		apply({"scColorWidth", "scColorHeight"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setColorResolution(c.m_resolutionRGB.width, c.m_resolutionRGB.height);
+			      return setColorResolution(control.m_resolutionRGB.width, control.m_resolutionRGB.height);
 		      });
 		apply({"scPixelFormat"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setColorPixelFormat(static_cast<ScPixelFormat>(c.m_pixelFormat));
+			      return setColorPixelFormat(static_cast<ScPixelFormat>(control.m_pixelFormat));
 		      });
 		apply({"scTransformColorToDepth"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setTransformColorImgToDepthSensorEnabled(c.m_bTransformRGBToDepth);
+			      return setTransformColorImgToDepthSensorEnabled(control.m_bTransformRGBToDepth);
 		      });
 		apply({"scTransformDepthToColor"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setTransformDepthImgToColorSensorEnabled(c.m_bTransformDepthToRGB);
+			      return setTransformDepthImgToColorSensorEnabled(control.m_bTransformDepthToRGB);
 		      });
-		apply({"scHDR"}, !c.m_bHDR,
+		apply({"scHDR"}, !control.m_bHDR,
 		      [this]
 		      {
 			      return setHDR(false);
 		      });
 		apply({"scAutoExposureToF"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setToFexposureControlMode(c.m_bAutoExposureToF);
+			      return setToFexposureControlMode(control.m_bAutoExposureToF);
 		      });
 		apply({"scExposureTimeToF"}, !m_scCtrl.m_bAutoExposureToF,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setToFexposureTime(c.m_tExposureToF);
+			      return setToFexposureTime(control.m_tExposureToF);
 		      });
-		apply({"scHDR"}, c.m_bHDR,
+		apply({"scHDR"}, control.m_bHDR,
 		      [this]
 		      {
 			      return setHDR(true);
 		      });
 		applyEntries("scHDRExposureTimes", m_scCtrl.m_bHDR, m_scCtrl.m_tExposureHDR,
-		             c.m_tExposureHDR,
+		             control.m_tExposureHDR,
 		             [this](auto index, const auto &value)
 		             {
 			             return setExposureTimeOfHDR(index, value);
 		             });
 		apply({"scWDR"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setWDR(c.m_bWDR);
+			      return setWDR(control.m_bWDR);
 		      });
 		applyEntries("scWDRExposureTimes", m_scCtrl.m_bWDR, m_scCtrl.m_tExposureWDR,
-		             c.m_tExposureWDR,
+		             control.m_tExposureWDR,
 		             [this](auto index, const auto &value)
 		             {
 			             return setExposureTimeOfWDR(index, value);
 		             });
 		apply({"scAutoExposureRGB"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setRGBExposureControlMode(c.m_bAutoExposureRGB);
+			      return setRGBExposureControlMode(control.m_bAutoExposureRGB);
 		      });
 		apply({"scExposureTimeRGB"}, !m_scCtrl.m_bAutoExposureRGB,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setRGBExposureTime(c.m_tExposureRGB);
+			      return setRGBExposureTime(control.m_tExposureRGB);
 		      });
 		apply({"scColorGain"}, !m_scCtrl.m_bAutoExposureRGB,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setColorGain(c.m_gainRGB);
+			      return setColorGain(control.m_gainRGB);
 		      });
 		apply({"scColorAECMaxExposureTime"}, m_scCtrl.m_bAutoExposureRGB,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setColorAECMaxExposureTime(c.m_tAECMaxExposureRGB);
+			      return setColorAECMaxExposureTime(control.m_tAECMaxExposureRGB);
 		      });
 		apply({"scColorAECROIX", "scColorAECROIY", "scColorAECROIWidth", "scColorAECROIHeight"},
 		      m_scCtrl.m_bAutoExposureRGB,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setColorAECROI(c.m_aecROIRGBOrigin.x, c.m_aecROIRGBOrigin.y,
-			                            c.m_aecROIRGBSize.width, c.m_aecROIRGBSize.height);
+			      return setColorAECROI(control.m_aecROIRGBOrigin.x, control.m_aecROIRGBOrigin.y,
+			                            control.m_aecROIRGBSize.width, control.m_aecROIRGBSize.height);
 		      });
 		apply({"scIRGMMGain"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setIRGMMGain(c.m_irGMMGain);
+			      return setIRGMMGain(control.m_irGMMGain);
 		      });
 		apply({"scIRGMMCorrectionEnabled", "scIRGMMCorrectionThreshold"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setIRGMMCorrection(c.m_irGMMCorrection.enable,
-			                                c.m_irGMMCorrection.threshold);
+			      return setIRGMMCorrection(control.m_irGMMCorrection.enable,
+			                                control.m_irGMMCorrection.threshold);
 		      });
 		apply({"scTimeFilterEnabled", "scTimeFilterThreshold"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setTimeFilter(c.m_timeFilter.enable, c.m_timeFilter.threshold);
+			      return setTimeFilter(control.m_timeFilter.enable, control.m_timeFilter.threshold);
 		      });
 		apply({"scConfidenceFilterEnabled", "scConfidenceFilterThreshold"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setConfidenceFilter(c.m_confidenceFilter.enable,
-			                                 c.m_confidenceFilter.threshold);
+			      return setConfidenceFilter(control.m_confidenceFilter.enable,
+			                                 control.m_confidenceFilter.threshold);
 		      });
 		apply({"scFlyingPixelFilterEnabled", "scFlyingPixelFilterThreshold"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setFlyingPixelFilter(c.m_flyingPixelFilter.enable,
-			                                  c.m_flyingPixelFilter.threshold);
+			      return setFlyingPixelFilter(control.m_flyingPixelFilter.enable,
+			                                  control.m_flyingPixelFilter.threshold);
 		      });
 		apply({"scFillHoleEnabled"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setFillHole(c.m_bFillHole);
+			      return setFillHole(control.m_bFillHole);
 		      });
 		apply({"scSpatialFilterEnabled"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setSpatialFilter(c.m_bSpatialFilter);
+			      return setSpatialFilter(control.m_bSpatialFilter);
 		      });
 		apply({"scTimeSyncMode", "scNTPServerIP"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setRealTimeSyncConfig(c.m_timeSync);
+			      return setRealTimeSyncConfig(control.m_timeSync);
 		      });
-		apply({"scAIModuleWorkMode"}, c.m_bAIModule,
-		      [this, &c]
+		apply({"scAIModuleWorkMode"}, control.m_bAIModule,
+		      [this, &control]
 		      {
-			      return setAIModuleWorkMode(c.m_aiWorkMode);
+			      return setAIModuleWorkMode(control.m_aiWorkMode);
 		      });
-		applyEntries("scAIModuleParams", c.m_bAIModule, m_scCtrl.m_aiParams, c.m_aiParams,
+		applyEntries("scAIModuleParams", control.m_bAIModule, m_scCtrl.m_aiParams, control.m_aiParams,
 		             [this](auto index, const auto &value)
 		             {
 			             return setAIModuleParam(index, value);
 		             });
-		applyEntries("scAIModuleInputFrames", c.m_bAIModule, m_scCtrl.m_aiInputFrames,
-		             c.m_aiInputFrames,
+		applyEntries("scAIModuleInputFrames", control.m_bAIModule, m_scCtrl.m_aiInputFrames,
+		             control.m_aiInputFrames,
 		             [this](auto index, const auto &value)
 		             {
 			             return setAIModuleInputFrameTypeEnabled(index, value);
 		             });
-		applyEntries("scAIModulePreviewFrames", c.m_bAIModule, m_scCtrl.m_aiPreviewFrames,
-		             c.m_aiPreviewFrames,
+		applyEntries("scAIModulePreviewFrames", control.m_bAIModule, m_scCtrl.m_aiPreviewFrames,
+		             control.m_aiPreviewFrames,
 		             [this](auto index, const auto &value)
 		             {
 			             return setAIModulePreviewFrameTypeEnabled(index, value);
 		             });
 		apply({"scAIModuleEnabled"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setAIModuleEnabled(c.m_bAIModule);
+			      return setAIModuleEnabled(control.m_bAIModule);
 		      });
 		// Network changes go last because they can disconnect the camera.
 		apply({"scDHCPEnabled"}, true,
-		      [this, &c]
+		      [this, &control]
 		      {
-			      return setDeviceDHCPEnabled(c.m_bDHCP);
+			      return setDeviceDHCPEnabled(control.m_bDHCP);
 		      });
-		apply({"scDeviceSubnetMask"}, !c.m_bDHCP && !c.m_deviceSubnetMask.empty(),
-		      [this, &c]
+		apply({"scDeviceSubnetMask"}, !control.m_bDHCP && !control.m_deviceSubnetMask.empty(),
+		      [this, &control]
 		      {
-			      return setDeviceSubnetMask(c.m_deviceSubnetMask);
+			      return setDeviceSubnetMask(control.m_deviceSubnetMask);
 		      });
-		apply({"scDeviceIPAddr"}, !c.m_bDHCP && !c.m_deviceIPAddr.empty(),
-		      [this, &c]
+		apply({"scDeviceIPAddr"}, !control.m_bDHCP && !control.m_deviceIPAddr.empty(),
+		      [this, &control]
 		      {
-			      return setDeviceIPAddr(c.m_deviceIPAddr);
+			      return setDeviceIPAddr(control.m_deviceIPAddr);
 		      });
 	}
 
@@ -1763,18 +1763,18 @@ namespace kai
 		{
 			for (int x = 0; x < width; x += stride)
 			{
-				const size_t k = static_cast<size_t>(y) * width + x;
-				const auto &p = frame.m_points[k];
+				const size_t pixelIdx = static_cast<size_t>(y) * width + x;
+				const auto &vertex = frame.m_points[pixelIdx];
 
 				// Keep validation and scaling scalar, as in Orbbec. Eigen expression
 				// evaluation per pixel is costly in unoptimized camera/debug builds.
-				IF_CONT(!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) ||
-				        p.z <= 0 || p.z == UINT16_MAX);
-				const Vector3f vP(p.x * scale, p.y * scale, p.z * scale);
+				IF_CONT(!std::isfinite(vertex.x) || !std::isfinite(vertex.y) || !std::isfinite(vertex.z) ||
+				        vertex.z <= 0 || vertex.z == UINT16_MAX);
+				const Vector3f vP(vertex.x * scale, vertex.y * scale, vertex.z * scale);
 				Vector3f vC(1.f, 1.f, 1.f);
 				if (!color.empty())
 				{
-					const uint8_t *pC = color.ptr<uint8_t>() + k * 3;
+					const uint8_t *pC = color.ptr<uint8_t>() + pixelIdx * 3;
 					vC = Vector3f(pC[2] * kColorScale, pC[1] * kColorScale, pC[0] * kColorScale);
 				}
 				vPCL.push_back({vP, vC, tStamp});

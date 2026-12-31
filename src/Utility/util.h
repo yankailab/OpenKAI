@@ -189,31 +189,31 @@ namespace kai
 	}
 
 	template <typename T>
-	inline T constrain(T v, T a, T b)
+	inline T constrain(T value, T boundA, T boundB)
 	{
 		T min;
 		T max;
-		if (a < b)
+		if (boundA < boundB)
 		{
-			min = a;
-			max = b;
+			min = boundA;
+			max = boundB;
 		}
 		else
 		{
-			max = a;
-			min = b;
+			max = boundA;
+			min = boundB;
 		}
 
-		if (v > max)
+		if (value > max)
 		{
-			v = max;
+			value = max;
 		}
-		else if (v < min)
+		else if (value < min)
 		{
-			v = min;
+			value = min;
 		}
 
-		return v;
+		return value;
 	}
 
 	template <typename T>
@@ -228,101 +228,101 @@ namespace kai
 		return 1 - (v & 1);
 	}
 
-	inline void packInt16(void *pB, int16_t v, bool bOrder = true)
+	inline void packInt16(void *pB, int16_t value, bool bOrder = true)
 	{
 		if (bOrder)
 		{
-			v = static_cast<int16_t>(htons(static_cast<uint16_t>(v)));
+			value = static_cast<int16_t>(htons(static_cast<uint16_t>(value)));
 		}
 
-		memcpy(pB, &v, sizeof(int16_t));
+		memcpy(pB, &value, sizeof(int16_t));
 	}
 
 	inline int16_t unpackInt16(const void *pB, bool bOrder = true)
 	{
-		int16_t v = 0;
-		memcpy(&v, pB, sizeof(int16_t));
+		int16_t value = 0;
+		memcpy(&value, pB, sizeof(int16_t));
 
 		if (bOrder)
 		{
-			v = static_cast<int16_t>(ntohs(static_cast<uint16_t>(v)));
+			value = static_cast<int16_t>(ntohs(static_cast<uint16_t>(value)));
 		}
 
-		return v;
+		return value;
 	}
 
-	inline void packUint16(void *pB, uint16_t v, bool bOrder = true)
+	inline void packUint16(void *pB, uint16_t value, bool bOrder = true)
 	{
 		if (bOrder)
 		{
-			v = htons(v);
+			value = htons(value);
 		}
 
-		memcpy(pB, &v, sizeof(uint16_t));
+		memcpy(pB, &value, sizeof(uint16_t));
 	}
 
 	inline uint16_t unpackUint16(const void *pB, bool bOrder = true)
 	{
-		uint16_t v = 0;
-		memcpy(&v, pB, sizeof(uint16_t));
+		uint16_t value = 0;
+		memcpy(&value, pB, sizeof(uint16_t));
 
 		if (bOrder)
 		{
-			v = ntohs(v);
+			value = ntohs(value);
 		}
 
-		return v;
+		return value;
 	}
 
-	inline void packInt32(void *pB, int32_t v, bool bOrder = true)
+	inline void packInt32(void *pB, int32_t value, bool bOrder = true)
 	{
 		if (bOrder)
 		{
-			v = static_cast<int32_t>(htonl(static_cast<uint32_t>(v)));
+			value = static_cast<int32_t>(htonl(static_cast<uint32_t>(value)));
 		}
 
-		memcpy(pB, &v, sizeof(int32_t));
+		memcpy(pB, &value, sizeof(int32_t));
 	}
 
 	inline int32_t unpackInt32(const void *pB, bool bOrder = true)
 	{
-		int32_t v = 0;
-		memcpy(&v, pB, sizeof(int32_t));
+		int32_t value = 0;
+		memcpy(&value, pB, sizeof(int32_t));
 
 		if (bOrder)
 		{
-			v = static_cast<int32_t>(ntohl(static_cast<uint32_t>(v)));
+			value = static_cast<int32_t>(ntohl(static_cast<uint32_t>(value)));
 		}
 
-		return v;
+		return value;
 	}
 
-	inline void packUint32(void *pB, uint32_t v, bool bOrder = true)
+	inline void packUint32(void *pB, uint32_t value, bool bOrder = true)
 	{
 		if (bOrder)
 		{
-			v = htonl(v);
+			value = htonl(value);
 		}
 
-		memcpy(pB, &v, sizeof(uint32_t));
+		memcpy(pB, &value, sizeof(uint32_t));
 	}
 
 	inline uint32_t unpackUint32(const void *pB, bool bOrder = true)
 	{
-		uint32_t v = 0;
-		memcpy(&v, pB, sizeof(uint32_t));
+		uint32_t value = 0;
+		memcpy(&value, pB, sizeof(uint32_t));
 
 		if (bOrder)
 		{
-			v = ntohl(v);
+			value = ntohl(value);
 		}
 
-		return v;
+		return value;
 	}
 
-	inline void f2b(uint8_t *pB, float f)
+	inline void f2b(uint8_t *pB, float value)
 	{
-		uint8_t *pF = reinterpret_cast<uint8_t *>(&f);
+		uint8_t *pF = reinterpret_cast<uint8_t *>(&value);
 
 		for (uint8_t i = 0; i < sizeof(float); i++)
 		{
@@ -368,18 +368,18 @@ namespace kai
 		return (val << 32) | (val >> 32);
 	}
 
-	inline uint8_t checksum(uint8_t *pB, int n)
+	inline uint8_t checksum(uint8_t *pB, int nBytes)
 	{
 		NULL_F(pB);
 
-		uint32_t s = 0;
-		for (int i = 0; i < n; i++)
+		uint32_t sum = 0;
+		for (int i = 0; i < nBytes; i++)
 		{
-			s += pB[i];
+			sum += pB[i];
 		}
-		s &= 0xFF;
-		s = 0xFF - s;
-		return s;
+		sum &= 0xFF;
+		sum = 0xFF - sum;
+		return sum;
 	}
 
 	inline uint8_t crc8(const uint8_t *pD, int nB)
@@ -481,12 +481,12 @@ namespace kai
 		return pid;
 	}
 
-	inline bool bEqual(uint8_t *pA, uint8_t *pB, int n)
+	inline bool bEqual(uint8_t *pA, uint8_t *pB, int nBytes)
 	{
 		NULL_F(pA);
 		NULL_F(pB);
 
-		for (int i = 0; i < n; i++)
+		for (int i = 0; i < nBytes; i++)
 		{
 			IF_F(pA[i] != pB[i]);
 		}

@@ -36,10 +36,10 @@ namespace kai
 	bool w_JSONCmd::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_JSONBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		vector<string> vB;
-		jKv(j, "vBASE", vB);
+		jKv(config, "vBASE", vB);
 		m_vpB.clear();
 		for (string n : vB)
 		{
@@ -107,25 +107,25 @@ namespace kai
 
 	void w_JSONCmd::handleJson(const string &str)
 	{
-		json j;
-		IF_(!str2JSON(str, j));
+		json request;
+		IF_(!str2JSON(str, request));
 
-		string m;
-		IF_(!jKv(j, "module", m));
+		string moduleName;
+		IF_(!jKv(request, "module", moduleName));
 
-		Base *pB = findModule(m);
+		Base *pB = findModule(moduleName);
 		NULL_(pB);
 
-		pB->jsonCmd(j, static_cast<void *>(this));
+		pB->jsonCmd(request, static_cast<void *>(this));
 	}
 
 	void w_JSONCmd::send(void)
 	{
 		IF_(!check());
 
-		uint64_t t = getTns();
+		uint64_t nowNs = getTns();
 
-		if (m_ieSendHB.update(t))
+		if (m_ieSendHB.update(nowNs))
 		{
 			sendHeartbeat();
 		}
@@ -135,11 +135,11 @@ namespace kai
 	{
 		IF_(!check());
 
-		json j = json::object();
-		j["cmd"] = "hb";
+		json message = json::object();
+		message["cmd"] = "hb";
 
 		// bool r = sendJson(j);
-		sendJson(j);
+		sendJson(message);
 	}
 
 	void w_JSONCmd::sendConfig(void)
@@ -182,11 +182,11 @@ namespace kai
 		}
 	}
 
-	Base *w_JSONCmd::findModule(const string &n)
+	Base *w_JSONCmd::findModule(const string &name)
 	{
 		for (Base *pB : m_vpB)
 		{
-			IF_CONT(n != pB->getName());
+			IF_CONT(name != pB->getName());
 
 			return pB;
 		}

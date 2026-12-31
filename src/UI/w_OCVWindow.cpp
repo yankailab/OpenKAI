@@ -18,10 +18,10 @@ namespace kai
 	bool w_OCVWindow::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "bFullScreen", m_bFullScreen);
-		jKv<int>(j, "vSize", m_vSize);
+		jKv(config, "bFullScreen", m_bFullScreen);
+		jKv<int>(config, "vSize", m_vSize);
 
 		IF_Le_F(m_vSize.x() <= 0 || m_vSize.y() <= 0, "Window size too small");
 
@@ -36,11 +36,11 @@ namespace kai
 			namedWindow(wn, WINDOW_AUTOSIZE);
 		}
 
-		jKv<int>(j, "vSize", m_vSize);
+		jKv<int>(config, "vSize", m_vSize);
 		IF_Le_F(m_vSize.x() <= 0 || m_vSize.y() <= 0, "Invalid GStreamer output size");
 
 		// optional Gstreamer output
-		jKv(j, "gstOutput", m_gstOutput);
+		jKv(config, "gstOutput", m_gstOutput);
 		if (!m_gstOutput.empty())
 		{
 			if (!m_gst.open(m_gstOutput,
@@ -62,10 +62,10 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["bFullScreen"] = m_bFullScreen;
-		j["vSize"] = {m_vSize.x(), m_vSize.y()};
-		j["gstOutput"] = m_gstOutput;
+		json &config = *m_pJ;
+		config["bFullScreen"] = m_bFullScreen;
+		config["vSize"] = {m_vSize.x(), m_vSize.y()};
+		config["gstOutput"] = m_gstOutput;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -74,17 +74,17 @@ namespace kai
 	bool w_OCVWindow::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
+		string instanceName;
 
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + n);
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + instanceName);
 
-		jKv(j, "d_BBoxStreamIn", n);
+		jKv(config, "d_BBoxStreamIn", instanceName);
 		m_pBBoxin =
-		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 
 		return true;
 	}

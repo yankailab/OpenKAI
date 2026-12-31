@@ -23,14 +23,14 @@ namespace kai
 	bool w_TOFSense::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv<float>(j, "vRange", m_vRange);
+		jKv<float>(config, "vRange", m_vRange);
 		IF_F(!m_vRange.allFinite() || m_vRange.x() < 0 || m_vRange.x() >= m_vRange.y());
 
-		jKv(j, "nDiv", m_nDiv);
+		jKv(config, "nDiv", m_nDiv);
 		IF_F(m_nDiv <= 0 || m_nDiv > 256);
-		jKv(j, "fovH", m_fovH);
+		jKv(config, "fovH", m_fovH);
 		IF_F(!std::isfinite(m_fovH) || m_fovH <= 0 || m_fovH > 360);
 		m_vPoints.assign(m_nDiv, GEOMETRY_POINT());
 
@@ -42,10 +42,10 @@ namespace kai
 	bool w_TOFSense::saveConfig(bool bExport)
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
-		json &j = *m_pJ;
-		j["vRange"] = {m_vRange.x(), m_vRange.y()};
-		j["nDiv"] = m_nDiv;
-		j["fovH"] = m_fovH;
+		json &config = *m_pJ;
+		config["vRange"] = {m_vRange.x(), m_vRange.y()};
+		config["nDiv"] = m_nDiv;
+		config["fovH"] = m_fovH;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -54,18 +54,18 @@ namespace kai
 	bool w_TOFSense::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_BytePacketStreamIn", n);
+		string instanceName = "";
+		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 
-		n.clear();
-		jKv(j, "d_PCLFrameOut", n);
-		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + n);
+		instanceName.clear();
+		jKv(config, "d_PCLFrameOut", instanceName);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + instanceName);
 
 		return true;
 	}
@@ -87,8 +87,8 @@ namespace kai
 		string msg = "nDiv=" + i2str(points.size());
 		for (const GEOMETRY_POINT &point : points)
 		{
-			float d = point.m_tStamp ? point.m_vP.norm() : -1;
-			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
+			float distanceM = point.m_tStamp ? point.m_vP.norm() : -1;
+			msg += " | " + f2str(distanceM) + " (" + f2str(point.m_vC.x()) + ")";
 		}
 		(static_cast<w_Console *>(pConsole))->addMsg(msg + " |");
 	}
@@ -138,13 +138,13 @@ namespace kai
 
 	bool w_TOFSense::readCMD(void)
 	{
-		uint8_t b;
+		uint8_t byte;
 
-		while (readByte(&b))
+		while (readByte(&byte))
 		{
 			if (m_frame.m_header != 0)
 			{
-				m_frame.m_pB[m_frame.m_iB] = b;
+				m_frame.m_pB[m_frame.m_iB] = byte;
 				m_frame.m_iB++;
 
 				if (m_frame.m_iB == 2)
@@ -156,10 +156,10 @@ namespace kai
 					OPENKAI_RETURN_IF(m_frame.m_iB >= 16, true);
 				}
 			}
-			else if (b == kNLINKBegin)
+			else if (byte == kNLINKBegin)
 			{
-				m_frame.m_header = b;
-				m_frame.m_pB[0] = b;
+				m_frame.m_header = byte;
+				m_frame.m_pB[0] = byte;
 				m_frame.m_iB = 1;
 			}
 		}
@@ -178,12 +178,12 @@ namespace kai
 		IF_(!m_pPCLout || rf.m_id >= m_vPoints.size());
 
 		uint64_t tStamp = getTns();
-		float d = int24Value(reinterpret_cast<uint8_t *>(&rf.m_distance)) * 0.001f;
+		float distanceM = int24Value(reinterpret_cast<uint8_t *>(&rf.m_distance)) * 0.001f;
 		if (rf.m_distanceStatus != 0)
 		{
-			d = -1;
+			distanceM = -1;
 		}
-		m_vPoints[rf.m_id] = distancePoint(d, rf.m_signalStrength, rf.m_id, m_nDiv,
+		m_vPoints[rf.m_id] = distancePoint(distanceM, rf.m_signalStrength, rf.m_id, m_nDiv,
 			m_fovH, m_vRange, tStamp);
 		m_pPCLout->set(m_vPoints, tStamp);
 	}

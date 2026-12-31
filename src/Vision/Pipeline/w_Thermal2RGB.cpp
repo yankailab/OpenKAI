@@ -19,9 +19,9 @@ namespace kai
 	bool w_Thermal2RGB::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv<float>(j, "vTrange", m_vTrange);
+		jKv<float>(config, "vTrange", m_vTrange);
 
 		return true;
 	}
@@ -30,8 +30,8 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["vTrange"] = {m_vTrange.x(), m_vTrange.y()};
+		json &config = *m_pJ;
+		config["vTrange"] = {m_vTrange.x(), m_vTrange.y()};
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -40,11 +40,11 @@ namespace kai
 	bool w_Thermal2RGB::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		string instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pRGBin);
 
 		return true;
@@ -56,17 +56,17 @@ namespace kai
 		return m_pT->startThread(getUpdate, this);
 	}
 
-	void w_Thermal2RGB::jsonCmd(const json &j, void *pJSONBase)
+	void w_Thermal2RGB::jsonCmd(const json &request, void *pJSONBase)
 	{
 		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
+		IF_(!jKv(request, "cmd", cmd));
 
 		if (cmd == "setThermal")
 		{
-			jKv<float>(j, "vTrange", m_vTrange);
+			jKv<float>(request, "vTrange", m_vTrange);
 		}
 
-		this->w_RGBBase::jsonCmd(j, pJSONBase);
+		this->w_RGBBase::jsonCmd(request, pJSONBase);
 	}
 
 	void w_Thermal2RGB::filter(void)

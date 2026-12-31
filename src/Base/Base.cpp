@@ -25,9 +25,9 @@ namespace kai
 		m_pJ = pJ;
 	}
 
-	void Base::setName(const string &n)
+	void Base::setName(const string &name)
 	{
-		m_name = n;
+		m_name = name;
 	}
 
 	string Base::getName(void)
@@ -49,10 +49,10 @@ namespace kai
 		}
 		IF_F(!m_pJ || !m_pJ->is_object());
 
-		const json &j = *m_pJ;
-		jKv(j, "name", m_name);
-		jKv(j, "class", m_class);
-		jKv(j, "bLog", m_bLog);
+		const json &config = *m_pJ;
+		jKv(config, "name", m_name);
+		jKv(config, "class", m_class);
+		jKv(config, "bLog", m_bLog);
 
 		IF_Le_F(m_name.empty(), "name empty");
 		IF_Le_F(m_class.empty(), "class empty");
@@ -83,7 +83,7 @@ namespace kai
 		pC->addMsg(this->getName(), COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
 	}
 
-	void Base::jsonCmd(const json &j, void *pJSONBase)
+	void Base::jsonCmd(const json &request, void *pJSONBase)
 	{
 	}
 

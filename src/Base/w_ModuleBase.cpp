@@ -19,10 +19,10 @@ namespace kai
     bool w_ModuleBase::loadConfig(void)
     {
         IF_F(!this->Base::loadConfig());
-        json &j = *m_pJ;
+        json &config = *m_pJ;
 
         DEL(m_pT);
-        m_pT = createThread(jK(j, "thread"), "thread");
+        m_pT = createThread(jK(config, "thread"), "thread");
         NULL_F(m_pT);
 
         return true;

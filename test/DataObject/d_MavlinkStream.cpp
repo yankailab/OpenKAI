@@ -154,26 +154,26 @@ namespace
 	constexpr unsigned kProducers = 4;
 	constexpr unsigned kPerProducer = 200;
 
-	void produceMessages(unsigned p, std::atomic<bool> &start, d_MavlinkStream &stream,
+	void produceMessages(unsigned producer, std::atomic<bool> &start, d_MavlinkStream &stream,
 	                     std::atomic<unsigned> &done)
 	{
 		while (!start.load())
 		{
 			std::this_thread::yield();
 		}
-		for (unsigned i = 0; i < kPerProducer; ++i)
+		for (unsigned msgIdx = 0; msgIdx < kPerProducer; ++msgIdx)
 		{
-			if (p % 2 == 0)
+			if (producer % 2 == 0)
 			{
 				mavlink_heartbeat_t heartbeat{};
-				heartbeat.custom_mode = p * kPerProducer + i;
-				stream.add<MavHeartbeat>(heartbeat, p + 1, 190);
+				heartbeat.custom_mode = producer * kPerProducer + msgIdx;
+				stream.add<MavHeartbeat>(heartbeat, producer + 1, 190);
 			}
 			else
 			{
 				mavlink_command_long_t command{};
-				command.param1 = p * kPerProducer + i;
-				stream.add<MavCommandLong>(command, p + 1, 190);
+				command.param1 = producer * kPerProducer + msgIdx;
+				stream.add<MavCommandLong>(command, producer + 1, 190);
 			}
 		}
 		++done;
@@ -199,8 +199,8 @@ namespace
 			cursor = next;
 			for (const auto &encoded : messages)
 			{
-				const unsigned p = encoded.sysid - 1;
-				assert(p < kProducers && encoded.compid == 190);
+				const unsigned producer = encoded.sysid - 1;
+				assert(producer < kProducers && encoded.compid == 190);
 				unsigned value;
 				if (encoded.msgid == MAVLINK_MSG_ID_HEARTBEAT)
 				{
@@ -212,8 +212,8 @@ namespace
 				{
 					value = command(encoded).param1;
 				}
-				assert(value == p * kPerProducer + counts[p]);
-				++counts[p];
+				assert(value == producer * kPerProducer + counts[producer]);
+				++counts[producer];
 			}
 			std::this_thread::yield();
 		}

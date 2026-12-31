@@ -33,17 +33,17 @@ namespace kai
 	bool w_Mask::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
-		n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		string instanceName;
+		instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pRGBin);
 
-		n = "";
-		jKv(j, "d_RGBFrameMaskIn", n);
-		m_pMaskin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		instanceName = "";
+		jKv(config, "d_RGBFrameMaskIn", instanceName);
+		m_pMaskin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pMaskin);
 
 		return true;

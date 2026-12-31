@@ -199,127 +199,127 @@ namespace
 
     void testSelectedOccupancy()
     {
-        Fixture f;
-        assert(!f.m_grid.bSelectedOccupied(2));
-        f.m_grid.add(2);
-        assert(!f.m_grid.bSelectedOccupied(2)); // Strictly over the configured threshold.
-        f.m_grid.add(1);
-        assert(f.m_grid.bSelectedOccupied(2)); // Default windows pass counts through immediately.
+        Fixture fixture;
+        assert(!fixture.m_grid.bSelectedOccupied(2));
+        fixture.m_grid.add(2);
+        assert(!fixture.m_grid.bSelectedOccupied(2)); // Strictly over the configured threshold.
+        fixture.m_grid.add(1);
+        assert(fixture.m_grid.bSelectedOccupied(2)); // Default windows pass counts through immediately.
 
-        (*f.m_cfg.getJson())["grid"]["nWfilMed"] = 3;
-        (*f.m_cfg.getJson())["grid"]["nWfilAvr"] = 2;
-        assert(f.m_grid.loadConfig());
-        f.m_grid.add(2);
-        f.m_grid.add(1);
-        assert(!f.m_grid.bSelectedOccupied(2)); // The average still holds the earlier count.
-        f.m_grid.tick();
-        assert(f.m_grid.bSelectedOccupied(2)); // Independent of the viewer's zero cell cap.
-        f.m_grid.clear();
-        f.m_grid.add(3, getTns() - 2 * kNsPerSec);
-        assert(!f.m_grid.bSelectedOccupied(2)); // Ignore stale cells before the next grid sweep.
+        (*fixture.m_cfg.getJson())["grid"]["nWfilMed"] = 3;
+        (*fixture.m_cfg.getJson())["grid"]["nWfilAvr"] = 2;
+        assert(fixture.m_grid.loadConfig());
+        fixture.m_grid.add(2);
+        fixture.m_grid.add(1);
+        assert(!fixture.m_grid.bSelectedOccupied(2)); // The average still holds the earlier count.
+        fixture.m_grid.tick();
+        assert(fixture.m_grid.bSelectedOccupied(2)); // Independent of the viewer's zero cell cap.
+        fixture.m_grid.clear();
+        fixture.m_grid.add(3, getTns() - 2 * kNsPerSec);
+        assert(!fixture.m_grid.bSelectedOccupied(2)); // Ignore stale cells before the next grid sweep.
     }
 
     void testManualAndStop()
     {
-        Fixture f;
+        Fixture fixture;
         for (const char *button : {"F", "B", "L", "R"})
         {
-            f.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", button}});
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.mode() == apLiDAR_modeManual);
+            fixture.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", button}});
+            assert(fixture.m_rover.updateCtrl());
+            assert(fixture.m_rover.mode() == apLiDAR_modeManual);
             if (*button == 'F')
             {
-                assert(f.m_rover.speed() > 0 && f.m_rover.steer() == 0);
+                assert(fixture.m_rover.speed() > 0 && fixture.m_rover.steer() == 0);
             }
             if (*button == 'B')
             {
-                assert(f.m_rover.speed() < 0 && f.m_rover.steer() == 0);
+                assert(fixture.m_rover.speed() < 0 && fixture.m_rover.steer() == 0);
             }
             if (*button == 'L')
             {
-                assert(f.m_rover.speed() == 0 && f.m_rover.steer() < 0);
+                assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() < 0);
             }
             if (*button == 'R')
             {
-                assert(f.m_rover.speed() == 0 && f.m_rover.steer() > 0);
+                assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() > 0);
             }
         }
-        f.m_rover.expireManual();
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && f.m_rover.speed() == 0 &&
-               f.m_rover.steer() == 0);
-        f.start();
-        assert(f.m_rover.speed() > 0);
-        f.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "S"}});
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && f.m_rover.speed() == 0 &&
-               f.m_rover.steer() == 0);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && f.m_rover.speed() == 0 &&
-               f.m_rover.steer() == 0);
-        f.start(); // STOP's old button state must not override an explicit Auto request.
-        assert(f.m_rover.speed() > 0);
+        fixture.m_rover.expireManual();
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && fixture.m_rover.speed() == 0 &&
+               fixture.m_rover.steer() == 0);
+        fixture.start();
+        assert(fixture.m_rover.speed() > 0);
+        fixture.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "S"}});
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && fixture.m_rover.speed() == 0 &&
+               fixture.m_rover.steer() == 0);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && fixture.m_rover.speed() == 0 &&
+               fixture.m_rover.steer() == 0);
+        fixture.start(); // STOP's old button state must not override an explicit Auto request.
+        assert(fixture.m_rover.speed() > 0);
     }
 
     void testObstacle()
     {
-        Fixture f;
-        f.start();
-        assert(f.m_rover.speed() > 0);
-        f.m_grid.add(3);
-        assert(f.m_rover.updateCtrl());
-        const float steer = f.m_rover.steer();
-        assert(steer != 0 && f.m_rover.speed() == 0);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.steer() == steer && f.m_rover.speed() == 0);
-        f.m_grid.clear();
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() > 0 && f.m_rover.steer() == 0);
+        Fixture fixture;
+        fixture.start();
+        assert(fixture.m_rover.speed() > 0);
+        fixture.m_grid.add(3);
+        assert(fixture.m_rover.updateCtrl());
+        const float steer = fixture.m_rover.steer();
+        assert(steer != 0 && fixture.m_rover.speed() == 0);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.steer() == steer && fixture.m_rover.speed() == 0);
+        fixture.m_grid.clear();
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() > 0 && fixture.m_rover.steer() == 0);
     }
 
     void testEmergency()
     {
-        Fixture f;
-        f.start();
-        f.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
-        assert(f.m_rover.cutter());
-        f.buttons(1); // Emergency is bit 0; bumper is bit 1.
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && !f.m_rover.cutter());
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
-        f.m_rover.command({{"cmd", "startAuto"}});
-        f.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && !f.m_rover.cutter());
-        f.m_rover.updateDrive();
+        Fixture fixture;
+        fixture.start();
+        fixture.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
+        assert(fixture.m_rover.cutter());
+        fixture.buttons(1); // Emergency is bit 0; bumper is bit 1.
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
+        fixture.m_rover.command({{"cmd", "startAuto"}});
+        fixture.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
+        fixture.m_rover.updateDrive();
         vector<mavlink_message_t> messages;
-        f.m_stream.getEncodedMsgs(messages);
+        fixture.m_stream.getEncodedMsgs(messages);
         assert(!messages.empty());
         mavlink_rc_channels_override_t rc{};
         mavlink_msg_rc_channels_override_decode(&messages.back(), &rc);
         assert(rc.chan1_raw == 1500 && rc.chan3_raw == 1500 && rc.chan6_raw == 1500);
-        f.m_autopilot.report(AP_ROVER_HOLD, apArm_disarm);
-        f.m_autopilot.setArm(apArm_disarm);
-        f.buttons(0);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeManual && !f.m_rover.cutter());
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
-        assert(f.m_autopilot.requestedMode() == AP_ROVER_MANUAL);
-        f.m_autopilot.report(AP_ROVER_MANUAL, apArm_disarm);
-        f.m_rover.expireManual(); // Idle manual mode must survive an old command timestamp.
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeManual && !f.m_rover.cutter());
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
-        assert(f.m_autopilot.requestedArm() == apArm_disarm);
+        fixture.m_autopilot.report(AP_ROVER_HOLD, apArm_disarm);
+        fixture.m_autopilot.setArm(apArm_disarm);
+        fixture.buttons(0);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeManual && !fixture.m_rover.cutter());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
+        assert(fixture.m_autopilot.requestedMode() == AP_ROVER_MANUAL);
+        fixture.m_autopilot.report(AP_ROVER_MANUAL, apArm_disarm);
+        fixture.m_rover.expireManual(); // Idle manual mode must survive an old command timestamp.
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeManual && !fixture.m_rover.cutter());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
+        assert(fixture.m_autopilot.requestedArm() == apArm_disarm);
 
-        f.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "F"}});
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_autopilot.requestedArm() == apArm_arm && f.m_rover.speed() == 0);
-        f.m_autopilot.report(AP_ROVER_MANUAL, apArm_arm);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeManual && f.m_rover.speed() > 0);
-        f.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "S"}});
-        assert(f.m_rover.updateCtrl()); // Reading the released button again must not undo STOP.
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && f.m_rover.speed() == 0);
+        fixture.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "F"}});
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_autopilot.requestedArm() == apArm_arm && fixture.m_rover.speed() == 0);
+        fixture.m_autopilot.report(AP_ROVER_MANUAL, apArm_arm);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeManual && fixture.m_rover.speed() > 0);
+        fixture.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "S"}});
+        assert(fixture.m_rover.updateCtrl()); // Reading the released button again must not undo STOP.
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && fixture.m_rover.speed() == 0);
     }
 
     void testEmergencyDuringManual()
@@ -328,37 +328,37 @@ namespace
         json{{"cmd", "ctrlBtn"}, {"btn", "F"}},
               json{{"cmd", "setSteerSpeed"}, {"steer", -0.2}, {"speed", 0.5}}})
         {
-            Fixture f;
-            f.m_rover.command(command);
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.speed() > 0);
+            Fixture fixture;
+            fixture.m_rover.command(command);
+            assert(fixture.m_rover.updateCtrl());
+            assert(fixture.m_rover.speed() > 0);
 
-            f.buttons(1);
-            f.m_rover.command(
+            fixture.buttons(1);
+            fixture.m_rover.command(
                 command); // The JSON command handler can observe the press before the worker.
-            assert(f.m_rover.mode() == apLiDAR_modeStandby && !f.m_rover.cutter());
-            assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.mode() == apLiDAR_modeStandby);
+            assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
+            assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
+            assert(fixture.m_rover.updateCtrl());
+            assert(fixture.m_rover.mode() == apLiDAR_modeStandby);
 
-            f.buttons(0);
-            f.m_rover.command(
+            fixture.buttons(0);
+            fixture.m_rover.command(
                 {{"cmd", "setServo"},
                  {"bServoON", false}}); // The JSON command handler observes release first.
-            assert(f.m_rover.mode() == apLiDAR_modeManual);
-            f.m_rover.expireManual();
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.mode() == apLiDAR_modeManual && !f.m_rover.cutter());
+            assert(fixture.m_rover.mode() == apLiDAR_modeManual);
+            fixture.m_rover.expireManual();
+            assert(fixture.m_rover.updateCtrl());
+            assert(fixture.m_rover.mode() == apLiDAR_modeManual && !fixture.m_rover.cutter());
             // Old movement must stay cleared.
-            assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
+            assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
 
-            f.m_rover.command(command);
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.mode() == apLiDAR_modeManual && f.m_rover.speed() > 0);
-            f.m_rover.expireManual(); // Fresh movement still requires repeated commands.
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.mode() == apLiDAR_modeStandby);
-            assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
+            fixture.m_rover.command(command);
+            assert(fixture.m_rover.updateCtrl());
+            assert(fixture.m_rover.mode() == apLiDAR_modeManual && fixture.m_rover.speed() > 0);
+            fixture.m_rover.expireManual(); // Fresh movement still requires repeated commands.
+            assert(fixture.m_rover.updateCtrl());
+            assert(fixture.m_rover.mode() == apLiDAR_modeStandby);
+            assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
         }
     }
 
@@ -366,54 +366,54 @@ namespace
     {
         for (const bool bumperActiveLow : {false, true})
         {
-            Fixture f(60, true, bumperActiveLow);
+            Fixture fixture(60, true, bumperActiveLow);
             const uint8_t idleState = bumperActiveLow ? 3 : 1;
             const uint8_t pressedState = bumperActiveLow ? 2 : 0;
-            f.start(); // Emergency bit 0 is HIGH while released.
-            assert(f.m_rover.speed() > 0 && f.m_rover.steer() == 0);
-            f.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
-            assert(f.m_rover.cutter());
+            fixture.start(); // Emergency bit 0 is HIGH while released.
+            assert(fixture.m_rover.speed() > 0 && fixture.m_rover.steer() == 0);
+            fixture.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
+            assert(fixture.m_rover.cutter());
 
             // Emergency bit 0 goes LOW on press; live hardware reports 3 -> 2.
-            f.buttons(pressedState);
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.mode() == apLiDAR_modeStandby && !f.m_rover.cutter());
-            assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
+            fixture.buttons(pressedState);
+            assert(fixture.m_rover.updateCtrl());
+            assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
+            assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
             for (const json &command : {
             json{{"cmd", "ctrlBtn"}, {"btn", "F"}},
                   json{{"cmd", "setSteerSpeed"}, {"steer", -0.2}, {"speed", 0.5}},
                   json{{"cmd", "startAuto"}},
             json{{"cmd", "setServo"}, {"bServoON", true}}})
             {
-                f.m_rover.command(command);
-                assert(f.m_rover.updateCtrl());
-                assert(f.m_rover.mode() == apLiDAR_modeStandby && !f.m_rover.cutter());
-                assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
+                fixture.m_rover.command(command);
+                assert(fixture.m_rover.updateCtrl());
+                assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
+                assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
             }
 
         // BUTTON_CHANGE is event-driven: silence must never release a held emergency.
-            f.m_stream.get<MavButtonChange>()->updateTstamp(getTns() - 3 * kNsPerSec);
-            f.m_rover.expireManual();
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.mode() == apLiDAR_modeStandby && !f.m_rover.cutter());
-            assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
+            fixture.m_stream.get<MavButtonChange>()->updateTstamp(getTns() - 3 * kNsPerSec);
+            fixture.m_rover.expireManual();
+            assert(fixture.m_rover.updateCtrl());
+            assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
+            assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
 
-            f.buttons(idleState); // HIGH on release must clear emergency, not assert it.
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.mode() == apLiDAR_modeManual && !f.m_rover.cutter());
-            assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
-            f.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "F"}});
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.mode() == apLiDAR_modeManual && f.m_rover.speed() > 0);
-            assert(!f.m_rover.cutter());
-            f.start();
-            assert(f.m_rover.speed() > 0 && f.m_rover.steer() == 0);
-            assert(!f.m_rover.cutter());
+            fixture.buttons(idleState); // HIGH on release must clear emergency, not assert it.
+            assert(fixture.m_rover.updateCtrl());
+            assert(fixture.m_rover.mode() == apLiDAR_modeManual && !fixture.m_rover.cutter());
+            assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
+            fixture.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "F"}});
+            assert(fixture.m_rover.updateCtrl());
+            assert(fixture.m_rover.mode() == apLiDAR_modeManual && fixture.m_rover.speed() > 0);
+            assert(!fixture.m_rover.cutter());
+            fixture.start();
+            assert(fixture.m_rover.speed() > 0 && fixture.m_rover.steer() == 0);
+            assert(!fixture.m_rover.cutter());
 
-            auto &config = (*f.m_cfg.getJson())["rover"];
+            auto &config = (*fixture.m_cfg.getJson())["rover"];
             config.erase("bEmergencyActiveLow");
             config.erase("bBumperActiveLow");
-            assert(f.m_rover.saveConfig(false));
+            assert(fixture.m_rover.saveConfig(false));
             assert(config.at("bEmergencyActiveLow") == true);
             assert(config.at("bBumperActiveLow") == bumperActiveLow);
         }
@@ -421,101 +421,101 @@ namespace
 
     void testActiveLowBumper()
     {
-        Fixture f(60, false, true);
-        f.start(); // Bumper bit 1 is HIGH while released; emergency bit 0 remains LOW.
-        assert(f.m_rover.speed() > 0 && f.m_rover.steer() == 0);
-        f.buttons(0);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeAuto);
-        assert(f.m_rover.speed() < 0 && f.m_rover.steer() == 0);
-        f.buttons(2);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() > 0);
-        f.position(60);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() > 0 && f.m_rover.steer() == 0);
+        Fixture fixture(60, false, true);
+        fixture.start(); // Bumper bit 1 is HIGH while released; emergency bit 0 remains LOW.
+        assert(fixture.m_rover.speed() > 0 && fixture.m_rover.steer() == 0);
+        fixture.buttons(0);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeAuto);
+        assert(fixture.m_rover.speed() < 0 && fixture.m_rover.steer() == 0);
+        fixture.buttons(2);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() > 0);
+        fixture.position(60);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() > 0 && fixture.m_rover.steer() == 0);
     }
 
     void testBumper()
     {
         for (const double offset : {60., -60., 180., -180.})
         {
-            Fixture f(offset);
-            f.position(350);
-            f.start();
-            f.buttons(2);
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.speed() < 0 && f.m_rover.steer() == 0);
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.speed() < 0 && f.m_rover.steer() == 0);
-            f.buttons(0);
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.speed() == 0 && f.m_rover.steer() * offset > 0);
+            Fixture offsetFixture(offset);
+            offsetFixture.position(350);
+            offsetFixture.start();
+            offsetFixture.buttons(2);
+            assert(offsetFixture.m_rover.updateCtrl());
+            assert(offsetFixture.m_rover.speed() < 0 && offsetFixture.m_rover.steer() == 0);
+            assert(offsetFixture.m_rover.updateCtrl());
+            assert(offsetFixture.m_rover.speed() < 0 && offsetFixture.m_rover.steer() == 0);
+            offsetFixture.buttons(0);
+            assert(offsetFixture.m_rover.updateCtrl());
+            assert(offsetFixture.m_rover.speed() == 0 && offsetFixture.m_rover.steer() * offset > 0);
             const double target = std::fmod(350 + offset + 360, 360);
-            f.position(target);
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.speed() > 0 && f.m_rover.steer() == 0);
+            offsetFixture.position(target);
+            assert(offsetFixture.m_rover.updateCtrl());
+            assert(offsetFixture.m_rover.speed() > 0 && offsetFixture.m_rover.steer() == 0);
         }
 
-        Fixture f;
-        f.start();
-        f.buttons(2);
-        assert(f.m_rover.updateCtrl());
-        f.buttons(0);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.steer() > 0 && f.m_rover.speed() == 0);
-        f.position(20);
-        f.buttons(2); // A second contact cancels the turn and backs away again.
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() < 0 && f.m_rover.steer() == 0);
-        f.buttons(0);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() > 0);
-        f.position(80);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() > 0 && f.m_rover.steer() == 0);
+        Fixture fixture;
+        fixture.start();
+        fixture.buttons(2);
+        assert(fixture.m_rover.updateCtrl());
+        fixture.buttons(0);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.steer() > 0 && fixture.m_rover.speed() == 0);
+        fixture.position(20);
+        fixture.buttons(2); // A second contact cancels the turn and backs away again.
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() < 0 && fixture.m_rover.steer() == 0);
+        fixture.buttons(0);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() > 0);
+        fixture.position(80);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() > 0 && fixture.m_rover.steer() == 0);
     }
 
     void testModeAndArmingGate()
     {
-        Fixture f;
-        f.m_autopilot.report(AP_ROVER_HOLD, apArm_disarm);
-        f.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "F"}});
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
-        assert(f.m_autopilot.requestedMode() == AP_ROVER_MANUAL);
-        f.m_autopilot.report(AP_ROVER_MANUAL, apArm_disarm);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() == 0 && f.m_autopilot.requestedArm() == apArm_arm);
-        f.m_autopilot.report(AP_ROVER_MANUAL, apArm_arm);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() > 0);
-        f.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
-        f.m_rover.onPause();
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && !f.m_rover.cutter());
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
+        Fixture fixture;
+        fixture.m_autopilot.report(AP_ROVER_HOLD, apArm_disarm);
+        fixture.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "F"}});
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
+        assert(fixture.m_autopilot.requestedMode() == AP_ROVER_MANUAL);
+        fixture.m_autopilot.report(AP_ROVER_MANUAL, apArm_disarm);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_autopilot.requestedArm() == apArm_arm);
+        fixture.m_autopilot.report(AP_ROVER_MANUAL, apArm_arm);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() > 0);
+        fixture.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
+        fixture.m_rover.onPause();
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
 
-        f.m_autopilot.report(AP_ROVER_HOLD, apArm_disarm);
-        f.m_rover.command({{"cmd", "setSteerSpeed"}, {"steer", -0.2}, {"speed", 0.5}});
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
-        f.m_autopilot.report(AP_ROVER_MANUAL, apArm_arm);
-        assert(f.m_rover.updateCtrl());
+        fixture.m_autopilot.report(AP_ROVER_HOLD, apArm_disarm);
+        fixture.m_rover.command({{"cmd", "setSteerSpeed"}, {"steer", -0.2}, {"speed", 0.5}});
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
+        fixture.m_autopilot.report(AP_ROVER_MANUAL, apArm_arm);
+        assert(fixture.m_rover.updateCtrl());
         assert(
-            std::fabs(f.m_rover.speed() - 0.5) < 1e-6 && std::fabs(f.m_rover.steer() + 0.2) < 1e-6);
+            std::fabs(fixture.m_rover.speed() - 0.5) < 1e-6 && std::fabs(fixture.m_rover.steer() + 0.2) < 1e-6);
     }
 
     void testWorkerStop()
     {
-        Fixture f;
-        f.start();
-        f.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
-        assert(f.m_rover.start());
-        f.m_rover.stop(); // Joins before checking state and the final transmitted override.
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && !f.m_rover.cutter());
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
+        Fixture fixture;
+        fixture.start();
+        fixture.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
+        assert(fixture.m_rover.start());
+        fixture.m_rover.stop(); // Joins before checking state and the final transmitted override.
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
         vector<mavlink_message_t> messages;
-        f.m_stream.getEncodedMsgs(messages);
+        fixture.m_stream.getEncodedMsgs(messages);
         assert(!messages.empty());
         mavlink_rc_channels_override_t rc{};
         mavlink_msg_rc_channels_override_decode(&messages.back(), &rc);
@@ -527,59 +527,59 @@ namespace
     // North boundary; NE must reflect towards SE, NW towards SW.
         for (double heading : {45., 315.})
         {
-            Fixture f;
-            f.position(heading, 0.000995, 0);
-            f.start();
-            assert(f.m_rover.speed() == 0);
+            Fixture turnFixture;
+            turnFixture.position(heading, 0.000995, 0);
+            turnFixture.start();
+            assert(turnFixture.m_rover.speed() == 0);
             if (heading == 45)
             {
-                assert(f.m_rover.steer() > 0);
+                assert(turnFixture.m_rover.steer() > 0);
             }
             else
             {
-                assert(f.m_rover.steer() < 0);
+                assert(turnFixture.m_rover.steer() < 0);
             }
-            f.position(heading == 45 ? 135 : 225, 0.000995, 0);
-            assert(f.m_rover.updateCtrl());
-            assert(f.m_rover.speed() > 0 && f.m_rover.steer() == 0);
+            turnFixture.position(heading == 45 ? 135 : 225, 0.000995, 0);
+            assert(turnFixture.m_rover.updateCtrl());
+            assert(turnFixture.m_rover.speed() > 0 && turnFixture.m_rover.steer() == 0);
         }
 
-        Fixture f;
-        f.position(315, 0.000995, 0);
-        f.m_grid.add(3);
-        f.start();
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() < 0);
-        f.position(270, 0.000995, 0);
-        assert(f.m_rover.updateCtrl());
+        Fixture fixture;
+        fixture.position(315, 0.000995, 0);
+        fixture.m_grid.add(3);
+        fixture.start();
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() < 0);
+        fixture.position(270, 0.000995, 0);
+        assert(fixture.m_rover.updateCtrl());
     // Keep the fence-selected direction while LiDAR still blocks the path.
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() < 0);
-        f.m_grid.clear();
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.speed() > 0 && f.m_rover.steer() == 0);
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() < 0);
+        fixture.m_grid.clear();
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.speed() > 0 && fixture.m_rover.steer() == 0);
     }
 
     void testInvalidNavigationStopsAuto()
     {
-        Fixture f;
-        f.start();
-        f.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
+        Fixture fixture;
+        fixture.start();
+        fixture.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
     // 65535 is MAVLink's unknown heading marker, not a valid bearing.
-        f.position(655.35);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && !f.m_rover.cutter());
-        assert(f.m_rover.speed() == 0 && f.m_rover.steer() == 0);
+        fixture.position(655.35);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
+        assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
 
-        f.position(0);
-        f.start();
-        f.m_stream.get<MavGlobalPositionINT>()->updateTstamp(getTns() - 3 * kNsPerSec);
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && f.m_rover.speed() == 0);
+        fixture.position(0);
+        fixture.start();
+        fixture.m_stream.get<MavGlobalPositionINT>()->updateTstamp(getTns() - 3 * kNsPerSec);
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && fixture.m_rover.speed() == 0);
 
-        f.position(0);
-        f.m_fence.setPolygon({});
-        f.m_rover.command({{"cmd", "startAuto"}});
-        assert(f.m_rover.updateCtrl());
-        assert(f.m_rover.mode() == apLiDAR_modeStandby && f.m_rover.speed() == 0);
+        fixture.position(0);
+        fixture.m_fence.setPolygon({});
+        fixture.m_rover.command({{"cmd", "startAuto"}});
+        assert(fixture.m_rover.updateCtrl());
+        assert(fixture.m_rover.mode() == apLiDAR_modeStandby && fixture.m_rover.speed() == 0);
     }
 
 #if defined(USE_SCEPTER_SDK) && defined(USE_WSSERVER) && defined(WITH_NET)

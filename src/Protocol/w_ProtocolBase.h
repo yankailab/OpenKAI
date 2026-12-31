@@ -30,11 +30,11 @@ namespace kai
 			m_iB = 0;
 		}
 
-		bool input(uint8_t b)
+		bool input(uint8_t byte)
 		{
 			if (m_cmd != 0)
 			{
-				m_pB[m_iB++] = b;
+				m_pB[m_iB++] = byte;
 
 				if (m_iB == 4)
 				{
@@ -48,10 +48,10 @@ namespace kai
 					return true;
 				}
 			}
-			else if (b == kPBBegin)
+			else if (byte == kPBBegin)
 			{
-				m_cmd = b;
-				m_pB[0] = b;
+				m_cmd = byte;
+				m_pB[0] = byte;
 				m_iB = 1;
 				m_nPayload = 0;
 			}

@@ -14,10 +14,10 @@ namespace kai
 	bool w_APMavDepthVision::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		m_nROI = 0;
-		const json *pJS = jK(j, "sections");
+		const json *pJS = jK(config, "sections");
 		OPENKAI_RETURN_IF(!pJS || !pJS->is_object(), true);
 		const json &jS = *pJS;
 
@@ -47,18 +47,18 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		json &sections = j["sections"];
+		json &config = *m_pJ;
+		json &sections = config["sections"];
 		if (!sections.is_object())
 		{
 			sections = json::object();
 		}
-		for (int i = 0; i < m_nROI; ++i)
+		for (int roiIdx = 0; roiIdx < m_nROI; ++roiIdx)
 		{
-			DEPTH_ROI &roi = m_pROI[i];
+			DEPTH_ROI &roi = m_pROI[roiIdx];
 			if (roi.m_configKey.empty())
 			{
-				roi.m_configKey = std::to_string(i);
+				roi.m_configKey = std::to_string(roiIdx);
 				while (sections.contains(roi.m_configKey))
 				{
 					roi.m_configKey += "_";
@@ -83,18 +83,18 @@ namespace kai
 	bool w_APMavDepthVision::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
+		string instanceName;
 
-		n = "";
-		jKv(j, "w_APMavBase", n);
-		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
+		instanceName = "";
+		jKv(config, "w_APMavBase", instanceName);
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(instanceName));
 		NULL_F(m_pAP);
 
-		n = "";
-		jKv(j, "w_RGBDBase", n);
-		m_pDV = static_cast<w_RGBDBase *>(pM->findModule(n));
+		instanceName = "";
+		jKv(config, "w_RGBDBase", instanceName);
+		m_pDV = static_cast<w_RGBDBase *>(pM->findModule(instanceName));
 		NULL_F(m_pDV);
 
 		return true;
@@ -110,9 +110,9 @@ namespace kai
 		Vector2f range = m_pDV->getDepthRange();
 		mavlink_distance_sensor_t message{};
 
-		for (int i = 0; i < m_nROI; i++)
+		for (int roiIdx = 0; roiIdx < m_nROI; roiIdx++)
 		{
-			DEPTH_ROI *pR = &m_pROI[i];
+			DEPTH_ROI *pR = &m_pROI[roiIdx];
 
 			// float d = m_pDV->d(pR->m_roi);
 			// if (d <= range.x())

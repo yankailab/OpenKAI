@@ -27,7 +27,7 @@ namespace kai
 		bool start(void) override;
 		bool check(void) override;
 		void console(void *pConsole) override;
-		void jsonCmd(const json &j, void *pJSONBase) override;
+		void jsonCmd(const json &request, void *pJSONBase) override;
 		bool open(void);
 		void close(void);
 

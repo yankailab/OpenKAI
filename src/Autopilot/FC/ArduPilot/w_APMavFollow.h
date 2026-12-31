@@ -36,9 +36,9 @@ namespace kai
 			m_pred.reset();
 		}
 
-		float update(float v, float dT)
+		float update(float value, float dT)
 		{
-			return m_pred.update(m_med.update(v), dT);
+			return m_pred.update(m_med.update(value), dT);
 		}
 
 		Median<float> m_med;

@@ -115,13 +115,13 @@ namespace
 		return *cfg.getJson();
 	}
 
-	void assertSavedPose(const json &j, const Vector3d &translation, const Quaterniond &rotation)
+	void assertSavedPose(const json &config, const Vector3d &translation, const Quaterniond &rotation)
 	{
-		assert(j.at("vT") == json({translation.x(), translation.y(), translation.z()}));
-		const auto &q = j.at("vR");
-		assert(q.size() == 4);
-		const Quaterniond saved(q[3].get<double>(), q[0].get<double>(), q[1].get<double>(),
-		                        q[2].get<double>());
+		assert(config.at("vT") == json({translation.x(), translation.y(), translation.z()}));
+		const auto &quaternion = config.at("vR");
+		assert(quaternion.size() == 4);
+		const Quaterniond saved(quaternion[3].get<double>(), quaternion[0].get<double>(), quaternion[1].get<double>(),
+		                        quaternion[2].get<double>());
 		assert(std::abs(saved.norm() - 1.0) < 1e-12);
 		assert(saved.coeffs().isApprox(rotation.coeffs(), 1e-12));
 	}
@@ -400,14 +400,14 @@ namespace
 		               {"vT", {0, 2, 0}},
 		               {"w_TransformRigidParent", "aChild"}}}
 		});
-		json &j = *cfg.getJson();
+		json &config = *cfg.getJson();
 		if (childrenFirst)
 		{
-			j["zParent"]["w_TransformRigidChildren"] = {"aChild", "aChild"};
+			config["zParent"]["w_TransformRigidChildren"] = {"aChild", "aChild"};
 		}
 		else
 		{
-			j["aChild"]["w_TransformRigidParent"] = "zParent";
+			config["aChild"]["w_TransformRigidParent"] = "zParent";
 		}
 		InstanceMgr instances;
 		addModules(instances, cfg);
@@ -420,7 +420,7 @@ namespace
 		parent->setTranslation(20, 0, 0);
 		assert(leaf->getPoseCombinedf().translation().isApprox(Vector3f(18, 1, 0)));
 		assert(parent->saveConfig(false));
-		assert(j["zParent"]["vT"] == json({20, 0, 0}));
+		assert(config["zParent"]["vT"] == json({20, 0, 0}));
 	}
 
 	void testInvalidTrees(void)
@@ -490,13 +490,13 @@ namespace
 		             {"zParent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}}}},
 		             {"cloud", {{"class", "d_PCLFrame"}}}
 		});
-		json &j = *cfg.getJson();
+		json &config = *cfg.getJson();
 		InstanceMgr instances;
 		for (const char *name : {"aFile", "zMount", "zParent"})
 		{
-			assert(instances.addModule(name, &cfg, &j[name]));
+			assert(instances.addModule(name, &cfg, &config[name]));
 		}
-		assert(instances.addDataObject("cloud", &cfg, &j["cloud"]));
+		assert(instances.addDataObject("cloud", &cfg, &config["cloud"]));
 		assert(instances.initAll());
 		assert(instances.linkAll());
 		auto *file = static_cast<w_PCLFile *>(instances.findModule("aFile"));
@@ -526,17 +526,17 @@ namespace
 		               {"d_PCLFrameVectorIn", {"in"}},
 		               {"d_PCLFrameOut", "out"}}}
 		});
-		json &j = *cfg.getJson();
+		json &config = *cfg.getJson();
 		InstanceMgr instances;
-		assert(instances.addModule("mount", &cfg, &j["mount"]));
-		assert(instances.addModule("parent", &cfg, &j["parent"]));
-		assert(instances.addDataObject("in", &cfg, &j["in"]));
-		assert(instances.addDataObject("out", &cfg, &j["out"]));
+		assert(instances.addModule("mount", &cfg, &config["mount"]));
+		assert(instances.addModule("parent", &cfg, &config["parent"]));
+		assert(instances.addDataObject("in", &cfg, &config["in"]));
+		assert(instances.addDataObject("out", &cfg, &config["out"]));
 		assert(instances.initAll());
 		assert(instances.linkAll());
 		w_MergeHarness merge;
 		merge.setName("merge");
-		merge.setConfig(&cfg, &j["merge"]);
+		merge.setConfig(&cfg, &config["merge"]);
 		assert(merge.loadConfig());
 		assert(merge.link(&instances));
 		auto *pFrameout = static_cast<d_PCLFrame *>(instances.findDataObject("in"));
@@ -563,9 +563,9 @@ namespace
 		pFramein->get(points);
 		assert(points.size() == 1);
 		assert(points[0].m_vP.isApprox(Vector3f(11, 2, 0)));
-		j["merge"]["w_TransformRigid"] = "missing";
+		config["merge"]["w_TransformRigid"] = "missing";
 		assert(!merge.link(&instances));
-		j["merge"].erase("w_TransformRigid");
+		config["merge"].erase("w_TransformRigid");
 		assert(merge.link(&instances));
 		if (stream)
 		{

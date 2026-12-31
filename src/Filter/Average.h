@@ -35,14 +35,14 @@ namespace kai
 			return true;
 		}
 
-		T update(T v)
+		T update(T input)
 		{
 			if (FilterBase<T>::m_nW == 1)
 			{
-				return FilterBase<T>::update(v);
+				return FilterBase<T>::update(input);
 			}
 
-			FilterBase<T>::add(v);
+			FilterBase<T>::add(input);
 
 			T tot = 0.0;
 			for (const auto &value : FilterBase<T>::m_vV)
@@ -50,8 +50,8 @@ namespace kai
 				tot += value;
 			}
 
-			FilterBase<T>::m_v = tot / static_cast<T>(FilterBase<T>::m_vV.size());
-			return FilterBase<T>::m_v;
+			FilterBase<T>::m_output = tot / static_cast<T>(FilterBase<T>::m_vV.size());
+			return FilterBase<T>::m_output;
 		}
 	};
 

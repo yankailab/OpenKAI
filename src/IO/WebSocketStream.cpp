@@ -56,10 +56,10 @@ namespace kai
 		}
 		for (auto it = state->m_sessions.begin(); it != state->m_sessions.end();)
 		{
-			if (auto s = it->second.lock())
+			if (auto session = it->second.lock())
 			{
 				++it;
-				s->send();
+				session->send();
 			}
 			else
 			{
@@ -71,8 +71,8 @@ namespace kai
 	struct WebSocketStream::State : std::enable_shared_from_this<State>
 	{
 		struct Session;
-		State(net::io_context &i, std::string h, size_t n, Mode m)
-		    : m_io(i), m_hello(std::move(h)), m_limit(n), m_mode(m)
+		State(net::io_context &io, std::string hello, size_t limit, Mode mode)
+		    : m_io(io), m_hello(std::move(hello)), m_limit(limit), m_mode(mode)
 		{
 		}
 
@@ -89,8 +89,8 @@ namespace kai
 
 		struct Session : std::enable_shared_from_this<Session>
 		{
-			Session(std::shared_ptr<State> s, beast::tcp_stream stream)
-			    : m_state(std::move(s)), m_socket(std::move(stream))
+			Session(std::shared_ptr<State> state, beast::tcp_stream stream)
+			    : m_state(std::move(state)), m_socket(std::move(stream))
 			{
 				++m_state->m_clients;
 				m_enabled = m_state->m_mode == Mode::TextPush;
@@ -289,9 +289,9 @@ namespace kai
 		while (!m_state->m_sessions.empty())
 		{
 			auto it = m_state->m_sessions.begin();
-			if (auto s = it->second.lock())
+			if (auto session = it->second.lock())
 			{
-				s->close();
+				session->close();
 			}
 			else
 			{

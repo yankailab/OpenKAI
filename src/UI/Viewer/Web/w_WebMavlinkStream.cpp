@@ -22,17 +22,17 @@ namespace kai
 	{
 		stop();
 		IF_F(!w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
-		jKv(j, "host", m_host);
-		jKv(j, "port", m_port);
-		jKv(j, "webRoot", m_root);
-		jKv(j, "modelsRoot", m_modelsRoot);
-		jKv(j, "d_MavlinkStreamIn", m_streamName);
-		jKv(j, "nClientMax", m_maxClients);
-		jKv(j, "staleAfterMs", m_staleAfterMs);
-		if (j.contains("scene"))
+		const json &config = *m_pJ;
+		jKv(config, "host", m_host);
+		jKv(config, "port", m_port);
+		jKv(config, "webRoot", m_root);
+		jKv(config, "modelsRoot", m_modelsRoot);
+		jKv(config, "d_MavlinkStreamIn", m_streamName);
+		jKv(config, "nClientMax", m_maxClients);
+		jKv(config, "staleAfterMs", m_staleAfterMs);
+		if (config.contains("scene"))
 		{
-			m_scene = j["scene"];
+			m_scene = config["scene"];
 		}
 		IF_Le_F(!m_scene.is_object(), "scene must be a JSON object");
 		IF_Le_F(m_port < 1 || m_port > 65535 || m_maxClients < 1 || m_maxClients > 64,
@@ -40,7 +40,7 @@ namespace kai
 		IF_Le_F(m_staleAfterMs < 100 || m_staleAfterMs > 3600000,
 		        "staleAfterMs must be 100..3600000");
 		IF_Le_F(m_pT->getTargetFPS() > 100, "MAVLink viewer polling FPS must be 1..100");
-		if (!std::filesystem::is_directory(m_root) && !j.contains("webRoot"))
+		if (!std::filesystem::is_directory(m_root) && !config.contains("webRoot"))
 		{
 			std::error_code ec;
 			auto exe = std::filesystem::read_symlink("/proc/self/exe", ec);
@@ -57,15 +57,15 @@ namespace kai
 	bool w_WebMavlinkStream::saveConfig(bool bExport)
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
-		json &j = *m_pJ;
-		j["host"] = m_host;
-		j["port"] = m_port;
-		j["webRoot"] = m_root;
-		j["modelsRoot"] = m_modelsRoot;
-		j["d_MavlinkStreamIn"] = m_streamName;
-		j["nClientMax"] = m_maxClients;
-		j["staleAfterMs"] = m_staleAfterMs;
-		j["scene"] = m_scene;
+		json &config = *m_pJ;
+		config["host"] = m_host;
+		config["port"] = m_port;
+		config["webRoot"] = m_root;
+		config["modelsRoot"] = m_modelsRoot;
+		config["d_MavlinkStreamIn"] = m_streamName;
+		config["nClientMax"] = m_maxClients;
+		config["staleAfterMs"] = m_staleAfterMs;
+		config["scene"] = m_scene;
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
@@ -100,10 +100,10 @@ namespace kai
 				    update();
 			    });
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
 			stop();
-			LOG_E(e.what());
+			LOG_E(cause.what());
 			return false;
 		}
 		return true;
@@ -201,9 +201,9 @@ namespace kai
 				{
 					publish();
 				}
-				catch (const std::exception &e)
+				catch (const std::exception &cause)
 				{
-					LOG_E(string("MAVLink viewer: ") + e.what());
+					LOG_E(string("MAVLink viewer: ") + cause.what());
 				}
 			}
 			std::unique_lock<std::mutex> lock(m_waitMutex);

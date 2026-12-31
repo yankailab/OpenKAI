@@ -16,7 +16,7 @@ namespace kai
 		}
 	}
 
-	bool SelectableOctGridSources::link(const json &j, InstanceMgr *manager, int nP, int nL, int nC,
+	bool SelectableOctGridSources::link(const json &viewerConfig, InstanceMgr *manager, int nP, int nL, int nC,
 	                                    string &error)
 	{
 		if (!manager || nP < 0 || nL < 0 || nC < 0)
@@ -26,7 +26,7 @@ namespace kai
 
 		for (const char *key : {"vReferenceFrame", "vGeometryBase", "geometry"})
 		{
-			if (j.contains(key))
+			if (viewerConfig.contains(key))
 			{
 				return sourceError(error, string("Unsupported viewer key: ") + key +
 				                              "; use vGeometry DataObjects and vSelectableOctGrid");
@@ -37,11 +37,11 @@ namespace kai
 		std::set<string> names;
 		for (const char *key : {"vGeometry", "vSelectableOctGrid"})
 		{
-			if (!j.contains(key))
+			if (!viewerConfig.contains(key))
 			{
 				continue;
 			}
-			const auto &entries = j.at(key);
+			const auto &entries = viewerConfig.at(key);
 			if (!entries.is_array())
 			{
 				return sourceError(error, string(key) + " must be an array");

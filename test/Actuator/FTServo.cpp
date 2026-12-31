@@ -168,12 +168,12 @@ namespace
 
 		bool alarm()
 		{
-			return m_bfStatus.b(actuator_alarm);
+			return m_bfStatus.readBit(actuator_alarm);
 		}
 
 		bool originPending()
 		{
-			return m_bfSet.b(actuator_gotoOrigin);
+			return m_bfSet.readBit(actuator_gotoOrigin);
 		}
 
 		bool stopped()

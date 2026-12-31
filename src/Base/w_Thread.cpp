@@ -11,20 +11,20 @@ namespace kai
 	{
 		pthread_condattr_t attr;
 
-		int r = pthread_condattr_init(&attr);
-		if (r != 0)
+		int result = pthread_condattr_init(&attr);
+		if (result != 0)
 		{
-			return r;
+			return result;
 		}
 
-		r = pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
-		if (r == 0)
+		result = pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
+		if (result == 0)
 		{
-			r = pthread_cond_init(pCond, &attr);
+			result = pthread_cond_init(pCond, &attr);
 		}
 
 		pthread_condattr_destroy(&attr);
-		return r;
+		return result;
 	}
 
 	w_Thread::w_Thread()
@@ -53,10 +53,10 @@ namespace kai
 	bool w_Thread::loadConfig(void)
 	{
 		IF_F(!this->Base::loadConfig());
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 
 		float fps = kDefaultFPS;
-		jKv(j, "fps", fps);
+		jKv(config, "fps", fps);
 		setTargetFPS(fps);
 
 		return true;
@@ -79,8 +79,8 @@ namespace kai
 		m_setState = thread_run;
 		m_tFromNs = getTns();
 
-		int r = pthread_create(&m_threadID, 0, startRoutine, arg);
-		IF_F(r != 0);
+		int result = pthread_create(&m_threadID, 0, startRoutine, arg);
+		IF_F(result != 0);
 
 		m_state = thread_run;
 		return true;
@@ -91,10 +91,10 @@ namespace kai
 		NULL_(pConsole);
 
 		string msg = "FPS: " + i2str(m_fps);
-		string t = " " + this->getName();
+		string title = " " + this->getName();
 
 		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg(t, COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
+		pC->addMsg(title, COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
 		pC->addMsg(msg, COLOR_PAIR(kConsoleColFPS) | A_BOLD, kConsoleXFPS);
 	}
 

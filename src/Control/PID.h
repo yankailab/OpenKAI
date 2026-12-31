@@ -19,8 +19,8 @@ namespace kai
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual float update(float v, float sp, float dT);
-		virtual double o(void);
+		virtual float update(float input, float sp, float dT);
+		virtual double output(void);
 		virtual void console(void *pConsole) override;
 		virtual void reset(void);
 

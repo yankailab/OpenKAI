@@ -62,12 +62,12 @@ namespace kai
 	{
 		m_id = 1;
 		m_mode = 0;
-		m_p.m_vRange = Vector2f(0, 4095);
-		m_p.m_vErr = 10;
-		m_s.m_vRange = Vector2f(-32767, 32767);
-		m_s.m_vTarget = 1000;
-		m_a.m_vRange = Vector2f(0, 255);
-		m_a.m_vTarget = 50;
+		m_position.m_vRange = Vector2f(0, 4095);
+		m_position.m_vErr = 10;
+		m_speed.m_vRange = Vector2f(-32767, 32767);
+		m_speed.m_vTarget = 1000;
+		m_acceleration.m_vRange = Vector2f(0, 255);
+		m_acceleration.m_vTarget = 50;
 	}
 
 	w_FTServo::~w_FTServo()
@@ -84,9 +84,9 @@ namespace kai
 		{
 			return false;
 		}
-		const json &j = *m_pJ;
-		jKv(j, "port", m_port);
-		jKv(j, "baud", m_baud);
+		const json &config = *m_pJ;
+		jKv(config, "port", m_port);
+		jKv(config, "baud", m_baud);
 		if (m_port.empty() || m_id < 0 || m_id > 253 || (m_mode != 0 && m_mode != 1))
 		{
 			LOG_E("w_FTServo requires port, ID in [0,253], and mode 0 (position) or 1 (wheel)");
@@ -99,7 +99,7 @@ namespace kai
 			LOG_E("Unsupported FTServo_Linux baud rate");
 			return false;
 		}
-		for (ACTUATOR_V *pValue : {&m_p, &m_s, &m_a})
+		for (ACTUATOR_V *pValue : {&m_position, &m_speed, &m_acceleration})
 		{
 			if (!pValue->m_vRange.allFinite() || pValue->m_vRange.x() > pValue->m_vRange.y() ||
 			    !std::isfinite(pValue->m_vTarget))
@@ -109,7 +109,7 @@ namespace kai
 			}
 			pValue->setTarget(pValue->m_vTarget);
 		}
-		if (m_bfSet.b(actuator_setID))
+		if (m_bfSet.readBit(actuator_setID))
 		{
 			LOG_E("w_FTServo ID selects an existing servo; ID programming is not supported");
 			return false;
@@ -219,9 +219,9 @@ namespace kai
 			return false;
 		}
 		// Decode only a complete successful packet, including signed values.
-		m_p.set(m_servo.ReadPos(-1));
-		m_s.set(m_servo.ReadSpeed(-1));
-		m_c.set(m_servo.ReadCurrent(-1));
+		m_position.set(m_servo.ReadPos(-1));
+		m_speed.set(m_servo.ReadSpeed(-1));
+		m_current.set(m_servo.ReadCurrent(-1));
 		m_bfStatus.clear(actuator_alarm);
 		m_bfSet.clear(actuator_clearAlarm);
 		if (m_activeMode >= 0)
@@ -234,7 +234,7 @@ namespace kai
 			m_bfStatus.set(actuator_moving);
 		}
 		m_bfStatus.clear(actuator_complete);
-		if (m_activeMode == 0 && m_p.bComplete())
+		if (m_activeMode == 0 && m_position.bComplete())
 		{
 			m_bfStatus.set(actuator_complete);
 		}
@@ -247,7 +247,7 @@ namespace kai
 		{
 			return false;
 		}
-		if (m_activeMode != m_mode || m_bfSet.b(actuator_setMode))
+		if (m_activeMode != m_mode || m_bfSet.readBit(actuator_setMode))
 		{
 			if (!commandOK(m_servo.EnableTorque(m_id, 0)))
 			{
@@ -265,7 +265,7 @@ namespace kai
 			m_bfSet.clear(actuator_setMode);
 		}
 
-		const bool bPower = m_bfSet.b(actuator_power);
+		const bool bPower = m_bfSet.readBit(actuator_power);
 		if (bPower != m_bTorque)
 		{
 			// Replace any old hardware goal before torque is enabled.
@@ -290,7 +290,7 @@ namespace kai
 			return true;
 		}
 		const bool bMove =
-		    m_bfSet.b(actuator_move) || (m_mode == 0 && m_bfSet.b(actuator_gotoOrigin));
+		    m_bfSet.readBit(actuator_move) || (m_mode == 0 && m_bfSet.readBit(actuator_gotoOrigin));
 		if (!bMove)
 		{
 			if (m_bMoveSent && !stopMove())
@@ -301,7 +301,7 @@ namespace kai
 			return true;
 		}
 
-		for (ACTUATOR_V *pValue : {&m_p, &m_s, &m_a})
+		for (ACTUATOR_V *pValue : {&m_position, &m_speed, &m_acceleration})
 		{
 			if (!std::isfinite(pValue->getTarget()))
 			{
@@ -309,9 +309,9 @@ namespace kai
 			}
 			pValue->setTarget(pValue->getTarget());
 		}
-		const s16 position = static_cast<s16>(std::clamp(m_p.getTarget(), -32767.0f, 32767.0f));
-		const s16 speed = static_cast<s16>(std::clamp(m_s.getTarget(), -32767.0f, 32767.0f));
-		const u8 accel = static_cast<u8>(std::clamp(m_a.getTarget(), 0.0f, 255.0f));
+		const s16 position = static_cast<s16>(std::clamp(m_position.getTarget(), -32767.0f, 32767.0f));
+		const s16 speed = static_cast<s16>(std::clamp(m_speed.getTarget(), -32767.0f, 32767.0f));
+		const u8 accel = static_cast<u8>(std::clamp(m_acceleration.getTarget(), 0.0f, 255.0f));
 		const int result = m_mode == 0
 		        ? m_servo.WritePosEx(m_id, position, static_cast<u16>(std::abs(speed)), accel)
 		        : m_servo.WriteSpe(m_id, speed, accel);
@@ -323,7 +323,7 @@ namespace kai
 		setLastCmdTime();
 		// Consume the one-shot origin request into normal movement, so a later
 		// move(false) can stop it using the shared actuator flag.
-		if (m_mode == 0 && m_bfSet.b(actuator_gotoOrigin, true))
+		if (m_mode == 0 && m_bfSet.readBit(actuator_gotoOrigin, true))
 		{
 			m_bfSet.set(actuator_move);
 		}
@@ -340,7 +340,7 @@ namespace kai
 		{
 			return false;
 		}
-		return commandOK(m_servo.WritePosEx(m_id, static_cast<s16>(m_p.get()), 0, 0));
+		return commandOK(m_servo.WritePosEx(m_id, static_cast<s16>(m_position.get()), 0, 0));
 	}
 
 	void w_FTServo::update(void)

@@ -19,16 +19,16 @@ namespace kai
     bool w_PCRegistCol::loadConfig(void)
     {
         IF_F(!this->w_ModuleBase::loadConfig());
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        jKv(j, "rVoxel", m_rVoxel);
-        jKv(j, "maxDistance", m_maxDistance);
-        jKv(j, "rNormal", m_rNormal);
-        jKv(j, "maxNNNormal", m_maxNNNormal);
-        jKv(j, "rFitness", m_rFitness);
-        jKv(j, "rRMSE", m_rRMSE);
-        jKv(j, "maxIter", m_maxIter);
-        jKv(j, "minFit", m_minFit);
+        jKv(config, "rVoxel", m_rVoxel);
+        jKv(config, "maxDistance", m_maxDistance);
+        jKv(config, "rNormal", m_rNormal);
+        jKv(config, "maxNNNormal", m_maxNNNormal);
+        jKv(config, "rFitness", m_rFitness);
+        jKv(config, "rRMSE", m_rRMSE);
+        jKv(config, "maxIter", m_maxIter);
+        jKv(config, "minFit", m_minFit);
 
         return true;
     }
@@ -37,15 +37,15 @@ namespace kai
     {
         IF_F(!w_ModuleBase::saveConfig(false));
 
-        json &j = *m_pJ;
-        j["rVoxel"] = m_rVoxel;
-        j["maxDistance"] = m_maxDistance;
-        j["rNormal"] = m_rNormal;
-        j["maxNNNormal"] = m_maxNNNormal;
-        j["rFitness"] = m_rFitness;
-        j["rRMSE"] = m_rRMSE;
-        j["maxIter"] = m_maxIter;
-        j["minFit"] = m_minFit;
+        json &config = *m_pJ;
+        config["rVoxel"] = m_rVoxel;
+        config["maxDistance"] = m_maxDistance;
+        config["rNormal"] = m_rNormal;
+        config["maxNNNormal"] = m_maxNNNormal;
+        config["rFitness"] = m_rFitness;
+        config["rRMSE"] = m_rRMSE;
+        config["maxIter"] = m_maxIter;
+        config["minFit"] = m_minFit;
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
@@ -61,17 +61,17 @@ namespace kai
             dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
         IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
 
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        string n = "";
-        jKv(j, "d_PCLFrameOut", n);
-        m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + n);
+        string instanceName = "";
+        jKv(config, "d_PCLFrameOut", instanceName);
+        m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + instanceName);
 
-        n = "";
-        jKv(j, "d_PCLFrameIn", n);
-        m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!m_pPCLin, "d_PCLFrameIn not found: " + n);
+        instanceName = "";
+        jKv(config, "d_PCLFrameIn", instanceName);
+        m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F(!m_pPCLin, "d_PCLFrameIn not found: " + instanceName);
         IF_Le_F(m_pPCLin == m_pPCLout, "d_PCLFrameIn must differ from d_PCLFrameOut");
 
         return true;

@@ -16,14 +16,14 @@ namespace kai
     bool w_JSONBase::loadConfig(void)
     {
         IF_F(!this->w_ProtocolBase::loadConfig());
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        jKv(j, "msgFinishSend", m_msgFinishSend);
-        jKv(j, "msgFinishRecv", m_msgFinishRecv);
+        jKv(config, "msgFinishSend", m_msgFinishSend);
+        jKv(config, "msgFinishRecv", m_msgFinishRecv);
 
-        uint64_t v = kNsPerSec;
-        jKv(j, "ieSendHB", v);
-        m_ieSendHB.init(v);
+        uint64_t intervalNs = kNsPerSec;
+        jKv(config, "ieSendHB", intervalNs);
+        m_ieSendHB.init(intervalNs);
 
         return true;
     }
@@ -32,10 +32,10 @@ namespace kai
     {
         IF_F(!w_ProtocolBase::saveConfig(false));
 
-        json &j = *m_pJ;
-        j["msgFinishSend"] = m_msgFinishSend;
-        j["msgFinishRecv"] = m_msgFinishRecv;
-        j["ieSendHB"] = m_ieSendHB.m_tInterval;
+        json &config = *m_pJ;
+        config["msgFinishSend"] = m_msgFinishSend;
+        config["msgFinishRecv"] = m_msgFinishRecv;
+        config["ieSendHB"] = m_ieSendHB.m_tInterval;
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
@@ -70,12 +70,12 @@ namespace kai
             ->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable", 1);
     }
 
-    bool w_JSONBase::sendJson(const json &j)
+    bool w_JSONBase::sendJson(const json &message)
     {
         IF_F(!check());
-        IF_F(!j.is_object());
+        IF_F(!message.is_object());
 
-        string msg = j.dump() + m_msgFinishSend;
+        string msg = message.dump() + m_msgFinishSend;
         NULL_F(m_pBpStreamout);
         m_pBpStreamout->add({{vector<uint8_t>(msg.begin(), msg.end()), getTns()}});
         return true;
@@ -93,12 +93,12 @@ namespace kai
 
     void w_JSONBase::sendHeartbeat(void)
     {
-        json j = json::object();
-        j["id"] = i2str(1);
-        j["cmd"] = "heartbeat";
-        j["t"] = li2str(m_pT->getTfromNs());
+        json message = json::object();
+        message["id"] = i2str(1);
+        message["cmd"] = "heartbeat";
+        message["t"] = li2str(m_pT->getTfromNs());
 
-        sendJson(j);
+        sendJson(message);
     }
 
     bool w_JSONBase::recvJson(string *pStr)
@@ -107,10 +107,10 @@ namespace kai
         NULL_F(pStr);
 
         const size_t nStrFinish = m_msgFinishRecv.length();
-        uint8_t b;
-        while (readByte(&b))
+        uint8_t byte;
+        while (readByte(&byte))
         {
-            *pStr += b;
+            *pStr += byte;
             IF_CONT(pStr->length() <= nStrFinish);
             IF_CONT(pStr->compare(pStr->length() - nStrFinish, nStrFinish, m_msgFinishRecv) != 0);
 
@@ -130,21 +130,21 @@ namespace kai
     {
         unsigned char digest[EVP_MAX_MD_SIZE];
         unsigned int nDigest = 0;
-        int r = EVP_Digest(str.data(), str.length(), digest, &nDigest, EVP_md5(), nullptr);
-        IF_(!r);
+        int result = EVP_Digest(str.data(), str.length(), digest, &nDigest, EVP_md5(), nullptr);
+        IF_(!result);
 
         string strD(reinterpret_cast<char *>(digest), nDigest);
         *pDigest = strD;
         LOG_I("md5: " + *pDigest);
     }
 
-    bool w_JSONBase::str2JSON(const string &str, json &j)
+    bool w_JSONBase::str2JSON(const string &str, json &node)
     {
         JsonCfg jCfg;
         IF_F(!jCfg.parseStr(str));
-        j = *jCfg.getJson();
+        node = *jCfg.getJson();
 
-        IF_F(!j.is_object());
+        IF_F(!node.is_object());
 
         return true;
     }

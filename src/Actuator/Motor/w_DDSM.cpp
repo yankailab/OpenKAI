@@ -63,11 +63,11 @@ namespace kai
 	{
 		m_id = 1;
 		m_mode = ddsm_speed;
-		m_p.m_vRange = Vector2f(0, 32767);
-		m_s.m_vRange = Vector2f(-330, 330);
-		m_c.m_vRange = Vector2f(-32767, 32767);
-		m_a.m_vRange = Vector2f(0, 255);
-		m_b.m_vRange = Vector2f(0, 1);
+		m_position.m_vRange = Vector2f(0, 32767);
+		m_speed.m_vRange = Vector2f(-330, 330);
+		m_current.m_vRange = Vector2f(-32767, 32767);
+		m_acceleration.m_vRange = Vector2f(0, 255);
+		m_brake.m_vRange = Vector2f(0, 1);
 	}
 
 	w_DDSM::~w_DDSM()
@@ -83,14 +83,14 @@ namespace kai
 		        "Invalid DDSM ID or mode");
 
 		// Only an explicit launch request can own a move without a command client.
-		const json &j = *m_pJ;
-		m_standalone = j.contains("standaloneNoFeedback") && j["standaloneNoFeedback"] == true &&
-		               m_bfSet.b(actuator_power) && m_bfSet.b(actuator_move);
+		const json &config = *m_pJ;
+		m_standalone = config.contains("standaloneNoFeedback") && config["standaloneNoFeedback"] == true &&
+		               m_bfSet.readBit(actuator_power) && m_bfSet.readBit(actuator_move);
 		if (m_standalone)
 		{
-			IF_Le_F(m_mode == ddsm_pos || m_bfSet.b(actuator_setID),
+			IF_Le_F(m_mode == ddsm_pos || m_bfSet.readBit(actuator_setID),
 			        "Standalone output requires speed or current mode and a fixed ID");
-			const ACTUATOR_V &axis = m_mode == ddsm_speed ? m_s : m_c;
+			const ACTUATOR_V &axis = m_mode == ddsm_speed ? m_speed : m_current;
 			const float limit = m_mode == ddsm_speed ? 330.f : 32767.f;
 			const float target = axis.m_vTarget;
 			IF_Le_F(!std::isfinite(target) || std::trunc(target) != target ||
@@ -121,28 +121,28 @@ namespace kai
 	bool w_DDSM::link(InstanceMgr *pM)
 	{
 		IF_F(!w_ActuatorBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
-		jKv(j, "d_BytePacketStreamOut", n);
+		string instanceName;
+		jKv(config, "d_BytePacketStreamOut", instanceName);
 		m_pBpStreamout =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + instanceName);
 
 #ifdef WITH_IO
-		if (jKv(j, "w_SerialPort", n))
+		if (jKv(config, "w_SerialPort", instanceName))
 		{
 			m_pSerial =
-			    dynamic_cast<w_SerialPort *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
-			IF_Le_F(!m_pSerial, "Serial port not found: " + n);
+			    dynamic_cast<w_SerialPort *>(static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
+			IF_Le_F(!m_pSerial, "Serial port not found: " + instanceName);
 		}
 #endif
 		IF_Le_F(m_standalone && !m_pSerial, "Standalone output requires a linked w_SerialPort");
-		if (jKv(j, "d_BytePacketStreamIn", n))
+		if (jKv(config, "d_BytePacketStreamIn", instanceName))
 		{
 			m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(
-			    static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-			IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
+			    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+			IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 		}
 		return true;
 	}
@@ -197,18 +197,18 @@ namespace kai
 		}
 	}
 
-	void w_DDSM::jsonCmd(const json &j, void *pJSONBase)
+	void w_DDSM::jsonCmd(const json &request, void *pJSONBase)
 	{
 #ifdef WITH_PROTOCOL
 		string cmd;
-		if (!pJSONBase || !jKv(j, "cmd", cmd))
+		if (!pJSONBase || !jKv(request, "cmd", cmd))
 		{
 			return;
 		}
 		json reply;
 		{
 			std::lock_guard lock(m_actuatorMutex);
-			reply = actuatorReply(j, motorCommand(cmd, j));
+			reply = actuatorReply(request, motorCommand(cmd, request));
 			json &status = reply["status"];
 			status["connected"] = connected();
 			const bool ready = outputReady(false);
@@ -236,7 +236,7 @@ namespace kai
 #endif
 	}
 
-	string w_DDSM::motorCommand(const string &cmd, const json &j)
+	string w_DDSM::motorCommand(const string &cmd, const json &request)
 	{
 		if (cmd == "getConfig" || cmd == "getStatus")
 		{
@@ -250,12 +250,12 @@ namespace kai
 		{
 			return "DDSM control requires a managed output stream";
 		}
-		const bool allowNoFeedback = j.contains("allowNoFeedback") && j["allowNoFeedback"] == true;
+		const bool allowNoFeedback = request.contains("allowNoFeedback") && request["allowNoFeedback"] == true;
 		if (cmd == "stop" ||
-		    ((cmd == "move" || cmd == "power") && j.contains("on") && j["on"] == false))
+		    ((cmd == "move" || cmd == "power") && request.contains("on") && request["on"] == false))
 		{
 			stopOutput();
-			return actuatorCommand(cmd, j);
+			return actuatorCommand(cmd, request);
 		}
 		if (cmd == "brake")
 		{
@@ -272,18 +272,18 @@ namespace kai
 		}
 		if (cmd == "keepAlive")
 		{
-			if (!m_bfSet.b(actuator_move) || bCmdTimeout())
+			if (!m_bfSet.readBit(actuator_move) || bCmdTimeout())
 			{
 				return "Motion stopped";
 			}
 			setLastCmdTime();
 			return "";
 		}
-		if (m_bfSet.b(actuator_move) || m_driving)
+		if (m_bfSet.readBit(actuator_move) || m_driving)
 		{
 			return "Stop before changing settings";
 		}
-		if (m_findID || m_tFindID || m_bfSet.b(actuator_setID) || m_bfSet.b(actuator_setMode))
+		if (m_findID || m_tFindID || m_bfSet.readBit(actuator_setID) || m_bfSet.readBit(actuator_setMode))
 		{
 			return "Waiting for ID or mode change";
 		}
@@ -293,17 +293,17 @@ namespace kai
 			{
 				return "Motor ID discovery and programming require a receive stream";
 			}
-			return addressCommand(cmd, j);
+			return addressCommand(cmd, request);
 		}
 		if (cmd == "setConfig")
 		{
-			const json config = j.value("config", json());
+			const json config = request.value("config", json());
 			const string error = validateDDSM(config);
 			return error.empty() ? applyConfig(config) : error;
 		}
 		if (cmd == "setMode")
 		{
-			const json *mode = jK(j, "mode");
+			const json *mode = jK(request, "mode");
 			if (!mode || !mode->is_number_integer() || *mode < ddsm_current || *mode > ddsm_pos)
 			{
 				return "Use mode 1, 2 or 3";
@@ -316,7 +316,7 @@ namespace kai
 			{
 				return "Wait for motor feedback";
 			}
-			if (*mode == ddsm_pos && std::abs(m_s.get()) >= 10)
+			if (*mode == ddsm_pos && std::abs(m_speed.get()) >= 10)
 			{
 				return "Slow below 10 RPM before selecting position mode";
 			}
@@ -328,19 +328,19 @@ namespace kai
 			{
 				return "Check the serial port, motor feedback, faults and selected mode";
 			}
-			if (cmd != "power" && !m_bfSet.b(actuator_power))
+			if (cmd != "power" && !m_bfSet.readBit(actuator_power))
 			{
 				return "Enable output first";
 			}
 			m_txGeneration = serialGeneration();
 			if (cmd == "move")
 			{
-				return startMove(j, allowNoFeedback);
+				return startMove(request, allowNoFeedback);
 			}
 			if (cmd == "gotoOrigin")
 			{
-				if (m_mode != ddsm_pos || m_origin < m_p.m_vRange.x() ||
-				    m_origin > m_p.m_vRange.y())
+				if (m_mode != ddsm_pos || m_origin < m_position.m_vRange.x() ||
+				    m_origin > m_position.m_vRange.y())
 				{
 					return "Select position mode and an origin within its limits";
 				}
@@ -354,16 +354,16 @@ namespace kai
 		{
 			return "DDSM115 faults are reported by the motor and cannot be cleared by command";
 		}
-		return actuatorCommand(cmd, j);
+		return actuatorCommand(cmd, request);
 	}
 
-	string w_DDSM::addressCommand(const string &cmd, const json &j)
+	string w_DDSM::addressCommand(const string &cmd, const json &request)
 	{
-		if (m_bfSet.b(actuator_power))
+		if (m_bfSet.readBit(actuator_power))
 		{
 			return "Disable output before changing motor ID";
 		}
-		if (cmd != "selectID" && (!j.contains("singleMotor") || j["singleMotor"] != true))
+		if (cmd != "selectID" && (!request.contains("singleMotor") || request["singleMotor"] != true))
 		{
 			return "Confirm only one motor is connected";
 		}
@@ -377,7 +377,7 @@ namespace kai
 		}
 		else
 		{
-			const json *id = jK(j, "id");
+			const json *id = jK(request, "id");
 			if (!id || !id->is_number_integer() || *id < 1 || *id > 253 || !validID(id->get<int>()))
 			{
 				return "Use ID 1–253, excluding 200";
@@ -395,16 +395,16 @@ namespace kai
 		return "";
 	}
 
-	string w_DDSM::startMove(const json &j, bool allowNoFeedback)
+	string w_DDSM::startMove(const json &request, bool allowNoFeedback)
 	{
-		if (!j.contains("on") || j["on"] != true || (j.contains("mode") && j["mode"] != m_mode))
+		if (!request.contains("on") || request["on"] != true || (request.contains("mode") && request["mode"] != m_mode))
 		{
 			return "Check the move flag and selected mode";
 		}
-		if (const json *target = jK(j, "target"))
+		if (const json *target = jK(request, "target"))
 		{
 			// Install the selected target and start in the same critical section.
-			ACTUATOR_V *values[] = {nullptr, &m_c, &m_s, &m_p};
+			ACTUATOR_V *values[] = {nullptr, &m_current, &m_speed, &m_position};
 			ACTUATOR_V *value = values[m_mode];
 			if (!target->is_number_integer() || *target < value->m_vRange.x() ||
 			    *target > value->m_vRange.y())
@@ -425,7 +425,7 @@ namespace kai
 
 	bool w_DDSM::outputReady(bool allowNoFeedback)
 	{
-		if (!serialGeneration() || bAlarm() || m_bfSet.b(actuator_setMode) || m_findID || m_tFindID)
+		if (!serialGeneration() || bAlarm() || m_bfSet.readBit(actuator_setMode) || m_findID || m_tFindID)
 		{
 			return false;
 		}
@@ -470,7 +470,7 @@ namespace kai
 		uint8_t ramp = 0;
 		if (speed)
 		{
-			ramp = static_cast<uint8_t>(std::clamp(m_a.getTarget(), 0.f, 255.f));
+			ramp = static_cast<uint8_t>(std::clamp(m_acceleration.getTarget(), 0.f, 255.f));
 		}
 		else if (unconfirmedCurrent)
 		{
@@ -538,22 +538,22 @@ namespace kai
 				m_tFindID = 0;
 				m_tFeedback = packet.m_tStamp;
 				m_feedbackMode = data[1];
-				m_c.set(static_cast<int16_t>(data[2] << 8 | data[3]));
-				m_s.set(static_cast<int16_t>(data[4] << 8 | data[5]));
+				m_current.set(static_cast<int16_t>(data[2] << 8 | data[3]));
+				m_speed.set(static_cast<int16_t>(data[4] << 8 | data[5]));
 				// DDSM115 uses the same reply header for 0x74 queries and 0x64 drive commands.
 				if (m_query)
 				{
 					m_temperature = data[6];
-					m_p.set(std::round(data[7] * 32767.f / 255.f));
+					m_position.set(std::round(data[7] * 32767.f / 255.f));
 				}
 				else
 				{
-					m_p.set(data[6] << 8 | data[7]);
+					m_position.set(data[6] << 8 | data[7]);
 				}
 				m_errorCode = data[8];
 				m_bfStatus.clearAll();
 				m_bfStatus.set(m_errorCode ? actuator_alarm : actuator_ready);
-				if (m_s.get() != 0)
+				if (m_speed.get() != 0)
 				{
 					m_bfStatus.set(actuator_moving);
 				}
@@ -603,7 +603,7 @@ namespace kai
 				continue;
 			}
 			m_tFindID = 0;
-			if (m_bfSet.b(actuator_setID, true))
+			if (m_bfSet.readBit(actuator_setID, true))
 			{
 				for (int i = 0; i < 5; i++)
 				{
@@ -611,7 +611,7 @@ namespace kai
 				}
 				continue;
 			}
-			if (m_bfSet.b(actuator_setMode, true))
+			if (m_bfSet.readBit(actuator_setMode, true))
 			{
 				sendMode();
 				continue;
@@ -621,11 +621,11 @@ namespace kai
 			// Legacy output-only streams without this link are driven by their parent.
 			if (m_pBpStreamin || m_pSerial)
 			{
-				if (!m_bfSet.b(actuator_power) || !m_bfSet.b(actuator_move) ||
+				if (!m_bfSet.readBit(actuator_power) || !m_bfSet.readBit(actuator_move) ||
 				    !outputReady(m_allowNoFeedback) || (!m_standalone && bCmdTimeout()) ||
 				    (m_pSerial && m_txGeneration != serialGeneration()))
 				{
-					if (m_driving || m_bfSet.b(actuator_move))
+					if (m_driving || m_bfSet.readBit(actuator_move))
 					{
 						stopOutput();
 						power(false);
@@ -648,15 +648,15 @@ namespace kai
 			}
 			if (m_mode == ddsm_speed)
 			{
-				setOutput(std::clamp(m_s.getTarget(), -330.f, 330.f), m_b.getTarget() > 0);
+				setOutput(std::clamp(m_speed.getTarget(), -330.f, 330.f), m_brake.getTarget() > 0);
 			}
 			else if (m_mode == ddsm_current)
 			{
-				setOutput(std::clamp(m_c.getTarget(), -32767.f, 32767.f));
+				setOutput(std::clamp(m_current.getTarget(), -32767.f, 32767.f));
 			}
 			else if (m_mode == ddsm_pos)
 			{
-				setOutput(std::clamp(m_p.getTarget(), 0.f, 32767.f));
+				setOutput(std::clamp(m_position.getTarget(), 0.f, 32767.f));
 			}
 			++m_txCount;
 			m_driving = true;

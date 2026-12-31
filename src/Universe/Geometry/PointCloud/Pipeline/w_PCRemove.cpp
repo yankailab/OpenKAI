@@ -18,10 +18,10 @@ namespace kai
 	bool w_PCRemove::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "nP", m_nP);
-		jKv(j, "r", m_r);
+		jKv(config, "nP", m_nP);
+		jKv(config, "r", m_r);
 
 		return true;
 	}
@@ -43,9 +43,9 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["nP"] = m_nP;
-		j["r"] = m_r;
+		json &config = *m_pJ;
+		config["nP"] = m_nP;
+		config["r"] = m_r;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

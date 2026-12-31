@@ -34,13 +34,13 @@ namespace kai
 	bool w_Remap::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
+		string instanceName;
 
-		n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pRGBin);
 
 		// n = "";
@@ -69,13 +69,13 @@ namespace kai
 
 	bool w_Remap::scaleCamMat(void)
 	{
-		cv::Size s(m_vSizeRGB.x(), m_vSizeRGB.y());
+		cv::Size size(m_vSizeRGB.x(), m_vSizeRGB.y());
 		// IF_F(!scaleCamMatrices(s,
 		// 					   m_mC,
 		// 					   m_mD,
 		// 					   &m_mCscaled));
 
-		initUndistortRectifyMap(m_mCscaled, m_mD, Mat(), m_mCscaled, s, CV_16SC2, m_m1, m_m2);
+		initUndistortRectifyMap(m_mCscaled, m_mD, Mat(), m_mCscaled, size, CV_16SC2, m_m1, m_m2);
 
 		return true;
 
@@ -157,9 +157,9 @@ namespace kai
 
 		if (!m_bReady || mIn.size() != cv::Size(m_vSizeRGB.x(), m_vSizeRGB.y()))
 		{
-			cv::Size s = mIn.size();
-			m_vSizeRGB.x() = s.width;
-			m_vSizeRGB.y() = s.height;
+			cv::Size inputSize = mIn.size();
+			m_vSizeRGB.x() = inputSize.width;
+			m_vSizeRGB.y() = inputSize.height;
 			m_bReady = scaleCamMat();
 		}
 

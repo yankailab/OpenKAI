@@ -41,12 +41,12 @@ namespace kai
             }
         }
 
-        void add(const T &p)
+        void add(const T &value)
         {
             NULL_(m_pT);
             IF_(m_nT <= m_iT);
 
-            m_pT[m_iT] = p;
+            m_pT[m_iT] = value;
             iInc();
         }
 
@@ -69,22 +69,22 @@ namespace kai
             return m_nT;
         }
 
-        int iDec(int i)
+        int iDec(int idx)
         {
-            if (--i < 0)
+            if (--idx < 0)
             {
-                i = m_nT - 1;
+                idx = m_nT - 1;
             }
 
-            return i;
+            return idx;
         }
 
-        T *get(int i)
+        T *get(int idx)
         {
             NULL_N(m_pT);
-            IF_N(m_nT <= i);
+            IF_N(m_nT <= idx);
 
-            return &m_pT[i];
+            return &m_pT[idx];
         }
 
         T *m_pT = nullptr;

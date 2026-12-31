@@ -49,8 +49,8 @@ namespace kai
 		vDest.reserve(nElement);
 
 		{
-			size_t n = 0;
-			for (size_t iElement = m_iBset; n < nElement; ++n)
+			size_t count = 0;
+			for (size_t iElement = m_iBset; count < nElement; ++count)
 			{
 				const T &element = m_vElement[iElement];
 				if (element.m_tStamp > tStampFrom)

@@ -34,13 +34,13 @@ namespace kai
 	bool w_GPS::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_BytePacketStreamIn", n);
+		string instanceName = "";
+		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 
 		return true;
 	}
@@ -144,24 +144,24 @@ namespace kai
 
 	bool w_GPS::readNMEA(void)
 	{
-		uint8_t b;
-		while (readByte(&b))
+		uint8_t byte;
+		while (readByte(&byte))
 		{
-			char c = static_cast<char>(b);
+			char ch = static_cast<char>(byte);
 
 			if (m_msg.length() == 0)
 			{
-				if (c == '$' || c == '!')
+				if (ch == '$' || ch == '!')
 				{
-					m_msg += c;
+					m_msg += ch;
 				}
 				continue;
 			}
 
 			const char pCRLF[] = "\x0d\x0a";
-			OPENKAI_RETURN_IF(c == pCRLF[0], true);
+			OPENKAI_RETURN_IF(ch == pCRLF[0], true);
 
-			m_msg += c;
+			m_msg += ch;
 		}
 
 		return false;

@@ -92,9 +92,9 @@ namespace kai
 		                         Vector2d *pClosest = nullptr, size_t *pEdge = nullptr)
 		{
 			double best = std::numeric_limits<double>::infinity();
-			for (size_t i = 0; i < poly.size(); ++i)
+			for (size_t edgeIdx = 0; edgeIdx < poly.size(); ++edgeIdx)
 			{
-				const Vector2d q = closestOnSegment(p, poly[i], poly[(i + 1) % poly.size()]);
+				const Vector2d q = closestOnSegment(p, poly[edgeIdx], poly[(edgeIdx + 1) % poly.size()]);
 				const double distance = (p - q).norm();
 				if (distance < best)
 				{
@@ -105,7 +105,7 @@ namespace kai
 					}
 					if (pEdge)
 					{
-						*pEdge = i;
+						*pEdge = edgeIdx;
 					}
 				}
 			}
@@ -141,13 +141,13 @@ namespace kai
 	bool w_GeoFence::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		jKv(j, "type", m_type);
-		jKv(j, "estD", m_estD);
-		jKv<double>(j, "vP", m_vP);
-		jKv(j, "vPolygon", m_vPolygon);
+		jKv(config, "type", m_type);
+		jKv(config, "estD", m_estD);
+		jKv<double>(config, "vP", m_vP);
+		jKv(config, "vPolygon", m_vPolygon);
 		evaluateFencePolygon();
 
 		return true;
@@ -156,12 +156,12 @@ namespace kai
 	bool w_GeoFence::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_JSONBase", n);
+		string instanceName = "";
+		jKv(config, "w_JSONBase", instanceName);
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		m_pJb = static_cast<w_JSONBase *>(pM->findModule(n));
+		m_pJb = static_cast<w_JSONBase *>(pM->findModule(instanceName));
 
 		return true;
 	}
@@ -186,23 +186,23 @@ namespace kai
 		pC->addMsg("hdg: " + f2str(m_hdg));
 	}
 
-	void w_GeoFence::jsonCmd(const json &j, void *pJSONBase)
+	void w_GeoFence::jsonCmd(const json &request, void *pJSONBase)
 	{
 		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
 		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
+		IF_(!jKv(request, "cmd", cmd));
 
 		if (cmd == "setGeoFence")
 		{
 			string type;
-			jKv(j, "type", type);
+			jKv(request, "type", type);
 
 			if (type == "polygon")
 			{
 				vector<vector<double>> polygon;
 				try
 				{
-					jKv(j, "vPolygon", polygon);
+					jKv(request, "vPolygon", polygon);
 				}
 				catch (const json::exception &)
 				{
@@ -245,11 +245,11 @@ namespace kai
 
 		{
 			std::lock_guard<std::mutex> lock(m_fenceMutex);
-			json &j = *m_pJ;
-			j["type"] = m_type;
-			j["estD"] = m_estD;
-			j["vP"] = {m_vP[0], m_vP[1]};
-			j["vPolygon"] = m_vPolygon;
+			json &config = *m_pJ;
+			config["type"] = m_type;
+			config["estD"] = m_estD;
+			config["vP"] = {m_vP[0], m_vP[1]};
+			config["vPolygon"] = m_vPolygon;
 		}
 
 		OPENKAI_RETURN_IF(!bExport, true);
@@ -306,25 +306,25 @@ namespace kai
 
 	void w_GeoFence::sendFence(void)
 	{
-		json j = json::object();
+		json message = json::object();
 		w_JSONBase *pJb;
 		{
 			std::lock_guard<std::mutex> lock(m_fenceMutex);
 			pJb = m_pJb;
 			NULL_(pJb);
-			j["cmd"] = "geoFence";
-			j["vP"] = {m_vP.x(), m_vP.y()}; // lat lon
-			j["vPnext"] = {m_vPnext.x(), m_vPnext.y()};
-			j["bValid"] = m_status.m_bValid;
-			j["bBreach"] = m_status.m_bCurrentBreach || m_status.m_bPredictedBreach;
-			j["bCurrentBreach"] = m_status.m_bCurrentBreach;
-			j["bPredictedBreach"] = m_status.m_bPredictedBreach;
-			j["bTurnRequired"] = m_status.m_bTurnRequired;
-			j["attackDeg"] = m_status.m_attackDeg;
-			j["reflectedHdgDeg"] = m_status.m_reflectedHdgDeg;
-			j["turnDeg"] = m_status.m_turnDeg;
+			message["cmd"] = "geoFence";
+			message["vP"] = {m_vP.x(), m_vP.y()}; // lat lon
+			message["vPnext"] = {m_vPnext.x(), m_vPnext.y()};
+			message["bValid"] = m_status.m_bValid;
+			message["bBreach"] = m_status.m_bCurrentBreach || m_status.m_bPredictedBreach;
+			message["bCurrentBreach"] = m_status.m_bCurrentBreach;
+			message["bPredictedBreach"] = m_status.m_bPredictedBreach;
+			message["bTurnRequired"] = m_status.m_bTurnRequired;
+			message["attackDeg"] = m_status.m_attackDeg;
+			message["reflectedHdgDeg"] = m_status.m_reflectedHdgDeg;
+			message["turnDeg"] = m_status.m_turnDeg;
 		}
-		pJb->sendJson(j);
+		pJb->sendJson(message);
 	}
 
 	void w_GeoFence::updateFencePolygon(void)
@@ -392,10 +392,10 @@ namespace kai
 		// Inspect crossings as well as the endpoint: a concave fence may be exited and
 		// re-entered within one prediction segment. Keep both edges at a corner hit.
 		vector<FenceHit> hits;
-		for (size_t i = 0; i < poly.size(); ++i)
+		for (size_t edgeIdx = 0; edgeIdx < poly.size(); ++edgeIdx)
 		{
-			const Vector2d &a = poly[i];
-			const Vector2d edge = poly[(i + 1) % poly.size()] - a;
+			const Vector2d &a = poly[edgeIdx];
+			const Vector2d edge = poly[(edgeIdx + 1) % poly.size()] - a;
 			const double denom = cross2(p1, edge);
 			if (std::abs(denom) < kEps)
 			{
@@ -411,25 +411,25 @@ namespace kai
 			hits.push_back({std::max(0.0, std::min(1.0, t)), outward});
 		}
 		std::sort(hits.begin(), hits.end(),
-		          [](const FenceHit &a, const FenceHit &b)
+		          [](const FenceHit &left, const FenceHit &right)
 		          {
-			          return a.m_t < b.m_t;
+			          return left.m_t < right.m_t;
 		          });
 
 		Vector2d outward = Vector2d::Zero();
 		bool exits = false;
-		for (size_t i = 0; i < hits.size();)
+		for (size_t hitIdx = 0; hitIdx < hits.size();)
 		{
-			size_t next = i + 1;
-			while (next < hits.size() && std::abs(hits[next].m_t - hits[i].m_t) < kEps)
+			size_t next = hitIdx + 1;
+			while (next < hits.size() && std::abs(hits[next].m_t - hits[hitIdx].m_t) < kEps)
 			{
 				++next;
 			}
 			const double end = next < hits.size() ? hits[next].m_t : 1.0;
-			const Vector2d sample = p1 * ((hits[i].m_t + end) * 0.5);
-			if (end - hits[i].m_t > kEps && !pointInPolygonOrOnEdge(poly, sample))
+			const Vector2d sample = p1 * ((hits[hitIdx].m_t + end) * 0.5);
+			if (end - hits[hitIdx].m_t > kEps && !pointInPolygonOrOnEdge(poly, sample))
 			{
-				for (size_t j = i; j < next; ++j)
+				for (size_t j = hitIdx; j < next; ++j)
 				{
 					if (direction.dot(hits[j].m_outward) > kEps)
 					{
@@ -443,7 +443,7 @@ namespace kai
 					break;
 				}
 			}
-			i = next;
+			hitIdx = next;
 		}
 		m_status.m_bPredictedBreach = m_status.m_bPredictedBreach || exits;
 

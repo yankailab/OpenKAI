@@ -14,10 +14,10 @@ namespace kai
 	bool w_APMavRelay::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		m_vRelay.clear();
-		const json *pJc = jK(j, "channels");
+		const json *pJc = jK(config, "channels");
 		OPENKAI_RETURN_IF(!pJc || !pJc->is_object(), true);
 		const json &jc = *pJc;
 
@@ -26,12 +26,12 @@ namespace kai
 			const json &jEntry = it.value();
 			IF_CONT(!jEntry.is_object());
 
-			APRelay s;
-			s.m_configKey = it.key();
-			s.init();
-			jKv(jEntry, "iChan", s.m_iChan);
-			jKv(jEntry, "bRelay", s.m_bRelay);
-			m_vRelay.push_back(s);
+			APRelay relay;
+			relay.m_configKey = it.key();
+			relay.init();
+			jKv(jEntry, "iChan", relay.m_iChan);
+			jKv(jEntry, "bRelay", relay.m_bRelay);
+			m_vRelay.push_back(relay);
 		}
 
 		return true;
@@ -41,18 +41,18 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		json &channels = j["channels"];
+		json &config = *m_pJ;
+		json &channels = config["channels"];
 		if (!channels.is_object())
 		{
 			channels = json::object();
 		}
-		for (size_t i = 0; i < m_vRelay.size(); ++i)
+		for (size_t relayIdx = 0; relayIdx < m_vRelay.size(); ++relayIdx)
 		{
-			APRelay &entry = m_vRelay[i];
+			APRelay &entry = m_vRelay[relayIdx];
 			if (entry.m_configKey.empty())
 			{
-				entry.m_configKey = std::to_string(i);
+				entry.m_configKey = std::to_string(relayIdx);
 				while (channels.contains(entry.m_configKey))
 				{
 					entry.m_configKey += "_";
@@ -74,11 +74,11 @@ namespace kai
 	bool w_APMavRelay::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_APMavBase", n);
-		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
+		string instanceName = "";
+		jKv(config, "w_APMavBase", instanceName);
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(instanceName));
 		NULL_F(m_pAP);
 
 		return true;

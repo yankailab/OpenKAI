@@ -19,24 +19,24 @@ namespace kai
 	bool w_RGBDBase::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "devFPSD", m_devFPSD);
-		jKv<int>(j, "vSizeD", m_vSizeD);
-		jKv<float>(j, "vRangeD", m_vRangeD);
-		jKv(j, "dScale", m_dScale);
-		jKv(j, "dOfs", m_dOfs);
+		jKv(config, "devFPSD", m_devFPSD);
+		jKv<int>(config, "vSizeD", m_vSizeD);
+		jKv<float>(config, "vRangeD", m_vRangeD);
+		jKv(config, "dScale", m_dScale);
+		jKv(config, "dOfs", m_dOfs);
 
-		jKv(j, "bDepth", m_bDepth);
-		jKv(j, "bIR", m_bIR);
-		jKv(j, "btRGB", m_btRGB);
-		jKv(j, "btDepth", m_btDepth);
-		jKv(j, "bConfidence", m_bConfidence);
-		jKv(j, "fConfidenceThr", m_fConfidenceThr);
+		jKv(config, "bDepth", m_bDepth);
+		jKv(config, "bIR", m_bIR);
+		jKv(config, "btRGB", m_btRGB);
+		jKv(config, "btDepth", m_btDepth);
+		jKv(config, "bConfidence", m_bConfidence);
+		jKv(config, "fConfidenceThr", m_fConfidenceThr);
 
-		jKv(j, "bIMU", m_bIMU);
-		jKv(j, "bPCL", m_bPCL);
-		jKv(j, "bPCLRGB", m_bPCLRGB);
+		jKv(config, "bIMU", m_bIMU);
+		jKv(config, "bPCL", m_bPCL);
+		jKv(config, "bPCLRGB", m_bPCLRGB);
 
 		return true;
 	}
@@ -45,21 +45,21 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["devFPSD"] = m_devFPSD;
-		j["vSizeD"] = {m_vSizeD.x(), m_vSizeD.y()};
-		j["vRangeD"] = {m_vRangeD.x(), m_vRangeD.y()};
-		j["dScale"] = m_dScale;
-		j["dOfs"] = m_dOfs;
-		j["bDepth"] = m_bDepth;
-		j["bIR"] = m_bIR;
-		j["btRGB"] = m_btRGB;
-		j["btDepth"] = m_btDepth;
-		j["bConfidence"] = m_bConfidence;
-		j["fConfidenceThr"] = m_fConfidenceThr;
-		j["bIMU"] = m_bIMU;
-		j["bPCL"] = m_bPCL;
-		j["bPCLRGB"] = m_bPCLRGB;
+		json &config = *m_pJ;
+		config["devFPSD"] = m_devFPSD;
+		config["vSizeD"] = {m_vSizeD.x(), m_vSizeD.y()};
+		config["vRangeD"] = {m_vRangeD.x(), m_vRangeD.y()};
+		config["dScale"] = m_dScale;
+		config["dOfs"] = m_dOfs;
+		config["bDepth"] = m_bDepth;
+		config["bIR"] = m_bIR;
+		config["btRGB"] = m_btRGB;
+		config["btDepth"] = m_btDepth;
+		config["bConfidence"] = m_bConfidence;
+		config["fConfidenceThr"] = m_fConfidenceThr;
+		config["bIMU"] = m_bIMU;
+		config["bPCL"] = m_bPCL;
+		config["bPCLRGB"] = m_bPCLRGB;
 
 		IF_F(m_pTpp && !m_pTpp->saveConfig(false));
 
@@ -70,52 +70,52 @@ namespace kai
 	bool w_RGBDBase::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
+		string instanceName;
 
-		jKv(j, "w_TransformRigid", n);
-		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
-		IF_Le_F(!n.empty() && !m_pTf, "w_TransformRigid not found: " + n);
+		jKv(config, "w_TransformRigid", instanceName);
+		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pTf, "w_TransformRigid not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_RGBDFrameOut", n);
+		instanceName = "";
+		jKv(config, "d_RGBDFrameOut", instanceName);
 		m_pRGBDout =
-		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pRGBDout, "d_RGBDFrameOut not found: " + n);
+		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pRGBDout, "d_RGBDFrameOut not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_RGBDFrameAlignedToRGBOut", n);
+		instanceName = "";
+		jKv(config, "d_RGBDFrameAlignedToRGBOut", instanceName);
 		m_pRGBDToRGBout =
-		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pRGBDToRGBout, "d_RGBDFrameAlignedToRGBOut not found: " + n);
+		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pRGBDToRGBout, "d_RGBDFrameAlignedToRGBOut not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_RGBDFrameAlignedToDepthOut", n);
+		instanceName = "";
+		jKv(config, "d_RGBDFrameAlignedToDepthOut", instanceName);
 		m_pRGBDToDepthout =
-		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pRGBDToDepthout, "d_RGBDFrameAlignedToDepthOut not found: " + n);
+		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pRGBDToDepthout, "d_RGBDFrameAlignedToDepthOut not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_RGBFrameDepthOut", n);
-		m_pDout = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pDout, "d_RGBFrameDepthOut not found: " + n);
+		instanceName = "";
+		jKv(config, "d_RGBFrameDepthOut", instanceName);
+		m_pDout = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pDout, "d_RGBFrameDepthOut not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_RGBFrameIROut", n);
-		m_pIRout = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pIRout, "d_RGBFrameIROut not found: " + n);
+		instanceName = "";
+		jKv(config, "d_RGBFrameIROut", instanceName);
+		m_pIRout = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pIRout, "d_RGBFrameIROut not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_PCLFrameOut", n);
-		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pPCLout, "d_PCLFrameOut not found: " + n);
+		instanceName = "";
+		jKv(config, "d_PCLFrameOut", instanceName);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pPCLout, "d_PCLFrameOut not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_IMUStreamOut", n);
+		instanceName = "";
+		jKv(config, "d_IMUStreamOut", instanceName);
 		m_pIMUout =
-		    dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pIMUout, "d_IMUStreamOut not found: " + n);
+		    dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pIMUout, "d_IMUStreamOut not found: " + instanceName);
 
 		return true;
 	}

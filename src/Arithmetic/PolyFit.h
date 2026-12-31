@@ -18,8 +18,8 @@ namespace kai
 		PolyFit();
 		virtual ~PolyFit();
 
-		virtual bool init(int n, int nDeg);
-		virtual void x(int i, double y);
+		virtual bool init(int sampleCount, int nDeg);
+		virtual void setSample(int i, double y);
 		virtual void fit(void);
 		virtual double yPoly(int x);
 
@@ -30,7 +30,7 @@ namespace kai
 		gsl_vector *m_gY = nullptr;
 		gsl_vector *m_gC = nullptr;
 
-		int m_n = 0;
+		int m_nSamples = 0;
 		int m_nDeg = 2;
 		double *m_pY = nullptr;
 		double *m_pPoly = nullptr;

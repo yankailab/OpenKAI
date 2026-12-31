@@ -13,13 +13,13 @@ namespace kai
 {
 	namespace
 	{
-		void choices(json &f, std::initializer_list<const char *> names)
+		void choices(json &field, std::initializer_list<const char *> names)
 		{
-			f["choices"] = json::array();
+			field["choices"] = json::array();
 			int index = 0;
 			for (const char *name : names)
 			{
-				f["choices"].push_back({{"value", index++}, {"label", name}});
+				field["choices"].push_back({{"value", index++}, {"label", name}});
 			}
 		}
 
@@ -38,19 +38,19 @@ namespace kai
 		json &addInteger(json &fields, const string &key, const string &category, const json &value,
 		                 double min, double max, bool nullable = false)
 		{
-			auto &f = addField(fields, key, "int", category, value, nullable);
-			f["min"] = min;
-			f["max"] = max;
-			return f;
+			auto &field = addField(fields, key, "int", category, value, nullable);
+			field["min"] = min;
+			field["max"] = max;
+			return field;
 		}
 
 		json &addNumber(json &fields, const string &key, const string &category, double min,
 		                double max)
 		{
-			auto &f = addField(fields, key, "float", category, nullptr, true);
-			f["min"] = min;
-			f["max"] = max;
-			return f;
+			auto &field = addField(fields, key, "float", category, nullptr, true);
+			field["min"] = min;
+			field["max"] = max;
+			return field;
 		}
 
 		json makeSporSchema()
@@ -145,10 +145,10 @@ namespace kai
 			                                {{"value", "solid"}, {"label", "Solid color"}}});
 			addField(fields, "fallbackColor", "array", "Point cloud", json::array({1.0, 1.0, 1.0}), false,
 			      "RGB values in [0, 1], used for solid color and profiles without intensity.");
-			auto &y = addField(fields, "yOffsetM", "float", "Point cloud", 0.0, false,
+			auto &yOffset = addField(fields, "yOffsetM", "float", "Point cloud", 0.0, false,
 			                "Profiles contain X/Z only. Publish Y at this position in metres.");
-			y["min"] = -1e6;
-			y["max"] = 1e6;
+			yOffset["min"] = -1e6;
+			yOffset["max"] = 1e6;
 			for (auto &f : fields)
 			{
 				f["restart"] = f["category"] != "Point cloud";
@@ -269,13 +269,13 @@ namespace kai
 			{
 				operation();
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
 				for (const auto &key : keys)
 				{
 					if (!config[key].is_null())
 					{
-						errors[key] = e.what();
+						errors[key] = cause.what();
 					}
 				}
 			}
@@ -286,9 +286,9 @@ namespace kai
 		                         const std::unique_ptr<spor::SettingsClient> &settings,
 		                         Present &present)
 		{
-			auto t = settings->transformation();
-			double *values[] = {&t.x_mm,      &t.y_mm,      &t.z_mm,
-			                    &t.x_degrees, &t.y_degrees, &t.z_degrees};
+			auto transform = settings->transformation();
+			double *values[] = {&transform.x_mm,      &transform.y_mm,      &transform.z_mm,
+			                    &transform.x_degrees, &transform.y_degrees, &transform.z_degrees};
 			for (size_t i = 0; i < 6; ++i)
 			{
 				if (present(transformKeys[i]))
@@ -296,24 +296,24 @@ namespace kai
 					*values[i] = config[transformKeys[i]].get<double>();
 				}
 			}
-			settings->set_transformation(t);
+			settings->set_transformation(transform);
 		}
 
 		void applyFilter(json &config, const std::unique_ptr<spor::SettingsClient> &settings,
 		                 int axis, const spor::FilterKind &kind, const string &enabled,
 		                 const string &amount)
 		{
-			const auto a = axis ? spor::FilterAxis::Y : spor::FilterAxis::X;
-			auto f = settings->filter_settings(kind, a);
+			const auto filterAxis = axis ? spor::FilterAxis::Y : spor::FilterAxis::X;
+			auto filter = settings->filter_settings(kind, filterAxis);
 			if (!config[enabled].is_null())
 			{
-				f.enabled = config[enabled].get<bool>();
+				filter.enabled = config[enabled].get<bool>();
 			}
 			if (!config[amount].is_null())
 			{
-				f.amount = config[amount].get<double>();
+				filter.amount = config[amount].get<double>();
 			}
-			settings->set_filter(kind, a, f.enabled, f.amount);
+			settings->set_filter(kind, filterAxis, filter.enabled, filter.amount);
 		}
 
 		json findModel(json &device, const string &active, const char *guid)
@@ -364,9 +364,9 @@ namespace kai
 			{
 				read();
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
-				device["readbackErrors"][name] = e.what();
+				device["readbackErrors"][name] = cause.what();
 			}
 		}
 	}
@@ -460,14 +460,14 @@ namespace kai
 		}
 	}
 
-	void w_SporSensor::jsonCmd(const json &j, void *pJSONBase)
+	void w_SporSensor::jsonCmd(const json &request, void *pJSONBase)
 	{
 		auto *transport = static_cast<w_JSONBase *>(pJSONBase);
-		if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+		if (!transport || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
 		{
 			return;
 		}
-		const string cmd = j["cmd"];
+		const string cmd = request["cmd"];
 		const std::set<string> commands = {
 		    "getConfig", "setConfig", "saveConfig", "startAcquisition",
 		    "stopAcquisition", "softwareTrigger", "resetSensorArea", "setMaximumFrameRate",
@@ -477,9 +477,9 @@ namespace kai
 			return;
 		}
 		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
-		if (j.contains("requestId"))
+		if (request.contains("requestId"))
 		{
-			reply["requestId"] = j["requestId"];
+			reply["requestId"] = request["requestId"];
 		}
 		{
 			std::lock_guard<std::recursive_mutex> lock(m_mutex);
@@ -502,7 +502,7 @@ namespace kai
 				else if (cmd == "setConfig")
 				{
 					json errors;
-					reply["bSuccess"] = applyConfig(j.value("config", json()), true, errors);
+					reply["bSuccess"] = applyConfig(request.value("config", json()), true, errors);
 					reply["errors"] = errors;
 					reply["pending"] = !m_opened;
 				}
@@ -526,14 +526,14 @@ namespace kai
 					}
 					else if (cmd == "readModel")
 					{
-						if (!j.contains("guid") || !j["guid"].is_string() ||
-						    j["guid"].get<string>().size() != 36)
+						if (!request.contains("guid") || !request["guid"].is_string() ||
+						    request["guid"].get<string>().size() != 36)
 						{
 							throw std::invalid_argument("readModel requires a model GUID");
 						}
 						reply["result"] = wireJson(
 						    m_settings
-						        ->read_model(j["guid"].get<string>(), j.value("deviceId", string()))
+						        ->read_model(request["guid"].get<string>(), request.value("deviceId", string()))
 						        .json);
 					}
 					else if (cmd == "softwareTrigger")
@@ -607,11 +607,11 @@ namespace kai
 					}
 				}
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
 				reply["bSuccess"] = false;
-				reply["error"] = e.what();
-				m_lastError = e.what();
+				reply["error"] = cause.what();
+				m_lastError = cause.what();
 				if (m_opened && ((!m_acquiring && m_wantAcquisition) ||
 				     (m_control && !m_control->connected()) || (m_ui && !m_ui->connected())))
 				{
@@ -662,9 +662,9 @@ namespace kai
 					                 m_config["measurementOutputEnabled"].get<bool>())
 					             .settings;
 				}
-				catch (const std::exception &e)
+				catch (const std::exception &cause)
 				{
-					m_errors["measurementOutputEnabled"] = e.what();
+					m_errors["measurementOutputEnabled"] = cause.what();
 				}
 			}
 
@@ -707,9 +707,9 @@ namespace kai
 			{
 				refreshDevice();
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
-				m_errors["readback"] = e.what();
+				m_errors["readback"] = cause.what();
 			}
 			if (m_wantAcquisition)
 			{
@@ -720,9 +720,9 @@ namespace kai
 			m_lastError.clear();
 			return true;
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
-			m_lastError = e.what();
+			m_lastError = cause.what();
 			LOG_E("SporSensor connection failed: " + m_lastError);
 			close();
 			m_nextConnect =
@@ -740,9 +740,9 @@ namespace kai
 			{
 				m_control->stop();
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
-				LOG_E("SporSensor stop was not acknowledged: " + string(e.what()));
+				LOG_E("SporSensor stop was not acknowledged: " + string(cause.what()));
 			}
 		}
 		m_acquiring = false;
@@ -813,9 +813,9 @@ namespace kai
 						reconnect = true;
 					}
 				}
-				catch (const std::exception &e)
+				catch (const std::exception &cause)
 				{
-					errors[it.key()] = e.what();
+					errors[it.key()] = cause.what();
 				}
 				break;
 			}
@@ -893,7 +893,7 @@ namespace kai
 		const auto &color = m_config["fallbackColor"];
 		const Vector3f fallback(color[0].get<float>(), color[1].get<float>(),
 		                        color[2].get<float>());
-		const float y = m_config["yOffsetM"].get<float>();
+		const float yOffsetM = m_config["yOffsetM"].get<float>();
 		vector<GEOMETRY_POINT> points;
 		for (const auto &line : frame.lines)
 		{
@@ -902,28 +902,28 @@ namespace kai
 			{
 				continue;
 			}
-			for (size_t i = 0; i < line.points.size(); i += stride)
+			for (size_t sampleIdx = 0; sampleIdx < line.points.size(); sampleIdx += stride)
 			{
-				const auto &sample = line.points[i];
+				const auto &sample = line.points[sampleIdx];
 				if (!sample.valid || !std::isfinite(sample.x) || !std::isfinite(sample.z) ||
 				    sample.x == spor::invalid_coordinate || sample.z == spor::invalid_coordinate)
 				{
 					continue;
 				}
-				GEOMETRY_POINT p;
-				p.m_vP = Vector3f(static_cast<float>(sample.x * 0.001), y,
+				GEOMETRY_POINT point;
+				point.m_vP = Vector3f(static_cast<float>(sample.x * 0.001), yOffsetM,
 				                  static_cast<float>(sample.z * 0.001));
-				if (!p.m_vP.allFinite())
+				if (!point.m_vP.allFinite())
 				{
 					continue;
 				}
-				p.m_vC = fallback;
-				if (colorMode == "brightness" && line.has_brightness && i < line.brightness.size())
+				point.m_vC = fallback;
+				if (colorMode == "brightness" && line.has_brightness && sampleIdx < line.brightness.size())
 				{
-					p.m_vC = Vector3f::Constant(static_cast<float>(line.brightness[i]) / 255.0f);
+					point.m_vC = Vector3f::Constant(static_cast<float>(line.brightness[sampleIdx]) / 255.0f);
 				}
-				p.m_tStamp = stamp;
-				points.push_back(p);
+				point.m_tStamp = stamp;
+				points.push_back(point);
 			}
 		}
 		m_pPCLout->set(points, stamp);
@@ -975,14 +975,14 @@ namespace kai
 					}
 				}
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
 				std::lock_guard<std::recursive_mutex> lock(m_mutex);
 				if (m_stream != stream || !m_opened || !m_acquiring)
 				{
 					continue;
 				}
-				m_lastError = e.what();
+				m_lastError = cause.what();
 				if (m_pPCLout)
 				{
 					m_pPCLout->set({});
@@ -1154,10 +1154,10 @@ namespace kai
 		inspect("laser",
 		        [&model, &value, &child]
 		        {
-			        const auto p = model(spor::SettingsClient::laser_model_guid);
-			        value("laserTimingMode", child(p, 0));
-			        value("laserEnable", child(p, 1));
-			        value("laserPower", child(p, 2));
+			        const auto modelValues = model(spor::SettingsClient::laser_model_guid);
+			        value("laserTimingMode", child(modelValues, 0));
+			        value("laserEnable", child(modelValues, 1));
+			        value("laserPower", child(modelValues, 2));
 		        });
 		inspect("brightness",
 		        [&value, &model]
@@ -1167,21 +1167,21 @@ namespace kai
 		inspect("trigger",
 		        [&model, &child, &value]
 		        {
-			        const auto p = model(spor::SettingsClient::trigger_model_guid);
-			        const auto time = child(p, 2);
-			        value("triggerMode", child(p, 0), "active_index");
+			        const auto modelValues = model(spor::SettingsClient::trigger_model_guid);
+			        const auto time = child(modelValues, 2);
+			        value("triggerMode", child(modelValues, 0), "active_index");
 			        value("frameRateHz", child(time, 0));
 			        value("scanRateHz", child(time, 0));
 			        value("externalTrigger", child(time, 1));
-			        value("maximumFrameRateHz", child(p, 1));
+			        value("maximumFrameRateHz", child(modelValues, 1));
 		        });
 		inspect("transformation",
 		        [&model, &value, &child]
 		        {
-			        const auto p = model(spor::SettingsClient::transformation_model_guid);
+			        const auto modelValues = model(spor::SettingsClient::transformation_model_guid);
 			        for (int i = 0; i < 6; ++i)
 			        {
-				        value(transformKeys[i], child(p, i));
+				        value(transformKeys[i], child(modelValues, i));
 			        }
 		        });
 		const char *names[] = {"Gap", "Median", "Smoothing", "Decimation"};
@@ -1195,10 +1195,10 @@ namespace kai
 				inspect(prefix,
 				        [&model, &kinds, &kind, &axis, &value, &prefix, &child]
 				        {
-					        const auto p = model(spor::SettingsClient::filter_model_guid(
+					        const auto modelValues = model(spor::SettingsClient::filter_model_guid(
 					            kinds[kind], axis ? spor::FilterAxis::Y : spor::FilterAxis::X));
-					        value(prefix + "Enabled", child(p, 0));
-					        value(prefix + "Amount", child(p, 1));
+					        value(prefix + "Enabled", child(modelValues, 0));
+					        value(prefix + "Amount", child(modelValues, 1));
 				        });
 			}
 		}

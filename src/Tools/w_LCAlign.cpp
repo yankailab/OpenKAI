@@ -26,17 +26,17 @@ namespace kai
 	bool w_LCAlign::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv<int>(j, "vCsize", m_vCsize);
-		jKv<double>(j, "vCf", m_vCf);
-		jKv<double>(j, "vCc", m_vCc);
-		jKv(j, "aCdist", m_aCdist);
-		jKv(j, "aCr", m_aCr);
-		jKv(j, "aCt", m_aCt);
+		jKv<int>(config, "vCsize", m_vCsize);
+		jKv<double>(config, "vCf", m_vCf);
+		jKv<double>(config, "vCc", m_vCc);
+		jKv(config, "aCdist", m_aCdist);
+		jKv(config, "aCr", m_aCr);
+		jKv(config, "aCt", m_aCt);
 
-		jKv(j, "aIr", m_aIr);
-		jKv(j, "aIt", m_aIt);
+		jKv(config, "aIr", m_aIr);
+		jKv(config, "aIt", m_aIt);
 
 		updateMatrices();
 
@@ -53,24 +53,24 @@ namespace kai
 		    dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
 
-		const json &j = *m_pJ;
-		string n;
+		const json &config = *m_pJ;
+		string instanceName;
 
-		n = "";
-		jKv(j, "d_PCLFrameOut", n);
-		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + n);
+		instanceName = "";
+		jKv(config, "d_PCLFrameOut", instanceName);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_PCLFrameIn", n);
-		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pPCLin, "d_PCLFrameIn not found: " + n);
+		instanceName = "";
+		jKv(config, "d_PCLFrameIn", instanceName);
+		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pPCLin, "d_PCLFrameIn not found: " + instanceName);
 		IF_Le_F(m_pPCLin == m_pPCLout, "d_PCLFrameIn must differ from d_PCLFrameOut");
 
-		n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + n);
+		instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + instanceName);
 
 		return true;
 	}
@@ -108,23 +108,23 @@ namespace kai
 		pC->addMsg(msg);
 	}
 
-	void w_LCAlign::jsonCmd(const json &j, void *pJSONBase)
+	void w_LCAlign::jsonCmd(const json &request, void *pJSONBase)
 	{
 		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
 
 		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
+		IF_(!jKv(request, "cmd", cmd));
 
 		if (cmd == "setParams")
 		{
-			jKv<int>(j, "vCsize", m_vCsize);
-			jKv<double>(j, "vCf", m_vCf);
-			jKv<double>(j, "vCc", m_vCc);
-			jKv(j, "aCdist", m_aCdist);
-			jKv(j, "aCt", m_aCt);
+			jKv<int>(request, "vCsize", m_vCsize);
+			jKv<double>(request, "vCf", m_vCf);
+			jKv<double>(request, "vCc", m_vCc);
+			jKv(request, "aCdist", m_aCdist);
+			jKv(request, "aCt", m_aCt);
 
 			Vector3f vCr = Vector3f::Zero();
-			if (jKv<float>(j, "vCr", vCr))
+			if (jKv<float>(request, "vCr", vCr))
 			{
 				// TODO
 			}
@@ -158,7 +158,7 @@ namespace kai
 		else if (cmd == "savePly")
 		{
 			string fPly;
-			IF_(!jKv(j, "fNamePly", fPly));
+			IF_(!jKv(request, "fNamePly", fPly));
 
 			vector<GEOMETRY_POINT> points;
 			if (m_pPCLout)
@@ -179,15 +179,15 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["vCsize"] = {m_vCsize.x(), m_vCsize.y()};
-		j["vCf"] = {m_vCf.x(), m_vCf.y()};
-		j["vCc"] = {m_vCc.x(), m_vCc.y()};
-		j["aCdist"] = m_aCdist;
-		j["aCr"] = m_aCr;
-		j["aCt"] = m_aCt;
-		j["aIr"] = m_aIr;
-		j["aIt"] = m_aIt;
+		json &config = *m_pJ;
+		config["vCsize"] = {m_vCsize.x(), m_vCsize.y()};
+		config["vCf"] = {m_vCf.x(), m_vCf.y()};
+		config["vCc"] = {m_vCc.x(), m_vCc.y()};
+		config["aCdist"] = m_aCdist;
+		config["aCr"] = m_aCr;
+		config["aCt"] = m_aCt;
+		config["aIr"] = m_aIr;
+		config["aIt"] = m_aIt;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -231,8 +231,8 @@ namespace kai
 
 		pthread_mutex_lock(&m_mtxMat);
 
-		Mat p = (Mat_<float>(3, 1) << vPi.x(), vPi.y(), vPi.z());
-		Mat mpCam = m_mRot * p + m_mvT;
+		Mat image = (Mat_<float>(3, 1) << vPi.x(), vPi.y(), vPi.z());
+		Mat mpCam = m_mRot * image + m_mvT;
 		double zCamera = mpCam.at<float>(2, 0);
 		if (zCamera <= 1e-9)
 		{

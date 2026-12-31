@@ -40,26 +40,26 @@ namespace kai
 			return true;
 		}
 
-		T update(T v)
+		T update(T input)
 		{
 			if (FilterBase<T>::m_nW == 1)
 			{
-				return FilterBase<T>::update(v);
+				return FilterBase<T>::update(input);
 			}
 
-			FilterBase<T>::add(v);
+			FilterBase<T>::add(input);
 
 			if (FilterBase<T>::m_vV.size() < static_cast<size_t>(FilterBase<T>::m_nW))
 			{
-				FilterBase<T>::m_v = v;
-				return FilterBase<T>::m_v;
+				FilterBase<T>::m_output = input;
+				return FilterBase<T>::m_output;
 			}
 
 			m_vSort = FilterBase<T>::m_vV;
 			std::sort(m_vSort.begin(), m_vSort.end());
-			FilterBase<T>::m_v = m_vSort.at(m_iMid);
+			FilterBase<T>::m_output = m_vSort.at(m_iMid);
 
-			return FilterBase<T>::m_v;
+			return FilterBase<T>::m_output;
 		}
 
 		void reset(void)

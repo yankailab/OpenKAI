@@ -16,9 +16,9 @@ namespace kai
 	bool w_OrientalMotor::loadConfig(void)
 	{
 		IF_F(!this->w_ActuatorBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "iData", m_iData);
+		jKv(config, "iData", m_iData);
 
 		return true;
 	}
@@ -27,8 +27,8 @@ namespace kai
 	{
 		IF_F(!w_ActuatorBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["iData"] = m_iData;
+		json &config = *m_pJ;
+		config["iData"] = m_iData;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -37,12 +37,12 @@ namespace kai
 	bool w_OrientalMotor::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ActuatorBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_Modbus", n);
-		m_pMB = static_cast<w_Modbus *>(pM->findModule(n));
-		IF_Le_F(!m_pMB, "w_Modbus not found: " + n);
+		string instanceName = "";
+		jKv(config, "w_Modbus", instanceName);
+		m_pMB = static_cast<w_Modbus *>(pM->findModule(instanceName));
+		IF_Le_F(!m_pMB, "w_Modbus not found: " + instanceName);
 
 		return true;
 	}
@@ -80,13 +80,13 @@ namespace kai
 		int nR = m_pMB->readRegisters(m_id, 204, nB, pB);
 		IF_F(nR != nB);
 
-		int32_t p = OPENKAI_MAKE32(pB[0], pB[1]);
-		int32_t s = OPENKAI_MAKE32(pB[4], pB[5]);
+		int32_t position = OPENKAI_MAKE32(pB[0], pB[1]);
+		int32_t speed = OPENKAI_MAKE32(pB[4], pB[5]);
 
-		m_p.set(p);
-		m_s.set(s);
+		m_position.set(position);
+		m_speed.set(speed);
 
-		LOG_I("step: " + f2str(m_p.get()) + ", speed: " + f2str(m_s.get()));
+		LOG_I("step: " + f2str(m_position.get()) + ", speed: " + f2str(m_speed.get()));
 
 		return true;
 	}
@@ -95,11 +95,11 @@ namespace kai
 	{
 		IF_F(!check());
 
-		int32_t step = m_p.getTarget();
-		int32_t speed = m_s.getTarget();
-		int32_t accel = m_a.getTarget();
-		int32_t brake = m_b.getTarget();
-		int32_t current = m_c.getTarget();
+		int32_t step = m_position.getTarget();
+		int32_t speed = m_speed.getTarget();
+		int32_t accel = m_acceleration.getTarget();
+		int32_t brake = m_brake.getTarget();
+		int32_t current = m_current.getTarget();
 
 		// create the command
 		uint16_t pB[18];
@@ -135,8 +135,8 @@ namespace kai
 
 		int32_t step = 0;
 		uint8_t dMode = 1;
-		int32_t speed = m_s.getTarget();
-		Vector2f vRange = m_p.getRange();
+		int32_t speed = m_speed.getTarget();
+		Vector2f vRange = m_position.getRange();
 		if (speed > 0)
 		{
 			step = vRange.y();
@@ -150,9 +150,9 @@ namespace kai
 			dMode = 3;
 		}
 
-		int32_t accel = m_a.getTarget();
-		int32_t brake = m_b.getTarget();
-		int32_t current = m_c.getTarget();
+		int32_t accel = m_acceleration.getTarget();
+		int32_t brake = m_brake.getTarget();
+		int32_t current = m_current.getTarget();
 
 		// create the command
 		uint16_t pB[18];
@@ -187,16 +187,16 @@ namespace kai
 		while (m_pT->bRun())
 		{
 			m_pT->autoFPS();
-			uint64_t t = m_pT->getTfromNs();
+			uint64_t startNs = m_pT->getTfromNs();
 
 			clearAlarm();
 
-			if (!m_ieReadStatus.update(t))
+			if (!m_ieReadStatus.update(startNs))
 			{
 				readStatus();
 			}
 
-			if (m_ieSendCMD.update(t))
+			if (m_ieSendCMD.update(startNs))
 			{
 				if (!setPos())
 				{

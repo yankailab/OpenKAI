@@ -19,9 +19,9 @@ namespace kai
 	bool w_ADIOEBYTE::loadConfig(void)
 	{
 		IF_F(!this->w_ADIOBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "iID", m_iID);
+		jKv(config, "iID", m_iID);
 
 		return true;
 	}
@@ -30,8 +30,8 @@ namespace kai
 	{
 		IF_F(!w_ADIOBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["iID"] = m_iID;
+		json &config = *m_pJ;
+		config["iID"] = m_iID;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -40,11 +40,11 @@ namespace kai
 	bool w_ADIOEBYTE::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ADIOBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_Modbus", n);
-		m_pMB = static_cast<w_Modbus *>(pM->findModule(n));
+		string instanceName = "";
+		jKv(config, "w_Modbus", instanceName);
+		m_pMB = static_cast<w_Modbus *>(pM->findModule(instanceName));
 		NULL_F(m_pMB);
 
 		return true;
@@ -112,16 +112,16 @@ namespace kai
 	{
 		IF_(!check());
 
-		for (size_t i = 0; i < m_vPort.size(); i++)
+		for (size_t portIdx = 0; portIdx < m_vPort.size(); portIdx++)
 		{
-			ADIO_PORT *pP = &m_vPort[i];
+			ADIO_PORT *pP = &m_vPort[portIdx];
 			IF_CONT(pP->m_type > adio_inout);
 
 			if (pP->bDigital())
 			{
-				uint8_t b = 0;
-				m_pMB->readInputBits(m_iID, pP->m_addr, 1, &b);
-				pP->m_vR = (b) ? 1 : 0;
+				uint8_t byte = 0;
+				m_pMB->readInputBits(m_iID, pP->m_addr, 1, &byte);
+				pP->m_vR = (byte) ? 1 : 0;
 			}
 			else
 			{

@@ -559,9 +559,9 @@ namespace
         std::deque<d_IMUStream::IMU_DATA> acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 1 && acc.size() == 1);
-        assert(gyro[0].m_t == stamp && acc[0].m_t == stamp);
-        assert(std::abs(acc[0].m_v.z() - 9.80665f) < 1e-5f);
-        assert(std::abs(gyro[0].m_v.y() + 0.2f) < 1e-5f);
+        assert(gyro[0].m_tCaptureNs == stamp && acc[0].m_tCaptureNs == stamp);
+        assert(std::abs(acc[0].m_value.z() - 9.80665f) < 1e-5f);
+        assert(std::abs(gyro[0].m_value.y() + 0.2f) < 1e-5f);
         for (int i = 0; i < 10; ++i)
         {
             Livox2TestAccess::snapshot(driver);
@@ -574,7 +574,7 @@ namespace
         Livox2TestAccess::imu(
             driver, imuPacket(driver, 1000000000)); // sensor clock restart clears old history
         imu.get(gyro, acc);
-        assert(gyro.size() == 1 && gyro[0].m_t == 1000000000);
+        assert(gyro.size() == 1 && gyro[0].m_tCaptureNs == 1000000000);
         json errors;
         assert(Livox2TestAccess::config(driver, {{"lvxIMUDataEn", 0}}, errors));
         Livox2TestAccess::imu(driver, imuPacket(driver, 1005000000));
@@ -651,8 +651,8 @@ namespace
         assert(state.at("orientationValid") == false && state.at("tGyro") == "0");
         imu.get(gyro, acc);
         assert(gyro.size() == 5 && acc.size() == 5);
-        assert(gyro.back().m_t == stamp + 20000000 &&
-               std::abs(acc.back().m_v.z() - 9.80665f) < 1e-5f);
+        assert(gyro.back().m_tCaptureNs == stamp + 20000000 &&
+               std::abs(acc.back().m_value.z() - 9.80665f) < 1e-5f);
         assert(Access::previewState(driver).m_tGyro == active.m_tGyro);
         assert(Access::config(driver, {{"lvxIMUDataEn", 0}}, errors));
         assert(Access::config(driver, {{"lvxIMUDataEn", 1}}, errors));
@@ -661,7 +661,7 @@ namespace
             driver,
             imuPacket(driver, 1000000000)); // raw clock reset must not reset dormant preview
         imu.get(gyro, acc);
-        assert(gyro.size() == 1 && gyro.front().m_t == 1000000000);
+        assert(gyro.size() == 1 && gyro.front().m_tCaptureNs == 1000000000);
         driver.stop();
         const auto dormant = Access::previewState(driver);
         assert(dormant.m_tGyro == active.m_tGyro && dormant.m_tFusion == active.m_tFusion);
@@ -726,8 +726,8 @@ namespace
             std::deque<d_IMUStream::IMU_DATA> gyro;
             std::deque<d_IMUStream::IMU_DATA> acc;
             assert(imu.get(gyro, acc) == 100 && gyro.size() == 1 && acc.size() == 1);
-            assert(gyro[0].m_t == 100 && gyro[0].m_v.isApprox(Vector3f(1, 2, 3)));
-            assert(acc[0].m_t == 100 && acc[0].m_v.isApprox(Vector3f(4, 5, 6)));
+            assert(gyro[0].m_tCaptureNs == 100 && gyro[0].m_value.isApprox(Vector3f(1, 2, 3)));
+            assert(acc[0].m_tCaptureNs == 100 && acc[0].m_value.isApprox(Vector3f(4, 5, 6)));
             vector<GEOMETRY_POINT> points;
             assert(cloud.get(points, 0) == 100 && points.size() == 1);
             assert(points[0].m_tStamp == 100 && points[0].m_vP.isApprox(point.m_vP));
@@ -930,8 +930,8 @@ namespace
         std::deque<d_IMUStream::IMU_DATA> gyro;
         std::deque<d_IMUStream::IMU_DATA> acc;
         fixture.m_imu.get(gyro, acc);
-        assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_t == stamp);
-        assert(std::abs(acc[0].m_v.z() - 9.80665f) < 1e-5f);
+        assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_tCaptureNs == stamp);
+        assert(std::abs(acc[0].m_value.z() - 9.80665f) < 1e-5f);
         assert(Access::transport(driver).at("outOfOrderPackets") == 0);
         assert(Access::transport(driver).at("invalidPackets").get<unsigned>() >= 4);
 

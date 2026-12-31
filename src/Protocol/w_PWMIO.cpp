@@ -13,13 +13,13 @@ namespace kai
 	bool w_PWMIO::loadConfig(void)
 	{
 		IF_F(!this->w_ProtocolBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "nCr", m_nCr);
-		jKv(j, "nCw", m_nCw);
+		jKv(config, "nCr", m_nCr);
+		jKv(config, "nCw", m_nCw);
 
 		vector<int> vPWM;
-		jKv(j, "vPWM", vPWM);
+		jKv(config, "vPWM", vPWM);
 		for (size_t i = 0; i < vPWM.size(); i++)
 		{
 			if (i >= static_cast<size_t>(m_nCw))
@@ -36,13 +36,13 @@ namespace kai
 	{
 		IF_F(!w_ProtocolBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["nCr"] = m_nCr;
-		j["nCw"] = m_nCw;
-		j["vPWM"] = json::array();
+		json &config = *m_pJ;
+		config["nCr"] = m_nCr;
+		config["nCw"] = m_nCw;
+		config["vPWM"] = json::array();
 		for (int i = 0; i < m_nCw && i < kPWMIOChannels; ++i)
 		{
-			j["vPWM"].push_back(m_pCw[i].m_raw);
+			config["vPWM"].push_back(m_pCw[i].m_raw);
 		}
 
 		OPENKAI_RETURN_IF(!bExport, true);
@@ -69,27 +69,27 @@ namespace kai
 			return;
 		}
 
-		string m = "ChanR: ";
+		string message = "ChanR: ";
 		for (int i = 0; i < m_nCr; i++)
 		{
-			m += i2str(m_pCr[i].raw()) + " | ";
+			message += i2str(m_pCr[i].raw()) + " | ";
 		}
 
-		m += "ChanW: ";
+		message += "ChanW: ";
 		for (int i = 0; i < m_nCw; i++)
 		{
-			m += i2str(m_pCw[i].raw()) + " | ";
+			message += i2str(m_pCw[i].raw()) + " | ";
 		}
 
-		m += " nCMD=" + i2str(m_nCMDrecv);
+		message += " nCMD=" + i2str(m_nCMDrecv);
 
-		pC->addMsg(m, 1);
+		pC->addMsg(message, 1);
 	}
 
-	void w_PWMIO::set(int iChan, uint16_t v)
+	void w_PWMIO::set(int iChan, uint16_t value)
 	{
 		IF_(iChan > m_nCw);
-		m_pCw[iChan].set(v);
+		m_pCw[iChan].set(value);
 	}
 
 	uint16_t w_PWMIO::getRaw(int iChan)
@@ -107,12 +107,12 @@ namespace kai
 		pB[1] = 0; // cmd
 		pB[2] = m_nCr * 2; // payload len
 
-		int j = 3;
+		int offset = 3;
 		for (int i = 0; i < m_nCw; i++)
 		{
-			uint16_t v = m_pCw[i].raw();
-			pB[j++] = (static_cast<uint8_t>(v & 0xFF));
-			pB[j++] = (static_cast<uint8_t>((v >> 8) & 0xFF));
+			uint16_t value = m_pCw[i].raw();
+			pB[offset++] = (static_cast<uint8_t>(value & 0xFF));
+			pB[offset++] = (static_cast<uint8_t>((value >> 8) & 0xFF));
 		}
 
 		NULL_(m_pBpStreamout);
@@ -132,8 +132,8 @@ namespace kai
 					break;
 				}
 
-				uint16_t v = *(reinterpret_cast<const uint16_t *>(&cmd.m_pB[kPBHeaderSize + iB]));
-				m_pCr[i].set(v);
+				uint16_t value = *(reinterpret_cast<const uint16_t *>(&cmd.m_pB[kPBHeaderSize + iB]));
+				m_pCr[i].set(value);
 			}
 			break;
 		default:

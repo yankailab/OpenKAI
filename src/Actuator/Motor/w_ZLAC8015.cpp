@@ -18,10 +18,10 @@ namespace kai
 	bool w_ZLAC8015::loadConfig(void)
 	{
 		IF_F(!this->w_ActuatorBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "iMode", m_iMode);
-		jKv(j, "tIntReadStatus", m_ieReadStatus.m_tInterval);
+		jKv(config, "iMode", m_iMode);
+		jKv(config, "tIntReadStatus", m_ieReadStatus.m_tInterval);
 
 		return true;
 	}
@@ -30,9 +30,9 @@ namespace kai
 	{
 		IF_F(!w_ActuatorBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["iMode"] = m_iMode;
-		j["tIntReadStatus"] = m_ieReadStatus.m_tInterval;
+		json &config = *m_pJ;
+		config["iMode"] = m_iMode;
+		config["tIntReadStatus"] = m_ieReadStatus.m_tInterval;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -41,12 +41,12 @@ namespace kai
 	bool w_ZLAC8015::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ActuatorBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_Modbus", n);
-		m_pMB = static_cast<w_Modbus *>(pM->findModule(n));
-		IF_Le_F(!m_pMB, "_Modbuse not found: " + n);
+		string instanceName = "";
+		jKv(config, "w_Modbus", instanceName);
+		m_pMB = static_cast<w_Modbus *>(pM->findModule(instanceName));
+		IF_Le_F(!m_pMB, "_Modbuse not found: " + instanceName);
 
 		return true;
 	}
@@ -78,8 +78,8 @@ namespace kai
 	{
 		IF_F(!check());
 
-		int16_t v = m_s.getTarget();
-		IF_F(m_pMB->writeRegister(m_id, 0x203A, v) != 1);
+		int16_t speed = m_speed.getTarget();
+		IF_F(m_pMB->writeRegister(m_id, 0x203A, speed) != 1);
 
 		return true;
 	}
@@ -88,8 +88,8 @@ namespace kai
 	{
 		IF_F(!check());
 
-		uint16_t v = m_a.getTarget();
-		IF_F(m_pMB->writeRegister(m_id, 0x2037, v) != 1);
+		uint16_t acceleration = m_acceleration.getTarget();
+		IF_F(m_pMB->writeRegister(m_id, 0x2037, acceleration) != 1);
 
 		return true;
 	}
@@ -98,8 +98,8 @@ namespace kai
 	{
 		IF_F(!check());
 
-		uint16_t v = m_b.getTarget();
-		IF_F(m_pMB->writeRegister(m_id, 0x2038, v) != 1);
+		uint16_t brake = m_brake.getTarget();
+		IF_F(m_pMB->writeRegister(m_id, 0x2038, brake) != 1);
 
 		return true;
 	}
@@ -108,11 +108,11 @@ namespace kai
 	{
 		IF_F(!check());
 
-		uint16_t b;
-		int r = m_pMB->readRegisters(m_id, 12, 1, &b);
-		IF_F(r != 1);
+		uint16_t registerValue;
+		int result = m_pMB->readRegisters(m_id, 12, 1, &registerValue);
+		IF_F(result != 1);
 
-		return (b == 1) ? true : false;
+		return (registerValue == 1) ? true : false;
 	}
 
 	bool w_ZLAC8015::stopMove(void)
@@ -129,13 +129,13 @@ namespace kai
 		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
 
 		uint16_t pB[2];
-		int r = m_pMB->readRegisters(m_id, 0x202C, 1, pB);
-		IF_F(r != 1);
+		int result = m_pMB->readRegisters(m_id, 0x202C, 1, pB);
+		IF_F(result != 1);
 
 		// int p = OPENKAI_MAKE32(pB[0], pB[1]);
-		int16_t p = pB[0];
+		int16_t position = pB[0];
 
-		m_p.set(p);
+		m_position.set(position);
 
 		return true;
 	}
@@ -145,8 +145,8 @@ namespace kai
 		IF_F(!check());
 		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
 
-		int r = m_pMB->writeRegister(m_id, 0x2031, 0x06); // clear alarm
-		IF_F(r != 1);
+		int result = m_pMB->writeRegister(m_id, 0x2031, 0x06); // clear alarm
+		IF_F(result != 1);
 
 		return true;
 	}
@@ -193,7 +193,7 @@ namespace kai
 		{
 			m_pT->autoFPS();
 
-			if (!m_bfStatus.b(actuator_ready))
+			if (!m_bfStatus.readBit(actuator_ready))
 			{
 				setup();
 			}

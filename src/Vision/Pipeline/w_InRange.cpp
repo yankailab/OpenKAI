@@ -20,10 +20,10 @@ namespace kai
 	bool w_InRange::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv<int>(j, "vL", m_vL);
-		jKv<int>(j, "vH", m_vH);
+		jKv<int>(config, "vL", m_vL);
+		jKv<int>(config, "vH", m_vH);
 
 		return true;
 	}
@@ -32,9 +32,9 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["vL"] = {m_vL.x(), m_vL.y(), m_vL.z()};
-		j["vH"] = {m_vH.x(), m_vH.y(), m_vH.z()};
+		json &config = *m_pJ;
+		config["vL"] = {m_vL.x(), m_vL.y(), m_vL.z()};
+		config["vH"] = {m_vH.x(), m_vH.y(), m_vH.z()};
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -43,11 +43,11 @@ namespace kai
 	bool w_InRange::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		string instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pRGBin);
 
 		return true;

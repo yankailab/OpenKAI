@@ -49,33 +49,33 @@ namespace kai
         constexpr uint32_t kFiringPeriodNs = 111080;
         constexpr double kPi = 3.14159265358979323846;
 
-        inline uint16_t u16(const uint8_t *p)
+        inline uint16_t u16(const uint8_t *pBytes)
         {
-            return (static_cast<uint16_t>(p[0]) << 8) | p[1];
+            return (static_cast<uint16_t>(pBytes[0]) << 8) | pBytes[1];
         }
 
-        inline uint32_t u32(const uint8_t *p)
+        inline uint32_t u32(const uint8_t *pBytes)
         {
-            return (static_cast<uint32_t>(u16(p)) << 16) | u16(p + 2);
+            return (static_cast<uint32_t>(u16(pBytes)) << 16) | u16(pBytes + 2);
         }
 
-        inline uint32_t le32(const uint8_t *p)
+        inline uint32_t le32(const uint8_t *pBytes)
         {
-            return static_cast<uint32_t>(p[0]) | (static_cast<uint32_t>(p[1]) << 8) |
-                   (static_cast<uint32_t>(p[2]) << 16) |
-                   (static_cast<uint32_t>(p[3]) << 24);
+            return static_cast<uint32_t>(pBytes[0]) | (static_cast<uint32_t>(pBytes[1]) << 8) |
+                   (static_cast<uint32_t>(pBytes[2]) << 16) |
+                   (static_cast<uint32_t>(pBytes[3]) << 24);
         }
 
-        inline int64_t i32(const uint8_t *p)
+        inline int64_t i32(const uint8_t *pBytes)
         {
-            const uint32_t value = u32(p);
+            const uint32_t value = u32(pBytes);
             return value <= INT32_MAX ? static_cast<int64_t>(value)
                                       : static_cast<int64_t>(value) - 4294967296LL;
         }
 
-        inline float f32(const uint8_t *p)
+        inline float f32(const uint8_t *pBytes)
         {
-            const uint32_t value = u32(p);
+            const uint32_t value = u32(pBytes);
             float result;
             std::memcpy(&result, &value, sizeof(result));
             return result;
@@ -90,16 +90,16 @@ namespace kai
             return false;
         }
 
-        inline bool timestamp(const uint8_t *p, uint64_t &nanoseconds)
+        inline bool timestamp(const uint8_t *pBytes, uint64_t &nanoseconds)
         {
             uint64_t seconds = 0;
             for (std::size_t i = 0; i < 6; ++i)
             {
-                seconds = (seconds << 8) | p[i];
+                seconds = (seconds << 8) | pBytes[i];
             }
         // The MSOP table says ns, but the appendix, vendor decoder, and captured
         // MSOP/DIFOP/IMU timestamps establish microseconds for this wire field.
-            const uint64_t fraction = u32(p + 6);
+            const uint64_t fraction = u32(pBytes + 6);
             if (fraction >= 1000000 || seconds > (UINT64_MAX - fraction * 1000) / 1000000000)
             {
                 return false;
@@ -108,13 +108,13 @@ namespace kai
             return true;
         }
 
-        inline std::string ipString(const uint8_t *p)
+        inline std::string ipString(const uint8_t *pBytes)
         {
-            return std::to_string(p[0]) + "." + std::to_string(p[1]) + "." + std::to_string(p[2]) +
-                   "." + std::to_string(p[3]);
+            return std::to_string(pBytes[0]) + "." + std::to_string(pBytes[1]) + "." + std::to_string(pBytes[2]) +
+                   "." + std::to_string(pBytes[3]);
         }
 
-        inline std::string hexString(const uint8_t *p, std::size_t size, bool separators = false)
+        inline std::string hexString(const uint8_t *pBytes, std::size_t size, bool separators = false)
         {
             static const char digits[] = "0123456789ABCDEF";
             std::string result;
@@ -124,8 +124,8 @@ namespace kai
                 {
                     result += ':';
                 }
-                result += digits[p[i] >> 4];
-                result += digits[p[i] & 15];
+                result += digits[pBytes[i] >> 4];
+                result += digits[pBytes[i] & 15];
             }
             return result;
         }
@@ -187,47 +187,47 @@ namespace kai
             std::array<uint8_t, kDifopSize> m_raw{};
         };
 
-        inline bool decodeDifop(const uint8_t *p, std::size_t size, Difop &result,
+        inline bool decodeDifop(const uint8_t *pPacket, std::size_t size, Difop &result,
                                 std::string *error = nullptr)
         {
             static const uint8_t magic[] = {0xa5, 0xff, 0x00, 0x5a, 0x11, 0x11, 0x55, 0x55};
-            if (!p || size != kDifopSize)
+            if (!pPacket || size != kDifopSize)
             {
                 return fail(error, "Airy DIFOP must contain 1248 bytes");
             }
-            if (std::memcmp(p, magic, 8) || p[1246] != 0x0f || p[1247] != 0xf0)
+            if (std::memcmp(pPacket, magic, 8) || pPacket[1246] != 0x0f || pPacket[1247] != 0xf0)
             {
                 return fail(error, "Invalid Airy DIFOP header or tail");
             }
             Difop decoded;
-            decoded.m_rpm = u16(p + 8);
-            decoded.m_sensorIp = ipString(p + 10);
-            decoded.m_destinationIp = ipString(p + 14);
-            decoded.m_mac = hexString(p + 18, 6, true);
-            decoded.m_msopPort = u16(p + 24);
-            decoded.m_difopPort = u16(p + 28);
-            decoded.m_mainFirmware = hexString(p + 40, 5, true);
-            decoded.m_baseFirmware = hexString(p + 45, 5, true);
-            decoded.m_appFirmware = hexString(p + 50, 5, true);
-            decoded.m_motorFirmware = hexString(p + 55, 5, true);
-            decoded.m_serial = hexString(p + 292, 6);
-            decoded.m_returnMode = p[300];
-            decoded.m_timeMode = p[301];
-            decoded.m_timeStatus = p[302];
-            if (!timestamp(p + 303, decoded.m_timestampNs))
+            decoded.m_rpm = u16(pPacket + 8);
+            decoded.m_sensorIp = ipString(pPacket + 10);
+            decoded.m_destinationIp = ipString(pPacket + 14);
+            decoded.m_mac = hexString(pPacket + 18, 6, true);
+            decoded.m_msopPort = u16(pPacket + 24);
+            decoded.m_difopPort = u16(pPacket + 28);
+            decoded.m_mainFirmware = hexString(pPacket + 40, 5, true);
+            decoded.m_baseFirmware = hexString(pPacket + 45, 5, true);
+            decoded.m_appFirmware = hexString(pPacket + 50, 5, true);
+            decoded.m_motorFirmware = hexString(pPacket + 55, 5, true);
+            decoded.m_serial = hexString(pPacket + 292, 6);
+            decoded.m_returnMode = pPacket[300];
+            decoded.m_timeMode = pPacket[301];
+            decoded.m_timeStatus = pPacket[302];
+            if (!timestamp(pPacket + 303, decoded.m_timestampNs))
             {
                 return fail(error, "Invalid Airy DIFOP timestamp");
             }
-            decoded.m_motorSpeed = u16(p + 373);
-            decoded.m_mainVoltage = u16(p + 1044) * 0.01;
-            decoded.m_inputVoltage = u16(p + 1066) * 0.01;
-            decoded.m_baseVoltage = u16(p + 1068) * 0.01;
-            decoded.m_temperature = u16(p + 1080) * 0.01;
+            decoded.m_motorSpeed = u16(pPacket + 373);
+            decoded.m_mainVoltage = u16(pPacket + 1044) * 0.01;
+            decoded.m_inputVoltage = u16(pPacket + 1066) * 0.01;
+            decoded.m_baseVoltage = u16(pPacket + 1068) * 0.01;
+            decoded.m_temperature = u16(pPacket + 1080) * 0.01;
             Calibration &calibration = decoded.m_calibration;
-            calibration.m_installMode = p[289];
+            calibration.m_installMode = pPacket[289];
             calibration.m_rpm = decoded.m_rpm;
-            calibration.m_fovStart = u16(p + 32);
-            calibration.m_fovEnd = u16(p + 34);
+            calibration.m_fovStart = u16(pPacket + 32);
+            calibration.m_fovEnd = u16(pPacket + 34);
             if (calibration.m_fovStart > 36000 || calibration.m_fovEnd > 36000)
             {
                 return fail(error, "Invalid Airy field-of-view angles");
@@ -235,16 +235,16 @@ namespace kai
             bool nonzero = false;
             for (std::size_t channel = 0; channel < 96; ++channel)
             {
-                const uint8_t *v = p + 468 + channel * 3;
-                const uint8_t *h = p + 756 + channel * 3;
-                if (v[0] > 1 || h[0] > 1 || u16(v + 1) > 9000 || u16(h + 1) > 18000)
+                const uint8_t *pVertical = pPacket + 468 + channel * 3;
+                const uint8_t *pHorizontal = pPacket + 756 + channel * 3;
+                if (pVertical[0] > 1 || pHorizontal[0] > 1 || u16(pVertical + 1) > 9000 || u16(pHorizontal + 1) > 18000)
                 {
                     return fail(error, "Invalid Airy channel calibration");
                 }
                 calibration.m_vertical[channel] =
-                    static_cast<int16_t>((v[0] ? -1 : 1) * static_cast<int>(u16(v + 1)));
+                    static_cast<int16_t>((pVertical[0] ? -1 : 1) * static_cast<int>(u16(pVertical + 1)));
                 calibration.m_horizontal[channel] =
-                    static_cast<int16_t>((h[0] ? -1 : 1) * static_cast<int>(u16(h + 1)));
+                    static_cast<int16_t>((pHorizontal[0] ? -1 : 1) * static_cast<int>(u16(pHorizontal + 1)));
                 nonzero |=
                     calibration.m_vertical[channel] != 0 || calibration.m_horizontal[channel] != 0;
             }
@@ -261,17 +261,17 @@ namespace kai
             bool finite = true;
             for (std::size_t i = 0; i < 4; ++i)
             {
-                decoded.m_imuQuaternion[i] = f32(p + 1092 + 4 * i);
+                decoded.m_imuQuaternion[i] = f32(pPacket + 1092 + 4 * i);
                 finite &= std::isfinite(decoded.m_imuQuaternion[i]);
                 norm += decoded.m_imuQuaternion[i] * decoded.m_imuQuaternion[i];
             }
             for (std::size_t i = 0; i < 3; ++i)
             {
-                decoded.m_imuTranslation[i] = f32(p + 1108 + 4 * i);
+                decoded.m_imuTranslation[i] = f32(pPacket + 1108 + 4 * i);
                 finite &= std::isfinite(decoded.m_imuTranslation[i]);
             }
             decoded.m_imuCalibrationValid = finite && norm > 0.5 && norm < 1.5;
-            std::memcpy(decoded.m_raw.data(), p, size);
+            std::memcpy(decoded.m_raw.data(), pPacket, size);
             result = decoded;
             if (error)
             {
@@ -308,17 +308,17 @@ namespace kai
             std::array<Point, kPointCount> m_points{};
         };
 
-        inline bool validMsopHeader(const uint8_t *p, std::size_t size)
+        inline bool validMsopHeader(const uint8_t *pBytes, std::size_t size)
         {
             static const uint8_t magic[] = {0x55, 0xaa, 0x05, 0x5a};
-            return p && size == kMsopSize && std::memcmp(p, magic, 4) == 0 &&
-                   (p[31] == 0x10 || p[31] == 0x31); // 0x31 verified on the connected Airy.
+            return pBytes && size == kMsopSize && std::memcmp(pBytes, magic, 4) == 0 &&
+                   (pBytes[31] == 0x10 || pBytes[31] == 0x31); // 0x31 verified on the connected Airy.
         }
 
-        inline float temperature(const uint8_t *p)
+        inline float temperature(const uint8_t *pBytes)
         {
-            const unsigned magnitude = (static_cast<unsigned>(p[1] & 0x7f) << 5) | (p[0] >> 3);
-            return (p[1] & 0x80 ? -1.0f : 1.0f) * static_cast<float>(magnitude) * 0.0625f;
+            const unsigned magnitude = (static_cast<unsigned>(pBytes[1] & 0x7f) << 5) | (pBytes[0] >> 3);
+            return (pBytes[1] & 0x80 ? -1.0f : 1.0f) * static_cast<float>(magnitude) * 0.0625f;
         }
 
         inline uint32_t firingOffsetNs(uint8_t model, uint8_t installMode, unsigned channel)
@@ -343,22 +343,22 @@ namespace kai
             return installMode == 1 ? side[group] : standard[group];
         }
 
-        inline bool decodeMsop(const uint8_t *p, std::size_t size, const Calibration &calibration,
+        inline bool decodeMsop(const uint8_t *pPacket, std::size_t size, const Calibration &calibration,
                                Msop &result, std::string *error = nullptr)
         {
-            if (!validMsopHeader(p, size))
+            if (!validMsopHeader(pPacket, size))
             {
                 return fail(error, "Invalid Airy MSOP size, header or sensor type");
             }
-            if (p[16] != 0)
+            if (pPacket[16] != 0)
             {
                 return fail(error, "Airy packet is not point-cloud data");
             }
-            if (p[32] != 1 && p[32] != 2)
+            if (pPacket[32] != 1 && pPacket[32] != 2)
             {
                 return fail(error, "Unsupported Airy channel model (expected 48 or 96 beams)");
             }
-            if (p[1230] != 0x00 || p[1231] != 0xff)
+            if (pPacket[1230] != 0x00 || pPacket[1231] != 0xff)
             {
                 return fail(error, "Invalid Airy MSOP tail");
             }
@@ -371,27 +371,27 @@ namespace kai
                 return fail(error, "Unsupported Airy installation mode");
             }
             Msop decoded;
-            decoded.m_sequence = u32(p + 12);
+            decoded.m_sequence = u32(pPacket + 12);
             decoded.m_sequenceValid = decoded.m_sequence <= 65535;
-            decoded.m_model = p[32];
-            decoded.m_lidarType = p[31];
-            decoded.m_returnMode = p[17];
+            decoded.m_model = pPacket[32];
+            decoded.m_lidarType = pPacket[31];
+            decoded.m_returnMode = pPacket[17];
             decoded.m_dual = decoded.m_returnMode == 3;
-            decoded.m_temperature = temperature(p + 38);
-            decoded.m_topTemperature = temperature(p + 40);
-            if (!timestamp(p + 20, decoded.m_timestampNs))
+            decoded.m_temperature = temperature(pPacket + 38);
+            decoded.m_topTemperature = temperature(pPacket + 40);
+            if (!timestamp(pPacket + 20, decoded.m_timestampNs))
             {
                 return fail(error, "Invalid Airy MSOP timestamp");
             }
             std::array<uint16_t, kBlockCount> azimuths{};
             for (std::size_t block = 0; block < kBlockCount; ++block)
             {
-                const uint8_t *b = p + 42 + block * 148;
-                if (b[0] != 0xff || b[1] != 0xee || u16(b + 2) >= 36000)
+                const uint8_t *pBlock = pPacket + 42 + block * 148;
+                if (pBlock[0] != 0xff || pBlock[1] != 0xee || u16(pBlock + 2) >= 36000)
                 {
                     return fail(error, "Invalid Airy block marker or azimuth");
                 }
-                azimuths[block] = u16(b + 2);
+                azimuths[block] = u16(pBlock + 2);
             }
 
             const unsigned channelBlocks = decoded.m_model == 2 ? 2 : 1;
@@ -444,7 +444,7 @@ namespace kai
                         {
                             return fail(error, "Airy point time offset overflow");
                         }
-                        const uint8_t *raw = p + 42 + block * 148 + 4 + lane * 3;
+                        const uint8_t *raw = pPacket + 42 + block * 148 + 4 + lane * 3;
                         Point &point = decoded.m_points[block * 48 + lane];
                         const uint16_t packedDistance = u16(raw);
                         point.m_range = (packedDistance & 0x3fff) * 0.005f;
@@ -494,40 +494,40 @@ namespace kai
             int32_t m_temperatureRaw = 0;
         };
 
-        inline bool decodeImu(const uint8_t *p, std::size_t size, Imu &result,
+        inline bool decodeImu(const uint8_t *pBytes, std::size_t size, Imu &result,
                               std::string *error = nullptr)
         {
             static const uint8_t magic[] = {0xaa, 0x55, 0x5a, 0x05};
-            if (!p || size != kImuSize)
+            if (!pBytes || size != kImuSize)
             {
                 return fail(error, "Airy IMU must contain 51 bytes");
             }
-            if (std::memcmp(p, magic, 4) || p[49] != 0xf0 || p[50] != 0x0f)
+            if (std::memcmp(pBytes, magic, 4) || pBytes[49] != 0xf0 || pBytes[50] != 0x0f)
             {
                 return fail(error, "Invalid Airy IMU header or tail");
             }
-            if (p[42] > 3 || p[43] > 3 || p[44] > 3)
+            if (pBytes[42] > 3 || pBytes[43] > 3 || pBytes[44] > 3)
             {
                 return fail(error, "Invalid Airy IMU rate or full-scale code");
             }
             Imu decoded;
-            if (!timestamp(p + 4, decoded.m_timestampNs))
+            if (!timestamp(pBytes + 4, decoded.m_timestampNs))
             {
                 return fail(error, "Invalid Airy IMU timestamp");
             }
-            decoded.m_outputRate = p[42];
-            decoded.m_accelRange = p[43];
-            decoded.m_gyroRange = p[44];
-            decoded.m_sequence = le32(p + 45); // Confirmed 200 Hz counter in live packets.
-            decoded.m_temperatureRaw = static_cast<int32_t>(i32(p + 38));
+            decoded.m_outputRate = pBytes[42];
+            decoded.m_accelRange = pBytes[43];
+            decoded.m_gyroRange = pBytes[44];
+            decoded.m_sequence = le32(pBytes + 45); // Confirmed 200 Hz counter in live packets.
+            decoded.m_temperatureRaw = static_cast<int32_t>(i32(pBytes + 38));
             const double accelerationScale =
                 static_cast<double>(2u << decoded.m_accelRange) * 9.80665 / 32768.0;
             const double angularScale =
                 static_cast<double>(250u << decoded.m_gyroRange) * kPi / (32768.0 * 180.0);
             for (unsigned axis = 0; axis < 3; ++axis)
             {
-                decoded.m_acceleration[axis] = i32(p + 14 + axis * 4) * accelerationScale;
-                decoded.m_angularVelocity[axis] = i32(p + 26 + axis * 4) * angularScale;
+                decoded.m_acceleration[axis] = i32(pBytes + 14 + axis * 4) * accelerationScale;
+                decoded.m_angularVelocity[axis] = i32(pBytes + 26 + axis * 4) * angularScale;
             }
             result = decoded;
             if (error)

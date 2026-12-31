@@ -19,12 +19,12 @@ namespace kai
 	bool w_HiKThermal::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "streamType", m_streamType);
-		jKv(j, "vendorID", m_vendorID);
-		jKv(j, "productID", m_productID);
-		jKv(j, "sn", m_sn);
+		jKv(config, "streamType", m_streamType);
+		jKv(config, "vendorID", m_vendorID);
+		jKv(config, "productID", m_productID);
+		jKv(config, "sn", m_sn);
 
 		return true;
 	}
@@ -33,11 +33,11 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["streamType"] = m_streamType;
-		j["vendorID"] = m_vendorID;
-		j["productID"] = m_productID;
-		j["sn"] = m_sn;
+		json &config = *m_pJ;
+		config["streamType"] = m_streamType;
+		config["vendorID"] = m_vendorID;
+		config["productID"] = m_productID;
+		config["sn"] = m_sn;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -82,12 +82,12 @@ namespace kai
 
 	int w_HiKThermal::usbGetLen(unsigned short wValue)
 	{
-		int r;
+		int result;
 		unsigned char pData[2];
 		int len = 2;
 
-		r = usbCtrlTransfer(kReqTypeGet, kReqGetLen, wValue, 0x0a00, pData, len, 0);
-		OPENKAI_RETURN_IF(r == len, *(reinterpret_cast<unsigned short *>(pData)));
+		result = usbCtrlTransfer(kReqTypeGet, kReqGetLen, wValue, 0x0a00, pData, len, 0);
+		OPENKAI_RETURN_IF(result == len, *(reinterpret_cast<unsigned short *>(pData)));
 
 		return -1;
 	}
@@ -95,10 +95,10 @@ namespace kai
 	int w_HiKThermal::usbGetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
 	{
 		// int r, c = 0;
-		int r;
+		int result;
 
-		r = usbCtrlTransfer(kReqTypeGet, kReqGetCur, wValue, 0x0a00, pData, len, 0);
-		OPENKAI_RETURN_IF(r == len, len);
+		result = usbCtrlTransfer(kReqTypeGet, kReqGetCur, wValue, 0x0a00, pData, len, 0);
+		OPENKAI_RETURN_IF(result == len, len);
 
 		return -1;
 	}
@@ -125,10 +125,10 @@ namespace kai
 	int w_HiKThermal::usbSetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
 	{
 		// int r, c = 0;
-		int r;
+		int result;
 
-		r = usbCtrlTransfer(kReqTypeSet, kReqSetCur, wValue, 0x0a00, pData, len, 0);
-		OPENKAI_RETURN_IF(r == len, len);
+		result = usbCtrlTransfer(kReqTypeSet, kReqSetCur, wValue, 0x0a00, pData, len, 0);
+		OPENKAI_RETURN_IF(result == len, len);
 
 		return -1;
 	}
@@ -250,36 +250,36 @@ namespace kai
 
 	bool w_HiKThermal::uvcOpen(void)
 	{
-		uvc_error_t r;
+		uvc_error_t result;
 
-		r = uvc_init(&m_pCtx, nullptr);
-		if (r < 0)
+		result = uvc_init(&m_pCtx, nullptr);
+		if (result < 0)
 		{
-			uvc_perror(r, "uvc_init");
+			uvc_perror(result, "uvc_init");
 			return false;
 		}
 
 		LOG_I("initialized");
 
-		r = uvc_find_device(
+		result = uvc_find_device(
 		    m_pCtx,
 			&m_pDev,
 			m_vendorID,
 			m_productID,
 		    (m_sn.empty()) ? nullptr
 		                   : m_sn.c_str()); // filter devices: vendor_id, product_id, "serial_num"
-		if (r < 0)
+		if (result < 0)
 		{
-			uvc_perror(r, "uvc_find_device");
+			uvc_perror(result, "uvc_find_device");
 			return false;
 		}
 
 		LOG_I("device found");
 
-		r = uvc_open(m_pDev, &m_pHandleDev);
-		if (r < 0)
+		result = uvc_open(m_pDev, &m_pHandleDev);
+		if (result < 0)
 		{
-			uvc_perror(r, "uvc_open");
+			uvc_perror(result, "uvc_open");
 			return false;
 		}
 
@@ -350,33 +350,33 @@ namespace kai
 		      ", offset=" + i2str(m_uvcOffset) +
 			  ", FPS=" + i2str(m_uvcFPS));
 
-		uvc_error r = uvc_get_stream_ctrl_format_size(
+		uvc_error result = uvc_get_stream_ctrl_format_size(
 		    m_pHandleDev, &m_ctrl, UVC_FRAME_FORMAT_YUYV, // UVC_FRAME_FORMAT_UNKNOWN
 		    m_vSizeRGB.x(), height, m_uvcFPS);
 
-		IF_F(r != UVC_SUCCESS);
+		IF_F(result != UVC_SUCCESS);
 
 		return true;
 	}
 
 	bool w_HiKThermal::uvcStreamStart(void)
 	{
-		uvc_error_t r;
+		uvc_error_t result;
 
-		r = uvc_stream_open_ctrl(m_pHandleDev, &m_pHandleStream, &m_ctrl);
-		if (r != UVC_SUCCESS)
+		result = uvc_stream_open_ctrl(m_pHandleDev, &m_pHandleStream, &m_ctrl);
+		if (result != UVC_SUCCESS)
 		{
 			LOG_I("open_ctrl error!");
-			uvc_perror(r, "open_ctrl");
+			uvc_perror(result, "open_ctrl");
 			return false;
 		}
 
 		// r = uvc_stream_start(m_pHandleStream, sCbGetFrame, this, 0);
-		r = uvc_stream_start(m_pHandleStream, nullptr, this, 0);
-		if (r != UVC_SUCCESS)
+		result = uvc_stream_start(m_pHandleStream, nullptr, this, 0);
+		if (result != UVC_SUCCESS)
 		{
 			LOG_I("stream_start error!");
-			uvc_perror(r, "stream_start");
+			uvc_perror(result, "stream_start");
 			uvcStreamClose();
 			return false;
 		}
@@ -414,13 +414,13 @@ namespace kai
 			m_pT->autoFPS();
 
 			uvc_frame_t *pFrame = nullptr;
-			uvc_error_t r;
+			uvc_error_t result;
 
 			// Get pFrame (blocking call)
-			r = uvc_stream_get_frame(m_pHandleStream, &pFrame, kUsPerSec); // Timeout: 1 second
-			if (r < 0 || !pFrame)
+			result = uvc_stream_get_frame(m_pHandleStream, &pFrame, kUsPerSec); // Timeout: 1 second
+			if (result < 0 || !pFrame)
 			{
-				LOG_I("uvc_stream_get_frame: " + string(uvc_strerror(r)));
+				LOG_I("uvc_stream_get_frame: " + string(uvc_strerror(result)));
 				continue;
 			}
 

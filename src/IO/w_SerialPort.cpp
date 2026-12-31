@@ -19,15 +19,15 @@ namespace kai
 	bool w_SerialPort::loadConfig(void)
 	{
 		IF_F(!this->w_IOBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "port", m_port);
-		jKv(j, "baud", m_baud);
-		jKv(j, "dataBits", m_dataBits);
-		jKv(j, "stopBits", m_stopBits);
-		jKv(j, "parity", m_parity);
-		jKv(j, "hardwareControl", m_hardwareControl);
-		jKv(j, "dropOnReconnect", m_dropOnReconnect);
+		jKv(config, "port", m_port);
+		jKv(config, "baud", m_baud);
+		jKv(config, "dataBits", m_dataBits);
+		jKv(config, "stopBits", m_stopBits);
+		jKv(config, "parity", m_parity);
+		jKv(config, "hardwareControl", m_hardwareControl);
+		jKv(config, "dropOnReconnect", m_dropOnReconnect);
 
 		return true;
 	}
@@ -36,14 +36,14 @@ namespace kai
 	{
 		IF_F(!w_IOBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["port"] = m_port;
-		j["baud"] = m_baud;
-		j["dataBits"] = m_dataBits;
-		j["stopBits"] = m_stopBits;
-		j["parity"] = m_parity;
-		j["hardwareControl"] = m_hardwareControl;
-		j["dropOnReconnect"] = m_dropOnReconnect;
+		json &config = *m_pJ;
+		config["port"] = m_port;
+		config["baud"] = m_baud;
+		config["dataBits"] = m_dataBits;
+		config["stopBits"] = m_stopBits;
+		config["parity"] = m_parity;
+		config["hardwareControl"] = m_hardwareControl;
+		config["dropOnReconnect"] = m_dropOnReconnect;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

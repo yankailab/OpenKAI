@@ -14,10 +14,10 @@ namespace kai
     bool w_XBee::loadConfig(void)
     {
         IF_F(!this->w_ProtocolBase::loadConfig());
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
         string addr = "";
-        jKv(j, "myAddr", addr);
+        jKv(config, "myAddr", addr);
         m_myAddr = getAddr(addr);
 
         return true;
@@ -27,10 +27,10 @@ namespace kai
     {
         IF_F(!w_ProtocolBase::saveConfig(false));
 
-        json &j = *m_pJ;
+        json &config = *m_pJ;
         std::ostringstream address;
         address << std::hex << m_myAddr;
-        j["myAddr"] = address.str();
+        config["myAddr"] = address.str();
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
@@ -94,12 +94,12 @@ namespace kai
         NULL_(pB);
         IF_(nB == 0);
 
-        XBFrameTransitRequest f;
-        f.m_destAddr = dest;
-        f.encode(pB, nB);
+        XBFrameTransitRequest frame;
+        frame.m_destAddr = dest;
+        frame.encode(pB, nB);
 
         NULL_(m_pBpStreamout);
-        m_pBpStreamout->add({{vector<uint8_t>(f.m_pF, f.m_pF + f.m_nF), getTns()}});
+        m_pBpStreamout->add({{vector<uint8_t>(frame.m_pF, frame.m_pF + frame.m_nF), getTns()}});
     }
 
     void w_XBee::updateMesh(void)
@@ -112,12 +112,12 @@ namespace kai
         IF_F(!check());
         NULL_F(pF);
 
-        uint8_t b;
-        while (readByte(&b))
+        uint8_t byte;
+        while (readByte(&byte))
         {
-            bool r = pF->input(b);
+            bool bComplete = pF->input(byte);
 
-            OPENKAI_RETURN_IF(r, true);
+            OPENKAI_RETURN_IF(bComplete, true);
         }
 
         return false;

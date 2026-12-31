@@ -13,28 +13,28 @@ namespace kai
 		static bool readConfigInteger(const json *pJ, T &value)
 		{
 			IF_F(!pJ || !pJ->is_string());
-			const auto &s = pJ->get_ref<const string &>();
-			IF_F(s.empty() || !std::all_of(s.begin(), s.end(),
-			                               [](char c)
+			const auto &text = pJ->get_ref<const string &>();
+			IF_F(text.empty() || !std::all_of(text.begin(), text.end(),
+			                               [](char ch)
 			                               {
-				                               return c >= '0' && c <= '9';
+				                               return ch >= '0' && ch <= '9';
 			                               }));
-			const auto result = std::from_chars(s.data(), s.data() + s.size(), value);
-			return result.ec == std::errc() && result.ptr == s.data() + s.size();
+			const auto result = std::from_chars(text.data(), text.data() + text.size(), value);
+			return result.ec == std::errc() && result.ptr == text.data() + text.size();
 		}
 
-		static bool readSelectionVector(const json *pJ, Vector3f &v)
+		static bool readSelectionVector(const json *pJ, Vector3f &selection)
 		{
 			IF_F(!pJ || !pJ->is_array() || pJ->size() != 3);
-			const json &j = *pJ;
+			const json &config = *pJ;
 			for (size_t i = 0; i < 3; ++i)
 			{
-				IF_F(!j[i].is_string());
-				const auto &s = j[i].get_ref<const string &>();
+				IF_F(!config[i].is_string());
+				const auto &text = config[i].get_ref<const string &>();
 				// Parse the browser's ASCII numbers independently of the process locale.
-				const auto result = std::from_chars(s.data(), s.data() + s.size(), v[i]);
-				IF_F(result.ec != std::errc() || result.ptr != s.data() + s.size() ||
-				     !std::isfinite(v[i]));
+				const auto result = std::from_chars(text.data(), text.data() + text.size(), selection[i]);
+				IF_F(result.ec != std::errc() || result.ptr != text.data() + text.size() ||
+				     !std::isfinite(selection[i]));
 			}
 			return true;
 		}
@@ -105,13 +105,13 @@ namespace kai
 			vector<Region> regions;
 			// Numeric ID order puts each parent before its descendants.
 			std::sort(ids.begin(), ids.end(),
-			          [](const UUID128 &a, const UUID128 &b)
+			          [](const UUID128 &left, const UUID128 &right)
 			          {
-				          if (a.m_uint64[1] != b.m_uint64[1])
+				          if (left.m_uint64[1] != right.m_uint64[1])
 				          {
-					          return a.m_uint64[1] < b.m_uint64[1];
+					          return left.m_uint64[1] < right.m_uint64[1];
 				          }
-				          return a.m_uint64[0] < b.m_uint64[0];
+				          return left.m_uint64[0] < right.m_uint64[0];
 			          });
 			UUID128 previous(0);
 			bool havePrevious = false;
@@ -213,15 +213,15 @@ namespace kai
 	bool w_SelectableOctGridPCL::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		IF_Le_F(j.contains("nMaxLines"), "Use nMaxCells for grid publication limits");
-		jKv(j, "nMaxCells", m_nMaxCells);
-		m_bColCellOcc = jKv<float>(j, "vColCellOcc", m_vColCellOcc);
+		IF_Le_F(config.contains("nMaxLines"), "Use nMaxCells for grid publication limits");
+		jKv(config, "nMaxCells", m_nMaxCells);
+		m_bColCellOcc = jKv<float>(config, "vColCellOcc", m_vColCellOcc);
 
 		IF_Le_F(m_nMaxCells < 0, "Invalid grid cell limit");
 
-		jKv(j, "nPminBuild", m_nPminBuild);
+		jKv(config, "nPminBuild", m_nPminBuild);
 		IF_Le_F(m_nPminBuild < 0, "Invalid grid point threshold");
 		m_cells.m_vCell.clear();
 		m_buildCells.clear();
@@ -264,12 +264,12 @@ namespace kai
 		return w_ModuleBase::check() && m_pOGPCL && m_pOGPCL->check();
 	}
 
-	void w_SelectableOctGridPCL::jsonCmd(const json &j, void *pJSONBase)
+	void w_SelectableOctGridPCL::jsonCmd(const json &request, void *pJSONBase)
 	{
 		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
+		IF_(!jKv(request, "cmd", cmd));
 		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", false}};
-		if (const json *requestId = jK(j, "requestId"))
+		if (const json *requestId = jK(request, "requestId"))
 		{
 			reply["requestId"] = *requestId;
 		}
@@ -284,14 +284,14 @@ namespace kai
 			std::lock_guard<std::mutex> gridLock(m_pOGPCL->m_gridMutex);
 			if (cmd == "getGridConfig" || cmd == "setGridConfig")
 			{
-				if (cmd == "getGridConfig" || applyGridConfig(j, error))
+				if (cmd == "getGridConfig" || applyGridConfig(request, error))
 				{
 					reply.update(gridConfigJSON());
 				}
 			}
 			else if (cmd == "getCellSelection" || cmd == "setCellSelection")
 			{
-				if (cmd == "getCellSelection" || applyCellSelection(j, error))
+				if (cmd == "getCellSelection" || applyCellSelection(request, error))
 				{
 					reply.update(cellSelectionJSON());
 				}
@@ -332,11 +332,11 @@ namespace kai
 		OPENKAI_RETURN_IF_NULL(pOut, 0);
 		std::lock_guard<std::mutex> lock(m_cellsMutex);
 		pOut->m_header = m_cells.m_header;
-		const size_t n = bExpired(m_cells.m_header.m_tStamp, tExpire)
+		const size_t count = bExpired(m_cells.m_header.m_tStamp, tExpire)
 		                     ? 0
 		                     : std::min(nMaxCells, m_cells.m_vCell.size());
-		pOut->m_vCell.assign(m_cells.m_vCell.begin(), m_cells.m_vCell.begin() + n);
-		return static_cast<int>(n);
+		pOut->m_vCell.assign(m_cells.m_vCell.begin(), m_cells.m_vCell.begin() + count);
+		return static_cast<int>(count);
 	}
 
 	void w_SelectableOctGridPCL::updateDrawAssets(void)
@@ -358,18 +358,18 @@ namespace kai
 		IF_F(!w_ModuleBase::saveConfig(false));
 		IF_F(!m_pOGPCL->saveConfigLocked(false));
 
-		json &j = *m_pJ;
-		j["w_OctreeGridPCL"] = m_pOGPCL->getName();
-		j["nMaxCells"] = m_nMaxCells;
-		j["nPminBuild"] = m_nPminBuild;
+		json &config = *m_pJ;
+		config["w_OctreeGridPCL"] = m_pOGPCL->getName();
+		config["nMaxCells"] = m_nMaxCells;
+		config["nPminBuild"] = m_nPminBuild;
 		if (m_bColCellOcc)
 		{
-			j["vColCellOcc"] = {m_vColCellOcc.x(), m_vColCellOcc.y(), m_vColCellOcc.z(),
+			config["vColCellOcc"] = {m_vColCellOcc.x(), m_vColCellOcc.y(), m_vColCellOcc.z(),
 			                    m_vColCellOcc.w()};
 		}
 		else
 		{
-			j.erase("vColCellOcc");
+			config.erase("vColCellOcc");
 		}
 
 		OPENKAI_RETURN_IF(!bExport, true);
@@ -380,7 +380,7 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
-	bool w_SelectableOctGridPCL::applyGridConfig(const json &j, string &error)
+	bool w_SelectableOctGridPCL::applyGridConfig(const json &request, string &error)
 	{
 		Vector3f origin = Vector3f::Zero();
 		Vector3f size = Vector3f::Zero();
@@ -392,17 +392,17 @@ namespace kai
 		int windowMedian = 0;
 		int windowAverage = 0;
 		const bool valid =
-		    readSelectionVector(jK(j, "vPorigin"), origin) &&
-		    readSelectionVector(jK(j, "vRootCellSize"), size) && size.x() > 0 && size.y() > 0 &&
+		    readSelectionVector(jK(request, "vPorigin"), origin) &&
+		    readSelectionVector(jK(request, "vRootCellSize"), size) && size.x() > 0 && size.y() > 0 &&
 		    size.z() > 0 &&
-			readConfigInteger(jK(j, "dTexpireCell"), expireCell) &&
-		    readConfigInteger(jK(j, "dTexpirePCL"), expirePCL) &&
-		    readConfigInteger(jK(j, "nMaxCells"), maxCells) &&
-		    readConfigInteger(jK(j, "nMaxLevel"), maxLevel) &&
+			readConfigInteger(jK(request, "dTexpireCell"), expireCell) &&
+		    readConfigInteger(jK(request, "dTexpirePCL"), expirePCL) &&
+		    readConfigInteger(jK(request, "nMaxCells"), maxCells) &&
+		    readConfigInteger(jK(request, "nMaxLevel"), maxLevel) &&
 			maxLevel <= kOctGridMaxLevel &&
-		    readConfigInteger(jK(j, "nPminBuild"), minPoints) &&
-		    readConfigInteger(jK(j, "nWfilMed"), windowMedian) && windowMedian >= 1 &&
-		    readConfigInteger(jK(j, "nWfilAvr"), windowAverage) && windowAverage >= 1;
+		    readConfigInteger(jK(request, "nPminBuild"), minPoints) &&
+		    readConfigInteger(jK(request, "nWfilMed"), windowMedian) && windowMedian >= 1 &&
+		    readConfigInteger(jK(request, "nWfilAvr"), windowAverage) && windowAverage >= 1;
 		if (!valid)
 		{
 			error =
@@ -455,14 +455,14 @@ namespace kai
 		return true;
 	}
 
-	bool w_SelectableOctGridPCL::applyCellSelection(const json &j, string &error)
+	bool w_SelectableOctGridPCL::applyCellSelection(const json &request, string &error)
 	{
 		Vector3f origin = Vector3f::Zero();
 		Vector3f size = Vector3f::Zero();
-		const json *level = jK(j, "nMaxLevel");
-		const json *ids = jK(j, "cellIDs");
-		if (!readSelectionVector(jK(j, "vPorigin"), origin) ||
-		    !readSelectionVector(jK(j, "vRootCellSize"), size) ||
+		const json *level = jK(request, "nMaxLevel");
+		const json *ids = jK(request, "cellIDs");
+		if (!readSelectionVector(jK(request, "vPorigin"), origin) ||
+		    !readSelectionVector(jK(request, "vRootCellSize"), size) ||
 			origin != m_pOGPCL->m_vPorigin ||
 		    size != m_pOGPCL->m_vRootCellSize || !level || !level->is_number_integer() ||
 		    *level != m_pOGPCL->m_nMaxLevel)
@@ -495,36 +495,36 @@ namespace kai
 
 	json w_SelectableOctGridPCL::gridRootJSON(void) const
 	{
-		json j = json::object();
-		j["vPorigin"] = {json(m_pOGPCL->m_vPorigin.x()).dump(),
+		json config = json::object();
+		config["vPorigin"] = {json(m_pOGPCL->m_vPorigin.x()).dump(),
 		                 json(m_pOGPCL->m_vPorigin.y()).dump(),
 		                 json(m_pOGPCL->m_vPorigin.z()).dump()};
-		j["vRootCellSize"] = {json(m_pOGPCL->m_vRootCellSize.x()).dump(),
+		config["vRootCellSize"] = {json(m_pOGPCL->m_vRootCellSize.x()).dump(),
 		                      json(m_pOGPCL->m_vRootCellSize.y()).dump(),
 		                      json(m_pOGPCL->m_vRootCellSize.z()).dump()};
-		return j;
+		return config;
 	}
 
 	json w_SelectableOctGridPCL::gridConfigJSON(void) const
 	{
-		json j = gridRootJSON();
-		j.update({{"dTexpireCell", std::to_string(m_pOGPCL->m_dTexpireCell)},
+		json config = gridRootJSON();
+		config.update({{"dTexpireCell", std::to_string(m_pOGPCL->m_dTexpireCell)},
 		          {"dTexpirePCL", std::to_string(m_pOGPCL->m_dTexpirePCL)},
 		          {"nMaxCells", std::to_string(m_nMaxCells)},
 		          {"nMaxLevel", std::to_string(m_pOGPCL->m_nMaxLevel)},
 		          {"nPminBuild", std::to_string(m_nPminBuild)},
 		          {"nWfilMed", std::to_string(m_pOGPCL->m_nWfilMed)},
 		          {"nWfilAvr", std::to_string(m_pOGPCL->m_nWfilAvr)}});
-		return j;
+		return config;
 	}
 
 	json w_SelectableOctGridPCL::cellSelectionJSON(void)
 	{
-		json j = gridRootJSON();
-		j["nMaxLevel"] = m_pOGPCL->m_nMaxLevel;
-		j["cellIDs"] = m_pOGPCL->selectedCellIDsJSON();
-		j["tStamp"] = std::to_string(getTns());
-		return j;
+		json config = gridRootJSON();
+		config["nMaxLevel"] = m_pOGPCL->m_nMaxLevel;
+		config["cellIDs"] = m_pOGPCL->selectedCellIDsJSON();
+		config["tStamp"] = std::to_string(getTns());
+		return config;
 	}
 
 	SELECTABLE_OCTGRID_HEADER w_SelectableOctGridPCL::gridHeader(void) const

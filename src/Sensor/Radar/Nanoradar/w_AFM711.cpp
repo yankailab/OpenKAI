@@ -13,10 +13,10 @@ namespace kai
     {
         CAN_FRAME message(uint32_t id)
         {
-            CAN_FRAME f;
-            f.m_id = id;
-            f.m_nData = 8;
-            return f;
+            CAN_FRAME frame;
+            frame.m_id = id;
+            frame.m_nData = 8;
+            return frame;
         }
 
         void require(bool valid, const string &error)
@@ -27,12 +27,12 @@ namespace kai
             }
         }
 
-        int integer(const json &j, int low, int high, const string &name)
+        int integer(const json &object, int low, int high, const string &name)
         {
-            require(j.is_number_integer(), name + " must be an integer");
-            const double v = j.get<double>();
-            require(v >= low && v <= high, name + " is outside its supported range");
-            return static_cast<int>(v);
+            require(object.is_number_integer(), name + " must be an integer");
+            const double value = object.get<double>();
+            require(value >= low && value <= high, name + " is outside its supported range");
+            return static_cast<int>(value);
         }
 
         int regionPriority(const json &expected, json &regions)
@@ -48,10 +48,10 @@ namespace kai
                        : 2;
         }
 
-        int coordinate(const json &j, double offset, int max, const string &name)
+        int coordinate(const json &object, double offset, int max, const string &name)
         {
-            require(j.is_number(), name + " must be a number");
-            const double raw = (j.get<double>() - offset) / 0.2;
+            require(object.is_number(), name + " must be a number");
+            const double raw = (object.get<double>() - offset) / 0.2;
             require(std::isfinite(raw) && raw >= -0.00001 && raw <= max + 0.00001 &&
                         std::abs(raw - std::round(raw)) < 0.00001,
                     name + " must be representable in 0.2 m steps");
@@ -66,15 +66,15 @@ namespace kai
                 {
                     return false;
                 }
-                const auto &v = observed.at(it.key());
-                if (v.is_number() && it.value().is_number())
+                const auto &observedValue = observed.at(it.key());
+                if (observedValue.is_number() && it.value().is_number())
                 {
-                    if (std::abs(v.get<double>() - it.value().get<double>()) > 0.0001)
+                    if (std::abs(observedValue.get<double>() - it.value().get<double>()) > 0.0001)
                     {
                         return false;
                     }
                 }
-                else if (v != it.value())
+                else if (observedValue != it.value())
                 {
                     return false;
                 }
@@ -82,13 +82,13 @@ namespace kai
             return true;
         }
 
-        json region(const uint8_t *d)
+        json region(const uint8_t *pData)
         {
-            return {{"id", d[0] >> 6}, {"maxObjects", d[0] & 63}, {"active", true},
-                    {"p1Long", ((d[1] << 5) | (d[2] >> 3)) * .2 - 500},
-                    {"p1Lat", (((d[2] & 7) << 8) | d[3]) * .2 - 204.6},
-                    {"p2Long", ((d[4] << 5) | (d[5] >> 3)) * .2 - 500},
-                    {"p2Lat", (((d[5] & 7) << 8) | d[6]) * .2 - 204.6}};
+            return {{"id", pData[0] >> 6}, {"maxObjects", pData[0] & 63}, {"active", true},
+                    {"p1Long", ((pData[1] << 5) | (pData[2] >> 3)) * .2 - 500},
+                    {"p1Lat", (((pData[2] & 7) << 8) | pData[3]) * .2 - 204.6},
+                    {"p2Long", ((pData[4] << 5) | (pData[5] >> 3)) * .2 - 500},
+                    {"p2Lat", (((pData[5] & 7) << 8) | pData[6]) * .2 - 204.6}};
         }
     }
 
@@ -136,9 +136,9 @@ namespace kai
             m_regionStamp.fill(0);
             m_save = {{"status", "idle"}, {"message", "No sensor writes requested"}};
         }
-        catch (const std::exception &e)
+        catch (const std::exception &cause)
         {
-            LOG_E(e.what());
+            LOG_E(cause.what());
             return false;
         }
         return true;
@@ -250,10 +250,10 @@ namespace kai
             }
             reply.update(snapshot(getTns()));
         }
-        catch (const std::exception &e)
+        catch (const std::exception &cause)
         {
             reply["ok"] = false;
-            reply["error"] = e.what();
+            reply["error"] = cause.what();
         }
         static_cast<w_JSONBase *>(endpoint)->sendJson(reply);
 #endif
@@ -285,14 +285,14 @@ namespace kai
         }
     }
 
-    void w_AFM711::receive(const CAN_FRAME &f)
+    void w_AFM711::receive(const CAN_FRAME &frame)
     {
-        uint32_t base = f.m_id - m_sensorId * 0x10;
+        uint32_t base = frame.m_id - m_sensorId * 0x10;
         // During the last write, the state response may already use the new sensor ID.
         if (!m_writes.empty() && m_writes.front().m_expected.contains("sensorId"))
         {
             const int next = m_writes.front().m_expected.at("sensorId");
-            if (f.m_id == static_cast<uint32_t>(0x201 + next * 0x10))
+            if (frame.m_id == static_cast<uint32_t>(0x201 + next * 0x10))
             {
                 base = 0x201;
             }
@@ -311,14 +311,14 @@ namespace kai
         {
             length = 3;
         }
-        if (f.m_bExtended || f.m_bRTR || f.m_nData < length || f.m_nData > 8 || !f.m_tStamp)
+        if (frame.m_bExtended || frame.m_bRTR || frame.m_nData < length || frame.m_nData > 8 || !frame.m_tStamp)
         {
             ++m_invalid;
             return;
         }
         ++m_frames;
-        m_lastRx = f.m_tStamp;
-        const uint8_t *d = f.m_pData;
+        m_lastRx = frame.m_tStamp;
+        const uint8_t *pData = frame.m_pData;
         if (base == 0x60a)
         {
             publish(false, "next scan arrived before all objects");
@@ -326,11 +326,11 @@ namespace kai
             m_seen.clear();
             m_assembling = true;
             m_scan.m_sensorId = m_sensorId;
-            m_scan.m_expected = d[0];
+            m_scan.m_expected = pData[0];
             // Figure 10: counter is bytes 1,2 (big endian); version is byte 3 high nibble.
-            m_scan.m_measurementCounter = (d[1] << 8) | d[2];
-            m_scan.m_interfaceVersion = d[3] >> 4;
-            m_scan.m_tStamp = f.m_tStamp;
+            m_scan.m_measurementCounter = (pData[1] << 8) | pData[2];
+            m_scan.m_interfaceVersion = pData[3] >> 4;
+            m_scan.m_tStamp = frame.m_tStamp;
             if (m_scan.m_interfaceVersion != 0)
             {
                 publish(false, "unsupported object interface version");
@@ -347,30 +347,30 @@ namespace kai
                 ++m_orphans;
                 return;
             }
-            if (f.m_tStamp - m_scan.m_tStamp > m_scanTimeoutNs)
+            if (frame.m_tStamp - m_scan.m_tStamp > m_scanTimeoutNs)
             {
                 publish(false, "scan timeout");
                 ++m_orphans;
                 return;
             }
-            if (!m_seen.insert(d[0]).second)
+            if (!m_seen.insert(pData[0]).second)
             {
                 ++m_duplicates;
                 return;
             }
-            RADAR_OBJ o;
-            o.m_id = d[0];
-            o.m_sensorId = m_sensorId;
-            o.m_tStamp = f.m_tStamp;
-            o.m_measurementCounter = m_scan.m_measurementCounter;
-            o.m_interfaceVersion = m_scan.m_interfaceVersion;
-            o.m_longitudinal = ((d[1] << 5) | (d[2] >> 3)) * .1f - 500;
-            o.m_lateral = (((d[2] & 7) << 8) | d[3]) * .1f - 102.3f;
-            o.m_vLong = ((d[4] << 2) | (d[5] >> 6)) * .25f - 128;
-            o.m_vLat = (((d[5] & 63) << 3) | (d[6] >> 5)) * .25f - 64;
-            o.m_dynamic = d[6] & 7;
-            o.m_rcs = d[7] * .5f - 64;
-            m_scan.m_objects.push_back(o);
+            RADAR_OBJ object;
+            object.m_id = pData[0];
+            object.m_sensorId = m_sensorId;
+            object.m_tStamp = frame.m_tStamp;
+            object.m_measurementCounter = m_scan.m_measurementCounter;
+            object.m_interfaceVersion = m_scan.m_interfaceVersion;
+            object.m_longitudinal = ((pData[1] << 5) | (pData[2] >> 3)) * .1f - 500;
+            object.m_lateral = (((pData[2] & 7) << 8) | pData[3]) * .1f - 102.3f;
+            object.m_vLong = ((pData[4] << 2) | (pData[5] >> 6)) * .25f - 128;
+            object.m_vLat = (((pData[5] & 63) << 3) | (pData[6] >> 5)) * .25f - 64;
+            object.m_dynamic = pData[6] & 7;
+            object.m_rcs = pData[7] * .5f - 64;
+            m_scan.m_objects.push_back(object);
             if (m_scan.m_objects.size() == m_scan.m_expected)
             {
                 publish(true, "complete");
@@ -378,47 +378,47 @@ namespace kai
         }
         else if (base == 0x201)
         {
-            const int sensor = d[4] & 7;
-            if (f.m_id != static_cast<uint32_t>(0x201 + sensor * 0x10))
+            const int sensor = pData[4] & 7;
+            if (frame.m_id != static_cast<uint32_t>(0x201 + sensor * 0x10))
             {
                 ++m_invalid;
                 return;
             }
             m_state = {{"sensorId", sensor},
-                       {"nvmRead", static_cast<bool>(d[0] & 64)},
-                       {"nvmWrite", static_cast<bool>(d[0] & 128)},
-                       {"maxDistance", ((d[1] << 2) | (d[2] >> 6)) * 2},
-                       {"sortIndex", (d[4] >> 4) & 7},
-                       {"radarPower", ((d[3] & 3) << 1) | (d[4] >> 7)},
-                       {"outputType", (d[5] >> 2) & 3},
-                       {"sendQuality", static_cast<bool>(d[5] & 16)},
-                       {"sendExtInfo", static_cast<bool>(d[5] & 32)},
-                       {"motionRxState", d[5] >> 6},
-                       {"canBaudRate", d[6] >> 5},
-                       {"rcsThreshold", (d[7] >> 2) & 7}};
-            m_lastState = f.m_tStamp;
+                       {"nvmRead", static_cast<bool>(pData[0] & 64)},
+                       {"nvmWrite", static_cast<bool>(pData[0] & 128)},
+                       {"maxDistance", ((pData[1] << 2) | (pData[2] >> 6)) * 2},
+                       {"sortIndex", (pData[4] >> 4) & 7},
+                       {"radarPower", ((pData[3] & 3) << 1) | (pData[4] >> 7)},
+                       {"outputType", (pData[5] >> 2) & 3},
+                       {"sendQuality", static_cast<bool>(pData[5] & 16)},
+                       {"sendExtInfo", static_cast<bool>(pData[5] & 32)},
+                       {"motionRxState", pData[5] >> 6},
+                       {"canBaudRate", pData[6] >> 5},
+                       {"rcsThreshold", (pData[7] >> 2) & 7}};
+            m_lastState = frame.m_tStamp;
         }
         else if (base == 0x700)
         {
-            m_firmware = {d[0], d[1], d[2]};
+            m_firmware = {pData[0], pData[1], pData[2]};
         }
         else if (base == 0x404)
         {
-            const int id = d[0] >> 6;
-            m_regions[std::to_string(id)] = region(d);
-            m_regionStamp[id] = f.m_tStamp;
+            const int id = pData[0] >> 6;
+            m_regions[std::to_string(id)] = region(pData);
+            m_regionStamp[id] = frame.m_tStamp;
         }
         else if (base == 0x501)
         {
             // Keep raw replies as evidence; only the documented sensitivity read is decoded.
-            m_parameters["lastRead"] = vector<uint8_t>(d, d + 8);
-            if ((d[0] & 0x7f) == 0x16 && (d[0] & 0x80) && d[2] <= 10)
+            m_parameters["lastRead"] = vector<uint8_t>(pData, pData + 8);
+            if ((pData[0] & 0x7f) == 0x16 && (pData[0] & 0x80) && pData[2] <= 10)
             {
-                m_parameters["sensitivity"] = d[2];
-                m_parameterStamp = f.m_tStamp;
+                m_parameters["sensitivity"] = pData[2];
+                m_parameterStamp = frame.m_tStamp;
             }
         }
-        acknowledge(base, d, f.m_tStamp);
+        acknowledge(base, pData, frame.m_tStamp);
     }
 
     void w_AFM711::service(uint64_t now)
@@ -464,10 +464,10 @@ namespace kai
         m_assembling = false;
     }
 
-    void w_AFM711::transmit(CAN_FRAME f)
+    void w_AFM711::transmit(CAN_FRAME frame)
     {
-        f.m_tStamp = m_lastTx = std::max(getTns(), m_lastTx + 1);
-        m_pCANout->add({f}, f.m_tStamp);
+        frame.m_tStamp = m_lastTx = std::max(getTns(), m_lastTx + 1);
+        m_pCANout->add({frame}, frame.m_tStamp);
     }
 
     void w_AFM711::readParameters()
@@ -476,9 +476,9 @@ namespace kai
         {
             return;
         }
-        CAN_FRAME f = message(0x500 + m_sensorId * 0x10);
-        f.m_pData[0] = 0x16; // Sensitivity read, table 21. Never a write.
-        transmit(f);
+        CAN_FRAME frame = message(0x500 + m_sensorId * 0x10);
+        frame.m_pData[0] = 0x16; // Sensitivity read, table 21. Never a write.
+        transmit(frame);
     }
 
     json w_AFM711::snapshot(uint64_t now) const
@@ -486,26 +486,26 @@ namespace kai
         const RADAR_SCAN scan = m_pRadarout ? m_pRadarout->latest() : RADAR_SCAN{};
         json objects = json::array();
         json regions = json::array();
-        for (const auto &o : scan.m_objects)
+        for (const auto &object : scan.m_objects)
         {
-            objects.push_back({{"id", o.m_id},
-                               {"longitudinal", o.m_longitudinal},
-                               {"lateral", o.m_lateral},
-                               {"vLong", o.m_vLong},
-                               {"vLat", o.m_vLat},
-                               {"dynamic", o.m_dynamic},
-                               {"rcs", o.m_rcs},
-                               {"range", o.range()},
-                               {"radialVelocity", o.radialVelocity()},
-                               {"timestamp", o.m_tStamp}});
+            objects.push_back({{"id", object.m_id},
+                               {"longitudinal", object.m_longitudinal},
+                               {"lateral", object.m_lateral},
+                               {"vLong", object.m_vLong},
+                               {"vLat", object.m_vLat},
+                               {"dynamic", object.m_dynamic},
+                               {"rcs", object.m_rcs},
+                               {"range", object.range()},
+                               {"radialVelocity", object.radialVelocity()},
+                               {"timestamp", object.m_tStamp}});
         }
         for (auto it = m_regions.begin(); it != m_regions.end(); ++it)
         {
-            json r = it.value();
+            json snapshotValue = it.value();
             const auto stamp = m_regionStamp.at(std::stoi(it.key()));
-            r["ageMs"] = (now - stamp) / 1000000;
-            r["fresh"] = now - stamp < 5 * kNsPerSec;
-            regions.push_back(r);
+            snapshotValue["ageMs"] = (now - stamp) / 1000000;
+            snapshotValue["fresh"] = now - stamp < 5 * kNsPerSec;
+            regions.push_back(snapshotValue);
         }
         return {{"connected", m_lastRx && now - m_lastRx < m_timeoutNs},
                 {"stateFresh", m_lastState && now - m_lastState < m_timeoutNs},
@@ -598,19 +598,19 @@ namespace kai
                 "Submit all three regions together to validate the 64-object total");
         std::set<int> ids;
         int total = 0;
-        for (const auto &r : regions)
+        for (const auto &region : regions)
         {
-            require(r.is_object() && r.size() == 7,
+            require(region.is_object() && region.size() == 7,
                     "Region requires id, active, maxObjects and four coordinates");
-            const int id = integer(r.at("id"), 1, 3, "region id");
+            const int id = integer(region.at("id"), 1, 3, "region id");
             require(ids.insert(id).second, "Duplicate region id");
-            require(r.at("active").is_boolean(), "Region active must be boolean");
-            const bool active = r.at("active");
-            const int count = integer(r.at("maxObjects"), 0, 63, "maxObjects");
-            const int x1 = coordinate(r.at("p1Long"), -500, 8191, "p1Long");
-            const int y1 = coordinate(r.at("p1Lat"), -204.6, 2047, "p1Lat");
-            const int x2 = coordinate(r.at("p2Long"), -500, 8191, "p2Long");
-            const int y2 = coordinate(r.at("p2Lat"), -204.6, 2047, "p2Lat");
+            require(region.at("active").is_boolean(), "Region active must be boolean");
+            const bool active = region.at("active");
+            const int count = integer(region.at("maxObjects"), 0, 63, "maxObjects");
+            const int x1 = coordinate(region.at("p1Long"), -500, 8191, "p1Long");
+            const int y1 = coordinate(region.at("p1Lat"), -204.6, 2047, "p1Lat");
+            const int x2 = coordinate(region.at("p2Long"), -500, 8191, "p2Long");
+            const int y2 = coordinate(region.at("p2Lat"), -204.6, 2047, "p2Lat");
             require(x1 < x2 && y1 > y2, "Region must have p1Long < p2Long and p1Lat > p2Lat");
             if (active)
             {
@@ -619,30 +619,30 @@ namespace kai
             // Fresh active-region readback can avoid a redundant flash write.
             const string key = std::to_string(id);
             if (m_regions.contains(key) && now - m_regionStamp[id] < 5 * kNsPerSec &&
-                matches(m_regions[key], r))
+                matches(m_regions[key], region))
             {
                 continue;
             }
-            CAN_FRAME f = message(0x403 + m_sensorId * 0x10);
-            auto *d = f.m_pData;
-            d[0] = count | (active ? 0xc0 : 0x80);
-            d[1] = id;
-            d[2] = x1 >> 5;
-            d[3] = ((x1 & 31) << 3) | (y1 >> 8);
-            d[4] = y1;
-            d[5] = x2 >> 5;
-            d[6] = ((x2 & 31) << 3) | (y2 >> 8);
-            d[7] = y2;
-            writes.push_back({f, 0x404, r, -1});
+            CAN_FRAME frame = message(0x403 + m_sensorId * 0x10);
+            auto *pData = frame.m_pData;
+            pData[0] = count | (active ? 0xc0 : 0x80);
+            pData[1] = id;
+            pData[2] = x1 >> 5;
+            pData[3] = ((x1 & 31) << 3) | (y1 >> 8);
+            pData[4] = y1;
+            pData[5] = x2 >> 5;
+            pData[6] = ((x2 & 31) << 3) | (y2 >> 8);
+            pData[7] = y2;
+            writes.push_back({frame, 0x404, region, -1});
         }
         require(total <= 64, "The three active regions may output at most 64 objects in total");
         // Lower existing limits before increasing others, to avoid transient totals above 64.
         std::stable_sort(
             writes.begin(), writes.end(),
-            [this](const Write &a, const Write &b)
+            [this](const Write &left, const Write &right)
             {
-                return regionPriority(a.m_expected, m_regions) <
-                       regionPriority(b.m_expected, m_regions);
+                return regionPriority(left.m_expected, m_regions) <
+                       regionPriority(right.m_expected, m_regions);
             });
         for (auto it = parameters.begin(); it != parameters.end(); ++it)
         {
@@ -655,15 +655,15 @@ namespace kai
             {
                 continue;
             }
-            CAN_FRAME f = message(0x500 + m_sensorId * 0x10);
+            CAN_FRAME frame = message(0x500 + m_sensorId * 0x10);
             const int command = it.key() == "sensitivity" ? 0x16 : 0x13;
-            f.m_pData[0] = command | 0x80;
-            f.m_pData[1] = command == 0x16 ? 1 : value;
+            frame.m_pData[0] = command | 0x80;
+            frame.m_pData[1] = command == 0x16 ? 1 : value;
             if (command == 0x16)
             {
-                f.m_pData[2] = value;
+                frame.m_pData[2] = value;
             }
-            writes.push_back({f, 0x502, {{it.key(), value}}, command});
+            writes.push_back({frame, 0x502, {{it.key(), value}}, command});
         }
         // Changing sensor ID is last so all preceding writes address the existing ID.
         if (!expected.empty())
@@ -725,27 +725,27 @@ namespace kai
         }
     }
 
-    void w_AFM711::acknowledge(uint32_t id, const uint8_t *d, uint64_t stamp)
+    void w_AFM711::acknowledge(uint32_t id, const uint8_t *data, uint64_t stamp)
     {
         if (m_writes.empty() || stamp <= m_writeStamp)
         {
             return;
         }
-        const Write &w = m_writes.front();
-        if (id != w.m_replyId)
+        const Write &write = m_writes.front();
+        if (id != write.m_replyId)
         {
             return;
         }
         if (id == 0x201)
         {
-            if (!matches(m_state, w.m_expected))
+            if (!matches(m_state, write.m_expected))
             {
                 return;
             }
             // Follow the new ID even if the sensor reports an NVM failure.
-            if (w.m_expected.contains("sensorId"))
+            if (write.m_expected.contains("sensorId"))
             {
-                m_sensorId = w.m_expected["sensorId"];
+                m_sensorId = write.m_expected["sensorId"];
             }
             if (!m_state.at("nvmWrite").get<bool>())
             {
@@ -757,18 +757,18 @@ namespace kai
         }
         else if (id == 0x404)
         {
-            if (!matches(region(d), w.m_expected))
+            if (!matches(region(data), write.m_expected))
             {
                 return;
             }
         }
         else if (id == 0x502)
         {
-            if ((d[0] & 0x7f) != w.m_parameter)
+            if ((data[0] & 0x7f) != write.m_parameter)
             {
                 return;
             }
-            if (!(d[0] & 0x80))
+            if (!(data[0] & 0x80))
             {
                 m_writes.clear();
                 m_save["status"] = "failed";
@@ -777,7 +777,7 @@ namespace kai
             }
             // 0x502 acknowledges acceptance; it does not independently prove NVM persistence.
             m_save["parameterAccepted"] = true;
-            for (auto it = w.m_expected.begin(); it != w.m_expected.end(); ++it)
+            for (auto it = write.m_expected.begin(); it != write.m_expected.end(); ++it)
             {
                 m_parameters.erase(it.key());
             }

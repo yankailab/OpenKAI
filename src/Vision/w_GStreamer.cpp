@@ -19,10 +19,10 @@ namespace kai
 	bool w_GStreamer::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "pipeline", m_pipeline);
-		jKv(j, "nInitRead", m_nInitRead);
+		jKv(config, "pipeline", m_pipeline);
+		jKv(config, "nInitRead", m_nInitRead);
 
 		return true;
 	}
@@ -31,9 +31,9 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["pipeline"] = m_pipeline;
-		j["nInitRead"] = m_nInitRead;
+		json &config = *m_pJ;
+		config["pipeline"] = m_pipeline;
+		config["nInitRead"] = m_nInitRead;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

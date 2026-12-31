@@ -14,16 +14,16 @@ namespace kai
 	bool w_SBus::loadConfig(void)
 	{
 		IF_F(!this->w_ProtocolBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "bSender", m_bSender);
-		jKv(j, "timeOutNsec", m_frame.m_timeOutNsec);
-		jKv(j, "bRawSbus", m_bRawSbus);
+		jKv(config, "bSender", m_bSender);
+		jKv(config, "timeOutNsec", m_frame.m_timeOutNsec);
+		jKv(config, "bRawSbus", m_bRawSbus);
 		m_frame.m_nBframe = (m_bRawSbus) ? 25 : kSBusBufferSize;
 
 		Vector3i vRawRC = Vector3i::Zero();
 		vRawRC.setZero();
-		jKv<int>(j, "vRawRC", vRawRC);
+		jKv<int>(config, "vRawRC", vRawRC);
 		for (int i = 0; i < kSBusChannels; i++)
 		{
 			RC_CHANNEL *pC = &m_frame.m_pRC[i];
@@ -41,11 +41,11 @@ namespace kai
 	{
 		IF_F(!w_ProtocolBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["bSender"] = m_bSender;
-		j["timeOutNsec"] = m_frame.m_timeOutNsec;
-		j["bRawSbus"] = m_bRawSbus;
-		j["vRawRC"] = {m_frame.m_pRC[0].m_rawL, m_frame.m_pRC[0].m_rawM, m_frame.m_pRC[0].m_rawH};
+		json &config = *m_pJ;
+		config["bSender"] = m_bSender;
+		config["timeOutNsec"] = m_frame.m_timeOutNsec;
+		config["bRawSbus"] = m_bRawSbus;
+		config["vRawRC"] = {m_frame.m_pRC[0].m_rawL, m_frame.m_pRC[0].m_rawM, m_frame.m_pRC[0].m_rawH};
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -96,14 +96,14 @@ namespace kai
 		           i2str(m_frame.m_pRC[12].raw()) + "|" + i2str(m_frame.m_pRC[13].raw()) + "|" +
 		           i2str(m_frame.m_pRC[14].raw()) + "|" + i2str(m_frame.m_pRC[15].raw()));
 
-		pC->addMsg("v: " + f2str(m_frame.m_pRC[0].v(), 2) + "|" + f2str(m_frame.m_pRC[1].v(), 2) +
-		           "|" + f2str(m_frame.m_pRC[2].v(), 2) + "|" + f2str(m_frame.m_pRC[3].v(), 2) +
-		           "|" + f2str(m_frame.m_pRC[4].v(), 2) + "|" + f2str(m_frame.m_pRC[5].v(), 2) +
-		           "|" + f2str(m_frame.m_pRC[6].v(), 2) + "|" + f2str(m_frame.m_pRC[7].v(), 2) +
-		           "|" + f2str(m_frame.m_pRC[8].v(), 2) + "|" + f2str(m_frame.m_pRC[9].v(), 2) +
-		           "|" + f2str(m_frame.m_pRC[10].v(), 2) + "|" + f2str(m_frame.m_pRC[11].v(), 2) +
-		           "|" + f2str(m_frame.m_pRC[12].v(), 2) + "|" + f2str(m_frame.m_pRC[13].v(), 2) +
-		           "|" + f2str(m_frame.m_pRC[14].v(), 2) + "|" + f2str(m_frame.m_pRC[15].v(), 2));
+		pC->addMsg("v: " + f2str(m_frame.m_pRC[0].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[1].normalizedValue(), 2) +
+		           "|" + f2str(m_frame.m_pRC[2].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[3].normalizedValue(), 2) +
+		           "|" + f2str(m_frame.m_pRC[4].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[5].normalizedValue(), 2) +
+		           "|" + f2str(m_frame.m_pRC[6].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[7].normalizedValue(), 2) +
+		           "|" + f2str(m_frame.m_pRC[8].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[9].normalizedValue(), 2) +
+		           "|" + f2str(m_frame.m_pRC[10].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[11].normalizedValue(), 2) +
+		           "|" + f2str(m_frame.m_pRC[12].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[13].normalizedValue(), 2) +
+		           "|" + f2str(m_frame.m_pRC[14].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[15].normalizedValue(), 2));
 
 		if (m_frame.bFailSafe())
 		{
@@ -118,11 +118,11 @@ namespace kai
 		return m_frame.m_pRC[iChan].raw();
 	}
 
-	float w_SBus::v(int iChan)
+	float w_SBus::channelValue(int iChan)
 	{
 		OPENKAI_RETURN_IF(iChan >= kSBusChannels, 0);
 
-		return m_frame.m_pRC[iChan].v();
+		return m_frame.m_pRC[iChan].normalizedValue();
 	}
 
 	void w_SBus::send(void)
@@ -135,12 +135,12 @@ namespace kai
 		IF_F(!check());
 		NULL_F(pF);
 
-		uint8_t b;
-		while (readByte(&b))
+		uint8_t byte;
+		while (readByte(&byte))
 		{
-			bool r = pF->input(b);
+			bool bComplete = pF->input(byte);
 
-			IF_CONT(!r);
+			IF_CONT(!bComplete);
 
 			OPENKAI_RETURN_IF(m_bRawSbus, true);
 			OPENKAI_RETURN_IF(pF->bChecksum(), true);

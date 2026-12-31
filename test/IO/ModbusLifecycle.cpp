@@ -345,10 +345,10 @@ namespace
 
         // Reloading JSON must preserve the running worker and explicit-close state.
         driver.close();
-        auto &j = (*config.getJson())["driver"];
-        j["modbusType"] = "TCP";
-        j["tcpAddr"] = "127.0.0.1";
-        j["tcpPort"] = second.m_port;
+        auto &driverSettings = (*config.getJson())["driver"];
+        driverSettings["modbusType"] = "TCP";
+        driverSettings["tcpAddr"] = "127.0.0.1";
+        driverSettings["tcpPort"] = second.m_port;
         require(driver.loadConfig(), "Running configuration reload failed");
         std::this_thread::sleep_for(std::chrono::milliseconds(120));
         require(!driver.bOpen(), "Reload reopened an explicitly closed bus");
@@ -371,15 +371,15 @@ namespace
     {
         JsonCfg config;
         config.setJson({{"driver", driverConfig("w_Modbus", missingPort)}});
-        auto &j = (*config.getJson())["driver"];
-        j.erase("modbusType");
-        j["type"] = "RTU"; // Legacy, direct class loading only.
+        auto &driverSettings = (*config.getJson())["driver"];
+        driverSettings.erase("modbusType");
+        driverSettings["type"] = "RTU"; // Legacy, direct class loading only.
         w_Modbus driver;
         driver.setName("driver");
-        driver.setConfig(&config, &j);
+        driver.setConfig(&config, &driverSettings);
         require(driver.loadConfig() && driver.getType() == "RTU",
                 "Legacy transport was not loaded");
-        require(driver.saveConfig(false) && j["modbusType"] == "RTU" && !j.contains("type"),
+        require(driver.saveConfig(false) && driverSettings["modbusType"] == "RTU" && !driverSettings.contains("type"),
                 "Save did not migrate the legacy transport key");
         driver.close();
         configureTcp(driver, 1502);
@@ -392,12 +392,12 @@ namespace
         driver.setErrReconnect(3);
         driver.setIntervalUsec(2345);
         driver.setResponseTimeout(2, 4567);
-        j["type"] = "module";
-        require(driver.saveConfig(false) && j["type"] == "module" && j["modbusType"] == "TCP",
+        driverSettings["type"] = "module";
+        require(driver.saveConfig(false) && driverSettings["type"] == "module" && driverSettings["modbusType"] == "TCP",
                 "Save corrupted the module discriminator");
         w_Modbus restored;
         restored.setName("driver");
-        restored.setConfig(&config, &j);
+        restored.setConfig(&config, &driverSettings);
         require(restored.loadConfig(), "Cannot reload saved configuration");
         uint32_t sec = 0;
         uint32_t usec = 0;
@@ -410,7 +410,7 @@ namespace
                     restored.getModbusDebug() && restored.getErrReconnect() == 3 &&
                     restored.getIntervalUsec() == 2345 && sec == 2 && usec == 4567,
                 "Connection settings did not round-trip");
-        j["type"] = "RTU";
+        driverSettings["type"] = "RTU";
         require(restored.loadConfig() && restored.getType() == "TCP",
                 "Legacy key overrode modbusType");
 

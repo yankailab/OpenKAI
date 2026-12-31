@@ -42,9 +42,9 @@ namespace kai
 
 	bool InstanceMgr::createAll(void)
 	{
-		for (size_t i = 0; i < m_vJcfg.size(); i++)
+		for (size_t configIdx = 0; configIdx < m_vJcfg.size(); configIdx++)
 		{
-			JsonCfg *pJc = &m_vJcfg[i];
+			JsonCfg *pJc = &m_vJcfg[configIdx];
 			json *pJs = pJc->getJson();
 
 			for (auto it = pJs->begin(); it != pJs->end(); it++)
@@ -52,8 +52,8 @@ namespace kai
 				json *pJ = &it.value();
 				IF_CONT(!pJ->is_object());
 
-				string n = it.key();
-				if (n.empty())
+				string instanceName = it.key();
+				if (instanceName.empty())
 				{
 					LOG_E("Module name is empty");
 					continue;
@@ -63,20 +63,20 @@ namespace kai
 				jKv(*pJ, "bON", bON);
 				if (!bON)
 				{
-					LOG_I("Module disabled: " + n);
+					LOG_I("Module disabled: " + instanceName);
 					continue;
 				}
 
-				string t = "module";
-				jKv(*pJ, "type", t);
+				string type = "module";
+				jKv(*pJ, "type", type);
 
-				if (t == "module")
+				if (type == "module")
 				{
-					addModule(n, pJc, pJ);
+					addModule(instanceName, pJc, pJ);
 				}
-				else if (t == "dataObject")
+				else if (type == "dataObject")
 				{
-					addDataObject(n, pJc, pJ);
+					addDataObject(instanceName, pJc, pJ);
 				}
 			}
 		}
@@ -203,13 +203,13 @@ namespace kai
 	{
 		IF_Le_F(findModule(name), "Module already existed: " + name);
 
-		string c = "";
-		jKv(*pJ, "class", c);
+		string className = "";
+		jKv(*pJ, "class", className);
 
-		IF_Le_F(c.empty(), "Class name is empty: " + name);
+		IF_Le_F(className.empty(), "Class name is empty: " + name);
 
 		Modules md;
-		w_ModuleBase *pM = md.createInstance(c);
+		w_ModuleBase *pM = md.createInstance(className);
 		IF_Le_F(pM == nullptr, "Instance not created: " + name);
 
 		pM->setName(name);
@@ -224,13 +224,13 @@ namespace kai
 	{
 		IF_Le_F(findDataObject(name), "Data stream already existed: " + name);
 
-		string c = "";
-		jKv(*pJ, "class", c);
+		string className = "";
+		jKv(*pJ, "class", className);
 
-		IF_Le_F(c.empty(), "Class name is empty: " + name);
+		IF_Le_F(className.empty(), "Class name is empty: " + name);
 
 		DataObjects ds;
-		d_DataObjBase *pD = ds.createInstance(c);
+		d_DataObjBase *pD = ds.createInstance(className);
 		IF_Le_F(pD == nullptr, "Data stream not created: " + name);
 
 		pD->setName(name);

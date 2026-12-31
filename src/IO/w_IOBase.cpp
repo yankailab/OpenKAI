@@ -21,16 +21,16 @@ namespace kai
 	{
 		stop();
 		IF_F(!this->w_ModuleBase::loadConfig());
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 
-		if (!j.contains("threadR"))
+		if (!config.contains("threadR"))
 		{
 			// Preserve the existing receive cadence until it is configured separately.
-			j["threadR"] = {{"fps", m_pT->getTargetFPS()}};
+			config["threadR"] = {{"fps", m_pT->getTargetFPS()}};
 		}
 
 		DEL(m_pTr);
-		m_pTr = createThread(jK(j, "threadR"), "threadR");
+		m_pTr = createThread(jK(config, "threadR"), "threadR");
 		return m_pTr != nullptr;
 	}
 
@@ -46,21 +46,21 @@ namespace kai
 	bool w_IOBase::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
+		string instanceName = "";
 
-		jKv(j, "d_BytePacketStreamIn", n);
+		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 		m_tLastBpStreamIn = 0;
 
-		n.clear();
-		jKv(j, "d_BytePacketStreamOut", n);
+		instanceName.clear();
+		jKv(config, "d_BytePacketStreamOut", instanceName);
 		m_pBpStreamout =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pBpStreamout, "d_BytePacketStreamOut not found: " + instanceName);
 
 		return true;
 	}
@@ -170,9 +170,9 @@ namespace kai
 		return m_ioStatus.load();
 	}
 
-	void w_IOBase::setIOStatus(IO_STATUS s)
+	void w_IOBase::setIOStatus(IO_STATUS status)
 	{
-		m_ioStatus = s;
+		m_ioStatus = status;
 	}
 
 	w_Thread *w_IOBase::getThread(const string &name)

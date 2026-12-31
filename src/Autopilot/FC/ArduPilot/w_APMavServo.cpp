@@ -14,10 +14,10 @@ namespace kai
 	bool w_APMavServo::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		m_vServo.clear();
-		const json *pJc = jK(j, "channels");
+		const json *pJc = jK(config, "channels");
 		OPENKAI_RETURN_IF(!pJc || !pJc->is_object(), true);
 		const json &jc = *pJc;
 
@@ -26,12 +26,12 @@ namespace kai
 			const json &jEntry = it.value();
 			IF_CONT(!jEntry.is_object());
 
-			AP_SERVO s;
-			s.m_configKey = it.key();
-			s.init();
-			jKv(jEntry, "iChan", s.m_iChan);
-			jKv(jEntry, "pwm", s.m_pwm);
-			m_vServo.push_back(s);
+			AP_SERVO servo;
+			servo.m_configKey = it.key();
+			servo.init();
+			jKv(jEntry, "iChan", servo.m_iChan);
+			jKv(jEntry, "pwm", servo.m_pwm);
+			m_vServo.push_back(servo);
 		}
 
 		return true;
@@ -41,18 +41,18 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		json &channels = j["channels"];
+		json &config = *m_pJ;
+		json &channels = config["channels"];
 		if (!channels.is_object())
 		{
 			channels = json::object();
 		}
-		for (size_t i = 0; i < m_vServo.size(); ++i)
+		for (size_t servoIdx = 0; servoIdx < m_vServo.size(); ++servoIdx)
 		{
-			AP_SERVO &entry = m_vServo[i];
+			AP_SERVO &entry = m_vServo[servoIdx];
 			if (entry.m_configKey.empty())
 			{
-				entry.m_configKey = std::to_string(i);
+				entry.m_configKey = std::to_string(servoIdx);
 				while (channels.contains(entry.m_configKey))
 				{
 					entry.m_configKey += "_";
@@ -74,11 +74,11 @@ namespace kai
 	bool w_APMavServo::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_APMavBase", n);
-		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
+		string instanceName = "";
+		jKv(config, "w_APMavBase", instanceName);
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(instanceName));
 		NULL_F(m_pAP);
 
 		return true;

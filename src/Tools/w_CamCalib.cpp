@@ -15,11 +15,11 @@ namespace kai
     bool w_CamCalib::loadConfig(void)
     {
         IF_F(!this->w_ModuleBase::loadConfig());
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        jKv(j, "path", m_path);
-        jKv<int>(j, "vChessBoardSize", m_vChessBoardSize);
-        jKv(j, "squareSize", m_squareSize);
+        jKv(config, "path", m_path);
+        jKv<int>(config, "vChessBoardSize", m_vChessBoardSize);
+        jKv(config, "squareSize", m_squareSize);
 
         return true;
     }
@@ -28,10 +28,10 @@ namespace kai
     {
         IF_F(!w_ModuleBase::saveConfig(false));
 
-        json &j = *m_pJ;
-        j["path"] = m_path;
-        j["vChessBoardSize"] = {m_vChessBoardSize.x(), m_vChessBoardSize.y()};
-        j["squareSize"] = m_squareSize;
+        json &config = *m_pJ;
+        config["path"] = m_path;
+        config["vChessBoardSize"] = {m_vChessBoardSize.x(), m_vChessBoardSize.y()};
+        config["squareSize"] = m_squareSize;
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
@@ -61,16 +61,16 @@ namespace kai
         string path(pPath);
         cv::glob(path, vImgs);
 
-        Mat m;
+        Mat image;
         Mat mGray;
         // vector to store the pixel coordinates of detected checker board corners
         vector<Point2f> vPcorner;
         bool bSuccess;
 
-        for (size_t i = 0; i < vImgs.size(); i++)
+        for (size_t imageIdx = 0; imageIdx < vImgs.size(); imageIdx++)
         {
-            m = imread(vImgs[i]);
-            cv::cvtColor(m, mGray, cv::COLOR_BGR2GRAY);
+            image = imread(vImgs[imageIdx]);
+            cv::cvtColor(image, mGray, cv::COLOR_BGR2GRAY);
 
             // If desired number of corners are found in the image then bSuccess = true
             bSuccess = cv::findChessboardCorners(mGray,
@@ -85,14 +85,14 @@ namespace kai
                 cornerSubPix(mGray, vPcorner, cv::Size(11, 11), cv::Size(-1, -1), criteria);
 
                 // Displaying the detected corner points on the checker board
-                drawChessboardCorners(m, cv::Size(m_vChessBoardSize.y(), m_vChessBoardSize.x()),
+                drawChessboardCorners(image, cv::Size(m_vChessBoardSize.y(), m_vChessBoardSize.x()),
                                       vPcorner, bSuccess);
 
                 vvPobj.push_back(vObj);
                 vvPimg.push_back(vPcorner);
             }
 
-            imshow("CalibrationImages", m);
+            imshow("CalibrationImages", image);
             waitKey(30);
         }
 

@@ -24,9 +24,9 @@ namespace kai
 	bool d_IMUStream::loadConfig(void)
 	{
 		IF_F(!this->d_DataObjBase::loadConfig());
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 
-		jKv(j, "nBuf", m_nBuf);
+		jKv(config, "nBuf", m_nBuf);
 
 		return true;
 	}
@@ -35,8 +35,8 @@ namespace kai
 	{
 		IF_F(!this->d_DataObjBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["nBuf"] = m_nBuf;
+		json &config = *m_pJ;
+		config["nBuf"] = m_nBuf;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

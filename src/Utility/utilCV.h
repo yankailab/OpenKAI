@@ -10,27 +10,27 @@ namespace kai
 {
 
 	template <typename T>
-	inline T rect2BB(cv::Rect r)
+	inline T rect2BB(cv::Rect rect)
 	{
-		T v;
-		v.x() = r.x;
-		v.y() = r.y;
-		v.z() = r.x + r.width;
-		v.w() = r.y + r.height;
+		T box;
+		box.x() = rect.x;
+		box.y() = rect.y;
+		box.z() = rect.x + rect.width;
+		box.w() = rect.y + rect.height;
 
-		return v;
+		return box;
 	}
 
 	template <typename T>
-	inline cv::Rect bb2Rect(T v)
+	inline cv::Rect bb2Rect(T box)
 	{
-		cv::Rect r;
-		r.x = v.x();
-		r.y = v.y();
-		r.width = v.z() - v.x();
-		r.height = v.w() - v.y();
+		cv::Rect rect;
+		rect.x = box.x();
+		rect.y = box.y();
+		rect.width = box.z() - box.x();
+		rect.height = box.w() - box.y();
 
-		return r;
+		return rect;
 	}
 
 }

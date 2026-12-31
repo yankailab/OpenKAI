@@ -51,12 +51,12 @@ namespace kai
 		virtual bool start(void) override;
 		virtual bool check(void) override;
 		virtual void console(void *pConsole) override;
-		virtual void jsonCmd(const json &j, void *pJSONBase) override;
+		virtual void jsonCmd(const json &request, void *pJSONBase) override;
 
 		// general
 		virtual AP_TYPE getType(void);
-		virtual bool setMode(AP_MODE m);
-		virtual bool setArm(AP_ARM a);
+		virtual bool setMode(AP_MODE mode);
+		virtual bool setArm(AP_ARM arm);
 
 		virtual AP_MODE getMode(void);
 		virtual AP_ARM getArm(void);

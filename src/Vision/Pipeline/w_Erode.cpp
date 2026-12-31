@@ -18,10 +18,10 @@ namespace kai
 	bool w_Erode::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		m_vFilter.clear();
-		const json *pJF = jK(j, "filters");
+		const json *pJF = jK(config, "filters");
 		OPENKAI_RETURN_IF(!pJF || !pJF->is_object(), true);
 		const json &jF = *pJF;
 
@@ -30,18 +30,18 @@ namespace kai
 			const json &jEntry = it.value();
 			IF_CONT(!jEntry.is_object());
 
-			IMG_ERODE e;
-			e.init();
-			e.m_name = it.key();
-			jKv(jEntry, "nItr", e.m_nItr);
-			jKv(jEntry, "kShape", e.m_kShape);
-			jKv(jEntry, "kW", e.m_kW);
-			jKv(jEntry, "kH", e.m_kH);
-			jKv(jEntry, "aX", e.m_aX);
-			jKv(jEntry, "aY", e.m_aY);
-			e.updateKernel();
+			IMG_ERODE erode;
+			erode.init();
+			erode.m_name = it.key();
+			jKv(jEntry, "nItr", erode.m_nItr);
+			jKv(jEntry, "kShape", erode.m_kShape);
+			jKv(jEntry, "kW", erode.m_kW);
+			jKv(jEntry, "kH", erode.m_kH);
+			jKv(jEntry, "aX", erode.m_aX);
+			jKv(jEntry, "aY", erode.m_aY);
+			erode.updateKernel();
 
-			m_vFilter.push_back(e);
+			m_vFilter.push_back(erode);
 		}
 
 		return true;
@@ -51,10 +51,10 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 		for (const IMG_ERODE &filter : m_vFilter)
 		{
-			json &jFilter = j["filters"][filter.m_name];
+			json &jFilter = config["filters"][filter.m_name];
 			jFilter["nItr"] = filter.m_nItr;
 			jFilter["kShape"] = filter.m_kShape;
 			jFilter["kW"] = filter.m_kW;
@@ -70,11 +70,11 @@ namespace kai
 	bool w_Erode::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		string instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pRGBin);
 
 		return true;

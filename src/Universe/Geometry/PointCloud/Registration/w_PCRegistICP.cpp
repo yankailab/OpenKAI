@@ -20,10 +20,10 @@ namespace kai
     bool w_PCRegistICP::loadConfig(void)
     {
         IF_F(!this->w_ModuleBase::loadConfig());
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        jKv(j, "est", reinterpret_cast<int &>(m_est));
-        jKv(j, "thr", m_thr);
+        jKv(config, "est", reinterpret_cast<int &>(m_est));
+        jKv(config, "thr", m_thr);
 
         return true;
     }
@@ -32,9 +32,9 @@ namespace kai
     {
         IF_F(!w_ModuleBase::saveConfig(false));
 
-        json &j = *m_pJ;
-        j["est"] = static_cast<int>(m_est);
-        j["thr"] = m_thr;
+        json &config = *m_pJ;
+        config["est"] = static_cast<int>(m_est);
+        config["thr"] = m_thr;
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
@@ -43,24 +43,24 @@ namespace kai
     bool w_PCRegistICP::link(InstanceMgr *pM)
     {
         IF_F(!this->w_ModuleBase::link(pM));
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        string n;
+        string instanceName;
 
-        n = "";
-        jKv(j, "d_PCLFrameSourceIn", n);
-        m_pSrcin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!m_pSrcin, n + ": not found");
+        instanceName = "";
+        jKv(config, "d_PCLFrameSourceIn", instanceName);
+        m_pSrcin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F(!m_pSrcin, instanceName + ": not found");
 
-        n = "";
-        jKv(j, "d_PCLFrameTargetIn", n);
-        m_pTgtin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!m_pTgtin, n + ": not found");
+        instanceName = "";
+        jKv(config, "d_PCLFrameTargetIn", instanceName);
+        m_pTgtin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F(!m_pTgtin, instanceName + ": not found");
 
-        n = "";
-        jKv(j, "_PCtransform", n);
-        m_pTf = static_cast<_PCtransform *>(pM->findModule(n));
-        IF_Le_F(!m_pTf, n + ": not found");
+        instanceName = "";
+        jKv(config, "_PCtransform", instanceName);
+        m_pTf = static_cast<_PCtransform *>(pM->findModule(instanceName));
+        IF_Le_F(!m_pTf, instanceName + ": not found");
 
         return true;
     }

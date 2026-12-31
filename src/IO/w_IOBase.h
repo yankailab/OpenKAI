@@ -48,7 +48,7 @@ namespace kai
 		virtual void close(void);
 
 		virtual IO_STATUS getIOStatus(void);
-		virtual void setIOStatus(IO_STATUS s);
+		virtual void setIOStatus(IO_STATUS status);
 
 	protected:
 		w_Thread *getThread(const string &name) override;

@@ -102,14 +102,14 @@ namespace kai
 			m_length += nD;
 		}
 
-		void addData(uint16_t v)
+		void addData(uint16_t value)
 		{
-			addData(&v, 2);
+			addData(&value, 2);
 		}
 
-		void addData(uint8_t v)
+		void addData(uint8_t value)
 		{
-			addData(&v, 1);
+			addData(&value, 1);
 		}
 
 		uint8_t m_sof;
@@ -178,7 +178,7 @@ namespace kai
 		virtual bool start(void) override;
 		void stop(void) override;
 		virtual void console(void *pConsole) override;
-		void jsonCmd(const json &j, void *pJSONBase) override;
+		void jsonCmd(const json &request, void *pJSONBase) override;
 		virtual void clear(void);
 
 		LVX2_CONFIG getConfig(void);

@@ -31,12 +31,12 @@ namespace kai
 	bool w_IAI::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ActuatorBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_Modbus", n);
-		m_pMB = static_cast<w_Modbus *>(pM->findModule(n));
-		IF_Le_F(!m_pMB, "w_Modbus not found: " + n);
+		string instanceName = "";
+		jKv(config, "w_Modbus", instanceName);
+		m_pMB = static_cast<w_Modbus *>(pM->findModule(instanceName));
+		IF_Le_F(!m_pMB, "w_Modbus not found: " + instanceName);
 
 		return true;
 	}
@@ -89,10 +89,10 @@ namespace kai
 		// int32_t p = OPENKAI_MAKE32(pB[0], pB[1]);
 		// int32_t s = OPENKAI_MAKE32(pB[4], pB[5]);
 
-		// m_p.set(p);
-		// m_s.set(s);
+		// m_position.set(p);
+		// m_speed.set(s);
 
-		// LOG_I("step: " + f2str(m_p.get()) + ", speed: " + f2str(m_s.get()));
+		// LOG_I("step: " + f2str(m_position.get()) + ", speed: " + f2str(m_speed.get()));
 		return true;
 	}
 
@@ -122,12 +122,12 @@ namespace kai
 	{
 		IF_F(!check());
 
-		int32_t step = m_p.getTarget();
-		int32_t pErr = m_p.getErrRange();
-		int32_t speed = m_s.getTarget();
-		int32_t accel = m_a.getTarget();
-		// int32_t brake = m_b.getTarget();
-		int32_t current = m_c.getTarget();
+		int32_t step = m_position.getTarget();
+		int32_t pErr = m_position.getErrRange();
+		int32_t speed = m_speed.getTarget();
+		int32_t accel = m_acceleration.getTarget();
+		// int32_t brake = m_brake.getTarget();
+		int32_t current = m_current.getTarget();
 
 		uint16_t pB[9];
 		pB[0] = OPENKAI_HIGH16(step); // 9900 PCMD target position
@@ -162,26 +162,26 @@ namespace kai
 		while (m_pT->bRun())
 		{
 			m_pT->autoFPS();
-			uint64_t t = m_pT->getTfromNs();
+			uint64_t startNs = m_pT->getTfromNs();
 
 			// if (m_ieReadStatus.update(t))
 			// {
 			// 	readStatus();
 			// }
 
-			if (m_bfSet.b(actuator_clearAlarm, true))
+			if (m_bfSet.readBit(actuator_clearAlarm, true))
 			{
 				iaiClearAlarm();
 			}
 
-			if (m_bfSet.b(actuator_gotoOrigin, true))
+			if (m_bfSet.readBit(actuator_gotoOrigin, true))
 			{
 				iaiGotoOrigin();
 			}
 
-			if (m_ieSendCMD.update(t))
+			if (m_ieSendCMD.update(startNs))
 			{
-				if (m_bfSet.b(actuator_move))
+				if (m_bfSet.readBit(actuator_move))
 				{
 					if (!iaiSetPos())
 					{

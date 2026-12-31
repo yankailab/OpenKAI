@@ -15,11 +15,11 @@ namespace kai
 
 	w_ActuatorBase::w_ActuatorBase()
 	{
-		m_p.init();
-		m_s.init();
-		m_a.init();
-		m_b.init();
-		m_c.init();
+		m_position.init();
+		m_speed.init();
+		m_acceleration.init();
+		m_brake.init();
+		m_current.init();
 
 		m_ieCheckAlarm.init(kNsPerSec);
 		m_ieReadStatus.init(kNsPerSec / 10);
@@ -36,81 +36,81 @@ namespace kai
 	bool w_ActuatorBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "id", m_id);
-		jKv(j, "mode", m_mode);
+		jKv(config, "id", m_id);
+		jKv(config, "mode", m_mode);
 
-		jKv(j, "pOrigin", m_origin);
-		jKv(j, "p", m_p.m_v);
-		jKv(j, "pTarget", m_p.m_vTarget);
-		jKv(j, "pErr", m_p.m_vErr);
-		jKv<float>(j, "pRange", m_p.m_vRange);
+		jKv(config, "pOrigin", m_origin);
+		jKv(config, "p", m_position.m_value);
+		jKv(config, "pTarget", m_position.m_vTarget);
+		jKv(config, "pErr", m_position.m_vErr);
+		jKv<float>(config, "pRange", m_position.m_vRange);
 
-		jKv(j, "s", m_s.m_v);
-		jKv(j, "sTarget", m_s.m_vTarget);
-		jKv(j, "sErr", m_s.m_vErr);
-		jKv<float>(j, "sRange", m_s.m_vRange);
+		jKv(config, "s", m_speed.m_value);
+		jKv(config, "sTarget", m_speed.m_vTarget);
+		jKv(config, "sErr", m_speed.m_vErr);
+		jKv<float>(config, "sRange", m_speed.m_vRange);
 
-		jKv(j, "a", m_a.m_v);
-		jKv(j, "aTarget", m_a.m_vTarget);
-		jKv(j, "aErr", m_a.m_vErr);
-		jKv<float>(j, "aRange", m_a.m_vRange);
+		jKv(config, "a", m_acceleration.m_value);
+		jKv(config, "aTarget", m_acceleration.m_vTarget);
+		jKv(config, "aErr", m_acceleration.m_vErr);
+		jKv<float>(config, "aRange", m_acceleration.m_vRange);
 
-		jKv(j, "b", m_b.m_v);
-		jKv(j, "bTarget", m_b.m_vTarget);
-		jKv(j, "bErr", m_b.m_vErr);
-		jKv<float>(j, "bRange", m_b.m_vRange);
+		jKv(config, "b", m_brake.m_value);
+		jKv(config, "bTarget", m_brake.m_vTarget);
+		jKv(config, "bErr", m_brake.m_vErr);
+		jKv<float>(config, "bRange", m_brake.m_vRange);
 
-		jKv(j, "c", m_c.m_v);
-		jKv(j, "cTarget", m_c.m_vTarget);
-		jKv(j, "cErr", m_c.m_vErr);
-		jKv<float>(j, "cRange", m_c.m_vRange);
+		jKv(config, "c", m_current.m_value);
+		jKv(config, "cTarget", m_current.m_vTarget);
+		jKv(config, "cErr", m_current.m_vErr);
+		jKv<float>(config, "cRange", m_current.m_vRange);
 
-		jKv(j, "tCmdTimeoutNs", m_tCmdTimeoutNs);
-		jKv(j, "tIntCheckAlarm", m_ieCheckAlarm.m_tInterval);
-		jKv(j, "tIntReadStatus", m_ieReadStatus.m_tInterval);
-		jKv(j, "tIntSendCMD", m_ieSendCMD.m_tInterval);
+		jKv(config, "tCmdTimeoutNs", m_tCmdTimeoutNs);
+		jKv(config, "tIntCheckAlarm", m_ieCheckAlarm.m_tInterval);
+		jKv(config, "tIntReadStatus", m_ieReadStatus.m_tInterval);
+		jKv(config, "tIntSendCMD", m_ieSendCMD.m_tInterval);
 
 		bool bf;
 
 		bf = 0;
-		jKv(j, "bfSetPower", bf);
+		jKv(config, "bfSetPower", bf);
 		if (bf)
 		{
 			m_bfSet.set(actuator_power);
 		}
 
 		bf = 0;
-		jKv(j, "bfSetID", bf);
+		jKv(config, "bfSetID", bf);
 		if (bf)
 		{
 			m_bfSet.set(actuator_setID);
 		}
 
 		bf = 0;
-		jKv(j, "bfSetMode", bf);
+		jKv(config, "bfSetMode", bf);
 		if (bf)
 		{
 			m_bfSet.set(actuator_setMode);
 		}
 
 		bf = 0;
-		jKv(j, "bfGotoOrigin", bf);
+		jKv(config, "bfGotoOrigin", bf);
 		if (bf)
 		{
 			m_bfSet.set(actuator_gotoOrigin);
 		}
 
 		bf = 0;
-		jKv(j, "bfClearAlarm", bf);
+		jKv(config, "bfClearAlarm", bf);
 		if (bf)
 		{
 			m_bfSet.set(actuator_clearAlarm);
 		}
 
 		bf = 0;
-		jKv(j, "bfMove", bf);
+		jKv(config, "bfMove", bf);
 		if (bf)
 		{
 			m_bfSet.set(actuator_move);
@@ -123,18 +123,18 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j.update(actuatorConfig());
+		json &config = *m_pJ;
+		config.update(actuatorConfig());
 		for (const auto &[key, pValue] : actuatorValues())
 		{
-			j[key] = pValue->get();
+			config[key] = pValue->get();
 		}
-		j["bfSetPower"] = m_bfSet.b(actuator_power);
-		j["bfSetID"] = m_bfSet.b(actuator_setID);
-		j["bfSetMode"] = m_bfSet.b(actuator_setMode);
-		j["bfGotoOrigin"] = m_bfSet.b(actuator_gotoOrigin);
-		j["bfClearAlarm"] = m_bfSet.b(actuator_clearAlarm);
-		j["bfMove"] = m_bfSet.b(actuator_move);
+		config["bfSetPower"] = m_bfSet.readBit(actuator_power);
+		config["bfSetID"] = m_bfSet.readBit(actuator_setID);
+		config["bfSetMode"] = m_bfSet.readBit(actuator_setMode);
+		config["bfGotoOrigin"] = m_bfSet.readBit(actuator_gotoOrigin);
+		config["bfClearAlarm"] = m_bfSet.readBit(actuator_clearAlarm);
+		config["bfMove"] = m_bfSet.readBit(actuator_move);
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -143,15 +143,15 @@ namespace kai
 	bool w_ActuatorBase::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_ActuatorBase", n);
-		m_pParent = static_cast<w_ActuatorBase *>(pM->findModule(n));
+		string instanceName = "";
+		jKv(config, "w_ActuatorBase", instanceName);
+		m_pParent = static_cast<w_ActuatorBase *>(pM->findModule(instanceName));
 
-		n = "";
-		jKv(*m_pJ, "w_TransformRigid", n);
-		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
+		instanceName = "";
+		jKv(*m_pJ, "w_TransformRigid", instanceName);
+		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
 
 		return true;
 	}
@@ -175,7 +175,7 @@ namespace kai
 		ACTUATOR_V *pV;
 
 		pV = pos();
-		pC->addMsg("p=" + f2str(pV->m_v) +
+		pC->addMsg("p=" + f2str(pV->m_value) +
 					   ", pT=" + f2str(pV->m_vTarget) +
 					   ", pRange=[" +
 		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
@@ -184,7 +184,7 @@ namespace kai
 		           1);
 
 		pV = speed();
-		pC->addMsg("s=" + f2str(pV->m_v) +
+		pC->addMsg("s=" + f2str(pV->m_value) +
 					   ", sT=" + f2str(pV->m_vTarget) +
 					   ", sRange=[" +
 		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
@@ -192,7 +192,7 @@ namespace kai
 		           1);
 
 		pV = accel();
-		pC->addMsg("a=" + f2str(pV->m_v) +
+		pC->addMsg("a=" + f2str(pV->m_value) +
 					   ", aT=" + f2str(pV->m_vTarget) +
 					   ", aRange=[" +
 		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
@@ -200,7 +200,7 @@ namespace kai
 		           1);
 
 		pV = brake();
-		pC->addMsg("b=" + f2str(pV->m_v) +
+		pC->addMsg("b=" + f2str(pV->m_value) +
 					   ", bT=" + f2str(pV->m_vTarget) +
 					   ", bRange=[" +
 		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
@@ -208,7 +208,7 @@ namespace kai
 		           1);
 
 		pV = current();
-		pC->addMsg("c=" + f2str(pV->m_v) +
+		pC->addMsg("c=" + f2str(pV->m_value) +
 					   ", cT=" + f2str(pV->m_vTarget) +
 					   ", cRange=[" +
 		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
@@ -216,18 +216,18 @@ namespace kai
 		           1);
 	}
 
-	void w_ActuatorBase::jsonCmd(const json &j, void *pJSONBase)
+	void w_ActuatorBase::jsonCmd(const json &request, void *pJSONBase)
 	{
 #ifdef WITH_PROTOCOL
 		string cmd;
-		if (!pJSONBase || !jKv(j, "cmd", cmd))
+		if (!pJSONBase || !jKv(request, "cmd", cmd))
 		{
 			return;
 		}
 		json reply;
 		{
 			std::lock_guard lock(m_actuatorMutex);
-			reply = actuatorReply(j, actuatorCommand(cmd, j));
+			reply = actuatorReply(request, actuatorCommand(cmd, request));
 		}
 		static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
 #endif
@@ -267,7 +267,7 @@ namespace kai
 
 	void w_ActuatorBase::gotoOrigin(void)
 	{
-		m_p.setTarget(m_origin);
+		m_position.setTarget(m_origin);
 		m_bfSet.set(actuator_gotoOrigin);
 	}
 
@@ -283,44 +283,44 @@ namespace kai
 
 	bool w_ActuatorBase::bComplete(void)
 	{
-		IF_F(!m_p.bComplete());
+		IF_F(!m_position.bComplete());
 
 		return true;
 	}
 
 	bool w_ActuatorBase::bAlarm(void)
 	{
-		return m_bfStatus.b(actuator_alarm);
+		return m_bfStatus.readBit(actuator_alarm);
 	}
 
 	ACTUATOR_V *w_ActuatorBase::pos(void)
 	{
-		return &m_p;
+		return &m_position;
 	}
 
 	ACTUATOR_V *w_ActuatorBase::speed(void)
 	{
-		return &m_s;
+		return &m_speed;
 	}
 
 	ACTUATOR_V *w_ActuatorBase::accel(void)
 	{
-		return &m_a;
+		return &m_acceleration;
 	}
 
 	ACTUATOR_V *w_ActuatorBase::brake(void)
 	{
-		return &m_b;
+		return &m_brake;
 	}
 
 	ACTUATOR_V *w_ActuatorBase::current(void)
 	{
-		return &m_c;
+		return &m_current;
 	}
 
 	std::array<std::pair<string, ACTUATOR_V *>, 5> w_ActuatorBase::actuatorValues(void)
 	{
-		return {{{"p", &m_p}, {"s", &m_s}, {"a", &m_a}, {"b", &m_b}, {"c", &m_c}}};
+		return {{{"p", &m_position}, {"s", &m_speed}, {"a", &m_acceleration}, {"b", &m_brake}, {"c", &m_current}}};
 	}
 
 	json w_ActuatorBase::actuatorConfig(void)
@@ -403,7 +403,7 @@ namespace kai
 		return "";
 	}
 
-	string w_ActuatorBase::actuatorCommand(const string &cmd, const json &j)
+	string w_ActuatorBase::actuatorCommand(const string &cmd, const json &request)
 	{
 		if (cmd == "getConfig" || cmd == "getStatus")
 		{
@@ -411,11 +411,11 @@ namespace kai
 		}
 		if (cmd == "setConfig")
 		{
-			return applyConfig(j.value("config", json()));
+			return applyConfig(request.value("config", json()));
 		}
 		if (cmd == "saveConfig")
 		{
-			if (m_bfSet.b(actuator_move) || m_bfSet.b(actuator_power))
+			if (m_bfSet.readBit(actuator_move) || m_bfSet.readBit(actuator_power))
 			{
 				return "Disable output before saving";
 			}
@@ -424,7 +424,7 @@ namespace kai
 		if (cmd == "setMode" || cmd == "setID")
 		{
 			const string key = cmd == "setMode" ? "mode" : "id";
-			const json *pValue = jK(j, key);
+			const json *pValue = jK(request, key);
 			if (!pValue || !pValue->is_number_integer() || *pValue < 0 || *pValue > INT_MAX)
 			{
 				return "Invalid " + key;
@@ -443,7 +443,7 @@ namespace kai
 		if (cmd == "power" || cmd == "move")
 		{
 			bool on = false;
-			if (!jKv(j, "on", on))
+			if (!jKv(request, "on", on))
 			{
 				return "Expected a boolean on field";
 			}
@@ -476,35 +476,35 @@ namespace kai
 		return "";
 	}
 
-	json w_ActuatorBase::actuatorReply(const json &j, const string &error)
+	json w_ActuatorBase::actuatorReply(const json &request, const string &error)
 	{
-		json reply = {{"module", getName()}, {"cmd", j["cmd"]}, {"bSuccess", error.empty()}};
-		if (j.contains("requestId"))
+		json reply = {{"module", getName()}, {"cmd", request["cmd"]}, {"bSuccess", error.empty()}};
+		if (request.contains("requestId"))
 		{
-			reply["requestId"] = j["requestId"];
+			reply["requestId"] = request["requestId"];
 		}
 		if (!error.empty())
 		{
 			reply["error"] = error;
 		}
-		if (j["cmd"] != "getStatus" && j["cmd"] != "keepAlive")
+		if (request["cmd"] != "getStatus" && request["cmd"] != "keepAlive")
 		{
 			reply["config"] = actuatorConfig();
 		}
 		reply["status"] = {{"id", m_id},
 		                   {"mode", m_mode},
-		                   {"power", m_bfSet.b(actuator_power)},
-		                   {"move", m_bfSet.b(actuator_move)},
+		                   {"power", m_bfSet.readBit(actuator_power)},
+		                   {"move", m_bfSet.readBit(actuator_move)},
 		                   {"alarm", bAlarm()},
 		                   {"complete", bComplete()},
-		                   {"ready", m_bfStatus.b(actuator_ready)},
-		                   {"powered", m_bfStatus.b(actuator_powered)},
-		                   {"moving", m_bfStatus.b(actuator_moving)},
-		                   {"p", m_p.get()},
-		                   {"s", m_s.get()},
-		                   {"c", m_c.get()},
-		                   {"a", m_a.get()},
-		                   {"b", m_b.get()}};
+		                   {"ready", m_bfStatus.readBit(actuator_ready)},
+		                   {"powered", m_bfStatus.readBit(actuator_powered)},
+		                   {"moving", m_bfStatus.readBit(actuator_moving)},
+		                   {"p", m_position.get()},
+		                   {"s", m_speed.get()},
+		                   {"c", m_current.get()},
+		                   {"a", m_acceleration.get()},
+		                   {"b", m_brake.get()}};
 		return reply;
 	}
 
@@ -520,8 +520,8 @@ namespace kai
 
 	bool w_ActuatorBase::bCmdTimeout(void)
 	{
-		uint64_t t = getTns();
-		IF_F(t - m_tLastCmdNs < m_tCmdTimeoutNs);
+		uint64_t nowNs = getTns();
+		IF_F(nowNs - m_tLastCmdNs < m_tCmdTimeoutNs);
 
 		return true;
 	}

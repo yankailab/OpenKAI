@@ -40,12 +40,12 @@ namespace kai
 		virtual bool start(void) override;
 		virtual bool check(void) override;
 		virtual void console(void *pConsole) override;
-		virtual void jsonCmd(const json &j, void *pJSONBase) override;
+		virtual void jsonCmd(const json &request, void *pJSONBase) override;
 
 		virtual AP_MODE getMode(void) override;
 		virtual AP_ARM getArm(void) override;
 
-		virtual void setCustomMode(int32_t m);
+		virtual void setCustomMode(int32_t mode);
 		virtual int32_t getCustomMode(void);
 
 		// Mavlink

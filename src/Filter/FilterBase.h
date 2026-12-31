@@ -24,15 +24,15 @@ namespace kai
 		{
 		}
 
-		virtual T update(T v)
+		virtual T update(T input)
 		{
-			m_v = v;
-			return m_v;
+			m_output = input;
+			return m_output;
 		}
 
-		virtual void add(T v)
+		virtual void add(T input)
 		{
-			m_vV.push_back(v);
+			m_vV.push_back(input);
 			if (m_nW <= 0)
 			{
 				return;
@@ -46,18 +46,18 @@ namespace kai
 
 		virtual void reset(void)
 		{
-			m_v = 0;
+			m_output = 0;
 			m_vV.clear();
 			m_variance = 0;
 		}
 
 		virtual T get(void)
 		{
-			return m_v;
+			return m_output;
 		}
 
 	protected:
-		T m_v; // output
+		T m_output; // output
 		std::vector<T> m_vV; // trajectory
 		int m_nW = 0; // window length
 		T m_variance;

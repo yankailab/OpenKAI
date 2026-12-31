@@ -16,7 +16,7 @@ namespace kai
 		{
 		}
 
-		virtual bool init(const std::string &title, int w, int h, bool bFullScreen) = 0;
+		virtual bool init(const std::string &title, int width, int height, bool bFullScreen) = 0;
 		virtual void shutdown(void) = 0;
 		virtual bool bClose(void) const = 0;
 		virtual void beginFrame(void) = 0;

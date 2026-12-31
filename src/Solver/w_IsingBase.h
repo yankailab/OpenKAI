@@ -24,9 +24,9 @@ namespace kai
 			m_w.clear();
 		}
 
-		void addSpin(int i)
+		void addSpin(int spinIdx)
 		{
-			m_w.set(i);
+			m_w.set(spinIdx);
 		}
 
 		bool operator<(const ISING_JW &term) const
@@ -58,15 +58,15 @@ namespace kai
 
 		void addJw(const ISING_JW &term);
 		void sortJw(void);
-		ISING_JW *getJw(const VLongBit &w);
+		ISING_JW *getJw(const VLongBit &spinMask);
 
 		// Return false if the spin already has an assignment.
-		bool assignSpin(const VLongBit &w, int8_t s);
+		bool assignSpin(const VLongBit &spinMask, int8_t spin);
 		// Remove any existing assignment for this spin.
-		void clearSpinAssign(const VLongBit &w);
+		void clearSpinAssign(const VLongBit &spinMask);
 		// Return +1 or -1 for an assigned spin and 0 otherwise.
-		int8_t getSpinAssign(const VLongBit &w);
-		vector<ISING_JW>::iterator findSpinAssign(const VLongBit &w);
+		int8_t getSpinAssign(const VLongBit &spinMask);
+		vector<ISING_JW>::iterator findSpinAssign(const VLongBit &spinMask);
 
 	protected:
 		string m_fName = "";

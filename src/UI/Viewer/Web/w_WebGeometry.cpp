@@ -25,19 +25,19 @@ namespace kai
 	bool w_WebGeometry::loadConfig(void)
 	{
 		IF_F(!w_GeometryViewerBase::loadConfig());
-		const json &j = *m_pJ;
-		jKv(j, "host", m_host);
-		jKv(j, "port", m_port);
-		jKv(j, "webRoot", m_root);
-		jKv(j, "nClientMax", m_maxClients);
-		jKv(j, "bAutoBound", m_autoBound);
-		jKv(j, "bShowGrid", m_showGrid);
-		jKv<float>(j, "vBgCol", m_background);
+		const json &config = *m_pJ;
+		jKv(config, "host", m_host);
+		jKv(config, "port", m_port);
+		jKv(config, "webRoot", m_root);
+		jKv(config, "nClientMax", m_maxClients);
+		jKv(config, "bAutoBound", m_autoBound);
+		jKv(config, "bShowGrid", m_showGrid);
+		jKv<float>(config, "vBgCol", m_background);
 		IF_Le_F(m_port < 1 || m_port > 65535 || m_maxClients < 1 || m_maxClients > 64,
 		        "Invalid viewer port/client limit");
 		IF_Le_F(m_nPbuf < 0 || m_nLbuf < 0, "Invalid geometry buffer limits");
 		// Resolve relative to launch directory, then the executable's copied assets.
-		if (!std::filesystem::is_directory(m_root) && !j.contains("webRoot"))
+		if (!std::filesystem::is_directory(m_root) && !config.contains("webRoot"))
 		{
 			std::error_code ec;
 			auto exe = std::filesystem::read_symlink("/proc/self/exe", ec);
@@ -56,14 +56,14 @@ namespace kai
 	{
 		IF_F(!w_GeometryViewerBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["host"] = m_host;
-		j["port"] = m_port;
-		j["webRoot"] = m_root;
-		j["nClientMax"] = m_maxClients;
-		j["bAutoBound"] = m_autoBound;
-		j["bShowGrid"] = m_showGrid;
-		j["vBgCol"] = {m_background.x(), m_background.y(), m_background.z(), m_background.w()};
+		json &config = *m_pJ;
+		config["host"] = m_host;
+		config["port"] = m_port;
+		config["webRoot"] = m_root;
+		config["nClientMax"] = m_maxClients;
+		config["bAutoBound"] = m_autoBound;
+		config["bShowGrid"] = m_showGrid;
+		config["vBgCol"] = {m_background.x(), m_background.y(), m_background.z(), m_background.w()};
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -72,11 +72,11 @@ namespace kai
 	bool w_WebGeometry::link(InstanceMgr *pM)
 	{
 		IF_F(!w_GeometryViewerBase::link(pM));
-		const json &j = *m_pJ;
-		IF_Le_F(j.contains("vSelectableOctGrid") || j.contains("nCbuf"),
+		const json &config = *m_pJ;
+		IF_Le_F(config.contains("vSelectableOctGrid") || config.contains("nCbuf"),
 		        "WebGeometry supports only vGeometry points and lines");
 		string error;
-		IF_Le_F(!m_sources.link(j, pM, m_nPbuf, m_nLbuf, 0, error), error);
+		IF_Le_F(!m_sources.link(config, pM, m_nPbuf, m_nLbuf, 0, error), error);
 		IF_Le_F(m_sources.m_vGeometry.size() > 1024, "Viewer source limit is 1024");
 		for (const auto &stream : m_streams)
 		{
@@ -127,10 +127,10 @@ namespace kai
 				    update();
 			    });
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
 			stop();
-			LOG_E(e.what());
+			LOG_E(cause.what());
 			return false;
 		}
 		return true;
@@ -196,10 +196,10 @@ namespace kai
 				{
 					publish(stream);
 				}
-				catch (const std::exception &e)
+				catch (const std::exception &cause)
 				{
 					LOG_E(string(webselectableoctgrid::name(stream.m_type)) +
-					      " stream: " + e.what());
+					      " stream: " + cause.what());
 				}
 			}
 		}
@@ -315,14 +315,14 @@ namespace kai
 
 	std::string w_WebGeometry::hello(webselectableoctgrid::Type type) const
 	{
-		json j;
-		j["type"] = "hello";
-		j["version"] = webselectableoctgrid::kVersion;
-		j["stream"] = webselectableoctgrid::name(type);
-		j["autoBound"] = m_autoBound;
-		j["showGrid"] = m_showGrid;
-		j["background"] = {m_background.x(), m_background.y(), m_background.z()};
-		j["camera"] = {
+		json message;
+		message["type"] = "hello";
+		message["version"] = webselectableoctgrid::kVersion;
+		message["stream"] = webselectableoctgrid::name(type);
+		message["autoBound"] = m_autoBound;
+		message["showGrid"] = m_showGrid;
+		message["background"] = {m_background.x(), m_background.y(), m_background.z()};
+		message["camera"] = {
 		    {"eye", {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()}},
 		    {"target", {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(), m_camPose.m_vLookAt.z()}},
 		    {"up", {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()}},
@@ -332,13 +332,13 @@ namespace kai
 		    {"far", m_camProj.m_vNF.y() == FLT_MAX ? 1000000.f : m_camProj.m_vNF.y()},
 		    {"lr", {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()}},
 		    {"bt", {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()}}};
-		j["objects"] = json::array();
+		message["objects"] = json::array();
 		uint32_t id = 0;
 		for (const auto &source : m_sources.m_vGeometry)
 		{
-			j["objects"].push_back(
+			message["objects"].push_back(
 			    {{"id", id++}, {"name", source.m_name}, {"selectableGrid", false}});
 		}
-		return j.dump();
+		return message.dump();
 	}
 }

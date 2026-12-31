@@ -17,15 +17,15 @@ namespace kai
 	bool w_APMavRcChannel::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "iRCModeChan", m_rcMode.m_iChan);
-		jKv<int>(j, "vRCModeDiv", m_rcMode.m_vDiv);
-		jKv(j, "iRCStickV", m_rcStickV.m_iChan);
-		jKv(j, "iRCStickH", m_rcStickH.m_iChan);
+		jKv(config, "iRCModeChan", m_rcMode.m_iChan);
+		jKv<int>(config, "vRCModeDiv", m_rcMode.m_vDiv);
+		jKv(config, "iRCStickV", m_rcStickV.m_iChan);
+		jKv(config, "iRCStickH", m_rcStickH.m_iChan);
 
-		jKv<int>(j, "vRCModeDiv", m_rcStickV.m_vDiv);
-		jKv<int>(j, "vRCModeDiv", m_rcStickH.m_vDiv);
+		jKv<int>(config, "vRCModeDiv", m_rcStickV.m_vDiv);
+		jKv<int>(config, "vRCModeDiv", m_rcStickH.m_vDiv);
 
 		m_rcMode.update();
 		m_rcStickV.update();
@@ -38,11 +38,11 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["iRCModeChan"] = m_rcMode.m_iChan;
-		j["vRCModeDiv"] = m_rcMode.m_vDiv;
-		j["iRCStickV"] = m_rcStickV.m_iChan;
-		j["iRCStickH"] = m_rcStickH.m_iChan;
+		json &config = *m_pJ;
+		config["iRCModeChan"] = m_rcMode.m_iChan;
+		config["vRCModeDiv"] = m_rcMode.m_vDiv;
+		config["iRCStickV"] = m_rcStickV.m_iChan;
+		config["iRCStickH"] = m_rcStickH.m_iChan;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -51,11 +51,11 @@ namespace kai
 	bool w_APMavRcChannel::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_APMavBase", n);
-		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
+		string instanceName = "";
+		jKv(config, "w_APMavBase", instanceName);
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(instanceName));
 		NULL_F(m_pAP);
 
 		return true;
@@ -92,9 +92,9 @@ namespace kai
 		this->w_ModuleBase::console(pConsole);
 
 		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("iMode: " + i2str(m_rcMode.i()), 1);
-		pC->addMsg("stickV = " + f2str(m_rcStickV.v()), 1);
-		pC->addMsg("stickH = " + f2str(m_rcStickH.v()), 1);
+		pC->addMsg("iMode: " + i2str(m_rcMode.division()), 1);
+		pC->addMsg("stickV = " + f2str(m_rcStickV.normalizedValue()), 1);
+		pC->addMsg("stickH = " + f2str(m_rcStickH.normalizedValue()), 1);
 	}
 
 	void w_APMavRcChannel::updateRCChannel(void)

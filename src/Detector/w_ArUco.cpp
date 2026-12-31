@@ -20,12 +20,12 @@ namespace kai
 	bool w_ArUco::loadConfig(void)
 	{
 		IF_F(!this->w_DetectorBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "dict", m_dict);
+		jKv(config, "dict", m_dict);
 		m_dictionary = aruco::getPredefinedDictionary(m_dict);
 		m_detector.setDictionary(m_dictionary);
-		jKv(j, "realSize", m_realSize);
+		jKv(config, "realSize", m_realSize);
 
 		return true;
 	}
@@ -34,9 +34,9 @@ namespace kai
 	{
 		IF_F(!w_DetectorBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["dict"] = m_dict;
-		j["realSize"] = m_realSize;
+		json &config = *m_pJ;
+		config["dict"] = m_dict;
+		config["realSize"] = m_realSize;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -66,26 +66,26 @@ namespace kai
 	{
 		IF_(!check());
 
-		Mat m;
-		const uint64_t tStamp = m_pRGBin->get(m);
+		Mat image;
+		const uint64_t tStamp = m_pRGBin->get(image);
 		IF_(tStamp == m_tLastInput);
 		m_tLastInput = tStamp;
-		IF_(m.empty());
-		m_pBBout->setContainerDim(Vector3f(m.cols, m.rows, 0));
+		IF_(image.empty());
+		m_pBBout->setContainerDim(Vector3f(image.cols, image.rows, 0));
 		vector<int> vID;
 		vector<vector<Point2f>> vvCorner;
-		m_detector.detectMarkers(m, vvCorner, vID);
+		m_detector.detectMarkers(image, vvCorner, vID);
 		vector<Vec3d> vvR;
 		vector<Vec3d> vvT;
 
 		vector<BBOX_OBJ> vBB;
-		for (size_t i = 0; i < vID.size(); i++)
+		for (size_t markerIdx = 0; markerIdx < vID.size(); markerIdx++)
 		{
 			// bbox
-			Point2f pLT = vvCorner[i][0];
-			Point2f pRT = vvCorner[i][1];
-			Point2f pRB = vvCorner[i][2];
-			Point2f pLB = vvCorner[i][3];
+			Point2f pLT = vvCorner[markerIdx][0];
+			Point2f pRT = vvCorner[markerIdx][1];
+			Point2f pRB = vvCorner[markerIdx][2];
+			Point2f pLB = vvCorner[markerIdx][3];
 
 			// center position
 			float cx = static_cast<float>(pLT.x + pRT.x + pRB.x + pLB.x) * 0.25;
@@ -94,27 +94,27 @@ namespace kai
 			// radius
 			float dx = cx - pLT.x;
 			float dy = cy - pLT.y;
-			float r = sqrt(dx * dx + dy * dy);
+			float radius = sqrt(dx * dx + dy * dy);
 
 			// angle in deg
 			dx = pLB.x - pLT.x;
 			dy = pLB.y - pLT.y;
-			float a = -std::atan2(dx, dy) * RAD_2_DEG + 180.0;
+			float angleDeg = -std::atan2(dx, dy) * RAD_2_DEG + 180.0;
 
 			// vertices
 			Vector2f pV[4];
 			for (int j = 0; j < 4; j++)
 			{
-				pV[j].x() = vvCorner[i][j].x;
-				pV[j].y() = vvCorner[i][j].y;
+				pV[j].x() = vvCorner[markerIdx][j].x;
+				pV[j].y() = vvCorner[markerIdx][j].y;
 			}
 
 			BBOX_OBJ bb;
 			bb.setType(obj_tag);
-			bb.setPos(Vector3f(cx, cy, a));
-			bb.setDim(Vector3f(r, 0, 0));
-			const string name = getClassName(vID[i]);
-			bb.addClass(vID[i], name.empty() ? "tag " + i2str(vID[i]) : name);
+			bb.setPos(Vector3f(cx, cy, angleDeg));
+			bb.setDim(Vector3f(radius, 0, 0));
+			const string name = getClassName(vID[markerIdx]);
+			bb.addClass(vID[markerIdx], name.empty() ? "tag " + i2str(vID[markerIdx]) : name);
 
 			vBB.push_back(bb);
 		}

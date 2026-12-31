@@ -18,10 +18,10 @@ namespace kai
 	bool w_Threshold::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		m_vFilter.clear();
-		const json *pJF = jK(j, "filters");
+		const json *pJF = jK(config, "filters");
 		OPENKAI_RETURN_IF(!pJF || !pJF->is_object(), true);
 		const json &jF = *pJF;
 
@@ -30,19 +30,19 @@ namespace kai
 			const json &jEntry = it.value();
 			IF_CONT(!jEntry.is_object());
 
-			IMG_THRESHOLD t;
-			t.init();
-			t.m_name = it.key();
-			jKv(jEntry, "type", t.m_type);
-			jKv(jEntry, "vMax", t.m_vMax);
-			jKv(jEntry, "bAutoThr", t.m_bAutoThr);
-			jKv(jEntry, "thr", t.m_thr);
-			jKv(jEntry, "method", t.m_method);
-			jKv(jEntry, "thrType", t.m_thrType);
-			jKv(jEntry, "blockSize", t.m_blockSize);
-			jKv(jEntry, "c", t.m_c);
+			IMG_THRESHOLD threshold;
+			threshold.init();
+			threshold.m_name = it.key();
+			jKv(jEntry, "type", threshold.m_type);
+			jKv(jEntry, "vMax", threshold.m_vMax);
+			jKv(jEntry, "bAutoThr", threshold.m_bAutoThr);
+			jKv(jEntry, "thr", threshold.m_thr);
+			jKv(jEntry, "method", threshold.m_method);
+			jKv(jEntry, "thrType", threshold.m_thrType);
+			jKv(jEntry, "blockSize", threshold.m_blockSize);
+			jKv(jEntry, "c", threshold.m_c);
 
-			m_vFilter.push_back(t);
+			m_vFilter.push_back(threshold);
 		}
 
 		return true;
@@ -52,10 +52,10 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 		for (const IMG_THRESHOLD &filter : m_vFilter)
 		{
-			json &jFilter = j["filters"][filter.m_name];
+			json &jFilter = config["filters"][filter.m_name];
 			jFilter["type"] = filter.m_type;
 			jFilter["vMax"] = filter.m_vMax;
 			jFilter["bAutoThr"] = filter.m_bAutoThr;
@@ -73,11 +73,11 @@ namespace kai
 	bool w_Threshold::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_RGBBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		string instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pRGBin);
 
 		return true;
@@ -110,9 +110,9 @@ namespace kai
 		Mat m2;
 		Mat *pM2 = &m1;
 
-		for (size_t i = 0; i < m_vFilter.size(); i++)
+		for (size_t filterIdx = 0; filterIdx < m_vFilter.size(); filterIdx++)
 		{
-			IMG_THRESHOLD *pI = &m_vFilter[i];
+			IMG_THRESHOLD *pI = &m_vFilter[filterIdx];
 
 			if (pI->m_type == img_thr_adaptive)
 			{

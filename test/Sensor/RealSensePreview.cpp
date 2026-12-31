@@ -213,8 +213,8 @@ namespace
         std::deque<d_IMUStream::IMU_DATA> acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 108 && acc.size() == 108);
-        assert(std::abs(acc.back().m_v.z() - 9.80665f) < 1e-5f);
-        assert(std::abs(gyro.back().m_v.z() - 0.3f) < 1e-6f);
+        assert(std::abs(acc.back().m_value.z() - 9.80665f) < 1e-5f);
+        assert(std::abs(gyro.back().m_value.z() - 0.3f) < 1e-6f);
 
         configure(driver, {{"bIMUPreview", true}});
         assert(driver.saveConfig(false));

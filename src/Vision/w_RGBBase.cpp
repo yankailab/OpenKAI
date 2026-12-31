@@ -18,12 +18,12 @@ namespace kai
 	bool w_RGBBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "devURI", m_devURI);
-		jKv(j, "devFPS", m_devFPS);
-		jKv(j, "bRGB", m_bRGB);
-		jKv<int>(j, "vSizeRGB", m_vSizeRGB);
+		jKv(config, "devURI", m_devURI);
+		jKv(config, "devFPS", m_devFPS);
+		jKv(config, "bRGB", m_bRGB);
+		jKv<int>(config, "vSizeRGB", m_vSizeRGB);
 
 		return true;
 	}
@@ -32,11 +32,11 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["devURI"] = m_devURI;
-		j["devFPS"] = m_devFPS;
-		j["bRGB"] = m_bRGB;
-		j["vSizeRGB"] = {m_vSizeRGB.x(), m_vSizeRGB.y()};
+		json &config = *m_pJ;
+		config["devURI"] = m_devURI;
+		config["devFPS"] = m_devFPS;
+		config["bRGB"] = m_bRGB;
+		config["vSizeRGB"] = {m_vSizeRGB.x(), m_vSizeRGB.y()};
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -45,12 +45,12 @@ namespace kai
 	bool w_RGBBase::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_RGBFrameOut", n);
-		m_pRGBout = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pRGBout, "d_RGBFrameOut not found: " + n);
+		string instanceName = "";
+		jKv(config, "d_RGBFrameOut", instanceName);
+		m_pRGBout = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pRGBout, "d_RGBFrameOut not found: " + instanceName);
 
 		return true;
 	}
@@ -66,10 +66,10 @@ namespace kai
 		this->w_ModuleBase::console(pConsole);
 	}
 
-	void w_RGBBase::jsonCmd(const json &j, void *pJSONBase)
+	void w_RGBBase::jsonCmd(const json &request, void *pJSONBase)
 	{
 		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
+		IF_(!jKv(request, "cmd", cmd));
 	}
 
 	bool w_RGBBase::open(void)

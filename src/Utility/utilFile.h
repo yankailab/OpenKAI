@@ -14,39 +14,39 @@ namespace kai
 	{
 		NULL_F(pStr);
 
-		std::fstream f;
-		f.open(fName.c_str(), std::ios::in);
-		IF_F(!f.is_open());
-		f.seekg(0, std::ios_base::beg);
+		std::fstream file;
+		file.open(fName.c_str(), std::ios::in);
+		IF_F(!file.is_open());
+		file.seekg(0, std::ios_base::beg);
 
 		*pStr = "";
-		while (f && !f.eof())
+		while (file && !file.eof())
 		{
-			string s;
-			getline(f, s);
-			*pStr += s + delim;
+			string line;
+			getline(file, line);
+			*pStr += line + delim;
 		}
 
-		f.close();
+		file.close();
 
 		return true;
 	}
 
 	inline bool writeFile(const string &fName, const string &str)
 	{
-		std::fstream f;
-		f.open(fName.c_str(), std::ios::out);
-		IF_F(!f.is_open());
+		std::fstream file;
+		file.open(fName.c_str(), std::ios::out);
+		IF_F(!file.is_open());
 
-		f.seekg(0, std::ios_base::beg);
+		file.seekg(0, std::ios_base::beg);
 
-		IF_F(!f.write(str.c_str(), str.length()));
+		IF_F(!file.write(str.c_str(), str.length()));
 
-		f.flush();
-		const bool bFlushed = f.good();
-		f.close();
+		file.flush();
+		const bool bFlushed = file.good();
+		file.close();
 
-		return bFlushed && f.good();
+		return bFlushed && file.good();
 	}
 }
 #endif

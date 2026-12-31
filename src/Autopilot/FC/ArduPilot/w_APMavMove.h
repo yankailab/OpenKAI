@@ -29,8 +29,8 @@ namespace kai
 
 		virtual void setHold(void);
 
-		virtual void setHdg(float y = 0,
-							float r = 0,
+		virtual void setHdg(float yawAngle = 0,
+							float yawRate = 0,
 							bool bYaw = false,
 							bool bYawRate = true,
 		                    uint8_t frame = MAV_FRAME_BODY_OFFSET_NED);
@@ -58,7 +58,7 @@ namespace kai
 		// 1: default: relative
 		virtual void setYawSpeed(float steer, float speed, float yawMode = 1.0);
 
-		virtual void setRCChan(uint8_t iChan, uint16_t v, bool bSendCmd = false);
+		virtual void setRCChan(uint8_t iChan, uint16_t value, bool bSendCmd = false);
 		virtual void releaseRCOverride(void);
 
 	private:

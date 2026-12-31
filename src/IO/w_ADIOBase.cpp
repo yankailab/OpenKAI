@@ -18,10 +18,10 @@ namespace kai
 	bool w_ADIOBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		m_vPort.clear();
-		const json *pJP = jK(j, "ports");
+		const json *pJP = jK(config, "ports");
 		OPENKAI_RETURN_IF(!pJP || !pJP->is_array(), true);
 		const json &jP = *pJP;
 
@@ -48,8 +48,8 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		json &ports = j["ports"];
+		json &config = *m_pJ;
+		json &ports = config["ports"];
 		if (!ports.is_array())
 		{
 			ports = json::array();
@@ -88,9 +88,9 @@ namespace kai
 		w_Console *pC = (static_cast<w_Console *>(pConsole));
 		string str;
 
-		for (size_t i = 0; i < m_vPort.size(); i++)
+		for (size_t portIdx = 0; portIdx < m_vPort.size(); portIdx++)
 		{
-			ADIO_PORT *pP = &m_vPort[i];
+			ADIO_PORT *pP = &m_vPort[portIdx];
 
 			str = "addr = " + i2str(pP->m_addr);
 			str += " | type = " + i2str(pP->m_type);
@@ -111,11 +111,11 @@ namespace kai
 		}
 	}
 
-	bool w_ADIOBase::writeD(int iPort, bool b)
+	bool w_ADIOBase::writeD(int iPort, bool value)
 	{
 		IF_F(iPort < 0 || static_cast<size_t>(iPort) >= m_vPort.size());
 
-		return m_vPort[iPort].writeD(b);
+		return m_vPort[iPort].writeD(value);
 	}
 
 	bool w_ADIOBase::readD(int iPort)
@@ -125,11 +125,11 @@ namespace kai
 		return m_vPort[iPort].readD();
 	}
 
-	bool w_ADIOBase::writeA(int iPort, float v)
+	bool w_ADIOBase::writeA(int iPort, float value)
 	{
 		IF_F(iPort < 0 || static_cast<size_t>(iPort) >= m_vPort.size());
 
-		return m_vPort[iPort].writeA(v);
+		return m_vPort[iPort].writeA(value);
 	}
 
 	float w_ADIOBase::readA(int iPort)

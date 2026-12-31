@@ -19,9 +19,9 @@ namespace kai
 	bool w_FileBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "vExt", m_vExt);
+		jKv(config, "vExt", m_vExt);
 
 		return true;
 	}
@@ -30,8 +30,8 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["vExt"] = m_vExt;
+		json &config = *m_pJ;
+		config["vExt"] = m_vExt;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -75,19 +75,19 @@ namespace kai
 		}
 
 		struct dirent *dir;
-		string d = "";
+		string subdir = "";
 		while ((dir = readdir(pDir)) != nullptr)
 		{
 			IF_CONT(dir->d_name[0] == '.');
 			IF_CONT(dir->d_type != kDirTypeFolder);
 
-			d = baseDir + string(dir->d_name);
-			d = checkDirName(d);
+			subdir = baseDir + string(dir->d_name);
+			subdir = checkDirName(subdir);
 			break;
 		}
 
 		closedir(pDir);
-		return d;
+		return subdir;
 	}
 
 	bool w_FileBase::getDirFileList(const string &dir, vector<string> *pvFile,
@@ -103,11 +103,11 @@ namespace kai
 		{
 			IF_CONT(dirE->d_name[0] == '.');
 
-			string s = dir + dirE->d_name;
+			string path = dir + dirE->d_name;
 			if (dirE->d_type == kDirTypeFolder)
 			{
-				s = checkDirName(s);
-				getDirFileList(s, pvFile, pvExt);
+				path = checkDirName(path);
+				getDirFileList(path, pvFile, pvExt);
 				continue;
 			}
 
@@ -116,16 +116,16 @@ namespace kai
 			{
 				if (!pvExt->empty())
 				{
-					IF_CONT(!bExtension(s, *pvExt));
+					IF_CONT(!bExtension(path, *pvExt));
 				}
 			}
 
 			// verify can be opened
-			ifs.open(s.c_str(), std::ios::in);
+			ifs.open(path.c_str(), std::ios::in);
 			IF_CONT(!ifs);
 			ifs.close();
 
-			pvFile->push_back(s);
+			pvFile->push_back(path);
 		}
 
 		closedir(pDir);

@@ -54,12 +54,12 @@ namespace kai
 	bool w_APMavMove::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "w_APMavBase", n);
-		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
-		IF_Le_F(!m_pAP, "w_APMavBase not found: " + n);
+		string instanceName = "";
+		jKv(config, "w_APMavBase", instanceName);
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(instanceName));
+		IF_Le_F(!m_pAP, "w_APMavBase not found: " + instanceName);
 
 		return true;
 	}
@@ -127,7 +127,7 @@ namespace kai
 		    spt, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
-	void w_APMavMove::setHdg(float y, float r, bool bYaw, bool bYawRate, uint8_t frame)
+	void w_APMavMove::setHdg(float yawAngle, float yawRate, bool bYaw, bool bYawRate, uint8_t frame)
 	{
 		IF_(!check());
 
@@ -139,8 +139,8 @@ namespace kai
 		spt.vx = 0;
 		spt.vy = 0;
 		spt.vz = 0;
-		spt.yaw = y;
-		spt.yaw_rate = r;
+		spt.yaw = yawAngle;
+		spt.yaw_rate = yawRate;
 		spt.type_mask = 0b0000000111000111; // AVP
 		if (!bYaw)
 		{
@@ -262,13 +262,13 @@ namespace kai
 			speed, yawMode, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
-	void w_APMavMove::setRCChan(uint8_t iChan, uint16_t v, bool bSendCmd)
+	void w_APMavMove::setRCChan(uint8_t iChan, uint16_t value, bool bSendCmd)
 	{
 		IF_(iChan < 1);
 		IF_(iChan >= kAPMavRCChannels);
 		NULL_(m_pRCChan[iChan]);
 
-		*m_pRCChan[iChan] = v;
+		*m_pRCChan[iChan] = value;
 
 		IF_(!bSendCmd);
 		NULL_(m_pAP);

@@ -79,20 +79,20 @@ namespace kai
 			}
 
 			// Word 0 holds the low 64 bits; word 1 holds the high 64 bits.
-			UUID128 r;
+			UUID128 result;
 
 			if (shift < 64)
 			{
-				r.m_uint64[0] = m_uint64[0] << shift;
-				r.m_uint64[1] = (m_uint64[1] << shift) | (m_uint64[0] >> (64 - shift));
+				result.m_uint64[0] = m_uint64[0] << shift;
+				result.m_uint64[1] = (m_uint64[1] << shift) | (m_uint64[0] >> (64 - shift));
 			}
 			else
 			{
-				r.m_uint64[0] = 0;
-				r.m_uint64[1] = m_uint64[0] << (shift - 64);
+				result.m_uint64[0] = 0;
+				result.m_uint64[1] = m_uint64[0] << (shift - 64);
 			}
 
-			return r;
+			return result;
 		}
 
 		uint8_t m_uint8[16];

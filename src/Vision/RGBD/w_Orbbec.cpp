@@ -9,106 +9,106 @@
 
 // Reject coercions, truncation and overflow before any device write.
 template <typename T>
-static T readControl(const nlohmann::json &j)
+static T readControl(const nlohmann::json &config)
 {
 	if constexpr (std::is_same_v<T, bool>)
 	{
-		if (!j.is_boolean())
+		if (!config.is_boolean())
 		{
 			throw std::invalid_argument("Expected a boolean");
 		}
 	}
 	else if constexpr (std::is_integral_v<T> || std::is_enum_v<T>)
 	{
-		if (!j.is_number_integer())
+		if (!config.is_number_integer())
 		{
 			throw std::invalid_argument("Expected an integer");
 		}
-		const long double n = j.get<long double>();
+		const long double value = config.get<long double>();
 		if constexpr (std::is_enum_v<T>)
 		{
 			using U = std::underlying_type_t<T>;
-			if (n < std::numeric_limits<U>::lowest() || n > std::numeric_limits<U>::max())
+			if (value < std::numeric_limits<U>::lowest() || value > std::numeric_limits<U>::max())
 			{
 				throw std::invalid_argument("Integer out of range");
 			}
 		}
-		else if (n < std::numeric_limits<T>::lowest() || n > std::numeric_limits<T>::max())
+		else if (value < std::numeric_limits<T>::lowest() || value > std::numeric_limits<T>::max())
 		{
 			throw std::invalid_argument("Integer out of range");
 		}
 	}
 	else if constexpr (std::is_floating_point_v<T>)
 	{
-		if (!j.is_number() || !std::isfinite(j.get<T>()))
+		if (!config.is_number() || !std::isfinite(config.get<T>()))
 		{
 			throw std::invalid_argument("Expected a finite number");
 		}
 	}
 	else if constexpr (std::is_same_v<T, std::string>)
 	{
-		if (!j.is_string())
+		if (!config.is_string())
 		{
 			throw std::invalid_argument("Expected a string");
 		}
 	}
-	return j.get<T>();
+	return config.get<T>();
 }
 
 template <typename T>
-static bool requiredControl(const nlohmann::json &j, const std::string &key, T &value)
+static bool requiredControl(const nlohmann::json &config, const std::string &key, T &value)
 {
-	IF_F(!j.contains(key) || j[key].is_null());
-	value = readControl<T>(j[key]);
+	IF_F(!config.contains(key) || config[key].is_null());
+	value = readControl<T>(config[key]);
 	return true;
 }
 
 // SDK C structures do not provide JSON conversions. Require complete objects to
 // avoid writing zero-filled, partially configured exposure or network settings.
-static void from_json(const nlohmann::json &j, OBMultiDeviceSyncConfig &value)
+static void from_json(const nlohmann::json &source, OBMultiDeviceSyncConfig &value)
 {
 	value = {};
-	if (!requiredControl(j, "syncMode", value.syncMode))
+	if (!requiredControl(source, "syncMode", value.syncMode))
 	{
 		throw std::invalid_argument("Missing or invalid OBMultiDeviceSyncConfig.syncMode");
 	}
-	if (!requiredControl(j, "depthDelayUs", value.depthDelayUs))
+	if (!requiredControl(source, "depthDelayUs", value.depthDelayUs))
 	{
 		throw std::invalid_argument("Missing or invalid OBMultiDeviceSyncConfig.depthDelayUs");
 	}
-	if (!requiredControl(j, "colorDelayUs", value.colorDelayUs))
+	if (!requiredControl(source, "colorDelayUs", value.colorDelayUs))
 	{
 		throw std::invalid_argument("Missing or invalid OBMultiDeviceSyncConfig.colorDelayUs");
 	}
-	if (!requiredControl(j, "trigger2ImageDelayUs", value.trigger2ImageDelayUs))
+	if (!requiredControl(source, "trigger2ImageDelayUs", value.trigger2ImageDelayUs))
 	{
 		throw std::invalid_argument(
 		    "Missing or invalid OBMultiDeviceSyncConfig.trigger2ImageDelayUs");
 	}
-	if (!requiredControl(j, "triggerOutEnable", value.triggerOutEnable))
+	if (!requiredControl(source, "triggerOutEnable", value.triggerOutEnable))
 	{
 		throw std::invalid_argument("Missing or invalid OBMultiDeviceSyncConfig.triggerOutEnable");
 	}
-	if (!requiredControl(j, "triggerOutDelayUs", value.triggerOutDelayUs))
+	if (!requiredControl(source, "triggerOutDelayUs", value.triggerOutDelayUs))
 	{
 		throw std::invalid_argument("Missing or invalid OBMultiDeviceSyncConfig.triggerOutDelayUs");
 	}
-	if (!requiredControl(j, "framesPerTrigger", value.framesPerTrigger))
+	if (!requiredControl(source, "framesPerTrigger", value.framesPerTrigger))
 	{
 		throw std::invalid_argument("Missing or invalid OBMultiDeviceSyncConfig.framesPerTrigger");
 	}
 }
 
-static void from_json(const nlohmann::json &j, OBNetIpConfig &value)
+static void from_json(const nlohmann::json &source, OBNetIpConfig &value)
 {
 	value = {};
-	if (!requiredControl(j, "dhcp", value.dhcp))
+	if (!requiredControl(source, "dhcp", value.dhcp))
 	{
 		throw std::invalid_argument("Missing or invalid OBNetIpConfig.dhcp");
 	}
 	{
 		nlohmann::json octets;
-		if (!requiredControl(j, "address", octets) || !octets.is_array() || octets.size() != 4)
+		if (!requiredControl(source, "address", octets) || !octets.is_array() || octets.size() != 4)
 		{
 			throw std::invalid_argument("OBNetIpConfig.address requires four IPv4 octets");
 		}
@@ -123,7 +123,7 @@ static void from_json(const nlohmann::json &j, OBNetIpConfig &value)
 	}
 	{
 		nlohmann::json octets;
-		if (!requiredControl(j, "mask", octets) || !octets.is_array() || octets.size() != 4)
+		if (!requiredControl(source, "mask", octets) || !octets.is_array() || octets.size() != 4)
 		{
 			throw std::invalid_argument("OBNetIpConfig.mask requires four IPv4 octets");
 		}
@@ -138,7 +138,7 @@ static void from_json(const nlohmann::json &j, OBNetIpConfig &value)
 	}
 	{
 		nlohmann::json octets;
-		if (!requiredControl(j, "gateway", octets) || !octets.is_array() || octets.size() != 4)
+		if (!requiredControl(source, "gateway", octets) || !octets.is_array() || octets.size() != 4)
 		{
 			throw std::invalid_argument("OBNetIpConfig.gateway requires four IPv4 octets");
 		}
@@ -153,106 +153,106 @@ static void from_json(const nlohmann::json &j, OBNetIpConfig &value)
 	}
 }
 
-static void from_json(const nlohmann::json &j, OBHdrConfig &value)
+static void from_json(const nlohmann::json &source, OBHdrConfig &value)
 {
 	value = {};
-	if (!requiredControl(j, "enable", value.enable))
+	if (!requiredControl(source, "enable", value.enable))
 	{
 		throw std::invalid_argument("Missing or invalid OBHdrConfig.enable");
 	}
-	if (!requiredControl(j, "sequence_name", value.sequence_name))
+	if (!requiredControl(source, "sequence_name", value.sequence_name))
 	{
 		throw std::invalid_argument("Missing or invalid OBHdrConfig.sequence_name");
 	}
-	if (!requiredControl(j, "exposure_1", value.exposure_1))
+	if (!requiredControl(source, "exposure_1", value.exposure_1))
 	{
 		throw std::invalid_argument("Missing or invalid OBHdrConfig.exposure_1");
 	}
-	if (!requiredControl(j, "gain_1", value.gain_1))
+	if (!requiredControl(source, "gain_1", value.gain_1))
 	{
 		throw std::invalid_argument("Missing or invalid OBHdrConfig.gain_1");
 	}
-	if (!requiredControl(j, "exposure_2", value.exposure_2))
+	if (!requiredControl(source, "exposure_2", value.exposure_2))
 	{
 		throw std::invalid_argument("Missing or invalid OBHdrConfig.exposure_2");
 	}
-	if (!requiredControl(j, "gain_2", value.gain_2))
+	if (!requiredControl(source, "gain_2", value.gain_2))
 	{
 		throw std::invalid_argument("Missing or invalid OBHdrConfig.gain_2");
 	}
 }
 
-static void from_json(const nlohmann::json &j, OBRegionOfInterest &value)
+static void from_json(const nlohmann::json &source, OBRegionOfInterest &value)
 {
 	value = {};
-	if (!requiredControl(j, "x0_left", value.x0_left))
+	if (!requiredControl(source, "x0_left", value.x0_left))
 	{
 		throw std::invalid_argument("Missing or invalid OBRegionOfInterest.x0_left");
 	}
-	if (!requiredControl(j, "y0_top", value.y0_top))
+	if (!requiredControl(source, "y0_top", value.y0_top))
 	{
 		throw std::invalid_argument("Missing or invalid OBRegionOfInterest.y0_top");
 	}
-	if (!requiredControl(j, "x1_right", value.x1_right))
+	if (!requiredControl(source, "x1_right", value.x1_right))
 	{
 		throw std::invalid_argument("Missing or invalid OBRegionOfInterest.x1_right");
 	}
-	if (!requiredControl(j, "y1_bottom", value.y1_bottom))
+	if (!requiredControl(source, "y1_bottom", value.y1_bottom))
 	{
 		throw std::invalid_argument("Missing or invalid OBRegionOfInterest.y1_bottom");
 	}
 }
 
-static void from_json(const nlohmann::json &j, OBDispOffsetConfig &value)
+static void from_json(const nlohmann::json &source, OBDispOffsetConfig &value)
 {
 	value = {};
-	if (!requiredControl(j, "enable", value.enable))
+	if (!requiredControl(source, "enable", value.enable))
 	{
 		throw std::invalid_argument("Missing or invalid OBDispOffsetConfig.enable");
 	}
-	if (!requiredControl(j, "offset0", value.offset0))
+	if (!requiredControl(source, "offset0", value.offset0))
 	{
 		throw std::invalid_argument("Missing or invalid OBDispOffsetConfig.offset0");
 	}
-	if (!requiredControl(j, "offset1", value.offset1))
+	if (!requiredControl(source, "offset1", value.offset1))
 	{
 		throw std::invalid_argument("Missing or invalid OBDispOffsetConfig.offset1");
 	}
 }
 
-static void from_json(const nlohmann::json &j, OBPresetResolutionConfig &value)
+static void from_json(const nlohmann::json &source, OBPresetResolutionConfig &value)
 {
 	value = {};
-	if (!requiredControl(j, "width", value.width))
+	if (!requiredControl(source, "width", value.width))
 	{
 		throw std::invalid_argument("Missing or invalid OBPresetResolutionConfig.width");
 	}
-	if (!requiredControl(j, "height", value.height))
+	if (!requiredControl(source, "height", value.height))
 	{
 		throw std::invalid_argument("Missing or invalid OBPresetResolutionConfig.height");
 	}
-	if (!requiredControl(j, "irDecimationFactor", value.irDecimationFactor))
+	if (!requiredControl(source, "irDecimationFactor", value.irDecimationFactor))
 	{
 		throw std::invalid_argument(
 		    "Missing or invalid OBPresetResolutionConfig.irDecimationFactor");
 	}
-	if (!requiredControl(j, "depthDecimationFactor", value.depthDecimationFactor))
+	if (!requiredControl(source, "depthDecimationFactor", value.depthDecimationFactor))
 	{
 		throw std::invalid_argument(
 		    "Missing or invalid OBPresetResolutionConfig.depthDecimationFactor");
 	}
 }
 
-static void from_json(const nlohmann::json &j, OBNetIpConfigV2 &value)
+static void from_json(const nlohmann::json &source, OBNetIpConfigV2 &value)
 {
 	value = {};
-	if (!requiredControl(j, "flags", value.flags))
+	if (!requiredControl(source, "flags", value.flags))
 	{
 		throw std::invalid_argument("Missing or invalid OBNetIpConfigV2.flags");
 	}
 	{
 		nlohmann::json octets;
-		if (!requiredControl(j, "address", octets) || !octets.is_array() || octets.size() != 4)
+		if (!requiredControl(source, "address", octets) || !octets.is_array() || octets.size() != 4)
 		{
 			throw std::invalid_argument("OBNetIpConfigV2.address requires four IPv4 octets");
 		}
@@ -267,7 +267,7 @@ static void from_json(const nlohmann::json &j, OBNetIpConfigV2 &value)
 	}
 	{
 		nlohmann::json octets;
-		if (!requiredControl(j, "mask", octets) || !octets.is_array() || octets.size() != 4)
+		if (!requiredControl(source, "mask", octets) || !octets.is_array() || octets.size() != 4)
 		{
 			throw std::invalid_argument("OBNetIpConfigV2.mask requires four IPv4 octets");
 		}
@@ -282,7 +282,7 @@ static void from_json(const nlohmann::json &j, OBNetIpConfigV2 &value)
 	}
 	{
 		nlohmann::json octets;
-		if (!requiredControl(j, "gateway", octets) || !octets.is_array() || octets.size() != 4)
+		if (!requiredControl(source, "gateway", octets) || !octets.is_array() || octets.size() != 4)
 		{
 			throw std::invalid_argument("OBNetIpConfigV2.gateway requires four IPv4 octets");
 		}
@@ -297,19 +297,19 @@ static void from_json(const nlohmann::json &j, OBNetIpConfigV2 &value)
 	}
 }
 
-static void from_json(const nlohmann::json &j, OBDeviceTimestampResetConfig &value)
+static void from_json(const nlohmann::json &source, OBDeviceTimestampResetConfig &value)
 {
 	value = {};
-	if (!requiredControl(j, "enable", value.enable))
+	if (!requiredControl(source, "enable", value.enable))
 	{
 		throw std::invalid_argument("Missing or invalid OBDeviceTimestampResetConfig.enable");
 	}
-	if (!requiredControl(j, "timestamp_reset_delay_us", value.timestamp_reset_delay_us))
+	if (!requiredControl(source, "timestamp_reset_delay_us", value.timestamp_reset_delay_us))
 	{
 		throw std::invalid_argument(
 		    "Missing or invalid OBDeviceTimestampResetConfig.timestamp_reset_delay_us");
 	}
-	if (!requiredControl(j, "timestamp_reset_signal_output_enable",
+	if (!requiredControl(source, "timestamp_reset_signal_output_enable",
 	                     value.timestamp_reset_signal_output_enable))
 	{
 		throw std::invalid_argument(
@@ -317,99 +317,99 @@ static void from_json(const nlohmann::json &j, OBDeviceTimestampResetConfig &val
 	}
 }
 
-static void to_json(nlohmann::json &j, const OBMultiDeviceSyncConfig &value)
+static void to_json(nlohmann::json &destination, const OBMultiDeviceSyncConfig &value)
 {
-	j = nlohmann::json::object();
-	j["syncMode"] = value.syncMode;
-	j["depthDelayUs"] = value.depthDelayUs;
-	j["colorDelayUs"] = value.colorDelayUs;
-	j["trigger2ImageDelayUs"] = value.trigger2ImageDelayUs;
-	j["triggerOutEnable"] = value.triggerOutEnable;
-	j["triggerOutDelayUs"] = value.triggerOutDelayUs;
-	j["framesPerTrigger"] = value.framesPerTrigger;
+	destination = nlohmann::json::object();
+	destination["syncMode"] = value.syncMode;
+	destination["depthDelayUs"] = value.depthDelayUs;
+	destination["colorDelayUs"] = value.colorDelayUs;
+	destination["trigger2ImageDelayUs"] = value.trigger2ImageDelayUs;
+	destination["triggerOutEnable"] = value.triggerOutEnable;
+	destination["triggerOutDelayUs"] = value.triggerOutDelayUs;
+	destination["framesPerTrigger"] = value.framesPerTrigger;
 }
 
-static void to_json(nlohmann::json &j, const OBNetIpConfig &value)
+static void to_json(nlohmann::json &destination, const OBNetIpConfig &value)
 {
-	j = nlohmann::json::object();
-	j["dhcp"] = value.dhcp;
-	j["address"] = value.address;
-	j["mask"] = value.mask;
-	j["gateway"] = value.gateway;
+	destination = nlohmann::json::object();
+	destination["dhcp"] = value.dhcp;
+	destination["address"] = value.address;
+	destination["mask"] = value.mask;
+	destination["gateway"] = value.gateway;
 }
 
-static void to_json(nlohmann::json &j, const OBHdrConfig &value)
+static void to_json(nlohmann::json &destination, const OBHdrConfig &value)
 {
-	j = nlohmann::json::object();
-	j["enable"] = value.enable;
-	j["sequence_name"] = value.sequence_name;
-	j["exposure_1"] = value.exposure_1;
-	j["gain_1"] = value.gain_1;
-	j["exposure_2"] = value.exposure_2;
-	j["gain_2"] = value.gain_2;
+	destination = nlohmann::json::object();
+	destination["enable"] = value.enable;
+	destination["sequence_name"] = value.sequence_name;
+	destination["exposure_1"] = value.exposure_1;
+	destination["gain_1"] = value.gain_1;
+	destination["exposure_2"] = value.exposure_2;
+	destination["gain_2"] = value.gain_2;
 }
 
-static void to_json(nlohmann::json &j, const OBRegionOfInterest &value)
+static void to_json(nlohmann::json &destination, const OBRegionOfInterest &value)
 {
-	j = nlohmann::json::object();
-	j["x0_left"] = value.x0_left;
-	j["y0_top"] = value.y0_top;
-	j["x1_right"] = value.x1_right;
-	j["y1_bottom"] = value.y1_bottom;
+	destination = nlohmann::json::object();
+	destination["x0_left"] = value.x0_left;
+	destination["y0_top"] = value.y0_top;
+	destination["x1_right"] = value.x1_right;
+	destination["y1_bottom"] = value.y1_bottom;
 }
 
-static void to_json(nlohmann::json &j, const OBDispOffsetConfig &value)
+static void to_json(nlohmann::json &destination, const OBDispOffsetConfig &value)
 {
-	j = nlohmann::json::object();
-	j["enable"] = value.enable;
-	j["offset0"] = value.offset0;
-	j["offset1"] = value.offset1;
+	destination = nlohmann::json::object();
+	destination["enable"] = value.enable;
+	destination["offset0"] = value.offset0;
+	destination["offset1"] = value.offset1;
 }
 
-static void to_json(nlohmann::json &j, const OBPresetResolutionConfig &value)
+static void to_json(nlohmann::json &destination, const OBPresetResolutionConfig &value)
 {
-	j = nlohmann::json::object();
-	j["width"] = value.width;
-	j["height"] = value.height;
-	j["irDecimationFactor"] = value.irDecimationFactor;
-	j["depthDecimationFactor"] = value.depthDecimationFactor;
+	destination = nlohmann::json::object();
+	destination["width"] = value.width;
+	destination["height"] = value.height;
+	destination["irDecimationFactor"] = value.irDecimationFactor;
+	destination["depthDecimationFactor"] = value.depthDecimationFactor;
 }
 
-static void to_json(nlohmann::json &j, const OBNetIpConfigV2 &value)
+static void to_json(nlohmann::json &destination, const OBNetIpConfigV2 &value)
 {
-	j = nlohmann::json::object();
-	j["flags"] = value.flags;
-	j["address"] = value.address;
-	j["mask"] = value.mask;
-	j["gateway"] = value.gateway;
+	destination = nlohmann::json::object();
+	destination["flags"] = value.flags;
+	destination["address"] = value.address;
+	destination["mask"] = value.mask;
+	destination["gateway"] = value.gateway;
 }
 
-static void to_json(nlohmann::json &j, const OBDeviceTimestampResetConfig &value)
+static void to_json(nlohmann::json &destination, const OBDeviceTimestampResetConfig &value)
 {
-	j = nlohmann::json::object();
-	j["enable"] = value.enable;
-	j["timestamp_reset_delay_us"] = value.timestamp_reset_delay_us;
-	j["timestamp_reset_signal_output_enable"] = value.timestamp_reset_signal_output_enable;
+	destination = nlohmann::json::object();
+	destination["enable"] = value.enable;
+	destination["timestamp_reset_delay_us"] = value.timestamp_reset_delay_us;
+	destination["timestamp_reset_signal_output_enable"] = value.timestamp_reset_signal_output_enable;
 }
 
 namespace kai
 {
 
-	static const char *streamFieldType(const json &v)
+	static const char *streamFieldType(const json &settingValue)
 	{
-		if (v.is_boolean())
+		if (settingValue.is_boolean())
 		{
 			return "bool";
 		}
-		if (v.is_string())
+		if (settingValue.is_string())
 		{
 			return "string";
 		}
-		if (v.is_array())
+		if (settingValue.is_array())
 		{
 			return "size";
 		}
-		return v.is_number_integer() ? "int" : "float";
+		return settingValue.is_number_integer() ? "int" : "float";
 	}
 
 	w_Orbbec::w_Orbbec()
@@ -426,14 +426,14 @@ namespace kai
 	bool w_Orbbec::loadConfig(void)
 	{
 		IF_F(!w_RGBDBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		json startup = json::object();
 		const json controls = configValues();
 		for (const auto &field : controls.items())
 		{
-			auto it = j.find(field.key());
-			if (it != j.end())
+			auto it = config.find(field.key());
+			if (it != config.end())
 			{
 				startup[field.key()] = *it;
 			}
@@ -498,30 +498,30 @@ namespace kai
 		pC->addMsg("tRGBNs = " + li2str(m_tRGBNs) + ", dtRGBNs = " + li2str(m_dtRGBNs));
 	}
 
-	void w_Orbbec::jsonCmd(const json &j, void *pJSONBase)
+	void w_Orbbec::jsonCmd(const json &request, void *pJSONBase)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
 		auto *pJb = static_cast<w_JSONBase *>(pJSONBase);
-		if (!pJb || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
+		if (!pJb || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
 		{
 			return;
 		}
-		const string cmd = j["cmd"].get<string>();
+		const string cmd = request["cmd"].get<string>();
 		if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig")
 		{
 			return;
 		}
 		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};
-		if (j.contains("requestId"))
+		if (request.contains("requestId"))
 		{
-			reply["requestId"] = j["requestId"];
+			reply["requestId"] = request["requestId"];
 		}
 		try
 		{
 			if (cmd == "setConfig")
 			{
 				json errors;
-				reply["bSuccess"] = applyConfig(j.value("config", json()), true, errors);
+				reply["bSuccess"] = applyConfig(request.value("config", json()), true, errors);
 				reply["errors"] = errors;
 			}
 			else if (cmd == "saveConfig")
@@ -540,10 +540,10 @@ namespace kai
 			}
 			reply["deviceOpen"] = m_bOpened;
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
 			reply["bSuccess"] = false;
-			reply["error"] = e.what();
+			reply["error"] = cause.what();
 		}
 		pJb->sendJson(reply);
 	}
@@ -654,9 +654,9 @@ namespace kai
 					                 {
 						                 return;
 					                 }
-					                 const auto v = frame->as<ob::AccelFrame>()->value(); // m/s^2
+					                 const auto acceleration = frame->as<ob::AccelFrame>()->value(); // m/s^2
 					                 pIMUout->addAcc(
-					                     {v.x, v.y, v.z}, frame->getTimeStampUs() * kNsPerUs);
+					                     {acceleration.x, acceleration.y, acceleration.z}, frame->getTimeStampUs() * kNsPerUs);
 				                 });
 				m_spGyro->start(gyro,
 				                [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame)
@@ -665,9 +665,9 @@ namespace kai
 					                {
 						                return;
 					                }
-					                const auto v = frame->as<ob::GyroFrame>()->value(); // rad/s
+					                const auto angularVelocity = frame->as<ob::GyroFrame>()->value(); // rad/s
 					                pIMUout->addGyro(
-					                    {v.x, v.y, v.z}, frame->getTimeStampUs() * kNsPerUs);
+					                    {angularVelocity.x, angularVelocity.y, angularVelocity.z}, frame->getTimeStampUs() * kNsPerUs);
 				                });
 			}
 
@@ -691,9 +691,9 @@ namespace kai
 			m_bOpened = true;
 			return true;
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(e.what());
+			LOG_E(cause.what());
 			close();
 			return false;
 		}
@@ -710,9 +710,9 @@ namespace kai
 				{
 					sensor->stop();
 				}
-				catch (const ob::Error &e)
+				catch (const ob::Error &cause)
 				{
-					LOG_I(e.what());
+					LOG_I(cause.what());
 				}
 			}
 		}
@@ -724,9 +724,9 @@ namespace kai
 			{
 				m_spPipe->stop();
 			}
-			catch (const ob::Error &e)
+			catch (const ob::Error &cause)
 			{
-				LOG_I(e.what());
+				LOG_I(cause.what());
 			}
 		}
 		m_spPipe.reset();
@@ -2012,9 +2012,9 @@ namespace kai
 			IF_F(!(m_spDev->getSupportedMultiDeviceSyncModeBitmap() & value.syncMode));
 			m_spDev->setMultiDeviceSyncConfig(value);
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(string("Orbbec setMultiDeviceSyncConfig: ") + e.what());
+			LOG_E(string("Orbbec setMultiDeviceSyncConfig: ") + cause.what());
 			return false;
 		}
 		return true;
@@ -2078,9 +2078,9 @@ namespace kai
 		{
 			m_spDev->setTimestampResetConfig(value);
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(string("Orbbec setTimestampResetConfig: ") + e.what());
+			LOG_E(string("Orbbec setTimestampResetConfig: ") + cause.what());
 			return false;
 		}
 		return true;
@@ -2096,9 +2096,9 @@ namespace kai
 		{
 			return m_spDev->switchDepthWorkMode(value.c_str()) == OB_STATUS_OK;
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(string("Orbbec switchDepthWorkMode: ") + e.what());
+			LOG_E(string("Orbbec switchDepthWorkMode: ") + cause.what());
 			return false;
 		}
 	}
@@ -2114,9 +2114,9 @@ namespace kai
 			IF_F(!m_spDev->isColorPresetSupported());
 			m_spDev->switchColorPreset(value.c_str());
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(string("Orbbec switchColorPreset: ") + e.what());
+			LOG_E(string("Orbbec switchColorPreset: ") + cause.what());
 			return false;
 		}
 		return true;
@@ -2132,9 +2132,9 @@ namespace kai
 		{
 			m_spDev->loadPreset(value.c_str());
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(string("Orbbec loadPreset: ") + e.what());
+			LOG_E(string("Orbbec loadPreset: ") + cause.what());
 			return false;
 		}
 		return true;
@@ -2150,9 +2150,9 @@ namespace kai
 		{
 			m_spDev->loadPresetFromJsonFile(value.c_str());
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(string("Orbbec loadPresetFromJsonFile: ") + e.what());
+			LOG_E(string("Orbbec loadPresetFromJsonFile: ") + cause.what());
 			return false;
 		}
 		return true;
@@ -2169,9 +2169,9 @@ namespace kai
 			IF_F(!m_spDev->isFrameInterleaveSupported());
 			m_spDev->loadFrameInterleave(value.c_str());
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(string("Orbbec loadFrameInterleave: ") + e.what());
+			LOG_E(string("Orbbec loadFrameInterleave: ") + cause.what());
 			return false;
 		}
 		return true;
@@ -2187,9 +2187,9 @@ namespace kai
 			IF_F(!m_spDev->isGlobalTimestampSupported());
 			m_spDev->enableGlobalTimestamp(value);
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(string("Orbbec enableGlobalTimestamp: ") + e.what());
+			LOG_E(string("Orbbec enableGlobalTimestamp: ") + cause.what());
 			return false;
 		}
 		return true;
@@ -2204,9 +2204,9 @@ namespace kai
 		{
 			m_spDev->enableFirmwareLog(value);
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(string("Orbbec enableFirmwareLog: ") + e.what());
+			LOG_E(string("Orbbec enableFirmwareLog: ") + cause.what());
 			return false;
 		}
 		return true;
@@ -2215,331 +2215,331 @@ namespace kai
 	json w_Orbbec::configValues(void) const
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		json j = {
+		json config = {
 			{"sn", m_sn}, {"bNetDevEnum", m_bNetDevEnum}, {"tOutMs", m_tOutMs},
 		          {"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIMU", m_bIMU},
 		          {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB},
 		          {"devFPS", m_devFPS}, {"devFPSD", m_devFPSD},
 		          {"vSizeRGB", {m_vSizeRGB.x(), m_vSizeRGB.y()}},
 		          {"vSizeD", {m_vSizeD.x(), m_vSizeD.y()}}, {"dScale", m_dScale}};
-		j["OB_PROP_LDP_BOOL"] = m_orbbecCtrl.m_ldp ? json(*m_orbbecCtrl.m_ldp) : json(nullptr);
-		j["OB_PROP_LASER_BOOL"] =
+		config["OB_PROP_LDP_BOOL"] = m_orbbecCtrl.m_ldp ? json(*m_orbbecCtrl.m_ldp) : json(nullptr);
+		config["OB_PROP_LASER_BOOL"] =
 		    m_orbbecCtrl.m_laser ? json(*m_orbbecCtrl.m_laser) : json(nullptr);
-		j["OB_PROP_FLOOD_BOOL"] =
+		config["OB_PROP_FLOOD_BOOL"] =
 		    m_orbbecCtrl.m_flood ? json(*m_orbbecCtrl.m_flood) : json(nullptr);
-		j["OB_PROP_TEMPERATURE_COMPENSATION_BOOL"] =
+		config["OB_PROP_TEMPERATURE_COMPENSATION_BOOL"] =
 		    m_orbbecCtrl.m_temperatureCompensation ? json(*m_orbbecCtrl.m_temperatureCompensation)
 		                                           : json(nullptr);
-		j["OB_PROP_DEPTH_MIRROR_BOOL"] =
+		config["OB_PROP_DEPTH_MIRROR_BOOL"] =
 		    m_orbbecCtrl.m_depthMirror ? json(*m_orbbecCtrl.m_depthMirror) : json(nullptr);
-		j["OB_PROP_DEPTH_FLIP_BOOL"] =
+		config["OB_PROP_DEPTH_FLIP_BOOL"] =
 		    m_orbbecCtrl.m_depthFlip ? json(*m_orbbecCtrl.m_depthFlip) : json(nullptr);
-		j["OB_PROP_DEPTH_HOLEFILTER_BOOL"] =
+		config["OB_PROP_DEPTH_HOLEFILTER_BOOL"] =
 		    m_orbbecCtrl.m_depthHolefilter ? json(*m_orbbecCtrl.m_depthHolefilter) : json(nullptr);
-		j["OB_PROP_IR_MIRROR_BOOL"] =
+		config["OB_PROP_IR_MIRROR_BOOL"] =
 		    m_orbbecCtrl.m_irMirror ? json(*m_orbbecCtrl.m_irMirror) : json(nullptr);
-		j["OB_PROP_IR_FLIP_BOOL"] =
+		config["OB_PROP_IR_FLIP_BOOL"] =
 		    m_orbbecCtrl.m_irFlip ? json(*m_orbbecCtrl.m_irFlip) : json(nullptr);
-		j["OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_BOOL"] =
+		config["OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_BOOL"] =
 		    m_orbbecCtrl.m_depthNoiseRemovalFilter ? json(*m_orbbecCtrl.m_depthNoiseRemovalFilter)
 		                                           : json(nullptr);
-		j["OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_DIFF_INT"] =
+		config["OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_DIFF_INT"] =
 		    m_orbbecCtrl.m_depthNoiseRemovalFilterMaxDiff
 		        ? json(*m_orbbecCtrl.m_depthNoiseRemovalFilterMaxDiff)
 		        : json(nullptr);
-		j["OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_SPECKLE_SIZE_INT"] =
+		config["OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_SPECKLE_SIZE_INT"] =
 		    m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize
 		        ? json(*m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize)
 		        : json(nullptr);
-		j["OB_PROP_DEPTH_ALIGN_HARDWARE_BOOL"] = m_orbbecCtrl.m_depthAlignHardware
+		config["OB_PROP_DEPTH_ALIGN_HARDWARE_BOOL"] = m_orbbecCtrl.m_depthAlignHardware
 		                                             ? json(*m_orbbecCtrl.m_depthAlignHardware)
 		                                             : json(nullptr);
-		j["OB_PROP_DEPTH_ALIGN_HARDWARE_MODE_INT"] =
+		config["OB_PROP_DEPTH_ALIGN_HARDWARE_MODE_INT"] =
 		    m_orbbecCtrl.m_depthAlignHardwareMode ? json(*m_orbbecCtrl.m_depthAlignHardwareMode)
 		                                          : json(nullptr);
-		j["OB_PROP_DEPTH_PRECISION_LEVEL_INT"] = m_orbbecCtrl.m_depthPrecisionLevel
+		config["OB_PROP_DEPTH_PRECISION_LEVEL_INT"] = m_orbbecCtrl.m_depthPrecisionLevel
 		                                             ? json(*m_orbbecCtrl.m_depthPrecisionLevel)
 		                                             : json(nullptr);
-		j["OB_PROP_COLOR_MIRROR_BOOL"] =
+		config["OB_PROP_COLOR_MIRROR_BOOL"] =
 		    m_orbbecCtrl.m_colorMirror ? json(*m_orbbecCtrl.m_colorMirror) : json(nullptr);
-		j["OB_PROP_COLOR_FLIP_BOOL"] =
+		config["OB_PROP_COLOR_FLIP_BOOL"] =
 		    m_orbbecCtrl.m_colorFlip ? json(*m_orbbecCtrl.m_colorFlip) : json(nullptr);
-		j["OB_PROP_DISPARITY_TO_DEPTH_BOOL"] = m_orbbecCtrl.m_disparityToDepth
+		config["OB_PROP_DISPARITY_TO_DEPTH_BOOL"] = m_orbbecCtrl.m_disparityToDepth
 		                                           ? json(*m_orbbecCtrl.m_disparityToDepth)
 		                                           : json(nullptr);
-		j["OB_PROP_WATCHDOG_BOOL"] =
+		config["OB_PROP_WATCHDOG_BOOL"] =
 		    m_orbbecCtrl.m_watchdog ? json(*m_orbbecCtrl.m_watchdog) : json(nullptr);
-		j["OB_PROP_EXTERNAL_SIGNAL_RESET_BOOL"] = m_orbbecCtrl.m_externalSignalReset
+		config["OB_PROP_EXTERNAL_SIGNAL_RESET_BOOL"] = m_orbbecCtrl.m_externalSignalReset
 		                                              ? json(*m_orbbecCtrl.m_externalSignalReset)
 		                                              : json(nullptr);
-		j["OB_PROP_HEARTBEAT_BOOL"] =
+		config["OB_PROP_HEARTBEAT_BOOL"] =
 		    m_orbbecCtrl.m_heartbeat ? json(*m_orbbecCtrl.m_heartbeat) : json(nullptr);
-		j["OB_PROP_LASER_POWER_LEVEL_CONTROL_INT"] =
+		config["OB_PROP_LASER_POWER_LEVEL_CONTROL_INT"] =
 		    m_orbbecCtrl.m_laserPowerLevelControl ? json(*m_orbbecCtrl.m_laserPowerLevelControl)
 		                                          : json(nullptr);
-		j["OB_PROP_TIMER_RESET_TRIGGER_OUT_ENABLE_BOOL"] =
+		config["OB_PROP_TIMER_RESET_TRIGGER_OUT_ENABLE_BOOL"] =
 		    m_orbbecCtrl.m_timerResetTriggerOutEnable
 		        ? json(*m_orbbecCtrl.m_timerResetTriggerOutEnable)
 		        : json(nullptr);
-		j["OB_PROP_TIMER_RESET_DELAY_US_INT"] = m_orbbecCtrl.m_timerResetDelayUs
+		config["OB_PROP_TIMER_RESET_DELAY_US_INT"] = m_orbbecCtrl.m_timerResetDelayUs
 		                                            ? json(*m_orbbecCtrl.m_timerResetDelayUs)
 		                                            : json(nullptr);
-		j["OB_PROP_IR_RIGHT_MIRROR_BOOL"] =
+		config["OB_PROP_IR_RIGHT_MIRROR_BOOL"] =
 		    m_orbbecCtrl.m_irRightMirror ? json(*m_orbbecCtrl.m_irRightMirror) : json(nullptr);
-		j["OB_PROP_CAPTURE_IMAGE_FRAME_NUMBER_INT"] =
+		config["OB_PROP_CAPTURE_IMAGE_FRAME_NUMBER_INT"] =
 		    m_orbbecCtrl.m_captureImageFrameNumber ? json(*m_orbbecCtrl.m_captureImageFrameNumber)
 		                                           : json(nullptr);
-		j["OB_PROP_IR_RIGHT_FLIP_BOOL"] =
+		config["OB_PROP_IR_RIGHT_FLIP_BOOL"] =
 		    m_orbbecCtrl.m_irRightFlip ? json(*m_orbbecCtrl.m_irRightFlip) : json(nullptr);
-		j["OB_PROP_COLOR_ROTATE_INT"] =
+		config["OB_PROP_COLOR_ROTATE_INT"] =
 		    m_orbbecCtrl.m_colorRotate ? json(*m_orbbecCtrl.m_colorRotate) : json(nullptr);
-		j["OB_PROP_IR_ROTATE_INT"] =
+		config["OB_PROP_IR_ROTATE_INT"] =
 		    m_orbbecCtrl.m_irRotate ? json(*m_orbbecCtrl.m_irRotate) : json(nullptr);
-		j["OB_PROP_IR_RIGHT_ROTATE_INT"] =
+		config["OB_PROP_IR_RIGHT_ROTATE_INT"] =
 		    m_orbbecCtrl.m_irRightRotate ? json(*m_orbbecCtrl.m_irRightRotate) : json(nullptr);
-		j["OB_PROP_DEPTH_ROTATE_INT"] =
+		config["OB_PROP_DEPTH_ROTATE_INT"] =
 		    m_orbbecCtrl.m_depthRotate ? json(*m_orbbecCtrl.m_depthRotate) : json(nullptr);
-		j["OB_PROP_SYNC_SIGNAL_TRIGGER_OUT_BOOL"] = m_orbbecCtrl.m_syncSignalTriggerOut
+		config["OB_PROP_SYNC_SIGNAL_TRIGGER_OUT_BOOL"] = m_orbbecCtrl.m_syncSignalTriggerOut
 		                                                ? json(*m_orbbecCtrl.m_syncSignalTriggerOut)
 		                                                : json(nullptr);
-		j["OB_PROP_DEVICE_USB2_REPEAT_IDENTIFY_BOOL"] =
+		config["OB_PROP_DEVICE_USB2_REPEAT_IDENTIFY_BOOL"] =
 		    m_orbbecCtrl.m_deviceUSB2RepeatIdentify ? json(*m_orbbecCtrl.m_deviceUSB2RepeatIdentify)
 		                                            : json(nullptr);
-		j["OB_PROP_LASER_ALWAYS_ON_BOOL"] =
+		config["OB_PROP_LASER_ALWAYS_ON_BOOL"] =
 		    m_orbbecCtrl.m_laserAlwaysOn ? json(*m_orbbecCtrl.m_laserAlwaysOn) : json(nullptr);
-		j["OB_PROP_LASER_ON_OFF_PATTERN_INT"] = m_orbbecCtrl.m_laserOnOffPattern
+		config["OB_PROP_LASER_ON_OFF_PATTERN_INT"] = m_orbbecCtrl.m_laserOnOffPattern
 		                                            ? json(*m_orbbecCtrl.m_laserOnOffPattern)
 		                                            : json(nullptr);
-		j["OB_PROP_DEPTH_UNIT_FLEXIBLE_ADJUSTMENT_FLOAT"] =
+		config["OB_PROP_DEPTH_UNIT_FLEXIBLE_ADJUSTMENT_FLOAT"] =
 		    m_orbbecCtrl.m_depthUnitFlexibleAdjustment
 		        ? json(*m_orbbecCtrl.m_depthUnitFlexibleAdjustment)
 		        : json(nullptr);
-		j["OB_PROP_LASER_CONTROL_INT"] =
+		config["OB_PROP_LASER_CONTROL_INT"] =
 		    m_orbbecCtrl.m_laserControl ? json(*m_orbbecCtrl.m_laserControl) : json(nullptr);
-		j["OB_PROP_IR_BRIGHTNESS_INT"] =
+		config["OB_PROP_IR_BRIGHTNESS_INT"] =
 		    m_orbbecCtrl.m_irBrightness ? json(*m_orbbecCtrl.m_irBrightness) : json(nullptr);
-		j["OB_PROP_COLOR_AE_MAX_EXPOSURE_INT"] = m_orbbecCtrl.m_colorAEMaxExposure
+		config["OB_PROP_COLOR_AE_MAX_EXPOSURE_INT"] = m_orbbecCtrl.m_colorAEMaxExposure
 		                                             ? json(*m_orbbecCtrl.m_colorAEMaxExposure)
 		                                             : json(nullptr);
-		j["OB_PROP_IR_AE_MAX_EXPOSURE_INT"] =
+		config["OB_PROP_IR_AE_MAX_EXPOSURE_INT"] =
 		    m_orbbecCtrl.m_irAEMaxExposure ? json(*m_orbbecCtrl.m_irAEMaxExposure) : json(nullptr);
-		j["OB_PROP_DISP_SEARCH_RANGE_MODE_INT"] = m_orbbecCtrl.m_dispSearchRangeMode
+		config["OB_PROP_DISP_SEARCH_RANGE_MODE_INT"] = m_orbbecCtrl.m_dispSearchRangeMode
 		                                              ? json(*m_orbbecCtrl.m_dispSearchRangeMode)
 		                                              : json(nullptr);
-		j["OB_PROP_DISP_SEARCH_OFFSET_INT"] = m_orbbecCtrl.m_dispSearchOffset
+		config["OB_PROP_DISP_SEARCH_OFFSET_INT"] = m_orbbecCtrl.m_dispSearchOffset
 		                                          ? json(*m_orbbecCtrl.m_dispSearchOffset)
 		                                          : json(nullptr);
-		j["OB_PROP_CPU_TEMPERATURE_CALIBRATION_BOOL"] =
+		config["OB_PROP_CPU_TEMPERATURE_CALIBRATION_BOOL"] =
 		    m_orbbecCtrl.m_cpuTemperatureCalibration
 		        ? json(*m_orbbecCtrl.m_cpuTemperatureCalibration)
 		        : json(nullptr);
-		j["OB_PROP_FRAME_INTERLEAVE_CONFIG_INDEX_INT"] =
+		config["OB_PROP_FRAME_INTERLEAVE_CONFIG_INDEX_INT"] =
 		    m_orbbecCtrl.m_frameInterleaveConfigIndex
 		        ? json(*m_orbbecCtrl.m_frameInterleaveConfigIndex)
 		        : json(nullptr);
-		j["OB_PROP_FRAME_INTERLEAVE_ENABLE_BOOL"] =
+		config["OB_PROP_FRAME_INTERLEAVE_ENABLE_BOOL"] =
 		    m_orbbecCtrl.m_frameInterleaveEnable ? json(*m_orbbecCtrl.m_frameInterleaveEnable)
 		                                         : json(nullptr);
-		j["OB_PROP_FRAME_INTERLEAVE_LASER_PATTERN_SYNC_DELAY_INT"] =
+		config["OB_PROP_FRAME_INTERLEAVE_LASER_PATTERN_SYNC_DELAY_INT"] =
 		    m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay
 		        ? json(*m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay)
 		        : json(nullptr);
-		j["OB_PROP_ON_CHIP_CALIBRATION_ENABLE_BOOL"] =
+		config["OB_PROP_ON_CHIP_CALIBRATION_ENABLE_BOOL"] =
 		    m_orbbecCtrl.m_onChipCalibrationEnable ? json(*m_orbbecCtrl.m_onChipCalibrationEnable)
 		                                           : json(nullptr);
-		j["OB_PROP_HW_NOISE_REMOVE_FILTER_ENABLE_BOOL"] =
+		config["OB_PROP_HW_NOISE_REMOVE_FILTER_ENABLE_BOOL"] =
 		    m_orbbecCtrl.m_hwNoiseRemoveFilterEnable
 		        ? json(*m_orbbecCtrl.m_hwNoiseRemoveFilterEnable)
 		        : json(nullptr);
-		j["OB_PROP_HW_NOISE_REMOVE_FILTER_THRESHOLD_FLOAT"] =
+		config["OB_PROP_HW_NOISE_REMOVE_FILTER_THRESHOLD_FLOAT"] =
 		    m_orbbecCtrl.m_hwNoiseRemoveFilterThreshold
 		        ? json(*m_orbbecCtrl.m_hwNoiseRemoveFilterThreshold)
 		        : json(nullptr);
-		j["OB_DEVICE_AUTO_CAPTURE_ENABLE_BOOL"] =
+		config["OB_DEVICE_AUTO_CAPTURE_ENABLE_BOOL"] =
 		    m_orbbecCtrl.m_deviceAutoCaptureEnable ? json(*m_orbbecCtrl.m_deviceAutoCaptureEnable)
 		                                           : json(nullptr);
-		j["OB_DEVICE_AUTO_CAPTURE_INTERVAL_TIME_INT"] =
+		config["OB_DEVICE_AUTO_CAPTURE_INTERVAL_TIME_INT"] =
 		    m_orbbecCtrl.m_deviceAutoCaptureIntervalTime
 		        ? json(*m_orbbecCtrl.m_deviceAutoCaptureIntervalTime)
 		        : json(nullptr);
-		j["OB_DEVICE_PTP_CLOCK_SYNC_ENABLE_BOOL"] =
+		config["OB_DEVICE_PTP_CLOCK_SYNC_ENABLE_BOOL"] =
 		    m_orbbecCtrl.m_devicePTPClockSyncEnable ? json(*m_orbbecCtrl.m_devicePTPClockSyncEnable)
 		                                            : json(nullptr);
-		j["OB_PROP_CONFIDENCE_STREAM_FILTER_BOOL"] =
+		config["OB_PROP_CONFIDENCE_STREAM_FILTER_BOOL"] =
 		    m_orbbecCtrl.m_confidenceStreamFilter ? json(*m_orbbecCtrl.m_confidenceStreamFilter)
 		                                          : json(nullptr);
-		j["OB_PROP_CONFIDENCE_STREAM_FILTER_THRESHOLD_INT"] =
+		config["OB_PROP_CONFIDENCE_STREAM_FILTER_THRESHOLD_INT"] =
 		    m_orbbecCtrl.m_confidenceStreamFilterThreshold
 		        ? json(*m_orbbecCtrl.m_confidenceStreamFilterThreshold)
 		        : json(nullptr);
-		j["OB_PROP_CONFIDENCE_MIRROR_BOOL"] = m_orbbecCtrl.m_confidenceMirror
+		config["OB_PROP_CONFIDENCE_MIRROR_BOOL"] = m_orbbecCtrl.m_confidenceMirror
 		                                          ? json(*m_orbbecCtrl.m_confidenceMirror)
 		                                          : json(nullptr);
-		j["OB_PROP_CONFIDENCE_FLIP_BOOL"] =
+		config["OB_PROP_CONFIDENCE_FLIP_BOOL"] =
 		    m_orbbecCtrl.m_confidenceFlip ? json(*m_orbbecCtrl.m_confidenceFlip) : json(nullptr);
-		j["OB_PROP_CONFIDENCE_ROTATE_INT"] = m_orbbecCtrl.m_confidenceRotate
+		config["OB_PROP_CONFIDENCE_ROTATE_INT"] = m_orbbecCtrl.m_confidenceRotate
 		                                         ? json(*m_orbbecCtrl.m_confidenceRotate)
 		                                         : json(nullptr);
-		j["OB_PROP_INTRA_CAMERA_SYNC_REFERENCE_INT"] =
+		config["OB_PROP_INTRA_CAMERA_SYNC_REFERENCE_INT"] =
 		    m_orbbecCtrl.m_intraCameraSyncReference ? json(*m_orbbecCtrl.m_intraCameraSyncReference)
 		                                            : json(nullptr);
-		j["OB_PROP_COLOR_RIGHT_ROTATE_INT"] = m_orbbecCtrl.m_colorRightRotate
+		config["OB_PROP_COLOR_RIGHT_ROTATE_INT"] = m_orbbecCtrl.m_colorRightRotate
 		                                          ? json(*m_orbbecCtrl.m_colorRightRotate)
 		                                          : json(nullptr);
-		j["OB_PROP_COLOR_RIGHT_MIRROR_BOOL"] = m_orbbecCtrl.m_colorRightMirror
+		config["OB_PROP_COLOR_RIGHT_MIRROR_BOOL"] = m_orbbecCtrl.m_colorRightMirror
 		                                           ? json(*m_orbbecCtrl.m_colorRightMirror)
 		                                           : json(nullptr);
-		j["OB_PROP_COLOR_RIGHT_FLIP_BOOL"] =
+		config["OB_PROP_COLOR_RIGHT_FLIP_BOOL"] =
 		    m_orbbecCtrl.m_colorRightFlip ? json(*m_orbbecCtrl.m_colorRightFlip) : json(nullptr);
-		j["OB_PROP_DEVICE_AE_REFERENCE_INT"] = m_orbbecCtrl.m_deviceAEReference
+		config["OB_PROP_DEVICE_AE_REFERENCE_INT"] = m_orbbecCtrl.m_deviceAEReference
 		                                           ? json(*m_orbbecCtrl.m_deviceAEReference)
 		                                           : json(nullptr);
-		j["OB_PROP_DEVICE_AE_STRATEGY_INT"] = m_orbbecCtrl.m_deviceAEStrategy
+		config["OB_PROP_DEVICE_AE_STRATEGY_INT"] = m_orbbecCtrl.m_deviceAEStrategy
 		                                          ? json(*m_orbbecCtrl.m_deviceAEStrategy)
 		                                          : json(nullptr);
-		j["OB_PROP_COLOR_ROI_BRIGHTNESS_INT"] = m_orbbecCtrl.m_colorROIBrightness
+		config["OB_PROP_COLOR_ROI_BRIGHTNESS_INT"] = m_orbbecCtrl.m_colorROIBrightness
 		                                            ? json(*m_orbbecCtrl.m_colorROIBrightness)
 		                                            : json(nullptr);
-		j["OB_PROP_COLOR_LEFT_ROTATE_INT"] =
+		config["OB_PROP_COLOR_LEFT_ROTATE_INT"] =
 		    m_orbbecCtrl.m_colorLeftRotate ? json(*m_orbbecCtrl.m_colorLeftRotate) : json(nullptr);
-		j["OB_PROP_COLOR_LEFT_MIRROR_BOOL"] =
+		config["OB_PROP_COLOR_LEFT_MIRROR_BOOL"] =
 		    m_orbbecCtrl.m_colorLeftMirror ? json(*m_orbbecCtrl.m_colorLeftMirror) : json(nullptr);
-		j["OB_PROP_COLOR_LEFT_FLIP_BOOL"] =
+		config["OB_PROP_COLOR_LEFT_FLIP_BOOL"] =
 		    m_orbbecCtrl.m_colorLeftFlip ? json(*m_orbbecCtrl.m_colorLeftFlip) : json(nullptr);
-		j["OB_PROP_COLOR_PRESET_PRIORITY_INT"] = m_orbbecCtrl.m_colorPresetPriority
+		config["OB_PROP_COLOR_PRESET_PRIORITY_INT"] = m_orbbecCtrl.m_colorPresetPriority
 		                                             ? json(*m_orbbecCtrl.m_colorPresetPriority)
 		                                             : json(nullptr);
-		j["OB_PROP_DEVICE_NETWORK_LLA_BOOL"] = m_orbbecCtrl.m_deviceNetworkLLA
+		config["OB_PROP_DEVICE_NETWORK_LLA_BOOL"] = m_orbbecCtrl.m_deviceNetworkLLA
 		                                           ? json(*m_orbbecCtrl.m_deviceNetworkLLA)
 		                                           : json(nullptr);
-		j["OB_PROP_COLOR_ANTI_FLICKER_BOOL"] = m_orbbecCtrl.m_colorAntiFlicker
+		config["OB_PROP_COLOR_ANTI_FLICKER_BOOL"] = m_orbbecCtrl.m_colorAntiFlicker
 		                                           ? json(*m_orbbecCtrl.m_colorAntiFlicker)
 		                                           : json(nullptr);
-		j["OB_PROP_DEVICE_IP_MODE_INT"] =
+		config["OB_PROP_DEVICE_IP_MODE_INT"] =
 		    m_orbbecCtrl.m_deviceIPMode ? json(*m_orbbecCtrl.m_deviceIPMode) : json(nullptr);
-		j["OB_PROP_DHCP_ASSIGN_IP_TIMEOUT_INT"] = m_orbbecCtrl.m_dhcpAssignIPTimeout
+		config["OB_PROP_DHCP_ASSIGN_IP_TIMEOUT_INT"] = m_orbbecCtrl.m_dhcpAssignIPTimeout
 		                                              ? json(*m_orbbecCtrl.m_dhcpAssignIPTimeout)
 		                                              : json(nullptr);
-		j["OB_PROP_USB_SYNC_VOLTAGE_LEVEL_INT"] = m_orbbecCtrl.m_usbSyncVoltageLevel
+		config["OB_PROP_USB_SYNC_VOLTAGE_LEVEL_INT"] = m_orbbecCtrl.m_usbSyncVoltageLevel
 		                                              ? json(*m_orbbecCtrl.m_usbSyncVoltageLevel)
 		                                              : json(nullptr);
-		j["OB_PROP_FPS_BOOST_BOOL"] =
+		config["OB_PROP_FPS_BOOST_BOOL"] =
 		    m_orbbecCtrl.m_fpsBoost ? json(*m_orbbecCtrl.m_fpsBoost) : json(nullptr);
-		j["OB_PROP_MJPEG_QUALITY_INT"] =
+		config["OB_PROP_MJPEG_QUALITY_INT"] =
 		    m_orbbecCtrl.m_mjpegQuality ? json(*m_orbbecCtrl.m_mjpegQuality) : json(nullptr);
-		j["OB_PROP_COLOR_AUTO_EXPOSURE_BOOL"] = m_orbbecCtrl.m_colorAutoExposure
+		config["OB_PROP_COLOR_AUTO_EXPOSURE_BOOL"] = m_orbbecCtrl.m_colorAutoExposure
 		                                            ? json(*m_orbbecCtrl.m_colorAutoExposure)
 		                                            : json(nullptr);
-		j["OB_PROP_COLOR_EXPOSURE_INT"] =
+		config["OB_PROP_COLOR_EXPOSURE_INT"] =
 		    m_orbbecCtrl.m_colorExposure ? json(*m_orbbecCtrl.m_colorExposure) : json(nullptr);
-		j["OB_PROP_COLOR_GAIN_INT"] =
+		config["OB_PROP_COLOR_GAIN_INT"] =
 		    m_orbbecCtrl.m_colorGain ? json(*m_orbbecCtrl.m_colorGain) : json(nullptr);
-		j["OB_PROP_COLOR_AUTO_WHITE_BALANCE_BOOL"] =
+		config["OB_PROP_COLOR_AUTO_WHITE_BALANCE_BOOL"] =
 		    m_orbbecCtrl.m_colorAutoWhiteBalance ? json(*m_orbbecCtrl.m_colorAutoWhiteBalance)
 		                                         : json(nullptr);
-		j["OB_PROP_COLOR_WHITE_BALANCE_INT"] = m_orbbecCtrl.m_colorWhiteBalance
+		config["OB_PROP_COLOR_WHITE_BALANCE_INT"] = m_orbbecCtrl.m_colorWhiteBalance
 		                                           ? json(*m_orbbecCtrl.m_colorWhiteBalance)
 		                                           : json(nullptr);
-		j["OB_PROP_COLOR_BRIGHTNESS_INT"] =
+		config["OB_PROP_COLOR_BRIGHTNESS_INT"] =
 		    m_orbbecCtrl.m_colorBrightness ? json(*m_orbbecCtrl.m_colorBrightness) : json(nullptr);
-		j["OB_PROP_COLOR_SHARPNESS_INT"] =
+		config["OB_PROP_COLOR_SHARPNESS_INT"] =
 		    m_orbbecCtrl.m_colorSharpness ? json(*m_orbbecCtrl.m_colorSharpness) : json(nullptr);
-		j["OB_PROP_COLOR_SATURATION_INT"] =
+		config["OB_PROP_COLOR_SATURATION_INT"] =
 		    m_orbbecCtrl.m_colorSaturation ? json(*m_orbbecCtrl.m_colorSaturation) : json(nullptr);
-		j["OB_PROP_COLOR_CONTRAST_INT"] =
+		config["OB_PROP_COLOR_CONTRAST_INT"] =
 		    m_orbbecCtrl.m_colorContrast ? json(*m_orbbecCtrl.m_colorContrast) : json(nullptr);
-		j["OB_PROP_COLOR_GAMMA_INT"] =
+		config["OB_PROP_COLOR_GAMMA_INT"] =
 		    m_orbbecCtrl.m_colorGamma ? json(*m_orbbecCtrl.m_colorGamma) : json(nullptr);
-		j["OB_PROP_COLOR_AUTO_EXPOSURE_PRIORITY_INT"] =
+		config["OB_PROP_COLOR_AUTO_EXPOSURE_PRIORITY_INT"] =
 		    m_orbbecCtrl.m_colorAutoExposurePriority
 		        ? json(*m_orbbecCtrl.m_colorAutoExposurePriority)
 		        : json(nullptr);
-		j["OB_PROP_COLOR_BACKLIGHT_COMPENSATION_INT"] =
+		config["OB_PROP_COLOR_BACKLIGHT_COMPENSATION_INT"] =
 		    m_orbbecCtrl.m_colorBacklightCompensation
 		        ? json(*m_orbbecCtrl.m_colorBacklightCompensation)
 		        : json(nullptr);
-		j["OB_PROP_COLOR_HUE_INT"] =
+		config["OB_PROP_COLOR_HUE_INT"] =
 		    m_orbbecCtrl.m_colorHue ? json(*m_orbbecCtrl.m_colorHue) : json(nullptr);
-		j["OB_PROP_COLOR_POWER_LINE_FREQUENCY_INT"] =
+		config["OB_PROP_COLOR_POWER_LINE_FREQUENCY_INT"] =
 		    m_orbbecCtrl.m_colorPowerLineFrequency ? json(*m_orbbecCtrl.m_colorPowerLineFrequency)
 		                                           : json(nullptr);
-		j["OB_PROP_DEPTH_AUTO_EXPOSURE_BOOL"] = m_orbbecCtrl.m_depthAutoExposure
+		config["OB_PROP_DEPTH_AUTO_EXPOSURE_BOOL"] = m_orbbecCtrl.m_depthAutoExposure
 		                                            ? json(*m_orbbecCtrl.m_depthAutoExposure)
 		                                            : json(nullptr);
-		j["OB_PROP_DEPTH_EXPOSURE_INT"] =
+		config["OB_PROP_DEPTH_EXPOSURE_INT"] =
 		    m_orbbecCtrl.m_depthExposure ? json(*m_orbbecCtrl.m_depthExposure) : json(nullptr);
-		j["OB_PROP_DEPTH_GAIN_INT"] =
+		config["OB_PROP_DEPTH_GAIN_INT"] =
 		    m_orbbecCtrl.m_depthGain ? json(*m_orbbecCtrl.m_depthGain) : json(nullptr);
-		j["OB_PROP_IR_AUTO_EXPOSURE_BOOL"] =
+		config["OB_PROP_IR_AUTO_EXPOSURE_BOOL"] =
 		    m_orbbecCtrl.m_irAutoExposure ? json(*m_orbbecCtrl.m_irAutoExposure) : json(nullptr);
-		j["OB_PROP_IR_EXPOSURE_INT"] =
+		config["OB_PROP_IR_EXPOSURE_INT"] =
 		    m_orbbecCtrl.m_irExposure ? json(*m_orbbecCtrl.m_irExposure) : json(nullptr);
-		j["OB_PROP_IR_GAIN_INT"] =
+		config["OB_PROP_IR_GAIN_INT"] =
 		    m_orbbecCtrl.m_irGain ? json(*m_orbbecCtrl.m_irGain) : json(nullptr);
-		j["OB_PROP_IR_CHANNEL_DATA_SOURCE_INT"] = m_orbbecCtrl.m_irChannelDataSource
+		config["OB_PROP_IR_CHANNEL_DATA_SOURCE_INT"] = m_orbbecCtrl.m_irChannelDataSource
 		                                              ? json(*m_orbbecCtrl.m_irChannelDataSource)
 		                                              : json(nullptr);
-		j["OB_PROP_DEPTH_RM_FILTER_BOOL"] =
+		config["OB_PROP_DEPTH_RM_FILTER_BOOL"] =
 		    m_orbbecCtrl.m_depthRMFilter ? json(*m_orbbecCtrl.m_depthRMFilter) : json(nullptr);
-		j["OB_PROP_COLOR_AE_MAX_GAIN_INT"] =
+		config["OB_PROP_COLOR_AE_MAX_GAIN_INT"] =
 		    m_orbbecCtrl.m_colorAEMaxGain ? json(*m_orbbecCtrl.m_colorAEMaxGain) : json(nullptr);
-		j["OB_PROP_DEPTH_AUTO_EXPOSURE_PRIORITY_INT"] =
+		config["OB_PROP_DEPTH_AUTO_EXPOSURE_PRIORITY_INT"] =
 		    m_orbbecCtrl.m_depthAutoExposurePriority
 		        ? json(*m_orbbecCtrl.m_depthAutoExposurePriority)
 		        : json(nullptr);
-		j["OB_PROP_SDK_DISPARITY_TO_DEPTH_BOOL"] = m_orbbecCtrl.m_sdkDisparityToDepth
+		config["OB_PROP_SDK_DISPARITY_TO_DEPTH_BOOL"] = m_orbbecCtrl.m_sdkDisparityToDepth
 		                                               ? json(*m_orbbecCtrl.m_sdkDisparityToDepth)
 		                                               : json(nullptr);
-		j["OB_PROP_SDK_ACCEL_FRAME_TRANSFORMED_BOOL"] =
+		config["OB_PROP_SDK_ACCEL_FRAME_TRANSFORMED_BOOL"] =
 		    m_orbbecCtrl.m_sdkAccelFrameTransformed ? json(*m_orbbecCtrl.m_sdkAccelFrameTransformed)
 		                                            : json(nullptr);
-		j["OB_PROP_SDK_GYRO_FRAME_TRANSFORMED_BOOL"] =
+		config["OB_PROP_SDK_GYRO_FRAME_TRANSFORMED_BOOL"] =
 		    m_orbbecCtrl.m_sdkGyroFrameTransformed ? json(*m_orbbecCtrl.m_sdkGyroFrameTransformed)
 		                                           : json(nullptr);
-		j["OB_PROP_DEVICE_PERFORMANCE_MODE_INT"] = m_orbbecCtrl.m_devicePerformanceMode
+		config["OB_PROP_DEVICE_PERFORMANCE_MODE_INT"] = m_orbbecCtrl.m_devicePerformanceMode
 		                                               ? json(*m_orbbecCtrl.m_devicePerformanceMode)
 		                                               : json(nullptr);
-		j["OB_PROP_COLOR_DENOISING_LEVEL_INT"] = m_orbbecCtrl.m_colorDenoisingLevel
+		config["OB_PROP_COLOR_DENOISING_LEVEL_INT"] = m_orbbecCtrl.m_colorDenoisingLevel
 		                                             ? json(*m_orbbecCtrl.m_colorDenoisingLevel)
 		                                             : json(nullptr);
-		j["OB_STRUCT_MULTI_DEVICE_SYNC_CONFIG"] = m_orbbecCtrl.m_multiDeviceSyncConfig
+		config["OB_STRUCT_MULTI_DEVICE_SYNC_CONFIG"] = m_orbbecCtrl.m_multiDeviceSyncConfig
 		                                              ? json(*m_orbbecCtrl.m_multiDeviceSyncConfig)
 		                                              : json(nullptr);
-		j["OB_STRUCT_DEVICE_IP_ADDR_CONFIG"] = m_orbbecCtrl.m_deviceIPAddrConfig
+		config["OB_STRUCT_DEVICE_IP_ADDR_CONFIG"] = m_orbbecCtrl.m_deviceIPAddrConfig
 		                                           ? json(*m_orbbecCtrl.m_deviceIPAddrConfig)
 		                                           : json(nullptr);
-		j["OB_STRUCT_DEPTH_HDR_CONFIG"] =
+		config["OB_STRUCT_DEPTH_HDR_CONFIG"] =
 		    m_orbbecCtrl.m_depthHdrConfig ? json(*m_orbbecCtrl.m_depthHdrConfig) : json(nullptr);
-		j["OB_STRUCT_COLOR_AE_ROI"] =
+		config["OB_STRUCT_COLOR_AE_ROI"] =
 		    m_orbbecCtrl.m_colorAEROI ? json(*m_orbbecCtrl.m_colorAEROI) : json(nullptr);
-		j["OB_STRUCT_DEPTH_AE_ROI"] =
+		config["OB_STRUCT_DEPTH_AE_ROI"] =
 		    m_orbbecCtrl.m_depthAEROI ? json(*m_orbbecCtrl.m_depthAEROI) : json(nullptr);
-		j["OB_STRUCT_DISP_OFFSET_CONFIG"] = m_orbbecCtrl.m_dispOffsetConfig
+		config["OB_STRUCT_DISP_OFFSET_CONFIG"] = m_orbbecCtrl.m_dispOffsetConfig
 		                                        ? json(*m_orbbecCtrl.m_dispOffsetConfig)
 		                                        : json(nullptr);
-		j["OB_STRUCT_PRESET_RESOLUTION_CONFIG"] = m_orbbecCtrl.m_presetResolutionConfig
+		config["OB_STRUCT_PRESET_RESOLUTION_CONFIG"] = m_orbbecCtrl.m_presetResolutionConfig
 		                                              ? json(*m_orbbecCtrl.m_presetResolutionConfig)
 		                                              : json(nullptr);
-		j["OB_STRUCT_DEVICE_IP_ADDR_CONFIG_V2"] = m_orbbecCtrl.m_deviceIPAddrConfigV2
+		config["OB_STRUCT_DEVICE_IP_ADDR_CONFIG_V2"] = m_orbbecCtrl.m_deviceIPAddrConfigV2
 		                                              ? json(*m_orbbecCtrl.m_deviceIPAddrConfigV2)
 		                                              : json(nullptr);
-		j["obTimestampResetConfig"] = m_orbbecCtrl.m_timestampResetConfig
+		config["obTimestampResetConfig"] = m_orbbecCtrl.m_timestampResetConfig
 		                                  ? json(*m_orbbecCtrl.m_timestampResetConfig)
 		                                  : json(nullptr);
-		j["obDepthWorkMode"] =
+		config["obDepthWorkMode"] =
 		    m_orbbecCtrl.m_depthWorkMode ? json(*m_orbbecCtrl.m_depthWorkMode) : json(nullptr);
-		j["obColorPreset"] =
+		config["obColorPreset"] =
 		    m_orbbecCtrl.m_colorPreset ? json(*m_orbbecCtrl.m_colorPreset) : json(nullptr);
-		j["obPreset"] = m_orbbecCtrl.m_preset ? json(*m_orbbecCtrl.m_preset) : json(nullptr);
-		j["obPresetJsonFile"] =
+		config["obPreset"] = m_orbbecCtrl.m_preset ? json(*m_orbbecCtrl.m_preset) : json(nullptr);
+		config["obPresetJsonFile"] =
 		    m_orbbecCtrl.m_presetJsonFile ? json(*m_orbbecCtrl.m_presetJsonFile) : json(nullptr);
-		j["obFrameInterleave"] =
+		config["obFrameInterleave"] =
 		    m_orbbecCtrl.m_frameInterleave ? json(*m_orbbecCtrl.m_frameInterleave) : json(nullptr);
-		j["obGlobalTimestamp"] =
+		config["obGlobalTimestamp"] =
 		    m_orbbecCtrl.m_globalTimestamp ? json(*m_orbbecCtrl.m_globalTimestamp) : json(nullptr);
-		j["obFirmwareLog"] =
+		config["obFirmwareLog"] =
 		    m_orbbecCtrl.m_firmwareLog ? json(*m_orbbecCtrl.m_firmwareLog) : json(nullptr);
-		return j;
+		return config;
 	}
 
 	json w_Orbbec::controlSchema(void)
@@ -2550,9 +2550,9 @@ namespace kai
 		for (const string key : {"sn", "bNetDevEnum", "tOutMs", "bRGB", "bDepth", "bIMU", "bPCL",
 		                         "bPCLRGB", "devFPS", "devFPSD", "vSizeRGB", "vSizeD", "dScale"})
 		{
-			const auto &v = values[key];
+			const auto &value = values[key];
 			schema.push_back({{"key", key},
-			                  {"type", streamFieldType(v)},
+			                  {"type", streamFieldType(value)},
 			    {"category", "Streams and point cloud"}, {"nullable", false},
 			    {"restart", key != "tOutMs" && key != "dScale"}});
 		}
@@ -3173,9 +3173,9 @@ namespace kai
 						}
 					}
 				}
-				catch (const ob::Error &e)
+				catch (const ob::Error &cause)
 				{
-					field["note"] = e.what();
+					field["note"] = cause.what();
 				}
 			}
 			field.erase("property");
@@ -3219,7 +3219,7 @@ namespace kai
 		for (auto it = values.begin(); it != values.end(); ++it)
 		{
 			const auto &key = it.key();
-			const auto &v = it.value();
+			const auto &settingValue = it.value();
 			try
 			{
 				if (!before.contains(key))
@@ -3228,1343 +3228,1343 @@ namespace kai
 				}
 				if (key == "OB_PROP_LDP_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_ldp.reset();
 					}
 					else
 					{
-						candidate.m_ldp = readControl<bool>(v);
+						candidate.m_ldp = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_LASER_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_laser.reset();
 					}
 					else
 					{
-						candidate.m_laser = readControl<bool>(v);
+						candidate.m_laser = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_FLOOD_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_flood.reset();
 					}
 					else
 					{
-						candidate.m_flood = readControl<bool>(v);
+						candidate.m_flood = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_TEMPERATURE_COMPENSATION_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_temperatureCompensation.reset();
 					}
 					else
 					{
-						candidate.m_temperatureCompensation = readControl<bool>(v);
+						candidate.m_temperatureCompensation = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_MIRROR_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthMirror.reset();
 					}
 					else
 					{
-						candidate.m_depthMirror = readControl<bool>(v);
+						candidate.m_depthMirror = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_FLIP_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthFlip.reset();
 					}
 					else
 					{
-						candidate.m_depthFlip = readControl<bool>(v);
+						candidate.m_depthFlip = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_HOLEFILTER_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthHolefilter.reset();
 					}
 					else
 					{
-						candidate.m_depthHolefilter = readControl<bool>(v);
+						candidate.m_depthHolefilter = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_MIRROR_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irMirror.reset();
 					}
 					else
 					{
-						candidate.m_irMirror = readControl<bool>(v);
+						candidate.m_irMirror = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_FLIP_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irFlip.reset();
 					}
 					else
 					{
-						candidate.m_irFlip = readControl<bool>(v);
+						candidate.m_irFlip = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthNoiseRemovalFilter.reset();
 					}
 					else
 					{
-						candidate.m_depthNoiseRemovalFilter = readControl<bool>(v);
+						candidate.m_depthNoiseRemovalFilter = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_DIFF_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthNoiseRemovalFilterMaxDiff.reset();
 					}
 					else
 					{
-						candidate.m_depthNoiseRemovalFilterMaxDiff = readControl<int32_t>(v);
+						candidate.m_depthNoiseRemovalFilterMaxDiff = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_SPECKLE_SIZE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthNoiseRemovalFilterMaxSpeckleSize.reset();
 					}
 					else
 					{
-						candidate.m_depthNoiseRemovalFilterMaxSpeckleSize = readControl<int32_t>(v);
+						candidate.m_depthNoiseRemovalFilterMaxSpeckleSize = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_ALIGN_HARDWARE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthAlignHardware.reset();
 					}
 					else
 					{
-						candidate.m_depthAlignHardware = readControl<bool>(v);
+						candidate.m_depthAlignHardware = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_ALIGN_HARDWARE_MODE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthAlignHardwareMode.reset();
 					}
 					else
 					{
-						candidate.m_depthAlignHardwareMode = readControl<int32_t>(v);
+						candidate.m_depthAlignHardwareMode = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_PRECISION_LEVEL_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthPrecisionLevel.reset();
 					}
 					else
 					{
-						candidate.m_depthPrecisionLevel = readControl<int32_t>(v);
+						candidate.m_depthPrecisionLevel = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_MIRROR_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorMirror.reset();
 					}
 					else
 					{
-						candidate.m_colorMirror = readControl<bool>(v);
+						candidate.m_colorMirror = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_FLIP_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorFlip.reset();
 					}
 					else
 					{
-						candidate.m_colorFlip = readControl<bool>(v);
+						candidate.m_colorFlip = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DISPARITY_TO_DEPTH_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_disparityToDepth.reset();
 					}
 					else
 					{
-						candidate.m_disparityToDepth = readControl<bool>(v);
+						candidate.m_disparityToDepth = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_WATCHDOG_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_watchdog.reset();
 					}
 					else
 					{
-						candidate.m_watchdog = readControl<bool>(v);
+						candidate.m_watchdog = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_EXTERNAL_SIGNAL_RESET_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_externalSignalReset.reset();
 					}
 					else
 					{
-						candidate.m_externalSignalReset = readControl<bool>(v);
+						candidate.m_externalSignalReset = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_HEARTBEAT_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_heartbeat.reset();
 					}
 					else
 					{
-						candidate.m_heartbeat = readControl<bool>(v);
+						candidate.m_heartbeat = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_LASER_POWER_LEVEL_CONTROL_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_laserPowerLevelControl.reset();
 					}
 					else
 					{
-						candidate.m_laserPowerLevelControl = readControl<int32_t>(v);
+						candidate.m_laserPowerLevelControl = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_TIMER_RESET_TRIGGER_OUT_ENABLE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_timerResetTriggerOutEnable.reset();
 					}
 					else
 					{
-						candidate.m_timerResetTriggerOutEnable = readControl<bool>(v);
+						candidate.m_timerResetTriggerOutEnable = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_TIMER_RESET_DELAY_US_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_timerResetDelayUs.reset();
 					}
 					else
 					{
-						candidate.m_timerResetDelayUs = readControl<int32_t>(v);
+						candidate.m_timerResetDelayUs = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_RIGHT_MIRROR_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irRightMirror.reset();
 					}
 					else
 					{
-						candidate.m_irRightMirror = readControl<bool>(v);
+						candidate.m_irRightMirror = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_CAPTURE_IMAGE_FRAME_NUMBER_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_captureImageFrameNumber.reset();
 					}
 					else
 					{
-						candidate.m_captureImageFrameNumber = readControl<int32_t>(v);
+						candidate.m_captureImageFrameNumber = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_RIGHT_FLIP_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irRightFlip.reset();
 					}
 					else
 					{
-						candidate.m_irRightFlip = readControl<bool>(v);
+						candidate.m_irRightFlip = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_ROTATE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorRotate.reset();
 					}
 					else
 					{
-						candidate.m_colorRotate = readControl<int32_t>(v);
+						candidate.m_colorRotate = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_ROTATE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irRotate.reset();
 					}
 					else
 					{
-						candidate.m_irRotate = readControl<int32_t>(v);
+						candidate.m_irRotate = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_RIGHT_ROTATE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irRightRotate.reset();
 					}
 					else
 					{
-						candidate.m_irRightRotate = readControl<int32_t>(v);
+						candidate.m_irRightRotate = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_ROTATE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthRotate.reset();
 					}
 					else
 					{
-						candidate.m_depthRotate = readControl<int32_t>(v);
+						candidate.m_depthRotate = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_SYNC_SIGNAL_TRIGGER_OUT_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_syncSignalTriggerOut.reset();
 					}
 					else
 					{
-						candidate.m_syncSignalTriggerOut = readControl<bool>(v);
+						candidate.m_syncSignalTriggerOut = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEVICE_USB2_REPEAT_IDENTIFY_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_deviceUSB2RepeatIdentify.reset();
 					}
 					else
 					{
-						candidate.m_deviceUSB2RepeatIdentify = readControl<bool>(v);
+						candidate.m_deviceUSB2RepeatIdentify = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_LASER_ALWAYS_ON_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_laserAlwaysOn.reset();
 					}
 					else
 					{
-						candidate.m_laserAlwaysOn = readControl<bool>(v);
+						candidate.m_laserAlwaysOn = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_LASER_ON_OFF_PATTERN_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_laserOnOffPattern.reset();
 					}
 					else
 					{
-						candidate.m_laserOnOffPattern = readControl<int32_t>(v);
+						candidate.m_laserOnOffPattern = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_UNIT_FLEXIBLE_ADJUSTMENT_FLOAT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthUnitFlexibleAdjustment.reset();
 					}
 					else
 					{
-						candidate.m_depthUnitFlexibleAdjustment = readControl<float>(v);
+						candidate.m_depthUnitFlexibleAdjustment = readControl<float>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_LASER_CONTROL_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_laserControl.reset();
 					}
 					else
 					{
-						candidate.m_laserControl = readControl<int32_t>(v);
+						candidate.m_laserControl = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_BRIGHTNESS_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irBrightness.reset();
 					}
 					else
 					{
-						candidate.m_irBrightness = readControl<int32_t>(v);
+						candidate.m_irBrightness = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_AE_MAX_EXPOSURE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorAEMaxExposure.reset();
 					}
 					else
 					{
-						candidate.m_colorAEMaxExposure = readControl<int32_t>(v);
+						candidate.m_colorAEMaxExposure = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_AE_MAX_EXPOSURE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irAEMaxExposure.reset();
 					}
 					else
 					{
-						candidate.m_irAEMaxExposure = readControl<int32_t>(v);
+						candidate.m_irAEMaxExposure = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DISP_SEARCH_RANGE_MODE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_dispSearchRangeMode.reset();
 					}
 					else
 					{
-						candidate.m_dispSearchRangeMode = readControl<int32_t>(v);
+						candidate.m_dispSearchRangeMode = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DISP_SEARCH_OFFSET_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_dispSearchOffset.reset();
 					}
 					else
 					{
-						candidate.m_dispSearchOffset = readControl<int32_t>(v);
+						candidate.m_dispSearchOffset = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_CPU_TEMPERATURE_CALIBRATION_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_cpuTemperatureCalibration.reset();
 					}
 					else
 					{
-						candidate.m_cpuTemperatureCalibration = readControl<bool>(v);
+						candidate.m_cpuTemperatureCalibration = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_FRAME_INTERLEAVE_CONFIG_INDEX_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_frameInterleaveConfigIndex.reset();
 					}
 					else
 					{
-						candidate.m_frameInterleaveConfigIndex = readControl<int32_t>(v);
+						candidate.m_frameInterleaveConfigIndex = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_FRAME_INTERLEAVE_ENABLE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_frameInterleaveEnable.reset();
 					}
 					else
 					{
-						candidate.m_frameInterleaveEnable = readControl<bool>(v);
+						candidate.m_frameInterleaveEnable = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_FRAME_INTERLEAVE_LASER_PATTERN_SYNC_DELAY_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_frameInterleaveLaserPatternSyncDelay.reset();
 					}
 					else
 					{
-						candidate.m_frameInterleaveLaserPatternSyncDelay = readControl<int32_t>(v);
+						candidate.m_frameInterleaveLaserPatternSyncDelay = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_ON_CHIP_CALIBRATION_ENABLE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_onChipCalibrationEnable.reset();
 					}
 					else
 					{
-						candidate.m_onChipCalibrationEnable = readControl<bool>(v);
+						candidate.m_onChipCalibrationEnable = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_HW_NOISE_REMOVE_FILTER_ENABLE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_hwNoiseRemoveFilterEnable.reset();
 					}
 					else
 					{
-						candidate.m_hwNoiseRemoveFilterEnable = readControl<bool>(v);
+						candidate.m_hwNoiseRemoveFilterEnable = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_HW_NOISE_REMOVE_FILTER_THRESHOLD_FLOAT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_hwNoiseRemoveFilterThreshold.reset();
 					}
 					else
 					{
-						candidate.m_hwNoiseRemoveFilterThreshold = readControl<float>(v);
+						candidate.m_hwNoiseRemoveFilterThreshold = readControl<float>(settingValue);
 					}
 				}
 				else if (key == "OB_DEVICE_AUTO_CAPTURE_ENABLE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_deviceAutoCaptureEnable.reset();
 					}
 					else
 					{
-						candidate.m_deviceAutoCaptureEnable = readControl<bool>(v);
+						candidate.m_deviceAutoCaptureEnable = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_DEVICE_AUTO_CAPTURE_INTERVAL_TIME_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_deviceAutoCaptureIntervalTime.reset();
 					}
 					else
 					{
-						candidate.m_deviceAutoCaptureIntervalTime = readControl<int32_t>(v);
+						candidate.m_deviceAutoCaptureIntervalTime = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_DEVICE_PTP_CLOCK_SYNC_ENABLE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_devicePTPClockSyncEnable.reset();
 					}
 					else
 					{
-						candidate.m_devicePTPClockSyncEnable = readControl<bool>(v);
+						candidate.m_devicePTPClockSyncEnable = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_CONFIDENCE_STREAM_FILTER_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_confidenceStreamFilter.reset();
 					}
 					else
 					{
-						candidate.m_confidenceStreamFilter = readControl<bool>(v);
+						candidate.m_confidenceStreamFilter = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_CONFIDENCE_STREAM_FILTER_THRESHOLD_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_confidenceStreamFilterThreshold.reset();
 					}
 					else
 					{
-						candidate.m_confidenceStreamFilterThreshold = readControl<int32_t>(v);
+						candidate.m_confidenceStreamFilterThreshold = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_CONFIDENCE_MIRROR_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_confidenceMirror.reset();
 					}
 					else
 					{
-						candidate.m_confidenceMirror = readControl<bool>(v);
+						candidate.m_confidenceMirror = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_CONFIDENCE_FLIP_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_confidenceFlip.reset();
 					}
 					else
 					{
-						candidate.m_confidenceFlip = readControl<bool>(v);
+						candidate.m_confidenceFlip = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_CONFIDENCE_ROTATE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_confidenceRotate.reset();
 					}
 					else
 					{
-						candidate.m_confidenceRotate = readControl<int32_t>(v);
+						candidate.m_confidenceRotate = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_INTRA_CAMERA_SYNC_REFERENCE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_intraCameraSyncReference.reset();
 					}
 					else
 					{
-						candidate.m_intraCameraSyncReference = readControl<int32_t>(v);
+						candidate.m_intraCameraSyncReference = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_RIGHT_ROTATE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorRightRotate.reset();
 					}
 					else
 					{
-						candidate.m_colorRightRotate = readControl<int32_t>(v);
+						candidate.m_colorRightRotate = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_RIGHT_MIRROR_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorRightMirror.reset();
 					}
 					else
 					{
-						candidate.m_colorRightMirror = readControl<bool>(v);
+						candidate.m_colorRightMirror = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_RIGHT_FLIP_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorRightFlip.reset();
 					}
 					else
 					{
-						candidate.m_colorRightFlip = readControl<bool>(v);
+						candidate.m_colorRightFlip = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEVICE_AE_REFERENCE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_deviceAEReference.reset();
 					}
 					else
 					{
-						candidate.m_deviceAEReference = readControl<int32_t>(v);
+						candidate.m_deviceAEReference = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEVICE_AE_STRATEGY_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_deviceAEStrategy.reset();
 					}
 					else
 					{
-						candidate.m_deviceAEStrategy = readControl<int32_t>(v);
+						candidate.m_deviceAEStrategy = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_ROI_BRIGHTNESS_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorROIBrightness.reset();
 					}
 					else
 					{
-						candidate.m_colorROIBrightness = readControl<int32_t>(v);
+						candidate.m_colorROIBrightness = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_LEFT_ROTATE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorLeftRotate.reset();
 					}
 					else
 					{
-						candidate.m_colorLeftRotate = readControl<int32_t>(v);
+						candidate.m_colorLeftRotate = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_LEFT_MIRROR_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorLeftMirror.reset();
 					}
 					else
 					{
-						candidate.m_colorLeftMirror = readControl<bool>(v);
+						candidate.m_colorLeftMirror = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_LEFT_FLIP_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorLeftFlip.reset();
 					}
 					else
 					{
-						candidate.m_colorLeftFlip = readControl<bool>(v);
+						candidate.m_colorLeftFlip = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_PRESET_PRIORITY_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorPresetPriority.reset();
 					}
 					else
 					{
-						candidate.m_colorPresetPriority = readControl<int32_t>(v);
+						candidate.m_colorPresetPriority = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEVICE_NETWORK_LLA_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_deviceNetworkLLA.reset();
 					}
 					else
 					{
-						candidate.m_deviceNetworkLLA = readControl<bool>(v);
+						candidate.m_deviceNetworkLLA = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_ANTI_FLICKER_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorAntiFlicker.reset();
 					}
 					else
 					{
-						candidate.m_colorAntiFlicker = readControl<bool>(v);
+						candidate.m_colorAntiFlicker = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEVICE_IP_MODE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_deviceIPMode.reset();
 					}
 					else
 					{
-						candidate.m_deviceIPMode = readControl<int32_t>(v);
+						candidate.m_deviceIPMode = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DHCP_ASSIGN_IP_TIMEOUT_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_dhcpAssignIPTimeout.reset();
 					}
 					else
 					{
-						candidate.m_dhcpAssignIPTimeout = readControl<int32_t>(v);
+						candidate.m_dhcpAssignIPTimeout = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_USB_SYNC_VOLTAGE_LEVEL_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_usbSyncVoltageLevel.reset();
 					}
 					else
 					{
-						candidate.m_usbSyncVoltageLevel = readControl<int32_t>(v);
+						candidate.m_usbSyncVoltageLevel = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_FPS_BOOST_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_fpsBoost.reset();
 					}
 					else
 					{
-						candidate.m_fpsBoost = readControl<bool>(v);
+						candidate.m_fpsBoost = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_MJPEG_QUALITY_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_mjpegQuality.reset();
 					}
 					else
 					{
-						candidate.m_mjpegQuality = readControl<int32_t>(v);
+						candidate.m_mjpegQuality = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_AUTO_EXPOSURE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorAutoExposure.reset();
 					}
 					else
 					{
-						candidate.m_colorAutoExposure = readControl<bool>(v);
+						candidate.m_colorAutoExposure = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_EXPOSURE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorExposure.reset();
 					}
 					else
 					{
-						candidate.m_colorExposure = readControl<int32_t>(v);
+						candidate.m_colorExposure = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_GAIN_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorGain.reset();
 					}
 					else
 					{
-						candidate.m_colorGain = readControl<int32_t>(v);
+						candidate.m_colorGain = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_AUTO_WHITE_BALANCE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorAutoWhiteBalance.reset();
 					}
 					else
 					{
-						candidate.m_colorAutoWhiteBalance = readControl<bool>(v);
+						candidate.m_colorAutoWhiteBalance = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_WHITE_BALANCE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorWhiteBalance.reset();
 					}
 					else
 					{
-						candidate.m_colorWhiteBalance = readControl<int32_t>(v);
+						candidate.m_colorWhiteBalance = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_BRIGHTNESS_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorBrightness.reset();
 					}
 					else
 					{
-						candidate.m_colorBrightness = readControl<int32_t>(v);
+						candidate.m_colorBrightness = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_SHARPNESS_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorSharpness.reset();
 					}
 					else
 					{
-						candidate.m_colorSharpness = readControl<int32_t>(v);
+						candidate.m_colorSharpness = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_SATURATION_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorSaturation.reset();
 					}
 					else
 					{
-						candidate.m_colorSaturation = readControl<int32_t>(v);
+						candidate.m_colorSaturation = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_CONTRAST_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorContrast.reset();
 					}
 					else
 					{
-						candidate.m_colorContrast = readControl<int32_t>(v);
+						candidate.m_colorContrast = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_GAMMA_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorGamma.reset();
 					}
 					else
 					{
-						candidate.m_colorGamma = readControl<int32_t>(v);
+						candidate.m_colorGamma = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_AUTO_EXPOSURE_PRIORITY_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorAutoExposurePriority.reset();
 					}
 					else
 					{
-						candidate.m_colorAutoExposurePriority = readControl<int32_t>(v);
+						candidate.m_colorAutoExposurePriority = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_BACKLIGHT_COMPENSATION_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorBacklightCompensation.reset();
 					}
 					else
 					{
-						candidate.m_colorBacklightCompensation = readControl<int32_t>(v);
+						candidate.m_colorBacklightCompensation = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_HUE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorHue.reset();
 					}
 					else
 					{
-						candidate.m_colorHue = readControl<int32_t>(v);
+						candidate.m_colorHue = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_POWER_LINE_FREQUENCY_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorPowerLineFrequency.reset();
 					}
 					else
 					{
-						candidate.m_colorPowerLineFrequency = readControl<int32_t>(v);
+						candidate.m_colorPowerLineFrequency = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_AUTO_EXPOSURE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthAutoExposure.reset();
 					}
 					else
 					{
-						candidate.m_depthAutoExposure = readControl<bool>(v);
+						candidate.m_depthAutoExposure = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_EXPOSURE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthExposure.reset();
 					}
 					else
 					{
-						candidate.m_depthExposure = readControl<int32_t>(v);
+						candidate.m_depthExposure = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_GAIN_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthGain.reset();
 					}
 					else
 					{
-						candidate.m_depthGain = readControl<int32_t>(v);
+						candidate.m_depthGain = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_AUTO_EXPOSURE_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irAutoExposure.reset();
 					}
 					else
 					{
-						candidate.m_irAutoExposure = readControl<bool>(v);
+						candidate.m_irAutoExposure = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_EXPOSURE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irExposure.reset();
 					}
 					else
 					{
-						candidate.m_irExposure = readControl<int32_t>(v);
+						candidate.m_irExposure = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_GAIN_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irGain.reset();
 					}
 					else
 					{
-						candidate.m_irGain = readControl<int32_t>(v);
+						candidate.m_irGain = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_IR_CHANNEL_DATA_SOURCE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_irChannelDataSource.reset();
 					}
 					else
 					{
-						candidate.m_irChannelDataSource = readControl<int32_t>(v);
+						candidate.m_irChannelDataSource = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_RM_FILTER_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthRMFilter.reset();
 					}
 					else
 					{
-						candidate.m_depthRMFilter = readControl<bool>(v);
+						candidate.m_depthRMFilter = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_AE_MAX_GAIN_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorAEMaxGain.reset();
 					}
 					else
 					{
-						candidate.m_colorAEMaxGain = readControl<int32_t>(v);
+						candidate.m_colorAEMaxGain = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_AUTO_EXPOSURE_PRIORITY_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthAutoExposurePriority.reset();
 					}
 					else
 					{
-						candidate.m_depthAutoExposurePriority = readControl<int32_t>(v);
+						candidate.m_depthAutoExposurePriority = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_SDK_DISPARITY_TO_DEPTH_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_sdkDisparityToDepth.reset();
 					}
 					else
 					{
-						candidate.m_sdkDisparityToDepth = readControl<bool>(v);
+						candidate.m_sdkDisparityToDepth = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_SDK_ACCEL_FRAME_TRANSFORMED_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_sdkAccelFrameTransformed.reset();
 					}
 					else
 					{
-						candidate.m_sdkAccelFrameTransformed = readControl<bool>(v);
+						candidate.m_sdkAccelFrameTransformed = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_SDK_GYRO_FRAME_TRANSFORMED_BOOL")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_sdkGyroFrameTransformed.reset();
 					}
 					else
 					{
-						candidate.m_sdkGyroFrameTransformed = readControl<bool>(v);
+						candidate.m_sdkGyroFrameTransformed = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEVICE_PERFORMANCE_MODE_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_devicePerformanceMode.reset();
 					}
 					else
 					{
-						candidate.m_devicePerformanceMode = readControl<int32_t>(v);
+						candidate.m_devicePerformanceMode = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_COLOR_DENOISING_LEVEL_INT")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorDenoisingLevel.reset();
 					}
 					else
 					{
-						candidate.m_colorDenoisingLevel = readControl<int32_t>(v);
+						candidate.m_colorDenoisingLevel = readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_STRUCT_MULTI_DEVICE_SYNC_CONFIG")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_multiDeviceSyncConfig.reset();
 					}
 					else
 					{
-						candidate.m_multiDeviceSyncConfig = readControl<OBMultiDeviceSyncConfig>(v);
+						candidate.m_multiDeviceSyncConfig = readControl<OBMultiDeviceSyncConfig>(settingValue);
 					}
 				}
 				else if (key == "OB_STRUCT_DEVICE_IP_ADDR_CONFIG")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_deviceIPAddrConfig.reset();
 					}
 					else
 					{
-						candidate.m_deviceIPAddrConfig = readControl<OBNetIpConfig>(v);
+						candidate.m_deviceIPAddrConfig = readControl<OBNetIpConfig>(settingValue);
 					}
 				}
 				else if (key == "OB_STRUCT_DEPTH_HDR_CONFIG")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthHdrConfig.reset();
 					}
 					else
 					{
-						candidate.m_depthHdrConfig = readControl<OBHdrConfig>(v);
+						candidate.m_depthHdrConfig = readControl<OBHdrConfig>(settingValue);
 					}
 				}
 				else if (key == "OB_STRUCT_COLOR_AE_ROI")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorAEROI.reset();
 					}
 					else
 					{
-						candidate.m_colorAEROI = readControl<OBRegionOfInterest>(v);
+						candidate.m_colorAEROI = readControl<OBRegionOfInterest>(settingValue);
 					}
 				}
 				else if (key == "OB_STRUCT_DEPTH_AE_ROI")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthAEROI.reset();
 					}
 					else
 					{
-						candidate.m_depthAEROI = readControl<OBRegionOfInterest>(v);
+						candidate.m_depthAEROI = readControl<OBRegionOfInterest>(settingValue);
 					}
 				}
 				else if (key == "OB_STRUCT_DISP_OFFSET_CONFIG")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_dispOffsetConfig.reset();
 					}
 					else
 					{
-						candidate.m_dispOffsetConfig = readControl<OBDispOffsetConfig>(v);
+						candidate.m_dispOffsetConfig = readControl<OBDispOffsetConfig>(settingValue);
 					}
 				}
 				else if (key == "OB_STRUCT_PRESET_RESOLUTION_CONFIG")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_presetResolutionConfig.reset();
 					}
 					else
 					{
 						candidate.m_presetResolutionConfig =
-						    readControl<OBPresetResolutionConfig>(v);
+						    readControl<OBPresetResolutionConfig>(settingValue);
 					}
 				}
 				else if (key == "OB_STRUCT_DEVICE_IP_ADDR_CONFIG_V2")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_deviceIPAddrConfigV2.reset();
 					}
 					else
 					{
-						candidate.m_deviceIPAddrConfigV2 = readControl<OBNetIpConfigV2>(v);
+						candidate.m_deviceIPAddrConfigV2 = readControl<OBNetIpConfigV2>(settingValue);
 					}
 				}
 				else if (key == "obTimestampResetConfig")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_timestampResetConfig.reset();
 					}
 					else
 					{
 						candidate.m_timestampResetConfig =
-						    readControl<OBDeviceTimestampResetConfig>(v);
+						    readControl<OBDeviceTimestampResetConfig>(settingValue);
 					}
 				}
 				else if (key == "obDepthWorkMode")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_depthWorkMode.reset();
 					}
 					else
 					{
-						candidate.m_depthWorkMode = readControl<string>(v);
+						candidate.m_depthWorkMode = readControl<string>(settingValue);
 					}
 				}
 				else if (key == "obColorPreset")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_colorPreset.reset();
 					}
 					else
 					{
-						candidate.m_colorPreset = readControl<string>(v);
+						candidate.m_colorPreset = readControl<string>(settingValue);
 					}
 				}
 				else if (key == "obPreset")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_preset.reset();
 					}
 					else
 					{
-						candidate.m_preset = readControl<string>(v);
+						candidate.m_preset = readControl<string>(settingValue);
 					}
 				}
 				else if (key == "obPresetJsonFile")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_presetJsonFile.reset();
 					}
 					else
 					{
-						candidate.m_presetJsonFile = readControl<string>(v);
+						candidate.m_presetJsonFile = readControl<string>(settingValue);
 					}
 				}
 				else if (key == "obFrameInterleave")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_frameInterleave.reset();
 					}
 					else
 					{
-						candidate.m_frameInterleave = readControl<string>(v);
+						candidate.m_frameInterleave = readControl<string>(settingValue);
 					}
 				}
 				else if (key == "obGlobalTimestamp")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_globalTimestamp.reset();
 					}
 					else
 					{
-						candidate.m_globalTimestamp = readControl<bool>(v);
+						candidate.m_globalTimestamp = readControl<bool>(settingValue);
 					}
 				}
 				else if (key == "obFirmwareLog")
 				{
-					if (v.is_null())
+					if (settingValue.is_null())
 					{
 						candidate.m_firmwareLog.reset();
 					}
 					else
 					{
-						candidate.m_firmwareLog = readControl<bool>(v);
+						candidate.m_firmwareLog = readControl<bool>(settingValue);
 					}
 				}
 				else
 				{
 					if (before[key].is_boolean())
 					{
-						readControl<bool>(v);
+						readControl<bool>(settingValue);
 					}
 					else if (key == "sn")
 					{
-						readControl<string>(v);
+						readControl<string>(settingValue);
 					}
 					else if (key == "vSizeRGB" || key == "vSizeD")
 					{
-						if (!v.is_array() || v.size() != 2)
+						if (!settingValue.is_array() || settingValue.size() != 2)
 						{
 							throw std::invalid_argument("Expected [width, height]");
 						}
-						for (const auto &n : v)
+						for (const auto &n : settingValue)
 						{
 							if (readControl<int>(n) < 1 || n.get<int>() > 16384)
 							{
@@ -4574,23 +4574,23 @@ namespace kai
 					}
 					else if (key == "dScale")
 					{
-						if (readControl<float>(v) <= 0)
+						if (readControl<float>(settingValue) <= 0)
 						{
 							throw std::invalid_argument("Scale must be positive");
 						}
 					}
-					else if (readControl<int>(v) < 1 ||
-					         v.get<int>() > (key == "tOutMs" ? 10000 : 1000))
+					else if (readControl<int>(settingValue) < 1 ||
+					         settingValue.get<int>() > (key == "tOutMs" ? 10000 : 1000))
 					{
 						throw std::invalid_argument("Value out of range");
 					}
-					restart |= v != before[key] && key != "tOutMs" && key != "dScale";
+					restart |= settingValue != before[key] && key != "tOutMs" && key != "dScale";
 				}
-				next[key] = v;
+				next[key] = settingValue;
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
-				errors[key] = e.what();
+				errors[key] = cause.what();
 			}
 		}
 		IF_F(!errors.empty());
@@ -4627,9 +4627,9 @@ namespace kai
 					throw std::runtime_error("Cannot reopen camera");
 				}
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
-				errors["streams"] = e.what();
+				errors["streams"] = cause.what();
 				close();
 				setStreamConfig(before);
 				try
@@ -6337,22 +6337,22 @@ namespace kai
 		return errors.empty();
 	}
 
-	void w_Orbbec::setStreamConfig(const json &j)
+	void w_Orbbec::setStreamConfig(const json &config)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_sn = j.at("sn").get<string>();
-		m_bNetDevEnum = j.at("bNetDevEnum").get<bool>();
-		m_tOutMs = j.at("tOutMs").get<uint32_t>();
-		m_bRGB = j.at("bRGB").get<bool>();
-		m_bDepth = j.at("bDepth").get<bool>();
-		m_bIMU = j.at("bIMU").get<bool>();
-		m_bPCL = j.at("bPCL").get<bool>();
-		m_bPCLRGB = j.at("bPCLRGB").get<bool>();
-		m_devFPS = j.at("devFPS").get<int>();
-		m_devFPSD = j.at("devFPSD").get<int>();
-		m_vSizeRGB = Vector2i(j.at("vSizeRGB")[0].get<int>(), j.at("vSizeRGB")[1].get<int>());
-		m_vSizeD = Vector2i(j.at("vSizeD")[0].get<int>(), j.at("vSizeD")[1].get<int>());
-		m_dScale = j.at("dScale").get<float>();
+		m_sn = config.at("sn").get<string>();
+		m_bNetDevEnum = config.at("bNetDevEnum").get<bool>();
+		m_tOutMs = config.at("tOutMs").get<uint32_t>();
+		m_bRGB = config.at("bRGB").get<bool>();
+		m_bDepth = config.at("bDepth").get<bool>();
+		m_bIMU = config.at("bIMU").get<bool>();
+		m_bPCL = config.at("bPCL").get<bool>();
+		m_bPCLRGB = config.at("bPCLRGB").get<bool>();
+		m_devFPS = config.at("devFPS").get<int>();
+		m_devFPSD = config.at("devFPSD").get<int>();
+		m_vSizeRGB = Vector2i(config.at("vSizeRGB")[0].get<int>(), config.at("vSizeRGB")[1].get<int>());
+		m_vSizeD = Vector2i(config.at("vSizeD")[0].get<int>(), config.at("vSizeD")[1].get<int>());
+		m_dScale = config.at("dScale").get<float>();
 	}
 
 	bool w_Orbbec::setBoolProperty(OBPropertyID propertyId, bool value)
@@ -6368,9 +6368,9 @@ namespace kai
 			}
 			m_spDev->setBoolProperty(propertyId, value);
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
+			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + cause.what());
 			return false;
 		}
 		return true;
@@ -6389,9 +6389,9 @@ namespace kai
 			}
 			m_spDev->setIntProperty(propertyId, value);
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
+			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + cause.what());
 			return false;
 		}
 		return true;
@@ -6411,9 +6411,9 @@ namespace kai
 			IF_F(!std::isfinite(value));
 			m_spDev->setFloatProperty(propertyId, value);
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
+			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + cause.what());
 			return false;
 		}
 		return true;
@@ -6432,9 +6432,9 @@ namespace kai
 			}
 			m_spDev->setStructuredData(propertyId, static_cast<const uint8_t *>(data), size);
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + e.what());
+			LOG_E("Cannot set Orbbec property " + i2str(propertyId) + ": " + cause.what());
 			return false;
 		}
 		return true;
@@ -6460,11 +6460,11 @@ namespace kai
 		{
 			spFS = pipeline->waitForFrameset(timeout);
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
 			std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
 			OPENKAI_RETURN_IF(pipeline != m_spPipe, true); // Stream changed during the wait.
-			LOG_E(e.what());
+			LOG_E(cause.what());
 			return false;
 		}
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
@@ -6584,9 +6584,9 @@ namespace kai
 		{
 			spFrame = filter->process(frames);
 		}
-		catch (const ob::Error &e)
+		catch (const ob::Error &cause)
 		{
-			LOG_E(e.what());
+			LOG_E(cause.what());
 			return;
 		}
 		if (!spFrame)
@@ -6619,13 +6619,13 @@ namespace kai
 
 			for (size_t i = 0; i < nP; ++i)
 			{
-				const auto &p = pts[i];
-				IF_CONT(!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z));
-				IF_CONT(p.z <= 0);
+				const auto &point = pts[i];
+				IF_CONT(!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z));
+				IF_CONT(point.z <= 0);
 
-				const Vector3f vP(p.x * pointScale, p.y * pointScale, p.z * pointScale);
+				const Vector3f vP(point.x * pointScale, point.y * pointScale, point.z * pointScale);
 				// The filter preserves the configured BGR stream's channel order.
-				const Vector3f vC(p.b * kColorScale, p.g * kColorScale, p.r * kColorScale);
+				const Vector3f vC(point.b * kColorScale, point.g * kColorScale, point.r * kColorScale);
 				vPCL.push_back({vP, vC, tDNs});
 			}
 		}
@@ -6638,11 +6638,11 @@ namespace kai
 
 			for (size_t i = 0; i < nP; ++i)
 			{
-				const auto &p = pts[i];
-				IF_CONT(!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z));
-				IF_CONT(p.z <= 0);
+				const auto &point = pts[i];
+				IF_CONT(!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z));
+				IF_CONT(point.z <= 0);
 
-				const Vector3f vP(p.x * pointScale, p.y * pointScale, p.z * pointScale);
+				const Vector3f vP(point.x * pointScale, point.y * pointScale, point.z * pointScale);
 				vPCL.push_back({vP, vC, tDNs});
 			}
 		}

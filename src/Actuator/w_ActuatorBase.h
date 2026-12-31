@@ -47,7 +47,7 @@ namespace kai
 	{
 		void init(void)
 		{
-			m_v = 0.0;
+			m_value = 0.0;
 			m_vTarget = 0.0;
 			m_vErr = 0.0;
 			m_vRange = Vector2f(-FLT_MAX, FLT_MAX);
@@ -55,32 +55,32 @@ namespace kai
 
 		bool bComplete(void)
 		{
-			return OPENKAI_EQUAL(m_v, m_vTarget, m_vErr);
+			return OPENKAI_EQUAL(m_value, m_vTarget, m_vErr);
 		}
 
-		void set(float v)
+		void set(float value)
 		{
-			m_v = v;
+			m_value = value;
 		}
 
 		float get(void)
 		{
-			return m_v;
+			return m_value;
 		}
 
-		void setTarget(float v)
+		void setTarget(float value)
 		{
-			m_vTarget = std::clamp(v, m_vRange.x(), m_vRange.y());
+			m_vTarget = std::clamp(value, m_vRange.x(), m_vRange.y());
 		}
 
-		void setTargetNormalized(float v)
+		void setTargetNormalized(float value)
 		{
-			m_vTarget = m_vRange.x() + constrain<float>(v, 0, 1) * (m_vRange.y() - m_vRange.x());
+			m_vTarget = m_vRange.x() + constrain<float>(value, 0, 1) * (m_vRange.y() - m_vRange.x());
 		}
 
 		void setTargetCurrent(void)
 		{
-			m_vTarget = m_v;
+			m_vTarget = m_value;
 		}
 
 		float getTarget(void)
@@ -90,7 +90,7 @@ namespace kai
 
 		float getDtarget(void)
 		{
-			return m_vTarget - m_v;
+			return m_vTarget - m_value;
 		}
 
 		Vector2f getRange(void)
@@ -98,9 +98,9 @@ namespace kai
 			return m_vRange;
 		}
 
-		void setErrRange(float v)
+		void setErrRange(float value)
 		{
-			m_vErr = v;
+			m_vErr = value;
 		}
 
 		float getErrRange(void)
@@ -108,7 +108,7 @@ namespace kai
 			return m_vErr;
 		}
 
-		float m_v;
+		float m_value;
 		float m_vTarget;
 		float m_vErr; // acceptable err range
 		Vector2f m_vRange = Vector2f::Zero();
@@ -125,7 +125,7 @@ namespace kai
 		virtual bool link(InstanceMgr *pM) override;
 		virtual bool start(void) override;
 		virtual void console(void *pConsole) override;
-		void jsonCmd(const json &j, void *pJSONBase) override;
+		void jsonCmd(const json &request, void *pJSONBase) override;
 
 		void power(bool bON);
 		void move(bool bMove);
@@ -147,8 +147,8 @@ namespace kai
 		std::array<std::pair<string, ACTUATOR_V *>, 5> actuatorValues(void);
 		json actuatorConfig(void);
 		string applyConfig(const json &config);
-		string actuatorCommand(const string &cmd, const json &j);
-		json actuatorReply(const json &j, const string &error);
+		string actuatorCommand(const string &cmd, const json &request);
+		json actuatorReply(const json &request, const string &error);
 
 		void setBitFlag(ACTUATOR_BF_SET bf);
 		void setLastCmdTime(void);
@@ -167,11 +167,11 @@ namespace kai
 		int m_id = 0;
 		float m_origin = 0;
 		int m_mode = 0;
-		ACTUATOR_V m_p; // pos
-		ACTUATOR_V m_s; // speed
-		ACTUATOR_V m_a; // accel
-		ACTUATOR_V m_b; // brake
-		ACTUATOR_V m_c; // current
+		ACTUATOR_V m_position; // pos
+		ACTUATOR_V m_speed; // speed
+		ACTUATOR_V m_acceleration; // accel
+		ACTUATOR_V m_brake; // brake
+		ACTUATOR_V m_current; // current
 
 		uint64_t m_tLastCmdNs = 0;
 		uint64_t m_tCmdTimeoutNs = kNsPerSec;

@@ -25,26 +25,26 @@ namespace kai
 		gsl_vector_free(m_gC);
 	}
 
-	bool PolyFit::init(int n, int nDeg)
+	bool PolyFit::init(int sampleCount, int nDeg)
 	{
-		m_n = n;
-		m_pY = new double[m_n];
+		m_nSamples = sampleCount;
+		m_pY = new double[m_nSamples];
 
 		m_nDeg = nDeg;
 		m_pPoly = new double[m_nDeg];
 
-		m_gX = gsl_matrix_alloc(m_n, m_nDeg);
-		m_gY = gsl_vector_alloc(m_n);
+		m_gX = gsl_matrix_alloc(m_nSamples, m_nDeg);
+		m_gY = gsl_vector_alloc(m_nSamples);
 		m_gC = gsl_vector_alloc(m_nDeg);
 		m_gCov = gsl_matrix_alloc(m_nDeg, m_nDeg);
-		m_gWS = gsl_multifit_linear_alloc(m_n, m_nDeg);
+		m_gWS = gsl_multifit_linear_alloc(m_nSamples, m_nDeg);
 
 		return true;
 	}
 
-	void PolyFit::x(int i, double y)
+	void PolyFit::setSample(int i, double y)
 	{
-		IF_(i >= m_n);
+		IF_(i >= m_nSamples);
 
 		m_pY[i] = y;
 	}
@@ -52,23 +52,23 @@ namespace kai
 	void PolyFit::fit(void)
 	{
 		double chisq;
-		int i;
-		int j;
+		int sampleIdx;
+		int degreeIdx;
 
-		for (i = 0; i < m_n; i++)
+		for (sampleIdx = 0; sampleIdx < m_nSamples; sampleIdx++)
 		{
-			for (j = 0; j < m_nDeg; j++)
+			for (degreeIdx = 0; degreeIdx < m_nDeg; degreeIdx++)
 			{
-				gsl_matrix_set(m_gX, i, j, std::pow(i, j));
+				gsl_matrix_set(m_gX, sampleIdx, degreeIdx, std::pow(sampleIdx, degreeIdx));
 			}
-			gsl_vector_set(m_gY, i, m_pY[i]);
+			gsl_vector_set(m_gY, sampleIdx, m_pY[sampleIdx]);
 		}
 
 		gsl_multifit_linear(m_gX, m_gY, m_gC, m_gCov, &chisq, m_gWS);
 
-		for (i = 0; i < m_nDeg; i++)
+		for (sampleIdx = 0; sampleIdx < m_nDeg; sampleIdx++)
 		{
-			m_pPoly[i] = gsl_vector_get(m_gC, i);
+			m_pPoly[sampleIdx] = gsl_vector_get(m_gC, sampleIdx);
 		}
 	}
 

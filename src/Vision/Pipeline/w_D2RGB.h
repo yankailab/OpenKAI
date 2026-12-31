@@ -24,7 +24,7 @@ namespace kai
 		virtual bool start(void) override;
 		virtual void draw(void *pMat);
 
-		virtual float d(const Vector4i &bb);
+		virtual float depth(const Vector4i &bb);
 
 	private:
 		void filter(void);

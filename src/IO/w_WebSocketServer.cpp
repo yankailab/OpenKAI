@@ -307,14 +307,14 @@ namespace kai
 	bool w_WebSocketServer::loadConfig(void)
 	{
 		IF_F(!this->w_IOBase::loadConfig());
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 
-		jKv(j, "wsMode", m_wsMode);
-		jKv(j, "host", m_host);
-		jKv(j, "port", m_port);
-		jKv(j, "tOutMs", m_tOutMs);
-		jKv(j, "nClientMax", m_nClientMax);
-		jKv(j, "bReadAllClients", m_bReadAllClients);
+		jKv(config, "wsMode", m_wsMode);
+		jKv(config, "host", m_host);
+		jKv(config, "port", m_port);
+		jKv(config, "tOutMs", m_tOutMs);
+		jKv(config, "nClientMax", m_nClientMax);
+		jKv(config, "bReadAllClients", m_bReadAllClients);
 
 		return true;
 	}
@@ -323,13 +323,13 @@ namespace kai
 	{
 		IF_F(!w_IOBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["wsMode"] = m_wsMode;
-		j["host"] = m_host;
-		j["port"] = m_port;
-		j["tOutMs"] = m_tOutMs;
-		j["nClientMax"] = m_nClientMax;
-		j["bReadAllClients"] = m_bReadAllClients;
+		json &config = *m_pJ;
+		config["wsMode"] = m_wsMode;
+		config["host"] = m_host;
+		config["port"] = m_port;
+		config["tOutMs"] = m_tOutMs;
+		config["nClientMax"] = m_nClientMax;
+		config["bReadAllClients"] = m_bReadAllClients;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -418,14 +418,14 @@ namespace kai
 		return m_vClient.size();
 	}
 
-	w_WebSocket *w_WebSocketServer::getClient(int i)
+	w_WebSocket *w_WebSocketServer::getClient(int idx)
 	{
 		std::lock_guard<std::mutex> lock(m_clientMutex);
-		if (i < 0 || static_cast<size_t>(i) >= m_vClient.size())
+		if (idx < 0 || static_cast<size_t>(idx) >= m_vClient.size())
 		{
 			return nullptr;
 		}
-		return m_vClient[i]->m_pWS;
+		return m_vClient[idx]->m_pWS;
 	}
 
 	bool w_WebSocketServer::sendPacket(uint64_t client, const BYTE_PACKET &bp)
@@ -496,17 +496,17 @@ namespace kai
 			return;
 		}
 
-		json j = json::object();
-		j["name"] = this->getName() + ".WS" + i2str(m_vClient.size());
-		j["class"] = "w_WebSocket";
-		j["thread"] = {{"fps", 1}};
+		json socketConfig = json::object();
+		socketConfig["name"] = this->getName() + ".WS" + i2str(m_vClient.size());
+		socketConfig["class"] = "w_WebSocket";
+		socketConfig["thread"] = {{"fps", 1}};
 
 		auto pClient = std::make_shared<WSClient>();
 		pClient->m_pJcfg = std::make_shared<JsonCfg>();
-		pClient->m_pJcfg->setJson(j);
+		pClient->m_pJcfg->setJson(socketConfig);
 		pClient->m_pWS = new w_WebSocket();
 		w_WebSocket *pWS = pClient->m_pWS;
-		pWS->setName(j["name"].get<string>());
+		pWS->setName(socketConfig["name"].get<string>());
 		pWS->setConfig(pClient->m_pJcfg.get(), pClient->m_pJcfg->getJson());
 		if (!pWS->loadConfig() || !pWS->link(m_pM))
 		{

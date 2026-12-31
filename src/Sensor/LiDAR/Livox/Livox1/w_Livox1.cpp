@@ -10,9 +10,9 @@ namespace kai
     {
         string ipString(uint32_t address)
         {
-            const auto *p = reinterpret_cast<const uint8_t *>(&address);
-            return std::to_string(p[0]) + "." + std::to_string(p[1]) + "." + std::to_string(p[2]) +
-                   "." + std::to_string(p[3]);
+            const auto *pData = reinterpret_cast<const uint8_t *>(&address);
+            return std::to_string(pData[0]) + "." + std::to_string(pData[1]) + "." + std::to_string(pData[2]) +
+                   "." + std::to_string(pData[3]);
         }
 
         bool readIP(const json &value, uint32_t &address)
@@ -303,10 +303,10 @@ namespace kai
                 }
             }
         }
-        catch (const std::exception &e)
+        catch (const std::exception &cause)
         {
             reply["bSuccess"] = false;
-            reply["error"] = e.what();
+            reply["error"] = cause.what();
         }
         endpoint->sendJson(reply);
     }
@@ -394,8 +394,8 @@ namespace kai
         // Reserve the unicast ports before the shared discovery listener.
         for (size_t order = 1; order <= opened.size(); ++order)
         {
-            const size_t i = order % opened.size();
-            const int fd = opened[i] =
+            const size_t iSocket = order % opened.size();
+            const int fd = opened[iSocket] =
                 socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
             if (fd < 0)
             {
@@ -411,9 +411,9 @@ namespace kai
             sockaddr_in address{};
             address.sin_family = AF_INET;
             // Legacy devices announce themselves by broadcast on UDP 55000.
-            address.sin_addr.s_addr = i == Broadcast ? INADDR_ANY : hostIP;
-            address.sin_port = htons(ports[i]);
-            if (i == Broadcast)
+            address.sin_addr.s_addr = iSocket == Broadcast ? INADDR_ANY : hostIP;
+            address.sin_port = htons(ports[iSocket]);
+            if (iSocket == Broadcast)
             {
                 // Broadcast discovery can be shared by multiple Livox instances;
                 // each instance filters by its configured LiDAR address and serial.
@@ -428,7 +428,7 @@ namespace kai
             if (bind(fd, reinterpret_cast<sockaddr *>(&address), sizeof(address)) < 0)
             {
                 error = "Livox bind " + ipString(address.sin_addr.s_addr) + ":" +
-                        std::to_string(ports[i]) + ": " + strerror(errno);
+                        std::to_string(ports[iSocket]) + ": " + strerror(errno);
                 return fail();
             }
         }
@@ -1172,12 +1172,12 @@ namespace kai
         const Isometry3f pose = m_pTf ? m_pTf->getPoseCombinedf() : Isometry3f::Identity();
         vector<GEOMETRY_POINT> points;
         points.reserve(livox1::pointCount(type) * echoes);
-        for (size_t i = 0; i < livox1::pointCount(type); ++i)
+        for (size_t pointIdx = 0; pointIdx < livox1::pointCount(type); ++pointIdx)
         {
             for (size_t echo = 0; echo < echoes; ++echo)
             {
                 livox1::Point raw;
-                if (!livox1::decodePoint(bytes + 18 + i * stride, type, echo, raw))
+                if (!livox1::decodePoint(bytes + 18 + pointIdx * stride, type, echo, raw))
                 {
                     continue;
                 }
@@ -1193,7 +1193,7 @@ namespace kai
                 point.m_vP = pose * position;
                 point.m_vC = m_bReflectivity ? Vector3f::Constant(raw.m_reflectivity / 255.0f)
                                              : m_vColorDefault;
-                point.m_tStamp = livox1::pointTime(stamp, m_lvxDevType, type, i * echoes + echo);
+                point.m_tStamp = livox1::pointTime(stamp, m_lvxDevType, type, pointIdx * echoes + echo);
                 points.push_back(point);
                 ++m_points;
             }

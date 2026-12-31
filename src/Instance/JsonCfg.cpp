@@ -22,9 +22,9 @@ namespace kai
 		return true;
 	}
 
-	bool JsonCfg::parseStr(const string &s)
+	bool JsonCfg::parseStr(const string &text)
 	{
-		string jStr = s;
+		string jStr = text;
 		delComment(&jStr);
 
 		m_json.clear();
@@ -33,31 +33,31 @@ namespace kai
 		{
 			m_json = json::parse(jStr);
 		}
-		catch (const json::parse_error &e)
+		catch (const json::parse_error &cause)
 		{
-			std::cerr << "Parse error: " << e.what() << "\n";
+			std::cerr << "Parse error: " << cause.what() << "\n";
 			return false;
 		}
 
 		return true;
 	}
 
-	void JsonCfg::setJson(const json &j)
+	void JsonCfg::setJson(const json &node)
 	{
-		m_json = j;
+		m_json = node;
 	}
 
 	bool JsonCfg::saveToFile(const string &fName)
 	{
-		string n = fName;
-		if (n.empty())
+		string fileName = fName;
+		if (fileName.empty())
 		{
-			n = m_name;
+			fileName = m_name;
 		}
-		IF_F(n.empty());
+		IF_F(fileName.empty());
 
 		string jStr = m_json.dump(m_nDumpSpace);
-		IF_F(!writeFile(n, jStr));
+		IF_F(!writeFile(fileName, jStr));
 
 		return true;
 	}

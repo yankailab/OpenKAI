@@ -62,9 +62,9 @@ namespace kai
 	bool w_PCMerge::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "rVoxel", m_rVoxel);
+		jKv(config, "rVoxel", m_rVoxel);
 		IF_Le_F(!std::isfinite(m_rVoxel) || m_rVoxel < 0.0f, "Invalid rVoxel");
 		return true;
 	}
@@ -73,8 +73,8 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["rVoxel"] = m_rVoxel;
+		json &config = *m_pJ;
+		config["rVoxel"] = m_rVoxel;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -90,16 +90,16 @@ namespace kai
 		    dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
 
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		string outputName;
-		jKv(j, "d_PCLFrameOut", outputName);
+		jKv(config, "d_PCLFrameOut", outputName);
 		m_pPCLout = dynamic_cast<d_PCLFrame *>(
 		    static_cast<d_DataObjBase *>(pM->findDataObject(outputName)));
 		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + outputName);
 
 		vector<string> names;
-		jKv(j, "d_PCLFrameVectorIn", names);
+		jKv(config, "d_PCLFrameVectorIn", names);
 		IF_Le_F(names.empty(), "d_PCLFrameVectorIn must contain at least one input");
 		m_vpPCLin.clear();
 		for (const string &name : names)

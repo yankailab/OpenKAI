@@ -16,13 +16,13 @@ namespace kai
 	bool w_DetectorBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		// model
-		jKv(j, "fModel", m_fModel);
-		jKv(j, "fWeight", m_fWeight);
-		jKv(j, "fMean", m_fMean);
-		jKv(j, "fClass", m_fClass);
+		jKv(config, "fModel", m_fModel);
+		jKv(config, "fWeight", m_fWeight);
+		jKv(config, "fMean", m_fMean);
+		jKv(config, "fClass", m_fClass);
 
 		// statistics
 		if (!m_fClass.empty())
@@ -41,7 +41,7 @@ namespace kai
 		}
 		else
 		{
-			jKv(j, "vClass", m_vClass);
+			jKv(config, "vClass", m_vClass);
 		}
 
 		return true;
@@ -51,12 +51,12 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["fModel"] = m_fModel;
-		j["fWeight"] = m_fWeight;
-		j["fMean"] = m_fMean;
-		j["fClass"] = m_fClass;
-		j["vClass"] = m_vClass;
+		json &config = *m_pJ;
+		config["fModel"] = m_fModel;
+		config["fWeight"] = m_fWeight;
+		config["fMean"] = m_fMean;
+		config["fClass"] = m_fClass;
+		config["vClass"] = m_vClass;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -65,20 +65,20 @@ namespace kai
 	bool w_DetectorBase::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
+		string instanceName;
 
-		n = "";
-		jKv(j, "d_RGBFrameIn", n);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(m_pRGBin == nullptr, "d_RGBFrameIn not found: " + n);
+		instanceName = "";
+		jKv(config, "d_RGBFrameIn", instanceName);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(m_pRGBin == nullptr, "d_RGBFrameIn not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_BBoxStreamOut", n);
+		instanceName = "";
+		jKv(config, "d_BBoxStreamOut", instanceName);
 		m_pBBout =
-		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(m_pBBout == nullptr, "d_BBoxStreamOut not found: " + n);
+		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(m_pBBout == nullptr, "d_BBoxStreamOut not found: " + instanceName);
 
 		return true;
 	}

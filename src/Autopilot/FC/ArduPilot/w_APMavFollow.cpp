@@ -23,43 +23,43 @@ namespace kai
 	bool w_APMavFollow::loadConfig(void)
 	{
 		IF_F(!this->w_APMavMove::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "iClass", m_iClass);
-		jKv<float>(j, "vPsp", m_vPsp);
+		jKv(config, "iClass", m_iClass);
+		jKv<float>(config, "vPsp", m_vPsp);
 
 		uint64_t tOutTargetNotFound;
-		if (jKv(j, "tOutTargetNotFound", tOutTargetNotFound))
+		if (jKv(config, "tOutTargetNotFound", tOutTargetNotFound))
 		{
 			m_tOutTargetNotFound.setTout(tOutTargetNotFound);
 		}
 		m_tOutTargetNotFound.reStart(0);
 
 		int nWmed = 0;
-		jKv(j, "nWmed", nWmed);
+		jKv(config, "nWmed", nWmed);
 		float kTpred = 0.0f;
-		jKv(j, "kTpred", kTpred);
+		jKv(config, "kTpred", kTpred);
 
 		IF_F(!m_fX.init(nWmed, kTpred));
 		IF_F(!m_fY.init(nWmed, kTpred));
 		IF_F(!m_fZ.init(nWmed, kTpred));
 		IF_F(!m_fH.init(nWmed, kTpred));
 
-		const json *pJm = jK(j, "mount");
+		const json *pJm = jK(config, "mount");
 		OPENKAI_RETURN_IF(!pJm || !pJm->is_object(), true);
 		const json &jm = *pJm;
 
 		jKv(jm, "bEnable", m_apMount.m_bEnable);
 
-		float p = 0;
-		float r = 0;
-		float y = 0;
-		jKv(jm, "pitch", p);
-		jKv(jm, "roll", r);
-		jKv(jm, "yaw", y);
-		m_apMount.m_control.input_a = p * 100; // pitch
-		m_apMount.m_control.input_b = r * 100; // roll
-		m_apMount.m_control.input_c = y * 100; // yaw
+		float pitch = 0;
+		float roll = 0;
+		float yaw = 0;
+		jKv(jm, "pitch", pitch);
+		jKv(jm, "roll", roll);
+		jKv(jm, "yaw", yaw);
+		m_apMount.m_control.input_a = pitch * 100; // pitch
+		m_apMount.m_control.input_b = roll * 100; // roll
+		m_apMount.m_control.input_c = yaw * 100; // yaw
 		m_apMount.m_control.save_position = 0;
 
 		jKv(jm, "stabPitch", m_apMount.m_config.stab_pitch);
@@ -74,14 +74,14 @@ namespace kai
 	{
 		IF_F(!w_APMavMove::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["iClass"] = m_iClass;
-		j["vPsp"] = {m_vPsp[0], m_vPsp[1], m_vPsp[2], m_vPsp[3]};
-		j["tOutTargetNotFound"] = m_tOutTargetNotFound.m_tOut;
-		j["nWmed"] = m_fX.m_nWmed;
-		j["kTpred"] = m_fX.m_kTpred;
+		json &config = *m_pJ;
+		config["iClass"] = m_iClass;
+		config["vPsp"] = {m_vPsp[0], m_vPsp[1], m_vPsp[2], m_vPsp[3]};
+		config["tOutTargetNotFound"] = m_tOutTargetNotFound.m_tOut;
+		config["nWmed"] = m_fX.m_nWmed;
+		config["kTpred"] = m_fX.m_kTpred;
 
-		json &mount = j["mount"];
+		json &mount = config["mount"];
 		if (!mount.is_object())
 		{
 			mount = json::object();
@@ -102,41 +102,41 @@ namespace kai
 	bool w_APMavFollow::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_APMavMove::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
+		string instanceName;
 
-		n = "";
-		jKv(j, "pidPitch", n);
-		m_pPitch = static_cast<PID *>(pM->findModule(n));
+		instanceName = "";
+		jKv(config, "pidPitch", instanceName);
+		m_pPitch = static_cast<PID *>(pM->findModule(instanceName));
 
-		n = "";
-		jKv(j, "pidRoll", n);
-		m_pRoll = static_cast<PID *>(pM->findModule(n));
+		instanceName = "";
+		jKv(config, "pidRoll", instanceName);
+		m_pRoll = static_cast<PID *>(pM->findModule(instanceName));
 
-		n = "";
-		jKv(j, "pidAlt", n);
-		m_pAlt = static_cast<PID *>(pM->findModule(n));
+		instanceName = "";
+		jKv(config, "pidAlt", instanceName);
+		m_pAlt = static_cast<PID *>(pM->findModule(instanceName));
 
-		n = "";
-		jKv(j, "pidYaw", n);
-		m_pYaw = static_cast<PID *>(pM->findModule(n));
+		instanceName = "";
+		jKv(config, "pidYaw", instanceName);
+		m_pYaw = static_cast<PID *>(pM->findModule(instanceName));
 
-		n = "";
-		jKv(j, "w_TrackerBase", n);
-		m_pTracker = dynamic_cast<w_TrackerBase *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
-		IF_Le_F(!n.empty() && !m_pTracker, "w_TrackerBase not found: " + n);
+		instanceName = "";
+		jKv(config, "w_TrackerBase", instanceName);
+		m_pTracker = dynamic_cast<w_TrackerBase *>(static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pTracker, "w_TrackerBase not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_BBoxStreamIn", n);
-		m_pBBin = dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(m_pBBin == nullptr, "d_BBoxStreamIn not found: " + n);
+		instanceName = "";
+		jKv(config, "d_BBoxStreamIn", instanceName);
+		m_pBBin = dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(m_pBBin == nullptr, "d_BBoxStreamIn not found: " + instanceName);
 
-		n = "";
-		jKv(j, "d_BBoxStreamTrackIn", n);
+		instanceName = "";
+		jKv(config, "d_BBoxStreamTrackIn", instanceName);
 		m_pBBTrackin =
-		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F((m_pTracker || !n.empty()) && !m_pBBTrackin, "d_BBoxStreamTrackIn not found: " + n);
+		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F((m_pTracker || !instanceName.empty()) && !m_pBBTrackin, "d_BBoxStreamTrackIn not found: " + instanceName);
 		IF_Le_F(m_pTracker && m_pBBTrackin == m_pBBin,
 		        "Detection and tracking BBoxStreams must be distinct");
 
@@ -200,8 +200,8 @@ namespace kai
 		pC->addMsg("vTbb     = (" + f2str(m_vTargetBB.x()) + ", " + f2str(m_vTargetBB.y()) + ", " +
 		               f2str(m_vTargetBB.z()) + ", " + f2str(m_vTargetBB.w()) + ")",
 		           1);
-		Vector2f c = ((m_vTargetBB.head<2>() + m_vTargetBB.tail<2>()) / 2);
-		pC->addMsg("vTcenter = (" + f2str(c.x()) + ", " + f2str(c.y()) + ")", 1);
+		Vector2f center = ((m_vTargetBB.head<2>() + m_vTargetBB.tail<2>()) / 2);
+		pC->addMsg("vTcenter = (" + f2str(center.x()) + ", " + f2str(center.y()) + ")", 1);
 		pC->addMsg("vTsize   = (" + f2str((m_vTargetBB.z() - m_vTargetBB.x())) + ", " +
 		               f2str((m_vTargetBB.w() - m_vTargetBB.y())) + ")",
 		           1);
@@ -230,8 +230,8 @@ namespace kai
 		IF_(pM->empty());
 		IF_(!m_bTarget);
 
-		Rect r = bb2Rect(bbScale(m_vTargetBB, pM->cols, pM->rows));
-		rectangle(*pM, r, Scalar(255, 0, 0), 3);
+		Rect rect = bb2Rect(bbScale(m_vTargetBB, pM->cols, pM->rows));
+		rectangle(*pM, rect, Scalar(255, 0, 0), 3);
 #endif
 	}
 

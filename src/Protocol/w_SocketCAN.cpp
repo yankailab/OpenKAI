@@ -22,18 +22,18 @@ namespace kai
 		stop();
 		close();
 		IF_F(!w_ModuleBase::loadConfig());
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 
-		if (!j.contains("threadR"))
+		if (!config.contains("threadR"))
 		{
-			j["threadR"] = {{"fps", m_pT->getTargetFPS()}};
+			config["threadR"] = {{"fps", m_pT->getTargetFPS()}};
 		}
 		DEL(m_pTr);
-		m_pTr = createThread(jK(j, "threadR"), "threadR");
+		m_pTr = createThread(jK(config, "threadR"), "threadR");
 		NULL_F(m_pTr);
 
-		jKv(j, "ifName", m_ifName);
-		jKv(j, "nErrReconnect", m_nErrReconnect);
+		jKv(config, "ifName", m_ifName);
+		jKv(config, "nErrReconnect", m_nErrReconnect);
 		return true;
 	}
 
@@ -42,9 +42,9 @@ namespace kai
 		IF_F(!w_ModuleBase::saveConfig(false));
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
-		json &j = *m_pJ;
-		j["ifName"] = m_ifName;
-		j["nErrReconnect"] = m_nErrReconnect;
+		json &config = *m_pJ;
+		config["ifName"] = m_ifName;
+		config["nErrReconnect"] = m_nErrReconnect;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -53,19 +53,19 @@ namespace kai
 	bool w_SocketCAN::link(InstanceMgr *pM)
 	{
 		IF_F(!w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
-		string n;
+		const json &config = *m_pJ;
+		string instanceName;
 
-		jKv(j, "d_CANFrameStreamIn", n);
+		jKv(config, "d_CANFrameStreamIn", instanceName);
 		m_pCANFramein =
-		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pCANFramein, "d_CANFrameStreamIn not found: " + n);
+		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pCANFramein, "d_CANFrameStreamIn not found: " + instanceName);
 
-		n.clear();
-		jKv(j, "d_CANFrameStreamOut", n);
+		instanceName.clear();
+		jKv(config, "d_CANFrameStreamOut", instanceName);
 		m_pCANFrameout =
-		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pCANFrameout, "d_CANFrameStreamOut not found: " + n);
+		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pCANFrameout, "d_CANFrameStreamOut not found: " + instanceName);
 		IF_Le_F(!m_pCANFramein && !m_pCANFrameout,
 		        "d_CANFrameStreamIn or d_CANFrameStreamOut is required");
 
@@ -234,28 +234,28 @@ namespace kai
 		bool bSent = false;
 		while (m_iFrameIn < m_vFrameIn.size())
 		{
-			const CAN_FRAME &f = m_vFrameIn[m_iFrameIn];
-			const uint32_t idMask = f.m_bExtended ? CAN_EFF_MASK : CAN_SFF_MASK;
-			if (f.m_nData > CAN_MAX_DLEN || f.m_id > idMask)
+			const CAN_FRAME &frame = m_vFrameIn[m_iFrameIn];
+			const uint32_t idMask = frame.m_bExtended ? CAN_EFF_MASK : CAN_SFF_MASK;
+			if (frame.m_nData > CAN_MAX_DLEN || frame.m_id > idMask)
 			{
 				LOG_E("Invalid classical CAN frame");
-				m_tLastCANFrameIn = std::max(m_tLastCANFrameIn, f.m_tStamp);
+				m_tLastCANFrameIn = std::max(m_tLastCANFrameIn, frame.m_tStamp);
 				++m_iFrameIn;
 				continue;
 			}
 
 			can_frame canF{};
-			canF.can_id = f.m_id;
-			if (f.m_bExtended)
+			canF.can_id = frame.m_id;
+			if (frame.m_bExtended)
 			{
 				canF.can_id |= CAN_EFF_FLAG;
 			}
-			if (f.m_bRTR)
+			if (frame.m_bRTR)
 			{
 				canF.can_id |= CAN_RTR_FLAG;
 			}
-			canF.len = f.m_nData;
-			memcpy(canF.data, f.m_pData, f.m_nData);
+			canF.len = frame.m_nData;
+			memcpy(canF.data, frame.m_pData, frame.m_nData);
 
 			{
 				std::shared_lock lock(m_connectionMutex);
@@ -273,7 +273,7 @@ namespace kai
 				}
 			}
 
-			m_tLastCANFrameIn = std::max(m_tLastCANFrameIn, f.m_tStamp);
+			m_tLastCANFrameIn = std::max(m_tLastCANFrameIn, frame.m_tStamp);
 			++m_iFrameIn;
 			bSent = true;
 		}
@@ -300,15 +300,15 @@ namespace kai
 		}
 
 		IF_F(canF.len > CAN_MAX_DLEN || (canF.can_id & CAN_ERR_FLAG));
-		CAN_FRAME f;
-		f.m_bExtended = (canF.can_id & CAN_EFF_FLAG) != 0;
-		f.m_bRTR = (canF.can_id & CAN_RTR_FLAG) != 0;
-		f.m_id = canF.can_id & (f.m_bExtended ? CAN_EFF_MASK : CAN_SFF_MASK);
-		f.m_nData = canF.len;
-		memcpy(f.m_pData, canF.data, canF.len);
-		f.m_tStamp = std::max(getTns(), m_tLastCANFrameOut + 1);
-		m_tLastCANFrameOut = f.m_tStamp;
-		m_pCANFrameout->add({f}, f.m_tStamp);
+		CAN_FRAME frame;
+		frame.m_bExtended = (canF.can_id & CAN_EFF_FLAG) != 0;
+		frame.m_bRTR = (canF.can_id & CAN_RTR_FLAG) != 0;
+		frame.m_id = canF.can_id & (frame.m_bExtended ? CAN_EFF_MASK : CAN_SFF_MASK);
+		frame.m_nData = canF.len;
+		memcpy(frame.m_pData, canF.data, canF.len);
+		frame.m_tStamp = std::max(getTns(), m_tLastCANFrameOut + 1);
+		m_tLastCANFrameOut = frame.m_tStamp;
+		m_pCANFrameout->add({frame}, frame.m_tStamp);
 		++m_nFrameRecv;
 		return true;
 	}

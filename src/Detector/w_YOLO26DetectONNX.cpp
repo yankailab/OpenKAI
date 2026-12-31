@@ -66,16 +66,16 @@ namespace kai
 	bool w_YOLO26DetectONNX::loadConfig(void)
 	{
 		IF_F(!this->w_DetectorBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "confidence", m_confidence);
-		jKv(j, "score", m_score);
-		jKv(j, "nms", m_nms);
-		jKv(j, "bLetterBoxForSquare", m_bLetterBoxForSquare);
-		jKv<int>(j, "vModelInputSize", m_vModelInputSize);
-		jKv(j, "bSwapRB", m_bSwapRB);
-		jKv(j, "scale", m_scale);
-		jKv(j, "nThread", m_nThread);
+		jKv(config, "confidence", m_confidence);
+		jKv(config, "score", m_score);
+		jKv(config, "nms", m_nms);
+		jKv(config, "bLetterBoxForSquare", m_bLetterBoxForSquare);
+		jKv<int>(config, "vModelInputSize", m_vModelInputSize);
+		jKv(config, "bSwapRB", m_bSwapRB);
+		jKv(config, "scale", m_scale);
+		jKv(config, "nThread", m_nThread);
 
 		IF_F(!loadModel());
 
@@ -86,15 +86,15 @@ namespace kai
 	{
 		IF_F(!w_DetectorBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["confidence"] = m_confidence;
-		j["score"] = m_score;
-		j["nms"] = m_nms;
-		j["bLetterBoxForSquare"] = m_bLetterBoxForSquare;
-		j["vModelInputSize"] = {m_vModelInputSize.x(), m_vModelInputSize.y()};
-		j["bSwapRB"] = m_bSwapRB;
-		j["scale"] = m_scale;
-		j["nThread"] = m_nThread;
+		json &config = *m_pJ;
+		config["confidence"] = m_confidence;
+		config["score"] = m_score;
+		config["nms"] = m_nms;
+		config["bLetterBoxForSquare"] = m_bLetterBoxForSquare;
+		config["vModelInputSize"] = {m_vModelInputSize.x(), m_vModelInputSize.y()};
+		config["bSwapRB"] = m_bSwapRB;
+		config["scale"] = m_scale;
+		config["nThread"] = m_nThread;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -136,9 +136,9 @@ namespace kai
 			m_inputName = inputName.get();
 			m_outputName = outputName.get();
 		}
-		catch (const Ort::Exception &e)
+		catch (const Ort::Exception &cause)
 		{
-			LOG_E("ONNX Runtime load failed: " + string(e.what()));
+			LOG_E("ONNX Runtime load failed: " + string(cause.what()));
 			return false;
 		}
 
@@ -199,9 +199,9 @@ namespace kai
 				parseOneToMany(pData, vShape, mIn, vBB);
 			}
 		}
-		catch (const Ort::Exception &e)
+		catch (const Ort::Exception &cause)
 		{
-			LOG_E("ONNX Runtime inference failed: " + string(e.what()));
+			LOG_E("ONNX Runtime inference failed: " + string(cause.what()));
 			return;
 		}
 
@@ -249,9 +249,9 @@ namespace kai
 		float kx = static_cast<float>(mIn.cols) / static_cast<float>(m_vModelInputSize.x());
 		float ky = static_cast<float>(mIn.rows) / static_cast<float>(m_vModelInputSize.y());
 
-		for (int i = 0; i < vShape[1]; i++)
+		for (int predictionIdx = 0; predictionIdx < vShape[1]; predictionIdx++)
 		{
-			float *pD = pData + i * vShape[2];
+			float *pD = pData + predictionIdx * vShape[2];
 			float confidence = pD[4];
 			IF_CONT(confidence < m_confidence);
 
@@ -316,19 +316,19 @@ namespace kai
 		vector<float> vConfidence;
 		vector<cv::Rect> vBox;
 
-		for (int i = 0; i < nPrediction; i++)
+		for (int predictionIdx = 0; predictionIdx < nPrediction; predictionIdx++)
 		{
-			float x = bChannelFirst ? pData[i] : pData[i * nDimension];
-			float y = bChannelFirst ? pData[nPrediction + i] : pData[i * nDimension + 1];
-			float w = bChannelFirst ? pData[2 * nPrediction + i] : pData[i * nDimension + 2];
-			float h = bChannelFirst ? pData[3 * nPrediction + i] : pData[i * nDimension + 3];
+			float centerX = bChannelFirst ? pData[predictionIdx] : pData[predictionIdx * nDimension];
+			float centerY = bChannelFirst ? pData[nPrediction + predictionIdx] : pData[predictionIdx * nDimension + 1];
+			float boxWidth = bChannelFirst ? pData[2 * nPrediction + predictionIdx] : pData[predictionIdx * nDimension + 2];
+			float boxHeight = bChannelFirst ? pData[3 * nPrediction + predictionIdx] : pData[predictionIdx * nDimension + 3];
 
 			int iClass = -1;
 			float maxClassScore = 0.0;
 			for (int j = 0; j < nClass; j++)
 			{
-				float score = bChannelFirst ? pData[(j + 4) * nPrediction + i]
-				                            : pData[i * nDimension + 4 + j];
+				float score = bChannelFirst ? pData[(j + 4) * nPrediction + predictionIdx]
+				                            : pData[predictionIdx * nDimension + 4 + j];
 				if (score > maxClassScore)
 				{
 					maxClassScore = score;
@@ -339,10 +339,10 @@ namespace kai
 			if (maxClassScore > m_score && iClass >= 0 &&
 			    iClass < static_cast<int>(m_vClass.size()))
 			{
-				int left = static_cast<int>((x - 0.5 * w) * kx);
-				int top = static_cast<int>((y - 0.5 * h) * ky);
-				int width = static_cast<int>(w * kx);
-				int height = static_cast<int>(h * ky);
+				int left = static_cast<int>((centerX - 0.5 * boxWidth) * kx);
+				int top = static_cast<int>((centerY - 0.5 * boxHeight) * ky);
+				int width = static_cast<int>(boxWidth * kx);
+				int height = static_cast<int>(boxHeight * ky);
 
 				vConfidence.push_back(maxClassScore);
 				vClassID.push_back(iClass);
@@ -353,15 +353,15 @@ namespace kai
 		vector<int> nmsResult;
 		cv::dnn::NMSBoxes(vBox, vConfidence, m_score, m_nms, nmsResult);
 
-		for (unsigned long i = 0; i < nmsResult.size(); i++)
+		for (unsigned long resultIdx = 0; resultIdx < nmsResult.size(); resultIdx++)
 		{
-			int idx = nmsResult[i];
+			int idx = nmsResult[resultIdx];
 
-			const cv::Rect &r = vBox[idx];
+			const cv::Rect &rect = vBox[idx];
 			BBOX_OBJ bb;
 			bb.setType(obj_bbox);
-			bb.setPos(Vector3f(r.x, r.y, 0));
-			bb.setDim(Vector3f(r.width, r.height, 0));
+			bb.setPos(Vector3f(rect.x, rect.y, 0));
+			bb.setDim(Vector3f(rect.width, rect.height, 0));
 			bb.addClass(vClassID[idx], m_vClass[vClassID[idx]],
 			            static_cast<int8_t>(
 			                std::max(0.0f, std::min(1.0f, vConfidence[idx])) * 100.0f + 0.5f));

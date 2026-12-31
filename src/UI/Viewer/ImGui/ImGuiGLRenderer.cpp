@@ -59,22 +59,22 @@ namespace kai
 		m_vLineUpload.reserve((nL > cellEdges ? nL - cellEdges : 0) * 2);
 		m_vCellUpload.reserve(cellEdges * 2);
 
-		for (const IMGUI_VIEWER_OBJ &g : vGO)
+		for (const IMGUI_VIEWER_OBJ &geometry : vGO)
 		{
-			if (!g.lines().empty())
+			if (!geometry.lines().empty())
 			{
-				float linePx = std::max(1.0f, g.m_matLineWidth);
-				DRAW_BATCH b;
-				b.m_first = static_cast<int>(m_vLineUpload.size());
-				b.m_renderPx = linePx;
-				m_vLineBatch.push_back(b);
+				float linePx = std::max(1.0f, geometry.m_matLineWidth);
+				DRAW_BATCH batch;
+				batch.m_first = static_cast<int>(m_vLineUpload.size());
+				batch.m_renderPx = linePx;
+				m_vLineBatch.push_back(batch);
 
 				DRAW_CMD cmd;
 				cmd.m_bLine = true;
 				cmd.m_iBatch = static_cast<int>(m_vLineBatch.size()) - 1;
 				m_vDrawCmd.push_back(cmd);
 
-				for (const IMGUI_VIEWER_LINE &l : g.lines())
+				for (const IMGUI_VIEWER_LINE &l : geometry.lines())
 				{
 					m_vLineUpload.push_back({l.m_vA.x(), l.m_vA.y(), l.m_vA.z(),
 											  l.m_vC.x(), l.m_vC.y(), l.m_vC.z()});
@@ -84,47 +84,47 @@ namespace kai
 				}
 			}
 
-			if (!g.m_vBox.empty())
+			if (!geometry.m_vBox.empty())
 			{
 				const float alpha =
-				    std::clamp(std::isfinite(g.m_matCol.w()) ? g.m_matCol.w() : 1.f, 0.f, 1.f);
+				    std::clamp(std::isfinite(geometry.m_matCol.w()) ? geometry.m_matCol.w() : 1.f, 0.f, 1.f);
 				DRAW_BATCH batch;
 				batch.m_first = static_cast<int>(m_vCellUpload.size());
-				batch.m_renderPx = std::max(1.0f, g.m_matLineWidth);
+				batch.m_renderPx = std::max(1.0f, geometry.m_matLineWidth);
 				m_vCellBatch.push_back(batch);
 				DRAW_CMD cmd;
 				cmd.m_bLine = true;
 				cmd.m_bCell = true;
 				cmd.m_iBatch = static_cast<int>(m_vCellBatch.size()) - 1;
 				m_vDrawCmd.push_back(cmd);
-				for (const auto &box : g.m_vBox)
+				for (const auto &box : geometry.m_vBox)
 				{
 					box.forEachEdge(
-					    [this, &box, &alpha](const Vector3f &a, const Vector3f &b)
+					    [this, &box, &alpha](const Vector3f &from, const Vector3f &to)
 					    {
-						    m_vCellUpload.push_back({a.x(), a.y(), a.z(), box.m_vC.x(),
+						    m_vCellUpload.push_back({from.x(), from.y(), from.z(), box.m_vC.x(),
 						        box.m_vC.y(), box.m_vC.z(), alpha * box.m_vC.w()});
-						    m_vCellUpload.push_back({b.x(), b.y(), b.z(), box.m_vC.x(),
+						    m_vCellUpload.push_back({to.x(), to.y(), to.z(), box.m_vC.x(),
 						        box.m_vC.y(), box.m_vC.z(), alpha * box.m_vC.w()});
 						    m_vCellBatch.back().m_count += 2;
 					    });
 				}
 			}
 
-			if (!g.points().empty())
+			if (!geometry.points().empty())
 			{
-				float pointPx = std::max(1.0f, g.m_matPointSize);
-				DRAW_BATCH b;
-				b.m_first = static_cast<int>(m_vPointUpload.size());
-				b.m_renderPx = pointPx;
-				m_vPointBatch.push_back(b);
+				float pointPx = std::max(1.0f, geometry.m_matPointSize);
+				DRAW_BATCH batch;
+				batch.m_first = static_cast<int>(m_vPointUpload.size());
+				batch.m_renderPx = pointPx;
+				m_vPointBatch.push_back(batch);
 
 				DRAW_CMD cmd;
 				cmd.m_bLine = false;
 				cmd.m_iBatch = static_cast<int>(m_vPointBatch.size()) - 1;
 				m_vDrawCmd.push_back(cmd);
 
-				for (const IMGUI_VIEWER_POINT &p : g.points())
+				for (const IMGUI_VIEWER_POINT &p : geometry.points())
 				{
 					m_vPointUpload.push_back({p.m_vP.x(), p.m_vP.y(), p.m_vP.z(),
 											   p.m_vC.x(), p.m_vC.y(), p.m_vC.z()});
@@ -210,36 +210,36 @@ namespace kai
 		int fbH = static_cast<int>(pDrawData->DisplaySize.y * fbScale.y);
 		OPENKAI_RETURN_IF(fbW <= 0 || fbH <= 0, true);
 
-		int x = static_cast<int>((frame.m_vCanvasPos.x() - pDrawData->DisplayPos.x) * fbScale.x);
+		int viewportX = static_cast<int>((frame.m_vCanvasPos.x() - pDrawData->DisplayPos.x) * fbScale.x);
 		int yTop = static_cast<int>((frame.m_vCanvasPos.y() - pDrawData->DisplayPos.y) * fbScale.y);
-		int w = static_cast<int>(frame.m_vCanvasSize.x() * fbScale.x);
-		int h = static_cast<int>(frame.m_vCanvasSize.y() * fbScale.y);
-		OPENKAI_RETURN_IF(w <= 0 || h <= 0, true);
+		int width = static_cast<int>(frame.m_vCanvasSize.x() * fbScale.x);
+		int height = static_cast<int>(frame.m_vCanvasSize.y() * fbScale.y);
+		OPENKAI_RETURN_IF(width <= 0 || height <= 0, true);
 
-		if (x < 0)
+		if (viewportX < 0)
 		{
-			w += x;
-			x = 0;
+			width += viewportX;
+			viewportX = 0;
 		}
 		if (yTop < 0)
 		{
-			h += yTop;
+			height += yTop;
 			yTop = 0;
 		}
-		if (x + w > fbW)
+		if (viewportX + width > fbW)
 		{
-			w = fbW - x;
+			width = fbW - viewportX;
 		}
-		if (yTop + h > fbH)
+		if (yTop + height > fbH)
 		{
-			h = fbH - yTop;
+			height = fbH - yTop;
 		}
-		OPENKAI_RETURN_IF(w <= 0 || h <= 0, true);
+		OPENKAI_RETURN_IF(width <= 0 || height <= 0, true);
 
-		int y = fbH - yTop - h;
+		int viewportY = fbH - yTop - height;
 
-		glViewport(x, y, w, h);
-		glScissor(x, y, w, h);
+		glViewport(viewportX, viewportY, width, height);
+		glScissor(viewportX, viewportY, width, height);
 		glEnable(GL_SCISSOR_TEST);
 		glDisable(GL_DEPTH_TEST);
 		glDisable(GL_CULL_FACE);
@@ -264,8 +264,8 @@ namespace kai
 				IF_CONT(cmd.m_iBatch < 0 || cmd.m_iBatch >= static_cast<int>(batches.size()));
 				IF_CONT((cmd.m_bCell ? m_nCellVertices : m_nLines) <= 0 || vao == 0);
 
-				const DRAW_BATCH &b = batches[cmd.m_iBatch];
-				IF_CONT(b.m_count <= 0);
+				const DRAW_BATCH &batch = batches[cmd.m_iBatch];
+				IF_CONT(batch.m_count <= 0);
 
 				if (boundVAO != vao)
 				{
@@ -280,16 +280,16 @@ namespace kai
 
 				glUniform1i(m_locRoundPoints, 0);
 				glUniform1f(m_locPointScale, 1.0f);
-				glLineWidth(std::max(1.0f, b.m_renderPx * frame.m_lineScale * fbPointScale));
-				glDrawArrays(GL_LINES, b.m_first, b.m_count);
+				glLineWidth(std::max(1.0f, batch.m_renderPx * frame.m_lineScale * fbPointScale));
+				glDrawArrays(GL_LINES, batch.m_first, batch.m_count);
 			}
 			else
 			{
 				IF_CONT(cmd.m_iBatch < 0 || cmd.m_iBatch >= static_cast<int>(m_vPointBatch.size()));
 				IF_CONT(m_nPoints <= 0 || m_vaoP == 0);
 
-				const DRAW_BATCH &b = m_vPointBatch[cmd.m_iBatch];
-				IF_CONT(b.m_count <= 0);
+				const DRAW_BATCH &batch = m_vPointBatch[cmd.m_iBatch];
+				IF_CONT(batch.m_count <= 0);
 
 				if (boundVAO != m_vaoP)
 				{
@@ -303,8 +303,8 @@ namespace kai
 
 				glUniform1i(m_locRoundPoints, 1);
 				glUniform1f(m_locPointScale,
-				            std::max(1.0f, b.m_renderPx * frame.m_pointScale * fbPointScale));
-				glDrawArrays(GL_POINTS, b.m_first, b.m_count);
+				            std::max(1.0f, batch.m_renderPx * frame.m_pointScale * fbPointScale));
+				glDrawArrays(GL_POINTS, batch.m_first, batch.m_count);
 			}
 		}
 
@@ -611,17 +611,17 @@ namespace kai
 		}
 
 		float fov = std::clamp(frame.m_camProj.m_fov, 10.0f, 140.0f) * kPI / 180.0f;
-		float l = frame.m_camProj.m_vLR.x();
-		float r = frame.m_camProj.m_vLR.y();
-		float b = frame.m_camProj.m_vBT.x();
-		float t = frame.m_camProj.m_vBT.y();
-		if (std::fabs(r - l) <= 1e-6)
+		float left = frame.m_camProj.m_vLR.x();
+		float right = frame.m_camProj.m_vLR.y();
+		float bottom = frame.m_camProj.m_vBT.x();
+		float top = frame.m_camProj.m_vBT.y();
+		if (std::fabs(right - left) <= 1e-6)
 		{
-			r = l + 1.0f;
+			right = left + 1.0f;
 		}
-		if (std::fabs(t - b) <= 1e-6)
+		if (std::fabs(top - bottom) <= 1e-6)
 		{
-			t = b + 1.0f;
+			top = bottom + 1.0f;
 		}
 
 		glUniform3f(m_locEye, frame.m_camPose.m_vEye.x(), frame.m_camPose.m_vEye.y(),
@@ -635,7 +635,7 @@ namespace kai
 		glUniform1f(m_locFovRad, fov);
 		glUniform1f(m_locNear, zNear);
 		glUniform1f(m_locFar, zFar);
-		glUniform4f(m_locOrtho, l, r, b, t);
+		glUniform4f(m_locOrtho, left, right, bottom, top);
 	}
 #else
 	void ImGuiGLRenderer::release(void)

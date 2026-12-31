@@ -612,9 +612,9 @@ namespace
         std::deque<d_IMUStream::IMU_DATA> acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 1 && acc.size() == 1);
-        assert(gyro[0].m_t == stamp && acc[0].m_t == stamp);
-        assert(std::abs(gyro[0].m_v.y() + 0.2f) < 1e-5f);
-        assert(std::abs(acc[0].m_v.z() - 9.80665f) < 1e-5f);
+        assert(gyro[0].m_tCaptureNs == stamp && acc[0].m_tCaptureNs == stamp);
+        assert(std::abs(gyro[0].m_value.y() + 0.2f) < 1e-5f);
+        assert(std::abs(acc[0].m_value.z() - 9.80665f) < 1e-5f);
         assert(!Access::preview(driver).at("previewEnabled").get<bool>());
         for (unsigned i = 0; i < 3; ++i)
         {

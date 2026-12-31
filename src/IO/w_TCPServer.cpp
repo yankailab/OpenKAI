@@ -30,11 +30,11 @@ namespace kai
 	bool w_TCPServer::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "port", m_listenPort);
-		jKv(j, "nListen", m_nListen);
-		jKv(j, "nSocket", m_nSocket);
+		jKv(config, "port", m_listenPort);
+		jKv(config, "nListen", m_nListen);
+		jKv(config, "nSocket", m_nSocket);
 
 		return true;
 	}
@@ -43,10 +43,10 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["port"] = m_listenPort;
-		j["nListen"] = m_nListen;
-		j["nSocket"] = m_nSocket;
+		json &config = *m_pJ;
+		config["port"] = m_listenPort;
+		config["nListen"] = m_nListen;
+		config["nSocket"] = m_nSocket;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -133,10 +133,10 @@ namespace kai
 
 		int socketNew;
 		struct sockaddr_in clientAddr;
-		int c = sizeof(struct sockaddr_in);
+		int addrLen = sizeof(struct sockaddr_in);
 
 		while ((socketNew = accept(m_socket, reinterpret_cast<struct sockaddr *>(&clientAddr),
-		                           reinterpret_cast<socklen_t *>(&c))) >= 0)
+		                           reinterpret_cast<socklen_t *>(&addrLen))) >= 0)
 		{
 			cleanupClient();
 			IF_CONT(m_lClient.size() >= m_nSocket);

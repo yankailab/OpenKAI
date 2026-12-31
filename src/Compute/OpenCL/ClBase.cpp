@@ -18,10 +18,10 @@ namespace kai
     bool ClBase::loadConfig(void)
     {
         IF_F(!this->Base::loadConfig());
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        jKv(j, "fKernel", m_fKernel);
-        jKv(j, "buildOpt", m_buildOpt);
+        jKv(config, "fKernel", m_fKernel);
+        jKv(config, "buildOpt", m_buildOpt);
 
         IF_F(!setupCL());
         IF_F(!setupKernel());
@@ -33,9 +33,9 @@ namespace kai
     {
         IF_F(!Base::saveConfig(false));
 
-        json &j = *m_pJ;
-        j["fKernel"] = m_fKernel;
-        j["buildOpt"] = m_buildOpt;
+        json &config = *m_pJ;
+        config["fKernel"] = m_fKernel;
+        config["buildOpt"] = m_buildOpt;
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
@@ -71,12 +71,12 @@ namespace kai
         cl_uint value;
         size_t sizes[3];
         cl_ulong ulvalue;
-        for (int i = 0; i < platformNumber; i++)
+        for (int platformIdx = 0; platformIdx < platformNumber; platformIdx++)
         {
-            sprintf(str, "platform idx : %d\n", i);
+            sprintf(str, "platform idx : %d\n", platformIdx);
             LOG_I(str);
 
-            cl_platform_id platform = platformIds[i];
+            cl_platform_id platform = platformIds[platformIdx];
             clGetPlatformInfo(platform, CL_PLATFORM_VENDOR, 256, string, nullptr);
             sprintf(str, "platform vendor : %s\n", string);
             LOG_I(str);
@@ -92,12 +92,12 @@ namespace kai
             cl_uint deviceNumber = 0;
             cl_device_id deviceIds[8];
             clGetDeviceIDs(platform, CL_DEVICE_TYPE_ALL, 8, deviceIds, &deviceNumber);
-            for (int j = 0; j < deviceNumber; j++)
+            for (int deviceIdx = 0; deviceIdx < deviceNumber; deviceIdx++)
             {
-                sprintf(str, "	device idx : %d\n", j);
+                sprintf(str, "	device idx : %d\n", deviceIdx);
                 LOG_I(str);
 
-                cl_device_id device = deviceIds[j];
+                cl_device_id device = deviceIds[deviceIdx];
                 clGetDeviceInfo(device, CL_DEVICE_NAME, 256, string, nullptr);
                 sprintf(str, "	device name : %s\n", string);
                 LOG_I(str);
@@ -153,19 +153,19 @@ namespace kai
     bool ClBase::setupCL(void)
     {
         cl_platform_id platform;
-        cl_int r;
+        cl_int result;
 
-        r = clGetPlatformIDs(1, &platform, nullptr);
-        IF_F(r != CL_SUCCESS);
+        result = clGetPlatformIDs(1, &platform, nullptr);
+        IF_F(result != CL_SUCCESS);
 
-        r = clGetDeviceIDs(platform, CL_DEVICE_TYPE_GPU, 1, &m_clDev, nullptr);
-        IF_F(r != CL_SUCCESS);
+        result = clGetDeviceIDs(platform, CL_DEVICE_TYPE_GPU, 1, &m_clDev, nullptr);
+        IF_F(result != CL_SUCCESS);
 
-        m_clContext = clCreateContext(m_pCLContextProps, 1, &m_clDev, nullptr, nullptr, &r);
-        IF_F(r != CL_SUCCESS);
+        m_clContext = clCreateContext(m_pCLContextProps, 1, &m_clDev, nullptr, nullptr, &result);
+        IF_F(result != CL_SUCCESS);
 
-        m_clCmdQ = clCreateCommandQueueWithProperties(m_clContext, m_clDev, m_pCLQProp, &r);
-        IF_F(r != CL_SUCCESS);
+        m_clCmdQ = clCreateCommandQueueWithProperties(m_clContext, m_clDev, m_pCLQProp, &result);
+        IF_F(result != CL_SUCCESS);
 
         return true;
     }
@@ -175,37 +175,37 @@ namespace kai
         FILE *fp = fopen(m_fKernel.c_str(), "r");
         IF_F(!fp);
 
-        cl_int r;
+        cl_int result;
 
         char *pSrc = static_cast<char *>(malloc(kClSourceBytes));
         size_t nSrc = fread(pSrc, 1, kClSourceBytes, fp);
         fclose(fp);
 
         m_clProgram = clCreateProgramWithSource(m_clContext, 1, const_cast<const char **>(&pSrc),
-                                                static_cast<const size_t *>(&nSrc), &r);
+                                                static_cast<const size_t *>(&nSrc), &result);
         free(pSrc);
-        IF_F(r != CL_SUCCESS);
+        IF_F(result != CL_SUCCESS);
 
-        r = clBuildProgram(m_clProgram, 1, &m_clDev, m_buildOpt.c_str(), nullptr, nullptr);
-        if (r == CL_SUCCESS)
+        result = clBuildProgram(m_clProgram, 1, &m_clDev, m_buildOpt.c_str(), nullptr, nullptr);
+        if (result == CL_SUCCESS)
         {
-            m_clKernel = clCreateKernel(m_clProgram, m_kName.c_str(), &r);
-            IF_F(r != CL_SUCCESS);
+            m_clKernel = clCreateKernel(m_clProgram, m_kName.c_str(), &result);
+            IF_F(result != CL_SUCCESS);
 
             return true;
         }
 
-        LOG_E("clBuildProgram: " + i2str(r));
+        LOG_E("clBuildProgram: " + i2str(result));
 
         size_t nLog;
-        r = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, 0, nullptr, &nLog);
-        IF_F(r != CL_SUCCESS);
+        result = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, 0, nullptr, &nLog);
+        IF_F(result != CL_SUCCESS);
 
         char *pLog = static_cast<char *>(malloc(nLog));
         NULL_F(pLog);
 
-        r = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, nLog, pLog, nullptr);
-        IF_F(r != CL_SUCCESS);
+        result = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, nLog, pLog, nullptr);
+        IF_F(result != CL_SUCCESS);
 
         fprintf(stderr, "clProgramBuild:\n%s\n", pLog);
         free(pLog);

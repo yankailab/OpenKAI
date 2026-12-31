@@ -6,7 +6,7 @@ namespace kai
 {
 	namespace
 	{
-		static void updatePCLCell(OCTGRID_CELL_PCL *pCell, const GEOMETRY_POINT &p, uint64_t tNow)
+		static void updatePCLCell(OCTGRID_CELL_PCL *pCell, const GEOMETRY_POINT &point, uint64_t tNow)
 		{
 			NULL_(pCell);
 
@@ -14,7 +14,7 @@ namespace kai
 			// Evaluate the three-channel mean directly: Eigen expressions here
 			// dominate dense-cloud builds without compiler optimization.
 			float *color = pCell->m_vC.data();
-			const float *sample = p.m_vC.data();
+			const float *sample = point.m_vC.data();
 			if (pCell->m_nP <= 0)
 			{
 				for (unsigned axis = 0; axis < 3; ++axis)
@@ -134,19 +134,19 @@ namespace kai
 		}
 	}
 
-	static int hex(char c)
+	static int hex(char digit)
 	{
-		if (c >= '0' && c <= '9')
+		if (digit >= '0' && digit <= '9')
 		{
-			return c - '0';
+			return digit - '0';
 		}
-		if (c >= 'a' && c <= 'f')
+		if (digit >= 'a' && digit <= 'f')
 		{
-			return c - 'a' + 10;
+			return digit - 'a' + 10;
 		}
-		if (c >= 'A' && c <= 'F')
+		if (digit >= 'A' && digit <= 'F')
 		{
-			return c - 'A' + 10;
+			return digit - 'A' + 10;
 		}
 		return -1;
 	}
@@ -154,18 +154,18 @@ namespace kai
 	bool w_OctreeGridPCL::loadConfig(void)
 	{
 		IF_F(!this->w_OctreeGridBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "dTexpireCell", m_dTexpireCell);
-		jKv(j, "dTexpirePCL", m_dTexpirePCL);
-		jKv(j, "nWfilMed", m_nWfilMed);
-		jKv(j, "nWfilAvr", m_nWfilAvr);
+		jKv(config, "dTexpireCell", m_dTexpireCell);
+		jKv(config, "dTexpirePCL", m_dTexpirePCL);
+		jKv(config, "nWfilMed", m_nWfilMed);
+		jKv(config, "nWfilAvr", m_nWfilAvr);
 		m_nWfilMed = std::max(1, m_nWfilMed);
 		m_nWfilAvr = std::max(1, m_nWfilAvr);
-		jKv(j, "d_PCLFrameVectorIn", m_vPCLFramesIn);
+		jKv(config, "d_PCLFrameVectorIn", m_vPCLFramesIn);
 
 		m_vSelectedCells.clear();
-		const json *ids = jK(j, "vSelectedCells");
+		const json *ids = jK(config, "vSelectedCells");
 		if (ids)
 		{
 			IF_Le_F(!ids->is_array(), "Invalid vSelectedCells");
@@ -355,15 +355,15 @@ namespace kai
 	{
 		IF_F(!w_OctreeGridBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["dTexpireCell"] = m_dTexpireCell;
-		j["dTexpirePCL"] = m_dTexpirePCL;
-		j["nWfilMed"] = m_nWfilMed;
-		j["nWfilAvr"] = m_nWfilAvr;
-		j["d_PCLFrameVectorIn"] = m_vPCLFramesIn;
-		j["vSelectedCells"] = selectedCellIDsJSON();
-		j.erase("nP");
-		j.erase("vGeometryBase");
+		json &config = *m_pJ;
+		config["dTexpireCell"] = m_dTexpireCell;
+		config["dTexpirePCL"] = m_dTexpirePCL;
+		config["nWfilMed"] = m_nWfilMed;
+		config["nWfilAvr"] = m_nWfilAvr;
+		config["d_PCLFrameVectorIn"] = m_vPCLFramesIn;
+		config["vSelectedCells"] = selectedCellIDsJSON();
+		config.erase("nP");
+		config.erase("vGeometryBase");
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -379,16 +379,16 @@ namespace kai
 		return ids;
 	}
 
-	bool w_OctreeGridPCL::readSelectionID(const json &j, UUID128 &id)
+	bool w_OctreeGridPCL::readSelectionID(const json &node, UUID128 &id)
 	{
-		IF_F(!j.is_string());
-		const auto &s = j.get_ref<const string &>();
-		IF_F(s.size() != 32);
+		IF_F(!node.is_string());
+		const auto &text = node.get_ref<const string &>();
+		IF_F(text.size() != 32);
 		id = UUID128(0);
 		for (size_t i = 0; i < 16; ++i)
 		{
-			const int high = hex(s[i * 2]);
-			const int low = hex(s[i * 2 + 1]);
+			const int high = hex(text[i * 2]);
+			const int low = hex(text[i * 2 + 1]);
 			IF_F(high < 0 || low < 0);
 			id.m_uint64[i / 8] |= static_cast<uint64_t>(high * 16 + low) << (8 * (i % 8));
 		}

@@ -20,9 +20,9 @@ namespace kai
 	bool w_PCCrop::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		const json *pJF = jK(j, "vFilter");
+		const json *pJF = jK(config, "vFilter");
 		IF_F(!pJF || !pJF->is_object());
 		const json &jF = *pJF;
 		m_vFilter.clear();
@@ -32,17 +32,17 @@ namespace kai
 			const json &jEntry = it.value();
 			IF_CONT(!jEntry.is_object());
 
-			POINTCLOUD_VOL v;
-			v.init();
-			v.m_name = it.key();
-			jKv(jEntry, "type", reinterpret_cast<int &>(v.m_type));
-			jKv(jEntry, "bInside", v.m_bInside);
-			jKv<float>(jEntry, "vX", v.m_vX);
-			jKv<float>(jEntry, "vY", v.m_vY);
-			jKv<float>(jEntry, "vZ", v.m_vZ);
-			jKv<float>(jEntry, "vC", v.m_vC);
-			jKv<float>(jEntry, "vR", v.m_vR);
-			m_vFilter.push_back(v);
+			POINTCLOUD_VOL volume;
+			volume.init();
+			volume.m_name = it.key();
+			jKv(jEntry, "type", reinterpret_cast<int &>(volume.m_type));
+			jKv(jEntry, "bInside", volume.m_bInside);
+			jKv<float>(jEntry, "vX", volume.m_vX);
+			jKv<float>(jEntry, "vY", volume.m_vY);
+			jKv<float>(jEntry, "vZ", volume.m_vZ);
+			jKv<float>(jEntry, "vC", volume.m_vC);
+			jKv<float>(jEntry, "vR", volume.m_vR);
+			m_vFilter.push_back(volume);
 		}
 
 		return true;
@@ -65,8 +65,8 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		json &filters = j["vFilter"];
+		json &config = *m_pJ;
+		json &filters = config["vFilter"];
 		if (!filters.is_object())
 		{
 			filters = json::object();

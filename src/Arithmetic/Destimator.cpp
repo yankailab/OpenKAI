@@ -30,7 +30,7 @@ namespace kai
 		return m_pJcfg->saveToFile();
 	}
 
-	double Destimator::v(int x)
+	double Destimator::value(int x)
 	{
 		return 0.0; // m_vOut;
 	}

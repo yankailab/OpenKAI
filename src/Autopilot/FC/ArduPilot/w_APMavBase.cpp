@@ -16,23 +16,23 @@ namespace kai
 	bool w_APMavBase::loadConfig(void)
 	{
 		IF_F(!this->w_AutopilotBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "myType", m_myType);
-		jKv(j, "mySysID", m_mySysID);
-		jKv(j, "myComID", m_myComID);
-		jKv(j, "targetSysID", m_targetSysID);
-		jKv(j, "targetComID", m_targetComID);
+		jKv(config, "myType", m_myType);
+		jKv(config, "mySysID", m_mySysID);
+		jKv(config, "myComID", m_myComID);
+		jKv(config, "targetSysID", m_targetSysID);
+		jKv(config, "targetComID", m_targetComID);
 
-		double t;
-		if (jKv(j, "ieSendHB", t))
+		double intervalSec;
+		if (jKv(config, "ieSendHB", intervalSec))
 		{
-			m_ieSendHB.init(t * kNsPerSec);
+			m_ieSendHB.init(intervalSec * kNsPerSec);
 		}
 
-		if (jKv(j, "ieSendMsgInt", t))
+		if (jKv(config, "ieSendMsgInt", intervalSec))
 		{
-			m_ieSendMsgInt.init(t * kNsPerSec);
+			m_ieSendMsgInt.init(intervalSec * kNsPerSec);
 		}
 
 		return true;
@@ -42,14 +42,14 @@ namespace kai
 	{
 		IF_F(!w_AutopilotBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["myType"] = m_myType;
-		j["mySysID"] = m_mySysID;
-		j["myComID"] = m_myComID;
-		j["targetSysID"] = m_targetSysID;
-		j["targetComID"] = m_targetComID;
-		j["ieSendHB"] = static_cast<double>(m_ieSendHB.m_tInterval) / kNsPerSec;
-		j["ieSendMsgInt"] = static_cast<double>(m_ieSendMsgInt.m_tInterval) / kNsPerSec;
+		json &config = *m_pJ;
+		config["myType"] = m_myType;
+		config["mySysID"] = m_mySysID;
+		config["myComID"] = m_myComID;
+		config["targetSysID"] = m_targetSysID;
+		config["targetComID"] = m_targetComID;
+		config["ieSendHB"] = static_cast<double>(m_ieSendHB.m_tInterval) / kNsPerSec;
+		config["ieSendMsgInt"] = static_cast<double>(m_ieSendMsgInt.m_tInterval) / kNsPerSec;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -58,15 +58,15 @@ namespace kai
 	bool w_APMavBase::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_AutopilotBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		string streamName = "";
-		jKv(j, "d_MavlinkStreamIn", streamName);
+		jKv(config, "d_MavlinkStreamIn", streamName);
 		m_pMavStreamin = dynamic_cast<d_MavlinkStream *>(
 		    static_cast<d_DataObjBase *>(pM->findDataObject(streamName)));
 		NULL_F(m_pMavStreamin);
 
-		const json *pJm = jK(j, "mavMsgInt");
+		const json *pJm = jK(config, "mavMsgInt");
 		OPENKAI_RETURN_IF(!pJm || !pJm->is_object(), true);
 		const json &jm = *pJm;
 
@@ -137,16 +137,16 @@ namespace kai
 		           1);
 	}
 
-	void w_APMavBase::jsonCmd(const json &j, void *pJSONBase)
+	void w_APMavBase::jsonCmd(const json &request, void *pJSONBase)
 	{
 		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
 		string cmd;
-		IF_(!jKv(j, "cmd", cmd));
+		IF_(!jKv(request, "cmd", cmd));
 
 		if (cmd == "setArm")
 		{
 			bool bArm = false;
-			jKv(j, "bArm", bArm);
+			jKv(request, "bArm", bArm);
 
 			NULL_(pJb);
 			json jr = json::object();
@@ -166,9 +166,9 @@ namespace kai
 		return m_armFC;
 	}
 
-	void w_APMavBase::setCustomMode(int32_t m)
+	void w_APMavBase::setCustomMode(int32_t mode)
 	{
-		m_customMode = m;
+		m_customMode = mode;
 	}
 
 	int32_t w_APMavBase::getCustomMode(void)
@@ -206,23 +206,23 @@ namespace kai
 		return m_targetComID;
 	}
 
-	void w_APMavBase::setMount(AP_MOUNT &m)
+	void w_APMavBase::setMount(AP_MOUNT &mount)
 	{
 		IF_(!check());
 
-		m_pMavStreamin->add<MavMountControl>(m.m_control);
-		m_pMavStreamin->add<MavMountConfigure>(m.m_config);
+		m_pMavStreamin->add<MavMountControl>(mount.m_control);
+		m_pMavStreamin->add<MavMountConfigure>(mount.m_config);
 
 		mavlink_param_set_t message{};
 		message.param_type = MAV_PARAM_TYPE_INT8;
 		string id;
 
-		message.param_value = m.m_config.stab_pitch;
+		message.param_value = mount.m_config.stab_pitch;
 		id = "MNT_STAB_TILT";
 		strcpy(message.param_id, id.c_str());
 		m_pMavStreamin->add<MavParamSet>(message);
 
-		message.param_value = m.m_config.stab_roll;
+		message.param_value = mount.m_config.stab_roll;
 		id = "MNT_STAB_ROLL";
 		strcpy(message.param_id, id.c_str());
 		m_pMavStreamin->add<MavParamSet>(message);

@@ -14,13 +14,13 @@ namespace kai
     bool w_ApDrive::loadConfig(void)
     {
         IF_F(!this->w_AutopilotBase::loadConfig());
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        jKv(j, "nSpd", m_nSpd);
-        jKv(j, "nDir", m_nDir);
-        jKv(j, "nStr", m_nStr);
-        jKv<float>(j, "vSpdRange", m_vSpdRange);
-        jKv<float>(j, "vStrRange", m_vStrRange);
+        jKv(config, "nSpd", m_nSpd);
+        jKv(config, "nDir", m_nDir);
+        jKv(config, "nStr", m_nStr);
+        jKv<float>(config, "vSpdRange", m_vSpdRange);
+        jKv<float>(config, "vStrRange", m_vStrRange);
 
         return true;
     }
@@ -29,15 +29,15 @@ namespace kai
     {
         IF_F(!w_AutopilotBase::saveConfig(false));
 
-        json &j = *m_pJ;
-        j["nSpd"] = m_nSpd;
-        j["nDir"] = m_nDir;
-        j["nStr"] = m_nStr;
-        j["vSpdRange"] = {m_vSpdRange[0], m_vSpdRange[1]};
-        j["vStrRange"] = {m_vStrRange[0], m_vStrRange[1]};
+        json &config = *m_pJ;
+        config["nSpd"] = m_nSpd;
+        config["nDir"] = m_nDir;
+        config["nStr"] = m_nStr;
+        config["vSpdRange"] = {m_vSpdRange[0], m_vSpdRange[1]};
+        config["vStrRange"] = {m_vStrRange[0], m_vStrRange[1]};
         if (!m_vM.empty())
         {
-            json &motors = j["motors"];
+            json &motors = config["motors"];
             if (!motors.is_object())
             {
                 motors = json::object();
@@ -65,10 +65,10 @@ namespace kai
     bool w_ApDrive::link(InstanceMgr *pM)
     {
         IF_F(!this->w_AutopilotBase::link(pM));
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
         m_vM.clear();
-        const json *pJM = jK(j, "motors");
+        const json *pJM = jK(config, "motors");
         OPENKAI_RETURN_IF(!pJM || !pJM->is_object(), true);
         const json &jM = *pJM;
 
@@ -77,16 +77,16 @@ namespace kai
             const json &jEntry = it.value();
             IF_CONT(!jEntry.is_object());
 
-            DRIVE_MOTOR m;
-            m.m_configKey = it.key();
-            jKv(jEntry, "kSpd", m.m_kSpd);
-            jKv(jEntry, "kStr", m.m_kStr);
+            DRIVE_MOTOR motor;
+            motor.m_configKey = it.key();
+            jKv(jEntry, "kSpd", motor.m_kSpd);
+            jKv(jEntry, "kStr", motor.m_kStr);
 
-            string n = "";
-            jKv(jEntry, "w_ActuatorBase", n);
-            m.m_pActuator = static_cast<w_ActuatorBase *>(pM->findModule(n));
+            string instanceName = "";
+            jKv(jEntry, "w_ActuatorBase", instanceName);
+            motor.m_pActuator = static_cast<w_ActuatorBase *>(pM->findModule(instanceName));
 
-            m_vM.push_back(m);
+            m_vM.push_back(motor);
         }
 
         return true;

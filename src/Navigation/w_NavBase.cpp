@@ -18,9 +18,9 @@ namespace kai
 	bool w_NavBase::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "tConfidenceTimeoutNs", m_tConfidenceTimeoutNs);
+		jKv(config, "tConfidenceTimeoutNs", m_tConfidenceTimeoutNs);
 
 		return true;
 	}
@@ -42,8 +42,8 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["tConfidenceTimeoutNs"] = m_tConfidenceTimeoutNs;
+		json &config = *m_pJ;
+		config["tConfidenceTimeoutNs"] = m_tConfidenceTimeoutNs;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

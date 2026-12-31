@@ -328,6 +328,10 @@ def generate():
                 continue
             body = method['body']
             local = declarations(body)
+            # Input links share a scratch string. Resolve their type from the
+            # instance lookup when an input assignment supplies the binding.
+            input_bindings = re.findall(
+                r'(?m)^\s*(m_\w+in)\s*=\s*([^;]+);', body) if method['name'] == 'link' else []
             aliases = {'m_pJ': []}
             values, iterators, vector_items = {}, {}, {}
             events = []
@@ -405,13 +409,26 @@ def generate():
                     path = parent+[key]
                     values[variable] = path
                     sym = copy.copy(symbol(record, variable, local))
+                    if variable == 'instanceName' and input_bindings:
+                        sym = {}
+                        # These module links publish the input pointer's initializer
+                        # and its name minus the last letter as cppType. Preserve
+                        # those source-derived metadata fields on regeneration.
+                        if (name, key) in {
+                            ('w_DDSM', 'w_SerialPort'),
+                            ('w_APMavFollow', 'w_TrackerBase'),
+                            ('w_PCRegistGlobal', '_PCtransform'),
+                            ('w_PCRegistICP', '_PCtransform'),
+                        }:
+                            member, expression = input_bindings[-1]
+                            sym = {'cppType': member[:-1], 'expr': expression}
                     preceding=list(re.finditer(r'(?<![\w.])'+re.escape(variable)+r'\s*=\s*([^;]+);',body[:pos]))
                     if preceding:
                         sym['expr']=preceding[-1][1]
                     # Keep the mount defaults as one expression group in the catalog.
                     # Only the last component has a standalone numeric default in the editor.
                     if name == 'w_APMavFollow' and parent == ['mount'] and key in ('pitch', 'roll'):
-                        for axis in (('r', 'y') if key == 'pitch' else ('y',)):
+                        for axis in (('roll', 'yaw') if key == 'pitch' else ('yaw',)):
                             sym['expr'] += f", {axis} = {local[axis]['expr'].strip()}"
                     type_, evidence = infer_type(sym.get('cppType',''), variable, key, m[1] or '')
                     parameter = {'path':path,'type':type_,'declaredIn':name,'source':ref(pos),'typeEvidence':evidence,'cppVariable':variable}
@@ -652,9 +669,9 @@ def adapters(records, files, constants, symbol):
             param(model,[key],type_,source_ref(method['file'],method['full'],method['offset']+match.start()),**extra)
     # Scepter startup consumes every key exposed by visitScControls, not jKv calls.
     sc_path='src/Vision/RGBD/w_Scepter.cpp'
-    for match in re.finditer(r'\bf\("([^\"]+)",\s*([^,]+),\s*"([^\"]+)"\)', files[sc_path]):
+    for match in re.finditer(r'\bvisitor\("([^\"]+)",\s*([^,]+),\s*"([^\"]+)"\)', files[sc_path]):
         key,variable,group=match.groups()
-        expression=variable.replace('c.', 'm_scCtrl.')
+        expression=variable.replace('control.', 'm_scCtrl.')
         sym=symbol(records['w_Scepter'],expression,{})
         type_,_=infer_type(sym.get('cppType',''),expression,key)
         if any(x in key for x in ('ExposureTimes','AIModuleParams','InputFrames','PreviewFrames')):

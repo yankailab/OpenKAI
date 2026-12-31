@@ -211,10 +211,10 @@ namespace
 		assert((*cfg.getJson())["threadR"]["fps"] == 500);
 	}
 
-	vector<uint8_t> payload(size_t n)
+	vector<uint8_t> payload(size_t nBytes)
 	{
-		vector<uint8_t> bytes(n);
-		for (size_t i = 0; i < n; ++i)
+		vector<uint8_t> bytes(nBytes);
+		for (size_t i = 0; i < nBytes; ++i)
 		{
 			bytes[i] = static_cast<uint8_t>(i % 251);
 		}
@@ -224,12 +224,12 @@ namespace
 	void appendAvailable(int fd, vector<uint8_t> &bytes)
 	{
 		uint8_t buf[8192];
-		ssize_t n;
-		while ((n = ::read(fd, buf, sizeof(buf))) > 0)
+		ssize_t nBytes;
+		while ((nBytes = ::read(fd, buf, sizeof(buf))) > 0)
 		{
-			bytes.insert(bytes.end(), buf, buf + n);
+			bytes.insert(bytes.end(), buf, buf + nBytes);
 		}
-		assert(n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK));
+		assert(nBytes < 0 && (errno == EAGAIN || errno == EWOULDBLOCK));
 	}
 
 	vector<uint8_t> streamBytes(d_BytePacketStream &stream)
@@ -740,12 +740,12 @@ namespace
 		in.add({{second, getTns()}});
 		transport.writePackets();
 		uint8_t buf[8192];
-		ssize_t n = ::recv(peerFd, buf, sizeof(buf), 0);
-		assert(n == static_cast<ssize_t>(first.size()));
-		assert(vector<uint8_t>(buf, buf + n) == first);
-		n = ::recv(peerFd, buf, sizeof(buf), 0);
-		assert(n == static_cast<ssize_t>(second.size()));
-		assert(vector<uint8_t>(buf, buf + n) == second);
+		ssize_t nBytes = ::recv(peerFd, buf, sizeof(buf), 0);
+		assert(nBytes == static_cast<ssize_t>(first.size()));
+		assert(vector<uint8_t>(buf, buf + nBytes) == first);
+		nBytes = ::recv(peerFd, buf, sizeof(buf), 0);
+		assert(nBytes == static_cast<ssize_t>(second.size()));
+		assert(vector<uint8_t>(buf, buf + nBytes) == second);
 		transport.writePackets();
 		assert(::recv(peerFd, buf, sizeof(buf), 0) < 0);
 		assert(errno == EAGAIN || errno == EWOULDBLOCK);

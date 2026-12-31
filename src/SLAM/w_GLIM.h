@@ -37,7 +37,7 @@ namespace kai
 		~w_GLIM() override;
 		bool loadConfig(void) override;
 		bool link(InstanceMgr *pM) override;
-		void jsonCmd(const json &j, void *pJSONBase) override;
+		void jsonCmd(const json &request, void *pJSONBase) override;
 		json status(void);
 		bool saveConfig(bool bExport) override;
 		bool savePointCloud(const string &path, size_t &count, string &error);

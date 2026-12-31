@@ -89,35 +89,35 @@ namespace
 		gps.satellites_visible = UINT8_MAX;
 		mavlink_msg_gps_raw_int_encode(1, 1, &encoded, &gps);
 		assert(stream.decode(encoded));
-		auto j = frame(stream);
-		assert(j["connected"] == true && j["heartbeat"]["armed"] == true &&
-		       j["heartbeat"]["customMode"] == 9);
-		assert(near(j["position"]["latitudeDeg"], 35.6812) &&
-		       near(j["position"]["longitudeDeg"], 139.7671));
-		assert(near(j["position"]["altitudeMslM"], 51.25) &&
-		       near(j["position"]["relativeAltitudeM"], 20.5));
-		assert(near(j["position"]["groundSpeedMps"], 5) &&
-		       near(j["position"]["velocityNedMps"][2], -1.5));
-		assert(j["position"]["headingDeg"].is_null());
-		assert(near(j["attitude"]["pitchRad"], -0.2) && j["attitude"]["valid"] == true);
-		assert(j["battery"]["source"] == "SYS_STATUS" && near(j["battery"]["voltageV"], 24.5));
-		assert(j["battery"]["currentA"].is_null() && j["battery"]["remainingPct"].is_null());
-		assert(near(j["system"]["loadPct"], 43.2));
-		assert(j["gps"]["hdop"].is_null() && j["gps"]["satellitesVisible"].is_null() &&
-		       j["gps"]["altitudeEllipsoidM"].is_null());
-		j = frame(stream, getTns() + 4000000000ULL);
-		assert(j["connected"] == false && j["position"]["stale"] == true &&
-		       j["attitude"]["stale"] == true);
+		auto snapshot = frame(stream);
+		assert(snapshot["connected"] == true && snapshot["heartbeat"]["armed"] == true &&
+		       snapshot["heartbeat"]["customMode"] == 9);
+		assert(near(snapshot["position"]["latitudeDeg"], 35.6812) &&
+		       near(snapshot["position"]["longitudeDeg"], 139.7671));
+		assert(near(snapshot["position"]["altitudeMslM"], 51.25) &&
+		       near(snapshot["position"]["relativeAltitudeM"], 20.5));
+		assert(near(snapshot["position"]["groundSpeedMps"], 5) &&
+		       near(snapshot["position"]["velocityNedMps"][2], -1.5));
+		assert(snapshot["position"]["headingDeg"].is_null());
+		assert(near(snapshot["attitude"]["pitchRad"], -0.2) && snapshot["attitude"]["valid"] == true);
+		assert(snapshot["battery"]["source"] == "SYS_STATUS" && near(snapshot["battery"]["voltageV"], 24.5));
+		assert(snapshot["battery"]["currentA"].is_null() && snapshot["battery"]["remainingPct"].is_null());
+		assert(near(snapshot["system"]["loadPct"], 43.2));
+		assert(snapshot["gps"]["hdop"].is_null() && snapshot["gps"]["satellitesVisible"].is_null() &&
+		       snapshot["gps"]["altitudeEllipsoidM"].is_null());
+		snapshot = frame(stream, getTns() + 4000000000ULL);
+		assert(snapshot["connected"] == false && snapshot["position"]["stale"] == true &&
+		       snapshot["attitude"]["stale"] == true);
 
 		mavlink_attitude_quaternion_t quaternion{};
 		quaternion.q1 = std::sqrt(2.f);
 		quaternion.q4 = std::sqrt(2.f);
 		mavlink_msg_attitude_quaternion_encode(1, 1, &encoded, &quaternion);
 		assert(stream.decode(encoded));
-		j = frame(stream);
-		assert(j["attitude"]["source"] == "ATTITUDE_QUATERNION" &&
-		       near(j["attitude"]["yawRad"], M_PI / 2));
-		assert(near(j["attitude"]["quaternionWxyz"][0], std::sqrt(0.5)));
+		snapshot = frame(stream);
+		assert(snapshot["attitude"]["source"] == "ATTITUDE_QUATERNION" &&
+		       near(snapshot["attitude"]["yawRad"], M_PI / 2));
+		assert(near(snapshot["attitude"]["quaternionWxyz"][0], std::sqrt(0.5)));
 		quaternion.q1 = NAN;
 		mavlink_msg_attitude_quaternion_encode(1, 1, &encoded, &quaternion);
 		assert(stream.decode(encoded));
@@ -137,10 +137,10 @@ namespace
 		battery.battery_remaining = 80;
 		mavlink_msg_battery_status_encode(1, 1, &encoded, &battery);
 		assert(stream.decode(encoded));
-		j = frame(stream);
-		assert(j["battery"]["source"] == "BATTERY_STATUS" && near(j["battery"]["voltageV"], 12));
-		assert(near(j["battery"]["currentA"], 1.25) && j["battery"]["remainingPct"] == 80);
-		assert(j["battery"]["temperatureC"].is_null() && j["battery"]["consumedMah"].is_null());
+		snapshot = frame(stream);
+		assert(snapshot["battery"]["source"] == "BATTERY_STATUS" && near(snapshot["battery"]["voltageV"], 12));
+		assert(near(snapshot["battery"]["currentA"], 1.25) && snapshot["battery"]["remainingPct"] == 80);
+		assert(snapshot["battery"]["temperatureC"].is_null() && snapshot["battery"]["consumedMah"].is_null());
 
 		mavlink_home_position_t home{};
 		home.latitude = position.lat;
@@ -157,10 +157,10 @@ namespace
 		status.chunk_seq = 1;
 		mavlink_msg_statustext_encode(1, 1, &encoded, &status);
 		assert(stream.decode(encoded));
-		j = frame(stream);
-		assert(j["statusText"]["text"].get<std::string>().size() == 50 &&
-		       j["statusText"]["chunkSeq"] == 1);
-		const auto safe = j.dump(-1, ' ', false, json::error_handler_t::replace);
+		snapshot = frame(stream);
+		assert(snapshot["statusText"]["text"].get<std::string>().size() == 50 &&
+		       snapshot["statusText"]["chunkSeq"] == 1);
+		const auto safe = snapshot.dump(-1, ' ', false, json::error_handler_t::replace);
 		assert(json::parse(safe)["statusText"]["text"].get<std::string>().find("\xef\xbf\xbd") !=
 		       std::string::npos);
 		assert(stream.pending() == 0); // The viewer never enqueues outbound MAVLink messages.

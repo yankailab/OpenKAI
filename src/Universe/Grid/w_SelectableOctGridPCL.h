@@ -76,7 +76,7 @@ namespace kai
 		bool start(void) override;
 		void stop(void) override;
 		bool check(void) override;
-		void jsonCmd(const json &j, void *pJSONBase) override;
+		void jsonCmd(const json &request, void *pJSONBase) override;
 
 		// Persist editor settings and the linked grid's configuration/selection.
 		bool saveConfig(bool bExport) override;
@@ -92,8 +92,8 @@ namespace kai
 	private:
 		// Called with the linked grid's m_gridMutex held.
 		bool saveConfigLocked(bool bExport);
-		bool applyGridConfig(const json &j, string &error);
-		bool applyCellSelection(const json &j, string &error);
+		bool applyGridConfig(const json &request, string &error);
+		bool applyCellSelection(const json &request, string &error);
 		json gridRootJSON(void) const;
 		json gridConfigJSON(void) const;
 		json cellSelectionJSON(void);

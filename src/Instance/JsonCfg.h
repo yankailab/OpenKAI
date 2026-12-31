@@ -18,9 +18,9 @@ namespace kai
 }
 
 template <typename T>
-bool jKv(const nlohmann::json &j, const std::string &key, T &v, bool bLog = false)
+bool jKv(const nlohmann::json &node, const std::string &key, T &value, bool bLog = false)
 {
-	if (!j.is_object())
+	if (!node.is_object())
 	{
 		if (bLog)
 		{
@@ -29,8 +29,8 @@ bool jKv(const nlohmann::json &j, const std::string &key, T &v, bool bLog = fals
 		return false;
 	}
 
-	auto it = j.find(key);
-	if (it == j.end())
+	auto it = node.find(key);
+	if (it == node.end())
 	{
 		if (bLog)
 		{
@@ -41,30 +41,30 @@ bool jKv(const nlohmann::json &j, const std::string &key, T &v, bool bLog = fals
 
 	try
 	{
-		v = it->get<T>();
+		value = it->get<T>();
 		return true;
 	}
-	catch (const nlohmann::json::type_error &e)
+	catch (const nlohmann::json::type_error &cause)
 	{
 		if (bLog)
 		{
-			LOG(INFO) << "Type error: " + key + ": " + std::string(e.what());
+			LOG(INFO) << "Type error: " + key + ": " + std::string(cause.what());
 		}
 		return false;
 	}
-	catch (const nlohmann::json::out_of_range &e)
+	catch (const nlohmann::json::out_of_range &cause)
 	{
 		if (bLog)
 		{
-			LOG(INFO) << "Out-of-range: " + key + ": " + std::string(e.what());
+			LOG(INFO) << "Out-of-range: " + key + ": " + std::string(cause.what());
 		}
 		return false;
 	}
-	catch (const nlohmann::json::exception &e)
+	catch (const nlohmann::json::exception &cause)
 	{
 		if (bLog)
 		{
-			LOG(INFO) << "JSON exception: " + key + ": " + std::string(e.what());
+			LOG(INFO) << "JSON exception: " + key + ": " + std::string(cause.what());
 		}
 		return false;
 	}
@@ -73,12 +73,12 @@ bool jKv(const nlohmann::json &j, const std::string &key, T &v, bool bLog = fals
 }
 
 template <typename T1, typename T2>
-bool jKv(const nlohmann::json &j, const std::string &key, T2 &v, bool bLog = false)
+bool jKv(const nlohmann::json &node, const std::string &key, T2 &value, bool bLog = false)
 {
 	std::vector<T1> vT;
-	if (jKv(j, key, vT, bLog))
+	if (jKv(node, key, vT, bLog))
 	{
-		v = vT;
+		value = vT;
 		return true;
 	}
 
@@ -87,33 +87,33 @@ bool jKv(const nlohmann::json &j, const std::string &key, T2 &v, bool bLog = fal
 
 // Copy only supplied coefficients, preserving defaults for short config arrays.
 template <typename T1, typename Scalar, int rowCount, int options, int maxRows, int maxCols>
-bool jKv(const nlohmann::json &j, const std::string &key,
-	Eigen::Matrix<Scalar, rowCount, 1, options, maxRows, maxCols> &v, bool bLog = false)
+bool jKv(const nlohmann::json &node, const std::string &key,
+	Eigen::Matrix<Scalar, rowCount, 1, options, maxRows, maxCols> &value, bool bLog = false)
 {
 	std::vector<T1> values;
-	IF_F(!jKv(j, key, values, bLog));
+	IF_F(!jKv(node, key, values, bLog));
 
-	const auto n = std::min(values.size(), static_cast<size_t>(v.size()));
-	for (size_t i = 0; i < n; ++i)
+	const auto count = std::min(values.size(), static_cast<size_t>(value.size()));
+	for (size_t i = 0; i < count; ++i)
 	{
-		v[static_cast<Eigen::Index>(i)] = static_cast<Scalar>(values[i]);
+		value[static_cast<Eigen::Index>(i)] = static_cast<Scalar>(values[i]);
 	}
 
 	return true;
 }
 
 template <typename T>
-bool jKv(const nlohmann::json &j, const std::string &key, std::optional<T> &value)
+bool jKv(const nlohmann::json &node, const std::string &key, std::optional<T> &value)
 {
-	IF_F(!j.is_object() || !j.contains(key));
-	if (j.at(key).is_null())
+	IF_F(!node.is_object() || !node.contains(key));
+	if (node.at(key).is_null())
 	{
 		value.reset();
 		return true;
 	}
 
 	T configured{};
-	if (!::jKv(j, key, configured))
+	if (!::jKv(node, key, configured))
 	{
 		throw std::invalid_argument("Invalid Orbbec option: " + key);
 	}
@@ -121,9 +121,9 @@ bool jKv(const nlohmann::json &j, const std::string &key, std::optional<T> &valu
 	return true;
 }
 
-inline nlohmann::json *jK(nlohmann::json &j, const std::string &key, bool bLog = false)
+inline nlohmann::json *jK(nlohmann::json &node, const std::string &key, bool bLog = false)
 {
-	if (!j.is_object())
+	if (!node.is_object())
 	{
 		if (bLog)
 		{
@@ -132,8 +132,8 @@ inline nlohmann::json *jK(nlohmann::json &j, const std::string &key, bool bLog =
 		return nullptr;
 	}
 
-	auto it = j.find(key);
-	if (it == j.end())
+	auto it = node.find(key);
+	if (it == node.end())
 	{
 		if (bLog)
 		{
@@ -145,9 +145,9 @@ inline nlohmann::json *jK(nlohmann::json &j, const std::string &key, bool bLog =
 	return &(*it);
 }
 
-inline const nlohmann::json *jK(const nlohmann::json &j, const std::string &key, bool bLog = false)
+inline const nlohmann::json *jK(const nlohmann::json &node, const std::string &key, bool bLog = false)
 {
-	if (!j.is_object())
+	if (!node.is_object())
 	{
 		if (bLog)
 		{
@@ -156,8 +156,8 @@ inline const nlohmann::json *jK(const nlohmann::json &j, const std::string &key,
 		return nullptr;
 	}
 
-	auto it = j.find(key);
-	if (it == j.end())
+	auto it = node.find(key);
+	if (it == node.end())
 	{
 		if (bLog)
 		{
@@ -180,8 +180,8 @@ namespace kai
 
 		// input
 		bool readFromFile(const string &fName);
-		bool parseStr(const string &s);
-		void setJson(const json &j);
+		bool parseStr(const string &text);
+		void setJson(const json &node);
 
 		// output
 		bool saveToFile(const string &fName = "");

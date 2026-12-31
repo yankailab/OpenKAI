@@ -19,9 +19,9 @@ namespace kai
 	bool w_Camera::loadConfig(void)
 	{
 		IF_F(!w_RGBBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "deviceID", m_deviceID);
+		jKv(config, "deviceID", m_deviceID);
 
 		return true;
 	}
@@ -30,8 +30,8 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["deviceID"] = m_deviceID;
+		json &config = *m_pJ;
+		config["deviceID"] = m_deviceID;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -84,10 +84,10 @@ namespace kai
 
 			m_pT->autoFPS();
 
-			Mat m;
-			if (m_camera.read(m) && m_pRGBout)
+			Mat image;
+			if (m_camera.read(image) && m_pRGBout)
 			{
-				m_pRGBout->set(m);
+				m_pRGBout->set(image);
 			}
 		}
 	}

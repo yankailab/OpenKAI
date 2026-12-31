@@ -18,10 +18,10 @@ namespace kai
 	bool w_RTCMCast::loadConfig(void)
 	{
 		IF_F(!this->w_ProtocolBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
 		m_vMsg.clear();
-		const json *pJM = jK(j, "rtcmMsg");
+		const json *pJM = jK(config, "rtcmMsg");
 		OPENKAI_RETURN_IF(!pJM || !pJM->is_object(), true);
 		const json &jM = *pJM;
 
@@ -35,13 +35,13 @@ namespace kai
 			double tOutSec = 10.0;
 			jKv(jEntry, "tOutSec", tOutSec);
 
-			RTCM_MSG m;
-			m.m_configKey = it.key();
-			m.init(sec2nsec(ieSendSec), sec2nsec(tOutSec));
-			jKv(jEntry, "id", m.m_msgID);
-			jKv(jEntry, "bSendOnceOnly", m.m_bSendOnceOnly);
+			RTCM_MSG message;
+			message.m_configKey = it.key();
+			message.init(sec2nsec(ieSendSec), sec2nsec(tOutSec));
+			jKv(jEntry, "id", message.m_msgID);
+			jKv(jEntry, "bSendOnceOnly", message.m_bSendOnceOnly);
 
-			m_vMsg.push_back(m);
+			m_vMsg.push_back(message);
 		}
 
 		return true;
@@ -51,18 +51,18 @@ namespace kai
 	{
 		IF_F(!w_ProtocolBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		json &rtcmMsg = j["rtcmMsg"];
+		json &config = *m_pJ;
+		json &rtcmMsg = config["rtcmMsg"];
 		if (!rtcmMsg.is_object())
 		{
 			rtcmMsg = json::object();
 		}
-		for (size_t i = 0; i < m_vMsg.size(); ++i)
+		for (size_t msgIdx = 0; msgIdx < m_vMsg.size(); ++msgIdx)
 		{
-			RTCM_MSG &entry = m_vMsg[i];
+			RTCM_MSG &entry = m_vMsg[msgIdx];
 			if (entry.m_configKey.empty())
 			{
-				entry.m_configKey = std::to_string(i);
+				entry.m_configKey = std::to_string(msgIdx);
 				while (rtcmMsg.contains(entry.m_configKey))
 				{
 					entry.m_configKey += "_";
@@ -131,9 +131,9 @@ namespace kai
 
 		uint64_t tNow = getTns();
 
-		for (size_t i = 0; i < m_vMsg.size(); i++)
+		for (size_t msgIdx = 0; msgIdx < m_vMsg.size(); msgIdx++)
 		{
-			RTCM_MSG *pM = &m_vMsg[i];
+			RTCM_MSG *pM = &m_vMsg[msgIdx];
 			uint64_t tLr = pM->m_tLastRecv;
 
 			IF_CONT(pM->m_tLastRecv == 0);
@@ -163,10 +163,10 @@ namespace kai
 		IF_F(!check());
 		NULL_F(pMsg);
 
-		uint8_t b;
-		while (readByte(&b))
+		uint8_t byte;
+		while (readByte(&byte))
 		{
-			OPENKAI_RETURN_IF(pMsg->input(b), true);
+			OPENKAI_RETURN_IF(pMsg->input(byte), true);
 		}
 
 		return false;
@@ -189,14 +189,14 @@ namespace kai
 			return;
 		}
 
-		RTCM_MSG m;
-		m.init();
-		m.m_msgID = msg.m_msgID;
-		m.updateTo(msg);
-		m.m_nRecv++;
-		m.m_tLastRecv = tNow;
-		m.m_tOutRecv.reStart(tNow);
-		m_vMsg.push_back(m);
+		RTCM_MSG message;
+		message.init();
+		message.m_msgID = msg.m_msgID;
+		message.updateTo(msg);
+		message.m_nRecv++;
+		message.m_tLastRecv = tNow;
+		message.m_tOutRecv.reStart(tNow);
+		m_vMsg.push_back(message);
 	}
 
 	void w_RTCMCast::updateW(void)

@@ -18,9 +18,9 @@ namespace kai
 	bool w_PCDownSample::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "rVoxel", m_rVoxel);
+		jKv(config, "rVoxel", m_rVoxel);
 
 		return true;
 	}
@@ -42,8 +42,8 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["rVoxel"] = m_rVoxel;
+		json &config = *m_pJ;
+		config["rVoxel"] = m_rVoxel;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

@@ -17,12 +17,12 @@ namespace kai
 {
 	struct BOOLEAN_VAR
 	{
-		void assign(int v)
+		void assign(int value)
 		{
-			m_v = v;
+			m_v = value;
 		}
 
-		int v(void)
+		int value(void)
 		{
 			return m_v;
 		}
@@ -42,12 +42,12 @@ namespace kai
 			m_vL.push_back(literal);
 		}
 
-		int getLiteral(int i) const
+		int getLiteral(int idx) const
 		{
-			OPENKAI_RETURN_IF(i < 0, 0);
-			OPENKAI_RETURN_IF(static_cast<size_t>(i) >= m_vL.size(), 0);
+			OPENKAI_RETURN_IF(idx < 0, 0);
+			OPENKAI_RETURN_IF(static_cast<size_t>(idx) >= m_vL.size(), 0);
 
-			return m_vL[i];
+			return m_vL[idx];
 		}
 
 		vector<int> m_vL; // var index from 1, +/- sign = negation
@@ -72,9 +72,9 @@ namespace kai
 		bool bSatisfied(void);
 		void printSolution(void);
 
-		BOOLEAN_VAR *getVar(int i);
+		BOOLEAN_VAR *getVar(int idx);
 		int getNvar(void);
-		SAT_CLAUSE *getClause(int i);
+		SAT_CLAUSE *getClause(int idx);
 		int getNclause(void);
 
 	protected:

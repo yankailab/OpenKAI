@@ -70,9 +70,9 @@ namespace
 		while (response.find("\r\n\r\n") == string::npos)
 		{
 			char buf[512];
-			ssize_t n = recv(fd, buf, sizeof(buf), 0);
-			assert(n > 0);
-			response.append(buf, n);
+			ssize_t nBytes = recv(fd, buf, sizeof(buf), 0);
+			assert(nBytes > 0);
+			response.append(buf, nBytes);
 		}
 		assert(response.find("101") != string::npos);
 		return fd;

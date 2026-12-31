@@ -18,10 +18,10 @@ namespace kai
 	bool w_Contour::loadConfig(void)
 	{
 		IF_F(!this->w_DetectorBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "mode", m_mode);
-		jKv(j, "method", m_method);
+		jKv(config, "mode", m_mode);
+		jKv(config, "method", m_method);
 
 		return true;
 	}
@@ -30,9 +30,9 @@ namespace kai
 	{
 		IF_F(!w_DetectorBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["mode"] = m_mode;
-		j["method"] = m_method;
+		json &config = *m_pJ;
+		config["mode"] = m_mode;
+		config["method"] = m_method;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -71,12 +71,12 @@ namespace kai
 		{
 			vector<Point> vPoly;
 			approxPolyDP(vvContours[i], vPoly, 3, true);
-			Rect r = boundingRect(vPoly);
+			Rect rect = boundingRect(vPoly);
 
 			BBOX_OBJ bb;
 			bb.setType(obj_bbox);
-			bb.setPos(Vector3f(r.x, r.y, 0));
-			bb.setDim(Vector3f(r.width, r.height, 0));
+			bb.setPos(Vector3f(rect.x, rect.y, 0));
+			bb.setDim(Vector3f(rect.width, rect.height, 0));
 			bb.addClass(0, name);
 
 			vBB.push_back(bb);

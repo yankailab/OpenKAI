@@ -23,9 +23,9 @@ namespace kai
 	bool w_BenewakeTF::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv<float>(j, "vRange", m_vRange);
+		jKv<float>(config, "vRange", m_vRange);
 		IF_F(!m_vRange.allFinite() || m_vRange.x() < 0 || m_vRange.x() >= m_vRange.y());
 
 		m_frame.init(9);
@@ -36,8 +36,8 @@ namespace kai
 	bool w_BenewakeTF::saveConfig(bool bExport)
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
-		json &j = *m_pJ;
-		j["vRange"] = {m_vRange.x(), m_vRange.y()};
+		json &config = *m_pJ;
+		config["vRange"] = {m_vRange.x(), m_vRange.y()};
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -46,18 +46,18 @@ namespace kai
 	bool w_BenewakeTF::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_BytePacketStreamIn", n);
+		string instanceName = "";
+		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 
-		n.clear();
-		jKv(j, "d_PCLFrameOut", n);
-		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + n);
+		instanceName.clear();
+		jKv(config, "d_PCLFrameOut", instanceName);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + instanceName);
 
 		return true;
 	}
@@ -79,8 +79,8 @@ namespace kai
 		string msg = "nDiv=" + i2str(points.size());
 		for (const GEOMETRY_POINT &point : points)
 		{
-			float d = point.m_tStamp ? point.m_vP.norm() : -1;
-			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
+			float distanceM = point.m_tStamp ? point.m_vP.norm() : -1;
+			msg += " | " + f2str(distanceM) + " (" + f2str(point.m_vC.x()) + ")";
 		}
 		(static_cast<w_Console *>(pConsole))->addMsg(msg + " |");
 	}
@@ -118,21 +118,21 @@ namespace kai
 
 	bool w_BenewakeTF::readCMD(void)
 	{
-		uint8_t b;
+		uint8_t byte;
 
-		while (readByte(&b))
+		while (readByte(&byte))
 		{
 			if (m_frame.m_header != 0)
 			{
-				m_frame.m_pB[m_frame.m_iB] = b;
+				m_frame.m_pB[m_frame.m_iB] = byte;
 				m_frame.m_iB++;
 
 				OPENKAI_RETURN_IF(m_frame.m_iB >= 9, true);
 			}
-			else if (b == kBenewakeBegin)
+			else if (byte == kBenewakeBegin)
 			{
-				m_frame.m_header = b;
-				m_frame.m_pB[0] = b;
+				m_frame.m_header = byte;
+				m_frame.m_pB[0] = byte;
 				m_frame.m_iB = 1;
 			}
 		}
@@ -143,13 +143,13 @@ namespace kai
 	void w_BenewakeTF::handleCMD(void)
 	{
 		bool bValid = m_frame.m_pB[1] == kBenewakeBegin && verifyCheckSum(m_frame.m_pB, 9);
-		uint16_t d = m_frame.m_pB[2] | (m_frame.m_pB[3] << 8);
-		uint16_t a = m_frame.m_pB[4] | (m_frame.m_pB[5] << 8);
+		uint16_t distanceCm = m_frame.m_pB[2] | (m_frame.m_pB[3] << 8);
+		uint16_t amplitude = m_frame.m_pB[4] | (m_frame.m_pB[5] << 8);
 		m_frame.reset();
 		IF_(!bValid || !m_pPCLout);
 
 		uint64_t tStamp = getTns();
-		GEOMETRY_POINT point = distancePoint(d * 0.01f, a, 0, 1, 0, m_vRange, tStamp);
+		GEOMETRY_POINT point = distancePoint(distanceCm * 0.01f, amplitude, 0, 1, 0, m_vRange, tStamp);
 		m_pPCLout->set({point}, tStamp);
 	}
 

@@ -30,12 +30,12 @@ namespace kai
 	{
 		IF_F(!this->w_ProtocolBase::link(
 		    pM)); // RTCM input is byte packets; output is queued as MAVLink messages.
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_MavlinkStreamOut", n);
+		string instanceName = "";
+		jKv(config, "d_MavlinkStreamOut", instanceName);
 		m_pMavStreamout =
-		    dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		    dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pMavStreamout);
 		NULL_F(m_pBpStreamin);
 
@@ -151,14 +151,14 @@ namespace kai
 			return;
 		}
 
-		RTCM_MSG m;
-		m.init();
-		m.m_msgID = msg.m_msgID;
-		m.updateTo(msg);
-		m.m_nRecv++;
-		m.m_tLastRecv = tNow;
-		m.m_tOutRecv.reStart(tNow);
-		m_vMsg.push_back(m);
+		RTCM_MSG message;
+		message.init();
+		message.m_msgID = msg.m_msgID;
+		message.updateTo(msg);
+		message.m_nRecv++;
+		message.m_tLastRecv = tNow;
+		message.m_tOutRecv.reStart(tNow);
+		m_vMsg.push_back(message);
 	}
 
 	void w_APMavRTCM::updateW(void)

@@ -3,7 +3,7 @@
   "title": "OpenKAI editor class catalog",
   "description": "Source-derived editor metadata; not a JSON Schema validator. See SCHEMA.md.",
   "generator": "tools/generate-schema.py",
-  "sourceDigest": "0144fc746abc0005e058794df80aaaa4d7be11ca28fa0ca6e0cbff6d5f1a7277",
+  "sourceDigest": "6b2587d4ac2fb6fb99ad1d6dfb9d7735b24c7062def340b7445328b25db87519",
   "categories": [
     "Actuator",
     "Actuator/Articulated",
@@ -81,7 +81,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:149",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -93,7 +93,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:153",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -105,7 +105,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:55",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_v",
+          "cppVariable": "m_acceleration.m_value",
           "cppType": "float"
         },
         {
@@ -116,7 +116,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vErr",
+          "cppVariable": "m_acceleration.m_vErr",
           "cppType": "float"
         },
         {
@@ -127,7 +127,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vRange",
+          "cppVariable": "m_acceleration.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -139,7 +139,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:56",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vTarget",
+          "cppVariable": "m_acceleration.m_vTarget",
           "cppType": "float"
         },
         {
@@ -150,7 +150,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_v",
+          "cppVariable": "m_brake.m_value",
           "cppType": "float"
         },
         {
@@ -161,7 +161,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:62",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vErr",
+          "cppVariable": "m_brake.m_vErr",
           "cppType": "float"
         },
         {
@@ -195,7 +195,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:63",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vRange",
+          "cppVariable": "m_brake.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -207,7 +207,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:61",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vTarget",
+          "cppVariable": "m_brake.m_vTarget",
           "cppType": "float"
         },
         {
@@ -290,7 +290,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:65",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_v",
+          "cppVariable": "m_current.m_value",
           "cppType": "float"
         },
         {
@@ -301,7 +301,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:67",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vErr",
+          "cppVariable": "m_current.m_vErr",
           "cppType": "float"
         },
         {
@@ -312,7 +312,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:68",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vRange",
+          "cppVariable": "m_current.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -324,7 +324,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:66",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vTarget",
+          "cppVariable": "m_current.m_vTarget",
           "cppType": "float"
         },
         {
@@ -371,7 +371,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:45",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_v",
+          "cppVariable": "m_position.m_value",
           "cppType": "float"
         },
         {
@@ -382,7 +382,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vErr",
+          "cppVariable": "m_position.m_vErr",
           "cppType": "float"
         },
         {
@@ -405,7 +405,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vRange",
+          "cppVariable": "m_position.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -417,7 +417,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vTarget",
+          "cppVariable": "m_position.m_vTarget",
           "cppType": "float"
         },
         {
@@ -428,7 +428,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_v",
+          "cppVariable": "m_speed.m_value",
           "cppType": "float"
         },
         {
@@ -439,7 +439,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vErr",
+          "cppVariable": "m_speed.m_vErr",
           "cppType": "float"
         },
         {
@@ -450,7 +450,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vRange",
+          "cppVariable": "m_speed.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -462,7 +462,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vTarget",
+          "cppVariable": "m_speed.m_vTarget",
           "cppType": "float"
         },
         {
@@ -604,7 +604,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:149",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -616,7 +616,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:153",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -628,7 +628,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:55",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_v",
+          "cppVariable": "m_acceleration.m_value",
           "cppType": "float"
         },
         {
@@ -639,7 +639,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vErr",
+          "cppVariable": "m_acceleration.m_vErr",
           "cppType": "float"
         },
         {
@@ -650,7 +650,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vRange",
+          "cppVariable": "m_acceleration.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -662,7 +662,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:56",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vTarget",
+          "cppVariable": "m_acceleration.m_vTarget",
           "cppType": "float"
         },
         {
@@ -673,7 +673,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_v",
+          "cppVariable": "m_brake.m_value",
           "cppType": "float"
         },
         {
@@ -684,7 +684,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:62",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vErr",
+          "cppVariable": "m_brake.m_vErr",
           "cppType": "float"
         },
         {
@@ -718,7 +718,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:63",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vRange",
+          "cppVariable": "m_brake.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -730,7 +730,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:61",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vTarget",
+          "cppVariable": "m_brake.m_vTarget",
           "cppType": "float"
         },
         {
@@ -825,7 +825,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:65",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_v",
+          "cppVariable": "m_current.m_value",
           "cppType": "float"
         },
         {
@@ -836,7 +836,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:67",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vErr",
+          "cppVariable": "m_current.m_vErr",
           "cppType": "float"
         },
         {
@@ -847,7 +847,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:68",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vRange",
+          "cppVariable": "m_current.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -859,7 +859,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:66",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vTarget",
+          "cppVariable": "m_current.m_vTarget",
           "cppType": "float"
         },
         {
@@ -906,7 +906,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:45",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_v",
+          "cppVariable": "m_position.m_value",
           "cppType": "float"
         },
         {
@@ -917,7 +917,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vErr",
+          "cppVariable": "m_position.m_vErr",
           "cppType": "float"
         },
         {
@@ -940,7 +940,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vRange",
+          "cppVariable": "m_position.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -952,7 +952,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vTarget",
+          "cppVariable": "m_position.m_vTarget",
           "cppType": "float"
         },
         {
@@ -974,7 +974,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_v",
+          "cppVariable": "m_speed.m_value",
           "cppType": "float"
         },
         {
@@ -985,7 +985,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vErr",
+          "cppVariable": "m_speed.m_vErr",
           "cppType": "float"
         },
         {
@@ -996,7 +996,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vRange",
+          "cppVariable": "m_speed.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -1008,7 +1008,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vTarget",
+          "cppVariable": "m_speed.m_vTarget",
           "cppType": "float"
         },
         {
@@ -1156,7 +1156,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:149",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -1168,7 +1168,7 @@
           "declaredIn": "w_HYMCURS485",
           "source": "src/Actuator/w_HYMCURS485.cpp:90",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -1180,7 +1180,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:153",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -1192,7 +1192,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:55",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_v",
+          "cppVariable": "m_acceleration.m_value",
           "cppType": "float"
         },
         {
@@ -1203,7 +1203,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vErr",
+          "cppVariable": "m_acceleration.m_vErr",
           "cppType": "float"
         },
         {
@@ -1214,7 +1214,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vRange",
+          "cppVariable": "m_acceleration.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -1226,7 +1226,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:56",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vTarget",
+          "cppVariable": "m_acceleration.m_vTarget",
           "cppType": "float"
         },
         {
@@ -1427,7 +1427,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_v",
+          "cppVariable": "m_brake.m_value",
           "cppType": "float"
         },
         {
@@ -1438,7 +1438,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:62",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vErr",
+          "cppVariable": "m_brake.m_vErr",
           "cppType": "float"
         },
         {
@@ -1472,7 +1472,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:63",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vRange",
+          "cppVariable": "m_brake.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -1484,7 +1484,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:61",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vTarget",
+          "cppVariable": "m_brake.m_vTarget",
           "cppType": "float"
         },
         {
@@ -1567,7 +1567,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:65",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_v",
+          "cppVariable": "m_current.m_value",
           "cppType": "float"
         },
         {
@@ -1578,7 +1578,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:67",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vErr",
+          "cppVariable": "m_current.m_vErr",
           "cppType": "float"
         },
         {
@@ -1589,7 +1589,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:68",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vRange",
+          "cppVariable": "m_current.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -1601,7 +1601,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:66",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vTarget",
+          "cppVariable": "m_current.m_vTarget",
           "cppType": "float"
         },
         {
@@ -1696,7 +1696,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:45",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_v",
+          "cppVariable": "m_position.m_value",
           "cppType": "float"
         },
         {
@@ -1707,7 +1707,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vErr",
+          "cppVariable": "m_position.m_vErr",
           "cppType": "float"
         },
         {
@@ -1730,7 +1730,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vRange",
+          "cppVariable": "m_position.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -1742,7 +1742,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vTarget",
+          "cppVariable": "m_position.m_vTarget",
           "cppType": "float"
         },
         {
@@ -1753,7 +1753,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_v",
+          "cppVariable": "m_speed.m_value",
           "cppType": "float"
         },
         {
@@ -1764,7 +1764,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vErr",
+          "cppVariable": "m_speed.m_vErr",
           "cppType": "float"
         },
         {
@@ -1775,7 +1775,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vRange",
+          "cppVariable": "m_speed.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -1787,7 +1787,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vTarget",
+          "cppVariable": "m_speed.m_vTarget",
           "cppType": "float"
         },
         {
@@ -1953,7 +1953,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:149",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -1965,7 +1965,7 @@
           "declaredIn": "w_IAI",
           "source": "src/Actuator/w_IAI.cpp:37",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -1977,7 +1977,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:153",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -1989,7 +1989,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:55",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_v",
+          "cppVariable": "m_acceleration.m_value",
           "cppType": "float"
         },
         {
@@ -2000,7 +2000,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vErr",
+          "cppVariable": "m_acceleration.m_vErr",
           "cppType": "float"
         },
         {
@@ -2011,7 +2011,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vRange",
+          "cppVariable": "m_acceleration.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -2023,7 +2023,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:56",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vTarget",
+          "cppVariable": "m_acceleration.m_vTarget",
           "cppType": "float"
         },
         {
@@ -2034,7 +2034,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_v",
+          "cppVariable": "m_brake.m_value",
           "cppType": "float"
         },
         {
@@ -2045,7 +2045,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:62",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vErr",
+          "cppVariable": "m_brake.m_vErr",
           "cppType": "float"
         },
         {
@@ -2079,7 +2079,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:63",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vRange",
+          "cppVariable": "m_brake.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -2091,7 +2091,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:61",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vTarget",
+          "cppVariable": "m_brake.m_vTarget",
           "cppType": "float"
         },
         {
@@ -2174,7 +2174,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:65",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_v",
+          "cppVariable": "m_current.m_value",
           "cppType": "float"
         },
         {
@@ -2185,7 +2185,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:67",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vErr",
+          "cppVariable": "m_current.m_vErr",
           "cppType": "float"
         },
         {
@@ -2196,7 +2196,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:68",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vRange",
+          "cppVariable": "m_current.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -2208,7 +2208,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:66",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vTarget",
+          "cppVariable": "m_current.m_vTarget",
           "cppType": "float"
         },
         {
@@ -2255,7 +2255,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:45",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_v",
+          "cppVariable": "m_position.m_value",
           "cppType": "float"
         },
         {
@@ -2266,7 +2266,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vErr",
+          "cppVariable": "m_position.m_vErr",
           "cppType": "float"
         },
         {
@@ -2289,7 +2289,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vRange",
+          "cppVariable": "m_position.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -2301,7 +2301,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vTarget",
+          "cppVariable": "m_position.m_vTarget",
           "cppType": "float"
         },
         {
@@ -2312,7 +2312,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_v",
+          "cppVariable": "m_speed.m_value",
           "cppType": "float"
         },
         {
@@ -2323,7 +2323,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vErr",
+          "cppVariable": "m_speed.m_vErr",
           "cppType": "float"
         },
         {
@@ -2334,7 +2334,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vRange",
+          "cppVariable": "m_speed.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -2346,7 +2346,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vTarget",
+          "cppVariable": "m_speed.m_vTarget",
           "cppType": "float"
         },
         {
@@ -2506,7 +2506,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:149",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -2518,7 +2518,7 @@
           "declaredIn": "w_OrientalMotor",
           "source": "src/Actuator/w_OrientalMotor.cpp:43",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -2530,7 +2530,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:153",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -2542,7 +2542,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:55",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_v",
+          "cppVariable": "m_acceleration.m_value",
           "cppType": "float"
         },
         {
@@ -2553,7 +2553,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vErr",
+          "cppVariable": "m_acceleration.m_vErr",
           "cppType": "float"
         },
         {
@@ -2564,7 +2564,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vRange",
+          "cppVariable": "m_acceleration.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -2576,7 +2576,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:56",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vTarget",
+          "cppVariable": "m_acceleration.m_vTarget",
           "cppType": "float"
         },
         {
@@ -2587,7 +2587,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_v",
+          "cppVariable": "m_brake.m_value",
           "cppType": "float"
         },
         {
@@ -2598,7 +2598,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:62",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vErr",
+          "cppVariable": "m_brake.m_vErr",
           "cppType": "float"
         },
         {
@@ -2632,7 +2632,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:63",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vRange",
+          "cppVariable": "m_brake.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -2644,7 +2644,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:61",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vTarget",
+          "cppVariable": "m_brake.m_vTarget",
           "cppType": "float"
         },
         {
@@ -2727,7 +2727,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:65",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_v",
+          "cppVariable": "m_current.m_value",
           "cppType": "float"
         },
         {
@@ -2738,7 +2738,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:67",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vErr",
+          "cppVariable": "m_current.m_vErr",
           "cppType": "float"
         },
         {
@@ -2749,7 +2749,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:68",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vRange",
+          "cppVariable": "m_current.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -2761,7 +2761,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:66",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vTarget",
+          "cppVariable": "m_current.m_vTarget",
           "cppType": "float"
         },
         {
@@ -2820,7 +2820,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:45",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_v",
+          "cppVariable": "m_position.m_value",
           "cppType": "float"
         },
         {
@@ -2831,7 +2831,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vErr",
+          "cppVariable": "m_position.m_vErr",
           "cppType": "float"
         },
         {
@@ -2854,7 +2854,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vRange",
+          "cppVariable": "m_position.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -2866,7 +2866,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vTarget",
+          "cppVariable": "m_position.m_vTarget",
           "cppType": "float"
         },
         {
@@ -2877,7 +2877,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_v",
+          "cppVariable": "m_speed.m_value",
           "cppType": "float"
         },
         {
@@ -2888,7 +2888,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vErr",
+          "cppVariable": "m_speed.m_vErr",
           "cppType": "float"
         },
         {
@@ -2899,7 +2899,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vRange",
+          "cppVariable": "m_speed.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -2911,7 +2911,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vTarget",
+          "cppVariable": "m_speed.m_vTarget",
           "cppType": "float"
         },
         {
@@ -3086,7 +3086,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:149",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -3098,7 +3098,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:153",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -3110,7 +3110,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:55",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_v",
+          "cppVariable": "m_acceleration.m_value",
           "cppType": "float"
         },
         {
@@ -3121,7 +3121,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vErr",
+          "cppVariable": "m_acceleration.m_vErr",
           "cppType": "float"
         },
         {
@@ -3132,7 +3132,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vRange",
+          "cppVariable": "m_acceleration.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -3144,7 +3144,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:56",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vTarget",
+          "cppVariable": "m_acceleration.m_vTarget",
           "cppType": "float"
         },
         {
@@ -3155,7 +3155,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_v",
+          "cppVariable": "m_brake.m_value",
           "cppType": "float"
         },
         {
@@ -3166,7 +3166,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:62",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vErr",
+          "cppVariable": "m_brake.m_vErr",
           "cppType": "float"
         },
         {
@@ -3200,7 +3200,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:63",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vRange",
+          "cppVariable": "m_brake.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -3212,7 +3212,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:61",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vTarget",
+          "cppVariable": "m_brake.m_vTarget",
           "cppType": "float"
         },
         {
@@ -3295,7 +3295,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:65",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_v",
+          "cppVariable": "m_current.m_value",
           "cppType": "float"
         },
         {
@@ -3306,7 +3306,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:67",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vErr",
+          "cppVariable": "m_current.m_vErr",
           "cppType": "float"
         },
         {
@@ -3317,7 +3317,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:68",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vRange",
+          "cppVariable": "m_current.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -3329,7 +3329,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:66",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vTarget",
+          "cppVariable": "m_current.m_vTarget",
           "cppType": "float"
         },
         {
@@ -3388,7 +3388,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:45",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_v",
+          "cppVariable": "m_position.m_value",
           "cppType": "float"
         },
         {
@@ -3399,7 +3399,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vErr",
+          "cppVariable": "m_position.m_vErr",
           "cppType": "float"
         },
         {
@@ -3422,7 +3422,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vRange",
+          "cppVariable": "m_position.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -3434,7 +3434,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vTarget",
+          "cppVariable": "m_position.m_vTarget",
           "cppType": "float"
         },
         {
@@ -3445,7 +3445,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_v",
+          "cppVariable": "m_speed.m_value",
           "cppType": "float"
         },
         {
@@ -3456,7 +3456,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vErr",
+          "cppVariable": "m_speed.m_vErr",
           "cppType": "float"
         },
         {
@@ -3467,7 +3467,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vRange",
+          "cppVariable": "m_speed.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -3479,7 +3479,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vTarget",
+          "cppVariable": "m_speed.m_vTarget",
           "cppType": "float"
         },
         {
@@ -3627,7 +3627,7 @@
           "declaredIn": "w_DDSM",
           "source": "src/Actuator/Motor/w_DDSM.cpp:141",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -3638,7 +3638,7 @@
           "declaredIn": "w_DDSM",
           "source": "src/Actuator/Motor/w_DDSM.cpp:127",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -3661,7 +3661,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:149",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -3673,9 +3673,9 @@
           "declaredIn": "w_DDSM",
           "source": "src/Actuator/Motor/w_DDSM.cpp:133",
           "typeEvidence": "key-convention",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "m_pBpStreami",
-          "defaultExpression": "dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)))",
+          "defaultExpression": "dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)))",
           "dependency": true
         },
         {
@@ -3686,7 +3686,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:153",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -3698,7 +3698,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:55",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_v",
+          "cppVariable": "m_acceleration.m_value",
           "cppType": "float"
         },
         {
@@ -3709,7 +3709,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vErr",
+          "cppVariable": "m_acceleration.m_vErr",
           "cppType": "float"
         },
         {
@@ -3720,7 +3720,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vRange",
+          "cppVariable": "m_acceleration.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -3732,7 +3732,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:56",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vTarget",
+          "cppVariable": "m_acceleration.m_vTarget",
           "cppType": "float"
         },
         {
@@ -3743,7 +3743,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_v",
+          "cppVariable": "m_brake.m_value",
           "cppType": "float"
         },
         {
@@ -3754,7 +3754,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:62",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vErr",
+          "cppVariable": "m_brake.m_vErr",
           "cppType": "float"
         },
         {
@@ -3788,7 +3788,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:63",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vRange",
+          "cppVariable": "m_brake.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -3800,7 +3800,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:61",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vTarget",
+          "cppVariable": "m_brake.m_vTarget",
           "cppType": "float"
         },
         {
@@ -3883,7 +3883,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:65",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_v",
+          "cppVariable": "m_current.m_value",
           "cppType": "float"
         },
         {
@@ -3894,7 +3894,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:67",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vErr",
+          "cppVariable": "m_current.m_vErr",
           "cppType": "float"
         },
         {
@@ -3905,7 +3905,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:68",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vRange",
+          "cppVariable": "m_current.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -3917,7 +3917,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:66",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vTarget",
+          "cppVariable": "m_current.m_vTarget",
           "cppType": "float"
         },
         {
@@ -3964,7 +3964,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:45",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_v",
+          "cppVariable": "m_position.m_value",
           "cppType": "float"
         },
         {
@@ -3975,7 +3975,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vErr",
+          "cppVariable": "m_position.m_vErr",
           "cppType": "float"
         },
         {
@@ -3998,7 +3998,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vRange",
+          "cppVariable": "m_position.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -4010,7 +4010,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vTarget",
+          "cppVariable": "m_position.m_vTarget",
           "cppType": "float"
         },
         {
@@ -4021,7 +4021,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_v",
+          "cppVariable": "m_speed.m_value",
           "cppType": "float"
         },
         {
@@ -4032,7 +4032,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vErr",
+          "cppVariable": "m_speed.m_vErr",
           "cppType": "float"
         },
         {
@@ -4043,7 +4043,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vRange",
+          "cppVariable": "m_speed.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -4055,7 +4055,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vTarget",
+          "cppVariable": "m_speed.m_vTarget",
           "cppType": "float"
         },
         {
@@ -4272,7 +4272,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:149",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -4284,7 +4284,7 @@
           "declaredIn": "w_ZDMotor",
           "source": "src/Actuator/Motor/w_ZDMotor.cpp:44",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -4296,7 +4296,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:153",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -4308,7 +4308,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:55",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_v",
+          "cppVariable": "m_acceleration.m_value",
           "cppType": "float"
         },
         {
@@ -4319,7 +4319,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vErr",
+          "cppVariable": "m_acceleration.m_vErr",
           "cppType": "float"
         },
         {
@@ -4330,7 +4330,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vRange",
+          "cppVariable": "m_acceleration.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -4342,7 +4342,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:56",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vTarget",
+          "cppVariable": "m_acceleration.m_vTarget",
           "cppType": "float"
         },
         {
@@ -4353,7 +4353,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_v",
+          "cppVariable": "m_brake.m_value",
           "cppType": "float"
         },
         {
@@ -4364,7 +4364,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:62",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vErr",
+          "cppVariable": "m_brake.m_vErr",
           "cppType": "float"
         },
         {
@@ -4398,7 +4398,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:63",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vRange",
+          "cppVariable": "m_brake.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -4410,7 +4410,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:61",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vTarget",
+          "cppVariable": "m_brake.m_vTarget",
           "cppType": "float"
         },
         {
@@ -4493,7 +4493,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:65",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_v",
+          "cppVariable": "m_current.m_value",
           "cppType": "float"
         },
         {
@@ -4504,7 +4504,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:67",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vErr",
+          "cppVariable": "m_current.m_vErr",
           "cppType": "float"
         },
         {
@@ -4515,7 +4515,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:68",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vRange",
+          "cppVariable": "m_current.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -4527,7 +4527,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:66",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vTarget",
+          "cppVariable": "m_current.m_vTarget",
           "cppType": "float"
         },
         {
@@ -4586,7 +4586,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:45",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_v",
+          "cppVariable": "m_position.m_value",
           "cppType": "float"
         },
         {
@@ -4597,7 +4597,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vErr",
+          "cppVariable": "m_position.m_vErr",
           "cppType": "float"
         },
         {
@@ -4620,7 +4620,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vRange",
+          "cppVariable": "m_position.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -4632,7 +4632,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vTarget",
+          "cppVariable": "m_position.m_vTarget",
           "cppType": "float"
         },
         {
@@ -4643,7 +4643,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_v",
+          "cppVariable": "m_speed.m_value",
           "cppType": "float"
         },
         {
@@ -4654,7 +4654,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vErr",
+          "cppVariable": "m_speed.m_vErr",
           "cppType": "float"
         },
         {
@@ -4665,7 +4665,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vRange",
+          "cppVariable": "m_speed.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -4677,7 +4677,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vTarget",
+          "cppVariable": "m_speed.m_vTarget",
           "cppType": "float"
         },
         {
@@ -4837,7 +4837,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:149",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -4849,7 +4849,7 @@
           "declaredIn": "w_ZLAC8015",
           "source": "src/Actuator/Motor/w_ZLAC8015.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -4861,7 +4861,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:153",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -4873,7 +4873,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:55",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_v",
+          "cppVariable": "m_acceleration.m_value",
           "cppType": "float"
         },
         {
@@ -4884,7 +4884,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vErr",
+          "cppVariable": "m_acceleration.m_vErr",
           "cppType": "float"
         },
         {
@@ -4895,7 +4895,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vRange",
+          "cppVariable": "m_acceleration.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -4907,7 +4907,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:56",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vTarget",
+          "cppVariable": "m_acceleration.m_vTarget",
           "cppType": "float"
         },
         {
@@ -4918,7 +4918,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_v",
+          "cppVariable": "m_brake.m_value",
           "cppType": "float"
         },
         {
@@ -4929,7 +4929,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:62",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vErr",
+          "cppVariable": "m_brake.m_vErr",
           "cppType": "float"
         },
         {
@@ -4963,7 +4963,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:63",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vRange",
+          "cppVariable": "m_brake.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -4975,7 +4975,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:61",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vTarget",
+          "cppVariable": "m_brake.m_vTarget",
           "cppType": "float"
         },
         {
@@ -5058,7 +5058,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:65",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_v",
+          "cppVariable": "m_current.m_value",
           "cppType": "float"
         },
         {
@@ -5069,7 +5069,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:67",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vErr",
+          "cppVariable": "m_current.m_vErr",
           "cppType": "float"
         },
         {
@@ -5080,7 +5080,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:68",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vRange",
+          "cppVariable": "m_current.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -5092,7 +5092,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:66",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vTarget",
+          "cppVariable": "m_current.m_vTarget",
           "cppType": "float"
         },
         {
@@ -5151,7 +5151,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:45",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_v",
+          "cppVariable": "m_position.m_value",
           "cppType": "float"
         },
         {
@@ -5162,7 +5162,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vErr",
+          "cppVariable": "m_position.m_vErr",
           "cppType": "float"
         },
         {
@@ -5185,7 +5185,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vRange",
+          "cppVariable": "m_position.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -5197,7 +5197,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vTarget",
+          "cppVariable": "m_position.m_vTarget",
           "cppType": "float"
         },
         {
@@ -5208,7 +5208,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_v",
+          "cppVariable": "m_speed.m_value",
           "cppType": "float"
         },
         {
@@ -5219,7 +5219,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vErr",
+          "cppVariable": "m_speed.m_vErr",
           "cppType": "float"
         },
         {
@@ -5230,7 +5230,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vRange",
+          "cppVariable": "m_speed.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -5242,7 +5242,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vTarget",
+          "cppVariable": "m_speed.m_vTarget",
           "cppType": "float"
         },
         {
@@ -5402,7 +5402,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:149",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -5414,7 +5414,7 @@
           "declaredIn": "w_ZLAC8015D",
           "source": "src/Actuator/Motor/w_ZLAC8015D.cpp:44",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -5426,7 +5426,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:153",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -5438,7 +5438,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:55",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_v",
+          "cppVariable": "m_acceleration.m_value",
           "cppType": "float"
         },
         {
@@ -5449,7 +5449,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vErr",
+          "cppVariable": "m_acceleration.m_vErr",
           "cppType": "float"
         },
         {
@@ -5460,7 +5460,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vRange",
+          "cppVariable": "m_acceleration.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -5472,7 +5472,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:56",
           "typeEvidence": "declaration",
-          "cppVariable": "m_a.m_vTarget",
+          "cppVariable": "m_acceleration.m_vTarget",
           "cppType": "float"
         },
         {
@@ -5483,7 +5483,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_v",
+          "cppVariable": "m_brake.m_value",
           "cppType": "float"
         },
         {
@@ -5494,7 +5494,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:62",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vErr",
+          "cppVariable": "m_brake.m_vErr",
           "cppType": "float"
         },
         {
@@ -5528,7 +5528,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:63",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vRange",
+          "cppVariable": "m_brake.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -5540,7 +5540,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:61",
           "typeEvidence": "declaration",
-          "cppVariable": "m_b.m_vTarget",
+          "cppVariable": "m_brake.m_vTarget",
           "cppType": "float"
         },
         {
@@ -5623,7 +5623,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:65",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_v",
+          "cppVariable": "m_current.m_value",
           "cppType": "float"
         },
         {
@@ -5634,7 +5634,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:67",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vErr",
+          "cppVariable": "m_current.m_vErr",
           "cppType": "float"
         },
         {
@@ -5645,7 +5645,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:68",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vRange",
+          "cppVariable": "m_current.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -5657,7 +5657,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:66",
           "typeEvidence": "declaration",
-          "cppVariable": "m_c.m_vTarget",
+          "cppVariable": "m_current.m_vTarget",
           "cppType": "float"
         },
         {
@@ -5716,7 +5716,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:45",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_v",
+          "cppVariable": "m_position.m_value",
           "cppType": "float"
         },
         {
@@ -5727,7 +5727,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vErr",
+          "cppVariable": "m_position.m_vErr",
           "cppType": "float"
         },
         {
@@ -5750,7 +5750,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vRange",
+          "cppVariable": "m_position.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -5762,7 +5762,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_p.m_vTarget",
+          "cppVariable": "m_position.m_vTarget",
           "cppType": "float"
         },
         {
@@ -5773,7 +5773,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_v",
+          "cppVariable": "m_speed.m_value",
           "cppType": "float"
         },
         {
@@ -5784,7 +5784,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vErr",
+          "cppVariable": "m_speed.m_vErr",
           "cppType": "float"
         },
         {
@@ -5795,7 +5795,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vRange",
+          "cppVariable": "m_speed.m_vRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -5807,7 +5807,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_s.m_vTarget",
+          "cppVariable": "m_speed.m_vTarget",
           "cppType": "float"
         },
         {
@@ -6229,7 +6229,7 @@
           "declaredIn": "w_APMavBase",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavBase.cpp:28",
           "typeEvidence": "declaration",
-          "cppVariable": "t",
+          "cppVariable": "intervalSec",
           "cppType": "double"
         },
         {
@@ -6240,7 +6240,7 @@
           "declaredIn": "w_APMavBase",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavBase.cpp:33",
           "typeEvidence": "declaration",
-          "cppVariable": "t",
+          "cppVariable": "intervalSec",
           "cppType": "double"
         },
         {
@@ -6516,7 +6516,7 @@
           "declaredIn": "w_APMavBase",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavBase.cpp:28",
           "typeEvidence": "declaration",
-          "cppVariable": "t",
+          "cppVariable": "intervalSec",
           "cppType": "double"
         },
         {
@@ -6527,7 +6527,7 @@
           "declaredIn": "w_APMavBase",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavBase.cpp:33",
           "typeEvidence": "declaration",
-          "cppVariable": "t",
+          "cppVariable": "intervalSec",
           "cppType": "double"
         },
         {
@@ -6744,7 +6744,7 @@
           "declaredIn": "w_APMavDepthVision",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavDepthVision.cpp:91",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -6756,7 +6756,7 @@
           "declaredIn": "w_APMavDepthVision",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavDepthVision.cpp:96",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -6976,7 +6976,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:131",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -6987,7 +6987,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:136",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -6998,7 +6998,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:118",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7009,7 +7009,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:110",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7020,7 +7020,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:114",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7031,7 +7031,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:122",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7042,7 +7042,7 @@
           "declaredIn": "w_APMavMove",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavMove.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -7054,7 +7054,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:126",
           "typeEvidence": "key-convention",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "m_pBBTracki",
           "dependency": true
         },
@@ -7157,9 +7157,9 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "p",
+          "cppVariable": "pitch",
           "cppType": "float",
-          "defaultExpression": "0, r = 0, y = 0"
+          "defaultExpression": "0, roll = 0, yaw = 0"
         },
         {
           "path": [
@@ -7170,9 +7170,9 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "r",
+          "cppVariable": "roll",
           "cppType": "float",
-          "defaultExpression": "0, y = 0"
+          "defaultExpression": "0, yaw = 0"
         },
         {
           "path": [
@@ -7216,7 +7216,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:59",
           "typeEvidence": "declaration",
-          "cppVariable": "y",
+          "cppVariable": "yaw",
           "cppType": "float",
           "default": 0
         },
@@ -7429,7 +7429,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:131",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7440,7 +7440,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:136",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7451,7 +7451,7 @@
           "declaredIn": "w_APMavLand",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavLand.cpp:105",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7462,7 +7462,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:118",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7473,7 +7473,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:110",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7484,7 +7484,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:114",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7495,7 +7495,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:122",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -7506,7 +7506,7 @@
           "declaredIn": "w_APMavMove",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavMove.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -7518,7 +7518,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:126",
           "typeEvidence": "key-convention",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "m_pBBTracki",
           "dependency": true
         },
@@ -7621,9 +7621,9 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "p",
+          "cppVariable": "pitch",
           "cppType": "float",
-          "defaultExpression": "0, r = 0, y = 0"
+          "defaultExpression": "0, roll = 0, yaw = 0"
         },
         {
           "path": [
@@ -7634,9 +7634,9 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:58",
           "typeEvidence": "declaration",
-          "cppVariable": "r",
+          "cppVariable": "roll",
           "cppType": "float",
-          "defaultExpression": "0, y = 0"
+          "defaultExpression": "0, yaw = 0"
         },
         {
           "path": [
@@ -7680,7 +7680,7 @@
           "declaredIn": "w_APMavFollow",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:59",
           "typeEvidence": "declaration",
-          "cppVariable": "y",
+          "cppVariable": "yaw",
           "cppType": "float",
           "default": 0
         },
@@ -7737,7 +7737,7 @@
           "declaredIn": "w_APMavLand",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavLand.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_id",
+          "cppVariable": "tag.m_id",
           "cppType": "int",
           "default": -1
         },
@@ -7751,7 +7751,7 @@
           "declaredIn": "w_APMavLand",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavLand.cpp:49",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_priority",
+          "cppVariable": "tag.m_priority",
           "cppType": "int",
           "default": 0
         },
@@ -7765,7 +7765,7 @@
           "declaredIn": "w_APMavLand",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavLand.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_vKdist",
+          "cppVariable": "tag.m_vKdist",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -7779,7 +7779,7 @@
           "declaredIn": "w_APMavLand",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavLand.cpp:50",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_vSize",
+          "cppVariable": "tag.m_vSize",
           "cppType": "Vector2f",
           "defaultExpression": "{0, FLT_MAX}"
         },
@@ -8030,7 +8030,7 @@
           "declaredIn": "w_APMavMission",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavMission.cpp:42",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -8170,7 +8170,7 @@
           "declaredIn": "w_APMavMove",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavMove.cpp:60",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -8298,7 +8298,7 @@
           "declaredIn": "w_APMavRcChannel",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavRcChannel.cpp:57",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -8473,7 +8473,7 @@
           "declaredIn": "w_APMavRelay",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavRelay.cpp:80",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -8518,7 +8518,7 @@
           "declaredIn": "w_APMavRelay",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavRelay.cpp:33",
           "typeEvidence": "declaration",
-          "cppVariable": "s.m_bRelay",
+          "cppVariable": "relay.m_bRelay",
           "cppType": "bool"
         },
         {
@@ -8531,7 +8531,7 @@
           "declaredIn": "w_APMavRelay",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavRelay.cpp:32",
           "typeEvidence": "declaration",
-          "cppVariable": "s.m_iChan",
+          "cppVariable": "relay.m_iChan",
           "cppType": "uint8_t"
         },
         {
@@ -8700,7 +8700,7 @@
           "declaredIn": "w_APMavBase",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavBase.cpp:28",
           "typeEvidence": "declaration",
-          "cppVariable": "t",
+          "cppVariable": "intervalSec",
           "cppType": "double"
         },
         {
@@ -8711,7 +8711,7 @@
           "declaredIn": "w_APMavBase",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavBase.cpp:33",
           "typeEvidence": "declaration",
-          "cppVariable": "t",
+          "cppVariable": "intervalSec",
           "cppType": "double"
         },
         {
@@ -8928,7 +8928,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:42",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -8939,7 +8939,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:48",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -8950,7 +8950,7 @@
           "declaredIn": "w_APMavRTCM",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavRTCM.cpp:36",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -8972,7 +8972,7 @@
           "declaredIn": "w_RTCMCast",
           "source": "src/Navigation/w_RTCMCast.cpp:41",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_msgID",
+          "cppVariable": "message.m_msgID",
           "cppType": "uint16_t"
         },
         {
@@ -8985,7 +8985,7 @@
           "declaredIn": "w_RTCMCast",
           "source": "src/Navigation/w_RTCMCast.cpp:42",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_bSendOnceOnly",
+          "cppVariable": "message.m_bSendOnceOnly",
           "cppType": "bool"
         },
         {
@@ -9203,7 +9203,7 @@
           "declaredIn": "w_APMavServo",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavServo.cpp:80",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -9248,7 +9248,7 @@
           "declaredIn": "w_APMavServo",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavServo.cpp:32",
           "typeEvidence": "declaration",
-          "cppVariable": "s.m_iChan",
+          "cppVariable": "servo.m_iChan",
           "cppType": "uint8_t"
         },
         {
@@ -9261,7 +9261,7 @@
           "declaredIn": "w_APMavServo",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavServo.cpp:33",
           "typeEvidence": "declaration",
-          "cppVariable": "s.m_pwm",
+          "cppVariable": "servo.m_pwm",
           "cppType": "uint16_t"
         },
         {
@@ -9371,7 +9371,7 @@
           "declaredIn": "w_APMavVisionEstimate",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavVisionEstimate.cpp:87",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -9383,7 +9383,7 @@
           "declaredIn": "w_APMavVisionEstimate",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavVisionEstimate.cpp:92",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -9668,7 +9668,7 @@
           "declaredIn": "w_ApDrive",
           "source": "src/Autopilot/Ground/w_ApDrive.cpp:86",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -9682,7 +9682,7 @@
           "declaredIn": "w_ApDrive",
           "source": "src/Autopilot/Ground/w_ApDrive.cpp:82",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_kSpd",
+          "cppVariable": "motor.m_kSpd",
           "cppType": "float",
           "default": 1.0
         },
@@ -9696,7 +9696,7 @@
           "declaredIn": "w_ApDrive",
           "source": "src/Autopilot/Ground/w_ApDrive.cpp:83",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_kStr",
+          "cppVariable": "motor.m_kStr",
           "cppType": "float",
           "default": 1.0
         },
@@ -12517,7 +12517,7 @@
           "declaredIn": "w_DetectorBase",
           "source": "src/Detector/w_DetectorBase.cpp:78",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -12528,7 +12528,7 @@
           "declaredIn": "w_DetectorBase",
           "source": "src/Detector/w_DetectorBase.cpp:73",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -12750,7 +12750,7 @@
           "declaredIn": "w_DetectorBase",
           "source": "src/Detector/w_DetectorBase.cpp:78",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -12761,7 +12761,7 @@
           "declaredIn": "w_DetectorBase",
           "source": "src/Detector/w_DetectorBase.cpp:73",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -12982,7 +12982,7 @@
           "declaredIn": "w_DetectorBase",
           "source": "src/Detector/w_DetectorBase.cpp:78",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -12993,7 +12993,7 @@
           "declaredIn": "w_DetectorBase",
           "source": "src/Detector/w_DetectorBase.cpp:73",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -13184,7 +13184,7 @@
           "declaredIn": "w_YOLO26DepthEstONNX",
           "source": "src/Detector/w_YOLO26DepthEstONNX.cpp:179",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -13195,7 +13195,7 @@
           "declaredIn": "w_YOLO26DepthEstONNX",
           "source": "src/Detector/w_YOLO26DepthEstONNX.cpp:186",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -13206,7 +13206,7 @@
           "declaredIn": "w_YOLO26DepthEstONNX",
           "source": "src/Detector/w_YOLO26DepthEstONNX.cpp:174",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -13217,7 +13217,7 @@
           "declaredIn": "w_YOLO26DepthEstONNX",
           "source": "src/Detector/w_YOLO26DepthEstONNX.cpp:169",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -13633,7 +13633,7 @@
           "declaredIn": "w_DetectorBase",
           "source": "src/Detector/w_DetectorBase.cpp:78",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -13644,7 +13644,7 @@
           "declaredIn": "w_DetectorBase",
           "source": "src/Detector/w_DetectorBase.cpp:73",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -14109,7 +14109,7 @@
           "declaredIn": "w_ADIOEBYTE",
           "source": "src/IO/w_ADIOEBYTE.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -14506,7 +14506,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:53",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -14517,7 +14517,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -14683,7 +14683,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:53",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -14694,7 +14694,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -14949,7 +14949,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:53",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -14960,7 +14960,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -15294,7 +15294,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:53",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -15305,7 +15305,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -15536,7 +15536,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:53",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -15547,7 +15547,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -15719,7 +15719,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:53",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -15730,7 +15730,7 @@
           "declaredIn": "w_IOBase",
           "source": "src/IO/w_IOBase.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -16060,7 +16060,7 @@
           "declaredIn": "w_GeoFence",
           "source": "src/Navigation/w_GeoFence.cpp:162",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -16234,7 +16234,7 @@
           "declaredIn": "w_GPS",
           "source": "src/Navigation/w_GPS.cpp:40",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -16495,7 +16495,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:42",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -16506,7 +16506,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:48",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -16527,7 +16527,7 @@
           "declaredIn": "w_RTCMCast",
           "source": "src/Navigation/w_RTCMCast.cpp:41",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_msgID",
+          "cppVariable": "message.m_msgID",
           "cppType": "uint16_t"
         },
         {
@@ -16540,7 +16540,7 @@
           "declaredIn": "w_RTCMCast",
           "source": "src/Navigation/w_RTCMCast.cpp:42",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_bSendOnceOnly",
+          "cppVariable": "message.m_bSendOnceOnly",
           "cppType": "bool"
         },
         {
@@ -17121,7 +17121,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:42",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -17132,7 +17132,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:48",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -17178,7 +17178,7 @@
           "declaredIn": "w_JSONBase",
           "source": "src/Protocol/w_JSONBase.cpp:25",
           "typeEvidence": "declaration",
-          "cppVariable": "v",
+          "cppVariable": "intervalNs",
           "cppType": "uint64_t",
           "default": 1000000000
         },
@@ -17339,7 +17339,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:42",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -17350,7 +17350,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:48",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -17396,7 +17396,7 @@
           "declaredIn": "w_JSONBase",
           "source": "src/Protocol/w_JSONBase.cpp:25",
           "typeEvidence": "declaration",
-          "cppVariable": "v",
+          "cppVariable": "intervalNs",
           "cppType": "uint64_t",
           "default": 1000000000
         },
@@ -17580,7 +17580,7 @@
           "declaredIn": "w_Mavlink",
           "source": "src/Protocol/w_Mavlink.cpp:61",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -17591,7 +17591,7 @@
           "declaredIn": "w_Mavlink",
           "source": "src/Protocol/w_Mavlink.cpp:67",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -17602,7 +17602,7 @@
           "declaredIn": "w_Mavlink",
           "source": "src/Protocol/w_Mavlink.cpp:73",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18083,7 +18083,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:42",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18094,7 +18094,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:48",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18265,7 +18265,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:42",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18276,7 +18276,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:48",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18482,7 +18482,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:42",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18493,7 +18493,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:48",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18712,7 +18712,7 @@
           "declaredIn": "w_SocketCAN",
           "source": "src/Protocol/w_SocketCAN.cpp:59",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18723,7 +18723,7 @@
           "declaredIn": "w_SocketCAN",
           "source": "src/Protocol/w_SocketCAN.cpp:65",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18918,7 +18918,7 @@
           "declaredIn": "w_USRCANET",
           "source": "src/Protocol/w_USRCANET.cpp:48",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18929,7 +18929,7 @@
           "declaredIn": "w_USRCANET",
           "source": "src/Protocol/w_USRCANET.cpp:54",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18940,7 +18940,7 @@
           "declaredIn": "w_USRCANET",
           "source": "src/Protocol/w_USRCANET.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -18951,7 +18951,7 @@
           "declaredIn": "w_USRCANET",
           "source": "src/Protocol/w_USRCANET.cpp:66",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -19144,7 +19144,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:42",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -19155,7 +19155,7 @@
           "declaredIn": "w_ProtocolBase",
           "source": "src/Protocol/w_ProtocolBase.cpp:48",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -19338,7 +19338,7 @@
           "declaredIn": "w_SLAMBase",
           "source": "src/SLAM/w_SLAMBase.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -19349,7 +19349,7 @@
           "declaredIn": "w_SLAMBase",
           "source": "src/SLAM/w_SLAMBase.cpp:55",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -19997,7 +19997,7 @@
           "declaredIn": "w_SLAMBase",
           "source": "src/SLAM/w_SLAMBase.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -20008,7 +20008,7 @@
           "declaredIn": "w_SLAMBase",
           "source": "src/SLAM/w_SLAMBase.cpp:55",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -20220,7 +20220,7 @@
           "declaredIn": "w_BenewakeTF",
           "source": "src/Sensor/Distance/w_BenewakeTF.cpp:52",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -20231,7 +20231,7 @@
           "declaredIn": "w_BenewakeTF",
           "source": "src/Sensor/Distance/w_BenewakeTF.cpp:58",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -20382,7 +20382,7 @@
           "declaredIn": "w_LeddarVu",
           "source": "src/Sensor/Distance/w_LeddarVu.cpp:93",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -20727,7 +20727,7 @@
           "declaredIn": "w_TOFSense",
           "source": "src/Sensor/Distance/w_TOFSense.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -20738,7 +20738,7 @@
           "declaredIn": "w_TOFSense",
           "source": "src/Sensor/Distance/w_TOFSense.cpp:66",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -23244,7 +23244,7 @@
           "declaredIn": "w_LCAlign",
           "source": "src/Tools/w_LCAlign.cpp:65",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -23255,7 +23255,7 @@
           "declaredIn": "w_LCAlign",
           "source": "src/Tools/w_LCAlign.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -23266,7 +23266,7 @@
           "declaredIn": "w_LCAlign",
           "source": "src/Tools/w_LCAlign.cpp:71",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -23581,7 +23581,7 @@
           "declaredIn": "w_TrackerBase",
           "source": "src/Tracker/w_TrackerBase.cpp:54",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -23592,7 +23592,7 @@
           "declaredIn": "w_TrackerBase",
           "source": "src/Tracker/w_TrackerBase.cpp:49",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -23755,7 +23755,7 @@
           "declaredIn": "w_TrackerBase",
           "source": "src/Tracker/w_TrackerBase.cpp:54",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -23766,7 +23766,7 @@
           "declaredIn": "w_TrackerBase",
           "source": "src/Tracker/w_TrackerBase.cpp:49",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -24047,7 +24047,7 @@
           "declaredIn": "w_OCVWindow",
           "source": "src/UI/w_OCVWindow.cpp:85",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -24058,7 +24058,7 @@
           "declaredIn": "w_OCVWindow",
           "source": "src/UI/w_OCVWindow.cpp:81",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -27630,7 +27630,7 @@
           "declaredIn": "w_PCCrop",
           "source": "src/Universe/Geometry/PointCloud/Pipeline/w_PCCrop.cpp:39",
           "typeEvidence": "declaration",
-          "cppVariable": "v.m_bInside",
+          "cppVariable": "volume.m_bInside",
           "cppType": "bool"
         },
         {
@@ -27643,7 +27643,7 @@
           "declaredIn": "w_PCCrop",
           "source": "src/Universe/Geometry/PointCloud/Pipeline/w_PCCrop.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "reinterpret_cast<int &>(v.m_type)",
+          "cppVariable": "reinterpret_cast<int &>(volume.m_type)",
           "cppType": "int"
         },
         {
@@ -27656,7 +27656,7 @@
           "declaredIn": "w_PCCrop",
           "source": "src/Universe/Geometry/PointCloud/Pipeline/w_PCCrop.cpp:43",
           "typeEvidence": "declaration",
-          "cppVariable": "v.m_vC",
+          "cppVariable": "volume.m_vC",
           "cppType": "Vector3f",
           "defaultExpression": "Vector3f::Zero()"
         },
@@ -27670,7 +27670,7 @@
           "declaredIn": "w_PCCrop",
           "source": "src/Universe/Geometry/PointCloud/Pipeline/w_PCCrop.cpp:44",
           "typeEvidence": "declaration",
-          "cppVariable": "v.m_vR",
+          "cppVariable": "volume.m_vR",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -27684,7 +27684,7 @@
           "declaredIn": "w_PCCrop",
           "source": "src/Universe/Geometry/PointCloud/Pipeline/w_PCCrop.cpp:40",
           "typeEvidence": "declaration",
-          "cppVariable": "v.m_vX",
+          "cppVariable": "volume.m_vX",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -27698,7 +27698,7 @@
           "declaredIn": "w_PCCrop",
           "source": "src/Universe/Geometry/PointCloud/Pipeline/w_PCCrop.cpp:41",
           "typeEvidence": "declaration",
-          "cppVariable": "v.m_vY",
+          "cppVariable": "volume.m_vY",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -27712,7 +27712,7 @@
           "declaredIn": "w_PCCrop",
           "source": "src/Universe/Geometry/PointCloud/Pipeline/w_PCCrop.cpp:42",
           "typeEvidence": "declaration",
-          "cppVariable": "v.m_vZ",
+          "cppVariable": "volume.m_vZ",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         }
@@ -28635,7 +28635,7 @@
           "declaredIn": "w_PCRegistCol",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistCol.cpp:72",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -28646,7 +28646,7 @@
           "declaredIn": "w_PCRegistCol",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistCol.cpp:67",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -28905,7 +28905,7 @@
           "declaredIn": "w_PCRegistGlobal",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistGlobal.cpp:55",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -28916,7 +28916,7 @@
           "declaredIn": "w_PCRegistGlobal",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistGlobal.cpp:60",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -28927,7 +28927,7 @@
           "declaredIn": "w_PCRegistGlobal",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistGlobal.cpp:65",
           "typeEvidence": "key-convention",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "m_pTgti",
           "dependency": true
         },
@@ -29128,7 +29128,7 @@
           "declaredIn": "w_PCRegistICP",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistICP.cpp:51",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -29139,7 +29139,7 @@
           "declaredIn": "w_PCRegistICP",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistICP.cpp:56",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -29150,7 +29150,7 @@
           "declaredIn": "w_PCRegistICP",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistICP.cpp:61",
           "typeEvidence": "key-convention",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "m_pTgti",
           "dependency": true
         },
@@ -29878,7 +29878,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -30069,7 +30069,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -30272,7 +30272,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -30499,7 +30499,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -30690,7 +30690,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -30863,7 +30863,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31054,7 +31054,7 @@
           "declaredIn": "w_ColorConvert",
           "source": "src/Vision/Pipeline/w_ColorConvert.cpp:45",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -31065,7 +31065,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31268,7 +31268,7 @@
           "declaredIn": "w_Contrast",
           "source": "src/Vision/Pipeline/w_Contrast.cpp:47",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -31279,7 +31279,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31494,7 +31494,7 @@
           "declaredIn": "w_Crop",
           "source": "src/Vision/Pipeline/w_Crop.cpp:46",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -31505,7 +31505,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31708,7 +31708,7 @@
           "declaredIn": "w_D2RGB",
           "source": "src/Vision/Pipeline/w_D2RGB.cpp:53",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -31719,7 +31719,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:100",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31731,7 +31731,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:115",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31743,7 +31743,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:105",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31755,7 +31755,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:110",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31767,7 +31767,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:82",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31779,7 +31779,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:94",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31791,7 +31791,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:88",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31803,7 +31803,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -31815,7 +31815,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:77",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -32313,7 +32313,7 @@
           "declaredIn": "w_Erode",
           "source": "src/Vision/Pipeline/w_Erode.cpp:76",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -32324,7 +32324,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -32417,7 +32417,7 @@
           "declaredIn": "w_Erode",
           "source": "src/Vision/Pipeline/w_Erode.cpp:40",
           "typeEvidence": "declaration",
-          "cppVariable": "e.m_aX",
+          "cppVariable": "erode.m_aX",
           "cppType": "int"
         },
         {
@@ -32430,7 +32430,7 @@
           "declaredIn": "w_Erode",
           "source": "src/Vision/Pipeline/w_Erode.cpp:41",
           "typeEvidence": "declaration",
-          "cppVariable": "e.m_aY",
+          "cppVariable": "erode.m_aY",
           "cppType": "int"
         },
         {
@@ -32443,7 +32443,7 @@
           "declaredIn": "w_Erode",
           "source": "src/Vision/Pipeline/w_Erode.cpp:39",
           "typeEvidence": "declaration",
-          "cppVariable": "e.m_kH",
+          "cppVariable": "erode.m_kH",
           "cppType": "int"
         },
         {
@@ -32456,7 +32456,7 @@
           "declaredIn": "w_Erode",
           "source": "src/Vision/Pipeline/w_Erode.cpp:37",
           "typeEvidence": "declaration",
-          "cppVariable": "e.m_kShape",
+          "cppVariable": "erode.m_kShape",
           "cppType": "int"
         },
         {
@@ -32469,7 +32469,7 @@
           "declaredIn": "w_Erode",
           "source": "src/Vision/Pipeline/w_Erode.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "e.m_kW",
+          "cppVariable": "erode.m_kW",
           "cppType": "int"
         },
         {
@@ -32482,7 +32482,7 @@
           "declaredIn": "w_Erode",
           "source": "src/Vision/Pipeline/w_Erode.cpp:36",
           "typeEvidence": "declaration",
-          "cppVariable": "e.m_nItr",
+          "cppVariable": "erode.m_nItr",
           "cppType": "int"
         },
         {
@@ -32607,7 +32607,7 @@
           "declaredIn": "w_HistEqualize",
           "source": "src/Vision/Pipeline/w_HistEqualize.cpp:39",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -32618,7 +32618,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -32809,7 +32809,7 @@
           "declaredIn": "w_InRange",
           "source": "src/Vision/Pipeline/w_InRange.cpp:49",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -32820,7 +32820,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -33043,7 +33043,7 @@
           "declaredIn": "w_Invert",
           "source": "src/Vision/Pipeline/w_Invert.cpp:39",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -33054,7 +33054,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -33245,7 +33245,7 @@
           "declaredIn": "w_Mask",
           "source": "src/Vision/Pipeline/w_Mask.cpp:40",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -33256,7 +33256,7 @@
           "declaredIn": "w_Mask",
           "source": "src/Vision/Pipeline/w_Mask.cpp:45",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -33267,7 +33267,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -33470,7 +33470,7 @@
           "declaredIn": "w_Morphology",
           "source": "src/Vision/Pipeline/w_Morphology.cpp:78",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -33481,7 +33481,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -33574,7 +33574,7 @@
           "declaredIn": "w_Morphology",
           "source": "src/Vision/Pipeline/w_Morphology.cpp:41",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_aX",
+          "cppVariable": "morphology.m_aX",
           "cppType": "int"
         },
         {
@@ -33587,7 +33587,7 @@
           "declaredIn": "w_Morphology",
           "source": "src/Vision/Pipeline/w_Morphology.cpp:42",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_aY",
+          "cppVariable": "morphology.m_aY",
           "cppType": "int"
         },
         {
@@ -33600,7 +33600,7 @@
           "declaredIn": "w_Morphology",
           "source": "src/Vision/Pipeline/w_Morphology.cpp:40",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_kH",
+          "cppVariable": "morphology.m_kH",
           "cppType": "int"
         },
         {
@@ -33613,7 +33613,7 @@
           "declaredIn": "w_Morphology",
           "source": "src/Vision/Pipeline/w_Morphology.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_kShape",
+          "cppVariable": "morphology.m_kShape",
           "cppType": "int"
         },
         {
@@ -33626,7 +33626,7 @@
           "declaredIn": "w_Morphology",
           "source": "src/Vision/Pipeline/w_Morphology.cpp:39",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_kW",
+          "cppVariable": "morphology.m_kW",
           "cppType": "int"
         },
         {
@@ -33639,7 +33639,7 @@
           "declaredIn": "w_Morphology",
           "source": "src/Vision/Pipeline/w_Morphology.cpp:36",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_morphOp",
+          "cppVariable": "morphology.m_morphOp",
           "cppType": "int"
         },
         {
@@ -33652,7 +33652,7 @@
           "declaredIn": "w_Morphology",
           "source": "src/Vision/Pipeline/w_Morphology.cpp:37",
           "typeEvidence": "declaration",
-          "cppVariable": "m.m_nItr",
+          "cppVariable": "morphology.m_nItr",
           "cppType": "int"
         },
         {
@@ -33777,7 +33777,7 @@
           "declaredIn": "w_Remap",
           "source": "src/Vision/Pipeline/w_Remap.cpp:42",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -33788,7 +33788,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -33979,7 +33979,7 @@
           "declaredIn": "w_Resize",
           "source": "src/Vision/Pipeline/w_Resize.cpp:39",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -33990,7 +33990,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -34181,7 +34181,7 @@
           "declaredIn": "w_Rotate",
           "source": "src/Vision/Pipeline/w_Rotate.cpp:45",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -34192,7 +34192,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -34395,7 +34395,7 @@
           "declaredIn": "w_Thermal2RGB",
           "source": "src/Vision/Pipeline/w_Thermal2RGB.cpp:46",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -34406,7 +34406,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -34612,7 +34612,7 @@
           "declaredIn": "w_Threshold",
           "source": "src/Vision/Pipeline/w_Threshold.cpp:79",
           "typeEvidence": "instance-lookup",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "dependency": true
         },
         {
@@ -34623,7 +34623,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -34716,7 +34716,7 @@
           "declaredIn": "w_Threshold",
           "source": "src/Vision/Pipeline/w_Threshold.cpp:43",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_c",
+          "cppVariable": "threshold.m_c",
           "cppType": "double"
         },
         {
@@ -34729,7 +34729,7 @@
           "declaredIn": "w_Threshold",
           "source": "src/Vision/Pipeline/w_Threshold.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_bAutoThr",
+          "cppVariable": "threshold.m_bAutoThr",
           "cppType": "bool"
         },
         {
@@ -34742,7 +34742,7 @@
           "declaredIn": "w_Threshold",
           "source": "src/Vision/Pipeline/w_Threshold.cpp:42",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_blockSize",
+          "cppVariable": "threshold.m_blockSize",
           "cppType": "int"
         },
         {
@@ -34755,7 +34755,7 @@
           "declaredIn": "w_Threshold",
           "source": "src/Vision/Pipeline/w_Threshold.cpp:40",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_method",
+          "cppVariable": "threshold.m_method",
           "cppType": "int"
         },
         {
@@ -34768,7 +34768,7 @@
           "declaredIn": "w_Threshold",
           "source": "src/Vision/Pipeline/w_Threshold.cpp:39",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_thr",
+          "cppVariable": "threshold.m_thr",
           "cppType": "double"
         },
         {
@@ -34781,7 +34781,7 @@
           "declaredIn": "w_Threshold",
           "source": "src/Vision/Pipeline/w_Threshold.cpp:41",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_thrType",
+          "cppVariable": "threshold.m_thrType",
           "cppType": "int"
         },
         {
@@ -34794,7 +34794,7 @@
           "declaredIn": "w_Threshold",
           "source": "src/Vision/Pipeline/w_Threshold.cpp:36",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_type",
+          "cppVariable": "threshold.m_type",
           "cppType": "int"
         },
         {
@@ -34807,7 +34807,7 @@
           "declaredIn": "w_Threshold",
           "source": "src/Vision/Pipeline/w_Threshold.cpp:37",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_vMax",
+          "cppVariable": "threshold.m_vMax",
           "cppType": "double"
         },
         {
@@ -34932,7 +34932,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:100",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -34944,7 +34944,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:115",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -34956,7 +34956,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:105",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36200,7 +36200,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:110",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36212,7 +36212,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:82",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36224,7 +36224,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:94",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36236,7 +36236,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:88",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36248,7 +36248,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36269,7 +36269,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:77",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36827,7 +36827,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:100",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36839,7 +36839,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:115",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36851,7 +36851,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:105",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36863,7 +36863,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:110",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36875,7 +36875,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:82",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36887,7 +36887,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:94",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36899,7 +36899,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:88",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36911,7 +36911,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -36935,7 +36935,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:77",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -37745,7 +37745,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:100",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -37757,7 +37757,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:115",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -37769,7 +37769,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:105",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -37781,7 +37781,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:110",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -37793,7 +37793,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:82",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -37805,7 +37805,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:94",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -37817,7 +37817,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:88",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -37829,7 +37829,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -37841,7 +37841,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:77",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -38273,7 +38273,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:100",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -38285,7 +38285,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:115",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -38297,7 +38297,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:105",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -38309,7 +38309,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:110",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -38321,7 +38321,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:82",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -38333,7 +38333,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:94",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -38345,7 +38345,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:88",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -38357,7 +38357,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -38369,7 +38369,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:77",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -39363,7 +39363,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:100",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -39471,7 +39471,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:115",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -39483,7 +39483,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:105",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -39495,7 +39495,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:110",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -39507,7 +39507,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:82",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -39519,7 +39519,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:94",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -39531,7 +39531,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:88",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -39543,7 +39543,7 @@
           "declaredIn": "w_RGBBase",
           "source": "src/Vision/w_RGBBase.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },
@@ -39555,7 +39555,7 @@
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:77",
           "typeEvidence": "declaration",
-          "cppVariable": "n",
+          "cppVariable": "instanceName",
           "cppType": "string",
           "dependency": true
         },

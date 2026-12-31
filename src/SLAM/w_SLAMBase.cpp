@@ -27,9 +27,9 @@ namespace kai
 	bool w_SLAMBase::loadConfig(void)
 	{
 		IF_F(!w_NavBase::loadConfig());
-		const json &j = *m_pJ;
-		jKv(j, "bAutoStart", m_bAutoStart);
-		jKv(j, "scanDurationMs", m_scanDurationMs);
+		const json &config = *m_pJ;
+		jKv(config, "bAutoStart", m_bAutoStart);
+		jKv(config, "scanDurationMs", m_scanDurationMs);
 		IF_Le_F(m_scanDurationMs > std::numeric_limits<uint64_t>::max() / kNsPerMs,
 		        "SLAM scanDurationMs exceeds the supported duration");
 		return true;
@@ -39,9 +39,9 @@ namespace kai
 	{
 		IF_F(!w_NavBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["bAutoStart"] = m_bAutoStart;
-		j["scanDurationMs"] = m_scanDurationMs;
+		json &config = *m_pJ;
+		config["bAutoStart"] = m_bAutoStart;
+		config["scanDurationMs"] = m_scanDurationMs;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -50,19 +50,19 @@ namespace kai
 	bool w_SLAMBase::link(InstanceMgr *pM)
 	{
 		IF_F(!w_NavBase::link(pM));
-		const json &j = *m_pJ;
-		string n;
-		jKv(j, "d_PCLFrameIn", n);
-		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pPCLin, "Cannot find d_PCLFrameIn: " + n);
+		const json &config = *m_pJ;
+		string instanceName;
+		jKv(config, "d_PCLFrameIn", instanceName);
+		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pPCLin, "Cannot find d_PCLFrameIn: " + instanceName);
 
-		n.clear();
-		jKv(j, "d_IMUStreamIn", n);
+		instanceName.clear();
+		jKv(config, "d_IMUStreamIn", instanceName);
 		m_pIMUin =
-		    n.empty()
+		    instanceName.empty()
 		        ? nullptr
-		        : dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pIMUin, "Cannot find d_IMUStreamIn: " + n);
+		        : dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pIMUin, "Cannot find d_IMUStreamIn: " + instanceName);
 		return true;
 	}
 
@@ -131,10 +131,10 @@ namespace kai
 			m_bTracking = true;
 			return true;
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
-			LOG_E(string("Cannot start SLAM: ") + e.what());
-			m_slamError = e.what();
+			LOG_E(string("Cannot start SLAM: ") + cause.what());
+			m_slamError = cause.what();
 			resetSLAM();
 			return false;
 		}
@@ -252,9 +252,9 @@ namespace kai
 		points.erase(points.begin(), epoch);
 		const uint64_t latest =
 		    std::max_element(points.begin(), points.end(),
-		                     [](const GEOMETRY_POINT &a, const GEOMETRY_POINT &b)
+		                     [](const GEOMETRY_POINT &left, const GEOMETRY_POINT &right)
 		                     {
-			                     return a.m_tStamp < b.m_tStamp;
+			                     return left.m_tStamp < right.m_tStamp;
 		                     })
 		        ->m_tStamp;
 		const uint64_t from = duration && latest > duration ? latest - duration : 0;
@@ -272,9 +272,9 @@ namespace kai
 		// Capture time anchors deskewing; the stream's host timestamp is only a
 		// change notification. Keep equal-time returns together in stable order.
 		std::stable_sort(points.begin(), points.end(),
-		                 [](const GEOMETRY_POINT &a, const GEOMETRY_POINT &b)
+		                 [](const GEOMETRY_POINT &left, const GEOMETRY_POINT &right)
 		                 {
-			                 return a.m_tStamp < b.m_tStamp;
+			                 return left.m_tStamp < right.m_tStamp;
 		                 });
 		stamp = points.front().m_tStamp;
 		m_tPointCursor = points.back().m_tStamp;
@@ -294,8 +294,8 @@ namespace kai
 			// Copy history once per batch. The two sensor channels can arrive
 			// separately with equal capture times, so inspect both histories.
 			m_pIMUin->get(m_dqGyro, m_dqAcc);
-			if ((!m_dqGyro.empty() && m_dqGyro.back().m_t < m_tStampLatestGyro) ||
-			    (!m_dqAcc.empty() && m_dqAcc.back().m_t < m_tStampLastAcc))
+			if ((!m_dqGyro.empty() && m_dqGyro.back().m_tCaptureNs < m_tStampLatestGyro) ||
+			    (!m_dqAcc.empty() && m_dqAcc.back().m_tCaptureNs < m_tStampLastAcc))
 			{
 				throw std::runtime_error("IMU clock reset; restart SLAM tracking");
 			}
@@ -304,13 +304,13 @@ namespace kai
 			m_iAcc = 0;
 			if (!m_dqAcc.empty())
 			{
-				m_tStampLastAcc = m_dqAcc.back().m_t;
+				m_tStampLastAcc = m_dqAcc.back().m_tCaptureNs;
 			}
 			if (!m_dqGyro.empty())
 			{
-				m_tStampLatestGyro = m_dqGyro.back().m_t;
+				m_tStampLatestGyro = m_dqGyro.back().m_tCaptureNs;
 			}
-			while (m_iGyro < m_dqGyro.size() && m_dqGyro[m_iGyro].m_t <= m_tStampLastGyro)
+			while (m_iGyro < m_dqGyro.size() && m_dqGyro[m_iGyro].m_tCaptureNs <= m_tStampLastGyro)
 			{
 				++m_iGyro;
 			}
@@ -323,27 +323,27 @@ namespace kai
 		constexpr uint64_t kMaxAccGapNs = 100 * kNsPerMs;
 		while (m_iGyro < m_dqGyro.size() && m_iAcc < m_dqAcc.size())
 		{
-			const auto &g = m_dqGyro[m_iGyro];
-			if (g.m_t <= m_tStampLastGyro)
+			const auto &gyroSample = m_dqGyro[m_iGyro];
+			if (gyroSample.m_tCaptureNs <= m_tStampLastGyro)
 			{
 				++m_iGyro;
 				continue;
 			}
-			while (m_iAcc + 1 < m_dqAcc.size() && m_dqAcc[m_iAcc + 1].m_t <= g.m_t)
+			while (m_iAcc + 1 < m_dqAcc.size() && m_dqAcc[m_iAcc + 1].m_tCaptureNs <= gyroSample.m_tCaptureNs)
 			{
 				++m_iAcc;
 			}
 			const auto &before = m_dqAcc[m_iAcc];
-			if (g.m_t < before.m_t)
+			if (gyroSample.m_tCaptureNs < before.m_tCaptureNs)
 			{
 				// No earlier accelerometer sample remains in the bounded history.
-				m_tStampLastGyro = g.m_t;
+				m_tStampLastGyro = gyroSample.m_tCaptureNs;
 				++m_iGyro;
 				continue;
 			}
-			if (g.m_t == before.m_t)
+			if (gyroSample.m_tCaptureNs == before.m_tCaptureNs)
 			{
-				acc = before.m_v.cast<double>();
+				acc = before.m_value.cast<double>();
 			}
 			else
 			{
@@ -354,22 +354,22 @@ namespace kai
 					break;
 				}
 				const auto &after = m_dqAcc[m_iAcc + 1];
-				const uint64_t interval = after.m_t - before.m_t;
+				const uint64_t interval = after.m_tCaptureNs - before.m_tCaptureNs;
 				if (interval > kMaxAccGapNs)
 				{
-					m_tStampLastGyro = g.m_t;
+					m_tStampLastGyro = gyroSample.m_tCaptureNs;
 					++m_iGyro;
 					continue;
 				}
 				const double weight =
-				    static_cast<double>(g.m_t - before.m_t) / static_cast<double>(interval);
+				    static_cast<double>(gyroSample.m_tCaptureNs - before.m_tCaptureNs) / static_cast<double>(interval);
 				acc =
-				    (1.0 - weight) * before.m_v.cast<double>() + weight * after.m_v.cast<double>();
+				    (1.0 - weight) * before.m_value.cast<double>() + weight * after.m_value.cast<double>();
 			}
 
-			m_tStampLastGyro = g.m_t;
+			m_tStampLastGyro = gyroSample.m_tCaptureNs;
 			++m_iGyro;
-			stamp = g.m_t;
+			stamp = gyroSample.m_tCaptureNs;
 			if (stamp < m_tStampLastIMU)
 			{
 				throw std::runtime_error("IMU clock reset; restart SLAM tracking");
@@ -379,7 +379,7 @@ namespace kai
 				continue;
 			}
 			m_tStampLastIMU = stamp;
-			gyro = g.m_v.cast<double>();
+			gyro = gyroSample.m_value.cast<double>();
 			return true;
 		}
 
@@ -420,10 +420,10 @@ namespace kai
 		{
 			stopSLAM();
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
-			LOG_E(string("Cannot finish SLAM: ") + e.what());
-			m_slamError = e.what();
+			LOG_E(string("Cannot finish SLAM: ") + cause.what());
+			m_slamError = cause.what();
 			resetSLAM();
 		}
 	}
@@ -440,10 +440,10 @@ namespace kai
 			{
 				updateSLAM();
 			}
-			catch (const std::exception &e)
+			catch (const std::exception &cause)
 			{
-				LOG_E(string("SLAM processing failed: ") + e.what());
-				m_slamError = e.what();
+				LOG_E(string("SLAM processing failed: ") + cause.what());
+				m_slamError = cause.what();
 				m_bTracking = false;
 				setConfidence(0.0f);
 				resetSLAM();

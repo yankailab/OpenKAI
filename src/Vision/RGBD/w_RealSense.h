@@ -30,7 +30,7 @@ namespace kai
         bool open(void) override;
         void close(void) override;
         void console(void *pConsole) override;
-        void jsonCmd(const json &j, void *pJSONBase) override;
+        void jsonCmd(const json &request, void *pJSONBase) override;
 
     private:
         std::unique_lock<std::recursive_mutex> lockDeviceForWork() const;

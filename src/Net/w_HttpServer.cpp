@@ -16,11 +16,11 @@ namespace kai
 	{
 		stop();
 		IF_F(!w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
-		jKv(j, "host", m_host);
-		jKv(j, "port", m_port);
-		jKv(j, "webRoot", m_root);
-		jKv(j, "nClientMax", m_maxClients);
+		const json &config = *m_pJ;
+		jKv(config, "host", m_host);
+		jKv(config, "port", m_port);
+		jKv(config, "webRoot", m_root);
+		jKv(config, "nClientMax", m_maxClients);
 		IF_Le_F(m_port < 1 || m_port > 65535 || m_maxClients < 1 || m_maxClients > 64,
 		        "Invalid HTTP port/client limit");
 		std::error_code error;
@@ -31,11 +31,11 @@ namespace kai
 	bool w_HttpServer::saveConfig(bool bExport)
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
-		json &j = *m_pJ;
-		j["host"] = m_host;
-		j["port"] = m_port;
-		j["webRoot"] = m_root;
-		j["nClientMax"] = m_maxClients;
+		json &config = *m_pJ;
+		config["host"] = m_host;
+		config["port"] = m_port;
+		config["webRoot"] = m_root;
+		config["nClientMax"] = m_maxClients;
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
@@ -55,10 +55,10 @@ namespace kai
 				    update();
 			    });
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
 			stop();
-			LOG_E(e.what());
+			LOG_E(cause.what());
 			return false;
 		}
 		return true;

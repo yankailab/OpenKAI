@@ -71,10 +71,10 @@ namespace kai
 	bool d_MavlinkStream::loadConfig(void)
 	{
 		IF_F(!this->d_DataObjBase::loadConfig());
-		json &j = *m_pJ;
+		json &config = *m_pJ;
 
 		size_t nMsgQueue = m_nMsgQueue;
-		jKv(j, "nMsgQueue", nMsgQueue);
+		jKv(config, "nMsgQueue", nMsgQueue);
 		IF_Le_F(nMsgQueue == 0, "Invalid MAVLink message queue capacity");
 		clearMsgQueue(nMsgQueue);
 
@@ -86,8 +86,8 @@ namespace kai
 		IF_F(!this->d_DataObjBase::saveConfig(false));
 		{
 			std::shared_lock lock(m_sMutexMq);
-			json &j = *m_pJ;
-			j["nMsgQueue"] = m_nMsgQueue;
+			json &config = *m_pJ;
+			config["nMsgQueue"] = m_nMsgQueue;
 		}
 
 		OPENKAI_RETURN_IF(!bExport, true);
@@ -212,16 +212,16 @@ namespace kai
 		      " relay=" + i2str(static_cast<int>(bRelay)));
 	}
 
-	void d_MavlinkStream::clDoSetHome(bool bUseCurrent, float r, float p, float y, float lat,
+	void d_MavlinkStream::clDoSetHome(bool bUseCurrent, float roll, float pitch, float yaw, float lat,
 	                                  float lon, float alt, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_command_long_t message{};
 		message.command = MAV_CMD_DO_SET_HOME;
 		message.confirmation = 0;
 		message.param1 = (bUseCurrent) ? 1 : 0;
-		message.param2 = r;
-		message.param3 = p;
-		message.param4 = y;
+		message.param2 = roll;
+		message.param3 = pitch;
+		message.param4 = yaw;
 		message.param5 = lat;
 		message.param6 = lon;
 		message.param7 = alt;

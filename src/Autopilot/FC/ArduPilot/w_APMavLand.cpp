@@ -21,12 +21,12 @@ namespace kai
 	bool w_APMavLand::loadConfig(void)
 	{
 		IF_F(!this->w_APMavFollow::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv<float>(j, "vDSRange", m_vDSRange);
-		jKv<float>(j, "vFov", m_vFov);
-		jKv<float>(j, "vComplete", m_vComplete);
-		jKv(j, "zrK", m_zrK);
+		jKv<float>(config, "vDSRange", m_vDSRange);
+		jKv<float>(config, "vFov", m_vFov);
+		jKv<float>(config, "vComplete", m_vComplete);
+		jKv(config, "zrK", m_zrK);
 
 		// uint64_t ieHdg = kNsPerSec;
 		// jKv(j,"ieHdgNs",ieHdg);//""
@@ -34,7 +34,7 @@ namespace kai
 
 		m_pTag = nullptr;
 		m_vTags.clear();
-		const json *pJc = jK(j, "tags");
+		const json *pJc = jK(config, "tags");
 		OPENKAI_RETURN_IF(!pJc || !pJc->is_object(), true);
 		const json &jc = *pJc;
 
@@ -43,13 +43,13 @@ namespace kai
 			const json &jEntry = it.value();
 			IF_CONT(!jEntry.is_object());
 
-			AP_LAND_TAG t;
-			t.m_configKey = it.key();
-			jKv(jEntry, "id", t.m_id);
-			jKv(jEntry, "priority", t.m_priority);
-			jKv<float>(jEntry, "vSize", t.m_vSize);
-			jKv<float>(jEntry, "vKdist", t.m_vKdist);
-			m_vTags.push_back(t);
+			AP_LAND_TAG tag;
+			tag.m_configKey = it.key();
+			jKv(jEntry, "id", tag.m_id);
+			jKv(jEntry, "priority", tag.m_priority);
+			jKv<float>(jEntry, "vSize", tag.m_vSize);
+			jKv<float>(jEntry, "vKdist", tag.m_vKdist);
+			m_vTags.push_back(tag);
 		}
 
 		return true;
@@ -59,23 +59,23 @@ namespace kai
 	{
 		IF_F(!w_APMavFollow::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["vDSRange"] = {m_vDSRange[0], m_vDSRange[1]};
-		j["vFov"] = {m_vFov[0], m_vFov[1]};
-		j["vComplete"] = {m_vComplete[0], m_vComplete[1], m_vComplete[2], m_vComplete[3]};
-		j["zrK"] = m_zrK;
+		json &config = *m_pJ;
+		config["vDSRange"] = {m_vDSRange[0], m_vDSRange[1]};
+		config["vFov"] = {m_vFov[0], m_vFov[1]};
+		config["vComplete"] = {m_vComplete[0], m_vComplete[1], m_vComplete[2], m_vComplete[3]};
+		config["zrK"] = m_zrK;
 
-		json &tags = j["tags"];
+		json &tags = config["tags"];
 		if (!tags.is_object())
 		{
 			tags = json::object();
 		}
-		for (size_t i = 0; i < m_vTags.size(); ++i)
+		for (size_t tagIdx = 0; tagIdx < m_vTags.size(); ++tagIdx)
 		{
-			AP_LAND_TAG &entry = m_vTags[i];
+			AP_LAND_TAG &entry = m_vTags[tagIdx];
 			if (entry.m_configKey.empty())
 			{
-				entry.m_configKey = std::to_string(i);
+				entry.m_configKey = std::to_string(tagIdx);
 				while (tags.contains(entry.m_configKey))
 				{
 					entry.m_configKey += "_";
@@ -99,11 +99,11 @@ namespace kai
 	bool w_APMavLand::link(InstanceMgr *pM)
 	{
 		IF_F(!this->w_APMavFollow::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n = "";
-		jKv(j, "d_PCLFrameIn", n);
-		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		string instanceName = "";
+		jKv(config, "d_PCLFrameIn", instanceName);
+		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 
 		return true;
 	}

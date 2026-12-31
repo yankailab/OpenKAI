@@ -470,15 +470,15 @@ namespace
         std::deque<d_IMUStream::IMU_DATA> gyro;
         std::deque<d_IMUStream::IMU_DATA> acc;
         imu.get(gyro, acc);
-        assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_t == data.m_timestampNs);
-        assert((gyro[0].m_v - Vector3f(.1f, -.2f, .3f)).norm() < 1e-6f);
-        assert((acc[0].m_v - Vector3f(1, 2, -9.80665f)).norm() < 1e-6f);
+        assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_tCaptureNs == data.m_timestampNs);
+        assert((gyro[0].m_value - Vector3f(.1f, -.2f, .3f)).norm() < 1e-6f);
+        assert((acc[0].m_value - Vector3f(1, 2, -9.80665f)).norm() < 1e-6f);
         Access::imu(driver, data);
         assert(Access::status(driver).at("imuOutOfOrder") == 1);
         data.m_timestampNs = 1000000000;
         Access::imu(driver, data);
         imu.get(gyro, acc);
-        assert(gyro.size() == 1 && gyro[0].m_t == 1000000000);
+        assert(gyro.size() == 1 && gyro[0].m_tCaptureNs == 1000000000);
         assert(Access::status(driver).at("clockResets") == 1);
         configure(driver, {{"bIMUOutput", false}});
         data.m_timestampNs += 1000000;
@@ -490,11 +490,11 @@ namespace
         configure(driver, {{"bIMUOutput", true}, {"bUseSensorTime", false}});
         Access::imu(driver, data, 7000000000);
         imu.get(gyro, acc);
-        assert(gyro.size() == 1 && gyro[0].m_t == 7000000000);
+        assert(gyro.size() == 1 && gyro[0].m_tCaptureNs == 7000000000);
         driver.m_transform.setRotation(1, 0, 0, 0);
         Access::imu(driver, data, 7001000000);
         imu.get(gyro, acc);
-        assert(acc.back().m_v.z() < 0); // Cloud mount does not silently rotate raw IMU.
+        assert(acc.back().m_value.z() < 0); // Cloud mount does not silently rotate raw IMU.
         Access::resetSensor(driver);
         imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
@@ -523,9 +523,9 @@ namespace
         };
         const auto quaternion = [](const json &values)
         {
-            const auto &q = values.at("quaternion");
-            return Quaterniond(q[0].get<double>(), q[1].get<double>(), q[2].get<double>(),
-                               q[3].get<double>());
+            const auto &quaternion = values.at("quaternion");
+            return Quaterniond(quaternion[0].get<double>(), quaternion[1].get<double>(), quaternion[2].get<double>(),
+                               quaternion[3].get<double>());
         };
         json values = sample();
         assert(values.at("available") == true && values.at("orientationValid") == false);
@@ -557,7 +557,7 @@ namespace
         std::deque<d_IMUStream::IMU_DATA> acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 202 && acc.size() == 202);
-        assert((gyro.back().m_v - Vector3f(0, 0, 1)).norm() == 0 && acc.back().m_v.z() < 0);
+        assert((gyro.back().m_value - Vector3f(0, 0, 1)).norm() == 0 && acc.back().m_value.z() < 0);
         const auto samples = Access::status(driver).at("imuSamples");
 
         configure(driver, {{"bIMUOutput", false}});
@@ -685,11 +685,11 @@ namespace
         assert(values.at("orientationValid") == false);
         values = sample();
         assert(values.at("orientationValid") == true);
-        const auto &q = values.at("quaternion");
-        assert(std::abs(q[0].get<double>() - 1) < 1e-6);
+        const auto &quaternion = values.at("quaternion");
+        assert(std::abs(quaternion[0].get<double>() - 1) < 1e-6);
         for (unsigned i = 1; i < 4; ++i)
         {
-            assert(std::abs(q[i].get<double>()) < 1e-6);
+            assert(std::abs(quaternion[i].get<double>()) < 1e-6);
         }
         configure(driver, {{"bIMUPreview", false}});
         driver.clear();
@@ -719,8 +719,8 @@ namespace
             std::deque<d_IMUStream::IMU_DATA> gyro;
             std::deque<d_IMUStream::IMU_DATA> acc;
             assert(imu.get(gyro, acc) == 100 && gyro.size() == 1 && acc.size() == 1);
-            assert(gyro[0].m_t == 100 && gyro[0].m_v.isApprox(Vector3f(1, 2, 3)));
-            assert(acc[0].m_t == 100 && acc[0].m_v.isApprox(Vector3f(4, 5, 6)));
+            assert(gyro[0].m_tCaptureNs == 100 && gyro[0].m_value.isApprox(Vector3f(1, 2, 3)));
+            assert(acc[0].m_tCaptureNs == 100 && acc[0].m_value.isApprox(Vector3f(4, 5, 6)));
             vector<GEOMETRY_POINT> points;
             assert(cloud.get(points, 0) == 100 && points.size() == 1);
             assert(points[0].m_tStamp == 100 && points[0].m_vP.isApprox(point.m_vP));

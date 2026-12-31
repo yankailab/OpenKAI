@@ -28,37 +28,37 @@ namespace kai
 			int dRaw = static_cast<int>(m_raw) - static_cast<int>(m_rawM);
 			if (abs(dRaw) < m_rawDz)
 			{
-				m_v = 0.5;
+				m_normalizedValue = 0.5;
 			}
 			else
 			{
 				if (dRaw > 0)
 				{
-					m_v = static_cast<float>(dRaw) * m_bH + 0.5;
+					m_normalizedValue = static_cast<float>(dRaw) * m_bH + 0.5;
 				}
 				else
 				{
-					m_v = 0.5 + static_cast<float>(dRaw) * m_bL;
+					m_normalizedValue = 0.5 + static_cast<float>(dRaw) * m_bL;
 				}
 			}
 
 			IF_(m_vDiv.empty());
 
-			int i = 0;
+			int division = 0;
 			for (int d : m_vDiv)
 			{
 				if (m_raw < d)
 				{
 					break;
 				}
-				i++;
+				division++;
 			}
-			m_i = i;
+			m_iDivision = division;
 		}
 
-		float v(void)
+		float normalizedValue(void)
 		{
-			return m_v;
+			return m_normalizedValue;
 		}
 
 		int raw(void)
@@ -66,9 +66,9 @@ namespace kai
 			return m_raw;
 		}
 
-		uint16_t i(void)
+		uint16_t division(void)
 		{
-			return m_i;
+			return m_iDivision;
 		}
 
 		uint8_t m_iChan = 0;
@@ -80,10 +80,10 @@ namespace kai
 		uint16_t m_rawDz = 1;
 		float m_bH;
 		float m_bL;
-		float m_v = 0.5; // normalized to 0.0 ~ 1.0
+		float m_normalizedValue = 0.5; // normalized to 0.0 ~ 1.0
 
 		vector<int> m_vDiv;
-		int m_i = 0;
+		int m_iDivision = 0;
 	};
 
 }

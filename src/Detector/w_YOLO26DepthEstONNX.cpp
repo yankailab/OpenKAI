@@ -62,8 +62,8 @@ namespace kai
                 const int y0 = static_cast<int>(fy);
                 const int y1 = std::min(y0 + 1, src.rows - 1);
                 const float wy = static_cast<float>(fy - y0);
-                const float *a = src.ptr<float>(y0);
-                const float *b = src.ptr<float>(y1);
+                const float *pTop = src.ptr<float>(y0);
+                const float *pBottom = src.ptr<float>(y1);
                 float *out = dst.ptr<float>(y);
                 for (int x = 0; x < size.width; ++x)
                 {
@@ -71,8 +71,8 @@ namespace kai
                     const int x0 = static_cast<int>(fx);
                     const int x1 = std::min(x0 + 1, src.cols - 1);
                     const float wx = static_cast<float>(fx - x0);
-                    out[x] = (a[x0] * (1 - wx) + a[x1] * wx) * (1 - wy) +
-                             (b[x0] * (1 - wx) + b[x1] * wx) * wy;
+                    out[x] = (pTop[x0] * (1 - wx) + pTop[x1] * wx) * (1 - wy) +
+                             (pBottom[x0] * (1 - wx) + pBottom[x1] * wx) * wy;
                 }
             }
         }
@@ -100,20 +100,20 @@ namespace kai
         IF_F(!w_DetectorBase::loadConfig());
         m_pTpp = createThread(jK(*m_pJ, "threadPP"), "threadPP");
         NULL_F(m_pTpp);
-        const json &j = *m_pJ;
-        jKv<int>(j, "vModelInputSize", m_vModelInputSize);
-        jKv(j, "bSwapRB", m_bSwapRB);
-        jKv(j, "scale", m_scale);
-        jKv(j, "nThread", m_nThread);
-        jKv<float>(j, "vRangeD", m_vRangeD);
-        jKv(j, "dScale", m_dScale);
-        jKv(j, "dOfs", m_dOfs);
-        jKv(j, "bPCL", m_bPCL);
-        jKv(j, "bPCLRGB", m_bPCLRGB);
-        jKv<float>(j, "vFocal", m_vFocal);
-        jKv<float>(j, "vPrincipal", m_vPrincipal);
-        jKv<int>(j, "vSizeCalib", m_vSizeCalib);
-        jKv(j, "nPCLStep", m_nPCLStep);
+        const json &config = *m_pJ;
+        jKv<int>(config, "vModelInputSize", m_vModelInputSize);
+        jKv(config, "bSwapRB", m_bSwapRB);
+        jKv(config, "scale", m_scale);
+        jKv(config, "nThread", m_nThread);
+        jKv<float>(config, "vRangeD", m_vRangeD);
+        jKv(config, "dScale", m_dScale);
+        jKv(config, "dOfs", m_dOfs);
+        jKv(config, "bPCL", m_bPCL);
+        jKv(config, "bPCLRGB", m_bPCLRGB);
+        jKv<float>(config, "vFocal", m_vFocal);
+        jKv<float>(config, "vPrincipal", m_vPrincipal);
+        jKv<int>(config, "vSizeCalib", m_vSizeCalib);
+        jKv(config, "nPCLStep", m_nPCLStep);
 
         IF_Le_F(
             m_nThread < 0 || m_vModelInputSize.minCoeff() <= 0 ||
@@ -140,20 +140,20 @@ namespace kai
     bool w_YOLO26DepthEstONNX::saveConfig(bool bExport)
     {
         IF_F(!w_DetectorBase::saveConfig(false));
-        json &j = *m_pJ;
-        j["vModelInputSize"] = {m_vModelInputSize.x(), m_vModelInputSize.y()};
-        j["bSwapRB"] = m_bSwapRB;
-        j["scale"] = m_scale;
-        j["nThread"] = m_nThread;
-        j["vRangeD"] = {m_vRangeD.x(), m_vRangeD.y()};
-        j["dScale"] = m_dScale;
-        j["dOfs"] = m_dOfs;
-        j["bPCL"] = m_bPCL;
-        j["bPCLRGB"] = m_bPCLRGB;
-        j["vFocal"] = {m_vFocal.x(), m_vFocal.y()};
-        j["vPrincipal"] = {m_vPrincipal.x(), m_vPrincipal.y()};
-        j["vSizeCalib"] = {m_vSizeCalib.x(), m_vSizeCalib.y()};
-        j["nPCLStep"] = m_nPCLStep;
+        json &config = *m_pJ;
+        config["vModelInputSize"] = {m_vModelInputSize.x(), m_vModelInputSize.y()};
+        config["bSwapRB"] = m_bSwapRB;
+        config["scale"] = m_scale;
+        config["nThread"] = m_nThread;
+        config["vRangeD"] = {m_vRangeD.x(), m_vRangeD.y()};
+        config["dScale"] = m_dScale;
+        config["dOfs"] = m_dOfs;
+        config["bPCL"] = m_bPCL;
+        config["bPCLRGB"] = m_bPCLRGB;
+        config["vFocal"] = {m_vFocal.x(), m_vFocal.y()};
+        config["vPrincipal"] = {m_vPrincipal.x(), m_vPrincipal.y()};
+        config["vSizeCalib"] = {m_vSizeCalib.x(), m_vSizeCalib.y()};
+        config["nPCLStep"] = m_nPCLStep;
         IF_F(m_pTpp && !m_pTpp->saveConfig(false));
 
         return !bExport || m_pJcfg->saveToFile();
@@ -163,30 +163,30 @@ namespace kai
     {
         // Depth detectors share model/RGB structures but do not produce boxes.
         IF_F(!w_ModuleBase::link(pM));
-        const json &j = *m_pJ;
+        const json &config = *m_pJ;
 
-        string n;
-        jKv(j, "d_RGBFrameIn", n);
-        m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + n);
+        string instanceName;
+        jKv(config, "d_RGBFrameIn", instanceName);
+        m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + instanceName);
 
-        n.clear();
-        jKv(j, "d_RGBDFrameOut", n);
-        m_pDout = dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!m_pDout, "d_RGBDFrameOut not found: " + n);
+        instanceName.clear();
+        jKv(config, "d_RGBDFrameOut", instanceName);
+        m_pDout = dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F(!m_pDout, "d_RGBDFrameOut not found: " + instanceName);
 
-        n.clear();
-        jKv(j, "d_RGBFrameDepthOut", n);
+        instanceName.clear();
+        jKv(config, "d_RGBFrameDepthOut", instanceName);
         m_pDepthout =
-            dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!n.empty() && !m_pDepthout, "d_RGBFrameDepthOut not found: " + n);
+            dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F(!instanceName.empty() && !m_pDepthout, "d_RGBFrameDepthOut not found: " + instanceName);
         IF_Le_F(m_pDepthout == m_pRGBin, "d_RGBFrameDepthOut must differ from d_RGBFrameIn");
 
-        n.clear();
-        jKv(j, "d_PCLFrameOut", n);
-        m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F((!n.empty() || m_bPCL || m_bPCLRGB) && !m_pPCLout,
-                "d_PCLFrameOut not found: " + n);
+        instanceName.clear();
+        jKv(config, "d_PCLFrameOut", instanceName);
+        m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F((!instanceName.empty() || m_bPCL || m_bPCLRGB) && !m_pPCLout,
+                "d_PCLFrameOut not found: " + instanceName);
 
         return true;
     }
@@ -303,9 +303,9 @@ namespace kai
             m_outputName = session->GetOutputNameAllocated(0, allocator).get();
             m_pSession = std::move(session);
         }
-        catch (const Ort::Exception &e)
+        catch (const Ort::Exception &cause)
         {
-            LOG_E("ONNX Runtime depth load failed: " + string(e.what()));
+            LOG_E("ONNX Runtime depth load failed: " + string(cause.what()));
             return false;
         }
         return true;
@@ -328,20 +328,20 @@ namespace kai
                 "Depth inference requires a loaded model and CV_8UC3 BGR input");
         try
         {
-            const int w = m_vModelInputSize.x();
-            const int h = m_vModelInputSize.y();
+            const int width = m_vModelInputSize.x();
+            const int height = m_vModelInputSize.y();
             const double gain =
-                std::min(static_cast<double>(w) / input.cols, static_cast<double>(h) / input.rows);
-            const int rw = std::max(1, std::min(w, roundImageSize(input.cols * gain)));
-            const int rh = std::max(1, std::min(h, roundImageSize(input.rows * gain)));
-            const int left = (w - rw) / 2;
-            const int top = (h - rh) / 2;
+                std::min(static_cast<double>(width) / input.cols, static_cast<double>(height) / input.rows);
+            const int rw = std::max(1, std::min(width, roundImageSize(input.cols * gain)));
+            const int rh = std::max(1, std::min(height, roundImageSize(input.rows * gain)));
+            const int left = (width - rw) / 2;
+            const int top = (height - rh) / 2;
             const cv::Rect content(left, top, rw, rh);
             Mat resized;
             Mat padded;
 
             cv::resize(input, resized, cv::Size(rw, rh), 0, 0, cv::INTER_LINEAR);
-            cv::copyMakeBorder(resized, padded, top, h - rh - top, left, w - rw - left,
+            cv::copyMakeBorder(resized, padded, top, height - rh - top, left, width - rw - left,
                                cv::BORDER_CONSTANT, cv::Scalar(114, 114, 114));
 
             Mat floats;
@@ -353,7 +353,7 @@ namespace kai
 
             vector<Mat> channels;
             cv::split(floats, channels);
-            const size_t plane = static_cast<size_t>(w) * h;
+            const size_t plane = static_cast<size_t>(width) * height;
             vector<float> tensor(3 * plane);
             for (int c = 0; c < 3; ++c)
             {
@@ -361,7 +361,7 @@ namespace kai
                             plane * sizeof(float));
             }
 
-            const int64_t shape[] = {1, 3, h, w};
+            const int64_t shape[] = {1, 3, height, width};
             auto image = Ort::Value::CreateTensor<float>(
                 m_memoryInfo, tensor.data(), tensor.size(), shape, 4);
             const char *inputs[] = {m_inputName.c_str()};
@@ -380,7 +380,7 @@ namespace kai
             const int dw = static_cast<int>(dims.back());
             Mat raw(dh, dw, CV_32FC1, result[0].GetTensorMutableData<float>());
             Mat modelDepth;
-            restoreModelSize(raw, modelDepth, cv::Size(w, h));
+            restoreModelSize(raw, modelDepth, cv::Size(width, height));
             cv::resize(modelDepth(content), depth, input.size(), 0, 0, cv::INTER_LINEAR);
 
             // The exported head already applies exp and its learned calibration.
@@ -401,15 +401,15 @@ namespace kai
                 }
             }
         }
-        catch (const Ort::Exception &e)
+        catch (const Ort::Exception &cause)
         {
-            LOG_E("ONNX Runtime depth inference failed: " + string(e.what()));
+            LOG_E("ONNX Runtime depth inference failed: " + string(cause.what()));
             depth.release();
             return false;
         }
-        catch (const cv::Exception &e)
+        catch (const cv::Exception &cause)
         {
-            LOG_E("Depth image processing failed: " + string(e.what()));
+            LOG_E("Depth image processing failed: " + string(cause.what()));
             depth.release();
             return false;
         }
@@ -450,8 +450,8 @@ namespace kai
                 Vector3f color(1, 1, 1);
                 if (m_bPCLRGB)
                 {
-                    const Vec3b c = rgb.at<Vec3b>(y, x);
-                    color = Vector3f(c[2] / 255.0f, c[1] / 255.0f, c[0] / 255.0f);
+                    const Vec3b pixel = rgb.at<Vec3b>(y, x);
+                    color = Vector3f(pixel[2] / 255.0f, pixel[1] / 255.0f, pixel[0] / 255.0f);
                 }
                 cloud.push_back({point, color, stamp});
             }

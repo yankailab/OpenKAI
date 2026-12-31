@@ -273,14 +273,14 @@ namespace kai
 		assert(pMavStreamin->get<MavHeartbeat>()->get().custom_mode == 99);
 		assert(codec.receiveCursor() == receiveTimestamp);
 		assert((codec.sendCursor() > 0) == testEncoding);
-		for (size_t i = 0; i < packets.size(); ++i)
+		for (size_t packetIdx = 0; packetIdx < packets.size(); ++packetIdx)
 		{
 			mavlink_message_t parser{};
 			mavlink_message_t decoded{};
 			mavlink_status_t parserStatus{};
 			mavlink_status_t status{};
 			bool complete = false;
-			for (uint8_t byte : packets[i].m_vB)
+			for (uint8_t byte : packets[packetIdx].m_vB)
 			{
 				complete |=
 				    mavlink_frame_char_buffer(&parser, &parserStatus, byte, &decoded, &status) == 1;

@@ -211,94 +211,94 @@ namespace
 
 	void independentStreamsAndOwnedBuffers()
 	{
-		Fixture f;
+		Fixture fixture;
 		sdk.capture(false, true);
-		assert(Access::capture(f.m_driver));
-		assert(!Access::pending(f.m_driver));
+		assert(Access::capture(fixture.m_driver));
+		assert(!Access::pending(fixture.m_driver));
 		std::fill(sdk.m_colorPixels.begin(), sdk.m_colorPixels.end(), 255);
 
 		// A separate depth notification uses the retained owned aligned color.
 		sdk.capture(true, false, 1200, 1100);
-		assert(Access::capture(f.m_driver));
+		assert(Access::capture(fixture.m_driver));
 		std::fill(sdk.m_depthPixels.begin(), sdk.m_depthPixels.end(), 9000);
-		expectCloud(f.publish(), 1.2f, bgrColor);
+		expectCloud(fixture.publish(), 1.2f, bgrColor);
 		const unsigned converted = sdk.m_conversions;
-		const uint64_t published = f.m_cloud.getTstamp();
-		Access::publish(f.m_driver);
-		assert(sdk.m_conversions == converted && f.m_cloud.getTstamp() == published);
+		const uint64_t published = fixture.m_cloud.getTstamp();
+		Access::publish(fixture.m_driver);
+		assert(sdk.m_conversions == converted && fixture.m_cloud.getTstamp() == published);
 
 		// Color arriving after depth must not drop the pending depth frame.
 		sdk.capture(true, false, 1700, 1200);
-		assert(Access::capture(f.m_driver));
+		assert(Access::capture(fixture.m_driver));
 		sdk.capture(false, true, 8000, 0, 1250);
-		assert(Access::capture(f.m_driver));
-		expectCloud(f.publish(), 1.7f, bgrColor);
+		assert(Access::capture(fixture.m_driver));
+		expectCloud(fixture.publish(), 1.7f, bgrColor);
 	}
 
 	void timeoutAndLatestDepth()
 	{
-		Fixture f;
+		Fixture fixture;
 		sdk.capture(true, true, 1400);
-		assert(Access::capture(f.m_driver));
+		assert(Access::capture(fixture.m_driver));
 		sdk.m_status = SC_GET_FRAME_READY_TIME_OUT;
 		std::fill(sdk.m_depthPixels.begin(), sdk.m_depthPixels.end(), 8000);
 		std::fill(sdk.m_colorPixels.begin(), sdk.m_colorPixels.end(), 255);
-		assert(!Access::capture(f.m_driver));
-		assert(Access::pending(f.m_driver));
-		expectCloud(f.publish(), 1.4f, bgrColor);
+		assert(!Access::capture(fixture.m_driver));
+		assert(Access::pending(fixture.m_driver));
+		expectCloud(fixture.publish(), 1.4f, bgrColor);
 
 		// The bounded pending slot retains the newest valid depth, not a backlog.
 		sdk.capture(true, false, 1500, 1100);
-		assert(Access::capture(f.m_driver));
+		assert(Access::capture(fixture.m_driver));
 		sdk.capture(true, false, 1900, 1200);
-		assert(Access::capture(f.m_driver));
-		expectCloud(f.publish(), 1.9f, bgrColor);
+		assert(Access::capture(fixture.m_driver));
+		expectCloud(fixture.publish(), 1.9f, bgrColor);
 
 		// A malformed SDK frame cannot replace the last valid pending input.
 		sdk.capture(true, true, 1800, 1300, 1300);
-		assert(Access::capture(f.m_driver));
+		assert(Access::capture(fixture.m_driver));
 		sdk.capture(true, true, 5000, 1400, 1400);
 		sdk.m_depth.dataLen = sdk.m_color.dataLen = 0;
-		assert(Access::capture(f.m_driver));
-		expectCloud(f.publish(), 1.8f, bgrColor);
+		assert(Access::capture(fixture.m_driver));
+		expectCloud(fixture.publish(), 1.8f, bgrColor);
 	}
 
 	void colorValidityAndFallback()
 	{
 		for (int scenario = 0; scenario < 6; ++scenario)
 		{
-			Fixture f;
+			Fixture scenarioFixture;
 			if (scenario == 5)
 			{
-				Access::disableColor(f.m_driver, true);
+				Access::disableColor(scenarioFixture.m_driver, true);
 			}
 			sdk.capture(true, scenario != 0, 1000,
 				scenario == 2 ? 2501 : 1000,
 			            scenario == 3 ? 2501 : 1000,
 				SC_PIXEL_FORMAT_BGR_888, scenario == 4 ? 1 : 2);
-			assert(Access::capture(f.m_driver));
+			assert(Access::capture(scenarioFixture.m_driver));
 			if (scenario == 1)
 			{
-				Access::expireColor(f.m_driver);
+				Access::expireColor(scenarioFixture.m_driver);
 			}
 			// Missing, old, future-skewed, mismatched, or disabled color must
 			// never suppress current depth points used by obstacle avoidance.
-			expectCloud(f.publish(), 1.f, white);
+			expectCloud(scenarioFixture.publish(), 1.f, white);
 		}
-		Fixture f;
-		Access::disableColor(f.m_driver, false);
+		Fixture fixture;
+		Access::disableColor(fixture.m_driver, false);
 		sdk.capture(true, true);
-		assert(Access::capture(f.m_driver));
-		expectCloud(f.publish(), 1.f, white);
+		assert(Access::capture(fixture.m_driver));
+		expectCloud(fixture.publish(), 1.f, white);
 	}
 
 	void publicationDuringNextCapture()
 	{
-		Fixture f;
-		Access::maxAge(f.m_driver, 10000);
+		Fixture fixture;
+		Access::maxAge(fixture.m_driver, 10000);
 		sdk.capture(true, true, 1300);
-		assert(Access::capture(f.m_driver));
-		const uint64_t stamp = Access::depthStamp(f.m_driver);
+		assert(Access::capture(fixture.m_driver));
+		const uint64_t stamp = Access::depthStamp(fixture.m_driver);
 		const unsigned conversions = sdk.m_conversions;
 
 		// The next SDK wait owns the device mutex until explicitly released.
@@ -311,9 +311,9 @@ namespace
 			blockedCapture.m_entered = blockedCapture.m_released = false;
 		}
 		auto capture = std::async(std::launch::async,
-		                          [&f]
+		                          [&fixture]
 		                          {
-			                          return Access::capture(f.m_driver);
+			                          return Access::capture(fixture.m_driver);
 		                          });
 		bool entered;
 		{
@@ -325,9 +325,9 @@ namespace
 			    });
 		}
 		auto publisher = std::async(std::launch::async,
-		                            [&f]
+		                            [&fixture]
 		                            {
-			                            Access::publish(f.m_driver);
+			                            Access::publish(fixture.m_driver);
 		                            });
 		const bool publishedWhileBlocked =
 		    publisher.wait_for(std::chrono::seconds(1)) == std::future_status::ready;
@@ -343,7 +343,7 @@ namespace
 		assert(entered && captured && publishedWhileBlocked);
 		assert(sdk.m_conversions == conversions);
 		std::vector<GEOMETRY_POINT> points;
-		assert(f.m_cloud.get(points) == stamp);
+		assert(fixture.m_cloud.get(points) == stamp);
 		for (const auto &point : points)
 		{
 			assert(point.m_tStamp == stamp);
@@ -353,8 +353,8 @@ namespace
 
 	void commandAdmissionBetweenCaptures()
 	{
-		Fixture f;
-		f.m_driver.setName("scepter");
+		Fixture fixture;
+		fixture.m_driver.setName("scepter");
 		w_ReplyTransport transport;
 		sdk.capture(false, false);
 		{
@@ -364,11 +364,11 @@ namespace
 			blockedCapture.m_nextEntered = blockedCapture.m_nextReleased = false;
 		}
 		auto captures = std::async(std::launch::async,
-		                           [&f]
+		                           [&fixture]
 		                           {
-			                           const bool first = Access::capture(f.m_driver);
-			                           const bool opened = Access::openForWork(f.m_driver);
-			                           return Access::capture(f.m_driver) && first && opened;
+			                           const bool first = Access::capture(fixture.m_driver);
+			                           const bool opened = Access::openForWork(fixture.m_driver);
+			                           return Access::capture(fixture.m_driver) && first && opened;
 		                           });
 		bool entered;
 		{
@@ -380,9 +380,9 @@ namespace
 			    });
 		}
 		auto command = std::async(std::launch::async,
-		    [&f, &transport]
+		    [&fixture, &transport]
 		    {
-			    f.m_driver.jsonCmd({{"module", "scepter"}, {"cmd", "getConfig"},
+			    fixture.m_driver.jsonCmd({{"module", "scepter"}, {"cmd", "getConfig"},
 			                                              {"requestId", "camera-admission-test"}},
 			        &transport);
 		    });
@@ -392,7 +392,7 @@ namespace
 		// scheduler timing or sleeping inside the production capture loop.
 		bool queued = false;
 		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
-		while (!(queued = Access::commandWaiting(f.m_driver)) &&
+		while (!(queued = Access::commandWaiting(fixture.m_driver)) &&
 		       std::chrono::steady_clock::now() < deadline)
 		{
 			std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -437,53 +437,53 @@ namespace
 		for (auto format : {SC_PIXEL_FORMAT_BGR_888, SC_PIXEL_FORMAT_BGR_888_JPEG,
 		                    SC_PIXEL_FORMAT_RGB_888, SC_PIXEL_FORMAT_RGB_888_JPEG})
 		{
-			Fixture f;
+			Fixture fixture;
 			sdk.capture(false, true, 1000, 0, 0, format);
-			assert(Access::capture(f.m_driver));
+			assert(Access::capture(fixture.m_driver));
 			sdk.capture(true, false, 1000, 0, 0);
-			assert(Access::capture(f.m_driver));
+			assert(Access::capture(fixture.m_driver));
 			const bool rgb =
 			    format == SC_PIXEL_FORMAT_RGB_888 || format == SC_PIXEL_FORMAT_RGB_888_JPEG;
-			expectCloud(f.publish(), 1.f,
+			expectCloud(fixture.publish(), 1.f,
 			            rgb ? Vector3f(11.f / 255, 73.f / 255, 219.f / 255) : bgrColor);
 		}
 	}
 
 	void sameCaptureOnly()
 	{
-		Fixture f;
-		Access::maxAge(f.m_driver, 0);
+		Fixture fixture;
+		Access::maxAge(fixture.m_driver, 0);
 		sdk.capture(true, true);
-		assert(Access::capture(f.m_driver));
-		expectCloud(f.publish(), 1.f, bgrColor);
+		assert(Access::capture(fixture.m_driver));
+		expectCloud(fixture.publish(), 1.f, bgrColor);
 		sdk.capture(true, false, 1200, 1100);
-		assert(Access::capture(f.m_driver));
-		expectCloud(f.publish(), 1.2f, white);
+		assert(Access::capture(fixture.m_driver));
+		expectCloud(fixture.publish(), 1.2f, white);
 	}
 
 	void resetRetainedFrames()
 	{
 		for (bool close : {false, true})
 		{
-			Fixture f;
+			Fixture fixture;
 			sdk.capture(true, true);
-			assert(Access::capture(f.m_driver));
+			assert(Access::capture(fixture.m_driver));
 			if (close)
 			{
-				f.m_driver.close();
-				Access::attach(f.m_driver, f.m_cloud);
+				fixture.m_driver.close();
+				Access::attach(fixture.m_driver, fixture.m_cloud);
 			}
 			else
 			{
 				json errors;
-				assert(Access::config(f.m_driver, {{"pclColorMaxAgeMs", 500}}, true, errors));
+				assert(Access::config(fixture.m_driver, {{"pclColorMaxAgeMs", 500}}, true, errors));
 			}
-			assert(!Access::pending(f.m_driver));
-			Access::publish(f.m_driver);
-			assert(f.m_cloud.getTstamp() == 0);
+			assert(!Access::pending(fixture.m_driver));
+			Access::publish(fixture.m_driver);
+			assert(fixture.m_cloud.getTstamp() == 0);
 			sdk.capture(true, false);
-			assert(Access::capture(f.m_driver));
-			expectCloud(f.publish(), 1.f, white);
+			assert(Access::capture(fixture.m_driver));
+			expectCloud(fixture.publish(), 1.f, white);
 		}
 	}
 

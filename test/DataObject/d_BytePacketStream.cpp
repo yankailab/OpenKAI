@@ -88,7 +88,7 @@ void runBytePacketStreamTests()
 	std::thread first(publishPackets, &stream, 1);
 	std::thread second(publishPackets, &stream, 2);
 	size_t previousSize = 0;
-	for (int i = 0; i < 100; ++i)
+	for (int iteration = 0; iteration < 100; ++iteration)
 	{
 		const uint64_t tStream = stream.get(packets);
 		assert(packets.size() >= previousSize);

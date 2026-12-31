@@ -19,11 +19,11 @@ namespace kai
 	bool d_SharedMemoryFrame::loadConfig(void)
 	{
 		IF_F(!this->Base::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "shmName", m_shmName);
-		jKv(j, "nB", m_nB);
-		jKv(j, "bWriter", m_bWriter);
+		jKv(config, "shmName", m_shmName);
+		jKv(config, "nB", m_nB);
+		jKv(config, "bWriter", m_bWriter);
 
 		IF_F(!open());
 
@@ -34,10 +34,10 @@ namespace kai
 	{
 		IF_F(!Base::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["shmName"] = m_shmName;
-		j["nB"] = m_nB;
-		j["bWriter"] = m_bWriter;
+		json &config = *m_pJ;
+		config["shmName"] = m_shmName;
+		config["nB"] = m_nB;
+		config["bWriter"] = m_bWriter;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

@@ -33,7 +33,7 @@ namespace kai
 			shutdown();
 		}
 
-		virtual bool init(const std::string &title, int w, int h, bool bFullScreen)
+		virtual bool init(const std::string &title, int width, int height, bool bFullScreen)
 		{
 			shutdown();
 
@@ -53,7 +53,7 @@ namespace kai
 			glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
 			GLFWmonitor *pMonitor = bFullScreen ? glfwGetPrimaryMonitor() : nullptr;
-			m_pWin = glfwCreateWindow(w, h, title.c_str(), pMonitor, nullptr);
+			m_pWin = glfwCreateWindow(width, height, title.c_str(), pMonitor, nullptr);
 			if (!m_pWin)
 			{
 				shutdown();
@@ -155,10 +155,10 @@ namespace kai
 
 			ImGui::Render();
 
-			int w = 0;
-			int h = 0;
-			glfwGetFramebufferSize(m_pWin, &w, &h);
-			glViewport(0, 0, w, h);
+			int width = 0;
+			int height = 0;
+			glfwGetFramebufferSize(m_pWin, &width, &height);
+			glViewport(0, 0, width, height);
 			glClearColor(clearCol[0], clearCol[1], clearCol[2], clearCol[3]);
 			glClear(GL_COLOR_BUFFER_BIT);
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -227,7 +227,7 @@ namespace kai
 			shutdown();
 		}
 
-		virtual bool init(const std::string &title, int w, int h, bool bFullScreen)
+		virtual bool init(const std::string &title, int width, int height, bool bFullScreen)
 		{
 			shutdown();
 			m_bClose = false;
@@ -256,7 +256,7 @@ namespace kai
 			}
 
 			m_pWin = SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-			                          w, h, flags);
+			                          width, height, flags);
 			if (!m_pWin)
 			{
 				shutdown();
@@ -384,10 +384,10 @@ namespace kai
 
 			ImGui::Render();
 
-			int w = 0;
-			int h = 0;
-			SDL_GL_GetDrawableSize(m_pWin, &w, &h);
-			glViewport(0, 0, w, h);
+			int width = 0;
+			int height = 0;
+			SDL_GL_GetDrawableSize(m_pWin, &width, &height);
+			glViewport(0, 0, width, height);
 			glClearColor(clearCol[0], clearCol[1], clearCol[2], clearCol[3]);
 			glClear(GL_COLOR_BUFFER_BIT);
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

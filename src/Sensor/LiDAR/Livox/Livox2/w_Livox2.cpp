@@ -10,9 +10,9 @@ namespace kai
     {
         string ipString(uint32_t address)
         {
-            const auto *p = reinterpret_cast<const uint8_t *>(&address);
-            return std::to_string(p[0]) + "." + std::to_string(p[1]) + "." + std::to_string(p[2]) +
-                   "." + std::to_string(p[3]);
+            const auto *pData = reinterpret_cast<const uint8_t *>(&address);
+            return std::to_string(pData[0]) + "." + std::to_string(pData[1]) + "." + std::to_string(pData[2]) +
+                   "." + std::to_string(pData[3]);
         }
 
         bool readIP(const json &value, uint32_t &address)
@@ -246,10 +246,10 @@ namespace kai
                 }
             }
         }
-        catch (const std::exception &e)
+        catch (const std::exception &cause)
         {
             reply["bSuccess"] = false;
-            reply["error"] = e.what();
+            reply["error"] = cause.what();
         }
         endpoint->sendJson(reply);
     }
@@ -345,8 +345,8 @@ namespace kai
         // Reserve fixed ports first so discovery's ephemeral port cannot occupy one.
         for (size_t order = 1; order <= opened.size(); ++order)
         {
-            const size_t i = order % opened.size();
-            const int fd = opened[i] =
+            const size_t socketIdx = order % opened.size();
+            const int fd = opened[socketIdx] =
                 socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
             if (fd < 0)
             {
@@ -363,13 +363,13 @@ namespace kai
             address.sin_family = AF_INET;
             // Discovery replies are broadcast to the request's source port.
             // The other channels receive unicast on the selected local address.
-            address.sin_addr.s_addr = i == Query ? INADDR_ANY : hostIP;
-            address.sin_port = htons(ports[i]);
+            address.sin_addr.s_addr = socketIdx == Query ? INADDR_ANY : hostIP;
+            address.sin_port = htons(ports[socketIdx]);
             // Exclusive binds make conflicting drivers fail visibly instead of stealing datagrams.
             if (bind(fd, reinterpret_cast<sockaddr *>(&address), sizeof(address)) < 0)
             {
                 error = "Livox bind " + ipString(address.sin_addr.s_addr) + ":" +
-                        std::to_string(ports[i]) + ": " + strerror(errno);
+                        std::to_string(ports[socketIdx]) + ": " + strerror(errno);
                 return fail();
             }
         }
@@ -488,7 +488,7 @@ namespace kai
 
     void w_Livox2::receive(size_t channel)
     {
-        for (unsigned i = 0; i < 256; ++i)
+        for (unsigned packetIdx = 0; packetIdx < 256; ++packetIdx)
         {
             uint8_t bytes[kLvx2BufferSize];
             sockaddr_in source{};
@@ -656,19 +656,19 @@ namespace kai
             ++m_invalidPackets;
             return false;
         }
-        const uint8_t *p = bytes;
-        data->m_version = p[0];
-        data->m_length = livox2::u16(p + 1);
-        data->m_timeInterval = livox2::u16(p + 3);
-        data->m_dotNum = livox2::u16(p + 5);
-        data->m_udpCnt = livox2::u16(p + 7);
-        data->m_frameCnt = p[9];
-        data->m_dataType = p[10];
-        data->m_timeType = p[11];
-        memcpy(data->m_rsvd, p + 12, 12);
-        data->m_crc32 = livox2::u32(p + 24);
-        memcpy(data->m_timestamp, p + 28, 8);
-        memcpy(data->m_data, p + 36, data->m_length - 36);
+        const uint8_t *pBytes = bytes;
+        data->m_version = pBytes[0];
+        data->m_length = livox2::u16(pBytes + 1);
+        data->m_timeInterval = livox2::u16(pBytes + 3);
+        data->m_dotNum = livox2::u16(pBytes + 5);
+        data->m_udpCnt = livox2::u16(pBytes + 7);
+        data->m_frameCnt = pBytes[9];
+        data->m_dataType = pBytes[10];
+        data->m_timeType = pBytes[11];
+        memcpy(data->m_rsvd, pBytes + 12, 12);
+        data->m_crc32 = livox2::u32(pBytes + 24);
+        memcpy(data->m_timestamp, pBytes + 28, 8);
+        memcpy(data->m_data, pBytes + 36, data->m_length - 36);
         return true;
     }
 
@@ -871,7 +871,7 @@ namespace kai
     {
         // Validate the entire TLV list before exposing any of its values.
         size_t offset = 0;
-        for (uint16_t i = 0; i < count; ++i)
+        for (uint16_t entryIdx = 0; entryIdx < count; ++entryIdx)
         {
             if (offset + 4 > length)
             {
@@ -892,7 +892,7 @@ namespace kai
             return;
         }
         offset = 0;
-        for (uint16_t i = 0; i < count; ++i)
+        for (uint16_t entryIdx = 0; entryIdx < count; ++entryIdx)
         {
             const uint16_t key = livox2::u16(data + offset);
             const uint16_t size = livox2::u16(data + offset + 2);
@@ -962,9 +962,9 @@ namespace kai
         vector<GEOMETRY_POINT> points;
         points.reserve(data.m_dotNum);
         const Isometry3f pose = m_pTf ? m_pTf->getPoseCombinedf() : Isometry3f::Identity();
-        for (size_t i = 0; i < data.m_dotNum; ++i)
+        for (size_t pointIdx = 0; pointIdx < data.m_dotNum; ++pointIdx)
         {
-            const uint8_t *bytes = data.m_data + i * stride;
+            const uint8_t *bytes = data.m_data + pointIdx * stride;
             Vector3f position;
             uint8_t reflectivity;
             if (data.m_dataType == kLivoxLidarCartesianCoordinateHighData)
@@ -1011,7 +1011,7 @@ namespace kai
             point.m_vP = pose * position;
             point.m_vC =
                 m_bReflectivity ? Vector3f::Constant(reflectivity / 255.0f) : m_vColorDefault;
-            point.m_tStamp = livox2::pointTime(stamp, data.m_timeInterval, data.m_dotNum, i);
+            point.m_tStamp = livox2::pointTime(stamp, data.m_timeInterval, data.m_dotNum, pointIdx);
             points.push_back(point);
             ++m_points;
         }
@@ -1026,11 +1026,11 @@ namespace kai
             return;
         }
         const uint64_t first = livox2::u64(data.m_timestamp);
-        for (size_t i = 0; i < data.m_dotNum; ++i)
+        for (size_t sampleIdx = 0; sampleIdx < data.m_dotNum; ++sampleIdx)
         {
             LivoxLidarImuRawPoint imu;
-            memcpy(&imu, data.m_data + i * sizeof(imu), sizeof(imu));
-            const uint64_t stamp = livox2::pointTime(first, data.m_timeInterval, data.m_dotNum, i);
+            memcpy(&imu, data.m_data + sampleIdx * sizeof(imu), sizeof(imu));
+            const uint64_t stamp = livox2::pointTime(first, data.m_timeInterval, data.m_dotNum, sampleIdx);
             const Vector3f acc = Vector3f(imu.acc_x, imu.acc_y, imu.acc_z) * 9.80665f;
             const Vector3f gyro(imu.gyro_x, imu.gyro_y, imu.gyro_z);
             if (!acc.allFinite() || !gyro.allFinite())

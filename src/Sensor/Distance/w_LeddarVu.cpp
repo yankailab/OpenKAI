@@ -27,31 +27,31 @@ namespace kai
 	bool w_LeddarVu::loadConfig(void)
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "nDiv", m_nDiv);
+		jKv(config, "nDiv", m_nDiv);
 		IF_F(m_nDiv <= 0 || m_nDiv > kLEDDARMaxDetections);
-		jKv(j, "fovH", m_fovH);
+		jKv(config, "fovH", m_fovH);
 		IF_F(!std::isfinite(m_fovH) || m_fovH <= 0 || m_fovH > 360);
-		jKv<float>(j, "vRange", m_vRange);
+		jKv<float>(config, "vRange", m_vRange);
 		IF_F(!m_vRange.allFinite() || m_vRange.x() < 0 || m_vRange.x() >= m_vRange.y());
 
-		jKv(j, "port", m_port);
-		jKv(j, "baud", m_baud);
-		jKv(j, "slaveAddr", m_slaveAddr);
-		jKv(j, "bUse0x41", m_bUse0x41);
+		jKv(config, "port", m_port);
+		jKv(config, "baud", m_baud);
+		jKv(config, "slaveAddr", m_slaveAddr);
+		jKv(config, "bUse0x41", m_bUse0x41);
 
-		jKv(j, "nAccumulationsExpo", m_nAccumulationsExpo);
-		jKv(j, "nOversamplingsExpo", m_nOversamplingsExpo);
-		jKv(j, "nPoint", m_nPoint);
-		jKv(j, "lightSrcPwr", m_lightSrcPwr);
-		jKv(j, "bAutoLightSrcPwr", m_bAutoLightSrcPwr);
-		jKv(j, "bDemergeObj", m_bDemergeObj);
-		jKv(j, "bStaticNoiseRemoval", m_bStaticNoiseRemoval);
-		jKv(j, "bPrecicion", m_bPrecision);
-		jKv(j, "bSaturationCompensation", m_bSaturationCompensation);
-		jKv(j, "bOvershootManagement", m_bOvershootManagement);
-		jKv(j, "oprMode", m_oprMode);
+		jKv(config, "nAccumulationsExpo", m_nAccumulationsExpo);
+		jKv(config, "nOversamplingsExpo", m_nOversamplingsExpo);
+		jKv(config, "nPoint", m_nPoint);
+		jKv(config, "lightSrcPwr", m_lightSrcPwr);
+		jKv(config, "bAutoLightSrcPwr", m_bAutoLightSrcPwr);
+		jKv(config, "bDemergeObj", m_bDemergeObj);
+		jKv(config, "bStaticNoiseRemoval", m_bStaticNoiseRemoval);
+		jKv(config, "bPrecicion", m_bPrecision);
+		jKv(config, "bSaturationCompensation", m_bSaturationCompensation);
+		jKv(config, "bOvershootManagement", m_bOvershootManagement);
+		jKv(config, "oprMode", m_oprMode);
 
 		return true;
 	}
@@ -60,25 +60,25 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["nDiv"] = m_nDiv;
-		j["fovH"] = m_fovH;
-		j["vRange"] = {m_vRange.x(), m_vRange.y()};
-		j["port"] = m_port;
-		j["baud"] = m_baud;
-		j["slaveAddr"] = m_slaveAddr;
-		j["bUse0x41"] = m_bUse0x41;
-		j["nAccumulationsExpo"] = m_nAccumulationsExpo;
-		j["nOversamplingsExpo"] = m_nOversamplingsExpo;
-		j["nPoint"] = m_nPoint;
-		j["lightSrcPwr"] = m_lightSrcPwr;
-		j["bAutoLightSrcPwr"] = m_bAutoLightSrcPwr;
-		j["bDemergeObj"] = m_bDemergeObj;
-		j["bStaticNoiseRemoval"] = m_bStaticNoiseRemoval;
-		j["bPrecicion"] = m_bPrecision;
-		j["bSaturationCompensation"] = m_bSaturationCompensation;
-		j["bOvershootManagement"] = m_bOvershootManagement;
-		j["oprMode"] = m_oprMode;
+		json &config = *m_pJ;
+		config["nDiv"] = m_nDiv;
+		config["fovH"] = m_fovH;
+		config["vRange"] = {m_vRange.x(), m_vRange.y()};
+		config["port"] = m_port;
+		config["baud"] = m_baud;
+		config["slaveAddr"] = m_slaveAddr;
+		config["bUse0x41"] = m_bUse0x41;
+		config["nAccumulationsExpo"] = m_nAccumulationsExpo;
+		config["nOversamplingsExpo"] = m_nOversamplingsExpo;
+		config["nPoint"] = m_nPoint;
+		config["lightSrcPwr"] = m_lightSrcPwr;
+		config["bAutoLightSrcPwr"] = m_bAutoLightSrcPwr;
+		config["bDemergeObj"] = m_bDemergeObj;
+		config["bStaticNoiseRemoval"] = m_bStaticNoiseRemoval;
+		config["bPrecicion"] = m_bPrecision;
+		config["bSaturationCompensation"] = m_bSaturationCompensation;
+		config["bOvershootManagement"] = m_bOvershootManagement;
+		config["oprMode"] = m_oprMode;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -87,12 +87,12 @@ namespace kai
 	bool w_LeddarVu::link(InstanceMgr *pM)
 	{
 		IF_F(!w_ModuleBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		string n;
-		jKv(j, "d_PCLFrameOut", n);
-		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + n);
+		string instanceName;
+		jKv(config, "d_PCLFrameOut", instanceName);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + instanceName);
 
 		return true;
 	}
@@ -123,8 +123,8 @@ namespace kai
 		msg = "";
 		for (const GEOMETRY_POINT &point : points)
 		{
-			float d = point.m_tStamp ? point.m_vP.norm() : -1;
-			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
+			float distanceM = point.m_tStamp ? point.m_vP.norm() : -1;
+			msg += " | " + f2str(distanceM) + " (" + f2str(point.m_vC.x()) + ")";
 		}
 		pC->addMsg(msg + " |");
 	}
@@ -271,9 +271,9 @@ namespace kai
 		vector<GEOMETRY_POINT> points(m_nDiv);
 		for (int i = 0; i < m_nDiv; i++)
 		{
-			float d = reg[15 + i] * 0.01f;
-			float a = reg[15 + m_nDiv + i] / 64.0f;
-			points[i] = distancePoint(d, a, i, m_nDiv, m_fovH, m_vRange, tStamp);
+			float distanceM = reg[15 + i] * 0.01f;
+			float amplitude = reg[15 + m_nDiv + i] / 64.0f;
+			points[i] = distancePoint(distanceM, amplitude, i, m_nDiv, m_fovH, m_vRange, tStamp);
 		}
 		m_pPCLout->set(points, tStamp);
 		return true;
@@ -312,15 +312,15 @@ namespace kai
 
 		uint64_t tStamp = getTns();
 		vector<GEOMETRY_POINT> points(m_nDiv);
-		for (int i = 0; i < nDetection; i++)
+		for (int detectionIdx = 0; detectionIdx < nDetection; detectionIdx++)
 		{
-			const uint8_t *pDetection = rsp + 3 + 5 * i;
+			const uint8_t *pDetection = rsp + 3 + 5 * detectionIdx;
 			int iDiv = pDetection[4] >> 4;
 			IF_CONT(iDiv >= m_nDiv);
 
-			float d = (pDetection[0] | (pDetection[1] << 8)) * 0.01f;
-			float a = (pDetection[2] | (pDetection[3] << 8)) / 64.0f;
-			GEOMETRY_POINT point = distancePoint(d, a, iDiv, m_nDiv, m_fovH, m_vRange, tStamp);
+			float distanceM = (pDetection[0] | (pDetection[1] << 8)) * 0.01f;
+			float amplitude = (pDetection[2] | (pDetection[3] << 8)) / 64.0f;
+			GEOMETRY_POINT point = distancePoint(distanceM, amplitude, iDiv, m_nDiv, m_fovH, m_vRange, tStamp);
 			// Retain the nearest valid return when a channel has multiple detections.
 			if (!points[iDiv].m_tStamp || (point.m_tStamp &&
 				point.m_vP.squaredNorm() < points[iDiv].m_vP.squaredNorm()))

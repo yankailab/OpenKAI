@@ -20,13 +20,13 @@ namespace kai
 	bool w_UDP::loadConfig(void)
 	{
 		IF_F(!this->w_IOBase::loadConfig());
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 
-		jKv(j, "addrRemote", m_addrRemote);
-		jKv(j, "portRemote", m_portRemote);
-		jKv(j, "portLocal", m_portLocal);
-		jKv(j, "bW2R", m_bW2R);
-		jKv(j, "bWbroadcast", m_bWbroadcast);
+		jKv(config, "addrRemote", m_addrRemote);
+		jKv(config, "portRemote", m_portRemote);
+		jKv(config, "portLocal", m_portLocal);
+		jKv(config, "bW2R", m_bW2R);
+		jKv(config, "bWbroadcast", m_bWbroadcast);
 
 		return true;
 	}
@@ -35,12 +35,12 @@ namespace kai
 	{
 		IF_F(!w_IOBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["addrRemote"] = m_addrRemote;
-		j["portRemote"] = m_portRemote;
-		j["portLocal"] = m_portLocal;
-		j["bW2R"] = m_bW2R;
-		j["bWbroadcast"] = m_bWbroadcast;
+		json &config = *m_pJ;
+		config["addrRemote"] = m_addrRemote;
+		config["portRemote"] = m_portRemote;
+		config["portLocal"] = m_portLocal;
+		config["bW2R"] = m_bW2R;
+		config["bWbroadcast"] = m_bWbroadcast;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();

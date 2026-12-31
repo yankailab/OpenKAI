@@ -118,8 +118,8 @@ namespace kai
 		struct Stream::State : std::enable_shared_from_this<State>
 		{
 			struct Session;
-			State(net::io_context &i, std::string h, size_t n)
-			    : m_io(i), m_hello(std::move(h)), m_limit(n)
+			State(net::io_context &io, std::string hello, size_t limit)
+			    : m_io(io), m_hello(std::move(hello)), m_limit(limit)
 			{
 			}
 
@@ -146,8 +146,8 @@ namespace kai
 					size_t m_totalPoints = 0;
 				};
 
-				Session(std::shared_ptr<State> s, beast::tcp_stream stream)
-				    : m_state(std::move(s)), m_socket(std::move(stream))
+				Session(std::shared_ptr<State> state, beast::tcp_stream stream)
+				    : m_state(std::move(state)), m_socket(std::move(stream))
 				{
 					++m_state->m_clients;
 				}
@@ -341,11 +341,11 @@ namespace kai
 							u32(52, 0);
 							for (size_t i = 0; i < count; ++i)
 							{
-								const float *p = submap.m_points[sent.m_points + i].data();
+								const float *pPoint = submap.m_points[sent.m_points + i].data();
 								for (size_t axis = 0; axis < 3; ++axis)
 								{
 									uint32_t bits;
-									std::memcpy(&bits, p + axis, sizeof(bits));
+									std::memcpy(&bits, pPoint + axis, sizeof(bits));
 									u32(kHeaderBytes + i * 12 + axis * 4, bits);
 								}
 							}
@@ -453,20 +453,20 @@ namespace kai
 	bool w_WebGLIM::loadConfig(void)
 	{
 		IF_F(!w_GeometryViewerBase::loadConfig());
-		const json &j = *m_pJ;
-		jKv(j, "host", m_host);
-		jKv(j, "port", m_port);
-		jKv(j, "webRoot", m_root);
-		jKv(j, "nClientMax", m_maxClients);
-		jKv(j, "bAutoBound", m_autoBound);
-		jKv(j, "bShowGrid", m_showGrid);
-		jKv(j, "matPointSize", m_pointSize);
-		jKv<float>(j, "vBgCol", m_background);
+		const json &config = *m_pJ;
+		jKv(config, "host", m_host);
+		jKv(config, "port", m_port);
+		jKv(config, "webRoot", m_root);
+		jKv(config, "nClientMax", m_maxClients);
+		jKv(config, "bAutoBound", m_autoBound);
+		jKv(config, "bShowGrid", m_showGrid);
+		jKv(config, "matPointSize", m_pointSize);
+		jKv<float>(config, "vBgCol", m_background);
 		IF_Le_F(m_port < 1 || m_port > 65535 || m_maxClients < 1 || m_maxClients > 64,
 		        "Invalid GLIM viewer port/client limit");
 		IF_Le_F(!m_background.allFinite() || !std::isfinite(m_pointSize) || m_pointSize <= 0,
 		        "Invalid GLIM viewer style");
-		if (!std::filesystem::is_directory(m_root) && !j.contains("webRoot"))
+		if (!std::filesystem::is_directory(m_root) && !config.contains("webRoot"))
 		{
 			std::error_code ec;
 			auto exe = std::filesystem::read_symlink("/proc/self/exe", ec);
@@ -485,15 +485,15 @@ namespace kai
 	{
 		IF_F(!w_GeometryViewerBase::saveConfig(false));
 
-		json &j = *m_pJ;
-		j["host"] = m_host;
-		j["port"] = m_port;
-		j["webRoot"] = m_root;
-		j["nClientMax"] = m_maxClients;
-		j["matPointSize"] = m_pointSize;
-		j["bAutoBound"] = m_autoBound;
-		j["bShowGrid"] = m_showGrid;
-		j["vBgCol"] = {m_background.x(), m_background.y(), m_background.z(), m_background.w()};
+		json &config = *m_pJ;
+		config["host"] = m_host;
+		config["port"] = m_port;
+		config["webRoot"] = m_root;
+		config["nClientMax"] = m_maxClients;
+		config["matPointSize"] = m_pointSize;
+		config["bAutoBound"] = m_autoBound;
+		config["bShowGrid"] = m_showGrid;
+		config["vBgCol"] = {m_background.x(), m_background.y(), m_background.z(), m_background.w()};
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -502,9 +502,9 @@ namespace kai
 	bool w_WebGLIM::link(InstanceMgr *pM)
 	{
 		IF_F(!w_GeometryViewerBase::link(pM));
-		const json &j = *m_pJ;
+		const json &config = *m_pJ;
 		string source;
-		jKv(j, "d_PCLMapIn", source);
+		jKv(config, "d_PCLMapIn", source);
 		m_pPCLMapin =
 		    dynamic_cast<d_PCLMap *>(static_cast<d_DataObjBase *>(pM->findDataObject(source)));
 		IF_Le_F(!m_pPCLMapin, "d_PCLMap viewer source not found: " + source);
@@ -528,10 +528,10 @@ namespace kai
 				    update();
 			    });
 		}
-		catch (const std::exception &e)
+		catch (const std::exception &cause)
 		{
 			stop();
-			LOG_E(e.what());
+			LOG_E(cause.what());
 			return false;
 		}
 		return true;
@@ -615,9 +615,9 @@ namespace kai
 				{
 					publish();
 				}
-				catch (const std::exception &e)
+				catch (const std::exception &cause)
 				{
-					LOG_E(string("GLIM stream: ") + e.what());
+					LOG_E(string("GLIM stream: ") + cause.what());
 				}
 			}
 			std::unique_lock<std::mutex> lock(m_waitMutex);
