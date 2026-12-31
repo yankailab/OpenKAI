@@ -12,17 +12,17 @@ namespace kai::livox2
     // Livox SDK2 wire fields are little-endian and frequently unaligned.
     inline uint16_t u16(const uint8_t *p)
     {
-        return uint16_t(p[0]) | (uint16_t(p[1]) << 8);
+        return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
     }
 
     inline uint32_t u32(const uint8_t *p)
     {
-        return uint32_t(u16(p)) | (uint32_t(u16(p + 2)) << 16);
+        return static_cast<uint32_t>(u16(p)) | (static_cast<uint32_t>(u16(p + 2)) << 16);
     }
 
     inline uint64_t u64(const uint8_t *p)
     {
-        return uint64_t(u32(p)) | (uint64_t(u32(p + 4)) << 32);
+        return static_cast<uint64_t>(u32(p)) | (static_cast<uint64_t>(u32(p + 4)) << 32);
     }
 
     inline bool validCommand(const uint8_t *p, size_t size, bool crc = true)
@@ -71,7 +71,7 @@ namespace kai::livox2
         {
             return false;
         }
-        if (u64(p + 28) > UINT64_MAX - uint64_t(u16(p + 3)) * 100)
+        if (u64(p + 28) > UINT64_MAX - static_cast<uint64_t>(u16(p + 3)) * 100)
         {
             return false;
         }
@@ -85,7 +85,8 @@ namespace kai::livox2
     inline uint64_t pointTime(uint64_t first, uint16_t interval, uint16_t count, size_t index)
     {
         // time_interval spans the FIRST through LAST point, in 0.1 microseconds.
-        return first + (count > 1 ? uint64_t(interval) * 100 * index / (count - 1) : 0);
+        return first +
+               (count > 1 ? static_cast<uint64_t>(interval) * 100 * index / (count - 1) : 0);
     }
 }
 #endif

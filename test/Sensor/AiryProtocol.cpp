@@ -15,7 +15,7 @@ namespace
     {
         for (size_t i = 0; i < size; ++i)
         {
-            bytes[offset + size - 1 - i] = uint8_t(value >> (8 * i));
+            bytes[offset + size - 1 - i] = static_cast<uint8_t>(value >> (8 * i));
         }
     }
 
@@ -115,10 +115,10 @@ namespace
         bytes[3] = 0x05;
         put(bytes, 4, 336, 6);
         put(bytes, 10, 489352, 4);
-        put(bytes, 14, uint32_t(-22), 4);
+        put(bytes, 14, static_cast<uint32_t>(-22), 4);
         put(bytes, 18, 106, 4);
-        put(bytes, 22, uint32_t(-8192), 4);
-        put(bytes, 26, uint32_t(-16384), 4);
+        put(bytes, 22, static_cast<uint32_t>(-8192), 4);
+        put(bytes, 26, static_cast<uint32_t>(-16384), 4);
         put(bytes, 30, 8192, 4);
         put(bytes, 34, 0, 4);
         put(bytes, 38, 3737, 4);
@@ -379,8 +379,8 @@ namespace
         size_t difopCount = 0;
         while (packets.read(reinterpret_cast<char *>(header), 12))
         {
-            const unsigned port = header[8] | (unsigned(header[9]) << 8);
-            const unsigned size = header[10] | (unsigned(header[11]) << 8);
+            const unsigned port = header[8] | (static_cast<unsigned>(header[9]) << 8);
+            const unsigned size = header[10] | (static_cast<unsigned>(header[11]) << 8);
             std::vector<uint8_t> packet(size);
             assert(packets.read(reinterpret_cast<char *>(packet.data()), size));
             if (port == 6699)

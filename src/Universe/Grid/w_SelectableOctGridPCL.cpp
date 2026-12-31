@@ -58,8 +58,8 @@ namespace kai
 				for (unsigned axis = 0; axis < 3; ++axis)
 				{
 					overlap *= std::max(
-						0., std::min(center[axis] + size[axis] * .5, region.m_max[axis]) -
-								std::max(center[axis] - size[axis] * .5, region.m_min[axis]));
+					    0., std::min(center[axis] + size[axis] * .5, region.m_max[axis]) -
+					            std::max(center[axis] - size[axis] * .5, region.m_min[axis]));
 				}
 				if (overlap > 0)
 				{
@@ -73,7 +73,7 @@ namespace kai
 			}
 			const unsigned depth = octgridCellDepth(id);
 			if (covered >= size[0] * size[1] * size[2] * (1 - 1e-12) ||
-				depth >= newHeader.m_nMaxLevel || nodes >= 100000)
+			    depth >= newHeader.m_nMaxLevel || nodes >= 100000)
 			{
 				selected.push_back(id);
 				return;
@@ -90,7 +90,7 @@ namespace kai
 				for (unsigned axis = 0; axis < 3; ++axis)
 				{
 					childCenter[axis] =
-						center[axis] + size[axis] * ((child & (4 >> axis)) ? .25 : -.25);
+					    center[axis] + size[axis] * ((child & (4 >> axis)) ? .25 : -.25);
 					childSize[axis] = size[axis] * .5;
 				}
 				visit(nodes, newHeader, selected, childID, childCenter, childSize, intersecting);
@@ -188,7 +188,7 @@ namespace kai
 				const float rgba[] = {color.x(), color.y(), color.z(), color.w()};
 				for (int i = 0; i < 4; ++i)
 				{
-					cell.m_vC[i] = uint8_t(
+					cell.m_vC[i] = static_cast<uint8_t>(
 					    std::clamp(std::isfinite(rgba[i]) ? rgba[i] : 1.f, 0.f, 1.f) * 255.f +
 					    0.5f);
 				}
@@ -352,7 +352,7 @@ namespace kai
 		const auto &origin = m_pOGPCL->m_vPorigin;
 		const auto &size = m_pOGPCL->m_vRootCellSize;
 		return {{origin.x(), origin.y(), origin.z()}, {size.x(), size.y(), size.z()},
-		        uint32_t(m_pOGPCL->m_nMaxLevel), getTns()};
+		        static_cast<uint32_t>(m_pOGPCL->m_nMaxLevel), getTns()};
 	}
 
 	void w_SelectableOctGridPCL::updateDrawAssets(void)
@@ -379,7 +379,7 @@ namespace kai
 		                     ? 0
 		                     : std::min(nMaxCells, m_cells.m_vCell.size());
 		pOut->m_vCell.assign(m_cells.m_vCell.begin(), m_cells.m_vCell.begin() + n);
-		return int(n);
+		return static_cast<int>(n);
 	}
 
 	bool w_SelectableOctGridPCL::applyGridConfig(const json &j, string &error)
@@ -423,7 +423,7 @@ namespace kai
 		{
 			std::lock_guard<std::mutex> lock(m_cellsMutex);
 			const SELECTABLE_OCTGRID_HEADER header = {{origin.x(), origin.y(), origin.z()},
-			    {size.x(), size.y(), size.z()}, uint32_t(maxLevel), getTns()};
+			    {size.x(), size.y(), size.z()}, static_cast<uint32_t>(maxLevel), getTns()};
 			m_pOGPCL->m_vSelectedCells =
 			    remapSelectedCells(gridHeader(), header, m_pOGPCL->m_vSelectedCells);
 			if (m_pOGPCL->m_pCell)

@@ -155,7 +155,7 @@ namespace kai
             close(probe);
         }
         std::array<int, SocketCount> opened{{-1, -1, -1, -1}};
-        const auto fail = [&]()
+        const auto fail = [&opened]()
         {
             for (const int fd : opened)
             {
@@ -286,7 +286,7 @@ namespace kai
             sent = sendto(m_sockets[Command], bytes.data(), bytes.size(), 0,
                           reinterpret_cast<sockaddr *>(&remote), sizeof(remote));
         } while (sent < 0 && errno == EINTR);
-        if (sent == ssize_t(bytes.size()))
+        if (sent == static_cast<ssize_t>(bytes.size()))
         {
             return true;
         }
@@ -389,24 +389,25 @@ namespace kai
             {
                 continue;
             }
-            if (length > ssize_t(sizeof(bytes)))
+            if (length > static_cast<ssize_t>(sizeof(bytes)))
             {
                 ++m_invalidPackets;
                 continue;
             }
             if (channel == Broadcast || channel == Command)
             {
-                if (ntohs(source.sin_port) != m_lvxCmdPort || !recvLivoxCmd(bytes, size_t(length)))
+                if (ntohs(source.sin_port) != m_lvxCmdPort ||
+                    !recvLivoxCmd(bytes, static_cast<size_t>(length)))
                 {
                     continue;
                 }
                 if (bytes[9] == 0 && bytes[10] == livox1::Broadcast)
                 {
-                    handleBroadcast(bytes, size_t(length));
+                    handleBroadcast(bytes, static_cast<size_t>(length));
                 }
                 else if (channel == Command)
                 {
-                    handleCtrlCmdAck(bytes, size_t(length));
+                    handleCtrlCmdAck(bytes, static_cast<size_t>(length));
                 }
             }
             else
@@ -415,7 +416,7 @@ namespace kai
                 {
                     continue;
                 }
-                if (!recvLivoxData(bytes, size_t(length)))
+                if (!recvLivoxData(bytes, static_cast<size_t>(length)))
                 {
                     continue;
                 }
@@ -427,11 +428,11 @@ namespace kai
                 }
                 if (channel == PointCloud)
                 {
-                    handlePointCloudData(bytes, size_t(length));
+                    handlePointCloudData(bytes, static_cast<size_t>(length));
                 }
                 else
                 {
-                    handleIMUData(bytes, size_t(length));
+                    handleIMUData(bytes, static_cast<size_t>(length));
                 }
             }
         }
@@ -734,7 +735,8 @@ namespace kai
         }
         else if (key == "lvxSampling")
         {
-            sendCommand(0, livox1::Sampling, {uint8_t(m_lvxCfg.m_sampling)}, true, key);
+            sendCommand(0, livox1::Sampling, {static_cast<uint8_t>(m_lvxCfg.m_sampling)}, true,
+                        key);
         }
         else if (key == "lvxReturnMode")
         {
@@ -746,7 +748,7 @@ namespace kai
         }
         else if (key == "lvxFan")
         {
-            sendCommand(1, livox1::SetFan, {uint8_t(m_lvxCfg.m_fan)}, true, key);
+            sendCommand(1, livox1::SetFan, {static_cast<uint8_t>(m_lvxCfg.m_fan)}, true, key);
         }
         else if (key == "lvxWorkMode")
         {
@@ -759,7 +761,7 @@ namespace kai
         else if (key == "lvxHighSensitivity")
         {
             sendCommand(0, livox1::WriteParameter,
-                        {1, 0, 1, 0, uint8_t(m_lvxCfg.m_highSensitivity)}, true, key);
+                        {1, 0, 1, 0, static_cast<uint8_t>(m_lvxCfg.m_highSensitivity)}, true, key);
         }
     }
 
@@ -973,7 +975,8 @@ namespace kai
                     m_lastError = "Invalid setting readback from LiDAR";
                     return;
                 }
-                m_observed[pending.m_key] = desired.is_boolean() ? json(bool(value)) : json(value);
+                m_observed[pending.m_key] =
+                    desired.is_boolean() ? json(static_cast<bool>(value)) : json(value);
                 if (m_observed.at(pending.m_key) != desired)
                 {
                     setLvxValue(pending.m_key);
@@ -1047,7 +1050,7 @@ namespace kai
             (elapsed - (static_cast<long double>(offset) - m_ppsAnchorOffset)) / kNsPerSec);
         const long double mapped = kNsPerSec + seconds * kNsPerSec + offset;
         return mapped > 0 && mapped < static_cast<long double>(UINT64_MAX - 1000000ULL)
-                   ? uint64_t(mapped)
+                   ? static_cast<uint64_t>(mapped)
                    : 0;
     }
 
@@ -1574,7 +1577,8 @@ namespace kai
         if (console)
         {
             static_cast<w_Console *>(console)->addMsg(
-                "Livox1 state=" + std::to_string(int(m_state)) + " SN=" + m_detectedSN +
+                "Livox1 state=" + std::to_string(static_cast<int>(m_state)) +
+                " SN=" + m_detectedSN +
                 " IMU=" + std::to_string(m_imuSamples) + " " + m_lastError);
         }
     }

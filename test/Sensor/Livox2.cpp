@@ -229,7 +229,7 @@ namespace
         {
             assert(::sendto(m_fd, bytes.data(), bytes.size(), 0,
                             reinterpret_cast<const sockaddr *>(&destination),
-                            sizeof(destination)) == ssize_t(bytes.size()));
+                            sizeof(destination)) == static_cast<ssize_t>(bytes.size()));
         }
 
         void send(const vector<uint8_t> &bytes, uint16_t hostPort)
@@ -263,7 +263,7 @@ namespace
                 ::recvfrom(m_fd, datagram.m_bytes.data(), datagram.m_bytes.size(), 0,
                            reinterpret_cast<sockaddr *>(&datagram.m_source), &size);
             assert(received >= 0);
-            datagram.m_bytes.resize(size_t(received));
+            datagram.m_bytes.resize(static_cast<size_t>(received));
             return datagram;
         }
 
@@ -340,7 +340,7 @@ namespace
                 livox2::u16(bytes.data() + 18) ||
             (bytes.size() == 24 ? 0
                                 : CRC::Calculate(bytes.data() + 24, bytes.size() - 24,
-                                      CRC::CRC_32())) != livox2::u32(bytes.data() + 20))
+                                                 CRC::CRC_32())) != livox2::u32(bytes.data() + 20))
         {
             return false;
         }
@@ -353,7 +353,7 @@ namespace
     {
         for (size_t i = 0; i < size; ++i)
         {
-            data[offset + i] = uint8_t(value >> (8 * i));
+            data[offset + i] = static_cast<uint8_t>(value >> (8 * i));
         }
     }
 
@@ -410,8 +410,8 @@ namespace
 
         command.init(kLvx2CmdGet, kLvx2CmdAck, 42);
         command.m_senderType = 1;
-        command.addData(uint8_t(0));
-        command.addData(uint16_t(0));
+        command.addData(static_cast<uint8_t>(0));
+        command.addData(static_cast<uint16_t>(0));
         command.calcCRC();
         bytes.assign(reinterpret_cast<uint8_t *>(&command),
                      reinterpret_cast<uint8_t *>(&command) + command.m_length);
@@ -431,12 +431,12 @@ namespace
         }
         for (int i = 0; i < kLvx2DataSize; ++i)
         {
-            command.addData(uint8_t(0));
+            command.addData(static_cast<uint8_t>(0));
         }
         bool bounded = false;
         try
         {
-            command.addData(uint8_t(0));
+            command.addData(static_cast<uint8_t>(0));
         }
         catch (const std::length_error &)
         {
@@ -721,7 +721,7 @@ namespace
         point.m_vP = Vector3f(7, 8, 9);
         point.m_tStamp = 100;
         cloud.add({point}, 100);
-        const auto assertStreamsUnchanged = [&]
+        const auto assertStreamsUnchanged = [&imu, &cloud, &point]
         {
             std::deque<d_IMUStream::IMU_DATA> gyro;
             std::deque<d_IMUStream::IMU_DATA> acc;
@@ -776,8 +776,8 @@ namespace
         assert(latest != old);
         LIVOX2_CMD ack;
         ack.init(kLvx2CmdSet, kLvx2CmdAck, old);
-        ack.addData(uint8_t(0));
-        ack.addData(uint16_t(0));
+        ack.addData(static_cast<uint8_t>(0));
+        ack.addData(static_cast<uint16_t>(0));
         Livox2TestAccess::ack(driver, ack);
         assert(Livox2TestAccess::pending(driver) == 1); // stale ACK ignored
         ack.m_seqNum = latest;
@@ -885,13 +885,13 @@ namespace
             LIVOX2_CMD ack;
             ack.init(command.m_cmdId, kLvx2CmdAck, command.m_seqNum);
             ack.m_senderType = 1;
-            ack.addData(uint8_t(0));
-            ack.addData(uint16_t(0));
+            ack.addData(static_cast<uint8_t>(0));
+            ack.addData(static_cast<uint16_t>(0));
             commands.send(wire(ack), outgoing.m_source);
         }
         assert(receivedHostConfig);
         await(
-            [&]
+            [&driver]
             {
                 return Access::transport(driver).at("state") == lvxState_work;
             });
@@ -910,7 +910,7 @@ namespace
         put(point, 28, stamp + 100000000, 8);
         sensor.send(point, fixture.m_pointPort);
         await(
-            [&]
+            [&driver]
             {
                 return Access::transport(driver).at("pointPackets") == 2;
             });
@@ -923,7 +923,7 @@ namespace
         sensor.send(point, fixture.m_imuPort);
         sensor.send(imuBytes(stamp), fixture.m_imuPort);
         await(
-            [&]
+            [&driver]
             {
                 return Access::transport(driver).at("imuSamples") == 1;
             });
@@ -938,14 +938,14 @@ namespace
         LIVOX2_CMD push;
         push.init(kLvx2CmdPush, kLvx2CmdReq, 0);
         push.m_senderType = 1;
-        push.addData(uint16_t(1));
-        push.addData(uint16_t(0));
-        push.addData(uint16_t(kKeyPclDataType));
-        push.addData(uint16_t(1));
-        push.addData(uint8_t(3));
+        push.addData(static_cast<uint16_t>(1));
+        push.addData(static_cast<uint16_t>(0));
+        push.addData(static_cast<uint16_t>(kKeyPclDataType));
+        push.addData(static_cast<uint16_t>(1));
+        push.addData(static_cast<uint8_t>(3));
         sensor.send(wire(push), fixture.m_statePort);
         await(
-            [&]
+            [&driver]
             {
                 return Access::transport(driver).at("observed").value("lvxPCLDataType", 0) == 3;
             });
@@ -998,7 +998,7 @@ namespace
         UdpEndpoint occupied("127.0.0.1", fixture.m_pointPort);
         assert(driver.start());
         await(
-            [&]
+            [&driver]
             {
                 return !Access::transport(driver).at("error").get<string>().empty();
             });
@@ -1024,7 +1024,7 @@ namespace
         UdpEndpoint blockedAgain("127.0.0.1", fixture.m_pointPort);
         assert(driver.start());
         await(
-            [&]
+            [&driver]
             {
                 return !Access::transport(driver).at("error").get<string>().empty();
             });

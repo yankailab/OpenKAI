@@ -172,7 +172,7 @@ namespace
         msop.close();
         assert(driver.start());
         await(
-            [&]
+            [&driver]
             {
                 return !Access::transport(driver).at("error").get<string>().empty();
             });
@@ -182,7 +182,7 @@ namespace
         }
         difop.close();
         await(
-            [&]
+            [&driver]
             {
                 return Access::transport(driver).at("ready") == true;
             });
@@ -190,7 +190,7 @@ namespace
         UdpEndpoint sender;
         sender.send(msopPort);
         await(
-            [&]
+            [&driver]
             {
                 return Access::transport(driver).at("invalidPackets") == 1;
             });
@@ -201,7 +201,7 @@ namespace
             UdpEndpoint blockedDIFOP(difopPort);
             assert(driver.start());
             await(
-                [&]
+                [&driver]
                 {
                     return !Access::transport(driver).at("error").get<string>().empty();
                 });
@@ -212,7 +212,7 @@ namespace
         }
         assert(driver.start());
         await(
-            [&]
+            [&driver]
             {
                 return Access::transport(driver).at("ready") == true;
             });

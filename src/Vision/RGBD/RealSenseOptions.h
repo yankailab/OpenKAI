@@ -174,7 +174,7 @@ namespace kai::realsense
         {
         case RS2_OPTION_TYPE_FLOAT:
             return std::isfinite(value->as_float) ? Json(value->as_float) : Json(nullptr);
-        case RS2_OPTION_TYPE_INTEGER: return int64_t(value->as_integer);
+        case RS2_OPTION_TYPE_INTEGER: return static_cast<int64_t>(value->as_integer);
         case RS2_OPTION_TYPE_BOOLEAN: return value->as_integer != 0;
         case RS2_OPTION_TYPE_STRING:
         {
@@ -211,7 +211,8 @@ namespace kai::realsense
     inline int64_t optionInteger(const Json &value)
     {
         if (!value.is_number_integer() ||
-            (value.is_number_unsigned() && value.get<uint64_t>() > uint64_t(INT64_MAX)))
+            (value.is_number_unsigned() &&
+             value.get<uint64_t>() > static_cast<uint64_t>(INT64_MAX)))
         {
             throw std::invalid_argument("Expected a signed 64-bit integer");
         }
@@ -372,7 +373,7 @@ namespace kai::realsense
         if (std::isfinite(range.min) && std::isfinite(range.max) &&
             std::isfinite(range.step) && range.step > 0 && range.max >= range.min)
         {
-            const double steps = (double(range.max) - range.min) / range.step;
+            const double steps = (static_cast<double>(range.max) - range.min) / range.step;
             if (steps <= 256 && std::abs(steps - std::round(steps)) < 1e-4)
             {
                 Json choices = Json::array();
@@ -403,11 +404,12 @@ namespace kai::realsense
                     }
                     else if (value->type == RS2_OPTION_TYPE_INTEGER)
                     {
-                        choice = int64_t(number);
+                        choice = static_cast<int64_t>(number);
                     }
                     choices.push_back({{"value", choice}, {"label", label}});
                 }
-                if (!choices.empty() && choices.size() == size_t(std::round(steps)) + 1)
+                if (!choices.empty() &&
+                    choices.size() == static_cast<size_t>(std::round(steps)) + 1)
                 {
                     schema["choices"] = std::move(choices);
                 }

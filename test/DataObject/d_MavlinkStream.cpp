@@ -162,7 +162,7 @@ namespace
 		for (unsigned p = 0; p < kProducers; ++p)
 		{
 			workers.emplace_back(
-			    [&, p]
+			    [p, &start, &stream, &done]
 			    {
 				    while (!start.load())
 				    {
@@ -189,7 +189,7 @@ namespace
 		for (unsigned reader = 0; reader < 2; ++reader)
 		{
 			workers.emplace_back(
-			    [&]
+			    [&start, &done, &stream]
 			    {
 				    while (!start.load())
 				    {

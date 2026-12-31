@@ -151,7 +151,7 @@ namespace kai
 			throw std::runtime_error("Cannot read GLIM config.json: " + m_configPath);
 		}
 		const auto root = json::parse(input, nullptr, true, true).at("global");
-		auto config = [&](const string &name)
+		auto config = [this, &root](const string &name)
 		{
 			return glim::Config(
 			    (std::filesystem::path(m_configPath) / root.value(name, name + ".json")).string());
@@ -482,7 +482,7 @@ namespace kai
 	{
 		const uint64_t started = getTns();
 		uint64_t checkpoint = started;
-		auto recordStage = [&](size_t stage)
+		auto recordStage = [this, &checkpoint](size_t stage)
 		{
 			const uint64_t now = getTns();
 			m_stageTimeNs[stage] += now - checkpoint;
@@ -519,7 +519,7 @@ namespace kai
 		{
 			if (previousFrame)
 			{
-				m_frameIntervalMs = (stamp - previousFrame) / double(kNsPerMs);
+				m_frameIntervalMs = (stamp - previousFrame) / static_cast<double>(kNsPerMs);
 			}
 			auto raw = std::make_shared<glim::RawPoints>();
 			raw->stamp = nsec2sec<double>(stamp);
@@ -593,7 +593,7 @@ namespace kai
 					preview->frame = result->frame;
 					m_liveFrames.push_back({preview, result});
 				}
-				while (m_liveFrames.size() > size_t(m_nLiveFrames))
+				while (m_liveFrames.size() > static_cast<size_t>(m_nLiveFrames))
 				{
 					m_liveFrames.pop_front();
 				}
@@ -608,7 +608,7 @@ namespace kai
 		recordStage(4);
 		publishMap();
 		recordStage(5);
-		m_processingMs = (getTns() - started) / double(kNsPerMs);
+		m_processingMs = (getTns() - started) / static_cast<double>(kNsPerMs);
 	}
 
 	void w_GLIM::insertMappingFrames(const vector<glim::EstimationFrame::ConstPtr> &frames)
@@ -727,7 +727,7 @@ namespace kai
 		const uint64_t now = getTns();
 		IF_(!force && m_mapUpdatedNs && now - m_mapUpdatedNs < m_mapIntervalNs);
 		vector<GEOMETRY_POINT> points;
-		collectMapPoints(points, size_t(m_nMapPoints), m_bPublishLiveMap, now);
+		collectMapPoints(points, static_cast<size_t>(m_nMapPoints), m_bPublishLiveMap, now);
 		m_mapPoints = points.size();
 		m_pGlobalMapout->set(points, now);
 		m_mapUpdatedNs = now;
@@ -783,7 +783,8 @@ namespace kai
 				}
 			}
 		}
-		const size_t stride = limit ? std::max(size_t(1), (total + limit - 1) / limit) : 1;
+		const size_t stride =
+		    limit ? std::max(static_cast<size_t>(1), (total + limit - 1) / limit) : 1;
 		points.clear();
 		points.reserve(limit ? std::min(total, limit) : total);
 		size_t offset = 0;
@@ -958,7 +959,7 @@ namespace kai
 		return {
 		    {"state", trackingState(m_slamError, m_bTracking, quality, m_latestFrame)},
 		    {"tracking", m_bTracking.load()},
-		    {"poseValid", bool(m_latestFrame)},
+		    {"poseValid", static_cast<bool>(m_latestFrame)},
 		    {"poseFresh", quality > 0},
 		    {"confidence", quality},
 		    {"error", m_slamError},
@@ -977,12 +978,12 @@ namespace kai
 		    {"inputPoints", m_inputPoints},
 		    {"registrationPoints", m_registrationPoints},
 		    {"workMs",
-		     {{"imu", m_stageTimeNs[0] / double(kNsPerMs)},
-		      {"input", m_stageTimeNs[1] / double(kNsPerMs)},
-		      {"preprocess", m_stageTimeNs[2] / double(kNsPerMs)},
-		      {"odometry", m_stageTimeNs[3] / double(kNsPerMs)},
-		      {"mapping", m_stageTimeNs[4] / double(kNsPerMs)},
-		      {"publishMap", m_stageTimeNs[5] / double(kNsPerMs)}}},
+		     {{"imu", m_stageTimeNs[0] / static_cast<double>(kNsPerMs)},
+		      {"input", m_stageTimeNs[1] / static_cast<double>(kNsPerMs)},
+		      {"preprocess", m_stageTimeNs[2] / static_cast<double>(kNsPerMs)},
+		      {"odometry", m_stageTimeNs[3] / static_cast<double>(kNsPerMs)},
+		      {"mapping", m_stageTimeNs[4] / static_cast<double>(kNsPerMs)},
+		      {"publishMap", m_stageTimeNs[5] / static_cast<double>(kNsPerMs)}}},
 		    {"session", std::to_string(m_session)},
 		    {"submapTimestampNs", std::to_string(m_tSubmapUpdated)},
 		    {"canSavePointCloud", !m_submaps.empty() || !m_liveFrames.empty()},

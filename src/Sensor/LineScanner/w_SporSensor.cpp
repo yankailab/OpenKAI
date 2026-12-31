@@ -26,28 +26,28 @@ namespace kai
 		json makeSporSchema()
 		{
 			json fields = json::array();
-			auto field = [&](const string &key, const string &type, const string &category,
-							 const json &value, bool nullable = false,
-							 const string &hint = "") -> json &
+			auto field = [&fields](const string &key, const string &type, const string &category,
+			                       const json &value, bool nullable = false,
+			                       const string &hint = "") -> json &
 			{
 				fields.push_back({{"key", key},
-								  {"type", type},
-								  {"category", category},
-								  {"default", value},
-								  {"nullable", nullable},
-								  {"hint", hint}});
+				                  {"type", type},
+				                  {"category", category},
+				                  {"default", value},
+				                  {"nullable", nullable},
+				                  {"hint", hint}});
 				return fields.back();
 			};
-			auto integer = [&](const string &key, const string &category, const json &value,
-							   double min, double max, bool nullable = false) -> json &
+			auto integer = [&field](const string &key, const string &category, const json &value,
+			                        double min, double max, bool nullable = false) -> json &
 			{
 				auto &f = field(key, "int", category, value, nullable);
 				f["min"] = min;
 				f["max"] = max;
 				return f;
 			};
-			auto number = [&](const string &key, const string &category, double min,
-							  double max) -> json &
+			auto number = [&field](const string &key, const string &category, double min,
+			                       double max) -> json &
 			{
 				auto &f = field(key, "float", category, nullptr, true);
 				f["min"] = min;
@@ -56,62 +56,62 @@ namespace kai
 			};
 			field("address", "string", "Connection", "192.168.80.8");
 			field("localAddress", "string", "Connection", "", false,
-				  "Empty uses the OS route to the sensor.");
+			      "Empty uses the OS route to the sensor.");
 			field(
 				"sensorId", "string", "Connection", "", false,
-				"Sensor serial/topic ID; recommended when multicast discovery is unreliable.");
+			      "Sensor serial/topic ID; recommended when multicast discovery is unreliable.");
 			field("protocolVersion", "string", "Connection", "2.6.0.2");
 			integer("controlPort", "Connection", 10061, 1, 65535);
 			integer("notificationPort", "Connection", 10063, 1, 65535);
 			integer("dataPort", "Connection", 10062, 4, 65535);
 			integer("publishPort", "Connection", 0, 0, 65535)["hint"] =
-				"0 selects the effective data port minus 3.";
+			    "0 selects the effective data port minus 3.";
 			integer("timeoutMs", "Connection", 3000, 1, 600000);
 			integer("streamTimeoutMs", "Connection", 3000, 1, 600000)["hint"] =
-				"Profile receive timeout. Increase for infrequent external or software triggers.";
+			    "Profile receive timeout. Increase for infrequent external or software triggers.";
 			integer("uiTimeoutMs", "Connection", 8000, 1, 600000);
 			integer("reconnectMs", "Connection", 2000, 50, 600000);
 			field("ensureSdkServerEnabled", "bool", "Connection", true, false,
-				  "Ensure SDK server and scan output are enabled before connecting.");
+			      "Ensure SDK server and scan output are enabled before connecting.");
 			field("useDiscoveredPorts", "bool", "Connection", true, false,
 				"Use the ports reported by the sensor; configured native ports are used when disabled.");
 			field("autoStart", "bool", "Acquisition", true);
 			choices(integer("scanMode", "Acquisition", 1, 0, 2, true),
-					{"Image (no point cloud)", "Profile", "Point cloud"});
+			        {"Image (no point cloud)", "Profile", "Point cloud"});
 			number("scanRateHz", "Acquisition", 0.000001,
-				std::numeric_limits<float>::max())["hint"] =
-				"Native rate setter; acknowledgment only. Use either this or verified frameRateHz.";
+			       std::numeric_limits<float>::max())["hint"] =
+			    "Native rate setter; acknowledgment only. Use either this or verified frameRateHz.";
 			number("frameRateHz", "Acquisition", 0.000001,
-				   std::numeric_limits<float>::max())["hint"] =
-				"Verified frame rate; current sensor limits apply.";
+			       std::numeric_limits<float>::max())["hint"] =
+			    "Verified frame rate; current sensor limits apply.";
 			choices(integer("triggerMode", "Acquisition", nullptr, 0, 3, true),
-					{"Continuous", "Encoder", "External input", "Software"});
+			        {"Continuous", "Encoder", "External input", "Software"});
 			field("externalTrigger", "bool", "Acquisition", nullptr, true,
-				  "Gate acquisition on the external input.");
+			      "Gate acquisition on the external input.");
 			integer("exposureUs", "Exposure and laser", nullptr, 1, UINT32_MAX, true)["hint"] =
 				"Single exposure mode, microseconds. Native acknowledgment only; sensor limits apply.";
 			choices(integer("laserState", "Exposure and laser", nullptr, 0, 2, true),
-					{"Triggered", "Always on", "Off"});
+			        {"Triggered", "Always on", "Off"});
 			choices(integer("laserTimingMode", "Exposure and laser", nullptr, 0, 1, true),
-					{"Normally", "Strobe"});
+			        {"Normally", "Strobe"});
 			number("laserPower", "Exposure and laser", 0, 100)["hint"] =
-				"Vendor power scale 0–100; not optical watts.";
+			    "Vendor power scale 0–100; not optical watts.";
 			field("brightnessEnabled", "bool", "Exposure and laser", nullptr, true,
-				  "Collect per-point intensity.");
+			      "Collect per-point intensity.");
 			field("measurementOutputEnabled", "bool", "SDK output", nullptr, true,
 				"Configure SDK measurement output; scan output stays enabled. Measurement data is not published by this module.");
 			for (const char *key :
 				 {"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"})
 			{
 				number(key, "Sensor area",
-					string(key).find("Range") != string::npos ? 0.000001 : -1e9, 1e9)["hint"] =
+				       string(key).find("Range") != string::npos ? 0.000001 : -1e9, 1e9)["hint"] =
 					"Millimetres. Set all four area fields together or preserve all four. Native acknowledgment only.";
 			}
 			for (const char *key : {"transformXmm", "transformYmm", "transformZmm",
 									"transformXdeg", "transformYdeg", "transformZdeg"})
 			{
 				number(key, "Sensor transformation", -1e9, 1e9)["hint"] =
-					"Manual sensor alignment: translations in millimetres, rotations in degrees.";
+				    "Manual sensor alignment: translations in millimetres, rotations in degrees.";
 			}
 			for (const char *kind : {"Gap", "Median", "Smoothing", "Decimation"})
 			{
@@ -121,8 +121,8 @@ namespace kai
 					field(prefix + "Enabled", "bool", "Filters", nullptr, true,
 						"Requires profile/point-cloud mode and uniform spacing configured on the sensor.");
 					number(prefix + "Amount", "Filters", 0,
-						   std::numeric_limits<float>::max())["hint"] =
-						"Sensor units and limits; omitted partner preserves its current value.";
+					       std::numeric_limits<float>::max())["hint"] =
+					    "Sensor units and limits; omitted partner preserves its current value.";
 				}
 			}
 			integer("maxNotificationBytes", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
@@ -132,19 +132,19 @@ namespace kai
 			integer("maxPointsPerLine", "Transport limits", 1024 * 1024, 1, UINT32_MAX);
 			integer("maxPointsPerMessage", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
 			field("allowUnverifiedCompression", "bool", "Transport limits", false, false,
-				"Opt in to SDK compression formats that have not been verified on this sensor.");
+			      "Opt in to SDK compression formats that have not been verified on this sensor.");
 			auto &side = field("profileSide", "string", "Point cloud", "both");
 			side["choices"] = json::array({{{"value", "both"}, {"label", "Both"}},
-										   {{"value", "top"}, {"label", "Top"}},
-										   {{"value", "bottom"}, {"label", "Bottom"}}});
+			                               {{"value", "top"}, {"label", "Top"}},
+			                               {{"value", "bottom"}, {"label", "Bottom"}}});
 			integer("pointStride", "Point cloud", 1, 1, 1048576);
 			auto &color = field("colorMode", "string", "Point cloud", "brightness");
 			color["choices"] = json::array({{{"value", "brightness"}, {"label", "Intensity"}},
-											{{"value", "solid"}, {"label", "Solid color"}}});
+			                                {{"value", "solid"}, {"label", "Solid color"}}});
 			field("fallbackColor", "array", "Point cloud", json::array({1.0, 1.0, 1.0}), false,
-				  "RGB values in [0, 1], used for solid color and profiles without intensity.");
+			      "RGB values in [0, 1], used for solid color and profiles without intensity.");
 			auto &y = field("yOffsetM", "float", "Point cloud", 0.0, false,
-							"Profiles contain X/Z only. Publish Y at this position in metres.");
+			                "Profiles contain X/Z only. Publish Y at this position in metres.");
 			y["min"] = -1e6;
 			y["max"] = 1e6;
 			for (auto &f : fields)
@@ -447,11 +447,11 @@ namespace kai
 
 	void w_SporSensor::applyDeviceSettings(void)
 	{
-		auto present = [&](const char *key)
+		auto present = [this](const char *key)
 		{
 			return !m_config[key].is_null();
 		};
-		auto apply = [&](std::initializer_list<string> keys, auto operation)
+		auto apply = [this](std::initializer_list<string> keys, auto operation)
 		{
 			bool selected = false;
 			for (const auto &key : keys)
@@ -478,12 +478,12 @@ namespace kai
 			}
 		};
 		apply({"scanMode"},
-		      [&]
+		      [this]
 		      {
 			      m_control->set_scan_mode(m_config["scanMode"].get<int>());
 		      });
 		apply({"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"},
-		      [&]
+		      [this]
 		      {
 			      m_control->set_sensor_area({m_config["areaXRangeMm"].get<double>(),
 			                                  m_config["areaZRangeMm"].get<double>(),
@@ -492,55 +492,55 @@ namespace kai
 		      });
 		// Intensity can change exposure parameters and the maximum trigger rate.
 		apply({"brightnessEnabled"},
-		      [&]
+		      [this]
 		      {
 			      m_settings->set_brightness_enabled(m_config["brightnessEnabled"].get<bool>());
 		      });
 		apply({"exposureUs"},
-		      [&]
+		      [this]
 		      {
 			      m_control->set_exposure_us(m_config["exposureUs"].get<uint32_t>());
 		      });
 		apply({"laserTimingMode"},
-		      [&]
+		      [this]
 		      {
 			      m_settings->set_laser_timing_mode(
 			          static_cast<spor::LaserTimingMode>(m_config["laserTimingMode"].get<int>()));
 		      });
 		apply({"laserPower"},
-		      [&]
+		      [this]
 		      {
 			      m_settings->set_laser_power(m_config["laserPower"].get<double>());
 		      });
 		apply({"laserState"},
-		      [&]
+		      [this]
 		      {
 			      m_control->set_laser_state(m_config["laserState"].get<int>());
 		      });
 		apply({"triggerMode"},
-		      [&]
+		      [this]
 		      {
 			      m_settings->set_trigger_mode(
 			          static_cast<spor::TriggerMode>(m_config["triggerMode"].get<int>()));
 		      });
 		apply({"externalTrigger"},
-		      [&]
+		      [this]
 		      {
 			      m_control->set_external_trigger(m_config["externalTrigger"].get<bool>());
 		      });
 		apply({"scanRateHz"},
-		      [&]
+		      [this]
 		      {
 			      m_control->set_scan_rate(m_config["scanRateHz"].get<float>());
 		      });
 		apply({"frameRateHz"},
-		      [&]
+		      [this]
 		      {
 			      m_settings->set_frame_rate(m_config["frameRateHz"].get<double>());
 		      });
 		apply({"transformXmm", "transformYmm", "transformZmm", "transformXdeg", "transformYdeg",
 		       "transformZdeg"},
-		      [&]
+		      [this, &present]
 		      {
 			      auto t = m_settings->transformation();
 			      double *values[] = {&t.x_mm, &t.y_mm, &t.z_mm,
@@ -565,7 +565,7 @@ namespace kai
 				const string enabled = prefix + "Enabled";
 				const string amount = prefix + "Amount";
 				apply({enabled, amount},
-				      [&]
+				      [&axis, this, &kinds, &kind, &enabled, &amount]
 				      {
 					      const auto a = axis ? spor::FilterAxis::Y : spor::FilterAxis::X;
 					      auto f = m_settings->filter_settings(kinds[kind], a);
@@ -606,7 +606,7 @@ namespace kai
 		m_device["readbackErrors"] = json::object();
 		// Read the same indexed parameter models as SettingsClient, from one
 		// consistent project snapshot. Raw models remain available for inspection.
-		auto model = [&](const char *guid) -> json
+		auto model = [this, &active](const char *guid) -> json
 		{
 			json global;
 			json local;
@@ -645,7 +645,7 @@ namespace kai
 			}
 			throw std::runtime_error("Parameter index unavailable: " + std::to_string(index));
 		};
-		auto value = [&](const string &key, const json &parameter, const char *member = "value")
+		auto value = [this](const string &key, const json &parameter, const char *member = "value")
 		{
 			m_device["values"][key] = parameter.at(member);
 			if (parameter.contains("range") && parameter["range"].value("use", false))
@@ -654,7 +654,7 @@ namespace kai
 				                           {"max", parameter["range"].at("max")}};
 			}
 		};
-		auto inspect = [&](const string &name, auto read)
+		auto inspect = [this](const string &name, auto read)
 		{
 			try
 			{
@@ -666,7 +666,7 @@ namespace kai
 			}
 		};
 		inspect("laser",
-		        [&]
+		        [&model, &value, &child]
 		        {
 			        const auto p = model(spor::SettingsClient::laser_model_guid);
 			        value("laserTimingMode", child(p, 0));
@@ -674,12 +674,12 @@ namespace kai
 			        value("laserPower", child(p, 2));
 		        });
 		inspect("brightness",
-		        [&]
+		        [&value, &model]
 		        {
 			        value("brightnessEnabled", model(spor::SettingsClient::brightness_model_guid));
 		        });
 		inspect("trigger",
-		        [&]
+		        [&model, &child, &value]
 		        {
 			        const auto p = model(spor::SettingsClient::trigger_model_guid);
 			        const auto time = child(p, 2);
@@ -690,7 +690,7 @@ namespace kai
 			        value("maximumFrameRateHz", child(p, 1));
 		        });
 		inspect("transformation",
-		        [&]
+		        [&model, &value, &child]
 		        {
 			        const auto p = model(spor::SettingsClient::transformation_model_guid);
 			        for (int i = 0; i < 6; ++i)
@@ -707,7 +707,7 @@ namespace kai
 			{
 				const string prefix = string("filter") + names[kind] + (axis ? "Y" : "X");
 				inspect(prefix,
-				        [&]
+				        [&model, &kinds, &kind, &axis, &value, &prefix, &child]
 				        {
 					        const auto p = model(spor::SettingsClient::filter_model_guid(
 					            kinds[kind], axis ? spor::FilterAxis::Y : spor::FilterAxis::X));
@@ -718,7 +718,7 @@ namespace kai
 		}
 		inspect(
 		    "measurementOutputEnabled",
-		    [&]
+		    [this]
 		    {
 			    m_device["values"]["measurementOutputEnabled"] =
 			        m_device["sdkServer"].at("data_opt_setting").at("enable_measure_block_data");
@@ -827,7 +827,8 @@ namespace kai
 			m_lastError = e.what();
 			LOG_E("SporSensor connection failed: " + m_lastError);
 			close();
-			m_nextConnect = getTns() + uint64_t(m_config["reconnectMs"].get<int>()) * 1000000;
+			m_nextConnect =
+			    getTns() + static_cast<uint64_t>(m_config["reconnectMs"].get<int>()) * 1000000;
 			return false;
 		}
 	}
@@ -890,7 +891,8 @@ namespace kai
 					continue;
 				}
 				GEOMETRY_POINT p;
-				p.m_vP = Vector3f(float(sample.x * 0.001), y, float(sample.z * 0.001));
+				p.m_vP = Vector3f(static_cast<float>(sample.x * 0.001), y,
+				                  static_cast<float>(sample.z * 0.001));
 				if (!p.m_vP.allFinite())
 				{
 					continue;
@@ -898,7 +900,7 @@ namespace kai
 				p.m_vC = fallback;
 				if (colorMode == "brightness" && line.has_brightness && i < line.brightness.size())
 				{
-					p.m_vC = Vector3f::Constant(float(line.brightness[i]) / 255.0f);
+					p.m_vC = Vector3f::Constant(static_cast<float>(line.brightness[i]) / 255.0f);
 				}
 				p.m_tStamp = stamp;
 				points.push_back(p);
@@ -982,7 +984,8 @@ namespace kai
 				}
 				LOG_E("SporSensor profile stream: " + m_lastError);
 				close();
-				m_nextConnect = getTns() + uint64_t(m_config["reconnectMs"].get<int>()) * 1000000;
+				m_nextConnect =
+				    getTns() + static_cast<uint64_t>(m_config["reconnectMs"].get<int>()) * 1000000;
 			}
 		}
 		close();
@@ -1127,7 +1130,7 @@ namespace kai
 							{
 								m_control->reset_sensor_area();
 								for (const char *key : {"areaXRangeMm", "areaZRangeMm",
-								         "areaXStartMm", "areaZStartMm"})
+								                        "areaXStartMm", "areaZStartMm"})
 								{
 									m_config[key] = nullptr;
 								}
@@ -1169,7 +1172,8 @@ namespace kai
 				{
 					close();
 					m_nextConnect =
-					    getTns() + uint64_t(m_config["reconnectMs"].get<int>()) * 1000000;
+					    getTns() +
+					    static_cast<uint64_t>(m_config["reconnectMs"].get<int>()) * 1000000;
 				}
 			}
 			reply["schema"] = controlSchema();

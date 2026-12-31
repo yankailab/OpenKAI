@@ -159,7 +159,7 @@ namespace kai
             close(probe);
         }
         std::array<int, SocketCount> opened{{-1, -1, -1, -1, -1}};
-        const auto fail = [&]()
+        const auto fail = [&opened]()
         {
             for (const int fd : opened)
             {
@@ -394,7 +394,7 @@ namespace kai
             if (channel == PointCloud || channel == Imu)
             {
                 LIVOX2_DATA data;
-                if (!recvLivoxData(bytes, size_t(length), &data))
+                if (!recvLivoxData(bytes, static_cast<size_t>(length), &data))
                 {
                     continue;
                 }
@@ -415,7 +415,7 @@ namespace kai
             else
             {
                 LIVOX2_CMD cmd;
-                if (!recvLivoxCmd(bytes, size_t(length), &cmd))
+                if (!recvLivoxCmd(bytes, static_cast<size_t>(length), &cmd))
                 {
                     continue;
                 }
@@ -627,10 +627,10 @@ namespace kai
         }
         LIVOX2_CMD cmd;
         cmd.init(kLvx2CmdSet, kLvx2CmdReq, 0);
-        cmd.addData(uint16_t(1));
-        cmd.addData(uint16_t(0));
+        cmd.addData(static_cast<uint16_t>(1));
+        cmd.addData(static_cast<uint16_t>(0));
         cmd.addData(key);
-        cmd.addData(uint16_t(1));
+        cmd.addData(static_cast<uint16_t>(1));
         cmd.addData(value);
         sendCommand(cmd);
     }
@@ -639,8 +639,8 @@ namespace kai
     {
         LIVOX2_CMD cmd;
         cmd.init(kLvx2CmdSet, kLvx2CmdReq, 0);
-        cmd.addData(uint16_t(3));
-        cmd.addData(uint16_t(0));
+        cmd.addData(static_cast<uint16_t>(3));
+        cmd.addData(static_cast<uint16_t>(0));
         const uint16_t keys[] = {kKeyStateInfoHostIpCfg, kKeyLidarPointDataHostIpCfg,
                                  kKeyLidarImuHostIpCfg};
         const uint16_t ports[] = {m_lvxCfg.m_hostPortState, m_lvxCfg.m_hostPortPCL,
@@ -649,7 +649,7 @@ namespace kai
         for (int i = 0; i < 3; ++i)
         {
             cmd.addData(keys[i]);
-            cmd.addData(uint16_t(8));
+            cmd.addData(static_cast<uint16_t>(8));
             cmd.addData(&m_hostIP, 4);
             cmd.addData(ports[i]);
             cmd.addData(sourcePorts[i]);
@@ -679,8 +679,8 @@ namespace kai
                                  kKeyCurWorkState, kKeyLidarDiagStatus};
         LIVOX2_CMD cmd;
         cmd.init(kLvx2CmdGet, kLvx2CmdReq, 0);
-        cmd.addData(uint16_t(sizeof(keys) / sizeof(keys[0])));
-        cmd.addData(uint16_t(0));
+        cmd.addData(static_cast<uint16_t>(sizeof(keys) / sizeof(keys[0])));
+        cmd.addData(static_cast<uint16_t>(0));
         for (const auto key : keys)
         {
             cmd.addData(key);
@@ -859,8 +859,8 @@ namespace kai
                 {
                     continue;
                 }
-                const float theta = point.theta * (float(M_PI) / 18000.0f);
-                const float phi = point.phi * (float(M_PI) / 18000.0f);
+                const float theta = point.theta * (static_cast<float>(M_PI) / 18000.0f);
+                const float phi = point.phi * (static_cast<float>(M_PI) / 18000.0f);
                 const float distance = point.depth * 0.001f;
                 position = Vector3f(distance * std::sin(theta) * std::cos(phi),
                     distance * std::sin(theta) * std::sin(phi), distance * std::cos(theta));
@@ -1316,7 +1316,7 @@ namespace kai
         const bool open = m_lvxState != lvxState_deviceQuery;
         const bool available = m_bIMUPreview && open && m_lvxCfg.m_imuDataEn && sample.m_tGyro &&
                                m_lastIMURx && now - m_lastIMURx < kNsPerSec / 2;
-        return {{"enabled", bool(m_lvxCfg.m_imuDataEn)},
+        return {{"enabled", static_cast<bool>(m_lvxCfg.m_imuDataEn)},
                 {"previewEnabled", m_bIMUPreview},
                 {"deviceOpen", open},
                 {"available", available},
@@ -1410,7 +1410,8 @@ namespace kai
                                    {"invalidPackets", m_invalidPackets},
                                    {"outOfOrderPackets", m_outOfOrderPackets},
                                    {"commandErrors", m_commandErrors},
-                                   {"commandRetries", m_commandRetries}, {"pendingCommands", m_pending.size()},
+                                   {"commandRetries", m_commandRetries},
+                                   {"pendingCommands", m_pending.size()},
                     {"configApplied",
                         m_lvxState != lvxState_deviceQuery && !setting && !m_configFailed},
                     {"lastError", m_lastError}, {"observed", m_observed}};

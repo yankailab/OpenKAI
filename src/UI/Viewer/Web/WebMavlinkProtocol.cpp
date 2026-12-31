@@ -82,7 +82,9 @@ namespace kai::webmavlink
 			j["altitudeMslM"] = position.alt * 0.001;
 			j["relativeAltitudeM"] = position.relative_alt * 0.001;
 			j["velocityNedMps"] = {position.vx * 0.01, position.vy * 0.01, position.vz * 0.01};
-			j["groundSpeedMps"] = std::hypot(double(position.vx), double(position.vy)) * 0.01;
+			j["groundSpeedMps"] =
+			    std::hypot(static_cast<double>(position.vx), static_cast<double>(position.vy)) *
+			    0.01;
 			j["headingDeg"] = position.hdg <= 35999 ? json(position.hdg * 0.01) : json(nullptr);
 			result["position"] = std::move(j);
 		}
@@ -95,8 +97,10 @@ namespace kai::webmavlink
 		const bool hasQuaternion =
 		    stream.snapshot<MavAttitudeQuaternion>(quaternion, quaternionTime);
 		const double norm = std::sqrt(
-		    double(quaternion.q1) * quaternion.q1 + double(quaternion.q2) * quaternion.q2 +
-		    double(quaternion.q3) * quaternion.q3 + double(quaternion.q4) * quaternion.q4);
+		    static_cast<double>(quaternion.q1) * quaternion.q1 +
+		                              static_cast<double>(quaternion.q2) * quaternion.q2 +
+		    static_cast<double>(quaternion.q3) * quaternion.q3 +
+		                              static_cast<double>(quaternion.q4) * quaternion.q4);
 		const bool validQuaternion = hasQuaternion && std::isfinite(norm) && norm > 1e-9;
 		const bool validEuler = hasEuler && std::isfinite(euler.roll) &&
 		                        std::isfinite(euler.pitch) && std::isfinite(euler.yaw);
@@ -207,7 +211,7 @@ namespace kai::webmavlink
 			j["temperatureC"] =
 			    battery.temperature != INT16_MAX ? json(battery.temperature * 0.01) : json(nullptr);
 			j["consumedMah"] = battery.current_consumed >= 0
-			                       ? json(int32_t(battery.current_consumed))
+			                       ? json(static_cast<int32_t>(battery.current_consumed))
 			                       : json(nullptr);
 			result["battery"] = std::move(j);
 		}
@@ -248,7 +252,7 @@ namespace kai::webmavlink
 			json j = age(timestamp, nowNs, staleAfterMs);
 			j["severity"] = status.severity;
 			j["text"] = std::string(status.text, strnlen(status.text, sizeof(status.text)));
-			j["id"] = uint16_t(status.id);
+			j["id"] = static_cast<uint16_t>(status.id);
 			j["chunkSeq"] = status.chunk_seq;
 			result["statusText"] = std::move(j);
 		}

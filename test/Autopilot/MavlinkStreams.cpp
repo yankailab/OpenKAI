@@ -56,7 +56,7 @@ namespace
 			{
 				self.m_sequence = part.flags >> 3;
 			}
-			assert(self.m_sequence == unsigned(part.flags >> 3));
+			assert(self.m_sequence == static_cast<unsigned>(part.flags >> 3));
 			assert(!(self.m_received & (1U << fragment)));
 			self.m_fragments[fragment].assign(part.data, part.data + part.len);
 			self.m_received |= 1U << fragment;

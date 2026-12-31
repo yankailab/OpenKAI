@@ -99,8 +99,8 @@ namespace kai
                 integer(m_pJ->value("timeoutMs", json(3000)), 1000, 60000, "timeoutMs");
             const int scanTimeout =
                 integer(m_pJ->value("scanTimeoutMs", json(250)), 20, 5000, "scanTimeoutMs");
-            m_timeoutNs = uint64_t(timeout) * 1000000;
-            m_scanTimeoutNs = uint64_t(scanTimeout) * 1000000;
+            m_timeoutNs = static_cast<uint64_t>(timeout) * 1000000;
+            m_scanTimeoutNs = static_cast<uint64_t>(scanTimeout) * 1000000;
             m_cursor = m_lastRx = m_lastState = m_parameterStamp = 0;
             m_saveRequests.clear();
             m_saveRequestOrder.clear();
@@ -141,7 +141,7 @@ namespace kai
         {
             return false;
         }
-        auto data = [&](const char *key) -> d_DataObjBase *
+        auto data = [this, &mgr](const char *key) -> d_DataObjBase *
         {
             string name;
             jKv(*m_pJ, key, name);
@@ -251,7 +251,7 @@ namespace kai
         if (!m_writes.empty() && m_writes.front().m_expected.contains("sensorId"))
         {
             const int next = m_writes.front().m_expected.at("sensorId");
-            if (f.m_id == uint32_t(0x201 + next * 0x10))
+            if (f.m_id == static_cast<uint32_t>(0x201 + next * 0x10))
             {
                 base = 0x201;
             }
@@ -338,20 +338,20 @@ namespace kai
         else if (base == 0x201)
         {
             const int sensor = d[4] & 7;
-            if (f.m_id != uint32_t(0x201 + sensor * 0x10))
+            if (f.m_id != static_cast<uint32_t>(0x201 + sensor * 0x10))
             {
                 ++m_invalid;
                 return;
             }
             m_state = {{"sensorId", sensor},
-                       {"nvmRead", bool(d[0] & 64)},
-                       {"nvmWrite", bool(d[0] & 128)},
+                       {"nvmRead", static_cast<bool>(d[0] & 64)},
+                       {"nvmWrite", static_cast<bool>(d[0] & 128)},
                        {"maxDistance", ((d[1] << 2) | (d[2] >> 6)) * 2},
                        {"sortIndex", (d[4] >> 4) & 7},
                        {"radarPower", ((d[3] & 3) << 1) | (d[4] >> 7)},
                        {"outputType", (d[5] >> 2) & 3},
-                       {"sendQuality", bool(d[5] & 16)},
-                       {"sendExtInfo", bool(d[5] & 32)},
+                       {"sendQuality", static_cast<bool>(d[5] & 16)},
+                       {"sendExtInfo", static_cast<bool>(d[5] & 32)},
                        {"motionRxState", d[5] >> 6},
                        {"canBaudRate", d[6] >> 5},
                        {"rcsThreshold", (d[7] >> 2) & 7}};
@@ -573,9 +573,9 @@ namespace kai
         // Lower existing limits before increasing others, to avoid transient totals above 64.
         std::stable_sort(
             writes.begin(), writes.end(),
-            [&](const Write &a, const Write &b)
+            [this](const Write &a, const Write &b)
             {
-                auto priority = [&](const Write &w)
+                auto priority = [this](const Write &w)
                 {
                     if (!w.m_expected.at("active").get<bool>())
                     {

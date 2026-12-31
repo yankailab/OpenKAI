@@ -296,10 +296,11 @@ namespace kai
 		uint64_t firstVisible = UINT64_MAX;
 		if (source.m_nP > 0)
 		{
-			geometry->m_vP.reserve(std::min(cache.m_points.size(), size_t(source.m_nP)));
+			geometry->m_vP.reserve(
+			    std::min(cache.m_points.size(), static_cast<size_t>(source.m_nP)));
 			for (const auto &point : cache.m_points)
 			{
-				if (geometry->m_vP.size() >= size_t(source.m_nP))
+				if (geometry->m_vP.size() >= static_cast<size_t>(source.m_nP))
 				{
 					break;
 				}
@@ -313,10 +314,11 @@ namespace kai
 		}
 		if (source.m_nL > 0)
 		{
-			geometry->m_vL.reserve(std::min(cache.m_lines.size(), size_t(source.m_nL)));
+			geometry->m_vL.reserve(
+			    std::min(cache.m_lines.size(), static_cast<size_t>(source.m_nL)));
 			for (const auto &line : cache.m_lines)
 			{
-				if (geometry->m_vL.size() >= size_t(source.m_nL))
+				if (geometry->m_vL.size() >= static_cast<size_t>(source.m_nL))
 				{
 					break;
 				}
@@ -341,7 +343,7 @@ namespace kai
 	{
 		NULL_(pObj);
 		NULL_(source.m_pGrid);
-		source.m_pGrid->get(&m_cells, expiry, size_t(source.m_nC));
+		source.m_pGrid->get(&m_cells, expiry, static_cast<size_t>(source.m_nC));
 		pObj->m_gridHeader = m_cells.m_header;
 		pObj->m_vBox.reserve(m_cells.m_vCell.size());
 		for (const auto &cell : m_cells.m_vCell)
@@ -527,7 +529,8 @@ namespace kai
 		snapshotLock();
 		for (const IMGUI_VIEWER_OBJ &g : m_vDrawGO)
 		{
-			auto drawLine = [&](const Vector3f &vA, const Vector3f &vB, ImU32 color)
+			auto drawLine = [this, &vCanvasPos, &vCanvasSize, &pDraw, &g]
+			    (const Vector3f &vA, const Vector3f &vB, ImU32 color)
 			{
 				Vector2f a = Vector2f::Zero();
 				Vector2f b = Vector2f::Zero();
@@ -553,7 +556,7 @@ namespace kai
 			for (const auto &box : g.m_vBox)
 			{
 				box.forEachEdge(
-				    [&](const Vector3f &a, const Vector3f &b)
+				    [&drawLine, &box, &g](const Vector3f &a, const Vector3f &b)
 				    {
 					    drawLine(a, b, colU32(box.m_vC, g.m_matCol.w()));
 				    });
@@ -843,7 +846,7 @@ namespace kai
 		Vector3f vMin(FLT_MAX, FLT_MAX, FLT_MAX);
 		Vector3f vMax(-FLT_MAX, -FLT_MAX, -FLT_MAX);
 
-		auto expand = [&](const Vector3f &p)
+		auto expand = [&vMin, &vMax, &bFound](const Vector3f &p)
 		{
 			IF_(!bFinite(p));
 

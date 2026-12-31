@@ -210,7 +210,7 @@ namespace kai
 				{
 					for (size_t i = 0; i < 4; ++i)
 					{
-						m_sending[at + i] = uint8_t(value >> (8 * i));
+						m_sending[at + i] = static_cast<uint8_t>(value >> (8 * i));
 					}
 				}
 
@@ -218,7 +218,7 @@ namespace kai
 				{
 					for (size_t i = 0; i < 8; ++i)
 					{
-						m_sending[at + i] = uint8_t(value >> (8 * i));
+						m_sending[at + i] = static_cast<uint8_t>(value >> (8 * i));
 					}
 				}
 
@@ -306,8 +306,9 @@ namespace kai
 						if (sent.m_points < total)
 						{
 							const uint32_t count =
-							    uint32_t(std::min(total - sent.m_points, size_t(kMaxChunkPoints)));
-							m_sending.resize(kHeaderBytes + size_t(count) * 12);
+							    static_cast<uint32_t>(std::min(
+							    total - sent.m_points, static_cast<size_t>(kMaxChunkPoints)));
+							m_sending.resize(kHeaderBytes + static_cast<size_t>(count) * 12);
 							u32(0, kMagic);
 							u32(4, kVersion);
 							u32(8, 1);
@@ -315,8 +316,8 @@ namespace kai
 							u64(16, m_session);
 							u64(24, submap.m_id);
 							u64(32, submap.m_tStamp);
-							u32(40, uint32_t(total));
-							u32(44, uint32_t(sent.m_points));
+							u32(40, static_cast<uint32_t>(total));
+							u32(44, static_cast<uint32_t>(sent.m_points));
 							u32(48, count);
 							u32(52, 0);
 							for (size_t i = 0; i < count; ++i)
@@ -559,7 +560,8 @@ namespace kai
 			{
 				std::string error;
 				listening =
-				    m_http->start(m_host, uint16_t(m_port), m_root, m_stream->upgradeHandler(),
+				    m_http->start(m_host, static_cast<uint16_t>(m_port), m_root,
+				                          m_stream->upgradeHandler(),
 				                  &error,
 					32, webviewer::commonAssets(m_root));
 				if (!listening)
@@ -577,7 +579,7 @@ namespace kai
 			}
 			const auto deadline =
 			    std::chrono::steady_clock::now() +
-			    std::chrono::microseconds(int64_t(1000000 / m_pT->getTargetFPS()));
+			    std::chrono::microseconds(static_cast<int64_t>(1000000 / m_pT->getTargetFPS()));
 			if (!m_paused)
 			{
 				try

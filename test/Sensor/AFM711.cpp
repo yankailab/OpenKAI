@@ -87,7 +87,8 @@ namespace
         {
             A::receive(m_driver,
                        frame(0x201 + id * 0x10,
-                             {0xc0, 0x14, 0, 0, uint8_t(id | (sort << 4)), 4, 0, 0}, stamp));
+                             {0xc0, 0x14, 0, 0, static_cast<uint8_t>(id | (sort << 4)), 4, 0, 0},
+                             stamp));
         }
 
         vector<CAN_FRAME> sent()

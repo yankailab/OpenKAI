@@ -69,7 +69,8 @@ namespace kai
 		while (m_running)
 		{
 			std::string error;
-			if (m_http->start(m_host, uint16_t(m_port), m_root, {}, &error, m_maxClients))
+			if (m_http->start(m_host, static_cast<uint16_t>(m_port), m_root, {}, &error,
+			                  m_maxClients))
 			{
 				LOG_I("HttpServer: http://" + m_host + ":" + i2str(m_port) + "/");
 				std::unique_lock<std::mutex> lock(m_waitMutex);

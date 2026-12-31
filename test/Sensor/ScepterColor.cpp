@@ -68,7 +68,8 @@ namespace kai
 		static void expireColor(w_Scepter &driver)
 		{
 			std::lock_guard<std::mutex> lock(driver.m_mutexPCL);
-			driver.m_tColorPCL = getTns() - uint64_t(driver.m_pclColorMaxAgeMs + 1) * kNsPerMs;
+			driver.m_tColorPCL =
+			    getTns() - static_cast<uint64_t>(driver.m_pclColorMaxAgeMs + 1) * kNsPerMs;
 		}
 
 		static void disableColor(w_Scepter &driver, bool alignment)
@@ -121,7 +122,7 @@ namespace
 			m_ready.depth = depthReady;
 			m_ready.transformedColor = colorReady;
 			m_depthPixels.assign(2, millimeters);
-			m_colorPixels.resize(size_t(colorWidth) * 3);
+			m_colorPixels.resize(static_cast<size_t>(colorWidth) * 3);
 			for (size_t i = 0; i < colorWidth; ++i)
 			{
 				m_colorPixels[i * 3] = 11;
@@ -132,12 +133,16 @@ namespace
 			           SC_DEPTH_FRAME,
 			           SC_PIXEL_FORMAT_DEPTH_MM16,
 			           reinterpret_cast<uint8_t *>(m_depthPixels.data()),
-			           uint32_t(m_depthPixels.size() * 2),
+			           static_cast<uint32_t>(m_depthPixels.size() * 2),
 			           2,
 			           1,
 			           depthTime};
 			m_color = {1, SC_TRANSFORM_COLOR_IMG_TO_DEPTH_SENSOR_FRAME, format,
-			    m_colorPixels.data(), uint32_t(m_colorPixels.size()), colorWidth, 1, colorTime};
+			    m_colorPixels.data(),
+			           static_cast<uint32_t>(m_colorPixels.size()),
+			           colorWidth,
+			           1,
+			           colorTime};
 		}
 	} sdk;
 
@@ -306,7 +311,7 @@ namespace
 			blockedCapture.m_entered = blockedCapture.m_released = false;
 		}
 		auto capture = std::async(std::launch::async,
-		                          [&]
+		                          [&f]
 		                          {
 			                          return Access::capture(f.m_driver);
 		                          });
@@ -320,7 +325,7 @@ namespace
 			    });
 		}
 		auto publisher = std::async(std::launch::async,
-		                            [&]
+		                            [&f]
 		                            {
 			                            Access::publish(f.m_driver);
 		                            });
@@ -359,7 +364,7 @@ namespace
 			blockedCapture.m_nextEntered = blockedCapture.m_nextReleased = false;
 		}
 		auto captures = std::async(std::launch::async,
-		                           [&]
+		                           [&f]
 		                           {
 			                           const bool first = Access::capture(f.m_driver);
 			                           const bool opened = Access::openForWork(f.m_driver);
@@ -375,10 +380,10 @@ namespace
 			    });
 		}
 		auto command = std::async(std::launch::async,
-		    [&]
+		    [&f, &transport]
 		    {
 			    f.m_driver.jsonCmd({{"module", "scepter"}, {"cmd", "getConfig"},
-			                           {"requestId", "camera-admission-test"}},
+			                                              {"requestId", "camera-admission-test"}},
 			        &transport);
 		    });
 
@@ -497,7 +502,8 @@ namespace
 		assert(settings.at("pclColorMaxAgeMs") == 275);
 		json errors;
 		for (const json &invalid :
-		     {json(-1), json(10001), json(0.5), json("1000"), json(uint64_t(INT_MAX) + 1)})
+		     {json(-1), json(10001), json(0.5), json("1000"),
+		                            json(static_cast<uint64_t>(INT_MAX) + 1)})
 		{
 			assert(!Access::config(driver, {{"pclColorMaxAgeMs", invalid}}, false, errors));
 			assert(errors.contains("pclColorMaxAgeMs"));
@@ -572,11 +578,11 @@ extern "C" ScStatus __wrap_scConvertDepthFrameToPointCloudVector(
 {
 	++sdk.m_conversions;
 	assert(frame->pixelFormat == SC_PIXEL_FORMAT_DEPTH_MM16);
-	assert(frame->dataLen >= size_t(frame->width) * frame->height * sizeof(uint16_t));
+	assert(frame->dataLen >= static_cast<size_t>(frame->width) * frame->height * sizeof(uint16_t));
 	const auto *depth = reinterpret_cast<const uint16_t *>(frame->pFrameData);
-	for (size_t i = 0; i < size_t(frame->width) * frame->height; ++i)
+	for (size_t i = 0; i < static_cast<size_t>(frame->width) * frame->height; ++i)
 	{
-		points[i] = {float(i), 0, float(depth[i])};
+		points[i] = {static_cast<float>(i), 0, static_cast<float>(depth[i])};
 	}
 	return SC_OK;
 }

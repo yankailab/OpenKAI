@@ -240,7 +240,7 @@ namespace kai
 				{
 					const auto &text = v.get_ref<const string &>();
 					valid = text.find('\0') == string::npos &&
-					        text.size() <= spec.value("maxLength", size_t(4096));
+					        text.size() <= spec.value("maxLength", static_cast<size_t>(4096));
 					if (valid && spec.contains("maxLength") && !text.empty())
 					{
 						struct in_addr address;
@@ -322,7 +322,8 @@ namespace kai
 			default:
 				return false;
 			}
-			IF_F(frame.dataLen < size_t(frame.width) * frame.height * CV_ELEM_SIZE(type));
+			IF_F(frame.dataLen <
+			     static_cast<size_t>(frame.width) * frame.height * CV_ELEM_SIZE(type));
 
 			Mat view(frame.height, frame.width, type, frame.pFrameData);
 			if (frame.pixelFormat == SC_PIXEL_FORMAT_RGB_888 ||
@@ -431,7 +432,7 @@ namespace kai
 		          {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB}, {"pclStride", m_pclStride},
 		          {"pclColorMaxAgeMs", m_pclColorMaxAgeMs}, {"dScale", m_dScale}};
 		visitScControls(m_scCtrl,
-		                [&](const char *key, auto &value, const char *)
+		                [&j](const char *key, auto &value, const char *)
 		                {
 			                j[key] = value;
 		                });
@@ -445,7 +446,7 @@ namespace kai
 		{
 			schema.push_back(scFieldSpec(key, false, "Streams and point cloud"));
 		}
-		json stride = scFieldSpec("pclStride", uint16_t(1), "Streams and point cloud");
+		json stride = scFieldSpec("pclStride", static_cast<uint16_t>(1), "Streams and point cloud");
 		stride["min"] = 1;
 		schema.push_back(stride);
 		json colorAge = scFieldSpec("pclColorMaxAgeMs", 1000, "Streams and point cloud");
@@ -455,7 +456,7 @@ namespace kai
 		schema.push_back(colorAge);
 		schema.push_back(scFieldSpec("dScale", 1.0f, "Streams and point cloud"));
 		visitScControls(m_scCtrl,
-		                [&](const char *key, auto &value, const char *category)
+		                [&schema](const char *key, auto &value, const char *category)
 		                {
 			                schema.push_back(scFieldSpec(key, value, category));
 		                });
@@ -499,7 +500,7 @@ namespace kai
 
 		ScCtrl candidate = m_scCtrl;
 		visitScControls(candidate,
-		                [&](const char *key, auto &value, const char *)
+		                [&patch](const char *key, auto &value, const char *)
 		                {
 			                if (patch.contains(key))
 			                {
@@ -535,9 +536,10 @@ namespace kai
 				changed["scColorAECROIHeight"] = candidate.m_aecROIRGBSize.height;
 			}
 		}
-		if (uint32_t(candidate.m_aecROIRGBOrigin.x) + candidate.m_aecROIRGBSize.width >
+		if (static_cast<uint32_t>(candidate.m_aecROIRGBOrigin.x) + candidate.m_aecROIRGBSize.width >
 		        candidate.m_resolutionRGB.width ||
-		    uint32_t(candidate.m_aecROIRGBOrigin.y) + candidate.m_aecROIRGBSize.height >
+		    static_cast<uint32_t>(candidate.m_aecROIRGBOrigin.y) +
+		            candidate.m_aecROIRGBSize.height >
 		        candidate.m_resolutionRGB.height)
 		{
 			errors["scColorAECROIWidth"] = "Color AEC ROI must fit inside the color resolution";
@@ -617,7 +619,7 @@ namespace kai
 		json patch = json::object();
 		json errors;
 		visitScControls(candidate,
-		                [&](const char *key, auto &value, const char *)
+		                [&patch](const char *key, auto &value, const char *)
 		                {
 			                patch[key] = value;
 		                });
@@ -643,7 +645,8 @@ namespace kai
 			all = true;
 		}
 		json selectedKeys = changed;
-		auto dependent = [&](const char *trigger, std::initializer_list<const char *> keys)
+		auto dependent = [&changed, &selectedKeys]
+		    (const char *trigger, std::initializer_list<const char *> keys)
 		{
 			if (changed.contains(trigger))
 			{
@@ -662,7 +665,8 @@ namespace kai
 		dependent("scAIModuleEnabled", {"scAIModuleWorkMode", "scAIModuleParams",
 		                                "scAIModuleInputFrames", "scAIModulePreviewFrames"});
 		dependent("scDHCPEnabled", {"scDeviceIPAddr", "scDeviceSubnetMask"});
-		auto apply = [&](std::initializer_list<const char *> keys, bool active, auto setter)
+		auto apply = [&all, &selectedKeys, &errors, this, &before]
+		    (std::initializer_list<const char *> keys, bool active, auto setter)
 		{
 			bool selected = all;
 			for (const char *key : keys)
@@ -678,7 +682,7 @@ namespace kai
 				errors[key] = "Device rejected this value or does not support this control";
 			}
 			visitScControls(m_scCtrl,
-			                [&](const char *key, auto &value, const char *)
+			                [&keys, &before](const char *key, auto &value, const char *)
 			                {
 				                for (const char *failed : keys)
 				                {
@@ -692,7 +696,8 @@ namespace kai
 		// Indexed controls can fail independently. Keep successful entries and
 		// restore only the rejected index, rather than undoing the whole cache.
 		auto applyEntries =
-		    [&](const char *key, bool active, auto &stored, const auto &entries, auto setter)
+		    [&all, &selectedKeys, &before, &errors]
+		        (const char *key, bool active, auto &stored, const auto &entries, auto setter)
 		{
 			if ((!all && !selectedKeys.contains(key)) || !active)
 			{
@@ -718,204 +723,204 @@ namespace kai
 			}
 		};
 		apply({"scParamsJsonFile"}, !c.m_paramsJsonFile.empty(),
-		      [&]
+		      [this, &c]
 		      {
 			      return setParamsByJson(c.m_paramsJsonFile);
 		      });
 		apply({"scFrameRate"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setFrameRate(c.m_frameRate);
 		      });
 		apply({"scWorkMode"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setWorkMode(c.m_workMode);
 		      });
 		apply({"scSoftwareTriggerFrameCount"}, m_scCtrl.m_workMode == SC_SOFTWARE_TRIGGER_MODE,
-		      [&]
+		      [this, &c]
 		      {
 			      return setSoftwareTriggerParameter(c.m_softwareTriggerFrameCount);
 		      });
 		apply({"scHWTriggerWidth", "scHWTriggerInterval", "scHWTriggerPolarity"},
 		      m_scCtrl.m_workMode == SC_HARDWARE_TRIGGER_MODE,
-		      [&]
+		      [this, &c]
 		      {
 			      return setInputSignalParamsForHWTrigger(
 			          c.m_hwTrigger.width, c.m_hwTrigger.interval, c.m_hwTrigger.polarity);
 		      });
 		apply({"scToFWidth", "scToFHeight"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setToFResolution(c.m_resolutionToF.width, c.m_resolutionToF.height);
 		      });
 		apply({"scColorWidth", "scColorHeight"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setColorResolution(c.m_resolutionRGB.width, c.m_resolutionRGB.height);
 		      });
 		apply({"scPixelFormat"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setColorPixelFormat(static_cast<ScPixelFormat>(c.m_pixelFormat));
 		      });
 		apply({"scTransformColorToDepth"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setTransformColorImgToDepthSensorEnabled(c.m_bTransformRGBToDepth);
 		      });
 		apply({"scTransformDepthToColor"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setTransformDepthImgToColorSensorEnabled(c.m_bTransformDepthToRGB);
 		      });
 		apply({"scHDR"}, !c.m_bHDR,
-		      [&]
+		      [this]
 		      {
 			      return setHDR(false);
 		      });
 		apply({"scAutoExposureToF"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setToFexposureControlMode(c.m_bAutoExposureToF);
 		      });
 		apply({"scExposureTimeToF"}, !m_scCtrl.m_bAutoExposureToF,
-		      [&]
+		      [this, &c]
 		      {
 			      return setToFexposureTime(c.m_tExposureToF);
 		      });
 		apply({"scHDR"}, c.m_bHDR,
-		      [&]
+		      [this]
 		      {
 			      return setHDR(true);
 		      });
 		applyEntries("scHDRExposureTimes", m_scCtrl.m_bHDR, m_scCtrl.m_tExposureHDR,
 		             c.m_tExposureHDR,
-		             [&](auto index, const auto &value)
+		             [this](auto index, const auto &value)
 		             {
 			             return setExposureTimeOfHDR(index, value);
 		             });
 		apply({"scWDR"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setWDR(c.m_bWDR);
 		      });
 		applyEntries("scWDRExposureTimes", m_scCtrl.m_bWDR, m_scCtrl.m_tExposureWDR,
 		             c.m_tExposureWDR,
-		             [&](auto index, const auto &value)
+		             [this](auto index, const auto &value)
 		             {
 			             return setExposureTimeOfWDR(index, value);
 		             });
 		apply({"scAutoExposureRGB"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setRGBExposureControlMode(c.m_bAutoExposureRGB);
 		      });
 		apply({"scExposureTimeRGB"}, !m_scCtrl.m_bAutoExposureRGB,
-		      [&]
+		      [this, &c]
 		      {
 			      return setRGBExposureTime(c.m_tExposureRGB);
 		      });
 		apply({"scColorGain"}, !m_scCtrl.m_bAutoExposureRGB,
-		      [&]
+		      [this, &c]
 		      {
 			      return setColorGain(c.m_gainRGB);
 		      });
 		apply({"scColorAECMaxExposureTime"}, m_scCtrl.m_bAutoExposureRGB,
-		      [&]
+		      [this, &c]
 		      {
 			      return setColorAECMaxExposureTime(c.m_tAECMaxExposureRGB);
 		      });
 		apply({"scColorAECROIX", "scColorAECROIY", "scColorAECROIWidth", "scColorAECROIHeight"},
 		      m_scCtrl.m_bAutoExposureRGB,
-		      [&]
+		      [this, &c]
 		      {
 			      return setColorAECROI(c.m_aecROIRGBOrigin.x, c.m_aecROIRGBOrigin.y,
 			                            c.m_aecROIRGBSize.width, c.m_aecROIRGBSize.height);
 		      });
 		apply({"scIRGMMGain"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setIRGMMGain(c.m_irGMMGain);
 		      });
 		apply({"scIRGMMCorrectionEnabled", "scIRGMMCorrectionThreshold"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setIRGMMCorrection(c.m_irGMMCorrection.enable,
 			                                c.m_irGMMCorrection.threshold);
 		      });
 		apply({"scTimeFilterEnabled", "scTimeFilterThreshold"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setTimeFilter(c.m_timeFilter.enable, c.m_timeFilter.threshold);
 		      });
 		apply({"scConfidenceFilterEnabled", "scConfidenceFilterThreshold"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setConfidenceFilter(c.m_confidenceFilter.enable,
 			                                 c.m_confidenceFilter.threshold);
 		      });
 		apply({"scFlyingPixelFilterEnabled", "scFlyingPixelFilterThreshold"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setFlyingPixelFilter(c.m_flyingPixelFilter.enable,
 			                                  c.m_flyingPixelFilter.threshold);
 		      });
 		apply({"scFillHoleEnabled"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setFillHole(c.m_bFillHole);
 		      });
 		apply({"scSpatialFilterEnabled"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setSpatialFilter(c.m_bSpatialFilter);
 		      });
 		apply({"scTimeSyncMode", "scNTPServerIP"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setRealTimeSyncConfig(c.m_timeSync);
 		      });
 		apply({"scAIModuleWorkMode"}, c.m_bAIModule,
-		      [&]
+		      [this, &c]
 		      {
 			      return setAIModuleWorkMode(c.m_aiWorkMode);
 		      });
 		applyEntries("scAIModuleParams", c.m_bAIModule, m_scCtrl.m_aiParams, c.m_aiParams,
-		             [&](auto index, const auto &value)
+		             [this](auto index, const auto &value)
 		             {
 			             return setAIModuleParam(index, value);
 		             });
 		applyEntries("scAIModuleInputFrames", c.m_bAIModule, m_scCtrl.m_aiInputFrames,
 		             c.m_aiInputFrames,
-		             [&](auto index, const auto &value)
+		             [this](auto index, const auto &value)
 		             {
 			             return setAIModuleInputFrameTypeEnabled(index, value);
 		             });
 		applyEntries("scAIModulePreviewFrames", c.m_bAIModule, m_scCtrl.m_aiPreviewFrames,
 		             c.m_aiPreviewFrames,
-		             [&](auto index, const auto &value)
+		             [this](auto index, const auto &value)
 		             {
 			             return setAIModulePreviewFrameTypeEnabled(index, value);
 		             });
 		apply({"scAIModuleEnabled"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setAIModuleEnabled(c.m_bAIModule);
 		      });
 		// Network changes go last because they can disconnect the camera.
 		apply({"scDHCPEnabled"}, true,
-		      [&]
+		      [this, &c]
 		      {
 			      return setDeviceDHCPEnabled(c.m_bDHCP);
 		      });
 		apply({"scDeviceSubnetMask"}, !c.m_bDHCP && !c.m_deviceSubnetMask.empty(),
-		      [&]
+		      [this, &c]
 		      {
 			      return setDeviceSubnetMask(c.m_deviceSubnetMask);
 		      });
 		apply({"scDeviceIPAddr"}, !c.m_bDHCP && !c.m_deviceIPAddr.empty(),
-		      [&]
+		      [this, &c]
 		      {
 			      return setDeviceIPAddr(c.m_deviceIPAddr);
 		      });
@@ -1274,13 +1279,14 @@ namespace kai
 			m_bPCLFrame = false;
 
 			const uint64_t now = getTns();
-			const uint64_t maxAge = uint64_t(frame.m_colorMaxAgeMs) * kNsPerMs;
+			const uint64_t maxAge = static_cast<uint64_t>(frame.m_colorMaxAgeMs) * kNsPerMs;
 			const uint64_t depthTime = frame.m_tDevice;
 			const uint64_t skew = depthTime > m_tColorDevice ? depthTime - m_tColorDevice
 			                                                 : m_tColorDevice - depthTime;
 			const bool sameCapture = frame.m_tStamp == m_tColorPCL;
 			const bool recent = m_tColorPCL && now >= m_tColorPCL && now - m_tColorPCL <= maxAge &&
-			    (!depthTime || !m_tColorDevice || skew <= uint64_t(frame.m_colorMaxAgeMs));
+			    (!depthTime || !m_tColorDevice ||
+			                     skew <= static_cast<uint64_t>(frame.m_colorMaxAgeMs));
 			if (frame.m_bColor && !m_colorPCL.empty() &&
 				m_colorPCL.cols == frame.m_width && m_colorPCL.rows == frame.m_height &&
 			    (frame.m_colorMaxAgeMs == 0 ? sameCapture : recent))
@@ -1307,7 +1313,7 @@ namespace kai
 		{
 			for (int x = 0; x < width; x += stride)
 			{
-				const size_t k = size_t(y) * width + x;
+				const size_t k = static_cast<size_t>(y) * width + x;
 				const auto &p = frame.m_points[k];
 
 				// Keep validation and scaling scalar, as in Orbbec. Eigen expression

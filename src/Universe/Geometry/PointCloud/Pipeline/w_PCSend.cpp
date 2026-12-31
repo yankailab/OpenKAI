@@ -19,8 +19,9 @@ namespace kai
 		IF_F(!w_ModuleBase::loadConfig());
 		jKv(*m_pJ, "tInt", m_tInt);
 		jKv(*m_pJ, "nB", m_nB);
-		IF_Le_F(m_nB < int(pcstream::kHeaderBytes + pcstream::kPointBytes) ||
-		            m_nB > int(pcstream::kMaxPacketBytes), "Invalid PCL2 packet size nB");
+		IF_Le_F(m_nB < static_cast<int>(pcstream::kHeaderBytes + pcstream::kPointBytes) ||
+		            m_nB > static_cast<int>(pcstream::kMaxPacketBytes),
+		        "Invalid PCL2 packet size nB");
 		m_vPacket.resize(m_nB);
 		return true;
 	}

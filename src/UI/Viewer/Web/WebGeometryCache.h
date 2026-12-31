@@ -58,7 +58,7 @@ namespace kai
 			{
 				for (const auto &point : m_points)
 				{
-					if (m_positions.size() / 3 >= size_t(source.m_nP))
+					if (m_positions.size() / 3 >= static_cast<size_t>(source.m_nP))
 					{
 						break;
 					}
@@ -74,7 +74,7 @@ namespace kai
 			{
 				for (const auto &line : m_lines)
 				{
-					if (m_positions.size() / 6 >= size_t(source.m_nL))
+					if (m_positions.size() / 6 >= static_cast<size_t>(source.m_nL))
 					{
 						break;
 					}
@@ -115,7 +115,8 @@ namespace kai
 	private:
 		static uint8_t colorByte(float color)
 		{
-			return uint8_t(std::clamp(std::isfinite(color) ? color : 1.f, 0.f, 1.f) * 255.f + .5f);
+			return static_cast<uint8_t>(
+			    std::clamp(std::isfinite(color) ? color : 1.f, 0.f, 1.f) * 255.f + .5f);
 		}
 
 		void vertex(const Vector3f &position, Vector3f color, const Vector4f &fallback,

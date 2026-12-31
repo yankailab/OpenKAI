@@ -51,24 +51,26 @@ namespace kai
 
         inline uint16_t u16(const uint8_t *p)
         {
-            return (uint16_t(p[0]) << 8) | p[1];
+            return (static_cast<uint16_t>(p[0]) << 8) | p[1];
         }
 
         inline uint32_t u32(const uint8_t *p)
         {
-            return (uint32_t(u16(p)) << 16) | u16(p + 2);
+            return (static_cast<uint32_t>(u16(p)) << 16) | u16(p + 2);
         }
 
         inline uint32_t le32(const uint8_t *p)
         {
-            return uint32_t(p[0]) | (uint32_t(p[1]) << 8) | (uint32_t(p[2]) << 16) |
-                   (uint32_t(p[3]) << 24);
+            return static_cast<uint32_t>(p[0]) | (static_cast<uint32_t>(p[1]) << 8) |
+                   (static_cast<uint32_t>(p[2]) << 16) |
+                   (static_cast<uint32_t>(p[3]) << 24);
         }
 
         inline int64_t i32(const uint8_t *p)
         {
             const uint32_t value = u32(p);
-            return value <= INT32_MAX ? int64_t(value) : int64_t(value) - 4294967296LL;
+            return value <= INT32_MAX ? static_cast<int64_t>(value)
+                                      : static_cast<int64_t>(value) - 4294967296LL;
         }
 
         inline float f32(const uint8_t *p)
@@ -240,9 +242,9 @@ namespace kai
                     return fail(error, "Invalid Airy channel calibration");
                 }
                 calibration.m_vertical[channel] =
-                    static_cast<int16_t>((v[0] ? -1 : 1) * int(u16(v + 1)));
+                    static_cast<int16_t>((v[0] ? -1 : 1) * static_cast<int>(u16(v + 1)));
                 calibration.m_horizontal[channel] =
-                    static_cast<int16_t>((h[0] ? -1 : 1) * int(u16(h + 1)));
+                    static_cast<int16_t>((h[0] ? -1 : 1) * static_cast<int>(u16(h + 1)));
                 nonzero |=
                     calibration.m_vertical[channel] != 0 || calibration.m_horizontal[channel] != 0;
             }
@@ -315,8 +317,8 @@ namespace kai
 
         inline float temperature(const uint8_t *p)
         {
-            const unsigned magnitude = (unsigned(p[1] & 0x7f) << 5) | (p[0] >> 3);
-            return (p[1] & 0x80 ? -1.0f : 1.0f) * float(magnitude) * 0.0625f;
+            const unsigned magnitude = (static_cast<unsigned>(p[1] & 0x7f) << 5) | (p[0] >> 3);
+            return (p[1] & 0x80 ? -1.0f : 1.0f) * static_cast<float>(magnitude) * 0.0625f;
         }
 
         inline uint32_t firingOffsetNs(uint8_t model, uint8_t installMode, unsigned channel)
@@ -414,7 +416,9 @@ namespace kai
                 uint64_t elapsed = kFiringPeriodNs;
                 if (group + groupBlocks < kBlockCount)
                 {
-                    step = (int(azimuths[group + groupBlocks]) - azimuths[group] + 36000) % 36000;
+                    step = (static_cast<int>(azimuths[group + groupBlocks]) - azimuths[group] +
+                            36000) %
+                           36000;
                     // Cropped FOV packets can cross the skipped angular sector.
                     // The next firing resumes after the configured blind interval.
                     if (step > 100)
@@ -445,7 +449,7 @@ namespace kai
                         const uint16_t packedDistance = u16(raw);
                         point.m_range = (packedDistance & 0x3fff) * 0.005f;
                         point.m_intensity = raw[2];
-                        point.m_feature = uint8_t(packedDistance >> 14);
+                        point.m_feature = static_cast<uint8_t>(packedDistance >> 14);
                         point.m_channel = static_cast<uint8_t>(channel);
                         point.m_ring = calibration.m_rings[channel];
                         point.m_offsetNs = static_cast<uint32_t>(offset);
@@ -453,16 +457,19 @@ namespace kai
                         // right-handed XYZ frame, including its optical-center offset.
                         const int encoder =
                             azimuths[block] +
-                            static_cast<int>(double(step) * firing / kFiringPeriodNs);
+                            static_cast<int>(static_cast<double>(step) * firing / kFiringPeriodNs);
                         const double azimuth =
                             (encoder + calibration.m_horizontal[channel]) * kPi / 18000.0;
                         const double elevation = calibration.m_vertical[channel] * kPi / 18000.0;
                         const double encoderRadians = encoder * kPi / 18000.0;
-                        point.m_x = float(point.m_range * std::cos(elevation) * std::cos(azimuth) +
-                                          radialCenter * std::cos(encoderRadians));
-                        point.m_y = float(-point.m_range * std::cos(elevation) * std::sin(azimuth) -
-                                          radialCenter * std::sin(encoderRadians));
-                        point.m_z = float(point.m_range * std::sin(elevation) + 0.04532);
+                        point.m_x = static_cast<float>(point.m_range * std::cos(elevation) *
+                                                           std::cos(azimuth) +
+                                                       radialCenter * std::cos(encoderRadians));
+                        point.m_y = static_cast<float>(-point.m_range * std::cos(elevation) *
+                                                           std::sin(azimuth) -
+                                                       radialCenter * std::sin(encoderRadians));
+                        point.m_z =
+                            static_cast<float>(point.m_range * std::sin(elevation) + 0.04532);
                     }
                 }
                 groupOffset += elapsed;
@@ -513,9 +520,10 @@ namespace kai
             decoded.m_gyroRange = p[44];
             decoded.m_sequence = le32(p + 45); // Confirmed 200 Hz counter in live packets.
             decoded.m_temperatureRaw = static_cast<int32_t>(i32(p + 38));
-            const double accelerationScale = double(2u << decoded.m_accelRange) * 9.80665 / 32768.0;
+            const double accelerationScale =
+                static_cast<double>(2u << decoded.m_accelRange) * 9.80665 / 32768.0;
             const double angularScale =
-                double(250u << decoded.m_gyroRange) * kPi / (32768.0 * 180.0);
+                static_cast<double>(250u << decoded.m_gyroRange) * kPi / (32768.0 * 180.0);
             for (unsigned axis = 0; axis < 3; ++axis)
             {
                 decoded.m_acceleration[axis] = i32(p + 14 + axis * 4) * accelerationScale;

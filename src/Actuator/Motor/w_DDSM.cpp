@@ -160,7 +160,8 @@ namespace kai
 
 	void w_DDSM::sendMode(void)
 	{
-		sendFrame({uint8_t(m_id), 0xA0, 0, 0, 0, 0, 0, 0, 0, uint8_t(m_mode)});
+		sendFrame(
+		    {static_cast<uint8_t>(m_id), 0xA0, 0, 0, 0, 0, 0, 0, 0, static_cast<uint8_t>(m_mode)});
 	}
 
 	void w_DDSM::sendFrame(vector<uint8_t> data)
@@ -191,7 +192,8 @@ namespace kai
 		}
 		const uint8_t hold = speed && brake ? 0xFF : 0;
 		sendFrame(
-		    {uint8_t(m_id), 0x64, uint8_t(value >> 8), uint8_t(value), 0, 0, ramp, hold, 0, 0});
+		    {static_cast<uint8_t>(m_id), 0x64, static_cast<uint8_t>(value >> 8),
+		           static_cast<uint8_t>(value), 0, 0, ramp, hold, 0, 0});
 	}
 
 	void w_DDSM::stopOutput(bool brake)
@@ -363,8 +365,8 @@ namespace kai
 				m_tFindID = 0;
 				m_tFeedback = packet.m_tStamp;
 				m_feedbackMode = data[1];
-				m_c.set(int16_t(data[2] << 8 | data[3]));
-				m_s.set(int16_t(data[4] << 8 | data[5]));
+				m_c.set(static_cast<int16_t>(data[2] << 8 | data[3]));
+				m_s.set(static_cast<int16_t>(data[4] << 8 | data[5]));
 				// DDSM115 uses the same reply header for 0x74 queries and 0x64 drive commands.
 				if (m_query)
 				{
@@ -653,7 +655,8 @@ namespace kai
 			status["complete"] = ready && m_mode == ddsm_pos && bComplete();
 			status["temperature"] = m_temperature;
 			status["errorCode"] = m_errorCode;
-			status["ageMs"] = m_tFeedback ? int64_t((getTns() - m_tFeedback) / kNsPerMs) : -1;
+			status["ageMs"] =
+			    m_tFeedback ? static_cast<int64_t>((getTns() - m_tFeedback) / kNsPerMs) : -1;
 		}
 		static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
 #endif

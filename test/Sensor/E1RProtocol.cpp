@@ -15,7 +15,7 @@ namespace
     {
         for (std::size_t i = 0; i < length; ++i)
         {
-            bytes[offset + length - 1 - i] = uint8_t(value >> (i * 8));
+            bytes[offset + length - 1 - i] = static_cast<uint8_t>(value >> (i * 8));
         }
     }
 

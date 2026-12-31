@@ -55,7 +55,7 @@ int main()
         mounts.emplace_back("/models", (dir / "models").string());
         const bool started = server.start("127.0.0.1", 0, webRoot.string(), {}, &error, 32, mounts);
         require(started, error.c_str());
-        auto get = [&](std::string target, http::verb method = http::verb::get)
+        auto get = [&server](std::string target, http::verb method = http::verb::get)
         {
             boost::asio::io_context io;
             boost::beast::tcp_stream stream(io);

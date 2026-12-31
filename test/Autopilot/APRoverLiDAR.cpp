@@ -152,7 +152,7 @@ namespace
                   {"bBumperActiveLow", bumperActiveLow}}},
             });
             auto &config = *m_cfg.getJson();
-            auto load = [&](Base &object, const char *name)
+            auto load = [this, &config](Base &object, const char *name)
             {
                 object.setName(name);
                 object.setConfig(&m_cfg, &config[name]);
@@ -585,12 +585,12 @@ namespace
     void testSampleConfigPersistence(const string &path)
     {
 #if defined(USE_SCEPTER_SDK) && defined(USE_WSSERVER) && defined(WITH_NET)
-    JsonCfg source;
+        JsonCfg source;
         assert(source.readFromFile("samples/APRoverLiDAR/APRoverLiDAR.json"));
-    // Console initialization alone enters curses; all application modules remain enabled.
+        // Console initialization alone enters curses; all application modules remain enabled.
         (*source.getJson())["console"]["bON"] = false;
         assert(source.saveToFile(path));
-        auto load = [&](InstanceMgr &instances)
+        auto load = [&path](InstanceMgr &instances)
         {
             assert(instances.loadJsonFiles(path));
             assert(instances.createAll());
@@ -660,9 +660,9 @@ namespace
             assert(scepter->getCamCtrl().m_confidenceFilter.threshold == 17);
         }
 #else
-    std::cout << "Sample configuration persistence requires Scepter, WebSocket, and HTTP modules\n";
+        std::cout << "Sample configuration persistence requires Scepter, WebSocket, and HTTP modules\n";
 #endif
-}
+    }
 
 }
 

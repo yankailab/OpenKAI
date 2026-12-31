@@ -59,17 +59,17 @@ namespace kai::livox1
 
     inline uint16_t u16(const uint8_t *p)
     {
-        return uint16_t(p[0]) | uint16_t(p[1]) << 8;
+        return static_cast<uint16_t>(p[0]) | static_cast<uint16_t>(p[1]) << 8;
     }
 
     inline uint32_t u32(const uint8_t *p)
     {
-        return uint32_t(u16(p)) | uint32_t(u16(p + 2)) << 16;
+        return static_cast<uint32_t>(u16(p)) | static_cast<uint32_t>(u16(p + 2)) << 16;
     }
 
     inline uint64_t u64(const uint8_t *p)
     {
-        return uint64_t(u32(p)) | uint64_t(u32(p + 4)) << 32;
+        return static_cast<uint64_t>(u32(p)) | static_cast<uint64_t>(u32(p + 4)) << 32;
     }
 
     inline int32_t i32(const uint8_t *p)
@@ -98,14 +98,14 @@ namespace kai::livox1
 
     inline void put16(uint8_t *p, uint16_t v)
     {
-        p[0] = uint8_t(v);
-        p[1] = uint8_t(v >> 8);
+        p[0] = static_cast<uint8_t>(v);
+        p[1] = static_cast<uint8_t>(v >> 8);
     }
 
     inline void put32(uint8_t *p, uint32_t v)
     {
-        put16(p, uint16_t(v));
-        put16(p + 2, uint16_t(v >> 16));
+        put16(p, static_cast<uint16_t>(v));
+        put16(p + 2, static_cast<uint16_t>(v >> 16));
     }
 
     inline uint16_t crc16(const uint8_t *p, size_t n)
@@ -155,7 +155,7 @@ namespace kai::livox1
         auto *p = result.data();
         p[0] = 0xaa;
         p[1] = 1;
-        put16(p + 2, uint16_t(result.size()));
+        put16(p + 2, static_cast<uint16_t>(result.size()));
         p[4] = type;
         put16(p + 5, sequence);
         put16(p + 7, crc16(p, 7));
@@ -253,7 +253,8 @@ namespace kai::livox1
             // The driver unwraps subsequent PPS seconds using one shared clock.
             // Positive offsets can exceed one second when the PPS signal is
             // lost. Perform the addition unsigned to avoid int64 overflow.
-            out = offset >= 0 ? uint64_t(offset) + 1000000000ULL : uint64_t(1000000000LL + offset);
+            out = offset >= 0 ? static_cast<uint64_t>(offset) + 1000000000ULL
+                              : static_cast<uint64_t>(1000000000LL + offset);
             return true;
         }
         if (type != 3)
@@ -265,7 +266,8 @@ namespace kai::livox1
         const int day = p[2];
         const int hour = p[3];
         const bool leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-        const int days[] = {31, 28 + int(leap), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+        const int days[] = {31, 28 + static_cast<int>(leap), 31, 30, 31, 30, 31, 31, 30, 31, 30,
+                            31};
         const uint64_t micros = u32(p + 4);
         if (month < 1 || month > 12 || day < 1 || day > days[month - 1] || hour > 23 ||
             micros >= 3600000000ULL)
@@ -281,7 +283,7 @@ namespace kai::livox1
         {
             totalDays += days[m - 1];
         }
-        const uint64_t seconds = uint64_t((totalDays + day - 1) * 86400 + hour * 3600);
+        const uint64_t seconds = static_cast<uint64_t>((totalDays + day - 1) * 86400 + hour * 3600);
         if (seconds > (std::numeric_limits<uint64_t>::max() - micros * 1000) / 1000000000ULL)
         {
             return false;

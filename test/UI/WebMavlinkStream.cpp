@@ -151,7 +151,7 @@ namespace
 		assert(near(frame(stream)["home"]["altitudeMslM"], 10));
 		mavlink_statustext_t status{};
 		std::memset(status.text, 'A', sizeof(status.text));
-		status.text[1] = char(0xff);
+		status.text[1] = static_cast<char>(0xff);
 		status.severity = 4;
 		status.id = 12;
 		status.chunk_seq = 1;
@@ -171,7 +171,7 @@ namespace
 		d_Stream stream;
 		std::atomic<bool> complete{false};
 		std::thread writer(
-		    [&]
+		    [&stream, &complete]
 		    {
 			    for (int i = 1; i <= 10000; ++i)
 			    {
@@ -276,16 +276,17 @@ namespace
 		std::string error;
 		assert(server.start("127.0.0.1", 0, ".",
 		                    WebSocketStream::routes({{"/stream/mavlink", &transport}}), &error));
-		auto publish = [&](char value)
+		auto publish = [&transport](char value)
 		{
-			transport.publish(std::make_shared<std::vector<uint8_t>>(1, uint8_t(value)));
+			transport.publish(
+			    std::make_shared<std::vector<uint8_t>>(1, static_cast<uint8_t>(value)));
 		};
 		publish('1');
 		net::io_context io;
 		ws::stream<net::ip::tcp::socket> client(io);
 		client.next_layer().connect({net::ip::make_address("127.0.0.1"), server.port()});
 		client.handshake("localhost", "/stream/mavlink");
-		auto read = [&]
+		auto read = [&client]
 		{
 			beast::flat_buffer buffer;
 			client.read(buffer);

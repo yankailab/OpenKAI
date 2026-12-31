@@ -163,7 +163,7 @@ namespace
 		const vector<json> invalid = {
 		    {{"laserPower", -1}}, {{"laserPower", 101}}, {{"laserPower", "80"}},
 		    {{"exposureUs", 0}}, {{"exposureUs", -1}}, {{"exposureUs", 1.5}},
-		    {{"exposureUs", uint64_t(UINT32_MAX) + 1}},
+		    {{"exposureUs", static_cast<uint64_t>(UINT32_MAX) + 1}},
 		    {{"pointStride", 0}}, {{"pointStride", 1.5}},
 		    {{"profileSide", "left"}}, {{"colorMode", "unknown"}},
 		    {{"fallbackColor", {0.1, 0.2}}}, {{"fallbackColor", {1.1, 0, 0}}},
@@ -273,7 +273,7 @@ namespace
 
 	void testCapturedProfiles(const string &directory)
 	{
-		auto decode = [&](const string &filename)
+		auto decode = [&directory](const string &filename)
 		{
 			std::ifstream input(directory + "/" + filename, std::ios::binary);
 			assert(input);
@@ -315,7 +315,7 @@ namespace
 		w_SporHarness sensor;
 		sensor.setName("scanner");
 		w_ReplyTransport transport;
-		auto command = [&](const json &request)
+		auto command = [&transport, &sensor](const json &request)
 		{
 			const auto count = transport.m_replies.size();
 			sensor.jsonCmd(request, &transport);

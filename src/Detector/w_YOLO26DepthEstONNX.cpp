@@ -52,8 +52,10 @@ namespace kai
                 return;
             }
             dst.create(size, CV_32FC1);
-            const double sx = size.width > 1 ? double(src.cols - 1) / (size.width - 1) : 0;
-            const double sy = size.height > 1 ? double(src.rows - 1) / (size.height - 1) : 0;
+            const double sx =
+                size.width > 1 ? static_cast<double>(src.cols - 1) / (size.width - 1) : 0;
+            const double sy =
+                size.height > 1 ? static_cast<double>(src.rows - 1) / (size.height - 1) : 0;
             for (int y = 0; y < size.height; ++y)
             {
                 const double fy = y * sy;
@@ -361,7 +363,8 @@ namespace kai
         {
             const int w = m_vModelInputSize.x();
             const int h = m_vModelInputSize.y();
-            const double gain = std::min(double(w) / input.cols, double(h) / input.rows);
+            const double gain =
+                std::min(static_cast<double>(w) / input.cols, static_cast<double>(h) / input.rows);
             const int rw = std::max(1, std::min(w, roundImageSize(input.cols * gain)));
             const int rh = std::max(1, std::min(h, roundImageSize(input.rows * gain)));
             const int left = (w - rw) / 2;
@@ -510,16 +513,16 @@ namespace kai
                                               vector<GEOMETRY_POINT> &cloud) const
     {
         cloud.clear();
-        const float sx = float(depth.cols) / m_vSizeCalib.x();
-        const float sy = float(depth.rows) / m_vSizeCalib.y();
+        const float sx = static_cast<float>(depth.cols) / m_vSizeCalib.x();
+        const float sy = static_cast<float>(depth.rows) / m_vSizeCalib.y();
         const float fx = m_vFocal.x() * sx;
         const float fy = m_vFocal.y() * sy;
 
         // Pixel-centre convention matches OpenCV resizing of the calibrated image.
         const float cx = (m_vPrincipal.x() + 0.5f) * sx - 0.5f;
         const float cy = (m_vPrincipal.y() + 0.5f) * sy - 0.5f;
-        cloud.reserve(((size_t(depth.cols) - 1) / m_nPCLStep + 1) *
-                      ((size_t(depth.rows) - 1) / m_nPCLStep + 1));
+        cloud.reserve(((static_cast<size_t>(depth.cols) - 1) / m_nPCLStep + 1) *
+                      ((static_cast<size_t>(depth.rows) - 1) / m_nPCLStep + 1));
         for (int y = 0; y < depth.rows; y += m_nPCLStep)
         {
             const float *row = depth.ptr<float>(y);

@@ -39,7 +39,7 @@ namespace
                 if (path[level] & (1u << bit))
                 {
                     const unsigned offset = 123 - 3 * level + bit;
-                    id.m_uint64[offset / 64] |= uint64_t(1) << (offset % 64);
+                    id.m_uint64[offset / 64] |= static_cast<uint64_t>(1) << (offset % 64);
                 }
             }
         }
@@ -66,7 +66,7 @@ void testOctreeGridBase()
     const double sample = 2.5;
     unsigned visits = 0;
     auto *visited = grid.visitCells(&grid.m_root, Vector3f(4, 4, 4), 2, true,
-                                    [&](OCTGRID_CELL<double> *cell)
+                                    [&sample, &visits](OCTGRID_CELL<double> *cell)
                                     {
                                         *cell->addT() += sample;
                                         ++visits;
@@ -77,7 +77,7 @@ void testOctreeGridBase()
     assert(*grid.m_root.getT() == sample && *grid.m_root.getChild(7)->getT() == sample);
     visits = 0;
     assert(!grid.visitCells(&grid.m_root, Vector3f(-4, -4, -4), 3, true,
-                            [&](OCTGRID_CELL<double> *cell)
+                            [&visits](OCTGRID_CELL<double> *cell)
                             {
                                 ++visits;
                                 return cell->getLevel() < 1;
@@ -85,7 +85,7 @@ void testOctreeGridBase()
     assert(visits == 2 && grid.m_root.getChild(0) && !grid.m_root.getChild(0)->getChild(0));
     assert(grid.getCell(&grid.m_root, UUID128(1)) == grid.m_root.getChild(0));
     assert(!grid.visitCells(&grid.m_root, Vector3f(6, 0, 0), 3, true,
-                            [&](OCTGRID_CELL<double> *)
+                            [&visits](OCTGRID_CELL<double> *)
                             {
                                 ++visits;
                                 return true;
@@ -110,7 +110,7 @@ void testOctreeGridBase()
     for (unsigned depth = 0; depth <= 40; ++depth)
     {
         auto *cell = restored.getCell(&restored.m_root, pathID(vector<unsigned>(depth, 7)));
-        assert(cell && cell->getLevel() == int(depth) && !cell->getT());
+        assert(cell && cell->getLevel() == static_cast<int>(depth) && !cell->getT());
         assert(restored.getCell(&restored.m_root, corner, depth) == cell);
     }
     *leaf->addT() = 12.5;
@@ -128,7 +128,7 @@ void testOctreeGridBase()
         assert(!restored.getCell(&restored.m_root, position));
     }
     assert(!restored.getCell(&restored.m_root, UUID128(1 << 6)));
-    assert(!restored.getCell(&restored.m_root, UUID128(0, uint64_t(1) << 63)));
+    assert(!restored.getCell(&restored.m_root, UUID128(0, static_cast<uint64_t>(1) << 63)));
     restored.m_root.deleteChild(7);
     assert(!restored.getCell(&restored.m_root, leafID));
 

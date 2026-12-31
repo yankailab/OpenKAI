@@ -90,8 +90,8 @@ namespace kai
 					if (source.m_bVisible)
 					{
 						bytes += webselectableoctgrid::kObjectBytes +
-						         webselectableoctgrid::kGridHeaderBytes +
-						         uint64_t(source.m_nC) * webselectableoctgrid::kCellBytes;
+						    webselectableoctgrid::kGridHeaderBytes +
+						    static_cast<uint64_t>(source.m_nC) * webselectableoctgrid::kCellBytes;
 					}
 				}
 			}
@@ -104,8 +104,8 @@ namespace kai
 						bytes += webselectableoctgrid::kObjectBytes +
 						         webselectableoctgrid::vertexBytes(
 						             type == webselectableoctgrid::Type::Points
-						                 ? size_t(source.m_nP)
-						                 : size_t(source.m_nL) * 2);
+						                 ? static_cast<size_t>(source.m_nP)
+						                 : static_cast<size_t>(source.m_nL) * 2);
 					}
 				}
 			}
@@ -209,7 +209,8 @@ namespace kai
 			{
 				std::string error;
 				listening =
-				    m_http->start(m_host, uint16_t(m_port), m_root, WebSocketStream::routes(routes),
+				    m_http->start(m_host, static_cast<uint16_t>(m_port), m_root,
+				                          WebSocketStream::routes(routes),
 				                  &error,
 					32, webviewer::commonAssets(m_root));
 				if (!listening)
@@ -226,7 +227,7 @@ namespace kai
 				LOG_I("WebSelectableOctGrid: http://" + m_host + ":" + i2str(m_port) + "/");
 			}
 			const auto deadline = std::chrono::steady_clock::now() +
-			    std::chrono::microseconds(int64_t(1000000 / m_pT->getTargetFPS()));
+			    std::chrono::microseconds(static_cast<int64_t>(1000000 / m_pT->getTargetFPS()));
 			if (!m_paused)
 			{
 				updateAllGeometries();
@@ -308,7 +309,8 @@ namespace kai
 				if (includes(source, stream.m_type))
 				{
 					changed =
-					    stream.m_geometry[i].refresh(source, stream.m_type, uint32_t(i), expiry) ||
+					    stream.m_geometry[i].refresh(source, stream.m_type,
+					                                       static_cast<uint32_t>(i), expiry) ||
 					    changed;
 				}
 			}
@@ -343,7 +345,8 @@ namespace kai
 				{
 					continue;
 				}
-				collectCells(source, *frame, uint32_t(m_sources.m_vGeometry.size() + i), expiry);
+				collectCells(source, *frame,
+				             static_cast<uint32_t>(m_sources.m_vGeometry.size() + i), expiry);
 				++count;
 			}
 		}
@@ -369,7 +372,7 @@ namespace kai
 	                                          std::vector<uint8_t> &frame, uint32_t id,
 	                                          uint64_t expiry)
 	{
-		source.m_pGrid->get(&m_cells, expiry, size_t(source.m_nC));
+		source.m_pGrid->get(&m_cells, expiry, static_cast<size_t>(source.m_nC));
 		float bounds[6];
 		for (size_t axis = 0; axis < 3; ++axis)
 		{

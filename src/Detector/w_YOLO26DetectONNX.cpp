@@ -251,10 +251,10 @@ namespace kai
 			int iClass = static_cast<int>(pD[5] + 0.5);
 			IF_CONT(iClass < 0 || iClass >= static_cast<int>(m_vClass.size()));
 
-			int left = int(pD[0] * kx);
-			int top = int(pD[1] * ky);
-			int right = int(pD[2] * kx);
-			int bottom = int(pD[3] * ky);
+			int left = static_cast<int>(pD[0] * kx);
+			int top = static_cast<int>(pD[1] * ky);
+			int right = static_cast<int>(pD[2] * kx);
+			int bottom = static_cast<int>(pD[3] * ky);
 
 			left = std::max(0, std::min(left, mIn.cols - 1));
 			top = std::max(0, std::min(top, mIn.rows - 1));
@@ -332,10 +332,10 @@ namespace kai
 			if (maxClassScore > m_score && iClass >= 0 &&
 			    iClass < static_cast<int>(m_vClass.size()))
 			{
-				int left = int((x - 0.5 * w) * kx);
-				int top = int((y - 0.5 * h) * ky);
-				int width = int(w * kx);
-				int height = int(h * ky);
+				int left = static_cast<int>((x - 0.5 * w) * kx);
+				int top = static_cast<int>((y - 0.5 * h) * ky);
+				int width = static_cast<int>(w * kx);
+				int height = static_cast<int>(h * ky);
 
 				vConfidence.push_back(maxClassScore);
 				vClassID.push_back(iClass);

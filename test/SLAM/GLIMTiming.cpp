@@ -154,7 +154,7 @@ namespace
 		{
 			GEOMETRY_POINT point;
 			point.m_vP = Vector3f(2.0f + (i % 20) * .1f, (i / 20) * .1f, .2f);
-			point.m_tStamp = stamp + uint64_t(i) * 250000;
+			point.m_tStamp = stamp + static_cast<uint64_t>(i) * 250000;
 			points.push_back(point);
 		}
 		// Filtering must preserve each retained coordinate/time pair and must
@@ -208,14 +208,14 @@ int main(int argc, char **argv)
 	glim::RawPoints::ConstPtr raw;
 	int arrivals = 0;
 	const int rawCallback = glim::PreprocessCallbacks::on_raw_points_received.add(
-	    [&](const glim::RawPoints::ConstPtr &value)
+	    [&raw, &arrivals](const glim::RawPoints::ConstPtr &value)
 	    {
 		    raw = value;
 		    ++arrivals;
 	    });
 	double filteredEnd = -1;
 	const int filteredCallback = glim::PreprocessCallbacks::on_filtering_finished.add(
-	    [&](gtsam_points::PointCloudCPU::Ptr &value)
+	    [&filteredEnd](gtsam_points::PointCloudCPU::Ptr &value)
 	    {
 		    assert(value->size() >= 100);
 		    filteredEnd = value->times[value->size() - 1];
@@ -246,7 +246,7 @@ int main(int argc, char **argv)
 	assert(raw->times.size() == raw->points.size());
 	for (size_t i = 0; i < raw->times.size(); ++i)
 	{
-		const double expected = globalShutter ? 0.0 : double(i) * .00025;
+		const double expected = globalShutter ? 0.0 : static_cast<double>(i) * .00025;
 		assert(std::abs(raw->times[i] - expected) < 1e-12);
 		assert(std::abs(raw->points[i].x() - (2.0f + (i % 20) * .1f)) < 1e-6);
 	}

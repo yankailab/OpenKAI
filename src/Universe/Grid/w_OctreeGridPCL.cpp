@@ -24,8 +24,8 @@ namespace kai
 			}
 			else
 			{
-				const float count = float(pCell->m_nP);
-				const float nextCount = float(pCell->m_nP + 1);
+				const float count = static_cast<float>(pCell->m_nP);
+				const float nextCount = static_cast<float>(pCell->m_nP + 1);
 				for (unsigned axis = 0; axis < 3; ++axis)
 				{
 					color[axis] = (color[axis] * count + sample[axis]) / nextCount;
@@ -120,7 +120,7 @@ namespace kai
 			const int high = hex(s[i * 2]);
 			const int low = hex(s[i * 2 + 1]);
 			IF_F(high < 0 || low < 0);
-			id.m_uint64[i / 8] |= uint64_t(high * 16 + low) << (8 * (i % 8));
+			id.m_uint64[i / 8] |= static_cast<uint64_t>(high * 16 + low) << (8 * (i % 8));
 		}
 		return true;
 	}
@@ -131,7 +131,7 @@ namespace kai
 		string result(32, '0');
 		for (size_t i = 0; i < 16; ++i)
 		{
-			const uint8_t byte = uint8_t(id.m_uint64[i / 8] >> (8 * (i % 8)));
+			const uint8_t byte = static_cast<uint8_t>(id.m_uint64[i / 8] >> (8 * (i % 8)));
 			result[i * 2] = hex[byte >> 4];
 			result[i * 2 + 1] = hex[byte & 15];
 		}
@@ -368,7 +368,7 @@ namespace kai
 	    const GEOMETRY_POINT &gP, const uint64_t &tNow, int nMaxLevTo, bool bAdd)
 	{
 		return visitCells(m_pCell, gP.m_vP, nMaxLevTo, bAdd,
-		                  [&](OCTGRID_CELL<OCTGRID_CELL_PCL> *cell)
+		                  [&bAdd, this, &gP, &tNow](OCTGRID_CELL<OCTGRID_CELL_PCL> *cell)
 		                  {
 			                  OCTGRID_CELL_PCL *pPcl = cell->getT();
 			                  if (!pPcl && bAdd)

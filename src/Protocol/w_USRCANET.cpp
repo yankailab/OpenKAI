@@ -277,8 +277,9 @@ namespace kai
 				f.m_bExtended = (pB[0] & (1 << 7)) != 0;
 				f.m_bRTR = (pB[0] & (1 << 6)) != 0;
 				f.m_nData = pB[0] & 0x0F;
-				f.m_id = (uint32_t(pB[1]) << 24) | (uint32_t(pB[2]) << 16) |
-				         (uint32_t(pB[3]) << 8) | uint32_t(pB[4]);
+				f.m_id = (static_cast<uint32_t>(pB[1]) << 24) |
+				         (static_cast<uint32_t>(pB[2]) << 16) |
+				         (static_cast<uint32_t>(pB[3]) << 8) | static_cast<uint32_t>(pB[4]);
 				// Every record occupies 13 bytes, even if its control byte is invalid.
 				IF_CONT((pB[0] & 0x30) || f.m_nData > 8 ||
 				        f.m_id > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));

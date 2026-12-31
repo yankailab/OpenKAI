@@ -232,10 +232,10 @@ namespace kai
                 }
             }
             std::stable_sort(keys.begin(), keys.end(),
-                [&](const string &a, const string &b)
+                [&domain](const string &a, const string &b)
                 {
                     return optionPriority(a, domain.value()[a]) <
-                           optionPriority(b, domain.value()[b]);
+                                        optionPriority(b, domain.value()[b]);
                 });
             for (const auto &key : keys)
             {
@@ -459,7 +459,7 @@ namespace kai
                 {
                     continue;
                 }
-                auto restore = [&](const string &key)
+                auto restore = [&hardwareBefore, &target, &errors](const string &key)
                 {
                     try
                     {
@@ -482,7 +482,7 @@ namespace kai
                     keys.push_back(option.key());
                 }
                 std::stable_sort(keys.begin(), keys.end(),
-                    [&](const string &a, const string &b)
+                    [&saved](const string &a, const string &b)
                     {
                         return optionPriority(a, saved[a]) < optionPriority(b, saved[b]);
                     });
@@ -816,7 +816,7 @@ namespace kai
                 else
                 {
                     const uint64_t now = steadyNs();
-                    const uint64_t timeout = uint64_t(m_tOutMs) * kNsPerMs;
+                    const uint64_t timeout = static_cast<uint64_t>(m_tOutMs) * kNsPerMs;
                     // A callback can publish a newer time after 'now' is read.
                     // Guard subtraction so that race cannot underflow into a timeout.
                     const auto expired = [now, timeout](uint64_t last)
@@ -987,7 +987,8 @@ namespace kai
                 if (std::isfinite(uv.u) && std::isfinite(uv.v) && uv.u >= 0 && uv.u < 1 &&
                     uv.v >= 0 && uv.v < 1)
                 {
-                    const Vec3b pixel = rgb.at<Vec3b>(int(uv.v * rgb.rows), int(uv.u * rgb.cols));
+                    const Vec3b pixel = rgb.at<Vec3b>(static_cast<int>(uv.v * rgb.rows),
+                                                      static_cast<int>(uv.u * rgb.cols));
                     c = Vector3f(pixel[2], pixel[1], pixel[0]) / 255.0f;
                 }
             }

@@ -386,7 +386,7 @@ namespace kai
                     {
                         airy::Msop packet;
                         if ((valid = airy::decodeMsop(bytes, static_cast<size_t>(length),
-                                 m_calibration, packet, &error)))
+                                                      m_calibration, packet, &error)))
                         {
                             handleMSOP(packet, now);
                         }
@@ -964,7 +964,7 @@ namespace kai
         {
             stateName = m_lastMSOP && !m_calibration.m_valid
                             ? "waiting for calibration"
-                            : "device information only";
+                                                             : "device information only";
         }
         else
         {

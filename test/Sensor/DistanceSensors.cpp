@@ -122,8 +122,15 @@ namespace
 
 	vector<uint8_t> benewakePacket(uint16_t distance, uint16_t amplitude)
 	{
-		vector<uint8_t> bytes = {0x59, 0x59, uint8_t(distance), uint8_t(distance >> 8),
-		                         uint8_t(amplitude), uint8_t(amplitude >> 8), 0, 0, 0};
+		vector<uint8_t> bytes = {0x59,
+		                         0x59,
+		                         static_cast<uint8_t>(distance),
+		                         static_cast<uint8_t>(distance >> 8),
+		                         static_cast<uint8_t>(amplitude),
+		                         static_cast<uint8_t>(amplitude >> 8),
+		                         0,
+		                         0,
+		                         0};
 		checksum(bytes);
 		return bytes;
 	}
@@ -132,8 +139,14 @@ namespace
 	{
 		uint32_t raw = static_cast<uint32_t>(distance);
 		vector<uint8_t> bytes = {0x57, 0, 0, id, 0, 0, 0, 0,
-		                         uint8_t(raw), uint8_t(raw >> 8), uint8_t(raw >> 16), status,
-		                         uint8_t(amplitude), uint8_t(amplitude >> 8), 0, 0};
+		                         static_cast<uint8_t>(raw),
+		                         static_cast<uint8_t>(raw >> 8),
+		                         static_cast<uint8_t>(raw >> 16),
+		                         status,
+		                         static_cast<uint8_t>(amplitude),
+		                         static_cast<uint8_t>(amplitude >> 8),
+		                         0,
+		                         0};
 		checksum(bytes);
 		return bytes;
 	}
@@ -310,7 +323,7 @@ extern "C" int __wrap_modbus_read_input_registers(modbus_t *, int, int count, ui
 	{
 		return -1;
 	}
-	assert(int(registerResponse.size()) <= count);
+	assert(static_cast<int>(registerResponse.size()) <= count);
 	int size = registerResponse.size();
 	std::copy(registerResponse.begin(), registerResponse.end(), dest);
 	registerResponse.clear();

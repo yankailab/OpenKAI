@@ -215,7 +215,7 @@ namespace
         {
             assert(::sendto(m_fd, bytes.data(), bytes.size(), 0,
                             reinterpret_cast<const sockaddr *>(&destination),
-                            sizeof(destination)) == ssize_t(bytes.size()));
+                            sizeof(destination)) == static_cast<ssize_t>(bytes.size()));
         }
 
         void send(const vector<uint8_t> &bytes, uint16_t port)
@@ -238,7 +238,7 @@ namespace
                 ::recvfrom(m_fd, datagram.m_bytes.data(), datagram.m_bytes.size(), 0,
                            reinterpret_cast<sockaddr *>(&datagram.m_source), &size);
             assert(count >= 0);
-            datagram.m_bytes.resize(size_t(count));
+            datagram.m_bytes.resize(static_cast<size_t>(count));
             return datagram;
         }
 
@@ -311,7 +311,7 @@ namespace
     {
         for (size_t i = 0; i < size; ++i)
         {
-            bytes.at(offset + i) = uint8_t(value >> (8 * i));
+            bytes.at(offset + i) = static_cast<uint8_t>(value >> (8 * i));
         }
     }
 
@@ -427,21 +427,21 @@ namespace
         // PPS timestamps are shifted by one second, leaving room for the
         // documented negative IMU compensation near a PPS rising edge.
         assert(livox1::timestamp(raw.data(), 4, stamp) && stamp == 1123456789);
-        put(raw, 0, uint64_t(-1000000LL), 8);
+        put(raw, 0, static_cast<uint64_t>(-1000000LL), 8);
         assert(livox1::timestamp(raw.data(), 4, stamp) && stamp == 999000000);
         put(raw, 0, 1000000000, 8);
         assert(livox1::timestamp(raw.data(), 4, stamp) && stamp == 2000000000);
         put(raw, 0, 1200000000, 8);
         assert(livox1::timestamp(raw.data(), 4, stamp) && stamp == 2200000000);
-        put(raw, 0, uint64_t(INT64_MAX), 8);
+        put(raw, 0, static_cast<uint64_t>(INT64_MAX), 8);
         assert(livox1::timestamp(raw.data(), 4, stamp));
-        assert(stamp == uint64_t(INT64_MAX) + 1000000000ULL);
-        for (int64_t offset : {INT64_MIN, int64_t(-1000000000)})
+        assert(stamp == static_cast<uint64_t>(INT64_MAX) + 1000000000ULL);
+        for (int64_t offset : {INT64_MIN, static_cast<int64_t>(-1000000000)})
         {
-            put(raw, 0, uint64_t(offset), 8);
+            put(raw, 0, static_cast<uint64_t>(offset), 8);
             assert(!livox1::timestamp(raw.data(), 4, stamp));
         }
-        put(raw, 0, uint64_t(-999999999LL), 8);
+        put(raw, 0, static_cast<uint64_t>(-999999999LL), 8);
         assert(livox1::timestamp(raw.data(), 4, stamp) && stamp == 1);
         assert(!livox1::timestamp(raw.data(), 2, stamp));
         assert(!livox1::timestamp(raw.data(), 5, stamp));
@@ -465,12 +465,12 @@ namespace
             {
                 const size_t offset = 18 + 14 * echo;
                 put(bytes, offset, 1000 * (echo + 1), 4);
-                put(bytes, offset + 4, uint32_t(-2000), 4);
+                put(bytes, offset + 4, static_cast<uint32_t>(-2000), 4);
                 put(bytes, offset + 8, 3000, 4);
-                bytes[offset + 12] = uint8_t(200 + echo);
+                bytes[offset + 12] = static_cast<uint8_t>(200 + echo);
                 if (type != 0)
                 {
-                    bytes[offset + 13] = uint8_t(0x10 * echo);
+                    bytes[offset + 13] = static_cast<uint8_t>(0x10 * echo);
                 }
                 livox1::Point point;
                 assert(livox1::decodePoint(bytes.data() + 18, type, echo, point));
@@ -501,10 +501,10 @@ namespace
             {
                 const size_t offset = 18 + (multiple ? 4 + 6 * echo : 0);
                 put(bytes, offset, 1000 * (echo + 1), 4);
-                bytes[multiple ? offset + 4 : 26] = uint8_t(100 + echo);
+                bytes[multiple ? offset + 4 : 26] = static_cast<uint8_t>(100 + echo);
                 if (type != 1)
                 {
-                    bytes[multiple ? offset + 5 : 27] = uint8_t(0x10 * echo);
+                    bytes[multiple ? offset + 5 : 27] = static_cast<uint8_t>(0x10 * echo);
                 }
                 livox1::Point point;
                 assert(livox1::decodePoint(bytes.data() + 18, type, echo, point));
@@ -650,7 +650,10 @@ namespace
             {{"lvxCoordinate", 2}}, {{"lvxScanPattern", -1}}, {{"lvxWorkMode", 0}},
             {{"lvxIP", "239.1.2.3"}}, {{"lvxHostIP", "not-an-ip"}},
             {{"lvxHostPortPCL", fixture.m_imuPort}}, {{"lvxPortCmd", 0}},
-            {{"lvxHostPortIMU", 65536}}, {{"receiveBufferBytes", -1}}, {{"vRangeD", {10, 1}}}, {{"vColorDefault", {1, "bad", 1}}},
+            {{"lvxHostPortIMU", 65536}},
+                                {{"receiveBufferBytes", -1}},
+                                {{"vRangeD", {10, 1}}},
+                                {{"vColorDefault", {1, "bad", 1}}},
                                 {{"bIMUPreview", 1}}, {{"bIMUStab", true}, {"bReflectivity", false}}
         };
         for (const auto &patch : invalid)
@@ -716,7 +719,7 @@ namespace
         assert(Access::timestamp(driver, point) == 1999000000);
         put(point, 10, 1000000, 8);
         assert(Access::timestamp(driver, point) == 2001000000); // PPS edge
-        auto inertial = imuPacket(uint64_t(-1000000LL));
+        auto inertial = imuPacket(static_cast<uint64_t>(-1000000LL));
         inertial[8] = 4;
         assert(Access::timestamp(driver, inertial) ==
                1999000000); // compensated IMU from before the edge
@@ -743,15 +746,15 @@ namespace
         assert(Access::timestamp(driver, inertial) == 3199000000);
 
         w_Livox1 extreme;
-        put(point, 10, uint64_t(INT64_MAX), 8);
+        put(point, 10, static_cast<uint64_t>(INT64_MAX), 8);
         assert(livox1::validData(point.data(), point.size()));
-        assert(Access::timestamp(extreme, point) == uint64_t(INT64_MAX) + kNsPerSec);
+        assert(Access::timestamp(extreme, point) == static_cast<uint64_t>(INT64_MAX) + kNsPerSec);
         // This difference exceeded int64 in the former signed subtraction.
-        put(inertial, 10, uint64_t(-999999999LL), 8);
+        put(inertial, 10, static_cast<uint64_t>(-999999999LL), 8);
         const auto reconstructed = Access::timestamp(extreme, inertial);
-        assert(reconstructed > uint64_t(INT64_MAX));
-        assert(reconstructed < uint64_t(INT64_MAX) + 2 * kNsPerSec);
-        put(inertial, 10, uint64_t(INT64_MIN), 8);
+        assert(reconstructed > static_cast<uint64_t>(INT64_MAX));
+        assert(reconstructed < static_cast<uint64_t>(INT64_MAX) + 2 * kNsPerSec);
+        put(inertial, 10, static_cast<uint64_t>(INT64_MIN), 8);
         assert(!livox1::validData(inertial.data(), inertial.size()));
         assert(Access::timestamp(extreme, inertial) == 0);
 
@@ -761,7 +764,7 @@ namespace
         assert(Access::timestamp(extreme, point) == 0);
 
         w_Livox1 beforeEpoch;
-        put(inertial, 10, uint64_t(-999999999LL), 8);
+        put(inertial, 10, static_cast<uint64_t>(-999999999LL), 8);
         assert(Access::timestamp(beforeEpoch, inertial) == 1);
         put(point, 10, 0, 8);
         assert(Access::timestamp(beforeEpoch, point) == 0); // inferred timestamp before the epoch
@@ -895,7 +898,7 @@ namespace
                     assert(bytes.size() == 18 && bytes[11] == 1 && bytes[13] == 0);
                     const uint8_t key = bytes[12];
                     assert(key == 1 || key == 2);
-                    response = {0, 0, 0, 0, key, 0, 1, 0, uint8_t(key == 1)};
+                    response = {0, 0, 0, 0, key, 0, 1, 0, static_cast<uint8_t>(key == 1)};
                 }
                 else
                 {
@@ -967,7 +970,7 @@ namespace
         UdpEndpoint occupied("127.0.0.1", fixture.m_pointPort);
         assert(driver.start());
         await(
-            [&]
+            [&driver]
             {
                 return !Access::transport(driver).at("error").get<string>().empty();
             });
@@ -982,7 +985,7 @@ namespace
         assert(Access::transport(driver).at("commandErrors") == 0);
         occupied.close();
         await(
-            [&]
+            [&driver]
             {
                 return !Access::transport(driver).at("closed").get<bool>();
             });
@@ -994,7 +997,7 @@ namespace
         assert(Access::transport(driver).at("closed") == true);
         assert(driver.start()); // starting the worker again does not reuse pending requests
         await(
-            [&]
+            [&driver]
             {
                 return !Access::transport(driver).at("closed").get<bool>();
             });
@@ -1008,7 +1011,7 @@ namespace
         UdpEndpoint blockedAgain("127.0.0.1", fixture.m_pointPort);
         assert(driver.start());
         await(
-            [&]
+            [&driver]
             {
                 return !Access::transport(driver).at("error").get<string>().empty();
             });
@@ -1019,7 +1022,7 @@ namespace
         blockedAgain.close();
         assert(driver.start());
         await(
-            [&]
+            [&driver]
             {
                 return !Access::transport(driver).at("closed").get<bool>();
             });

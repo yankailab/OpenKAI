@@ -133,7 +133,7 @@ namespace kai
 			{
 				std::string error;
 				listening = m_http->start(
-				    m_host, uint16_t(m_port), m_root,
+				    m_host, static_cast<uint16_t>(m_port), m_root,
 				    WebSocketStream::routes({{webmavlink::kEndpoint, m_transport.get()}}), &error,
 				    32, mounts);
 				if (!listening)

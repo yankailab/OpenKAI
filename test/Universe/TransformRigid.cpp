@@ -167,7 +167,8 @@ namespace
 		const Isometry3d originalCombined = transform.getPoseCombined();
 		assert(!originalCombined.matrix().isApprox(originalPose.matrix()));
 		const auto assertTransformUnchanged =
-		    [&](const Isometry3d &pose, const Isometry3d &combined)
+		    [&transform, &transformCfg, &transformInMemory, &transformPath, &transformOnDisk]
+		        (const Isometry3d &pose, const Isometry3d &combined)
 		{
 			assert(transform.getPose().matrix().isApprox(pose.matrix()));
 			assert(transform.getPoseCombined().matrix().isApprox(combined.matrix()));
@@ -294,7 +295,8 @@ namespace
 		w_TransformReplyTransport transport;
 		// Exercise the same virtual dispatch used by w_JSONCmd.
 		Base &module = transform;
-		const auto command = [&](const string &cmd, const json &config = json()) -> json
+		const auto command = [&transport, &module]
+		    (const string &cmd, const json &config = json()) -> json
 		{
 			const size_t before = transport.m_replies.size();
 			module.jsonCmd({{"cmd", cmd}, {"module", "mount"}, {"requestId", "transform-test"},

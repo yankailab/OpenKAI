@@ -25,7 +25,7 @@ namespace
                 if (path[level] & (1u << bit))
                 {
                     const unsigned offset = 123 - 3 * level + bit;
-                    id.m_uint64[offset / 64] |= uint64_t(1) << (offset % 64);
+                    id.m_uint64[offset / 64] |= static_cast<uint64_t>(1) << (offset % 64);
                 }
             }
         }
@@ -269,7 +269,8 @@ namespace
             const auto *leaf = f.m_backend.getCell(position);
             assert(leaf && leaf->getT()->m_nP == 2 && f.m_backend.getCell(leaf->m_id) == leaf);
             assert(leaf->m_id.m_uint64[0] == 2);
-            assert(leaf->m_id.m_uint64[1] == (uint64_t(octant) << 59 | uint64_t(octant) << 56));
+            assert(leaf->m_id.m_uint64[1] ==
+                   (static_cast<uint64_t>(octant) << 59 | static_cast<uint64_t>(octant) << 56));
             assert((leaf->getT()->m_vC - Vector4f(.5f, 0, .5f, 1)).norm() < 1e-6f);
             std::array<float, 3> center;
             std::array<float, 3> size;
@@ -487,7 +488,8 @@ namespace
                 path.push_back(child);
                 for (unsigned axis = 0; axis < 3; ++axis)
                 {
-                    coordinates[axis] = coordinates[axis] * 2 + bool(child & (4 >> axis));
+                    coordinates[axis] =
+                        coordinates[axis] * 2 + static_cast<bool>(child & (4 >> axis));
                 }
             }
         }
@@ -533,12 +535,14 @@ namespace
         assert(f.m_grid.get(&snapshot) == 41);
         const vector<UUID128> invalid = {
             {41, 0}, {63, 0}, // Unsupported depths.
-            {0, uint64_t(1) << 62}, {0, uint64_t(1) << 63}, // Reserved bits.
-            {1 << 6, 0}, {0, uint64_t(1) << 59}, // Root with nonzero path bits.
+            {0, static_cast<uint64_t>(1) << 62},
+            {0, static_cast<uint64_t>(1) << 63}, // Reserved bits.
+            {1 << 6, 0}, {0, static_cast<uint64_t>(1) << 59}, // Root with nonzero path bits.
             {1, 0x3900000000000000}, // A valid first child followed by unused path bits.
             {20, 1},
-            {(uint64_t(1) << 63) | 20, 0}, // Unused bits on either side of the word boundary.
-            {(uint64_t(1) << 62) | 21, 0},
+            {(static_cast<uint64_t>(1) << 63) | 20,
+             0}, // Unused bits on either side of the word boundary.
+            {(static_cast<uint64_t>(1) << 62) | 21, 0},
             {(1 << 6) | 39, 0}, // Final path segment must be zero before depth 40.
             {0, 0x01e0000000000000}, // Former encoding of child 7 with depth before the path.
         };
@@ -1047,7 +1051,7 @@ namespace
     void testStoppingEditorLeavesBackendRunning()
     {
         Fixture f({{"nMaxLevel", 1}, {"nPminBuild", 0}, {"vSelectedCells", {idHex(UUID128(0))}}});
-        auto publish = [&]()
+        auto publish = [&f]()
         {
             const auto stamp = getTns();
             f.m_input.set({{{1, 1, 1}, {1, 0, 0}, stamp}}, stamp);
@@ -1110,7 +1114,7 @@ namespace
         }
         const auto start = getTns();
         f.publish(std::move(points));
-        const double elapsedMs = double(getTns() - start) / kNsPerMs;
+        const double elapsedMs = static_cast<double>(getTns() - start) / kNsPerMs;
         SELECTABLE_OCTGRID_CELLS snapshot;
         assert(f.m_grid.get(&snapshot) == 213);
         const auto *root = f.m_backend.getCell(UUID128(0));

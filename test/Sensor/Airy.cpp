@@ -215,7 +215,7 @@ namespace
         difop.close();
         assert(driver.start());
         await(
-            [&]
+            [&driver]
             {
                 return !Access::transport(driver).at("error").get<string>().empty();
             });
@@ -226,7 +226,7 @@ namespace
         }
         imu.close();
         await(
-            [&]
+            [&driver]
             {
                 return Access::transport(driver).at("ready") == true;
             });
@@ -234,7 +234,7 @@ namespace
         UdpEndpoint sender;
         sender.send(msopPort);
         await(
-            [&]
+            [&driver]
             {
                 return Access::transport(driver).at("invalidPackets") == 1;
             });
@@ -245,7 +245,7 @@ namespace
             UdpEndpoint blockedIMU(imuPort);
             assert(driver.start());
             await(
-                [&]
+                [&driver]
                 {
                     return !Access::transport(driver).at("error").get<string>().empty();
                 });
@@ -256,7 +256,7 @@ namespace
         }
         assert(driver.start());
         await(
-            [&]
+            [&driver]
             {
                 return Access::transport(driver).at("ready") == true;
             });
@@ -516,7 +516,7 @@ namespace
         airy::Imu data;
         data.m_timestampNs = 1000000000;
         data.m_acceleration = {{0, 0, -9.80665}};
-        const auto sample = [&]
+        const auto sample = [&driver, &data]
         {
             Access::imu(driver, data, getTns());
             return Access::imuValues(driver);
@@ -624,7 +624,7 @@ namespace
         data.m_timestampNs = 1000000000;
         data.m_acceleration = {{0, 0, -9.80665}};
         data.m_angularVelocity = {{0, 0, 1}};
-        const auto sample = [&]
+        const auto sample = [&data, &driver]
         {
             data.m_timestampNs += 5000000;
             Access::imu(driver, data, getTns());
@@ -714,7 +714,7 @@ namespace
         point.m_vP = Vector3f(7, 8, 9);
         point.m_tStamp = 100;
         cloud.add({point}, 100);
-        const auto assertStreamsUnchanged = [&]
+        const auto assertStreamsUnchanged = [&imu, &cloud, &point]
         {
             std::deque<d_IMUStream::IMU_DATA> gyro;
             std::deque<d_IMUStream::IMU_DATA> acc;

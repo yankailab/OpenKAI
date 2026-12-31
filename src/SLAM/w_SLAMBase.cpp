@@ -245,10 +245,10 @@ namespace kai
 		        ->m_tStamp;
 		const uint64_t from = duration && latest > duration ? latest - duration : 0;
 		points.erase(std::remove_if(points.begin(), points.end(),
-		                 [this, from](const GEOMETRY_POINT &point)
-		                 {
+		                            [this, from](const GEOMETRY_POINT &point)
+		                            {
 			                 return point.m_tStamp <= m_tPointCursor || point.m_tStamp < from;
-		                 }),
+		                            }),
 		    points.end());
 		if (points.empty())
 		{
@@ -352,7 +352,8 @@ namespace kai
 					++m_iGyro;
 					continue;
 				}
-				const double weight = double(g.m_t - before.m_t) / double(interval);
+				const double weight =
+				    static_cast<double>(g.m_t - before.m_t) / static_cast<double>(interval);
 				acc =
 				    (1.0 - weight) * before.m_v.cast<double>() + weight * after.m_v.cast<double>();
 			}

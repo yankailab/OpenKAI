@@ -21,18 +21,19 @@ namespace kai
     // Read bytes explicitly: network fields may be unaligned and are big-endian.
         inline uint16_t u16(const uint8_t *p)
         {
-            return (uint16_t(p[0]) << 8) | uint16_t(p[1]);
+            return (static_cast<uint16_t>(p[0]) << 8) | static_cast<uint16_t>(p[1]);
         }
 
         inline uint32_t u32(const uint8_t *p)
         {
-            return (uint32_t(u16(p)) << 16) | uint32_t(u16(p + 2));
+            return (static_cast<uint32_t>(u16(p)) << 16) | static_cast<uint32_t>(u16(p + 2));
         }
 
         inline int32_t i16(const uint8_t *p)
         {
             const uint16_t value = u16(p);
-            return value < 0x8000 ? int32_t(value) : int32_t(value) - 65536;
+            return value < 0x8000 ? static_cast<int32_t>(value)
+                                  : static_cast<int32_t>(value) - 65536;
         }
 
         inline bool fail(std::string *error, const char *message)
@@ -119,18 +120,18 @@ namespace kai
                 return fail(error, "Invalid E1R MSOP timestamp");
             }
             decoded.m_frameSync = p[20] == 1;
-            decoded.m_temperature = int(p[31]) - 80;
+            decoded.m_temperature = static_cast<int>(p[31]) - 80;
 
             for (std::size_t i = 0; i < kPointCount; ++i)
             {
                 const uint8_t *block = p + 32 + 12 * i;
                 Point &point = decoded.m_points[i];
                 point.m_offsetUs = u16(block);
-                point.m_range = float(u16(block + 2)) * 0.005f;
+                point.m_range = static_cast<float>(u16(block + 2)) * 0.005f;
                 const float scale = point.m_range / 32768.0f;
-                point.m_x = float(i16(block + 4)) * scale;
-                point.m_y = float(i16(block + 6)) * scale;
-                point.m_z = float(i16(block + 8)) * scale;
+                point.m_x = static_cast<float>(i16(block + 4)) * scale;
+                point.m_y = static_cast<float>(i16(block + 6)) * scale;
+                point.m_z = static_cast<float>(i16(block + 8)) * scale;
                 point.m_intensity = block[10];
                 point.m_attribute = block[11];
             }

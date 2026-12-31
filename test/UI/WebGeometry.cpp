@@ -16,7 +16,7 @@ namespace
 		uint32_t value = 0;
 		for (unsigned i = 0; i < 4; ++i)
 		{
-			value |= uint32_t(bytes.at(at + i)) << (i * 8);
+			value |= static_cast<uint32_t>(bytes.at(at + i)) << (i * 8);
 		}
 		return value;
 	}
@@ -138,7 +138,7 @@ namespace
 			value.m_tStamp = stamp;
 			return value;
 		};
-		auto snapshot = [&]()
+		auto snapshot = [&cache]()
 		{
 			vector<uint8_t> frame;
 			wire::begin(frame, wire::Type::Points, 1, 0);

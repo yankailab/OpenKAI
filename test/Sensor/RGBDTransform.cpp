@@ -138,13 +138,14 @@ void testRGBDTransform(void)
         for (int x = 0; x < 640; ++x)
         {
             dense.push_back({{(x - 320) * .003f, (y - 240) * .003f, 1.f + y * .002f},
-                             {x / 640.f, y / 480.f, .5f}, uint64_t(123 + y * 640 + x)});
+                             {x / 640.f, y / 480.f, .5f},
+                             static_cast<uint64_t>(123 + y * 640 + x)});
         }
     }
     const auto denseOriginal = dense;
     const auto start = getTns();
     camera.transformPCL(dense);
-    const double elapsedMs = double(getTns() - start) / kNsPerMs;
+    const double elapsedMs = static_cast<double>(getTns() - start) / kNsPerMs;
     assert(denseTransform.m_reads == 1);
     for (size_t i = 0; i < dense.size(); ++i)
     {

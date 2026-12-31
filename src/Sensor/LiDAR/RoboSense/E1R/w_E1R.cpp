@@ -365,7 +365,8 @@ namespace kai
     {
         const bool sensorTime = m_config.at("bUseSensorTime");
         const uint64_t maxNs = std::numeric_limits<uint64_t>::max();
-        const uint64_t maxOffsetNs = uint64_t(std::numeric_limits<uint16_t>::max()) * 1000;
+        const uint64_t maxOffsetNs =
+            static_cast<uint64_t>(std::numeric_limits<uint16_t>::max()) * 1000;
         if ((sensorTime && packet.m_timestampUs > (maxNs - maxOffsetNs) / 1000) ||
             (!sensorTime && receivedNs > maxNs - maxOffsetNs))
         {
@@ -382,7 +383,7 @@ namespace kai
         const bool clockReset =
             m_haveSequence && (packet.m_timeMode != m_timeMode ||
                                   (m_lastPacketUs > packet.m_timestampUs &&
-                                      m_lastPacketUs - packet.m_timestampUs >= 1000000));
+                                                 m_lastPacketUs - packet.m_timestampUs >= 1000000));
         if (clockReset)
         {
             m_haveSequence = false;
@@ -405,9 +406,9 @@ namespace kai
             {
                 m_droppedPackets += packet.m_sequence;
             }
-            else if (packet.m_sequence > unsigned(m_lastSequence) + 1)
+            else if (packet.m_sequence > static_cast<unsigned>(m_lastSequence) + 1)
             {
-                m_droppedPackets += packet.m_sequence - unsigned(m_lastSequence) - 1;
+                m_droppedPackets += packet.m_sequence - static_cast<unsigned>(m_lastSequence) - 1;
             }
         }
         else
@@ -445,7 +446,7 @@ namespace kai
             GEOMETRY_POINT point;
             point.m_vP = pose * Vector3f(sample.m_x, sample.m_y, sample.m_z);
             point.m_vC = reflectivity ? Vector3f::Constant(sample.m_intensity / 255.0f) : color;
-            point.m_tStamp = packetNs + uint64_t(sample.m_offsetUs) * 1000;
+            point.m_tStamp = packetNs + static_cast<uint64_t>(sample.m_offsetUs) * 1000;
             points.push_back(point);
         }
         m_points += points.size();

@@ -23,7 +23,7 @@ namespace kai
 		{
 			for (unsigned i = 0; i < 16; ++i)
 			{
-				m_id[i] = uint8_t(id.m_uint64[i / 8] >> (8 * (i % 8)));
+				m_id[i] = static_cast<uint8_t>(id.m_uint64[i / 8] >> (8 * (i % 8)));
 			}
 		}
 
@@ -32,7 +32,7 @@ namespace kai
 			UUID128 result(0);
 			for (unsigned i = 0; i < 16; ++i)
 			{
-				result.m_uint64[i / 8] |= uint64_t(m_id[i]) << (8 * (i % 8));
+				result.m_uint64[i / 8] |= static_cast<uint64_t>(m_id[i]) << (8 * (i % 8));
 			}
 			return result;
 		}

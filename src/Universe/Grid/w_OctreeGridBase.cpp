@@ -11,12 +11,13 @@ namespace kai
 	bool octgridValidCellID(const UUID128 &id, int maxLevel)
 	{
 		const unsigned depth = octgridCellDepth(id);
-		IF_F(maxLevel < 0 || maxLevel > kOctGridMaxLevel || depth > unsigned(maxLevel) ||
+		IF_F(maxLevel < 0 || maxLevel > kOctGridMaxLevel ||
+		     depth > static_cast<unsigned>(maxLevel) ||
 		     id.m_uint64[1] >> 62);
 
 		// Below the path prefix only the six depth bits may be set.
 		const unsigned offset = pathOffset(depth);
-		const uint64_t mask = (uint64_t(1) << (offset % 64)) - 1;
+		const uint64_t mask = (static_cast<uint64_t>(1) << (offset % 64)) - 1;
 		if (offset >= 64)
 		{
 			return id.m_uint64[0] == depth && (id.m_uint64[1] & mask) == 0;
@@ -62,8 +63,8 @@ namespace kai
 		}
 		for (unsigned axis = 0; axis < 3; ++axis)
 		{
-			center[axis] = float(c[axis]);
-			size[axis] = float(s[axis]);
+			center[axis] = static_cast<float>(c[axis]);
+			size[axis] = static_cast<float>(s[axis]);
 		}
 		return true;
 	}

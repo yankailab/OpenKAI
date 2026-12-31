@@ -44,14 +44,14 @@ namespace kai::webselectableoctgrid
 
 	inline size_t vertexBytes(size_t count)
 	{
-		return (count * 15 + 3) & ~size_t(3);
+		return (count * 15 + 3) & ~static_cast<size_t>(3);
 	}
 
 	inline void u32(std::vector<uint8_t> &b, size_t at, uint32_t v)
 	{
 		for (unsigned i = 0; i < 4; ++i)
 		{
-			b.at(at + i) = uint8_t(v >> (8 * i));
+			b.at(at + i) = static_cast<uint8_t>(v >> (8 * i));
 		}
 	}
 
@@ -66,8 +66,8 @@ namespace kai::webselectableoctgrid
 
 	inline void u64(std::vector<uint8_t> &b, size_t at, uint64_t v)
 	{
-		u32(b, at, uint32_t(v));
-		u32(b, at + 4, uint32_t(v >> 32));
+		u32(b, at, static_cast<uint32_t>(v));
+		u32(b, at + 4, static_cast<uint32_t>(v >> 32));
 	}
 
 	inline void floats(std::vector<uint8_t> &b, const std::vector<float> &v)
@@ -98,7 +98,7 @@ namespace kai::webselectableoctgrid
 		b.assign(kHeaderBytes, 0);
 		u32(b, 0, kMagic);
 		u32(b, 4, kVersion);
-		u32(b, 8, uint32_t(type));
+		u32(b, 8, static_cast<uint32_t>(type));
 		u32(b, 12, sequence);
 		u64(b, 24, timestampNs);
 	}
@@ -106,7 +106,7 @@ namespace kai::webselectableoctgrid
 	inline void objectHeader(std::vector<uint8_t> &b, Type type, uint32_t id, size_t count,
 	    float pointSize, float opacity, const float bounds[6], size_t payloadBytes)
 	{
-		if (b.size() < kHeaderBytes || b[8] != uint32_t(type))
+		if (b.size() < kHeaderBytes || b[8] != static_cast<uint32_t>(type))
 		{
 			throw std::invalid_argument("Geometry type does not match stream");
 		}
@@ -118,7 +118,7 @@ namespace kai::webselectableoctgrid
 		const size_t at = b.size();
 		b.resize(at + kObjectBytes);
 		u32(b, at, id);
-		u32(b, at + 4, uint32_t(count));
+		u32(b, at + 4, static_cast<uint32_t>(count));
 		f32(b, at + 8, pointSize);
 		f32(b, at + 12, opacity);
 		for (size_t i = 0; i < 6; ++i)
@@ -184,7 +184,7 @@ namespace kai::webselectableoctgrid
 	inline void finish(std::vector<uint8_t> &b, uint32_t objects)
 	{
 		u32(b, 16, objects);
-		u32(b, 20, uint32_t(b.size()));
+		u32(b, 20, static_cast<uint32_t>(b.size()));
 	}
 }
 #endif

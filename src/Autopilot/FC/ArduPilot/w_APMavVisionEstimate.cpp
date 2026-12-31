@@ -143,8 +143,8 @@ namespace kai
 // IF_F(m_pNav->bError());
 
 		m_conf = m_pNav->confidence();
-		m_covPose = m_linearAccelCov * std::pow(10, 3 - int(m_conf));
-		m_covTwist = m_angularVelCov * std::pow(10, 1 - int(m_conf));
+		m_covPose = m_linearAccelCov * std::pow(10, 3 - static_cast<int>(m_conf));
+		m_covTwist = m_angularVelCov * std::pow(10, 1 - static_cast<int>(m_conf));
 		updateResetCounter();
 
 		if (m_bPos)

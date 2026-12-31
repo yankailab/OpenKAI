@@ -100,7 +100,7 @@ namespace kai
 				for (const auto &box : g.m_vBox)
 				{
 					box.forEachEdge(
-					    [&](const Vector3f &a, const Vector3f &b)
+					    [this, &box, &alpha](const Vector3f &a, const Vector3f &b)
 					    {
 						    m_vCellUpload.push_back({a.x(), a.y(), a.z(), box.m_vC.x(),
 						        box.m_vC.y(), box.m_vC.z(), alpha * box.m_vC.w()});

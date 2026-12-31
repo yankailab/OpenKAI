@@ -872,7 +872,7 @@ namespace kai
 		{
 			error->clear();
 		}
-		auto fail = [&](const string &message)
+		auto fail = [&error](const string &message)
 		{
 			if (error)
 			{
@@ -880,7 +880,7 @@ namespace kai
 			}
 			return false;
 		};
-		auto ioError = [&](const string &operation)
+		auto ioError = [&fail](const string &operation)
 		{
 			const int code = errno;
 			return fail(operation + ": " + std::strerror(code));
@@ -937,15 +937,15 @@ namespace kai
 					std::memcpy(&bits, &value, sizeof(bits));
 					for (int byte = 0; byte < 4; ++byte)
 					{
-						buffer[used++] = uint8_t(bits >> (8 * byte));
+						buffer[used++] = static_cast<uint8_t>(bits >> (8 * byte));
 					}
 				}
 				for (int channel = 0; channel < 3; ++channel)
 				{
 					const float value = points[i].m_vC[channel];
 					buffer[used++] = std::isfinite(value)
-					                     ? uint8_t(std::clamp(value, 0.0f, 1.0f) * 255.0f + 0.5f)
-					                     : 255;
+					        ? static_cast<uint8_t>(std::clamp(value, 0.0f, 1.0f) * 255.0f + 0.5f)
+					        : 255;
 				}
 				if (used == buffer.size())
 				{

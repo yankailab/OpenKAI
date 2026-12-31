@@ -193,7 +193,7 @@ namespace kai
 					{
 						return fail(http::status::bad_request);
 					}
-					decoded += char(c);
+					decoded += static_cast<char>(c);
 				}
 				if (decoded.empty() || decoded.front() != '/')
 				{

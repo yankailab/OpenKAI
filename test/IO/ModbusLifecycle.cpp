@@ -151,7 +151,7 @@ namespace
             // readRegisters waits for a reply before flushing. sendRawRequest
             // flushes immediately and may discard pending output on a PTY.
             auto reading = std::async(std::launch::async,
-                                      [&]
+                                      [&driver]
                                       {
                                           uint16_t value = 0;
                                           return driver.readRegisters(1, 0, 1, &value);
@@ -303,7 +303,7 @@ namespace
         configureTcp(driver, first.m_port);
         require(driver.start(), "Worker did not start");
         waitFor(
-            [&]
+            [&driver]
             {
                 return driver.bOpen();
             }, "Initial automatic connection failed");
@@ -358,7 +358,7 @@ namespace
         uint16_t value = 0;
         require(driver.readRegisters(1, 99, 1, &value) == -1, "Expected error after reload");
         waitFor(
-            [&]
+            [&second, &beforeReloadRetry, &driver]
             {
                 return second.m_connections > beforeReloadRetry && driver.bOpen();
             },
@@ -452,18 +452,18 @@ namespace
 
         peer.m_holdReply = true;
         auto reading = std::async(std::launch::async,
-                                  [&]
+                                  [&driver]
                                   {
                                       uint16_t value = 0;
                                       return driver.readRegisters(1, 0, 1, &value);
                                   });
         waitFor(
-            [&]
+            [&peer]
             {
                 return peer.m_requests > 0;
             }, "Transaction never reached the peer");
         auto closing = std::async(std::launch::async,
-                                  [&]
+                                  [&driver]
                                   {
                                       driver.close();
                                   });
@@ -477,7 +477,7 @@ namespace
         // Exercise I/O and status/settings reads while the caller swaps contexts.
         std::atomic<bool> run{true};
         auto polling = std::async(std::launch::async,
-                                  [&]
+                                  [&run, &driver]
                                   {
                                       while (run)
                                       {
@@ -516,7 +516,7 @@ namespace
         // A failed explicit open must still allow the worker to retry.
         driver.setRtuPort(serial.m_port);
         waitFor(
-            [&]
+            [&driver]
             {
                 return driver.bOpen();
             }, "Worker did not retry a failed explicit open");
@@ -528,7 +528,7 @@ namespace
         uint16_t value = 0;
         require(driver.readRegisters(1, 99, 1, &value) == -1, "Expected illegal-address error");
         waitFor(
-            [&]
+            [&peer, &driver]
             {
                 return peer.m_connections >= 2 && driver.bOpen();
             },

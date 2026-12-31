@@ -158,7 +158,7 @@ namespace
 		const auto square = polygon({{-10, -10}, {10, -10}, {10, 10}, {-10, 10}});
 		fence.setPolygon(square);
 		std::thread positions(
-		    [&]()
+		    [&fence]()
 		    {
 			    for (unsigned i = 0; i < 1000; ++i)
 			    {
@@ -166,7 +166,7 @@ namespace
 			    }
 		    });
 		std::thread polygons(
-		    [&]()
+		    [&fence, &square]()
 		    {
 			    for (unsigned i = 0; i < 1000; ++i)
 			    {
