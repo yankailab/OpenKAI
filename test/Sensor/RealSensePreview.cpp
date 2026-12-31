@@ -9,7 +9,7 @@ namespace kai
 {
     struct RealSensePreviewTestAccess
     {
-        static void output(_RealSense &driver, IMUstream &imu) { driver.m_pIMUout = &imu; }
+        static void output(_RealSense &driver, d_IMUStream &imu) { driver.m_pIMUout = &imu; }
         static void opened(_RealSense &driver, bool value) { driver.m_bOpened = value; }
         static void frame(_RealSense &driver, rs2::frame frame) { driver.receiveFrame(std::move(frame)); }
         static bool config(_RealSense &driver, const json &patch, json &errors)
@@ -22,7 +22,7 @@ namespace kai
             return driver.imuValues();
         }
         // Inspect retained state to detect accidental reset/add calls while off.
-        static IMUpreview::Snapshot retained(_RealSense &driver)
+        static IMUPreview::Snapshot retained(_RealSense &driver)
         {
             std::lock_guard<std::mutex> lock(driver.m_imuPreviewMutex);
             return driver.m_imuPreview.snapshot();
@@ -95,9 +95,9 @@ namespace
         config.setJson({{"name", "realsense-preview-test"}, {"class", "_RealSense"},
             {"bRGB", false}, {"bDepth", false}, {"bIR", false}, {"bIMU", true},
             {"bPCL", false}, {"bPCLrgb", false}, {"bAlign", false}});
-        IMUstream imu;
+        d_IMUStream imu;
         _RealSense driver;
-        driver.BASE::setConfig(&config, config.getJson());
+        driver.Base::setConfig(&config, config.getJson());
         assert(driver.loadConfig());
         Access::output(driver, imu);
         assert(Access::config(driver).at("bIMUpreview") == false);
@@ -150,7 +150,7 @@ namespace
         std::thread producer([&source] { for (int i = 0; i < 100; ++i) source.sample(); });
         for (int i = 0; i < 100; ++i) configure(driver, {{"bIMUpreview", i % 2 == 0}});
         producer.join();
-        std::deque<IMUstream::IMU_DATA> gyro, acc;
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 108 && acc.size() == 108);
         assert(std::abs(acc.back().m_v.z() - 9.80665f) < 1e-5f);
@@ -161,7 +161,7 @@ namespace
         assert(config.getJson()->at("bIMUpreview") == true);
         Access::opened(driver, false);
         _RealSense restored;
-        restored.BASE::setConfig(&config, config.getJson());
+        restored.Base::setConfig(&config, config.getJson());
         assert(restored.loadConfig() && Access::config(restored).at("bIMUpreview") == true);
         configure(restored, {{"bIMUpreview", false}});
         assert(restored.saveConfig(false) && config.getJson()->at("bIMUpreview") == false);

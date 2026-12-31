@@ -9,7 +9,7 @@
 #define OpenKAI_src_Actuator__HYMCU_RS485_H_
 
 #include "../Protocol/_Modbus.h"
-#include "_ActuatorBase.h"
+#include "w_ActuatorBase.h"
 
 namespace kai
 {
@@ -35,7 +35,7 @@ namespace kai
 		uint16_t m_saveData = 0;
 	};
 
-	class _HYMCU_RS485 : public _ActuatorBase
+	class _HYMCU_RS485 : public w_ActuatorBase
 	{
 	public:
 		_HYMCU_RS485();

@@ -15,7 +15,7 @@ namespace kai
 
 	bool _xArm::loadConfig(void)
 	{
-		IF_F(!this->_ActuatorBase::loadConfig());
+		IF_F(!this->w_ActuatorBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "ip", m_ip);
@@ -29,7 +29,7 @@ namespace kai
 
 	bool _xArm::saveConfig(bool bExport)
 	{
-		IF_F(!_ActuatorBase::saveConfig(false));
+		IF_F(!w_ActuatorBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["ip"] = m_ip;
@@ -50,7 +50,7 @@ namespace kai
 	{
 		NULL_F(m_pArm);
 
-		return this->_ActuatorBase::check();
+		return this->w_ActuatorBase::check();
 	}
 
 	void _xArm::update(void)

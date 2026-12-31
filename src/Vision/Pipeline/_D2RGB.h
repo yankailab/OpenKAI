@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision_Pipeline__D2RGB_H_
 #define OpenKAI_src_Vision_Pipeline__D2RGB_H_
 
-#include "../RGBD/_RGBDbase.h"
+#include "../RGBD/w_RGBDBase.h"
 
 namespace kai
 {
 
-	class _D2RGB : public _RGBDbase
+	class _D2RGB : public w_RGBDBase
 	{
 	public:
 		_D2RGB();
@@ -37,7 +37,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pDin = nullptr; // calibrated float depth input
+		d_RGBFrame *m_pDin = nullptr; // calibrated float depth input
 		uint64_t m_tLastInput = 0;
 
 		// Histogram limits use this filter's vRangeD configuration.

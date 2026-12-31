@@ -46,7 +46,7 @@ namespace kai
 			const bool grid = string(key) == "vSelectableOctGrid";
 			const std::set<string> allowed = grid
 				? std::set<string>{"_SelectableOctGridPCL", "nC", "bVisible", "matCol", "matLineWidth"}
-				: std::set<string>{"PCLframeIn", "LineFrameIn", "name", "nP", "nL", "bVisible", "matCol", "matPointSize", "matLineWidth"};
+				: std::set<string>{"d_PCLFrameIn", "d_LineFrameIn", "name", "nP", "nL", "bVisible", "matCol", "matPointSize", "matLineWidth"};
 			for (const auto &entry : entries)
 			{
 				if (!entry.is_object())
@@ -69,11 +69,11 @@ namespace kai
 				}
 				else
 				{
-					jKv(entry, "PCLframeIn", pointName);
-					jKv(entry, "LineFrameIn", lineName);
+					jKv(entry, "d_PCLFrameIn", pointName);
+					jKv(entry, "d_LineFrameIn", lineName);
 					if (pointName.empty() && lineName.empty())
 					{
-						return sourceError(error, "vGeometry entry needs PCLframeIn or LineFrameIn");
+						return sourceError(error, "vGeometry entry needs d_PCLFrameIn or d_LineFrameIn");
 					}
 					style.m_name = pointName.empty() ? lineName : pointName;
 					jKv(entry, "name", style.m_name);
@@ -94,7 +94,7 @@ namespace kai
 				{
 					VIEWER_GRID_SOURCE source;
 					static_cast<VIEWER_SOURCE_STYLE &>(source) = style;
-					auto *module = static_cast<BASE *>(manager->findModule(style.m_name));
+					auto *module = static_cast<Base *>(manager->findModule(style.m_name));
 					source.m_pGrid = dynamic_cast<_SelectableOctGridPCL *>(module);
 					if (!source.m_pGrid)
 					{
@@ -125,18 +125,18 @@ namespace kai
 				static_cast<VIEWER_SOURCE_STYLE &>(source) = style;
 				if (!pointName.empty())
 				{
-					source.m_pPCLframein = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(manager->findDataObject(pointName)));
+					source.m_pPCLframein = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(manager->findDataObject(pointName)));
 					if (!source.m_pPCLframein)
 					{
-						return sourceError(error, "PCLframeIn not found: " + pointName);
+						return sourceError(error, "d_PCLFrameIn not found: " + pointName);
 					}
 				}
 				if (!lineName.empty())
 				{
-					source.m_pLineFramein = dynamic_cast<LineFrame *>(static_cast<DataObjBase *>(manager->findDataObject(lineName)));
+					source.m_pLineFramein = dynamic_cast<d_LineFrame *>(static_cast<d_DataObjBase *>(manager->findDataObject(lineName)));
 					if (!source.m_pLineFramein)
 					{
-						return sourceError(error, "LineFrameIn not found: " + lineName);
+						return sourceError(error, "d_LineFrameIn not found: " + lineName);
 					}
 				}
 				source.m_nP = nP;

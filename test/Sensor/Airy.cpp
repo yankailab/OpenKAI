@@ -11,7 +11,7 @@ namespace kai
 {
     struct AiryTestAccess
     {
-        static void output(_Airy &driver, PCLstream &cloud, IMUstream *imu = nullptr)
+        static void output(_Airy &driver, d_PCLStream &cloud, d_IMUStream *imu = nullptr)
         { driver.m_pPCLout = &cloud; driver.m_pIMUout = imu; }
         static void packet(_Airy &driver, const airy::Msop &packet, uint64_t received = 100000000000ULL)
         { driver.handleMSOP(packet, received); }
@@ -52,7 +52,7 @@ namespace
         _TransformRigid m_transform;
     };
 
-    class InspectableStream : public PCLstream
+    class InspectableStream : public d_PCLStream
     {
     public:
         GEOMETRY_POINT newest()
@@ -112,7 +112,7 @@ namespace
         config.setJson({{"name", "airy-retry-test"}, {"class", "_Airy"},
             {"deviceIP", "127.0.0.1"}, {"bindIP", "127.0.0.1"},
             {"msopPort", msopPort}, {"difopPort", difopPort}, {"imuPort", imuPort}});
-        PCLstream cloud;
+        d_PCLStream cloud;
         DriverWithTransform driver;
         driver.setConfig(&config, config.getJson());
         assert(driver.loadConfig());
@@ -188,7 +188,7 @@ namespace
     void testCalibration()
     {
         DriverWithTransform driver;
-        PCLstream cloud;
+        d_PCLStream cloud;
         Access::output(driver, cloud);
         vector<GEOMETRY_POINT> points;
         Access::packet(driver, packet(10, 1000000000));
@@ -221,7 +221,7 @@ namespace
     void testImmediatePacketsAndDualReturns()
     {
         DriverWithTransform driver;
-        PCLstream cloud;
+        d_PCLStream cloud;
         Access::output(driver, cloud);
         Access::info(driver, calibration());
         const uint64_t before = getTns();
@@ -257,7 +257,7 @@ namespace
     void testSequenceAndRecovery()
     {
         DriverWithTransform driver;
-        PCLstream cloud;
+        d_PCLStream cloud;
         Access::output(driver, cloud);
         Access::info(driver, calibration());
         Access::packet(driver, packet(65535, 1000000000));
@@ -337,15 +337,15 @@ namespace
     void testIMU()
     {
         DriverWithTransform driver;
-        PCLstream cloud;
-        IMUstream imu;
+        d_PCLStream cloud;
+        d_IMUStream imu;
         Access::output(driver, cloud, &imu);
         airy::Imu data;
         data.timestampNs = 5000000000;
         data.angularVelocity = {{.1, -.2, .3}};
         data.acceleration = {{1, 2, -9.80665}};
         Access::imu(driver, data);
-        deque<IMUstream::IMU_DATA> gyro, acc;
+        deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_t == data.timestampNs);
         assert((gyro[0].m_v - Vector3f(.1f, -.2f, .3f)).norm() < 1e-6f);
@@ -375,8 +375,8 @@ namespace
     void testIMUpreview()
     {
         DriverWithTransform driver;
-        PCLstream cloud;
-        IMUstream imu;
+        d_PCLStream cloud;
+        d_IMUStream imu;
         Access::output(driver, cloud, &imu);
         Access::running(driver, true);
         configure(driver, {{"bIMUpreview", true}});
@@ -414,7 +414,7 @@ namespace
         const Quaterniond relative = initial.conjugate() * after;
         assert(std::abs(2 * std::atan2(relative.z(), relative.w()) - 1.0) < 0.01);
         assert((driver.m_transform.getPose().matrix() - mount).norm() == 0); // No point cloud stabilization.
-        deque<IMUstream::IMU_DATA> gyro, acc;
+        deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 202 && acc.size() == 202);
         assert((gyro.back().m_v - Vector3f(0, 0, 1)).norm() == 0 && acc.back().m_v.z() < 0);
@@ -452,8 +452,8 @@ namespace
     void testPreviewOptIn()
     {
         DriverWithTransform driver;
-        PCLstream cloud;
-        IMUstream imu;
+        d_PCLStream cloud;
+        d_IMUStream imu;
         Access::output(driver, cloud, &imu);
         Access::running(driver, true);
         assert(!Access::previewEnabled(driver));
@@ -480,7 +480,7 @@ namespace
         assert(values.at("fusion") == false && values.at("orientationValid") == false && values.at("tFusion") == "0");
         assert(values.at("gyro")[2] == 1 && values.at("acc")[2] == -9.80665);
         assert(Access::previewStamp(driver) == 0 && !Access::levelingReady(driver));
-        deque<IMUstream::IMU_DATA> gyro, acc;
+        deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 20 && acc.size() == 20); // Disabled preview still supplies SLAM.
 
@@ -525,8 +525,8 @@ namespace
         JsonCfg config;
         config.setJson({{"name", "airy-config-test"}, {"class", "_Airy"},
             {"deviceIP", "127.0.0.2"}, {"bUseSensorTime", false}, {"bIMUoutput", false}});
-        PCLstream cloud;
-        IMUstream imu;
+        d_PCLStream cloud;
+        d_IMUStream imu;
         DriverWithTransform driver;
         driver.setConfig(&config, config.getJson());
         Access::output(driver, cloud, &imu);
@@ -538,7 +538,7 @@ namespace
         cloud.add({point}, 100);
         const auto assertStreamsUnchanged = [&]
         {
-            deque<IMUstream::IMU_DATA> gyro, acc;
+            deque<d_IMUStream::IMU_DATA> gyro, acc;
             assert(imu.get(gyro, acc) == 100 && gyro.size() == 1 && acc.size() == 1);
             assert(gyro[0].m_t == 100 && gyro[0].m_v.isApprox(Vector3f(1, 2, 3)));
             assert(acc[0].m_t == 100 && acc[0].m_v.isApprox(Vector3f(4, 5, 6)));
@@ -556,7 +556,7 @@ namespace
         assert(Access::config(driver).at("deviceIP") == "127.0.0.3");
         // A live clock/output change still discards old samples deliberately.
         configure(driver, {{"bIMUoutput", false}});
-        deque<IMUstream::IMU_DATA> gyro, acc;
+        deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
     }

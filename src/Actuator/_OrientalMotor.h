@@ -9,11 +9,11 @@
 #define OpenKAI_src_Actuator__OrientalMotor_H_
 
 #include "../Protocol/_Modbus.h"
-#include "_ActuatorBase.h"
+#include "w_ActuatorBase.h"
 
 namespace kai
 {
-	class _OrientalMotor : public _ActuatorBase
+	class _OrientalMotor : public w_ActuatorBase
 	{
 	public:
 		_OrientalMotor();

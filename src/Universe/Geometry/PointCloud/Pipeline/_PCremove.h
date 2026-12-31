@@ -13,7 +13,7 @@
 namespace kai
 {
 
-	class _PCremove : public _ModuleBase
+	class _PCremove : public w_ModuleBase
 	{
 	public:
 		_PCremove();

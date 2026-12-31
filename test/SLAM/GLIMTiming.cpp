@@ -14,27 +14,27 @@ namespace
 	{
 	public:
 		using _GLIM::updateSLAM;
-		using _SLAMbase::readIMU;
+		using w_SLAMBase::readIMU;
 		void allowPointRead() { m_tPointRead = 0; }
-		void inputs(PCLframe &points, IMUstream &imu)
+		void inputs(d_PCLFrame &points, d_IMUStream &imu)
 		{
 			m_pPCLin = &points;
 			m_pIMUin = &imu;
 		}
 	};
 
-	class PointHarness : public _SLAMbase
+	class PointHarness : public w_SLAMBase
 	{
 	public:
-		using _SLAMbase::readPointCloud;
-		void input(PCLframe &points) { m_pPCLin = &points; }
+		using w_SLAMBase::readPointCloud;
+		void input(d_PCLFrame &points) { m_pPCLin = &points; }
 		void allowPointRead() { m_tPointRead = 0; }
 		void scanDuration(uint64_t duration) { m_scanDurationMs = duration; }
 	};
 
 	void pointWindowTest()
 	{
-		PCLframe stream;
+		d_PCLFrame stream;
 		assert(stream.clear(8));
 		PointHarness reader;
 		reader.input(stream);
@@ -97,7 +97,7 @@ namespace
 
 	void cameraFrameTest()
 	{
-		PCLframe stream;
+		d_PCLFrame stream;
 		PointHarness reader;
 		reader.input(stream);
 		vector<GEOMETRY_POINT> frame(2);
@@ -113,7 +113,7 @@ namespace
 		}
 	}
 
-	void sample(IMUstream &imu, uint64_t stamp)
+	void sample(d_IMUStream &imu, uint64_t stamp)
 	{
 		imu.addAcc(Vector3f(0, 0, 9.80665f), stamp);
 		imu.addGyro(Vector3f::Zero(), stamp);
@@ -154,12 +154,12 @@ int main(int argc, char **argv)
 	const bool globalShutter = string(argv[2]) == "global";
 	JsonCfg config;
 	config.setJson({{"GLIM", {{"class", "_GLIM"}, {"configPath", argv[1]},
-		{"thread", {{"FPS", 0}}}, {"bAutoStart", false}, {"bMapping", false}, {"scanDurationMs", 100},
+		{"thread", {{"fps", 0}}}, {"bAutoStart", false}, {"bMapping", false}, {"scanDurationMs", 100},
 		{"parameters", {{"preprocess", {{"distanceNear", .5}, {"distanceFar", 100},
 			{"voxelResolution", .02}, {"targetPoints", 1000}, {"threads", 1}}}}}}}});
-	PCLframe points;
+	d_PCLFrame points;
 	assert(points.clear(1024));
-	IMUstream imu;
+	d_IMUStream imu;
 	GLIMHarness slam;
 	slam.setName("GLIM");
 	slam.setConfig(&config, &(*config.getJson())["GLIM"]);
@@ -227,7 +227,7 @@ int main(int argc, char **argv)
 	// A reboot restarts the sensor clock. Flushing both producer histories
 	// lets a newly started SLAM session consume the new epoch immediately.
 	imu.clear();
-	deque<IMUstream::IMU_DATA> remainingGyro, remainingAcc;
+	deque<d_IMUStream::IMU_DATA> remainingGyro, remainingAcc;
 	imu.get(remainingGyro, remainingAcc);
 	assert(remainingGyro.empty() && remainingAcc.empty());
 	const uint64_t rebootStamp = 10 * NSEC_SEC;

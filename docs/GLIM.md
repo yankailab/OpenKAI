@@ -38,11 +38,11 @@ For the Orbbec or Scepter examples, replace `-DUSE_REALSENSE=ON` with
 
 ## Configure the input streams
 
-Include `jsonCfg/_GLIM.json` using the application's `APP.vInclude`, or copy its SLAM module and DataObject declarations into your camera configuration. Connect the camera's `PCLframeOut` (or LiDAR's `PCLstreamOut`) output to the `PCLframe` object `slamPoints` and its IMU output to `slamIMU` (`IMUstreamOut` for RGBD cameras and Livox). SLAM reads them through `PCLframeIn` and `IMUstreamIn`. The example declares input streams; it needs a sensor producer to populate them. Paths are relative to the process working directory. See [Geometry DataObjects](DataStreamGeometry.md) for the complete configuration mapping.
+Include `jsonCfg/_GLIM.json` using the application's `APP.vInclude`, or copy its SLAM module and DataObject declarations into your camera configuration. Connect the camera's `d_PCLFrameOut` (or LiDAR's `d_PCLStreamOut`) output to the `d_PCLFrame` object `slamPoints` and its IMU output to `slamIMU` (`d_IMUStreamOut` for RGBD cameras and Livox). SLAM reads them through `d_PCLFrameIn` and `d_IMUStreamIn`. The example declares input streams; it needs a sensor producer to populate them. Paths are relative to the process working directory. See [Geometry DataObjects](DataStreamGeometry.md) for the complete configuration mapping.
 
 `jsonCfg/glim_orbbec` contains CPU configuration templates adapted from GLIM 1.2.2, with its MIT license. You can also point `configPath` at a copy of `3rdparty/glim/config`. In that copy, select the CPU odometry, sub-mapping and global-mapping JSON files in `config.json`; the upstream configuration selects GPU modules by default. Every `_GLIM` instance in one process must use the same configuration directory because GLIM configuration is global. Restart the process after editing those profile files. The supported web controls use per-instance constructor parameters and apply on the next session without replacing global configuration.
 
-Before using a real sensor, set `T_lidar_imu` in `config_sensors.json` to its calibrated IMU-to-point-cloud transform. The `glim_orbbec` profile now contains the attached Gemini 335's factory IMU-to-native-depth transform: translation `[0.000246, 0.000065, -0.016948]` meters and identity rotation. This is device/frame-specific; RGB-aligned clouds require IMU-to-color calibration instead. Point coordinates must be in meters; acceleration in m/s² (including gravity); angular velocity in rad/s. Point-cloud and IMU timestamps must increase in nanoseconds and share one capture clock. `_Orbbec` uses device timestamps and separate 200 Hz IMU callbacks, avoiding sample loss and USB-arrival jitter from video framesets. Keep the input point cloud in a fixed sensor frame, and calibrate extrinsics against that frame. Do not feed the estimated pose back into the producer of its input `PCLframe`.
+Before using a real sensor, set `T_lidar_imu` in `config_sensors.json` to its calibrated IMU-to-point-cloud transform. The `glim_orbbec` profile now contains the attached Gemini 335's factory IMU-to-native-depth transform: translation `[0.000246, 0.000065, -0.016948]` meters and identity rotation. This is device/frame-specific; RGB-aligned clouds require IMU-to-color calibration instead. Point coordinates must be in meters; acceleration in m/s² (including gravity); angular velocity in rad/s. Point-cloud and IMU timestamps must increase in nanoseconds and share one capture clock. `_Orbbec` uses device timestamps and separate 200 Hz IMU callbacks, avoiding sample loss and USB-arrival jitter from video framesets. Keep the input point cloud in a fixed sensor frame, and calibrate extrinsics against that frame. Do not feed the estimated pose back into the producer of its input `d_PCLFrame`.
 
 The independent `jsonCfg/glim_realSense` profile uses the same CPU odometry and IMU-enabled mapping modules as Orbbec. Open `http://localhost:8080/` and press Start; keep the camera stationary during initialization. Parameter saves update the `GLIM.parameters` object in the launch JSON; PLY exports go to `data/glim_realSense`.
 
@@ -53,8 +53,8 @@ The RealSense launch captures native depth at 640×480/30 Hz, acceleration at 25
 The GLIM adapter follows `global_shutter_lidar` in its sensor profile: depth
 cameras use zero per-point offsets, while scanning LiDAR profiles use capture
 timestamps for deskewing. Camera producers replace whole snapshots with
-`PCLframe::set`; LiDAR producers append packets through `PCLstream::add` into a
-`PCLframe` destination. SLAM reads retained points, validates them, and advances
+`d_PCLFrame::set`; LiDAR producers append packets through `d_PCLStream::add` into a
+`d_PCLFrame` destination. SLAM reads retained points, validates them, and advances
 its own point-time cursor so overlapping snapshots are not replayed. The stream
 update timestamp is a change notification, separate from point capture time.
 
@@ -66,7 +66,7 @@ earliest selected point. A backwards sensor-clock jump of at least one second
 requires restarting tracking; retained points from the previous epoch are
 excluded when starting a new session.
 
-`IMUstream` accepts `addGyro(value, timestampNs)` and
+`d_IMUStream` accepts `addGyro(value, timestampNs)` and
 `addAcc(value, timestampNs)`. `get(gyro, acc)` copies the
 bounded histories and returns their update timestamp. SLAM owns its interpolation
 cursor; several readers consume independent copies of the same history.
@@ -82,7 +82,7 @@ The Orbbec CPU odometry example requires an IMU. Run `build/OpenKAI jsonCfg/GLIM
 
 Scepter and Orbbec SDKs can be enabled in the same build. GLIM's spdlog must precede the Scepter SDK in the link order because the SDK exports an incompatible bundled spdlog; CMake declares the explicit dependency to preserve that order. Camera/SLAM saved controls for Scepter live under `jsonCfg/glim_scepter`, and its PLY output defaults to `data/glim_scepter`. The Orbbec settings remain separate. Sensor rates and preprocessing parameters still need tuning for the scene and camera.
 
-`_SLAMbase` owns DataObject linking, timestamp tracking, the worker, pose publication and the session lifecycle. `_GLIM` owns preprocessing, odometry, submaps and global mapping. Processing is sequential on the OpenKAI worker; if processing falls behind, it takes the latest retained point window. Reading a new cloud copies its points into the consumer. SLAM rejects empty clouds and non-increasing capture timestamps without advancing the estimator clock. IMU-required odometry waits for a paired IMU sample later than the cloud timestamp.
+`w_SLAMBase` owns DataObject linking, timestamp tracking, the worker, pose publication and the session lifecycle. `_GLIM` owns preprocessing, odometry, submaps and global mapping. Processing is sequential on the OpenKAI worker; if processing falls behind, it takes the latest retained point window. Reading a new cloud copies its points into the consumer. SLAM rejects empty clouds and non-increasing capture timestamps without advancing the estimator clock. IMU-required odometry waits for a paired IMU sample later than the cloud timestamp.
 
 - `start()` starts the worker and, by default, a session. Set `bAutoStart: false` to start tracking explicitly.
 - `startTracking()` creates a new session, or returns success if one is already active. Initialization may need several seconds of IMU and point-cloud data.
@@ -90,7 +90,7 @@ Scepter and Orbbec SDKs can be enabled in the same build. GLIM's spdlog must pre
 - `saveMap(path)` saves the finished GLIM map after `stopTracking()`. The saved map includes global optimization; the navigation pose is continuous local odometry in GLIM's world frame, expressed as `T_world_lidar` for the input cloud frame.
 - `reset()` stops tracking, discards the map, and resets position and orientation. Call `startTracking()` to begin again.
 
-`_NavBase::setConfidence()` uses a 0–100 scale and optionally expires stale updates. SLAM defaults to a one-second `tConfidenceTimeoutNs`; zero disables expiry. GLIM supplies no scalar tracking-quality score, so this adapter reports 100 for an available finite pose and 0 for initialization, insufficient points, stopped tracking or expired updates. It is a pose-availability signal, not an accuracy estimate. `bTracking()` reports whether the session is active, including initialization.
+`w_NavBase::setConfidence()` uses a 0–100 scale and optionally expires stale updates. SLAM defaults to a one-second `tConfidenceTimeoutNs`; zero disables expiry. GLIM supplies no scalar tracking-quality score, so this adapter reports 100 for an available finite pose and 0 for initialization, insufficient points, stopped tracking or expired updates. It is a pose-availability signal, not an accuracy estimate. `bTracking()` reports whether the session is active, including initialization.
 
 Run the hardware-independent DataObject checks using the commands in
 [Geometry DataObjects](DataStreamGeometry.md#point-transport-and-validation).
@@ -109,8 +109,8 @@ trajectory accuracy; those require a GLIM-enabled integration or hardware run.
 
 `jsonCfg/GLIM_orbbec.json`, `jsonCfg/GLIM_realSense.json`, and
 `jsonCfg/GLIM_scepter.json` connect camera →
-`PCLframe` → `_GLIM` → `PCLmap` → `_WebGLIM`. GLIM publishes submaps to its
-`PCLmapOut` stream; the viewer names that same stream with `PCLmapIn`. The viewer
+`d_PCLFrame` → `_GLIM` → `d_PCLMap` → `_WebGLIM`. GLIM publishes submaps to its
+`d_PCLMapOut` stream; the viewer names that same stream with `d_PCLMapIn`. The viewer
 uses the shared `HttpServer` with its own `/stream/glim` protocol. `_JSONcmd`
 carries controls, parameters and pose/status independently. The viewer reads
 only the DataObject and does not depend on the GLIM estimator class or SDK.
@@ -119,7 +119,7 @@ The backend retains a copied map of completed submaps, each with a
 stable session-local ID and current map pose. The browser accumulates those
 submaps and uploads each submap's geometry once. Graph optimization sends pose
 corrections without retransmitting unchanged point arrays. Copying a changed
-`PCLmap` still copies every included local point vector.
+`d_PCLMap` still copies every included local point vector.
 There is no point cloud before the first completed submap; pose, FoV and the
 browser's recent trajectory update while tracking. Keyframe selection and
 smoother lag determine when submaps finish. Stop flushes remaining mapping work.
@@ -133,13 +133,13 @@ geometry. New map timestamps may update poses without changing IDs or point arra
 The dedicated layout and routes are separate from geometry point/line streams;
 see the [wire contract](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_GLIM/README.md#dedicated-submap-protocol).
 
-`PCLframeOut` names an optional flat point-cloud output for other modules. With
+`d_PCLFrameOut` names an optional flat point-cloud output for other modules. With
 `bPublishLiveMap: false` (default), only completed-submap changes and finalization
 refresh this output, subject to `tMapUpdateNs`. `nMapPoints` caps this output cloud
 and does not limit the dedicated viewer's accumulated submaps. Set
 `bPublishLiveMap: true` to include the continuous recent-frame preview for other
 consumers. `nLiveFrames` bounds retained unfinished history; `_WebGLIM` never
-streams those individual frames. The flat output must differ from `PCLframeIn`.
+streams those individual frames. The flat output must differ from `d_PCLFrameIn`.
 
 The browser trajectory is a bounded history of fresh status poses, not GLIM's
 optimized historical trajectory. Completed-submap pose corrections update the
@@ -203,7 +203,7 @@ the thread's target FPS cannot remove that work.
 
 The dedicated viewer transfers completed submaps and small pose updates when
 needed. DataObject `set` and `get` each copy their payloads, including all local
-point vectors in a `PCLmap`. The optional flat `PCLframe` is copied too. Readers
+point vectors in a `d_PCLMap`. The optional flat `d_PCLFrame` is copied too. Readers
 poll `getTstamp()` and copy only changed timestamps; repeated timestamps cannot
 signal a changed payload. The independent DataObject tests cover copy isolation,
 payload/timestamp coherence, replacement, and empty frames.

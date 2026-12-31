@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_UI_Viewer_Web__WebMavlinkStream_H_
 #define OpenKAI_src_UI_Viewer_Web__WebMavlinkStream_H_
 
-#include "../../../Base/_ModuleBase.h"
+#include "../../../Base/w_ModuleBase.h"
 #include <atomic>
 #include <condition_variable>
 #include <memory>
@@ -12,10 +12,10 @@ namespace kai
 {
 	class HttpServer;
 	class WebSocketStream;
-	class MavlinkStream;
+	class d_MavlinkStream;
 
 	// A read-only MAVLink telemetry projection, independent of geometry protocols.
-	class _WebMavlinkStream : public _ModuleBase
+	class _WebMavlinkStream : public w_ModuleBase
 	{
 	public:
 		_WebMavlinkStream();
@@ -36,7 +36,7 @@ namespace kai
 	private:
 		void update() override;
 		void publish();
-		MavlinkStream *m_stream = nullptr;
+		d_MavlinkStream *m_pMavStreamin = nullptr;
 		std::string m_streamName;
 		std::string m_host = "0.0.0.0";
 		std::string m_root = "html/viewer/mavlink";

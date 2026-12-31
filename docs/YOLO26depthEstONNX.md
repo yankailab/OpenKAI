@@ -1,6 +1,6 @@
 # YOLO26 monocular depth estimation
 
-`_YOLO26depthEstONNX` runs an Ultralytics YOLO26 depth model with ONNX Runtime. It takes an `RGBframe`, publishes aligned `RGBDframe` depth as `CV_32FC1` in metres, and can publish a camera-space XYZ point cloud with optional RGB colors through `PCLframe`.
+`_YOLO26depthEstONNX` runs an Ultralytics YOLO26 depth model with ONNX Runtime. It takes an `d_RGBFrame`, publishes aligned `d_RGBDFrame` depth as `CV_32FC1` in metres, and can publish a camera-space XYZ point cloud with optional RGB colors through `d_PCLFrame`.
 
 ## Models and export
 
@@ -79,10 +79,10 @@ cmake --build build -j
 
 | Setting | Meaning |
 | --- | --- |
-| `RGBframeIn` | Source RGBframe containing the usual OpenCV BGR camera image. |
-| `RGBDframeOut` | Required RGBDframe receiving aligned RGB and float depth in metres. |
-| `DframeOut` | Optional RGBframe carrying the same float depth map to `_D2RGB` for the window preview. |
-| `PCLframeOut` | PCLframe required when `bPCL` or `bPCLrgb` is enabled. |
+| `d_RGBFrameIn` | Source d_RGBFrame containing the usual OpenCV BGR camera image. |
+| `d_RGBDFrameOut` | Required d_RGBDFrame receiving aligned RGB and float depth in metres. |
+| `d_RGBFrameDepthOut` | Optional d_RGBFrame carrying the same float depth map to `_D2RGB` for the window preview. |
+| `d_PCLFrameOut` | d_PCLFrame required when `bPCL` or `bPCLrgb` is enabled. |
 | `bPCL`, `bPCLrgb` | Enable cloud output; `bPCLrgb` uses source RGB colors, otherwise points are white. |
 | `vFocal` | Calibrated `[fx, fy]` in pixels, both positive. |
 | `vPrincipal` | Calibrated `[cx, cy]` in pixels. |

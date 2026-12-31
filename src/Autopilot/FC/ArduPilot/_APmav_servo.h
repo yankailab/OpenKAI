@@ -20,7 +20,7 @@ namespace kai
 		}
 	};
 
-	class _APmav_servo : public _ModuleBase
+	class _APmav_servo : public w_ModuleBase
 	{
 	public:
 		_APmav_servo();

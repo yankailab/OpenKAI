@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vBASE": [
 			"XD"
@@ -19,10 +19,10 @@
 		"class": "_OCVwindow",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": false,
-		"RGBframeIn": "XDRGB",
+		"d_RGBFrameIn": "XDRGB",
 		"/vBASE": [
 			"XD",
 			"d2g"
@@ -32,7 +32,7 @@
 		"name": "XD_400",
 		"class": "_XDynamics",
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"bON": false,
 		"bLog": true,
@@ -62,16 +62,16 @@
 		"btRGB": false,
 		"btDepth": false,
 		"bIR": false,
-		"RGBframeOut": "XD_400RGB",
+		"d_RGBFrameOut": "XD_400RGB",
 		"bPCL": true,
-		"PCLframeOut": "pcRGBD",
-		"DframeOut": "XD_400Depth"
+		"d_PCLFrameOut": "pcRGBD",
+		"d_RGBFrameDepthOut": "XD_400Depth"
 	},
 	"XD_500": {
 		"name": "XD_500",
 		"class": "_XDynamics",
 		"thread": {
-			"FPS": 1
+			"fps": 1
 		},
 		"bON": false,
 		"bLog": true,
@@ -104,15 +104,15 @@
 		"btDepth": false,
 		"bIR": false,
 		"/_SHMrgb": "SHMxdRGB",
-		"RGBframeOut": "XD_500RGB",
+		"d_RGBFrameOut": "XD_500RGB",
 		"devURI": "192.168.31.3",
-		"DframeOut": "XD_500Depth"
+		"d_RGBFrameDepthOut": "XD_500Depth"
 	},
 	"XD_1000": {
 		"name": "XD_1000",
 		"class": "_XDynamics",
 		"thread": {
-			"FPS": 1
+			"fps": 1
 		},
 		"bON": false,
 		"bLog": false,
@@ -145,15 +145,15 @@
 		"btDepth": false,
 		"bIR": false,
 		"/_SHMrgb": "SHMxdRGB",
-		"RGBframeOut": "XD_1000RGB",
+		"d_RGBFrameOut": "XD_1000RGB",
 		"devURI": "192.168.31.3",
-		"DframeOut": "XD_1000Depth"
+		"d_RGBFrameDepthOut": "XD_1000Depth"
 	},
 	"XD": {
 		"name": "XD",
 		"class": "_XDynamics",
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"bON": true,
 		"bLog": true,
@@ -183,25 +183,25 @@
 		"btRGB": false,
 		"btDepth": false,
 		"bIR": false,
-		"RGBframeOut": "XDRGB",
+		"d_RGBFrameOut": "XDRGB",
 		"bPCL": true,
-		"PCLframeOut": "pcRGBD",
-		"DframeOut": "XDDepth"
+		"d_PCLFrameOut": "pcRGBD",
+		"d_RGBFrameDepthOut": "XDDepth"
 	},
 	"d2g": {
 		"class": "_D2G",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"_RGBDbase": "XD"
+		"w_RGBDBase": "XD"
 	},
 	"pcRGBD": {
-		"class": "PCLframe",
+		"class": "d_PCLFrame",
 		"type": "dataObject",
 		"/bON": true,
 		"/thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"/nPresv": 76800,
 		"/nPresvNext": 76800
@@ -210,7 +210,7 @@
 		"class": "_ImGUIselectableOctGrid",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vWinSize": [
 			1920,
@@ -285,13 +285,13 @@
 				"matPointSize": 1
 			}
 		],
-		"/class": "_GeometryViewerBase",
+		"/class": "w_GeometryViewerBase",
 		"threadUI": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vGeometry": [
 			{
-				"PCLframeIn": "pcRGBD",
+				"d_PCLFrameIn": "pcRGBD",
 				"nP": 80000,
 				"matPointSize": 1
 			}
@@ -303,35 +303,35 @@
 	},
 	"XD_400RGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"XD_400Depth": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"XD_500RGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"XD_500Depth": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"XD_1000RGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"XD_1000Depth": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"XDRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"XDDepth": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
-	"/migration": "Legacy point storage is now a PCLframe DataObject; data objects have no worker thread. Format-only modules without a current implementation: _D2G. Their original class names and settings are preserved."
+	"/migration": "Legacy point storage is now a d_PCLFrame DataObject; data objects have no worker thread. Format-only modules without a current implementation: _D2G. Their original class names and settings are preserved."
 }

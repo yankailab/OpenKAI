@@ -14,7 +14,7 @@ namespace kai
 
     bool _CamCalib::loadConfig(void)
     {
-        IF_F(!this->_ModuleBase::loadConfig());
+        IF_F(!this->w_ModuleBase::loadConfig());
         const json &j = *m_pJ;
 
         jKv(j, "path", m_path);
@@ -26,7 +26,7 @@ namespace kai
 
     bool _CamCalib::saveConfig(bool bExport)
     {
-        IF_F(!_ModuleBase::saveConfig(false));
+        IF_F(!w_ModuleBase::saveConfig(false));
 
         json &j = *m_pJ;
         j["path"] = m_path;

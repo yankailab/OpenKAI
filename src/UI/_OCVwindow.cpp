@@ -20,7 +20,7 @@ namespace kai
 
 	bool _OCVwindow::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "bFullScreen", m_bFullScreen);
@@ -63,7 +63,7 @@ namespace kai
 
 	bool _OCVwindow::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["bFullScreen"] = m_bFullScreen;
@@ -76,17 +76,17 @@ namespace kai
 
 	bool _OCVwindow::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n;
 
-		jKv(j, "RGBframeIn", n);
-		m_pRGBin = dynamic_cast<RGBframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pRGBin, "RGBframeIn not found: " + n);
+		jKv(j, "d_RGBFrameIn", n);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + n);
 
-		jKv(j, "BBoxStreamIn", n);
-		m_pBBoxIn = dynamic_cast<BBoxStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
+		jKv(j, "d_BBoxStreamIn", n);
+		m_pBBoxin = dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 
 		return true;
 	}
@@ -101,7 +101,7 @@ namespace kai
 	{
 		NULL_F(m_pRGBin);
 
-		return _ModuleBase::check();
+		return w_ModuleBase::check();
 	}
 
 	void _OCVwindow::update(void)
@@ -122,10 +122,10 @@ namespace kai
 		m_pRGBin->get(mShow);
 		IF_(mShow.empty());
 
-		if (m_pBBoxIn)
+		if (m_pBBoxin)
 		{
 			vector<BBOX_OBJ> vBB;
-			m_pBBoxIn->get(vBB);
+			m_pBBoxin->get(vBB);
 
 			for (const BBOX_OBJ &bb : vBB)
 			{

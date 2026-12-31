@@ -8,9 +8,9 @@
 #ifndef OpenKAI_src_Sensor__BenewakeTF_H_
 #define OpenKAI_src_Sensor__BenewakeTF_H_
 
-#include "../../Base/_ModuleBase.h"
-#include "../../DataObject/PCLframe.h"
-#include "../../DataObject/BytePacketStream.h"
+#include "../../Base/w_ModuleBase.h"
+#include "../../DataObject/d_PCLFrame.h"
+#include "../../DataObject/d_BytePacketStream.h"
 
 #define BENEWAKE_BEGIN 0x59
 
@@ -40,7 +40,7 @@ namespace kai
 		}
 	};
 
-	class _BenewakeTF : public _ModuleBase
+	class _BenewakeTF : public w_ModuleBase
 	{
 	public:
 		_BenewakeTF();
@@ -66,10 +66,10 @@ namespace kai
 		}
 
 	protected:
-		PCLframe *m_pPCLout = nullptr;
+		d_PCLFrame *m_pPCLout = nullptr;
 		Vector2f m_vRange = Vector2f(0, FLT_MAX);
 
-		BytePacketStream *m_pBpStreamIn = nullptr;
+		d_BytePacketStream *m_pBpStreamin = nullptr;
 		uint64_t m_tLastBpStreamIn = 0;
 		vector<uint8_t> m_vBytesIn;
 		size_t m_iByteIn = 0;

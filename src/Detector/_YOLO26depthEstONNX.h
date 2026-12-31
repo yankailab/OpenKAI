@@ -6,9 +6,9 @@
 #ifndef OpenKAI_src_Detector__YOLO26depthEstONNX_H_
 #define OpenKAI_src_Detector__YOLO26depthEstONNX_H_
 
-#include "_DetectorBase.h"
-#include "../DataObject/RGBDframe.h"
-#include "../DataObject/PCLframe.h"
+#include "w_DetectorBase.h"
+#include "../DataObject/d_RGBDFrame.h"
+#include "../DataObject/d_PCLFrame.h"
 #include <onnxruntime_cxx_api.h>
 #include <memory>
 #include <condition_variable>
@@ -16,7 +16,7 @@
 
 namespace kai
 {
-    class _YOLO26depthEstONNX : public _DetectorBase
+    class _YOLO26depthEstONNX : public w_DetectorBase
     {
     public:
         _YOLO26depthEstONNX();
@@ -38,7 +38,7 @@ namespace kai
         void detect(void);
         void queuePointCloud(const Mat &rgb, const Mat &depth, uint64_t stamp);
         void updatePCL(void);
-        _Thread *getThread(const string &name) override;
+        w_Thread *getThread(const string &name) override;
 
     private:
         void update(void) override;
@@ -64,11 +64,11 @@ namespace kai
 
     protected:
         // Depth is aligned to the input RGB, CV_32FC1 in metres; zero is invalid.
-        RGBDframe *m_pDout = nullptr;
-        RGBframe *m_pDepthOut = nullptr; // Optional depth-only output for _D2RGB.
-        PCLframe *m_pPCLout = nullptr;
+        d_RGBDFrame *m_pDout = nullptr;
+        d_RGBFrame *m_pDepthout = nullptr; // Optional depth-only output for _D2RGB.
+        d_PCLFrame *m_pPCLout = nullptr;
 
-        _Thread *m_pTpp = nullptr;
+        w_Thread *m_pTpp = nullptr;
 
         Ort::Env m_env;
         Ort::SessionOptions m_sessionOptions;

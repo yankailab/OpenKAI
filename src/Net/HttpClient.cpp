@@ -6,10 +6,10 @@ namespace kai
 	/************************** Ahead Declare ******************************/
 	void http_requset_post_cb(struct evhttp_request *req, void *arg);
 	void http_requset_get_cb(struct evhttp_request *req, void *arg);
-	int start_url_request(struct http_request_get *http_req, int req_get_flag);
+	int start_url_request(struct HttpRequestGet *http_req, int req_get_flag);
 	void *start_http_requset(struct event_base *base, const char *url, int req_get_flag,
 							 const char *content_type, const char *data, char **image);
-	void http_request_free(struct http_request_get *http_req_get, int req_get_flag);
+	void http_request_free(struct HttpRequestGet *http_req_get, int req_get_flag);
 
 
 	HttpClient::HttpClient()
@@ -35,7 +35,7 @@ namespace kai
 	int HttpClient::get_image(const char *url, char **image, size_t &imagesize)
 	{
 		imagesize = 0;
-		struct http_request_get *http_req_get = (http_request_get *)start_http_requset(
+		struct HttpRequestGet *http_req_get = (HttpRequestGet *)start_http_requset(
 			_base,
 			url,
 			REQUEST_GET_FLAG,
@@ -55,13 +55,13 @@ namespace kai
 	int HttpClient::post_imageinfo(const char *url, const char *databuffer)
 	{
 		printf("post_imageinfo url: %s\r\n", url);
-		struct http_request_get *http_req_post = (http_request_get *)start_http_requset(_base,
+		struct HttpRequestGet *http_req_post = (HttpRequestGet *)start_http_requset(_base,
 																						url,
 																						REQUEST_POST_FLAG,
 																						HTTP_CONTENT_TYPE_URL_ENCODED,
 																						databuffer, NULL);
 		event_base_dispatch(_base);
-		http_request_free((struct http_request_get *)http_req_post, REQUEST_POST_FLAG);
+		http_request_free((struct HttpRequestGet *)http_req_post, REQUEST_POST_FLAG);
 
 		return 0;
 	}
@@ -96,7 +96,7 @@ namespace kai
 		if (req == NULL)
 			return;
 
-		struct http_request_get *http_req_post = (struct http_request_get *)arg;
+		struct HttpRequestGet *http_req_post = (struct HttpRequestGet *)arg;
 		switch (req->response_code)
 		{
 		case HTTP_OK:
@@ -126,7 +126,7 @@ namespace kai
 			struct evhttp_uri *new_uri = evhttp_uri_parse(new_location);
 			evhttp_uri_free(http_req_post->uri);
 			http_req_post->uri = new_uri;
-			start_url_request((struct http_request_get *)http_req_post, REQUEST_POST_FLAG);
+			start_url_request((struct HttpRequestGet *)http_req_post, REQUEST_POST_FLAG);
 			return;
 		}
 
@@ -141,7 +141,7 @@ namespace kai
 		if (req == NULL)
 			return;
 
-		struct http_request_get *http_req_get = (struct http_request_get *)arg;
+		struct HttpRequestGet *http_req_get = (struct HttpRequestGet *)arg;
 		switch (req->response_code)
 		{
 		case HTTP_OK:
@@ -184,7 +184,7 @@ namespace kai
 		}
 	}
 
-	int start_url_request(struct http_request_get *http_req, int req_get_flag)
+	int start_url_request(struct HttpRequestGet *http_req, int req_get_flag)
 	{
 		if (http_req->cn)
 			evhttp_connection_free(http_req->cn);
@@ -218,7 +218,7 @@ namespace kai
 			evhttp_make_request(http_req->cn, http_req->req, EVHTTP_REQ_POST,
 								path ? path : "/");
 			/** Set the post data */
-			struct http_request_get *http_req_post = (struct http_request_get *)http_req;
+			struct HttpRequestGet *http_req_post = (struct HttpRequestGet *)http_req;
 			evbuffer_add(http_req_post->req->output_buffer, http_req_post->post_data, strlen(http_req_post->post_data));
 			evhttp_add_header(http_req_post->req->output_headers, "Content-Type", http_req_post->content_type);
 		}
@@ -258,14 +258,14 @@ namespace kai
 		int len = 0;
 		if (req_get_flag == REQUEST_GET_FLAG)
 		{
-			len = sizeof(struct http_request_get);
+			len = sizeof(struct HttpRequestGet);
 		}
 		else if (req_get_flag == REQUEST_POST_FLAG)
 		{
-			len = sizeof(struct http_request_get);
+			len = sizeof(struct HttpRequestGet);
 		}
 
-		struct http_request_get *http_req_get = (http_request_get *)calloc(1, len);
+		struct HttpRequestGet *http_req_get = (HttpRequestGet *)calloc(1, len);
 		http_req_get->uri = evhttp_uri_parse(url);
 		print_uri_parts_info(http_req_get->uri);
 
@@ -273,7 +273,7 @@ namespace kai
 
 		if (req_get_flag == REQUEST_POST_FLAG)
 		{
-			struct http_request_get *http_req_post = (struct http_request_get *)http_req_get;
+			struct HttpRequestGet *http_req_post = (struct HttpRequestGet *)http_req_get;
 			if (content_type == NULL)
 			{
 				content_type = HTTP_CONTENT_TYPE_URL_ENCODED;
@@ -294,7 +294,7 @@ namespace kai
 		return http_req_get;
 	}
 
-	void http_request_free(struct http_request_get *http_req_get, int req_get_flag)
+	void http_request_free(struct HttpRequestGet *http_req_get, int req_get_flag)
 	{
 		if (http_req_get->cn != NULL)
 			evhttp_connection_free(http_req_get->cn);
@@ -307,7 +307,7 @@ namespace kai
 		}
 		else if (req_get_flag == REQUEST_POST_FLAG)
 		{
-			struct http_request_get *http_req_post = (struct http_request_get *)http_req_get;
+			struct HttpRequestGet *http_req_post = (struct HttpRequestGet *)http_req_get;
 			if (http_req_post->content_type)
 			{
 				free(http_req_post->content_type);
@@ -326,7 +326,7 @@ namespace kai
 	void *start_http_requset(struct event_base *base, const char *url, int req_get_flag,
 							 const char *content_type, const char *data, char **image)
 	{
-		struct http_request_get *http_req_get = (http_request_get *)http_request_new(base, url, req_get_flag, content_type, data);
+		struct HttpRequestGet *http_req_get = (HttpRequestGet *)http_request_new(base, url, req_get_flag, content_type, data);
 		http_req_get->image = image;
 		start_url_request(http_req_get, req_get_flag);
 

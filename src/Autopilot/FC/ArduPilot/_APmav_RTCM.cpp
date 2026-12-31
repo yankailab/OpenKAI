@@ -28,14 +28,14 @@ namespace kai
 
 	bool _APmav_RTCM::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ProtocolBase::link(pM));	// RTCM input is byte packets; output is queued as MAVLink messages.
+		IF_F(!this->w_ProtocolBase::link(pM));	// RTCM input is byte packets; output is queued as MAVLink messages.
 		const json &j = *m_pJ;
 
 		string n = "";
-		jKv(j, "MavlinkStream", n);
-		m_pMavStream = dynamic_cast<MavlinkStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		NULL_F(m_pMavStream);
-		NULL_F(m_pBpStreamIn);
+		jKv(j, "d_MavlinkStreamOut", n);
+		m_pMavStreamout = dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		NULL_F(m_pMavStreamout);
+		NULL_F(m_pBpStreamin);
 
 		return true;
 	}
@@ -50,10 +50,10 @@ namespace kai
 
 	bool _APmav_RTCM::check(void)
 	{
-		NULL_F(m_pMavStream);
-		NULL_F(m_pBpStreamIn);
+		NULL_F(m_pMavStreamout);
+		NULL_F(m_pBpStreamin);
 
-		return this->_ProtocolBase::check();
+		return this->w_ProtocolBase::check();
 	}
 
 	void _APmav_RTCM::updateW(void)
@@ -103,7 +103,7 @@ namespace kai
 				D.flags |= 1 | (iFrag << 1);
 			D.len = std::min<size_t>(GPS_DATA_FRAG_N, pM->m_nB - iB);
 			memcpy(D.data, pM->m_pB + iB, D.len);
-			m_pMavStream->add<MavGpsRTCMdata>(D);
+			m_pMavStreamout->add<MavGpsRTCMData>(D);
 			iB += D.len;
 			++iFrag;
 
@@ -119,7 +119,7 @@ namespace kai
 			{
 				mavlink_gps_rtcm_data_t D{};
 				D.flags = (m_iSeq << 3) | (iFrag << 1) | 1;
-				m_pMavStream->add<MavGpsRTCMdata>(D);
+				m_pMavStreamout->add<MavGpsRTCMData>(D);
 			}
 			m_iSeq = (m_iSeq + 1) & 0x1F;
 		}

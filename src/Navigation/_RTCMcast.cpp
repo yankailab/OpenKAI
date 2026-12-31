@@ -20,11 +20,11 @@ namespace kai
 
 	bool _RTCMcast::loadConfig(void)
 	{
-		IF_F(!this->_ProtocolBase::loadConfig());
+		IF_F(!this->w_ProtocolBase::loadConfig());
 		const json &j = *m_pJ;
 
 		m_vMsg.clear();
-		const json *pJM = jK(j, "RTCMmsg");
+		const json *pJM = jK(j, "rtcmMsg");
 		IF__(!pJM || !pJM->is_object(), true);
 		const json &jM = *pJM;
 
@@ -41,7 +41,7 @@ namespace kai
 			RTCM_MSG m;
 			m.m_configKey = it.key();
 			m.init(sec2nsec(ieSendSec), sec2nsec(tOutSec));
-			jKv(Ji, "ID", m.m_msgID);
+			jKv(Ji, "id", m.m_msgID);
 			jKv(Ji, "bSendOnceOnly", m.m_bSendOnceOnly);
 
 			m_vMsg.push_back(m);
@@ -52,10 +52,10 @@ namespace kai
 
 	bool _RTCMcast::saveConfig(bool bExport)
 	{
-		IF_F(!_ProtocolBase::saveConfig(false));
+		IF_F(!w_ProtocolBase::saveConfig(false));
 
 		json &j = *m_pJ;
-		json &rtcmMsg = j["RTCMmsg"];
+		json &rtcmMsg = j["rtcmMsg"];
 		if (!rtcmMsg.is_object())
 		{
 			rtcmMsg = json::object();
@@ -78,7 +78,7 @@ namespace kai
 			}
 			value["ieSendSec"] = static_cast<double>(entry.m_ieSend.m_tInterval) / NSEC_SEC;
 			value["tOutSec"] = static_cast<double>(entry.m_tOutRecv.m_tOut) / NSEC_SEC;
-			value["ID"] = entry.m_msgID;
+			value["id"] = entry.m_msgID;
 			value["bSendOnceOnly"] = entry.m_bSendOnceOnly;
 		}
 
@@ -88,9 +88,9 @@ namespace kai
 
 	bool _RTCMcast::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ProtocolBase::link(pM));
-		NULL_F(m_pBpStreamIn);
-		NULL_F(m_pBpStreamOut);
+		IF_F(!this->w_ProtocolBase::link(pM));
+		NULL_F(m_pBpStreamin);
+		NULL_F(m_pBpStreamout);
 
 		return true;
 	}
@@ -105,10 +105,10 @@ namespace kai
 
 	bool _RTCMcast::check(void)
 	{
-		NULL_F(m_pBpStreamIn);
-		NULL_F(m_pBpStreamOut);
+		NULL_F(m_pBpStreamin);
+		NULL_F(m_pBpStreamout);
 
-		return this->_ProtocolBase::check();
+		return this->w_ProtocolBase::check();
 	}
 
 	void _RTCMcast::updateW(void)
@@ -136,7 +136,7 @@ namespace kai
 
 			if (pM->m_tLastSent != tLr)
 			{
-				m_pBpStreamOut->add({{vector<uint8_t>(pM->m_pB, pM->m_pB + pM->m_nB), getTns()}});
+				m_pBpStreamout->add({{vector<uint8_t>(pM->m_pB, pM->m_pB + pM->m_nB), getTns()}});
 
 				pM->m_tLastSent = tLr;
 				pM->m_ieSend.reset(tNow);
@@ -147,7 +147,7 @@ namespace kai
 
 			IF_CONT(pM->m_tOutRecv.bTout(tNow));
 			IF_CONT(!pM->m_ieSend.update(tNow, false));
-			m_pBpStreamOut->add({{vector<uint8_t>(pM->m_pB, pM->m_pB + pM->m_nB), getTns()}});
+			m_pBpStreamout->add({{vector<uint8_t>(pM->m_pB, pM->m_pB + pM->m_nB), getTns()}});
 
 			pM->m_tLastSent = tLr;
 			pM->m_ieSend.reset(tNow);
@@ -219,7 +219,7 @@ namespace kai
 	void _RTCMcast::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ProtocolBase::console(pConsole);
+		this->w_ProtocolBase::console(pConsole);
 
 		uint64_t tNow = getTns();
 

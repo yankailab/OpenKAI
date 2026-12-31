@@ -1,4 +1,4 @@
-#include "../../src/IO/_IObase.h"
+#include "../../src/IO/w_IOBase.h"
 
 // Keep single-pass checks alongside tests that start both transport workers.
 #define private public
@@ -16,7 +16,7 @@ namespace
 {
 	using namespace kai;
 
-	class FailingThread : public _Thread
+	class FailingThread : public w_Thread
 	{
 	public:
 		bool startThread(void *(*pStart)(void *), void *pArg) override
@@ -27,14 +27,14 @@ namespace
 		}
 	};
 
-	class LifecycleHarness : public _IObase
+	class LifecycleHarness : public w_IOBase
 	{
 	public:
-		using _IObase::getThread;
+		using w_IOBase::getThread;
 
 		void failWorker(bool bRead)
 		{
-			_Thread *&pThread = bRead ? m_pTr : m_pT;
+			w_Thread *&pThread = bRead ? m_pTr : m_pT;
 			delete pThread;
 			pThread = new FailingThread();
 			pThread->setName(bRead ? "threadR" : "thread");
@@ -127,11 +127,11 @@ namespace
 			m_port = port;
 		}
 
-		void attach(int fd, BytePacketStream *pIn, BytePacketStream *pOut)
+		void attach(int fd, d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout)
 		{
 			m_socket = fd;
-			m_pBpStreamIn = pIn;
-			m_pBpStreamOut = pOut;
+			m_pBpStreamin = pStreamin;
+			m_pBpStreamout = pStreamout;
 			m_ioStatus = io_opened;
 		}
 
@@ -146,11 +146,11 @@ namespace
 	public:
 		void configurePort(uint16_t port) { m_portLocal = port; }
 
-		void attach(int fd, BytePacketStream *pIn, BytePacketStream *pOut)
+		void attach(int fd, d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout)
 		{
 			m_socket = fd;
-			m_pBpStreamIn = pIn;
-			m_pBpStreamOut = pOut;
+			m_pBpStreamin = pStreamin;
+			m_pBpStreamout = pStreamout;
 			m_ioStatus = io_opened;
 		}
 
@@ -163,11 +163,11 @@ namespace
 	class SerialTransportHarness : public DuplexTransportHarness<_SerialPort>
 	{
 	public:
-		void attach(const string &port, BytePacketStream *pIn, BytePacketStream *pOut)
+		void attach(const string &port, d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout)
 		{
 			m_port = port;
-			m_pBpStreamIn = pIn;
-			m_pBpStreamOut = pOut;
+			m_pBpStreamin = pStreamin;
+			m_pBpStreamout = pStreamout;
 		}
 
 		bool hasPartialWrite(void)
@@ -187,17 +187,17 @@ namespace
 	void configureWorkers(Transport &transport, JsonCfg &cfg, const string &className)
 	{
 		cfg.setJson({{"class", className}, {"name", "duplex-test"},
-					 {"thread", {{"FPS", 250}}}, {"threadR", {{"FPS", 500}}}});
+					 {"thread", {{"fps", 250}}}, {"threadR", {{"fps", 500}}}});
 		transport.setConfig(&cfg, cfg.getJson());
 		assert(transport.loadConfig());
-		_Thread *pWrite = transport.getThread("thread");
-		_Thread *pRead = transport.getThread("threadR");
+		w_Thread *pWrite = transport.getThread("thread");
+		w_Thread *pRead = transport.getThread("threadR");
 		assert(pWrite && pRead && pWrite != pRead);
 		assert(pWrite->getTargetFPS() == 250);
 		assert(pRead->getTargetFPS() == 500);
 		assert(transport.saveConfig(false));
-		assert((*cfg.getJson())["thread"]["FPS"] == 250);
-		assert((*cfg.getJson())["threadR"]["FPS"] == 500);
+		assert((*cfg.getJson())["thread"]["fps"] == 250);
+		assert((*cfg.getJson())["threadR"]["fps"] == 500);
 	}
 
 	vector<uint8_t> payload(size_t n)
@@ -221,7 +221,7 @@ namespace
 		assert(n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK));
 	}
 
-	vector<uint8_t> streamBytes(BytePacketStream &stream)
+	vector<uint8_t> streamBytes(d_BytePacketStream &stream)
 	{
 		vector<BYTE_PACKET> packets;
 		stream.get(packets);
@@ -246,7 +246,7 @@ namespace
 		return fd;
 	}
 
-	void waitStreamBytes(BytePacketStream &stream, const vector<uint8_t> &expected)
+	void waitStreamBytes(d_BytePacketStream &stream, const vector<uint8_t> &expected)
 	{
 		uint64_t deadline = getTns() + 2 * NSEC_SEC;
 		while (streamBytes(stream) != expected && getTns() < deadline)
@@ -282,7 +282,7 @@ namespace
 
 	template <class Transport>
 	void exerciseDuplexWorkers(Transport &transport, int peerFd,
-							   BytePacketStream &in, BytePacketStream &out, bool bBackpressure)
+							   d_BytePacketStream &in, d_BytePacketStream &out, bool bBackpressure)
 	{
 		assert(transport.start());
 		transport.waitPasses(true, 0);
@@ -348,7 +348,7 @@ namespace
 
 	template <class Transport>
 	void exerciseSingleDirection(Transport &transport, int peerFd,
-								 BytePacketStream &stream, bool bRead)
+								 d_BytePacketStream &stream, bool bRead)
 	{
 		assert(transport.start());
 		assert(transport.getThread("thread")->bRun());
@@ -372,15 +372,15 @@ namespace
 	void testThreadConfigurationAndStartup(void)
 	{
 		JsonCfg cfg;
-		cfg.setJson({{"class", "_IObase"}, {"name", "legacy-thread-test"},
-					 {"thread", {{"FPS", 77}}}});
+		cfg.setJson({{"class", "w_IOBase"}, {"name", "legacy-thread-test"},
+					 {"thread", {{"fps", 77}}}});
 		LifecycleHarness transport;
 		transport.setConfig(&cfg, cfg.getJson());
 		assert(transport.loadConfig());
 		assert(transport.getThread("thread")->getTargetFPS() == 77);
 		assert(transport.getThread("threadR")->getTargetFPS() == 77);
 		assert(transport.saveConfig(false));
-		assert((*cfg.getJson())["threadR"]["FPS"] == 77);
+		assert((*cfg.getJson())["threadR"]["fps"] == 77);
 
 		for (bool bRead : {false, true})
 		{
@@ -403,8 +403,8 @@ namespace
 			int nSendBuf = 4096;
 			assert(::setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &nSendBuf, sizeof(nSendBuf)) == 0);
 			JsonCfg cfg;
-			BytePacketStream in;
-			BytePacketStream out;
+			d_BytePacketStream in;
+			d_BytePacketStream out;
 			TCPTransportHarness transport;
 			configureWorkers(transport, cfg, "_TCPclient");
 			transport.attach(sockets[0], mode == 2 ? nullptr : &in, mode == 1 ? nullptr : &out);
@@ -430,8 +430,8 @@ namespace
 			int peerFd = boundDatagram(peer);
 			assert(::connect(peerFd, reinterpret_cast<sockaddr *>(&local), sizeof(local)) == 0);
 			JsonCfg cfg;
-			BytePacketStream in;
-			BytePacketStream out;
+			d_BytePacketStream in;
+			d_BytePacketStream out;
 			UDPTransportHarness transport;
 			configureWorkers(transport, cfg, "_UDP");
 			transport.attach(fd, mode == 2 ? nullptr : &in, mode == 1 ? nullptr : &out);
@@ -478,7 +478,7 @@ namespace
 		sockaddr_in local;
 		int occupied = boundDatagram(local);
 		JsonCfg cfg;
-		BytePacketStream out;
+		d_BytePacketStream out;
 		UDPTransportHarness transport;
 		configureWorkers(transport, cfg, "_UDP");
 		transport.attach(-1, nullptr, &out);
@@ -511,7 +511,7 @@ namespace
 		assert(::getsockname(listener, reinterpret_cast<sockaddr *>(&address), &size) == 0);
 
 		JsonCfg cfg;
-		BytePacketStream out;
+		d_BytePacketStream out;
 		TCPTransportHarness transport;
 		configureWorkers(transport, cfg, "_TCPclient");
 		transport.attach(-1, nullptr, &out);
@@ -580,8 +580,8 @@ namespace
 			char *pSlave = ::ptsname(master);
 			assert(pSlave);
 			JsonCfg cfg;
-			BytePacketStream in;
-			BytePacketStream out;
+			d_BytePacketStream in;
+			d_BytePacketStream out;
 			SerialTransportHarness transport;
 			configureWorkers(transport, cfg, "_SerialPort");
 			transport.attach(pSlave, mode == 2 ? nullptr : &in, mode == 1 ? nullptr : &out);
@@ -604,8 +604,8 @@ namespace
 		assert(::socketpair(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK, 0, sockets) == 0);
 		int nSendBuf = 4096;
 		assert(::setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &nSendBuf, sizeof(nSendBuf)) == 0);
-		BytePacketStream in;
-		BytePacketStream out;
+		d_BytePacketStream in;
+		d_BytePacketStream out;
 		TCPTransportHarness transport;
 		transport.attach(sockets[0], &in, &out);
 
@@ -651,7 +651,7 @@ namespace
 		assert(::getsockname(listener, reinterpret_cast<sockaddr *>(&address), &size) == 0);
 		assert(::listen(listener, 1) == 0);
 
-		BytePacketStream out;
+		d_BytePacketStream out;
 		TCPTransportHarness transport;
 		transport.attach(-1, nullptr, &out);
 		transport.setIOstatus(io_closed);
@@ -697,8 +697,8 @@ namespace
 		sockaddr_in peer;
 		int fd = boundDatagram(local);
 		int peerFd = boundDatagram(peer);
-		BytePacketStream in;
-		BytePacketStream out;
+		d_BytePacketStream in;
+		d_BytePacketStream out;
 		UDPTransportHarness transport;
 		transport.attach(fd, &in, &out);
 
@@ -738,8 +738,8 @@ namespace
 		assert(::unlockpt(master) == 0);
 		char *pSlave = ::ptsname(master);
 		assert(pSlave);
-		BytePacketStream in;
-		BytePacketStream out;
+		d_BytePacketStream in;
+		d_BytePacketStream out;
 		SerialTransportHarness transport;
 		transport.attach(pSlave, &in, &out);
 		assert(transport.open());

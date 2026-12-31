@@ -22,7 +22,7 @@ namespace kai
 
 	bool _UDP::loadConfig(void)
 	{
-		IF_F(!this->_IObase::loadConfig());
+		IF_F(!this->w_IOBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "addrRemote", m_addrRemote);
@@ -36,7 +36,7 @@ namespace kai
 
 	bool _UDP::saveConfig(bool bExport)
 	{
-		IF_F(!_IObase::saveConfig(false));
+		IF_F(!w_IOBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["addrRemote"] = m_addrRemote;
@@ -108,12 +108,12 @@ namespace kai
 			::close(m_socket);
 			m_socket = -1;
 		}
-		_IObase::close();
+		w_IOBase::close();
 	}
 
 	void _UDP::readPackets(void)
 	{
-		NULL_(m_pBpStreamOut);
+		NULL_(m_pBpStreamout);
 
 		// A datagram remains one packet, including payloads larger than 512 bytes.
 		uint8_t pB[65536];
@@ -143,7 +143,7 @@ namespace kai
 
 			if (nR >= 0)
 			{
-				m_pBpStreamOut->add({{vector<uint8_t>(pB, pB + nR), getTns()}});
+				m_pBpStreamout->add({{vector<uint8_t>(pB, pB + nR), getTns()}});
 				LOG_I("Received " + i2str(nR) + " bytes from ip:" + string(inet_ntoa(sender.sin_addr)) + ", port:" + i2str(ntohs(sender.sin_port)));
 				continue;
 			}
@@ -162,10 +162,10 @@ namespace kai
 
 	void _UDP::writePackets(void)
 	{
-		NULL_(m_pBpStreamIn);
+		NULL_(m_pBpStreamin);
 
 		vector<BYTE_PACKET> vBp;
-		m_pBpStreamIn->get(vBp, m_tLastBpStreamIn);
+		m_pBpStreamin->get(vBp, m_tLastBpStreamIn);
 		for (const BYTE_PACKET &bp : vBp)
 		{
 			if (m_pT && !m_pT->bRun())
@@ -215,7 +215,7 @@ namespace kai
 	void _UDP::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_IObase::console(pConsole);
+		this->w_IOBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
 		pC->addMsg("PortLocal:" + i2str(m_portLocal));

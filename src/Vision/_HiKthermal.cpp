@@ -21,26 +21,26 @@ namespace kai
 
 	bool _HiKthermal::loadConfig(void)
 	{
-		IF_F(!_RGBbase::loadConfig());
+		IF_F(!w_RGBBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "streamType", m_streamType);
 		jKv(j, "vendorID", m_vendorID);
 		jKv(j, "productID", m_productID);
-		jKv(j, "SN", m_SN);
+		jKv(j, "sn", m_SN);
 
 		return true;
 	}
 
 	bool _HiKthermal::saveConfig(bool bExport)
 	{
-		IF_F(!_RGBbase::saveConfig(false));
+		IF_F(!w_RGBBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["streamType"] = m_streamType;
 		j["vendorID"] = m_vendorID;
 		j["productID"] = m_productID;
-		j["SN"] = m_SN;
+		j["sn"] = m_SN;
 
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -71,7 +71,7 @@ namespace kai
 
 	void _HiKthermal::close(void)
 	{
-		this->_RGBbase::close();
+		this->w_RGBBase::close();
 
 		UVCstreamClose();
 		UVCclose();

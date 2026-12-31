@@ -10,7 +10,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"modbus",
@@ -23,7 +23,7 @@
 		"bON": true,
 		"bLog": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"modbusType": "RTU",
 		"rtuPort": "/dev/ttyACM3",
@@ -38,7 +38,7 @@
 		"bON": true,
 		"bLog": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"_Modbus": "modbus",
 
@@ -53,7 +53,7 @@
 		"bfClearAlarm": 0,
 		"bfMove": 0,
 
-		"ID": 0,
+		"id": 0,
 		"pOrigin": 0,
 		"pTarget": 1000,
 		"pErr": 10,

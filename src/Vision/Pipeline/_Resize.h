@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__Resize_H_
 #define OpenKAI_src_Vision__Resize_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
 
-	class _Resize : public _RGBbase
+	class _Resize : public w_RGBBase
 	{
 	public:
 		_Resize();
@@ -34,7 +34,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 	};
 
 }

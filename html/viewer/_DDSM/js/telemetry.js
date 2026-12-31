@@ -128,7 +128,7 @@ function showFeedback(status, config) {
   $('#rx').classList.toggle('active', !!state);
   $('#motor').classList.toggle('online', !!state);
   $('#motor').textContent = !status ? 'No motor connected' : status.findingID ? 'Finding motor…' :
-    'ID ' + status.ID + (state ? ' · ' + state.ageMs + ' ms ago' : ' · No feedback');
+    'ID ' + status.id + (state ? ' · ' + state.ageMs + ' ms ago' : ' · No feedback');
   $('#position').textContent = state ? (state.p * scale.p).toFixed(1) + '°' : '—';
   $('#current').textContent = state ? (state.c * scale.c).toFixed(3) + ' A' : '—';
   $('#temperature').textContent = state && state.temperature >= 0 ? state.temperature + ' °C' : '—';

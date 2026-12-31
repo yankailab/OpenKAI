@@ -16,14 +16,14 @@
 #include "../Universe/_TransformRigid.h"
 
 #ifdef WITH_UNIVERSE
-#include "../Universe/Grid/_OctreeGridBase.h"
+#include "../Universe/Grid/w_OctreeGridBase.h"
 #include "../Universe/Grid/_OctreeGridPCL.h"
 #include "../Universe/Grid/_SelectableOctGridPCL.h"
 #include "../Universe/Geometry/PointCloud/_PCLfile.h"
 #include "../Universe/Geometry/PointCloud/Pipeline/_PCmerge.h"
 #include "../Universe/Geometry/PointCloud/Pipeline/_PCsend.h"
 #include "../Universe/Geometry/PointCloud/Pipeline/_PCrecv.h"
-#include "../Universe/Geometry/_GeometryViewerBase.h"
+#include "../Universe/Geometry/w_GeometryViewerBase.h"
 #include "../UI/Viewer/Web/_WebSelectableOctGrid.h"
 #include "../UI/Viewer/Web/_WebGeometry.h"
 #ifdef USE_MAVLINK
@@ -66,7 +66,7 @@
 #endif
 
 #ifdef WITH_AUTOPILOT
-#include "../Autopilot/_AutopilotBase.h"
+#include "../Autopilot/w_AutopilotBase.h"
 #include "../Autopilot/Ground/_ApDrive.h"
 #endif
 
@@ -97,7 +97,7 @@
 
 #ifdef WITH_COMPUTE
 #ifdef USE_OPENCL
-#include "../Compute/OpenCL/clBase.h"
+#include "../Compute/OpenCL/ClBase.h"
 #endif
 #endif
 
@@ -146,7 +146,7 @@
 #endif
 
 #if defined(WITH_SLAM)
-#include "../SLAM/_SLAMbase.h"
+#include "../SLAM/w_SLAMBase.h"
 #if defined(USE_GLIM)
 #include "../SLAM/_GLIM.h"
 #if defined(WITH_UNIVERSE)
@@ -163,13 +163,13 @@
 #ifdef WITH_PROTOCOL
 #include "../Protocol/_USR_CANET.h"
 #include "../Protocol/_SocketCAN.h"
-#include "../Protocol/_JSONbase.h"
+#include "../Protocol/w_JSONBase.h"
 #include "../Protocol/_JSONcmd.h"
 #ifdef USE_MAVLINK
 #include "../Protocol/_Mavlink.h"
 #endif
 #include "../Protocol/_PWMio.h"
-#include "../Protocol/_ProtocolBase.h"
+#include "../Protocol/w_ProtocolBase.h"
 #include "../Protocol/_SBus.h"
 #include "../Protocol/_Xbee.h"
 #endif
@@ -202,7 +202,7 @@
 #endif // sensor
 
 #ifdef WITH_SWARM
-#include "../Swarm/_SwarmBase.h"
+#include "../Swarm/w_SwarmBase.h"
 #include "../Swarm/_SwarmCtrl.h"
 #endif
 
@@ -273,11 +273,11 @@ namespace kai
 	public:
 		Modules();
 		virtual ~Modules();
-		_ModuleBase *createInstance(const string &name);
+		w_ModuleBase *createInstance(const string &name);
 
 	private:
 		template <typename T>
-		_ModuleBase *createInst(void);
+		w_ModuleBase *createInst(void);
 	};
 
 }

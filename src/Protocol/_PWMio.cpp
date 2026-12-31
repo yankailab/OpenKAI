@@ -12,7 +12,7 @@ namespace kai
 
 	bool _PWMio::loadConfig(void)
 	{
-		IF_F(!this->_ProtocolBase::loadConfig());
+		IF_F(!this->w_ProtocolBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "nCr", m_nCr);
@@ -32,7 +32,7 @@ namespace kai
 
 	bool _PWMio::saveConfig(bool bExport)
 	{
-		IF_F(!_ProtocolBase::saveConfig(false));
+		IF_F(!w_ProtocolBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["nCr"] = m_nCr;
@@ -82,8 +82,8 @@ namespace kai
 			pB[j++] = ((uint8_t)((v >> 8) & 0xFF));
 		}
 
-		NULL_(m_pBpStreamOut);
-		m_pBpStreamOut->add({{vector<uint8_t>(pB, pB + PB_N_HDR + m_nCw * 2), getTns()}});
+		NULL_(m_pBpStreamout);
+		m_pBpStreamout->add({{vector<uint8_t>(pB, pB + PB_N_HDR + m_nCw * 2), getTns()}});
 	}
 
 	void _PWMio::updateR(void)
@@ -140,12 +140,12 @@ namespace kai
 	void _PWMio::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ProtocolBase::console(pConsole);
+		this->w_ProtocolBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
 		if (!check())
 		{
-			pC->addMsg("BytePacketStream unavailable", 1);
+			pC->addMsg("d_BytePacketStream unavailable", 1);
 			return;
 		}
 

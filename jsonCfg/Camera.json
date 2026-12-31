@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"cam",
@@ -23,31 +23,31 @@
 		"class": "_OCVwindow",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": false,
 		"/gstOutput": "appsrc ! v4l2convert ! fbdevsink",
-		"RGBframeIn": "camRGB"
+		"d_RGBFrameIn": "camRGB"
 	},
 
 	"cam": {
 		"class": "_Camera",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"deviceID": 0,
 		"vSizeRGB": [
 			640,
 			480
 		],
-		"RGBframeOut": "camRGB"
+		"d_RGBFrameOut": "camRGB"
 	},
 	"gst": {
 		"class": "_GStreamer",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"/1pipeline": "rpicamsrc bitrate=1000000 preview=0 rotation=180 ! video/x-raw,width=1280,height=720,framerate=30/1 ! tee name=t t. ! queue ! videoconvert ! appsink t. ! queue ! videoconvert ! omxh264enc ! queue ! rtph264pay mtu=1400 config-interval=1 pt=96 ! udpsink host=224.1.1.1 port=5678 auto-multicast=true",
 		"/2pipeline": "nvarguscamsrc ! video/x-raw(memory:NVMM), width=1920, height=1080, format=(string)NV12, framerate=(fraction)30/1 ! nvvidconv flip-method=0 ! video/x-raw, width=(int)1920, height=(int)1080, format=(string)BGRx ! videoconvert ! video/x-raw, format=(string)BGR ! appsink",
@@ -59,33 +59,33 @@
 		"/8pipeline": "videotestsrc ! x264enc ! rtph264pay ! queue ! rtph264depay ! queue ! avdec_h264 ! videoconvert ! video/x-raw, format=BGR ! appsink",
 		"/9pipeline": "videotestsrc ! video/x-raw, width=1280, height=720 ! x264enc ! rtph264pay ! queue ! rtph264depay ! queue ! avdec_h264 ! video/x-raw, width=1280, height=720 ! videoconvert ! appsink",
 		"/10pipeline": "videotestsrc ! video/x-raw, width=1280, height=720, format=I420 ! x264enc ! rtph264pay ! queue ! rtph264depay ! queue ! avdec_h264 ! video/x-raw, width=1280, height=720, format=I420 ! videoconvert ! appsink",
-		"RGBframeOut": "gstRGB"
+		"d_RGBFrameOut": "gstRGB"
 	},
 	"videoFile": {
 		"class": "_VideoFile",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"videoFile": "/home/kai/Videos/sz.ts",
 		"vSizeRGB": [
 			1280,
 			720
 		],
-		"RGBframeOut": "videoFileRGB"
+		"d_RGBFrameOut": "videoFileRGB"
 	},
 	"imgFile": {
 		"class": "_ImgFile",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"file": "/home/kai/Pictures/test.jpg",
 		"vSizeRGB": [
 			1280,
 			720
 		],
-		"RGBframeOut": "imgFileRGB"
+		"d_RGBFrameOut": "imgFileRGB"
 	},
 
 	
@@ -93,18 +93,18 @@
 		"class": "_Contrast",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"alpha": 2.5,
 		"beta": 0.0,
-		"RGBframeOut": "contrastRGB",
-		"RGBframeIn": "camRGB"
+		"d_RGBFrameOut": "contrastRGB",
+		"d_RGBFrameIn": "camRGB"
 	},
 	"crop": {
 		"class": "_Crop",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vRoi": [
 			0,
@@ -112,50 +112,50 @@
 			1280,
 			720
 		],
-		"RGBframeOut": "cropRGB",
-		"RGBframeIn": "camRGB"
+		"d_RGBFrameOut": "cropRGB",
+		"d_RGBFrameIn": "camRGB"
 	},
 	"resize": {
 		"class": "_Resize",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vSizeRGB": [
 			640,
 			512
 		],
-		"RGBframeOut": "resizeRGB",
-		"RGBframeIn": "camRGB"
+		"d_RGBFrameOut": "resizeRGB",
+		"d_RGBFrameIn": "camRGB"
 	},
 
 	
 	"camRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"gstRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"videoFileRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"imgFileRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"contrastRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"cropRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"resizeRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	}
 }

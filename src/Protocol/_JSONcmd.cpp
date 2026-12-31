@@ -21,7 +21,7 @@ namespace kai
 
 	bool _JSONcmd::loadConfig(void)
 	{
-		IF_F(!this->_JSONbase::loadConfig());
+		IF_F(!this->w_JSONBase::loadConfig());
 
 		// jKv(j, "dirSave", m_dirSave);
 
@@ -30,7 +30,7 @@ namespace kai
 
 	bool _JSONcmd::saveConfig(bool bExport)
 	{
-		IF_F(!_JSONbase::saveConfig(false));
+		IF_F(!w_JSONBase::saveConfig(false));
 
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -38,7 +38,7 @@ namespace kai
 
 	bool _JSONcmd::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_JSONbase::link(pM));
+		IF_F(!this->w_JSONBase::link(pM));
 		const json &j = *m_pJ;
 
 		vector<string> vB;
@@ -46,7 +46,7 @@ namespace kai
 		m_vpB.clear();
 		for (string n : vB)
 		{
-			BASE *pB = (BASE *)(pM->findModule(n));
+			Base *pB = (Base *)(pM->findModule(n));
 			IF_CONT(!pB);
 
 			m_vpB.push_back(pB);
@@ -82,7 +82,7 @@ namespace kai
 
 	bool _JSONcmd::check(void)
 	{
-		return this->_JSONbase::check();
+		return this->w_JSONBase::check();
 	}
 
 	void _JSONcmd::update(void)
@@ -148,15 +148,15 @@ namespace kai
 		string m;
 		IF_(!jKv(j, "module", m));
 
-		BASE *pB = findModule(m);
+		Base *pB = findModule(m);
 		NULL_(pB);
 
 		pB->jsonCmd(j, (void*)this);
 	}
 
-	BASE *_JSONcmd::findModule(const string &n)
+	Base *_JSONcmd::findModule(const string &n)
 	{
-		for (BASE *pB : m_vpB)
+		for (Base *pB : m_vpB)
 		{
 			IF_CONT(n != pB->getName());
 
@@ -169,7 +169,7 @@ namespace kai
 	void _JSONcmd::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_JSONbase::console(pConsole);
+		this->w_JSONBase::console(pConsole);
 
 		if (m_pTr)
 			m_pTr->console(pConsole);

@@ -22,14 +22,14 @@ namespace kai
 
 	bool _SingleTracker::loadConfig(void)
 	{
-		IF_F(!this->_TrackerBase::loadConfig());
+		IF_F(!this->w_TrackerBase::loadConfig());
 
 		return true;
 	}
 
 	bool _SingleTracker::saveConfig(bool bExport)
 	{
-		IF_F(!_TrackerBase::saveConfig(false));
+		IF_F(!w_TrackerBase::saveConfig(false));
 
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();

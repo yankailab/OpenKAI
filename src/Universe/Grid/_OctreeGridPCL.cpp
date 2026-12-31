@@ -149,7 +149,7 @@ namespace kai
 
 	bool _OctreeGridPCL::loadConfig(void)
 	{
-		IF_F(!this->_OctreeGridBase::loadConfig());
+		IF_F(!this->w_OctreeGridBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "dTexpireCell", m_dTexpireCell);
@@ -158,7 +158,7 @@ namespace kai
 		jKv(j, "nWfilAvr", m_nWfilAvr);
 		m_nWfilMed = std::max(1, m_nWfilMed);
 		m_nWfilAvr = std::max(1, m_nWfilAvr);
-		jKv(j, "vPCLframesIn", m_vPCLframesIn);
+		jKv(j, "d_PCLFrameVectorIn", m_vPCLframesIn);
 
 		m_vSelectedCells.clear();
 		const json *ids = jK(j, "vSelectedCells");
@@ -199,14 +199,14 @@ namespace kai
 
 	bool _OctreeGridPCL::saveConfigLocked(bool bExport)
 	{
-		IF_F(!_OctreeGridBase::saveConfig(false));
+		IF_F(!w_OctreeGridBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["dTexpireCell"] = m_dTexpireCell;
 		j["dTexpirePCL"] = m_dTexpirePCL;
 		j["nWfilMed"] = m_nWfilMed;
 		j["nWfilAvr"] = m_nWfilAvr;
-		j["vPCLframesIn"] = m_vPCLframesIn;
+		j["d_PCLFrameVectorIn"] = m_vPCLframesIn;
 		j["vSelectedCells"] = selectedCellIDsJSON();
 		j.erase("nP");
 		j.erase("vGeometryBase");
@@ -217,13 +217,13 @@ namespace kai
 
 	bool _OctreeGridPCL::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_OctreeGridBase::link(pM));
+		IF_F(!this->w_OctreeGridBase::link(pM));
 		m_vPointInputs.clear();
 		m_vPointInputs.reserve(m_vPCLframesIn.size());
 		for (const string &name : m_vPCLframesIn)
 		{
-			auto *pFramein = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-			IF_Le_F(!pFramein, "Grid input is not a PCLframe: " + name);
+			auto *pFramein = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+			IF_Le_F(!pFramein, "Grid input is not a d_PCLFrame: " + name);
 
 			m_vPointInputs.push_back({pFramein, 0});
 		}
@@ -239,7 +239,7 @@ namespace kai
 
 	bool _OctreeGridPCL::check(void)
 	{
-		return this->_OctreeGridBase::check();
+		return this->w_OctreeGridBase::check();
 	}
 
 	void _OctreeGridPCL::update(void)
@@ -349,12 +349,12 @@ namespace kai
 
 	OCTGRID_CELL<OCTGRID_CELL_PCL> *_OctreeGridPCL::getCell(const Vector3f &vP, int nMaxLevTo)
 	{
-		return _OctreeGridBase::getCell(m_pCell, vP, nMaxLevTo);
+		return w_OctreeGridBase::getCell(m_pCell, vP, nMaxLevTo);
 	}
 
 	OCTGRID_CELL<OCTGRID_CELL_PCL> *_OctreeGridPCL::getCell(const UUID128 &id)
 	{
-		return _OctreeGridBase::getCell(m_pCell, id);
+		return w_OctreeGridBase::getCell(m_pCell, id);
 	}
 
 	void _OctreeGridPCL::deleteExpiredCells(void)

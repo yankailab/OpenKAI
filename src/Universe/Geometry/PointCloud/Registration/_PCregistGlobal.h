@@ -9,14 +9,14 @@
 #define OpenKAI_src_Universe_Geometry_PointCloud_PCregistGlobal_H_
 
 #include "../Pipeline/_PCtransform.h"
-#include "../../../../DataObject/PCLframe.h"
+#include "../../../../DataObject/d_PCLFrame.h"
 #include <open3d/pipelines/registration/FastGlobalRegistration.h>
 using namespace open3d::pipelines::registration;
 
 namespace kai
 {
 
-	class _PCregistGlobal : public _ModuleBase
+	class _PCregistGlobal : public w_ModuleBase
 	{
 	public:
 		_PCregistGlobal();
@@ -45,8 +45,8 @@ namespace kai
 		int m_maxNNnormal = 30;
 		int m_maxNNfpfh = 100;
 
-		PCLframe *m_pSrcin = nullptr;
-		PCLframe *m_pTgtin = nullptr;
+		d_PCLFrame *m_pSrcin = nullptr;
+		d_PCLFrame *m_pTgtin = nullptr;
 		RegistrationResult m_RR;
 		_PCtransform *m_pTf = nullptr;
 		double m_lastFit = 0.0;

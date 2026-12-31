@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_Autopilot_FC_ArduPilot__APmav_RTCM_H_
 #define OpenKAI_src_Autopilot_FC_ArduPilot__APmav_RTCM_H_
 
-#include "../../../DataObject/MavlinkStream.h"
+#include "../../../DataObject/d_MavlinkStream.h"
 #include "../../../Navigation/_RTCMcast.h"
 
 #define GPS_DATA_FRAG_N 180
@@ -43,7 +43,7 @@ namespace kai
 		}
 
 	protected:
-		MavlinkStream *m_pMavStream = nullptr;
+		d_MavlinkStream *m_pMavStreamout = nullptr;
 
 		uint8_t m_iSeq = 0;
 	};

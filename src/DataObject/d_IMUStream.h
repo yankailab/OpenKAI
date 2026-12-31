@@ -1,0 +1,46 @@
+/*
+ * d_IMUStream.h
+ *
+ *  Created on: Sep 28, 2026
+ *      Author: yankai
+ */
+
+#ifndef OPENKAI_DATA_OBJECT_D_IMU_STREAM_H
+#define OPENKAI_DATA_OBJECT_D_IMU_STREAM_H
+
+#include "d_DataObjBase.h"
+
+namespace kai
+{
+	class d_IMUStream : public d_DataObjBase
+	{
+	public:
+		struct IMU_DATA
+		{
+			uint64_t m_t = 0; // capture timestamp in nanoseconds
+			Vector3f m_v = Vector3f::Zero();
+		};
+
+		d_IMUStream();
+		virtual ~d_IMUStream();
+		void console(void *pConsole) override;
+
+		bool loadConfig(void);
+		bool saveConfig(bool bExport = false);
+
+		void addGyro(const Vector3f &value, uint64_t tStamp);
+		void addAcc(const Vector3f &value, uint64_t tStamp);
+		// Drop both histories together when a sensor reconnects or resets its clock.
+		void clear();
+		uint64_t get(deque<IMU_DATA> &gyro, deque<IMU_DATA> &acc);
+
+	private:
+		uint32_t m_nBuf = 1000;
+
+		deque<IMU_DATA> m_dqGyro;
+		deque<IMU_DATA> m_dqAcc;
+		std::shared_mutex m_sMutex;
+	};
+
+}
+#endif

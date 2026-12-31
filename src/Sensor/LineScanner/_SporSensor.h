@@ -1,11 +1,11 @@
 /*
- * Spor Ethernet laser line scanner. Coordinates published to PCLframe are metres.
+ * Spor Ethernet laser line scanner. Coordinates published to d_PCLFrame are metres.
  */
 #ifndef OpenKAI_src_Sensor_LineScanner__SporSensor_H_
 #define OpenKAI_src_Sensor_LineScanner__SporSensor_H_
 
-#include "../../Base/_ModuleBase.h"
-#include "../../DataObject/PCLframe.h"
+#include "../../Base/w_ModuleBase.h"
+#include "../../DataObject/d_PCLFrame.h"
 #include <spor/settings.hpp>
 #include <spor/stream.hpp>
 #include <memory>
@@ -13,7 +13,7 @@
 
 namespace kai
 {
-	class _SporSensor : public _ModuleBase
+	class _SporSensor : public w_ModuleBase
 	{
 	public:
 		_SporSensor();
@@ -35,7 +35,7 @@ namespace kai
 		bool applyConfig(const json &patch, bool device, json &errors);
 		void publishFrame(const spor::ProfileFrame &frame);
 
-		PCLframe *m_pPCLout = nullptr;
+		d_PCLFrame *m_pPCLout = nullptr;
 		json m_config;
 
 	private:

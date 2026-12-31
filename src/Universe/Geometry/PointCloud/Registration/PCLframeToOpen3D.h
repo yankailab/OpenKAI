@@ -1,12 +1,12 @@
 #ifndef OpenKAI_src_Universe_Geometry_PointCloud_Registration_PCLframeToOpen3D_H_
 #define OpenKAI_src_Universe_Geometry_PointCloud_Registration_PCLframeToOpen3D_H_
 
-#include "../../../../DataObject/PCLframe.h"
+#include "../../../../DataObject/d_PCLFrame.h"
 #include <open3d/geometry/PointCloud.h>
 
 namespace kai
 {
-	inline open3d::geometry::PointCloud pclFrameToOpen3D(PCLframe &frame)
+	inline open3d::geometry::PointCloud pclFrameToOpen3D(d_PCLFrame &frame)
 	{
 		vector<GEOMETRY_POINT> points;
 		frame.get(points, 0);

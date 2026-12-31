@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Vision__Erode_H_
 #define OpenKAI_src_Vision__Erode_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
@@ -40,7 +40,7 @@ namespace kai
 		}
 	};
 
-	class _Erode : public _RGBbase
+	class _Erode : public w_RGBBase
 	{
 	public:
 		_Erode();
@@ -61,7 +61,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 		vector<IMG_ERODE> m_vFilter;
 	};
 

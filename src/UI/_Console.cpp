@@ -21,7 +21,7 @@ namespace kai
 
 	bool _Console::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 
 		IF_F(initscr() == nullptr);
 		m_bInitialized = true;
@@ -40,7 +40,7 @@ namespace kai
 
 	bool _Console::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -48,7 +48,7 @@ namespace kai
 
 	bool _Console::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		vector<string> vB;
@@ -56,7 +56,7 @@ namespace kai
 		m_vpB.clear();
 		for (string n : vB)
 		{
-			BASE *pB = (BASE *)(pM->findModule(n));
+			Base *pB = (Base *)(pM->findModule(n));
 			IF_CONT(!pB);
 
 			m_vpB.push_back(pB);
@@ -101,7 +101,7 @@ namespace kai
 		mvaddstr(0, 1, this->getName().c_str());
 		m_iY = 0;
 
-		for (BASE *pB : m_vpB)
+		for (Base *pB : m_vpB)
 		{
 			pB->console(this);
 		}

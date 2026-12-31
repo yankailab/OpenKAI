@@ -8,8 +8,8 @@
 #ifndef OpenKAI_src_SLAM__GLIM_H_
 #define OpenKAI_src_SLAM__GLIM_H_
 
-#include "_SLAMbase.h"
-#include "../DataObject/PCLmap.h"
+#include "w_SLAMBase.h"
+#include "../DataObject/d_PCLMap.h"
 #include <array>
 #include <deque>
 #include <map>
@@ -27,7 +27,7 @@ namespace glim
 
 namespace kai
 {
-	class _GLIM : public _SLAMbase
+	class _GLIM : public w_SLAMBase
 	{
 	public:
 		_GLIM();
@@ -77,8 +77,8 @@ namespace kai
 		std::shared_ptr<glim::GlobalMappingBase> m_globalMapping;
 		std::shared_ptr<glim::RawPoints> m_pendingFrame;
 		uint64_t m_pendingFrameEndNs = 0;
-		PCLframe *m_pGlobalMapout = nullptr;
-		PCLmap *m_pSubmapStreamout = nullptr;
+		d_PCLFrame *m_pGlobalMapout = nullptr;
+		d_PCLMap *m_pSubmapStreamout = nullptr;
 		vector<std::shared_ptr<glim::SubMap>> m_submaps;
 		uint64_t m_session = 0;
 		uint64_t m_tSubmapUpdated = 0;

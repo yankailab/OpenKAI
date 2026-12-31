@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_Net_HttpClient_H_
 #define OpenKAI_src_Net_HttpClient_H_
 
-#include "../Base/BASE.h"
+#include "../Base/Base.h"
 
 #include <event2/event.h>
 #include <event2/buffer.h>
@@ -22,7 +22,7 @@
 namespace kai
 {
 
-	struct http_request_get
+	struct HttpRequestGet
 	{
 		struct evhttp_uri *uri;
 		struct event_base *base;

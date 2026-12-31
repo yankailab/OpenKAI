@@ -23,7 +23,7 @@ Configuration migrated from microseconds must multiply the previous value by
 
 The existing keys `dTexpire`, `dTexpireCell`, `dTexpirePCL`, `tOutBtn`,
 `tOutTargetNotFound`, `tIntCheckAlarm`, `tIntReadStatus`, and `tIntSendCMD` now
-contain nanoseconds. `_PCsend.tInt` and `_JSONbase.ieSendHB` also use nanoseconds.
+contain nanoseconds. `_PCsend.tInt` and `w_JSONBase.ieSendHB` also use nanoseconds.
 ArduPilot heartbeat/message configuration intervals, `ieSendSec`, and `tOutSec`
 continue to use seconds. SDK exposure settings, Modbus timeouts, and MAVLink
 wire fields keep the units required by their external APIs.

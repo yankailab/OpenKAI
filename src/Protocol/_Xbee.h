@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_Protocol__Xbee_H_
 #define OpenKAI_src_Protocol__Xbee_H_
 
-#include "_ProtocolBase.h"
+#include "w_ProtocolBase.h"
 #include "../Utility/util.h"
 
 #define XB_DELIM 0x7E
@@ -11,7 +11,7 @@
 
 namespace kai
 {
-	struct XBframe_transitRequest
+	struct XBFrameTransitRequest
 	{
 		// buffer
 		uint8_t m_pF[XB_N_FRAME];
@@ -60,7 +60,7 @@ namespace kai
 		}
 	};
 
-	struct XBframe_receivePacket
+	struct XBFrameReceivePacket
 	{
 		// header
 		uint16_t m_length;
@@ -97,7 +97,7 @@ namespace kai
 		}
 	};
 
-	struct XBframe
+	struct XBFrame
 	{
 		int m_length;
 		int m_iB;
@@ -133,8 +133,8 @@ namespace kai
 		}
 	};
 
-	typedef void (*CbXBeeReceivePacket)(void *pInst, XBframe_receivePacket d);
-	struct XBcb_receivePacket
+	typedef void (*CbXBeeReceivePacket)(void *pInst, XBFrameReceivePacket d);
+	struct XBCallbackReceivePacket
 	{
 		CbXBeeReceivePacket m_pCb = NULL;
 		void *m_pInst = NULL;
@@ -150,7 +150,7 @@ namespace kai
 			return (m_pCb && m_pInst) ? true : false;
 		}
 
-		void call(XBframe_receivePacket d)
+		void call(XBFrameReceivePacket d)
 		{
 			if (!bValid())
 				return;
@@ -159,7 +159,7 @@ namespace kai
 		}
 	};
 
-	class _Xbee : public _ProtocolBase
+	class _Xbee : public w_ProtocolBase
 	{
 	public:
 		_Xbee();
@@ -180,8 +180,8 @@ namespace kai
 
 	protected:
 		virtual void updateMesh(void);
-		virtual bool readFrame(XBframe *pF);
-		virtual void handleFrame(XBframe *pF);
+		virtual bool readFrame(XBFrame *pF);
+		virtual void handleFrame(XBFrame *pF);
 
 	private:
 		void updateW(void);
@@ -201,7 +201,7 @@ namespace kai
 	protected:
 		uint64_t m_myAddr = 0;
 
-		XBcb_receivePacket m_cbReceivePacket;
+		XBCallbackReceivePacket m_cbReceivePacket;
 	};
 
 }

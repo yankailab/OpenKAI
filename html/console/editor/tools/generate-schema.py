@@ -149,7 +149,7 @@ def infer_type(cpp_type, variable, key, template=''):
         return 'json', 'declaration'
     if template and not re.search(r'\.(?:x|y|z|w)\(\)|\[', variable):
         return 'array', 'jKv-vector-overload'
-    if key.startswith('_'):
+    if key.startswith(('w_', '_')):
         return 'string', 'key-convention'
     if re.match(r'b[A-Z]', key):
         return 'boolean', 'key-convention'
@@ -197,6 +197,55 @@ def registration(text):
         for m in re.finditer(r'\bADD_(?:MODULE|DATA_STREAM)\(\s*(\w+)\s*\)', line):
             result.setdefault(m[1], []).append(list(stack))
     return result
+
+
+# Keep controls and data ports in their published display order across role prefixes.
+PORT_AND_CONTROL_ORDER = (
+    'd_BBoxStreamIn', 'd_BBoxStreamOut', 'd_BBoxStreamTrackIn',
+    'd_BytePacketStreamIn', 'd_BytePacketStreamOut', 'c',
+    'd_CANFrameStreamIn', 'd_CANFrameStreamOut', 'd',
+    'd_RGBFrameDepthIn', 'd_RGBFrameDepthOut', 'dSdnLev',
+    'dSdnMethod', 'dTdnLev', 'dTdnMethod',
+    'fps', 'gSdnLev', 'gSdnMethod',
+    'gTdnLev', 'gTdnMethod', 'i',
+    'id', 'd_IMUStreamIn', 'd_IMUStreamOut',
+    'd_RGBFrameIROut', 'iMax', 'd_LineFrameIn',
+    'd_MavlinkStreamIn', 'd_MavlinkStreamOut', 'p',
+    'd_PCLFrameIn', 'd_PCLFrameOut', 'd_PCLFrameSourceIn',
+    'd_PCLFrameTargetIn', 'd_PCLMapIn', 'd_PCLMapOut',
+    'd_PCLStreamOut', 'pidAlt', 'pidPitch',
+    'pidRoll', 'pidYaw', 'd_RGBDFrameOut',
+    'd_RGBDFrameAlignedToDepthOut', 'd_RGBDFrameAlignedToRGBOut', 'd_RGBFrameIn',
+    'd_RGBFrameMaskIn', 'd_RGBFrameOut', 'rtcmMsg',
+    'd_RadarObjStreamOut', 'sn',
+)
+DISPLAY_INDEX = {key: i for i, key in enumerate(PORT_AND_CONTROL_ORDER)}
+
+
+def field_order(key, owner):
+    # Position and current were already regular lower-case actuator controls.
+    if key in ('p', 'c') and owner == 'w_ActuatorBase':
+        return (2, key)
+    if key == 'APmavlink_base':
+        return (0, -1)
+    if key in DISPLAY_INDEX:
+        return (0, DISPLAY_INDEX[key])
+    if key.startswith('OB_'):
+        return (0, DISPLAY_INDEX['d_PCLFrameIn'] - 0.5, key)
+    if key.startswith(('w_', '_')):
+        return (1, key.lstrip('_').removeprefix('w_'))
+    if key == 'd_PCLFrameVectorIn':
+        return (2, 'vPCL')
+    return (2, key)
+
+
+def class_order(name):
+    # The EBYTE implementation precedes the base in the I/O palette.
+    if name == '_ADIO_EBYTE':
+        return (0, 'adio')
+    if name.startswith('_'):
+        return (0, name[1:].lower())
+    return (0, name[2:].lower()) if name.startswith('w_') else (1, name.lower())
 
 
 def generate():
@@ -380,13 +429,13 @@ def generate():
                     statement = body[statement_start:statement_end]
                     casts = re.findall(r'(?:dynamic_cast|static_cast)\s*<\s*(\w+)\s*\*', statement)
                     casts += re.findall(r'\(\s*(\w+)\s*\*\s*\)', statement)
-                    target = next((c for c in casts if c not in ('BASE', 'DataObjBase')), casts[0] if casts else 'BASE')
-                    if target == 'BASE' and path[-1] in records:
+                    target = next((c for c in casts if c not in ('Base', 'd_DataObjBase')), casts[0] if casts else 'Base')
+                    if target == 'Base' and path[-1] in records:
                         target = path[-1]
-                    elif target == 'BASE' and path[-1].startswith('v') and '_'+path[-1][1:] in records:
-                        target = '_'+path[-1][1:]
-                    # A subsequent dynamic_cast refines the generic BASE lookup.
-                    if target == 'BASE':
+                    elif target == 'Base' and path[-1].startswith('v') and 'w_'+path[-1][1:] in records:
+                        target = 'w_'+path[-1][1:]
+                    # A subsequent dynamic_cast refines the generic Base lookup.
+                    if target == 'Base':
                         next_cast = re.search(r'dynamic_cast\s*<\s*(\w+)\s*\*',body[statement_end:statement_end+1400])
                         if next_cast:
                             target = next_cast[1]
@@ -410,7 +459,7 @@ def generate():
                 else:
                     path = resolve(args[0])
                 if path is not None:
-                    record['_embedded'].append((path, '_Thread'))
+                    record['_embedded'].append((path, 'w_Thread'))
                     record['containers'].append({'path':path,'type':'object'})
 
     # Audited adapters for composed/dynamic readers that are not simple jKv aliases.
@@ -432,9 +481,9 @@ def generate():
             # RealSense replaces the camera readers with its validated
             # configValues catalog, but still inherits the RGBD link method.
             if name == '_RealSense' and field == 'parameters':
-                link_paths = {tuple(d['path']) for d in flatten('_RGBDbase')['dependencies']}
+                link_paths = {tuple(d['path']) for d in flatten('w_RGBDBase')['dependencies']}
                 entries = {path:item for path,item in entries.items()
-                           if item['declaredIn'] not in ('_RGBbase','_RGBDbase') or path in link_paths}
+                           if item['declaredIn'] not in ('w_RGBBase','w_RGBDBase') or path in link_paths}
             for prefix, embedded in own['_embedded']:
                 for item in flatten(embedded,trail+(name,))[field]:
                     if item['path'] in (['name'],['class'],['bON']):
@@ -447,7 +496,7 @@ def generate():
             # over generic embedded thread defaults.
             for item in own[field]:
                 entries[tuple(item['path'])] = copy.deepcopy(item)
-            result[field] = sorted(entries.values(),key=lambda i:tuple(i['path']))
+            result[field] = sorted(entries.values(),key=lambda i:tuple(field_order(key, i.get('declaredIn')) for key in i['path']))
         for parameter in result['parameters']:
             variable=parameter.get('cppVariable')
             if variable in own['_defaultOverrides']:
@@ -468,16 +517,16 @@ def generate():
         result['configurable'] = bool(result['parameters'] or result['dependencies'])
         flattened[name] = result
         return result
-    catalog = [flatten(name) for name in sorted(classes,key=lambda n:(classes[n]['category'],n.removeprefix('d_').lower()))]
+    catalog = [flatten(name) for name in sorted(classes,key=lambda n:(classes[n]['category'],class_order(n)))]
     for entry in catalog:
-        # Audited link override: this detector bypasses _DetectorBase::link,
+        # Audited link override: this detector bypasses w_DetectorBase::link,
         # emits RGBD rather than boxes, and accepts an omitted depth-only alias.
         # Source: src/Detector/_YOLO26depthEstONNX.cpp:link
         if entry['name'] == '_YOLO26depthEstONNX':
             for field in ('parameters', 'dependencies'):
-                entry[field] = [item for item in entry[field] if item['path'] != ['BBoxStreamOut']]
+                entry[field] = [item for item in entry[field] if item['path'] != ['d_BBoxStreamOut']]
             for dependency in entry['dependencies']:
-                if dependency['path'] == ['DframeOut']:
+                if dependency['path'] == ['d_RGBFrameDepthOut']:
                     dependency.pop('required', None)
                     dependency['extraction'] = 'audited-adapter'
         dep_paths = {tuple(d['path']):d for d in entry['dependencies']}
@@ -525,8 +574,8 @@ def adapters(records, files, constants, symbol):
     param('InstanceMgr',['bStdErr'],'boolean','src/Instance/InstanceMgr.cpp:bStdErr',default=True)
     param('InstanceMgr',['vInclude'],'array','src/Instance/InstanceMgr.cpp:loadJsonFiles',description='Additional config paths loaded by the OpenKAI runtime.')
     # InstanceMgr's switch is not read by the individual class.
-    param('BASE',['bON'],'boolean','src/Instance/InstanceMgr.cpp:createAll',default=True,description='false disables this instance; true enables it.')
-    param('DataObjBase',['type'],'string','src/Instance/InstanceMgr.cpp:createAll',default='dataObject',description='Create an independent DataObject rather than a worker module.')
+    param('Base',['bON'],'boolean','src/Instance/InstanceMgr.cpp:createAll',default=True,description='false disables this instance; true enables it.')
+    param('d_DataObjBase',['type'],'string','src/Instance/InstanceMgr.cpp:createAll',default='dataObject',description='Create an independent DataObject rather than a worker module.')
     # A shared helper chooses keys at runtime and is called by both viewer classes.
     helper='src/UI/Viewer/SelectableOctGridSources.cpp:link'
     for name in ('_WebGeometry','_WebSelectableOctGrid','_ImGUIselectableOctGrid'):
@@ -534,7 +583,7 @@ def adapters(records, files, constants, symbol):
         for key in keys:
             records[name]['containers'].append({'path':[key],'type':'array'})
             param(name,[key],'array',helper)
-            targets = ['_SelectableOctGridPCL'] if key == 'vSelectableOctGrid' else ['PCLframe','LineFrame']
+            targets = ['_SelectableOctGridPCL'] if key == 'vSelectableOctGrid' else ['d_PCLFrame','d_LineFrame']
             for target in targets:
                 input_key = target if key == 'vSelectableOctGrid' else target+'In'
                 dep(name,[key,'*',input_key],target,helper,target_kind='module' if target=='_SelectableOctGridPCL' else 'dataObject')
@@ -547,9 +596,9 @@ def adapters(records, files, constants, symbol):
             for field in fields:
                 param(name,[key,'*',field],'number' if field=='matPointSize' else 'integer',helper,**({'default':2} if field=='matPointSize' else {}))
     # Grid input names are read in loadConfig and resolved from a member in link.
-    dep('_OctreeGridPCL',['vPCLframesIn'],'PCLframe','src/Universe/Grid/_OctreeGridPCL.cpp:link',multiple=True,target_kind='dataObject')
+    dep('_OctreeGridPCL',['d_PCLFrameVectorIn'],'d_PCLFrame','src/Universe/Grid/_OctreeGridPCL.cpp:link',multiple=True,target_kind='dataObject')
     for parameter in records['_OctreeGridPCL']['parameters']:
-        if parameter['path'] == ['vPCLframesIn']:
+        if parameter['path'] == ['d_PCLFrameVectorIn']:
             parameter['dependency'] = True
             parameter['extraction'] = 'audited-adapter'
     # Native RoboSense drivers validate startup patches against constructor defaults.
@@ -691,7 +740,7 @@ def adapters(records, files, constants, symbol):
             if name=='SelectableOctGridSources':
                 diagnostic['resolution']='Covered by the viewer adapters in this generator.'
             elif name=='_OctreeGridPCL' and diagnostic.get('expression')=='name' and diagnostic.get('kind')=='unresolved-module-reference':
-                diagnostic['resolution']='Covered by the vPCLframesIn DataObject adapter; names are loaded before link.'
+                diagnostic['resolution']='Covered by the d_PCLFrameVectorIn DataObject adapter; names are loaded before link.'
             elif name=='_WebGeometry' and diagnostic.get('expression')=='*pConfig':
                 diagnostic['resolution']='Reads bON from the referenced module, not this instance.'
     # The field below is read by UUID-specific helpers rather than jKv.

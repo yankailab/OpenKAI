@@ -23,13 +23,13 @@ namespace kai
 
 	bool PID::loadConfig(void)
 	{
-		IF_F(!this->BASE::loadConfig());
+		IF_F(!this->Base::loadConfig());
 		const json &j = *m_pJ;
 
-		jKv(j, "P", m_P);
-		jKv(j, "I", m_I);
-		jKv(j, "Imax", m_Imax);
-		jKv(j, "D", m_D);
+		jKv(j, "p", m_P);
+		jKv(j, "i", m_I);
+		jKv(j, "iMax", m_Imax);
+		jKv(j, "d", m_D);
 
 		jKv<float>(j, "vRin", m_vRin);
 		jKv<float>(j, "vRout", m_vRout);
@@ -39,13 +39,13 @@ namespace kai
 
 	bool PID::saveConfig(bool bExport)
 	{
-		IF_F(!BASE::saveConfig(false));
+		IF_F(!Base::saveConfig(false));
 
 		json &j = *m_pJ;
-		j["P"] = m_P;
-		j["I"] = m_I;
-		j["Imax"] = m_Imax;
-		j["D"] = m_D;
+		j["p"] = m_P;
+		j["i"] = m_I;
+		j["iMax"] = m_Imax;
+		j["d"] = m_D;
 		j["vRin"] = {m_vRin.x(), m_vRin.y()};
 		j["vRout"] = {m_vRout.x(), m_vRout.y()};
 
@@ -152,9 +152,9 @@ namespace kai
 	void PID::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->BASE::console(pConsole);
+		this->Base::console(pConsole);
 
-		((_Console *)pConsole)->addMsg("P=" + f2str(m_P) + ", I=" + f2str(m_I) + ", Imax=" + f2str(m_Imax) + ", D=" + f2str(m_D), 1);
+		((_Console *)pConsole)->addMsg("P=" + f2str(m_P) + ", I=" + f2str(m_I) + ", iMax=" + f2str(m_Imax) + ", D=" + f2str(m_D), 1);
 		((_Console *)pConsole)->addMsg("v=" + f2str(m_vVar) + ", sp=" + f2str(m_vSetPoint) + ", vO=" + f2str(m_vOut), 1);
 	}
 

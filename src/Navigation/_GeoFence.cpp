@@ -19,7 +19,7 @@ namespace kai
 
 	bool _GeoFence::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
@@ -34,20 +34,20 @@ namespace kai
 
 	bool _GeoFence::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
-		jKv(j, "_JSONbase", n);
+		jKv(j, "w_JSONBase", n);
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		m_pJb = (_JSONbase *)(pM->findModule(n));
+		m_pJb = (w_JSONBase *)(pM->findModule(n));
 
 		return true;
 	}
 
 	bool _GeoFence::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		{
 			std::lock_guard<std::mutex> lock(m_fenceMutex);
@@ -79,7 +79,7 @@ namespace kai
 		}
 	}
 
-	_GeoFence_TYPE _GeoFence::getType(void)
+	GeoFenceType _GeoFence::getType(void)
 	{
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
 		return m_type;
@@ -88,7 +88,7 @@ namespace kai
 	void _GeoFence::sendFence(void)
 	{
 		json j = json::object();
-		_JSONbase *pJb;
+		w_JSONBase *pJb;
 		{
 			std::lock_guard<std::mutex> lock(m_fenceMutex);
 			pJb = m_pJb;
@@ -120,17 +120,17 @@ namespace kai
 	{
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
 		m_vPolygon = vvCoord;
-		m_type = _GeoFence_polygon;
+		m_type = GeoFencePolygon;
 		evaluateFencePolygon();
 	}
 
 	bool _GeoFence::bBreach(void)
 	{
-		const _GeoFence_STATUS status = getStatus();
+		const GeoFenceStatus status = getStatus();
 		return status.bCurrentBreach || status.bPredictedBreach;
 	}
 
-	_GeoFence_STATUS _GeoFence::getStatus(void)
+	GeoFenceStatus _GeoFence::getStatus(void)
 	{
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
 		return m_status;
@@ -153,7 +153,7 @@ namespace kai
 	void _GeoFence::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
@@ -166,7 +166,7 @@ namespace kai
 
 	void _GeoFence::jsonCmd(const json &j, void *pJSONbase)
 	{
-		_JSONbase *pJb = (_JSONbase *)pJSONbase;
+		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 
@@ -209,7 +209,7 @@ namespace kai
 			jr["bSuccess"] = true;
 			{
 				std::lock_guard<std::mutex> lock(m_fenceMutex);
-				jr["type"] = m_type == _GeoFence_polygon ? "polygon" : "circle";
+				jr["type"] = m_type == GeoFencePolygon ? "polygon" : "circle";
 				jr["vPolygon"] = m_vPolygon;
 				m_pJb = pJb;
 			}
@@ -328,9 +328,9 @@ namespace kai
 	void _GeoFence::evaluateFencePolygon(void)
 	{
 		// Invalid/removed fences and bad telemetry must never retain an earlier turn command.
-		m_status = _GeoFence_STATUS();
+		m_status = GeoFenceStatus();
 		m_vPnext = m_vP.allFinite() ? m_vP : Vector2d::Zero();
-		if (m_type != _GeoFence_polygon || !validGeo(m_vP) || !std::isfinite(m_hdg) ||
+		if (m_type != GeoFencePolygon || !validGeo(m_vP) || !std::isfinite(m_hdg) ||
 			!std::isfinite(m_estD) || m_estD < 0 || m_vPolygon.size() < 3)
 			return;
 

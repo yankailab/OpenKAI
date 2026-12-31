@@ -10,8 +10,8 @@
 		"bON": false,
 		"thread": {
 			"name": "thread",
-			"class": "_Thread",
-			"FPS": 10
+			"class": "w_Thread",
+			"fps": 10
 		},
 		"vBASE": [
 			"cam"
@@ -22,29 +22,29 @@
 		"bON": true,
 		"thread": {
 			"name": "thread",
-			"class": "_Thread",
-			"FPS": 30
+			"class": "w_Thread",
+			"fps": 30
 		},
 		"bFullScreen": false,
-		"RGBframeIn": "camRGB"
+		"d_RGBFrameIn": "camRGB"
 	},
 	"cam": {
 		"class": "_Camera",
 		"bON": true,
 		"thread": {
 			"name": "thread",
-			"class": "_Thread",
-			"FPS": 30
+			"class": "w_Thread",
+			"fps": 30
 		},
 		"deviceID": 0,
 		"vSizeRGB": [
 			640,
 			480
 		],
-		"RGBframeOut": "camRGB"
+		"d_RGBFrameOut": "camRGB"
 	},
 	"camRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	}
 }

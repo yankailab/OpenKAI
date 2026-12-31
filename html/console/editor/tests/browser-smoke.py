@@ -205,52 +205,52 @@ def run(browser, editor):
             created++;
         }
         const image = new OpenKAIModel(OPENKAI_SCHEMA);
-        image.addNode('RGBframe', 'image');
+        image.addNode('d_RGBFrame', 'image');
         image.addNode('_Crop', 'crop');
-        image.connect('/crop', ['RGBframeIn'], '/image');
-        if (image.toJSON().image.type !== 'dataObject' || image.toJSON().crop.RGBframeIn !== 'image')
+        image.connect('/crop', ['d_RGBFrameIn'], '/image');
+        if (image.toJSON().image.type !== 'dataObject' || image.toJSON().crop.d_RGBFrameIn !== 'image')
             throw Error('Image streams must create and connect through DataObject references');
-        if (image.getClass('_Crop').dependencies.some(dep => dep.path[0] === '_RGBbase'))
+        if (image.getClass('_Crop').dependencies.some(dep => dep.path[0] === 'w_RGBBase'))
             throw Error('Legacy image module references must not remain in the catalog');
         if (OPENKAI_SCHEMA.classes.some(definition => ['_PointCloud', '_GeometryBase', '_Line'].includes(definition.name)))
             throw Error('Removed geometry base classes must not remain in the catalog');
         const producers = new OpenKAIModel(OPENKAI_SCHEMA);
-        producers.addNode('PCLframe', 'points');
+        producers.addNode('d_PCLFrame', 'points');
         for (const name of ['_PCLfile', '_PCmerge', '_PCrecv',
                             '_Livox1', '_Livox2', '_Airy', '_E1R', '_PCregistCol', '_LCalign']) {
             const definition = producers.getClass(name);
-            if (JSON.stringify(definition.baseClasses) !== '["_ModuleBase"]')
-                throw Error(name + ' must directly inherit _ModuleBase');
+            if (JSON.stringify(definition.baseClasses) !== '["w_ModuleBase"]')
+                throw Error(name + ' must directly inherit w_ModuleBase');
             const stream = ['_Livox1', '_Livox2', '_Airy', '_E1R'].includes(name);
-            const key = stream ? 'PCLstreamOut' : 'PCLframeOut';
+            const key = stream ? 'd_PCLStreamOut' : 'd_PCLFrameOut';
             const output = definition.dependencies.find(dep => dep.path.join('.') === key);
-            if (!output || output.targetClass !== (stream ? 'PCLstream' : 'PCLframe') || output.declaredIn !== name)
+            if (!output || output.targetClass !== (stream ? 'd_PCLStream' : 'd_PCLFrame') || output.declaredIn !== name)
                 throw Error(name + ' must declare its own point output');
             producers.addNode(name, name);
             producers.connect('/' + name, [key], '/points');
             if (producers.toJSON()[name][key] !== 'points')
-                throw Error(name + ' must connect to a PCLframe DataObject');
+                throw Error(name + ' must connect to a d_PCLFrame DataObject');
             if (stream) {
-                producers.addNode('PCLstream', name + 'stream');
+                producers.addNode('d_PCLStream', name + 'stream');
                 producers.connect('/' + name, [key], '/' + name + 'stream');
                 if (producers.toJSON()[name][key] !== name + 'stream')
-                    throw Error(name + ' must also accept a PCLstream destination');
+                    throw Error(name + ' must also accept a d_PCLStream destination');
             }
         }
-        for (const name of ['_GeometryViewerBase', '_PCsend', '_PCcrop', '_PCremove', '_PCdownSample']) {
+        for (const name of ['w_GeometryViewerBase', '_PCsend', '_PCcrop', '_PCremove', '_PCdownSample']) {
             const definition = producers.getClass(name);
-            if (JSON.stringify(definition.baseClasses) !== '["_ModuleBase"]')
-                throw Error(name + ' must directly inherit _ModuleBase');
+            if (JSON.stringify(definition.baseClasses) !== '["w_ModuleBase"]')
+                throw Error(name + ' must directly inherit w_ModuleBase');
         }
         const grid = new OpenKAIModel(OPENKAI_SCHEMA);
-        grid.addNode('PCLframe', 'points');
+        grid.addNode('d_PCLFrame', 'points');
         grid.addNode('_OctreeGridPCL', 'grid');
         grid.addNode('_SelectableOctGridPCL', 'selectable');
-        grid.connect('/grid', ['vPCLframesIn'], '/points');
+        grid.connect('/grid', ['d_PCLFrameVectorIn'], '/points');
         grid.connect('/selectable', ['_OctreeGridPCL'], '/grid');
         grid.renameNode('/points', 'cloud');
         for (const name of ['grid']) {
-            if (JSON.stringify(grid.toJSON()[name].vPCLframesIn) !== '["cloud"]')
+            if (JSON.stringify(grid.toJSON()[name].d_PCLFrameVectorIn) !== '["cloud"]')
                 throw Error('Grid stream arrays must connect and follow stream renames');
         }
         grid.renameNode('/grid', 'backend');
@@ -347,8 +347,8 @@ def run_ui(browser, editor):
         smokeChange('#class-search', '_Crop', 'input');
         document.querySelector('[aria-label="Add _Crop"]').click();
         smokeAssert(OpenKAIEditor.model.getNode('/crop').className === '_Crop', 'Add button must create a crop');
-        smokeChange('#class-search', 'RGBframe', 'input');
-        document.querySelector('[aria-label="Add RGBframe"]').click();
+        smokeChange('#class-search', 'd_RGBFrame', 'input');
+        document.querySelector('[aria-label="Add d_RGBFrame"]').click();
         smokeChange('#instance-name', 'cameraFrame');
         smokeAssert(JSON.parse(OpenKAIEditor.exportConfig()).cameraFrame.type === 'dataObject', 'New streams must select the DataObject factory');
         smokeChange('#class-search', '', 'input');
@@ -367,27 +367,27 @@ def run_ui(browser, editor):
         smokeChange('[data-path=\'["vSizeRGB"]\']', '[800,600]');
     })()""")
     checks.append("typed parameter editing and invalid-value preservation")
-    source = '[data-id="/crop"] .dependency-port[data-path=\'["RGBframeIn"]\']'
+    source = '[data-id="/crop"] .dependency-port[data-path=\'["d_RGBFrameIn"]\']'
     target = '[data-id="/cameraFrame"] .provider-port'
     click(browser, source)
     click(browser, target)
-    browser.evaluate("smokeAssert(OpenKAIEditor.model.getValue('/crop',['RGBframeIn']) === 'cameraFrame', 'Click ports must connect dependency')")
+    browser.evaluate("smokeAssert(OpenKAIEditor.model.getValue('/crop',['d_RGBFrameIn']) === 'cameraFrame', 'Click ports must connect dependency')")
     browser.evaluate("smokeCheckArrow(" + json.dumps(target) + "," + json.dumps(source) + ")")
     click(browser, '[data-id="/crop"] .node-header')
     browser.evaluate("document.querySelector('[aria-label=" + json.dumps('Disconnect cameraFrame') + "]').click()")
-    browser.evaluate("smokeAssert(OpenKAIEditor.model.getValue('/crop',['RGBframeIn']) === undefined, 'Scalar dependency must disconnect')")
+    browser.evaluate("smokeAssert(OpenKAIEditor.model.getValue('/crop',['d_RGBFrameIn']) === undefined, 'Scalar dependency must disconnect')")
     drag(browser, source, target)
-    browser.evaluate("smokeAssert(OpenKAIEditor.model.getValue('/crop',['RGBframeIn']) === 'cameraFrame', 'Dragging ports must connect dependency')")
+    browser.evaluate("smokeAssert(OpenKAIEditor.model.getValue('/crop',['d_RGBFrameIn']) === 'cameraFrame', 'Dragging ports must connect dependency')")
     browser.evaluate("smokeCheckArrow(" + json.dumps(target) + "," + json.dumps(source) + ")")
     checks.append("pointer click and drag connections, provider-to-dependent arrows, scalar disconnect")
     click(browser, '[data-id="/cameraFrame"] .node-header')
     browser.evaluate(r"""(() => {
         smokeChange('#instance-name', 'frontFrame');
-        smokeAssert(OpenKAIEditor.model.getValue('/crop',['RGBframeIn']) === 'frontFrame', 'Rename must update references');
+        smokeAssert(OpenKAIEditor.model.getValue('/crop',['d_RGBFrameIn']) === 'frontFrame', 'Rename must update references');
         document.getElementById('undo').click();
-        smokeAssert(OpenKAIEditor.model.getValue('/crop',['RGBframeIn']) === 'cameraFrame', 'Undo must restore references');
+        smokeAssert(OpenKAIEditor.model.getValue('/crop',['d_RGBFrameIn']) === 'cameraFrame', 'Undo must restore references');
         document.getElementById('redo').click();
-        smokeAssert(OpenKAIEditor.model.getValue('/crop',['RGBframeIn']) === 'frontFrame', 'Redo must restore rename');
+        smokeAssert(OpenKAIEditor.model.getValue('/crop',['d_RGBFrameIn']) === 'frontFrame', 'Redo must restore rename');
         document.getElementById('auto-layout').click();
     })()""")
     position = browser.evaluate("document.querySelector('[data-id=\"/frontFrame\"]').style.cssText")
@@ -408,17 +408,17 @@ def run_ui(browser, editor):
     })()""")
     checks.append("multiple dependency append and single-reference removal")
     browser.evaluate(r"""(() => {
-        OpenKAIEditor.loadDocument({APP:{class:'InstanceMgr'}, points:{type:'dataObject',class:'PCLframe'},
-            web:{class:'_WebGeometry',vGeometry:[{PCLframeIn:'points',label:'preserve'}]},
+        OpenKAIEditor.loadDocument({APP:{class:'InstanceMgr'}, points:{type:'dataObject',class:'d_PCLFrame'},
+            web:{class:'_WebGeometry',vGeometry:[{d_PCLFrameIn:'points',label:'preserve'}]},
             extension:{release:17}, future:{class:'_FuturePlugin',opaque:{rows:[1,{text:'custom'}]},'/comment':'keep'}});
         OpenKAIEditor.selectNode('/web');
-        smokeChange('[aria-label="Provider for vGeometry.*.PCLframeIn"]', '/points');
-        document.querySelector('[aria-label="Add connection for vGeometry.*.PCLframeIn"]').click();
+        smokeChange('[aria-label="Provider for vGeometry.*.d_PCLFrameIn"]', '/points');
+        document.querySelector('[aria-label="Add connection for vGeometry.*.d_PCLFrameIn"]').click();
         let config = JSON.parse(OpenKAIEditor.exportConfig());
         smokeAssert(config.web.vGeometry.length === 2 && config.web.vGeometry[0].label === 'preserve', 'Wildcard connect must preserve sibling metadata');
         document.querySelector('[aria-label="Disconnect points"]').click();
         config = JSON.parse(OpenKAIEditor.exportConfig());
-        smokeAssert(config.web.vGeometry[0].label === 'preserve' && !('PCLframeIn' in config.web.vGeometry[0]), 'Wildcard disconnect must preserve its object');
+        smokeAssert(config.web.vGeometry[0].label === 'preserve' && !('d_PCLFrameIn' in config.web.vGeometry[0]), 'Wildcard disconnect must preserve its object');
         smokeAssert(config.future.opaque.rows[1].text === 'custom' && config.extension.release === 17, 'Unknown fields must survive graph editing');
         document.getElementById('paste-config').click();
         document.getElementById('json-text').value = '{bad';
@@ -435,30 +435,30 @@ def run_ui(browser, editor):
             drive:{class:'_ApDrive',motors:{left:{kSpd:2,label:'keep'}}}});
         OpenKAIEditor.selectNode('/drive');
         smokeChange('[data-path=\'["motors","left","kSpd"]\']', '3');
-        smokeChange('[aria-label="Provider for motors.*._ActuatorBase"]', '/motor');
-        document.querySelector('[aria-label="Add connection for motors.*._ActuatorBase"]').click();
+        smokeChange('[aria-label="Provider for motors.*.w_ActuatorBase"]', '/motor');
+        document.querySelector('[aria-label="Add connection for motors.*.w_ActuatorBase"]').click();
         const motors = OpenKAIEditor.model.getValue('/drive',['motors']);
-        smokeAssert(motors.left._ActuatorBase === 'motor' && motors.left.kSpd === 3 && motors.left.label === 'keep', 'Named map connection must preserve row parameters');
+        smokeAssert(motors.left.w_ActuatorBase === 'motor' && motors.left.kSpd === 3 && motors.left.label === 'keep', 'Named map connection must preserve row parameters');
         document.querySelector('[data-map-path]').value = 'right';
     })()""")
-    drag(browser, '[data-id="/drive"] .dependency-port[data-path=\'["motors","*","_ActuatorBase"]\']',
+    drag(browser, '[data-id="/drive"] .dependency-port[data-path=\'["motors","*","w_ActuatorBase"]\']',
          '[data-id="/motor"] .provider-port')
     browser.evaluate(r"""(() => {
-        smokeAssert(OpenKAIEditor.model.getValue('/drive',['motors','right','_ActuatorBase']) === 'motor', 'Map port connection must use the selected key');
+        smokeAssert(OpenKAIEditor.model.getValue('/drive',['motors','right','w_ActuatorBase']) === 'motor', 'Map port connection must use the selected key');
         OpenKAIEditor.loadDocument({APP:{class:'InstanceMgr'},motor:{class:'_DDSM'},drive:{class:'_ApDrive'}});
         OpenKAIEditor.selectNode('/drive');
-        smokeChange('[aria-label="Provider for motors.*._ActuatorBase"]', '/motor');
-        document.querySelector('[aria-label="Add connection for motors.*._ActuatorBase"]').click();
+        smokeChange('[aria-label="Provider for motors.*.w_ActuatorBase"]', '/motor');
+        document.querySelector('[aria-label="Add connection for motors.*.w_ActuatorBase"]').click();
         smokeAssert(OpenKAIEditor.model.getValue('/drive',['motors']) === undefined, 'Missing map key must not modify the config');
         document.querySelector('[data-map-path]').value = '0';
-        document.querySelector('[aria-label="Add connection for motors.*._ActuatorBase"]').click();
+        document.querySelector('[aria-label="Add connection for motors.*.w_ActuatorBase"]').click();
         const motors = OpenKAIEditor.model.getValue('/drive',['motors']);
-        smokeAssert(motors && !Array.isArray(motors) && motors['0']._ActuatorBase === 'motor', 'Numeric object-map keys must remain object keys');
+        smokeAssert(motors && !Array.isArray(motors) && motors['0'].w_ActuatorBase === 'motor', 'Numeric object-map keys must remain object keys');
     })()""")
     checks.append("object-map row editing, picker/port connections and numeric keys")
     browser.evaluate(r"""(() => {
-        OpenKAIEditor.loadDocument({APP:{class:'InstanceMgr'},camera:{type:'dataObject',class:'RGBframe',bON:false},
-            crop:{class:'_Crop',RGBframeIn:'camera'}});
+        OpenKAIEditor.loadDocument({APP:{class:'InstanceMgr'},camera:{type:'dataObject',class:'d_RGBFrame',bON:false},
+            crop:{class:'_Crop',d_RGBFrameIn:'camera'}});
         const selector = '[data-path=\'["bON"]\']';
         const disabledCard = () => document.querySelector('[data-id="/camera"]').classList.contains('disabled-node');
         const disabledWarning = () => OpenKAIEditor.model.validate().some(item => item.code === 'disabled-dependency');
@@ -466,7 +466,7 @@ def run_ui(browser, editor):
         smokeAssert(document.querySelector(selector).tagName === 'SELECT' && document.querySelector(selector).value === 'false', 'bON must use a boolean selector');
         smokeAssert(disabledCard() && disabledWarning(), 'bON false must disable the card and warn about dependent instances');
         OpenKAIEditor.selectNode('/crop');
-        smokeAssert(document.querySelector('[aria-label="Provider for RGBframeIn"] option[value="/camera"]').textContent.includes('(disabled)'), 'Provider picker must label a false bON provider disabled');
+        smokeAssert(document.querySelector('[aria-label="Provider for d_RGBFrameIn"] option[value="/camera"]').textContent.includes('(disabled)'), 'Provider picker must label a false bON provider disabled');
         OpenKAIEditor.selectNode('/camera');
         smokeChange(selector, 'true');
         smokeAssert(JSON.parse(OpenKAIEditor.exportConfig()).camera.bON === true, 'Enabling a module must export boolean true');
@@ -510,7 +510,7 @@ def run_ui(browser, editor):
         assert json.loads(target_file.read_text()) == json.loads(fixture.read_text())
     checks.append("clipboard action and actual JSON file download")
     browser.evaluate(r"""(() => {
-        OpenKAIEditor.loadDocument({APP:{class:'InstanceMgr'},camera:{class:'_Camera',thread:{class:'_Thread',FPS:30}}});
+        OpenKAIEditor.loadDocument({APP:{class:'InstanceMgr'},camera:{class:'_Camera',thread:{class:'w_Thread',fps:30}}});
         OpenKAIEditor.selectNode('/camera/thread');
         document.getElementById('show-json').click();
         document.getElementById('json-text').value = JSON.stringify({APP:{class:'InstanceMgr'},camera:{class:'_Camera',sentinel:21}});

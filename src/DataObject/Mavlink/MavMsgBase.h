@@ -18,7 +18,7 @@
 #pragma GCC diagnostic pop
 #endif
 
-#include "../DataObjBase.h"
+#include "../d_DataObjBase.h"
 #include <mutex>
 #include <shared_mutex>
 
@@ -81,7 +81,7 @@ namespace kai
 		vector<MavCallback> m_vCbRecv;
 		std::recursive_mutex m_cbMutex;
 
-		// Encoding scratch buffer; MavlinkStream serializes access and timestamps its queued copy.
+		// Encoding scratch buffer; d_MavlinkStream serializes access and timestamps its queued copy.
 		MAV_MSG_TSTAMP m_msgT{};
 	};
 

@@ -9,13 +9,13 @@
 #define OpenKAI_src_Universe_Geometry_PointCloud_PCsend_H_
 
 #include "../../../_TransformRigid.h"
-#include "../../../../DataObject/PCLframe.h"
-#include "../../../../DataObject/BytePacketStream.h"
+#include "../../../../DataObject/d_PCLFrame.h"
+#include "../../../../DataObject/d_BytePacketStream.h"
 #include "PCstreamProtocol.h"
 
 namespace kai
 {
-	class _PCsend : public _ModuleBase
+	class _PCsend : public w_ModuleBase
 	{
 	public:
 		_PCsend();
@@ -38,8 +38,8 @@ namespace kai
 
 	protected:
 		_TransformRigid *m_pTf = nullptr;
-		BytePacketStream *m_pBpStreamOut = nullptr;
-		PCLframe *m_pPCLin = nullptr;
+		d_BytePacketStream *m_pBpStreamout = nullptr;
+		d_PCLFrame *m_pPCLin = nullptr;
 		uint64_t m_tInput = 0;
 		vector<GEOMETRY_POINT> m_vPoints;
 		vector<uint8_t> m_vPacket;

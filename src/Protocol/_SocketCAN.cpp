@@ -20,12 +20,12 @@ namespace kai
 	{
 		stop();
 		close();
-		IF_F(!_ModuleBase::loadConfig());
+		IF_F(!w_ModuleBase::loadConfig());
 		json &j = *m_pJ;
 
 		if (!j.contains("threadR"))
 		{
-			j["threadR"] = {{"FPS", m_pT->getTargetFPS()}};
+			j["threadR"] = {{"fps", m_pT->getTargetFPS()}};
 		}
 		DEL(m_pTr);
 		m_pTr = createThread(jK(j, "threadR"), "threadR");
@@ -38,7 +38,7 @@ namespace kai
 
 	bool _SocketCAN::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
 		json &j = *m_pJ;
@@ -51,19 +51,19 @@ namespace kai
 
 	bool _SocketCAN::link(InstanceMgr *pM)
 	{
-		IF_F(!_ModuleBase::link(pM));
+		IF_F(!w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 		string n;
 
-		jKv(j, "CANframeStreamIn", n);
-		m_pCANframeIn = dynamic_cast<CANframeStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pCANframeIn, "CANframeStreamIn not found: " + n);
+		jKv(j, "d_CANFrameStreamIn", n);
+		m_pCANframein = dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!n.empty() && !m_pCANframein, "d_CANFrameStreamIn not found: " + n);
 
 		n.clear();
-		jKv(j, "CANframeStreamOut", n);
-		m_pCANframeOut = dynamic_cast<CANframeStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pCANframeOut, "CANframeStreamOut not found: " + n);
-		IF_Le_F(!m_pCANframeIn && !m_pCANframeOut, "CANframeStreamIn or CANframeStreamOut is required");
+		jKv(j, "d_CANFrameStreamOut", n);
+		m_pCANframeout = dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!n.empty() && !m_pCANframeout, "d_CANFrameStreamOut not found: " + n);
+		IF_Le_F(!m_pCANframein && !m_pCANframeout, "d_CANFrameStreamIn or d_CANFrameStreamOut is required");
 
 		m_tLastCANframeIn = 0;
 		m_vFrameIn.clear();
@@ -86,8 +86,8 @@ namespace kai
 	bool _SocketCAN::check(void)
 	{
 		IF_F(!m_pTr || !bOpen());
-		IF_F(!m_pCANframeIn && !m_pCANframeOut);
-		return _ModuleBase::check();
+		IF_F(!m_pCANframein && !m_pCANframeout);
+		return w_ModuleBase::check();
 	}
 
 	void _SocketCAN::pause(void)
@@ -150,13 +150,13 @@ namespace kai
 		return (!m_pT || m_pT->bStopped()) && (!m_pTr || m_pTr->bStopped());
 	}
 
-	_Thread *_SocketCAN::getThread(const string &name)
+	w_Thread *_SocketCAN::getThread(const string &name)
 	{
 		if (m_pTr && m_pTr->getName() == name)
 		{
 			return m_pTr;
 		}
-		return _ModuleBase::getThread(name);
+		return w_ModuleBase::getThread(name);
 	}
 
 	bool _SocketCAN::open(void)
@@ -255,10 +255,10 @@ namespace kai
 
 	bool _SocketCAN::sendFrame(void)
 	{
-		IF_F(!m_pCANframeIn || !bOpen());
+		IF_F(!m_pCANframein || !bOpen());
 		if (m_iFrameIn == m_vFrameIn.size())
 		{
-			m_pCANframeIn->get(m_vFrameIn, m_tLastCANframeIn);
+			m_pCANframein->get(m_vFrameIn, m_tLastCANframeIn);
 			m_iFrameIn = 0;
 		}
 
@@ -313,7 +313,7 @@ namespace kai
 
 	bool _SocketCAN::readFrame(void)
 	{
-		NULL_F(m_pCANframeOut);
+		NULL_F(m_pCANframeout);
 		can_frame canF{};
 		{
 			std::shared_lock lock(m_connectionMutex);
@@ -339,7 +339,7 @@ namespace kai
 		memcpy(f.m_pData, canF.data, canF.len);
 		f.m_tStamp = std::max(getTns(), m_tLastCANframeOut + 1);
 		m_tLastCANframeOut = f.m_tStamp;
-		m_pCANframeOut->add({f}, f.m_tStamp);
+		m_pCANframeout->add({f}, f.m_tStamp);
 		++m_nFrameRecv;
 		return true;
 	}
@@ -347,7 +347,7 @@ namespace kai
 	void _SocketCAN::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		_ModuleBase::console(pConsole);
+		w_ModuleBase::console(pConsole);
 		if (m_pTr)
 		{
 			m_pTr->console(pConsole);

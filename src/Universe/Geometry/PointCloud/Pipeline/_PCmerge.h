@@ -9,12 +9,12 @@
 #define OpenKAI_src_Universe_Geometry_PointCloud_PCmerge_H_
 
 #include "../../../_TransformRigid.h"
-#include "../../../../DataObject/PCLframe.h"
+#include "../../../../DataObject/d_PCLFrame.h"
 
 namespace kai
 {
 
-	class _PCmerge : public _ModuleBase
+	class _PCmerge : public w_ModuleBase
 	{
 	public:
 		_PCmerge();
@@ -38,8 +38,8 @@ namespace kai
 
 	protected:
 		_TransformRigid *m_pTf = nullptr;
-		PCLframe *m_pPCLout = nullptr;
-		vector<PCLframe *> m_vpPCLin;
+		d_PCLFrame *m_pPCLout = nullptr;
+		vector<d_PCLFrame *> m_vpPCLin;
 		vector<uint64_t> m_vInputStamps;
 		vector<vector<GEOMETRY_POINT>> m_vInputPoints;
 		float m_rVoxel = 0.0;

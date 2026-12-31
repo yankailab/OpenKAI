@@ -8,17 +8,17 @@
 	"console": {
 		"class": "_Console",
 		"bON": true,
-		"thread": { "FPS": 10 },
+		"thread": { "fps": 10 },
 		"vBASE": [ "FTservo" ]
 	},
 	"FTservo": {
 		"class": "_FTservo",
 		"bON": true,
-		"thread": { "FPS": 50 },
+		"thread": { "fps": 50 },
 		"bLog": true,
 		"port": "/dev/ttyUSB0",
 		"baud": 115200,
-		"ID": 1,
+		"id": 1,
 		"mode": 0,
 		"bfSetPower": false,
 		"bfSetMode": true,

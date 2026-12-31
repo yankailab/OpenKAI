@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"cam"
@@ -19,9 +19,9 @@
 		"class": "_OCVwindow",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"RGBframeIn": "camRGB",
+		"d_RGBFrameIn": "camRGB",
 		"/vBASE": [
 			"cam",
 			"/RSdepth",
@@ -35,48 +35,48 @@
 		"class": "_Camera",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"deviceID": 0,
 		"vSizeRGB": [
 			1280,
 			720
 		],
-		"RGBframeOut": "cam_CameraRGB"
+		"d_RGBFrameOut": "cam_CameraRGB"
 	},
 	"cam_GStreamer": {
 		"class": "_GStreamer",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"/pipeline": "nvcamerasrc fpsRange='60.0 60.0' sensor-id=0 ! video/x-raw(memory:NVMM), width=(int)1280, height=(int)720, format=(string)I420, framerate=(fraction)60/1 ! nvvidconv flip-method=0 ! video/x-raw, format=(string)I420 ! tee name=t t. ! queue ! videoconvert ! video/x-raw, format=(string)BGR ! appsink t. ! queue ! videoconvert ! omxh264enc insert-sps-pps=true ! rtph264pay mtu=1400 config-interval=1 pt=96 ! udpsink host=224.1.1.1 port=5678 auto-multicast=true",
 		"/pipeline_2": "udpsrc port=5678 ! application/x-rtp, media=video, encoding-name=h264, payload=96, clock-rate=90000 ! rtph264depay ! avdec_h264 ! videoconvert ! appsink",
 		"/pipeline_3": "rpicamsrc bitrate=1000000 preview=0 rotation=180 ! video/x-raw,width=1280,height=720,framerate=30/1 ! tee name=t t. ! queue ! videoconvert ! appsink t. ! queue ! videoconvert ! omxh264enc ! queue ! rtph264pay mtu=1400 config-interval=1 pt=96 ! udpsink host=224.1.1.1 port=5678 auto-multicast=true",
 		"/pipeline_4": "v4l2src device=/dev/video0 ! videoflip method=0 ! video/x-raw,width=1280,height=720,framerate=30/1 ! tee name=t t. ! queue ! videoconvert ! appsink t. ! queue ! videoscale ! video/x-raw,width=640,height=360 ! videoconvert ! omxh264enc insert-sps-pps=true ! rtph264pay mtu=1400 config-interval=1 pt=96 ! udpsink host=224.1.1.1 port=5678 auto-multicast=true",
 		"pipeline": "v4l2src device=/dev/video0 ! videoflip method=0 ! video/x-raw,width=1280,height=720,framerate=30/1 ! tee name=t t. ! queue ! videoconvert ! appsink t. ! queue ! videoscale ! video/x-raw,width=640,height=480 ! videoconvert ! x264enc tune=zerolatency byte-stream=true ! h264parse ! rtph264pay mtu=1400 config-interval=1 pt=96 ! udpsink host=224.1.1.1 port=5678 auto-multicast=true",
-		"RGBframeOut": "cam_GStreamerRGB"
+		"d_RGBFrameOut": "cam_GStreamerRGB"
 	},
 	"cam_VideoFile": {
 		"class": "_VideoFile",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"videoFile": "/home/kai/Videos/sz.ts",
 		"vSizeRGB": [
 			1280,
 			720
 		],
-		"RGBframeOut": "cam_VideoFileRGB"
+		"d_RGBFrameOut": "cam_VideoFileRGB"
 	},
 	"cam": {
 		"class": "_RealSense",
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadPP": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bON": true,
 		"bLog": true,
@@ -90,7 +90,7 @@
 			1280,
 			720
 		],
-		"RGBframeOut": "camRGB",
+		"d_RGBFrameOut": "camRGB",
 		"bRGB": true,
 		"vSizeD": [
 			640,
@@ -100,7 +100,7 @@
 			0.0,
 			5.0
 		],
-		"DframeOut": "camDepth",
+		"d_RGBFrameDepthOut": "camDepth",
 		"/fDec": 0,
 		"/fSpat": 0,
 		"/bDepthShow": 1
@@ -109,23 +109,23 @@
 		"class": "_DepthShow",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"_RGBDbase": "cam"
+		"w_RGBDBase": "cam"
 	},
 	"d2g": {
 		"class": "_D2G",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"_RGBDbase": "cam"
+		"w_RGBDBase": "cam"
 	},
 	"inRange": {
 		"class": "_InRange",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vL": [
 			0,
@@ -137,28 +137,28 @@
 			30,
 			30
 		],
-		"RGBframeOut": "inRangeRGB",
-		"RGBframeIn": "d2gRGB"
+		"d_RGBFrameOut": "inRangeRGB",
+		"d_RGBFrameIn": "d2gRGB"
 	},
 	"mask": {
 		"class": "_Mask",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"RGBframeOut": "maskRGB",
-		"RGBframeIn": "camRGB",
-		"RGBframeMaskIn": "inRangeRGB"
+		"d_RGBFrameOut": "maskRGB",
+		"d_RGBFrameIn": "camRGB",
+		"d_RGBFrameMaskIn": "inRangeRGB"
 	},
 	"thr": {
 		"class": "_Threshold",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"RGBframeOut": "thrRGB",
-		"RGBframeIn": "d2gRGB",
-		"/RGBframeIn": "camRGB",
+		"d_RGBFrameOut": "thrRGB",
+		"d_RGBFrameIn": "d2gRGB",
+		"/d_RGBFrameIn": "camRGB",
 		"filters": {
 			"filter01": {
 				"type": 0,
@@ -173,43 +173,43 @@
 		"class": "_HistEqualize",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"RGBframeOut": "histEqualizeRGB",
-		"RGBframeIn": "camRGB"
+		"d_RGBFrameOut": "histEqualizeRGB",
+		"d_RGBFrameIn": "camRGB"
 	},
 	"contrast": {
 		"class": "_Contrast",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"alpha": 1.5,
 		"beta": 0.0,
-		"RGBframeOut": "contrastRGB",
-		"RGBframeIn": "camRGB"
+		"d_RGBFrameOut": "contrastRGB",
+		"d_RGBFrameIn": "camRGB"
 	},
 	"resize": {
 		"class": "_Resize",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vSizeRGB": [
 			1920,
 			1080
 		],
-		"RGBframeOut": "resizeRGB",
-		"RGBframeIn": "d2gRGB"
+		"d_RGBFrameOut": "resizeRGB",
+		"d_RGBFrameIn": "d2gRGB"
 	},
 	"morph": {
 		"class": "_Morphology",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"RGBframeOut": "morphRGB",
-		"RGBframeIn": "camRGB",
+		"d_RGBFrameOut": "morphRGB",
+		"d_RGBFrameIn": "camRGB",
 		"filters": {
 			"filter01": {
 				"morphOp": 2,
@@ -231,10 +231,10 @@
 		"class": "_Erode",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"RGBframeOut": "erodeRGB",
-		"RGBframeIn": "inRangeRGB",
+		"d_RGBFrameOut": "erodeRGB",
+		"d_RGBFrameIn": "inRangeRGB",
 		"filters": {
 			"filter01": {
 				"nItr": 1,
@@ -247,66 +247,66 @@
 		"class": "_OCVwindow",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"RGBframeIn": "maskRGB"
+		"d_RGBFrameIn": "maskRGB"
 	},
 	"cam_CameraRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"cam_GStreamerRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"cam_VideoFileRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"camRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"camDepth": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"inRangeRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"d2gRGB": {
 		"type": "dataObject",
-		"class": "RGBframe",
+		"class": "d_RGBFrame",
 		"/migration": "No current producer: legacy _D2G is preserved as format-only. Connect a compatible producer before use."
 	},
 	"maskRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"thrRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"histEqualizeRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"contrastRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"resizeRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"morphRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"erodeRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"/migration": "Format-only modules without a current implementation: _D2G, _DepthShow. Their original class names and settings are preserved."
 }

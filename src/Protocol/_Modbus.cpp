@@ -19,11 +19,11 @@ namespace kai
 		// A reload must not delete a running reconnect worker.
 		if (m_pT)
 		{
-			IF_F(!BASE::loadConfig());
+			IF_F(!Base::loadConfig());
 		}
 		else
 		{
-			IF_F(!_ModuleBase::loadConfig());
+			IF_F(!w_ModuleBase::loadConfig());
 		}
 		closeLocked();
 		const json &j = *m_pJ;
@@ -53,7 +53,7 @@ namespace kai
 	bool _Modbus::saveConfig(bool bExport)
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["bModbusDebug"] = m_bModbusDebug;
@@ -182,7 +182,7 @@ namespace kai
 
 	bool _Modbus::checkLocked(void)
 	{
-		return m_pMb && m_bOpened && _ModuleBase::check();
+		return m_pMb && m_bOpened && w_ModuleBase::check();
 	}
 
 	void _Modbus::update(void)

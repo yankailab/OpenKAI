@@ -24,7 +24,7 @@ namespace kai
 
 	bool _TCPclient::loadConfig(void)
 	{
-		IF_F(!this->_IObase::loadConfig());
+		IF_F(!this->w_IOBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "addr", m_strAddr);
@@ -36,7 +36,7 @@ namespace kai
 
 	bool _TCPclient::saveConfig(bool bExport)
 	{
-		IF_F(!_IObase::saveConfig(false));
+		IF_F(!w_IOBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["addr"] = m_strAddr;
@@ -123,12 +123,12 @@ namespace kai
 			::close(m_socket);
 			m_socket = -1;
 		}
-		_IObase::close();
+		w_IOBase::close();
 	}
 
 	void _TCPclient::readPackets(void)
 	{
-		if (!m_pBpStreamOut)
+		if (!m_pBpStreamout)
 		{
 			return;
 		}
@@ -156,7 +156,7 @@ namespace kai
 			}
 			if (nR > 0)
 			{
-				m_pBpStreamOut->add({{vector<uint8_t>(pB, pB + nR), getTns(), generation}});
+				m_pBpStreamout->add({{vector<uint8_t>(pB, pB + nR), getTns(), generation}});
 				continue;
 			}
 			if (nR < 0 && error == EINTR)
@@ -183,13 +183,13 @@ namespace kai
 			m_iWrite = 0;
 			m_writeConnectionGeneration = generation;
 		}
-		if (!writePending() || !m_pBpStreamIn)
+		if (!writePending() || !m_pBpStreamin)
 		{
 			return;
 		}
 
 		vector<BYTE_PACKET> vBp;
-		m_pBpStreamIn->get(vBp, m_tLastBpStreamIn);
+		m_pBpStreamin->get(vBp, m_tLastBpStreamIn);
 		for (const BYTE_PACKET &bp : vBp)
 		{
 			m_bpWrite = bp;
@@ -252,7 +252,7 @@ namespace kai
 	void _TCPclient::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_IObase::console(pConsole);
+		this->w_IOBase::console(pConsole);
 
 		string msg = "Peer IP: " + m_strAddr + ":" + i2str(m_port) + ((m_bClient) ? "; Client" : "; Server");
 		((_Console *)pConsole)->addMsg(msg);

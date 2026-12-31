@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__Rotate_H_
 #define OpenKAI_src_Vision__Rotate_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
 
-	class _Rotate : public _RGBbase
+	class _Rotate : public w_RGBBase
 	{
 	public:
 		_Rotate();
@@ -34,7 +34,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 		int m_code = 0;
 	};
 

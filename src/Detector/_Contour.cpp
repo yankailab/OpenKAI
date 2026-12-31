@@ -20,7 +20,7 @@ namespace kai
 
 	bool _Contour::loadConfig(void)
 	{
-		IF_F(!this->_DetectorBase::loadConfig());
+		IF_F(!this->w_DetectorBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "mode", m_mode);
@@ -31,7 +31,7 @@ namespace kai
 
 	bool _Contour::saveConfig(bool bExport)
 	{
-		IF_F(!_DetectorBase::saveConfig(false));
+		IF_F(!w_DetectorBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["mode"] = m_mode;
@@ -49,7 +49,7 @@ namespace kai
 
 	bool _Contour::check(void)
 	{
-		return this->_DetectorBase::check();
+		return this->w_DetectorBase::check();
 	}
 
 	void _Contour::update(void)

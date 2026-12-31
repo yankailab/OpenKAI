@@ -22,7 +22,7 @@ namespace kai
 
 	bool _SATbase::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "fName", m_fName);
@@ -32,7 +32,7 @@ namespace kai
 
 	bool _SATbase::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["fName"] = m_fName;
@@ -43,14 +43,14 @@ namespace kai
 
 	bool _SATbase::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 
 		return true;
 	}
 
 	bool _SATbase::check(void)
 	{
-		return _ModuleBase::check();
+		return w_ModuleBase::check();
 	}
 
 	void _SATbase::clear(void)
@@ -207,7 +207,7 @@ namespace kai
 	void _SATbase::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 	}
 
 }

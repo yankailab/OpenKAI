@@ -8,8 +8,8 @@
 #ifndef OpenKAI_src_UI_Viewer_ImGUI__ImGUIselectableOctGrid_H_
 #define OpenKAI_src_UI_Viewer_ImGUI__ImGUIselectableOctGrid_H_
 
-#include "../../../Universe/Geometry/_GeometryViewerBase.h"
-#include "ImGUIbackend.h"
+#include "../../../Universe/Geometry/w_GeometryViewerBase.h"
+#include "ImGuiBackend.h"
 #include "../SelectableOctGridSources.h"
 
 struct ImDrawList;
@@ -17,7 +17,7 @@ struct ImDrawCmd;
 
 namespace kai
 {
-	class ImGUIglRenderer;
+	class ImGuiGLRenderer;
 
 	struct IMGUI_VIEWER_POINT
 	{
@@ -75,7 +75,7 @@ namespace kai
 		void clearGeometry(void);
 	};
 
-	class _ImGUIselectableOctGrid : public _GeometryViewerBase
+	class _ImGUIselectableOctGrid : public w_GeometryViewerBase
 	{
 	public:
 		_ImGUIselectableOctGrid();
@@ -158,9 +158,9 @@ namespace kai
 		SELECTABLE_OCTGRID_CELLS m_cells;
 		int m_nCbuf = 100000;
 
-		ImGUIbackend *m_pBackend = nullptr;
-		ImGUIglRenderer *m_pGLRenderer = nullptr;
-		_Thread *m_pTui = nullptr;
+		ImGuiBackend *m_pBackend = nullptr;
+		ImGuiGLRenderer *m_pGLRenderer = nullptr;
+		w_Thread *m_pTui = nullptr;
 		pthread_mutex_t m_snapshotMutex;
 
 		bool m_bShowPanel = true;

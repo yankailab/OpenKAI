@@ -1,8 +1,8 @@
 #ifndef OpenKAI_src_Protocol__SocketCAN_H_
 #define OpenKAI_src_Protocol__SocketCAN_H_
 
-#include "../Base/_ModuleBase.h"
-#include "../DataObject/CANframeStream.h"
+#include "../Base/w_ModuleBase.h"
+#include "../DataObject/d_CANFrameStream.h"
 #include <atomic>
 #include <linux/can.h>
 #include <linux/can/raw.h>
@@ -10,7 +10,7 @@
 
 namespace kai
 {
-	class _SocketCAN : public _ModuleBase
+	class _SocketCAN : public w_ModuleBase
 	{
 	public:
 		_SocketCAN();
@@ -36,7 +36,7 @@ namespace kai
 		virtual bool readFrame(void);
 
 	protected:
-		_Thread *getThread(const string &name) override;
+		w_Thread *getThread(const string &name) override;
 
 	private:
 		void updateW(void);
@@ -55,12 +55,12 @@ namespace kai
 
 	protected:
 		// m_pT sends queued frames; m_pTr receives frames from the socket.
-		_Thread *m_pTr = nullptr;
-		CANframeStream *m_pCANframeIn = nullptr;
+		w_Thread *m_pTr = nullptr;
+		d_CANFrameStream *m_pCANframein = nullptr;
 		uint64_t m_tLastCANframeIn = 0;
 		vector<CAN_FRAME> m_vFrameIn;
 		size_t m_iFrameIn = 0;
-		CANframeStream *m_pCANframeOut = nullptr;
+		d_CANFrameStream *m_pCANframeout = nullptr;
 		uint64_t m_tLastCANframeOut = 0;
 
 		string m_ifName = "can0";

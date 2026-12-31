@@ -1,17 +1,17 @@
 #ifndef OpenKAI_src_Protocol__Mavlink_H_
 #define OpenKAI_src_Protocol__Mavlink_H_
 
-#include "../DataObject/MavlinkStream.h"
-#include "../DataObject/BytePacketStream.h"
+#include "../DataObject/d_MavlinkStream.h"
+#include "../DataObject/d_BytePacketStream.h"
 
-#include "../Base/_ModuleBase.h"
+#include "../Base/w_ModuleBase.h"
 #include "../UI/_Console.h"
 #include <atomic>
 #include <mutex>
 
 namespace kai
 {
-	class _Mavlink : public _ModuleBase
+	class _Mavlink : public w_ModuleBase
 	{
 	public:
 		_Mavlink();
@@ -43,11 +43,11 @@ namespace kai
 		}
 
 	protected:
-		MavlinkStream *m_pMavStream = nullptr;		// MavlinkStream is duplexed so we only need one for both in and out
+		d_MavlinkStream *m_pMavStreamout = nullptr;		// d_MavlinkStream is duplexed so we only need one for both in and out
 		uint64_t m_tLastMavStreamIn = 0;			// tStamp for getting encoded messages and send them to IO
-		_Thread *m_pTr = nullptr;					// Receive/decode worker; m_pT sends queued messages.
+		w_Thread *m_pTr = nullptr;					// Receive/decode worker; m_pT sends queued messages.
 
-		BytePacketStream *m_pBpStreamIn = nullptr;	// StreamIn: byte packets received from IO
+		d_BytePacketStream *m_pBpStreamin = nullptr;	// StreamIn: byte packets received from IO
 		uint64_t m_tLastBpStreamIn = 0;
 		vector<BYTE_PACKET> m_vPacketIn;
 		size_t m_iPacketIn = 0;
@@ -56,7 +56,7 @@ namespace kai
 		mavlink_status_t m_status{};
 		std::atomic<uint16_t> m_nDroppedPackets{0};
 
-		BytePacketStream *m_pBpStreamOut = nullptr;	// StreamOut: byte packets to be written to IO
+		d_BytePacketStream *m_pBpStreamout = nullptr;	// StreamOut: byte packets to be written to IO
 
 		// device filter
 		uint8_t m_devSysID = 0;

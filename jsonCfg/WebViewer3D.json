@@ -10,26 +10,26 @@
     "bON": true,
     "bLog": true,
     "thread": {
-      "FPS": 1
+      "fps": 1
     },
     "vfName": [
       "/home/kai/dev/models/nagano_sparse.ply"
     ],
-    "PCLframeOut": "pcFilePoints"
+    "d_PCLFrameOut": "pcFilePoints"
   },
   "pcFilePoints": {
     "type": "dataObject",
-    "class": "PCLframe"
+    "class": "d_PCLFrame"
   },
   "cam": {
     "class": "_Scepter",
     "bON": false,
     "bLog": true,
     "thread": {
-      "FPS": 30
+      "fps": 30
     },
     "threadPP": {
-      "FPS": 30
+      "fps": 30
     },
     "devURI": "",
     "vSizeRGB": [
@@ -40,7 +40,7 @@
       0,
       4.0
     ],
-    "PCLframeOut": "scPC",
+    "d_PCLFrameOut": "scPC",
     "scPixelFormat": 4,
     "bRGB": true,
     "bDepth": true,
@@ -51,14 +51,14 @@
   },
   "scPC": {
     "type": "dataObject",
-    "class": "PCLframe"
+    "class": "d_PCLFrame"
   },
   "octGridPCL": {
     "class": "_OctreeGridPCL",
     "nWfilMed": 1,
     "nWfilAvr": 1,
     "thread": {
-      "FPS": 5
+      "fps": 5
     },
     "vPorigin": [
       0,
@@ -73,7 +73,7 @@
     "nMaxLevel": 5,
     "dTexpireCell": 0,
     "dTexpirePCL": 0,
-    "vPCLframesIn": [
+    "d_PCLFrameVectorIn": [
       "pcFilePoints",
       "scPC"
     ],
@@ -85,7 +85,7 @@
     "bON": true,
     "_OctreeGridPCL": "octGridPCL",
     "thread": {
-      "FPS": 5
+      "fps": 5
     },
     "nMaxCells": 18333,
     "nPminBuild": 1
@@ -93,7 +93,7 @@
   "viewer": {
     "class": "_WebSelectableOctGrid",
     "thread": {
-      "FPS": 30
+      "fps": 30
     },
     "host": "0.0.0.0",
     "port": 8080,
@@ -125,13 +125,13 @@
     ],
     "vGeometry": [
       {
-        "PCLframeIn": "scPC",
+        "d_PCLFrameIn": "scPC",
         "nP": 400000,
         "nL": 0,
         "matPointSize": 2
       },
       {
-        "PCLframeIn": "pcFilePoints",
+        "d_PCLFrameIn": "pcFilePoints",
         "nP": 9000000,
         "nL": 0,
         "matPointSize": 2
@@ -151,8 +151,8 @@
     ]
   },
   "wsCmdServer": {
-    "BytePacketStreamIn": "wsCmdServer_tx",
-    "BytePacketStreamOut": "wsCmdServer_rx",
+    "d_BytePacketStreamIn": "wsCmdServer_tx",
+    "d_BytePacketStreamOut": "wsCmdServer_rx",
     "class": "_WebSocketServer",
     "host": "0.0.0.0",
     "port": 7890,
@@ -160,23 +160,23 @@
     "nClientMax": 1,
     "tOutMs": 10000,
     "thread": {
-      "FPS": 30
+      "fps": 30
     },
     "threadR": {
-      "FPS": 1
+      "fps": 1
     }
   },
   "jsonCmd": {
     "class": "_JSONcmd",
-    "BytePacketStreamIn": "wsCmdServer_rx",
-    "BytePacketStreamOut": "wsCmdServer_tx",
+    "d_BytePacketStreamIn": "wsCmdServer_rx",
+    "d_BytePacketStreamOut": "wsCmdServer_tx",
     "msgFinishSend": "",
     "msgFinishRecv": "EOJ",
     "thread": {
-      "FPS": 10
+      "fps": 10
     },
     "threadR": {
-      "FPS": 100
+      "fps": 100
     },
     "vBASE": [
       "viewer",
@@ -186,13 +186,13 @@
   },
   "wsCmdServer_tx": {
     "type": "dataObject",
-    "class": "BytePacketStream",
+    "class": "d_BytePacketStream",
     "nPacket": 256,
     "nPbuf": 2000
   },
   "wsCmdServer_rx": {
     "type": "dataObject",
-    "class": "BytePacketStream",
+    "class": "d_BytePacketStream",
     "nPacket": 256,
     "nPbuf": 2000
   }

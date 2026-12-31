@@ -8,7 +8,7 @@
 #include "_ImGUIselectableOctGrid.h"
 #include "../../../Universe/Grid/_SelectableOctGridPCL.h"
 
-#include "ImGUIglRenderer.h"
+#include "ImGuiGLRenderer.h"
 #include "imgui.h"
 #include <algorithm>
 #include <cfloat>
@@ -117,7 +117,7 @@ namespace kai
 
 	bool _ImGUIselectableOctGrid::loadConfig(void)
 	{
-		IF_F(!this->_GeometryViewerBase::loadConfig());
+		IF_F(!this->w_GeometryViewerBase::loadConfig());
 		const json &j = *m_pJ;
 		jKv(j, "nCbuf", m_nCbuf);
 		IF_Le_F(m_nCbuf < 0, "Invalid nCbuf");
@@ -142,7 +142,7 @@ namespace kai
 
 	bool _ImGUIselectableOctGrid::saveConfig(bool bExport)
 	{
-		IF_F(!_GeometryViewerBase::saveConfig(false));
+		IF_F(!w_GeometryViewerBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["nCbuf"] = m_nCbuf;
@@ -165,7 +165,7 @@ namespace kai
 
 	bool _ImGUIselectableOctGrid::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_GeometryViewerBase::link(pM));
+		IF_F(!this->w_GeometryViewerBase::link(pM));
 		const json &j = *m_pJ;
 
 		string error;
@@ -189,7 +189,7 @@ namespace kai
 
 	bool _ImGUIselectableOctGrid::check(void)
 	{
-		IF_F(!this->_GeometryViewerBase::check());
+		IF_F(!this->w_GeometryViewerBase::check());
 		NULL_F(m_pTui);
 
 		return true;
@@ -207,7 +207,7 @@ namespace kai
 
 	void _ImGUIselectableOctGrid::updateAllGeometries(void)
 	{
-		if (!_GeometryViewerBase::check())
+		if (!w_GeometryViewerBase::check())
 		{
 			return;
 		}
@@ -539,7 +539,7 @@ namespace kai
 	void _ImGUIselectableOctGrid::renderSceneGL(const Vector2f &vCanvasPos, const Vector2f &vCanvasSize)
 	{
 		if (!m_pGLRenderer)
-			m_pGLRenderer = new ImGUIglRenderer();
+			m_pGLRenderer = new ImGuiGLRenderer();
 		NULL_(m_pGLRenderer);
 
 		IMGUI_VIEWER_GL_FRAME frame;
@@ -788,32 +788,32 @@ namespace kai
 
 	void _ImGUIselectableOctGrid::resetCamPose(void)
 	{
-		this->_GeometryViewerBase::resetCamPose();
+		this->w_GeometryViewerBase::resetCamPose();
 	}
 
 	void _ImGUIselectableOctGrid::setCamPose(const GVIEWER_CAM_POSE &camPose)
 	{
-		this->_GeometryViewerBase::setCamPose(camPose);
+		this->w_GeometryViewerBase::setCamPose(camPose);
 	}
 
 	GVIEWER_CAM_POSE _ImGUIselectableOctGrid::getCamPose(void)
 	{
-		return this->_GeometryViewerBase::getCamPose();
+		return this->w_GeometryViewerBase::getCamPose();
 	}
 
 	void _ImGUIselectableOctGrid::setCamProj(const GVIEWER_CAM_PROJ &camProj)
 	{
-		this->_GeometryViewerBase::setCamProj(camProj);
+		this->w_GeometryViewerBase::setCamProj(camProj);
 	}
 
 	GVIEWER_CAM_PROJ _ImGUIselectableOctGrid::getCamProj(void)
 	{
-		return this->_GeometryViewerBase::getCamProj();
+		return this->w_GeometryViewerBase::getCamProj();
 	}
 
 	void _ImGUIselectableOctGrid::updateCamProj(void)
 	{
-		IF_(!this->_GeometryViewerBase::check());
+		IF_(!this->w_GeometryViewerBase::check());
 
 		if (m_camProj.m_fov < 1.0f)
 			m_camProj.m_fov = 1.0f;
@@ -821,7 +821,7 @@ namespace kai
 
 	void _ImGUIselectableOctGrid::updateCamPose(void)
 	{
-		IF_(!this->_GeometryViewerBase::check());
+		IF_(!this->w_GeometryViewerBase::check());
 
 		if (m_camPose.m_vUp.norm() <= 1e-6)
 			m_camPose.m_vUp = Vector3f(0, 1, 0);

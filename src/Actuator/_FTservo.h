@@ -1,14 +1,14 @@
 #ifndef OpenKAI_src_Actuator__FTservo_H_
 #define OpenKAI_src_Actuator__FTservo_H_
 
-#include "_ActuatorBase.h"
+#include "w_ActuatorBase.h"
 #include <SMS_STS.h>
 
 namespace kai
 {
 
 	// SMS/STS protocol servos; command values use native SDK units.
-	class _FTservo : public _ActuatorBase
+	class _FTservo : public w_ActuatorBase
 	{
 	public:
 		_FTservo();

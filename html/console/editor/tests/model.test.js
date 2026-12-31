@@ -2,23 +2,23 @@
 (function (root) {
     "use strict";
     const schema = { classes: [
-        { name: "BASE", creatable: false, baseClasses: [], parameters: [], dependencies: [] },
+        { name: "Base", creatable: false, baseClasses: [], parameters: [], dependencies: [] },
         { name: "InstanceMgr", creatable: false, baseClasses: [], parameters: [], dependencies: [] },
-        { name: "_RGBbase", creatable: false, baseClasses: ["BASE"], parameters: [], dependencies: [] },
-        { name: "Camera", creatable: true, baseClasses: ["_RGBbase"], parameters: [{ path: ["FPS"], type: "number", default: 30 }, { path: ["bON"], type: "boolean", default: true }], dependencies: [] },
-        { name: "Serial", creatable: true, baseClasses: ["BASE"], parameters: [], dependencies: [] },
-        { name: "DataObjBase", creatable: false, baseClasses: ["BASE"], parameters: [], dependencies: [] },
-        { name: "Frame", creatable: true, instanceKind: "dataObject", baseClasses: ["DataObjBase"], parameters: [{ path: ["type"], type: "string", default: "dataObject" }], dependencies: [] },
-        { name: "TypedConsumer", creatable: true, instanceKind: "module", baseClasses: ["BASE"], parameters: [], dependencies: [
+        { name: "w_RGBBase", creatable: false, baseClasses: ["Base"], parameters: [], dependencies: [] },
+        { name: "Camera", creatable: true, baseClasses: ["w_RGBBase"], parameters: [{ path: ["fps"], type: "number", default: 30 }, { path: ["bON"], type: "boolean", default: true }], dependencies: [] },
+        { name: "Serial", creatable: true, baseClasses: ["Base"], parameters: [], dependencies: [] },
+        { name: "d_DataObjBase", creatable: false, baseClasses: ["Base"], parameters: [], dependencies: [] },
+        { name: "Frame", creatable: true, instanceKind: "dataObject", baseClasses: ["d_DataObjBase"], parameters: [{ path: ["type"], type: "string", default: "dataObject" }], dependencies: [] },
+        { name: "TypedConsumer", creatable: true, instanceKind: "module", baseClasses: ["Base"], parameters: [], dependencies: [
             { path: ["frame"], targetClass: "Frame", targetKind: "dataObject" },
-            { path: ["module"], targetClass: "BASE", targetKind: "module" },
+            { path: ["module"], targetClass: "Base", targetKind: "module" },
         ] },
-        { name: "Consumer", creatable: true, baseClasses: ["BASE"], parameters: [{ path: ["gain"], type: "number" }], dependencies: [
-            { path: ["input"], targetClass: "_RGBbase", multiple: false, required: true },
-            { path: ["inputs"], targetClass: "BASE", multiple: true },
-            { path: ["rows", "*", "source"], targetClass: "_RGBbase", multiple: false, containers: [{ path: ["rows"], type: "array" }] },
-            { path: ["states", "*", "source"], targetClass: "BASE", multiple: false, containers: [{ path: ["states"], type: "object" }] },
-            { path: ["groups", "*", "members", "*", "source"], targetClass: "BASE", multiple: false, containers: [{ path: ["groups", "*", "members"], type: "object" }, { path: ["groups"], type: "array" }] },
+        { name: "Consumer", creatable: true, baseClasses: ["Base"], parameters: [{ path: ["gain"], type: "number" }], dependencies: [
+            { path: ["input"], targetClass: "w_RGBBase", multiple: false, required: true },
+            { path: ["inputs"], targetClass: "Base", multiple: true },
+            { path: ["rows", "*", "source"], targetClass: "w_RGBBase", multiple: false, containers: [{ path: ["rows"], type: "array" }] },
+            { path: ["states", "*", "source"], targetClass: "Base", multiple: false, containers: [{ path: ["states"], type: "object" }] },
+            { path: ["groups", "*", "members", "*", "source"], targetClass: "Base", multiple: false, containers: [{ path: ["groups", "*", "members"], type: "object" }, { path: ["groups"], type: "array" }] },
         ] },
     ] };
 
@@ -195,10 +195,10 @@
             const model = new Model(schema);
             assert.equal(model.addNode("Camera").id, "/camera");
             assert.equal(model.addNode("Camera").id, "/camera2");
-            assert.equal(model.getValue("/camera", ["FPS"]), 30);
+            assert.equal(model.getValue("/camera", ["fps"]), 30);
             assert.equal(model.getValue("/camera", ["bON"]), true);
             assert.equal(model.addNode("InstanceMgr").id, "/APP");
-            assert.throws(() => model.addNode("BASE"));
+            assert.throws(() => model.addNode("Base"));
             assert.throws(() => model.addNode("Camera", "camera"));
             assert.throws(() => model.renameNode("/camera", "camera2"));
         });

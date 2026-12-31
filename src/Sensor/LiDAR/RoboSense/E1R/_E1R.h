@@ -3,13 +3,13 @@
 #define OpenKAI_src_Sensor_LiDAR_RoboSense_E1R__E1R_H_
 
 #include "../../../../Universe/_TransformRigid.h"
-#include "../../../../DataObject/PCLstream.h"
+#include "../../../../DataObject/d_PCLStream.h"
 #include "E1RProtocol.h"
 #include <mutex>
 
 namespace kai
 {
-    class _E1R : public _ModuleBase
+    class _E1R : public w_ModuleBase
     {
         friend struct E1RTestAccess;
     public:
@@ -42,7 +42,7 @@ namespace kai
         void handleDIFOP(const e1r::Difop &packet, uint64_t receivedNs);
 
         mutable std::recursive_mutex m_mutex;
-        PCLstream *m_pPCLout = nullptr;
+        d_PCLStream *m_pPCLout = nullptr;
         json m_config;
         json m_observed = json::object();
         int m_msopSocket = -1;

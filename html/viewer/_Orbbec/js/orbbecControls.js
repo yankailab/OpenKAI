@@ -1,5 +1,5 @@
 const $ = selector => document.querySelector(selector);
-const labels = { SN: 'Serial number', bNetDevEnum: 'Discover network devices', tOutMs: 'Frame timeout (ms)', bRGB: 'RGB stream', bDepth: 'Depth stream', bIMU: 'IMU capture', bPCL: 'Depth point cloud', bPCLrgb: 'RGB point cloud', devFPS: 'RGB frame rate', devFPSd: 'Depth frame rate', vSizeRGB: 'RGB size [width, height]', vSizeD: 'Depth size [width, height]', dScale: 'Point cloud scale' };
+const labels = { sn: 'Serial number', bNetDevEnum: 'Discover network devices', tOutMs: 'Frame timeout (ms)', bRGB: 'RGB stream', bDepth: 'Depth stream', bIMU: 'IMU capture', bPCL: 'Depth point cloud', bPCLrgb: 'RGB point cloud', devFPS: 'RGB frame rate', devFPSd: 'Depth frame rate', vSizeRGB: 'RGB size [width, height]', vSizeD: 'Depth size [width, height]', dScale: 'Point cloud scale' };
 function labelFor(key) {
   return labels[key] || key.replace(/^OB_(PROP_|STRUCT_)?/, '').replace(/_(BOOL|INT|FLOAT)$/, '').replaceAll('_', ' ').replace(/^ob/, '');
 }

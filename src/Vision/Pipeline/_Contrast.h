@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__Contrast_H_
 #define OpenKAI_src_Vision__Contrast_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
 
-	class _Contrast : public _RGBbase
+	class _Contrast : public w_RGBBase
 	{
 	public:
 		_Contrast();
@@ -34,7 +34,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 		double m_alpha = 1.0;
 		double m_beta = 0.0;
 	};

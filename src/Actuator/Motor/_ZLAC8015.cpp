@@ -19,7 +19,7 @@ namespace kai
 
 	bool _ZLAC8015::loadConfig(void)
 	{
-		IF_F(!this->_ActuatorBase::loadConfig());
+		IF_F(!this->w_ActuatorBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "iMode", m_iMode);
@@ -30,7 +30,7 @@ namespace kai
 
 	bool _ZLAC8015::saveConfig(bool bExport)
 	{
-		IF_F(!_ActuatorBase::saveConfig(false));
+		IF_F(!w_ActuatorBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["iMode"] = m_iMode;
@@ -42,7 +42,7 @@ namespace kai
 
 	bool _ZLAC8015::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ActuatorBase::link(pM));
+		IF_F(!this->w_ActuatorBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
@@ -64,7 +64,7 @@ namespace kai
 		NULL_F(m_pMB);
 		IF_F(!m_pMB->bOpen());
 
-		return this->_ActuatorBase::check();
+		return this->w_ActuatorBase::check();
 	}
 
 	void _ZLAC8015::update(void)

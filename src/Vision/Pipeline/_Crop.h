@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__Crop_H_
 #define OpenKAI_src_Vision__Crop_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
 
-	class _Crop : public _RGBbase
+	class _Crop : public w_RGBBase
 	{
 	public:
 		_Crop();
@@ -34,7 +34,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 		Vector4i m_vRoi = Vector4i::Zero();
 	};
 

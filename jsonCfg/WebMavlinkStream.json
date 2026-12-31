@@ -10,29 +10,29 @@
     "bON": true,
     "bLog": false,
     "thread": {
-      "FPS": 30
+      "fps": 30
     },
     "threadR": {
-      "FPS": 100
+      "fps": 100
     },
     "portLocal": 14551,
     "bW2R": true,
-    "BytePacketStreamIn": "sitl_tx",
-    "BytePacketStreamOut": "sitl_rx"
+    "d_BytePacketStreamIn": "sitl_tx",
+    "d_BytePacketStreamOut": "sitl_rx"
   },
   "mavlinkSitl": {
     "class": "_Mavlink",
     "bON": true,
     "bLog": false,
     "thread": {
-      "FPS": 20
+      "fps": 20
     },
     "threadR": {
-      "FPS": 100
+      "fps": 100
     },
-    "BytePacketStreamIn": "sitl_rx",
-    "BytePacketStreamOut": "sitl_tx",
-    "MavlinkStream": "sitlVehicle",
+    "d_BytePacketStreamIn": "sitl_rx",
+    "d_BytePacketStreamOut": "sitl_tx",
+    "d_MavlinkStreamOut": "sitlVehicle",
     "devSystemID": 1,
     "devComponentID": 1,
     "mySystemID": 200,
@@ -41,18 +41,18 @@
   },
   "sitlVehicle": {
     "type": "dataObject",
-    "class": "MavlinkStream",
+    "class": "d_MavlinkStream",
     "nMsgQueue": 1024
   },
   "sitl_rx": {
     "type": "dataObject",
-    "class": "BytePacketStream",
+    "class": "d_BytePacketStream",
     "nPacket": 512,
     "nPbuf": 65536
   },
   "sitl_tx": {
     "type": "dataObject",
-    "class": "BytePacketStream",
+    "class": "d_BytePacketStream",
     "nPacket": 512,
     "nPbuf": 65536
   },
@@ -61,28 +61,28 @@
     "bON": true,
     "bLog": false,
     "thread": {
-      "FPS": 30
+      "fps": 30
     },
     "threadR": {
-      "FPS": 100
+      "fps": 100
     },
     "portLocal": 14552,
     "bW2R": false,
-    "BytePacketStreamOut": "mavlink_rx"
+    "d_BytePacketStreamOut": "mavlink_rx"
   },
   "mavlink": {
     "class": "_Mavlink",
     "bON": true,
     "bLog": false,
     "thread": {
-      "FPS": 20
+      "fps": 20
     },
     "threadR": {
-      "FPS": 100
+      "fps": 100
     },
-    "BytePacketStreamIn": "mavlink_rx",
-    "BytePacketStreamOut": "mavlink_tx_unused",
-    "MavlinkStream": "vehicle",
+    "d_BytePacketStreamIn": "mavlink_rx",
+    "d_BytePacketStreamOut": "mavlink_tx_unused",
+    "d_MavlinkStreamOut": "vehicle",
     "devSystemID": 1,
     "devComponentID": 1,
     "mySystemID": 255,
@@ -90,18 +90,18 @@
   },
   "vehicle": {
     "type": "dataObject",
-    "class": "MavlinkStream",
+    "class": "d_MavlinkStream",
     "nMsgQueue": 1024
   },
   "mavlink_rx": {
     "type": "dataObject",
-    "class": "BytePacketStream",
+    "class": "d_BytePacketStream",
     "nPacket": 512,
     "nPbuf": 65536
   },
   "mavlink_tx_unused": {
     "type": "dataObject",
-    "class": "BytePacketStream",
+    "class": "d_BytePacketStream",
     "nPacket": 32,
     "nPbuf": 512
   },
@@ -109,9 +109,9 @@
     "class": "_WebMavlinkStream",
     "bON": true,
     "thread": {
-      "FPS": 20
+      "fps": 20
     },
-    "MavlinkStream": "vehicle",
+    "d_MavlinkStreamIn": "vehicle",
     "host": "0.0.0.0",
     "port": 8080,
     "nClientMax": 8,

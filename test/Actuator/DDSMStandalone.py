@@ -84,7 +84,7 @@ def run(binary, mode, enabled=True, shutdown=signal.SIGINT):
     config["APP"]["bStdErr"] = False
     motor = config["DDSM"]
     assert motor["standaloneNoFeedback"] and motor["bfSetPower"] and motor["bfMove"]
-    assert motor["ID"] == 1 and motor["sTarget"] == 0 and not motor.get("bfSetID")
+    assert motor["id"] == 1 and motor["sTarget"] == 0 and not motor.get("bfSetID")
     motor.update(mode=mode, sTarget=10 if mode == 2 else 0, cTarget=400 if mode == 1 else 0,
                  standaloneNoFeedback=enabled, tCmdTimeoutNs=1_000_000_000)
     master, slave = os.openpty()

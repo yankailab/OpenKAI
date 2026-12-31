@@ -15,7 +15,7 @@ namespace kai
 
 	bool _APmav_base::loadConfig(void)
 	{
-		IF_F(!this->_AutopilotBase::loadConfig());
+		IF_F(!this->w_AutopilotBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "myType", m_myType);
@@ -36,7 +36,7 @@ namespace kai
 
 	bool _APmav_base::saveConfig(bool bExport)
 	{
-		IF_F(!_AutopilotBase::saveConfig(false));
+		IF_F(!w_AutopilotBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["myType"] = m_myType;
@@ -53,13 +53,13 @@ namespace kai
 
 	bool _APmav_base::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_AutopilotBase::link(pM));
+		IF_F(!this->w_AutopilotBase::link(pM));
 		const json &j = *m_pJ;
 
-		string n = "";
-		jKv(j, "MavlinkStream", n);
-		m_pMavStream = dynamic_cast<MavlinkStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		NULL_F(m_pMavStream);
+		string streamName = "";
+		jKv(j, "d_MavlinkStreamIn", streamName);
+		m_pMavStreamin = dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(streamName)));
+		NULL_F(m_pMavStreamin);
 
 		const json *pJm = jK(j, "mavMsgInt");
 		IF__(!pJm || !pJm->is_object(), true);
@@ -75,7 +75,7 @@ namespace kai
 			float tInt = 1;
 			jKv(Ji, "tInt", tInt);
 
-			if (!m_pMavStream->setMsgInterval(id, tInt * NSEC_SEC))
+			if (!m_pMavStreamin->setMsgInterval(id, tInt * NSEC_SEC))
 			{
 				LOG_E("Interval msg id = " + i2str(id) + " not found");
 			}
@@ -92,9 +92,9 @@ namespace kai
 
 	bool _APmav_base::check(void)
 	{
-		NULL_F(m_pMavStream);
+		NULL_F(m_pMavStreamin);
 
-		return this->_AutopilotBase::check();
+		return this->w_AutopilotBase::check();
 	}
 
 	void _APmav_base::update(void)
@@ -113,7 +113,7 @@ namespace kai
 	{
 		IF_(!check());
 
-		if (auto *pM = m_pMavStream->get<MavHeartbeat>(); pM && pM->bValid())
+		if (auto *pM = m_pMavStreamin->get<MavHeartbeat>(); pM && pM->bValid())
 		{
 			const auto &msg = pM->get();
 			m_customModeFC = msg.custom_mode;
@@ -122,7 +122,7 @@ namespace kai
 			m_armFC = (msg.base_mode & 0b10000000) ? apArm_arm : apArm_disarm;
 		}
 
-		if (auto *pM = m_pMavStream->get<MavAttitude>(); pM && pM->bValid())
+		if (auto *pM = m_pMavStreamin->get<MavAttitude>(); pM && pM->bValid())
 		{
 			const auto &msg = pM->get();
 			if(m_pTf)
@@ -131,14 +131,14 @@ namespace kai
 			}
 		}
 
-		if (auto *pM = m_pMavStream->get<MavGlobalPositionINT>(); pM && pM->bValid())
+		if (auto *pM = m_pMavStreamin->get<MavGlobalPositionINT>(); pM && pM->bValid())
 		{
 			const auto &msg = pM->get();
 			m_vPosGlobal = Vector4d(msg.lat * 1e-7, msg.lon * 1e-7, msg.alt * 1e-3, msg.hdg * 1e-1);
 			m_rAlt = ((float)(msg.relative_alt)) * 1e-3;
 		}
 
-		if (auto *pM = m_pMavStream->get<MavLocalPositionNED>(); pM && pM->bValid())
+		if (auto *pM = m_pMavStreamin->get<MavLocalPositionNED>(); pM && pM->bValid())
 		{
 			const auto &msg = pM->get();
 			m_vVelocity.x() = msg.vx;
@@ -150,7 +150,7 @@ namespace kai
 			// m_vLocalPos.z() = msg.z;
 		}
 
-		if (auto *pM = m_pMavStream->get<MavHomePosition>(); pM && pM->bValid())
+		if (auto *pM = m_pMavStreamin->get<MavHomePosition>(); pM && pM->bValid())
 		{
 			const auto &msg = pM->get();
 			m_vPosHome.x() = ((double)(msg.latitude)) * 1e-7;
@@ -163,14 +163,14 @@ namespace kai
 		}
 
 		// Battery status
-		if (auto *pM = m_pMavStream->get<MavBatteryStatus>(); pM && pM->bValid())
+		if (auto *pM = m_pMavStreamin->get<MavBatteryStatus>(); pM && pM->bValid())
 		{
 			const auto &msg = pM->get();
 			m_battery = (float)(msg.battery_remaining) * 0.01;
 		}
 
 		// GPS raw
-		if (auto *pM = m_pMavStream->get<MavGpsRawINT>(); pM && pM->bValid())
+		if (auto *pM = m_pMavStreamin->get<MavGpsRawINT>(); pM && pM->bValid())
 		{
 			const auto &msg = pM->get();
 			m_gpsFixType = (int)msg.fix_type;
@@ -184,7 +184,7 @@ namespace kai
 
 		if (m_armFC != m_arm)
 		{
-			m_pMavStream->clComponentArmDisarm(m_arm == apArm_arm);
+			m_pMavStreamin->clComponentArmDisarm(m_arm == apArm_arm);
 		}
 
 		if (m_customModeFC != m_customMode)
@@ -192,7 +192,7 @@ namespace kai
 			mavlink_set_mode_t D{};
 			D.base_mode = MAV_MODE_FLAG_CUSTOM_MODE_ENABLED;
 			D.custom_mode = m_customMode;
-			m_pMavStream->add<MavSetMode>(D);
+			m_pMavStreamin->add<MavSetMode>(D);
 		}
 
 		uint64_t tNow = getTns();
@@ -204,12 +204,12 @@ namespace kai
 			heartbeat.type = m_myType;
 			heartbeat.autopilot = MAV_AUTOPILOT_INVALID;
 			heartbeat.system_status = MAV_STATE_ACTIVE;
-			m_pMavStream->add<MavHeartbeat>(heartbeat);
+			m_pMavStreamin->add<MavHeartbeat>(heartbeat);
 		}
 
 		if (m_ieSendMsgInt.update(tNow))
 		{
-			m_pMavStream->sendSetMsgInterval();
+			m_pMavStreamin->sendSetMsgInterval();
 		}
 	}
 
@@ -237,8 +237,8 @@ namespace kai
 	{
 		IF_(!check());
 
-		m_pMavStream->add<MavMountControl>(m.m_control);
-		m_pMavStream->add<MavMountConfigure>(m.m_config);
+		m_pMavStreamin->add<MavMountControl>(m.m_control);
+		m_pMavStreamin->add<MavMountConfigure>(m.m_config);
 
 		mavlink_param_set_t D{};
 		D.param_type = MAV_PARAM_TYPE_INT8;
@@ -247,12 +247,12 @@ namespace kai
 		D.param_value = m.m_config.stab_pitch;
 		id = "MNT_STAB_TILT";
 		strcpy(D.param_id, id.c_str());
-		m_pMavStream->add<MavParamSet>(D);
+		m_pMavStreamin->add<MavParamSet>(D);
 
 		D.param_value = m.m_config.stab_roll;
 		id = "MNT_STAB_ROLL";
 		strcpy(D.param_id, id.c_str());
-		m_pMavStream->add<MavParamSet>(D);
+		m_pMavStreamin->add<MavParamSet>(D);
 	}
 
 	int _APmav_base::getGPSfixType(void)
@@ -265,9 +265,9 @@ namespace kai
 		return m_gpsHacc;
 	}
 
-	MavlinkStream *_APmav_base::getMavlinkStream(void)
+	d_MavlinkStream *_APmav_base::getMavlinkStream(void)
 	{
-		return m_pMavStream;
+		return m_pMavStreamin;
 	}
 
 	int _APmav_base::getMyType(void)
@@ -298,13 +298,13 @@ namespace kai
 	void _APmav_base::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_AutopilotBase::console(pConsole);
-		NULL_(m_pMavStream);
+		this->w_AutopilotBase::console(pConsole);
+		NULL_(m_pMavStreamin);
 
 		_Console *pC = (_Console *)pConsole;
-		const auto &position = m_pMavStream->get<MavLocalPositionNED>()->get();
-		const auto &heartbeat = m_pMavStream->get<MavHeartbeat>()->get();
-		const auto &imu = m_pMavStream->get<MavRawIMU>()->get();
+		const auto &position = m_pMavStreamin->get<MavLocalPositionNED>()->get();
+		const auto &heartbeat = m_pMavStreamin->get<MavHeartbeat>()->get();
+		const auto &imu = m_pMavStreamin->get<MavRawIMU>()->get();
 
 		pC->addMsg("-Local Pos-", 1);
 		pC->addMsg("\tx=\t" + f2str(position.x) +
@@ -323,7 +323,7 @@ namespace kai
 
 	void _APmav_base::jsonCmd(const json &j, void *pJSONbase)
 	{
-		_JSONbase *pJb = (_JSONbase *)pJSONbase;
+		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 

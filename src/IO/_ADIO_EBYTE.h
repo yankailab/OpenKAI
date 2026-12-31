@@ -8,13 +8,13 @@
 #ifndef OpenKAI_src_IO__ADIO_EBYTE_H_
 #define OpenKAI_src_IO__ADIO_EBYTE_H_
 
-#include "_ADIObase.h"
+#include "w_ADIOBase.h"
 #include "../Protocol/_Modbus.h"
 
 namespace kai
 {
 
-	class _ADIO_EBYTE : public _ADIObase
+	class _ADIO_EBYTE : public w_ADIOBase
 	{
 	public:
 		_ADIO_EBYTE();

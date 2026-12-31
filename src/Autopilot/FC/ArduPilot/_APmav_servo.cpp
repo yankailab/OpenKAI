@@ -13,7 +13,7 @@ namespace kai
 
 	bool _APmav_servo::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		m_vServo.clear();
@@ -39,7 +39,7 @@ namespace kai
 
 	bool _APmav_servo::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		json &channels = j["channels"];
@@ -73,7 +73,7 @@ namespace kai
 
 	bool _APmav_servo::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
@@ -95,7 +95,7 @@ namespace kai
 		NULL_F(m_pAP);
 		IF_F(!m_pAP->getMavlinkStream());
 
-		return this->_ModuleBase::check();
+		return this->w_ModuleBase::check();
 	}
 
 	void _APmav_servo::update(void)
@@ -112,18 +112,18 @@ namespace kai
 	{
 		IF_(!check());
 
-		MavlinkStream *pMav = m_pAP->getMavlinkStream();
+		d_MavlinkStream *pMavout = m_pAP->getMavlinkStream();
 
 		for (AP_SERVO s : m_vServo)
 		{
-			pMav->clDoSetServo(s.m_iChan, s.m_pwm);
+			pMavout->clDoSetServo(s.m_iChan, s.m_pwm);
 		}
 	}
 
 	void _APmav_servo::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 		IF_(!check());
 
 		for (AP_SERVO s : m_vServo)

@@ -28,14 +28,14 @@ All LiDAR networking is configured in the `_Livox2` instance:
   "Lvx1": {
     "class": "_Livox2",
     "bIMUpreview": true,
-    "thread": {"FPS": 0},
+    "thread": {"fps": 0},
     "lvxIP": "192.168.16.120",
     "lvxHostPortCmd": 56101,
     "lvxHostPortState": 56201,
     "lvxHostPortPCL": 56301,
     "lvxHostPortIMU": 56401,
-    "PCLstreamOut": "livoxPoints",
-    "IMUstreamOut": "livoxIMU"
+    "d_PCLStreamOut": "livoxPoints",
+    "d_IMUStreamOut": "livoxIMU"
   }
 }
 ```
@@ -86,10 +86,10 @@ choose another file. Status and packet counters refresh every two seconds, or
 more often while commands are pending. Periodic refresh pauses while an editable
 field has focus so unfinished input is preserved.
 
-Each decoded packet is appended immediately to `PCLstreamOut`. The destination
-owns retention through `nBuf` (100,000 points in this profile). It is a `PCLframe`
+Each decoded packet is appended immediately to `d_PCLStreamOut`. The destination
+owns retention through `nBuf` (100,000 points in this profile). It is a `d_PCLFrame`
 so the viewer can read the retained cloud as a snapshot; incremental consumers
-can instead use `PCLstream::get(points, captureTimeCursor)`. Point timestamps are
+can instead use `d_PCLStream::get(points, captureTimeCursor)`. Point timestamps are
 preserved, and consumers decide which points are valid or recent. GLIM owns its
 100 ms scan window through `scanDurationMs`. IMU stabilization changes output
 coordinates; leave it off when GLIM consumes raw LiDAR and IMU streams.
@@ -97,7 +97,7 @@ coordinates; leave it off when GLIM consumes raw LiDAR and IMU streams.
 ## IMU and SLAM
 
 The IMU preview polls a non-consuming snapshot at up to 10 Hz. **Stop IMU** only
-stops browser polling. Embedded IMU capture and the `IMUstreamOut` used by GLIM
+stops browser polling. Embedded IMU capture and the `d_IMUStreamOut` used by GLIM
 continue independently. Gyroscope units are rad/s; acceleration is m/s².
 Orientation is relative, and yaw can drift without an external heading reference.
 Disabled, disconnected or stale data clears the plots and orientation rather than

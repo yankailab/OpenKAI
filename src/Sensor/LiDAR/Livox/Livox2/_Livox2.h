@@ -9,8 +9,8 @@
 #define OpenKAI_src_Sensor_LiDAR_Livox__Livox2_H_
 
 #include "../../../../Universe/_TransformRigid.h"
-#include "../../../../DataObject/PCLstream.h"
-#include "../../../../DataObject/IMUstream.h"
+#include "../../../../DataObject/d_PCLStream.h"
+#include "../../../../DataObject/d_IMUStream.h"
 #include "../../../../Dependencies/SensorFusion/SensorFusion.h"
 #include "../../../../Dependencies/CRC.h"
 #include "../../../../Utility/util.h"
@@ -18,7 +18,7 @@
 
 #include "livox_lidar_def.h"
 #include "Livox2Protocol.h"
-#include "../../../IMU/IMUpreview.h"
+#include "../../../IMU/IMUPreview.h"
 #include <array>
 #include <map>
 #include <mutex>
@@ -155,7 +155,7 @@ namespace kai
 		}
 	};
 
-	class _Livox2 : public _ModuleBase
+	class _Livox2 : public w_ModuleBase
 	{
         friend struct Livox2TestAccess;
 	public:
@@ -205,7 +205,7 @@ namespace kai
 
     protected:
         _TransformRigid *m_pTf = nullptr;
-        PCLstream *m_pPCLout = nullptr;
+        d_PCLStream *m_pPCLout = nullptr;
         std::array<int, SocketCount> m_sockets{{-1, -1, -1, -1, -1}};
         bool m_started = false;
         uint32_t m_hostIP = 0; // Actual local address, resolved from the route when lvxHostIP is zero.
@@ -242,10 +242,10 @@ namespace kai
         Quaterniond m_mountOrientation = Quaterniond::Identity();
         bool m_bIMUpreview = false;
         bool m_bIMUstab = false;
-        IMUpreview m_imuPreview;
+        IMUPreview m_imuPreview;
         uint64_t m_tIMU = 0;
         uint64_t m_lastIMUrx = 0;
-        IMUstream *m_pIMUout = nullptr;
+        d_IMUStream *m_pIMUout = nullptr;
 
         Vector3f m_vColorDefault = Vector3f::Ones();
         Vector2f m_vRangeD = Vector2f(0.1f, 200.0f);

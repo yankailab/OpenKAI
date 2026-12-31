@@ -13,7 +13,7 @@ namespace kai
 
     bool _SwarmCtrl::loadConfig(void)
     {
-        IF_F(!this->_ModuleBase::loadConfig());
+        IF_F(!this->w_ModuleBase::loadConfig());
 
 //        jKv(j, "myID", m_node.m_id);
 
@@ -22,7 +22,7 @@ namespace kai
 
     bool _SwarmCtrl::saveConfig(bool bExport)
     {
-        IF_F(!_ModuleBase::saveConfig(false));
+        IF_F(!w_ModuleBase::saveConfig(false));
 
         IF__(!bExport, true);
         return m_pJcfg->saveToFile();
@@ -30,7 +30,7 @@ namespace kai
 
     bool _SwarmCtrl::link(InstanceMgr *pM)
     {
-        IF_F(!this->_ModuleBase::link(pM));
+        IF_F(!this->w_ModuleBase::link(pM));
 
         return true;
     }
@@ -43,7 +43,7 @@ namespace kai
 
     bool _SwarmCtrl::check(void)
     {
-        return this->_ModuleBase::check();
+        return this->w_ModuleBase::check();
     }
 
     void _SwarmCtrl::update(void)
@@ -58,7 +58,7 @@ namespace kai
     void _SwarmCtrl::console(void *pConsole)
     {
         NULL_(pConsole);
-        this->_ModuleBase::console(pConsole);
+        this->w_ModuleBase::console(pConsole);
     }
 
 }

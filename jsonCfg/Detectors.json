@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vBASE": [
 			"cam",
@@ -22,11 +22,11 @@
 		"class": "_OCVwindow",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": false,
-		"RGBframeIn": "camRGB",
-		"BBoxStreamIn": "detections"
+		"d_RGBFrameIn": "camRGB",
+		"d_BBoxStreamIn": "detections"
 	},
 
 
@@ -34,89 +34,89 @@
 		"class": "_Camera",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"deviceID": 0,
 		"vSizeRGB": [
 			640,
 			480
 		],
-		"RGBframeOut": "camRGB"
+		"d_RGBFrameOut": "camRGB"
 	},
 	"gst": {
 		"class": "_GStreamer",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"pipeline": "v4l2src device=/dev/video0 ! videoflip method=0 ! video/x-raw,width=640,height=480,framerate=30/1 ! videoconvert ! appsink",
 		"/pipelineJetson": "nvarguscamerasrc ! video/x-raw(memory:NVMM), width=1280, height=720, format=(string)NV12, framerate=(fraction)30/1 ! nvvidconv flip-method=2 ! video/x-raw, width=(int)1280, height=(int)720, format=(string)BGRx ! tee name=t t. ! queue ! videoconvert ! video/x-raw, format=(string)BGR ! appsink t. ! queue ! videoconvert ! omxh264enc insert-sps-pps=true ! rtph264pay mtu=1500 config-interval=1 pt=96 ! udpsink host=192.168.1.253 port=5678 auto-multicast=false",
 		"/pipelineUdpRecv": "udpsrc port=5678 ! application/x-rtp, media=video, encoding-name=h264, payload=96, clock-rate=90000 ! rtph264depay ! avdec_h264 ! videoconvert ! appsink",
 		"/pipelineRpiLegacy": "rpicamsrc bitrate=1000000 preview=0 rotation=180 ! video/x-raw,width=1280,height=720,framerate=30/1 ! tee name=t t. ! queue ! videoconvert ! appsink t. ! queue ! videoconvert ! omxh264enc ! queue ! rtph264pay mtu=1400 config-interval=1 pt=96 ! udpsink host=192.168.1.164 port=5678",
-		"RGBframeOut": "gstRGB"
+		"d_RGBFrameOut": "gstRGB"
 	},
 	"videoFile": {
 		"class": "_VideoFile",
 		"bON": false,
 		"thread": {
-			"FPS": 60
+			"fps": 60
 		},
 		"videoFile": "/home/kai/Downloads/DJi.MP4",
 		"vSizeRGB": [
 			1280,
 			720
 		],
-		"RGBframeOut": "videoFileRGB"
+		"d_RGBFrameOut": "videoFileRGB"
 	},
 	"imgFile": {
 		"class": "_ImgFile",
 		"bON": false,
 		"thread": {
-			"FPS": 60
+			"fps": 60
 		},
 		"file": "/home/kai/Pictures/test.jpg",
 		"vSizeRGB": [
 			1280,
 			720
 		],
-		"RGBframeOut": "imgFileRGB"
+		"d_RGBFrameOut": "imgFileRGB"
 	},
 	"contrast": {
 		"class": "_Contrast",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"alpha": 1.0,
 		"beta": 0.0,
-		"RGBframeOut": "contrastRGB",
-		"RGBframeIn": "camRGB"
+		"d_RGBFrameOut": "contrastRGB",
+		"d_RGBFrameIn": "camRGB"
 	},
 
 	"inv": {
 		"class": "_Invert",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"RGBframeOut": "invRGB",
-		"RGBframeIn": "contrastRGB"
+		"d_RGBFrameOut": "invRGB",
+		"d_RGBFrameIn": "contrastRGB"
 	},
 	"hsv": {
 		"class": "_ColorConvert",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"code": 40,
-		"RGBframeOut": "hsvRGB",
-		"RGBframeIn": "invRGB"
+		"d_RGBFrameOut": "hsvRGB",
+		"d_RGBFrameIn": "invRGB"
 	},
 	"inRange": {
 		"class": "_InRange",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vL": [
 			80,
@@ -128,14 +128,14 @@
 			255,
 			255
 		],
-		"RGBframeOut": "inRangeRGB",
-		"RGBframeIn": "hsvRGB"
+		"d_RGBFrameOut": "inRangeRGB",
+		"d_RGBFrameIn": "hsvRGB"
 	},
 	"morph": {
 		"class": "_Morphology",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"filters": {
 			"open": {
@@ -151,8 +151,8 @@
 				"nItr": 2
 			}
 		},
-		"RGBframeOut": "morphRGB",
-		"RGBframeIn": "inRangeRGB"
+		"d_RGBFrameOut": "morphRGB",
+		"d_RGBFrameIn": "inRangeRGB"
 	},
 
 
@@ -161,10 +161,10 @@
 		"bON": false,
 		"bLog": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BBoxStreamOut": "detections",
-		"RGBframeIn": "morphRGB"
+		"d_BBoxStreamOut": "detections",
+		"d_RGBFrameIn": "morphRGB"
 	},
 
 	"YOLO26detectONNX": {
@@ -172,10 +172,10 @@
 		"bON": true,
 		"bLog": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"RGBframeIn": "camRGB",
-		"BBoxStreamOut": "detections",
+		"d_RGBFrameIn": "camRGB",
+		"d_BBoxStreamOut": "detections",
 		"fModel": "/home/kai/dev/models/YOLO26/yolo26n.onnx",
 		"confidence": 0.25,
 		"score": 0.45,
@@ -193,44 +193,44 @@
 
 	"detections": {
 		"type": "dataObject",
-		"class": "BBoxStream",
+		"class": "d_BBoxStream",
 		"nBuf": 10
 	},
 
 	"camRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"gstRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"videoFileRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"imgFileRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"contrastRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"invRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"hsvRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"inRangeRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"morphRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	}
 }

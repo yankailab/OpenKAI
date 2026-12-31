@@ -2,7 +2,7 @@
 #define OpenKAI_samples_AProver_LiDAR__AProver_LiDAR_H_
 
 #include <mutex>
-#include <OpenKAI/Protocol/_JSONbase.h>
+#include <OpenKAI/Protocol/w_JSONBase.h>
 #include <OpenKAI/Navigation/_GeoFence.h>
 #include <OpenKAI/Universe/Grid/_OctreeGridPCL.h>
 #include <OpenKAI/Autopilot/FC/ArduPilot/_APmav_move.h>
@@ -53,7 +53,7 @@ namespace kai
 		bool getNavigation(Vector4d &position);
 		void resetAvoidance(void);
 		void stopControl(bool cutterOff);
-		void updateAuto(float heading, const _GeoFence_STATUS &fence);
+		void updateAuto(float heading, const GeoFenceStatus &fence);
 		static void *getUpdate(void *This)
 		{
 			((_AProver_LiDAR *)This)->update();

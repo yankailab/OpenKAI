@@ -10,7 +10,7 @@ namespace kai
 	bool _HttpServer::loadConfig()
 	{
 		stop();
-		IF_F(!_ModuleBase::loadConfig());
+		IF_F(!w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 		jKv(j, "host", m_host);
 		jKv(j, "port", m_port);
@@ -25,7 +25,7 @@ namespace kai
 
 	bool _HttpServer::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 		json &j = *m_pJ;
 		j["host"] = m_host;
 		j["port"] = m_port;
@@ -80,7 +80,7 @@ namespace kai
 		if (m_worker.joinable()) m_worker.join();
 		if (m_http) m_http->stop();
 		m_http.reset();
-		_ModuleBase::stop();
+		w_ModuleBase::stop();
 	}
 
 	bool _HttpServer::bRun() { return m_running; }

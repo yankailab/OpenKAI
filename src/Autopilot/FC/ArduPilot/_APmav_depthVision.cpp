@@ -13,7 +13,7 @@ namespace kai
 
 	bool _APmav_depthVision::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		m_nROI = 0;
@@ -45,7 +45,7 @@ namespace kai
 
 	bool _APmav_depthVision::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		json &sections = j["sections"];
@@ -82,7 +82,7 @@ namespace kai
 
 	bool _APmav_depthVision::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n;
@@ -93,8 +93,8 @@ namespace kai
 		NULL_F(m_pAP);
 
 		n = "";
-		jKv(j, "_RGBDbase", n);
-		m_pDV = (_RGBDbase *)(pM->findModule(n));
+		jKv(j, "w_RGBDBase", n);
+		m_pDV = (w_RGBDBase *)(pM->findModule(n));
 		NULL_F(m_pDV);
 
 		return true;
@@ -104,7 +104,7 @@ namespace kai
 	{
 		NULL_(m_pAP);
 		NULL_(m_pAP->getMavlinkStream());
-		MavlinkStream *pMavlink = m_pAP->getMavlinkStream();
+		d_MavlinkStream *pMavlinkout = m_pAP->getMavlinkStream();
 		NULL_(m_pDV);
 
 		Vector2f range = m_pDV->getDepthRange();
@@ -128,7 +128,7 @@ namespace kai
 			D.orientation = pR->m_orientation;
 			D.covariance = 255;
 
-			pMavlink->add<MavDistanceSensor>(D);
+			pMavlinkout->add<MavDistanceSensor>(D);
 			LOG_I("orient: " + i2str(pR->m_orientation) + " minD: " + f2str(pR->m_minD));
 		}
 	}

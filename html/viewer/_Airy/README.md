@@ -36,11 +36,11 @@ interface; neither changes the sensor's network settings.
 Airy uses its own 1248-byte MSOP/DIFOP formats, 48/96-channel packet models,
 5 mm range units and per-unit angular calibration. The native receiver waits
 for valid DIFOP calibration before publishing points, then appends each decoded
-packet directly to `PCLstreamOut`, preserving per-point capture timestamps. The output is in metres,
+packet directly to `d_PCLStreamOut`, preserving per-point capture timestamps. The output is in metres,
 with X forward, Y left and Z up. The linked `_TransformRigid` instance's `vT` and
 `vR` define the OpenKAI mounting transform. The destination data object's
 `nBuf: 200000` retains a rolling point history, which the viewer reads through
-`PCLframe`. Consumers choose timestamp validity and time windows. This capacity
+`d_PCLFrame`. Consumers choose timestamp validity and time windows. This capacity
 accommodates dual returns; the manual specifies 10 Hz and a nominal 60 m maximum
 range, with range varying by channel and target reflectivity.
 

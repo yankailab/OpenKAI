@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_UI__Console_H_
 #define OpenKAI_src_UI__Console_H_
 
-#include "../Base/_ModuleBase.h"
+#include "../Base/w_ModuleBase.h"
 
 namespace kai
 {
 
-	class _Console : public _ModuleBase
+	class _Console : public w_ModuleBase
 	{
 	public:
 		_Console();
@@ -39,7 +39,7 @@ namespace kai
 
 	protected:
 		bool m_bInitialized = false;
-		vector<BASE *> m_vpB;
+		vector<Base *> m_vpB;
 		int m_iY = 0;
 	};
 

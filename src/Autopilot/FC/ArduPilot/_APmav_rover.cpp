@@ -137,7 +137,7 @@ namespace kai
 
 	void _APmav_rover::jsonCmd(const json &j, void *pJSONbase)
 	{
-		_JSONbase *pJb = (_JSONbase *)pJSONbase;
+		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 	}

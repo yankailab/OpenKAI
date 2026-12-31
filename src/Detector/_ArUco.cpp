@@ -20,7 +20,7 @@ namespace kai
 
 	bool _ArUco::loadConfig(void)
 	{
-		IF_F(!this->_DetectorBase::loadConfig());
+		IF_F(!this->w_DetectorBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "dict", m_dict);
@@ -33,7 +33,7 @@ namespace kai
 
 	bool _ArUco::saveConfig(bool bExport)
 	{
-		IF_F(!_DetectorBase::saveConfig(false));
+		IF_F(!w_DetectorBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["dict"] = m_dict;
@@ -53,7 +53,7 @@ namespace kai
 	{
 		NULL_F(m_pRGBin);
 
-		return this->_DetectorBase::check();
+		return this->w_DetectorBase::check();
 	}
 
 	void _ArUco::update(void)
@@ -128,7 +128,7 @@ namespace kai
 	void _ArUco::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_DetectorBase::console(pConsole);
+		this->w_DetectorBase::console(pConsole);
 		IF_(!check());
 	}
 

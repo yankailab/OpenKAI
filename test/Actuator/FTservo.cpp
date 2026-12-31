@@ -186,7 +186,7 @@ namespace
 	{
 		ServoSimulator simulator;
 		configJson["FTservo"]["port"] = simulator.m_port;
-		configJson["FTservo"]["ID"] = 7;
+		configJson["FTservo"]["id"] = 7;
 		JsonCfg config;
 		config.setJson(configJson);
 		Driver driver;
@@ -267,7 +267,7 @@ namespace
 			assert(fdCount() == descriptorsBefore);
 		}
 		assert(driver.saveConfig(false));
-		assert((*config.getJson())["FTservo"]["ID"] == 7);
+		assert((*config.getJson())["FTservo"]["id"] == 7);
 		assert((*config.getJson())["FTservo"]["port"] == simulator.m_port);
 
 		// Real worker retries after an error and reapplies mode on reconnection.
@@ -301,7 +301,7 @@ namespace
 
 	void configTests(const json &configJson)
 	{
-		for (const json &invalid : {json{{"ID", 254}}, json{{"ID", -1}}, json{{"mode", 3}},
+		for (const json &invalid : {json{{"id", 254}}, json{{"id", -1}}, json{{"mode", 3}},
 			json{{"baud", 12345}}, json{{"port", ""}}, json{{"pRange", {4, 1}}}, json{{"bfSetID", true}}})
 		{
 			json modified = configJson;
@@ -333,7 +333,7 @@ namespace
 		const int descriptorsBefore = fdCount();
 		assert(!driver.open() && fdCount() == descriptorsBefore);
 		Modules modules;
-		std::unique_ptr<_ModuleBase> instance(modules.createInstance("_FTservo"));
+		std::unique_ptr<w_ModuleBase> instance(modules.createInstance("_FTservo"));
 		assert(dynamic_cast<_FTservo *>(instance.get()));
 		std::cout << "PASS: config validation, factory registration, and disconnected lifecycle\n";
 	}

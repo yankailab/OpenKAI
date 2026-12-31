@@ -7,12 +7,12 @@
 	},
 	"livoxPoints": {
 		"type": "dataObject",
-		"class": "PCLframe",
+		"class": "d_PCLFrame",
 		"nBuf": 100000
 	},
 	"livoxIMU": {
 		"type": "dataObject",
-		"class": "IMUstream",
+		"class": "d_IMUStream",
 		"nBuf": 4000
 	},
 	"Lvx1": {
@@ -20,7 +20,7 @@
 		"bIMUpreview": true,
 		"bON": true,
 		"thread": {
-			"FPS": 0
+			"fps": 0
 		},
 		"bLog": false,
 		"lvxIP": "192.168.16.120",
@@ -35,7 +35,7 @@
 		"lvxWorkMode": 1,
 		"lvxIMUdataEn": 1,
 		"bIMUstab": false,
-		"IMUstreamOut": "livoxIMU",
+		"d_IMUStreamOut": "livoxIMU",
 		"bReflectivity": true,
 		"vRangeD": [
 			0.1,
@@ -47,12 +47,12 @@
 			1.0
 		],
 		"_TransformRigid": "Lvx1Transform",
-		"PCLstreamOut": "livoxPoints"
+		"d_PCLStreamOut": "livoxPoints"
 	},
 	"viewer": {
 		"class": "_WebGeometry",
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"host": "0.0.0.0",
 		"port": 8080,
@@ -60,7 +60,7 @@
 		"nLbuf": 0,
 		"vGeometry": [
 			{
-				"PCLframeIn": "livoxPoints",
+				"d_PCLFrameIn": "livoxPoints",
 				"nP": 100000,
 				"matPointSize": 2
 			}
@@ -93,15 +93,15 @@
 		]
 	},
 	"wsServer": {
-		"BytePacketStreamIn": "wsServer_tx",
-		"BytePacketStreamOut": "wsServer_rx",
+		"d_BytePacketStreamIn": "wsServer_tx",
+		"d_BytePacketStreamOut": "wsServer_rx",
 		"class": "_WebSocketServer",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 1
+			"fps": 1
 		},
 		"host": "0.0.0.0",
 		"port": 7890,
@@ -113,13 +113,13 @@
 		"class": "_JSONcmd",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BytePacketStreamIn": "wsServer_rx",
-		"BytePacketStreamOut": "wsServer_tx",
+		"d_BytePacketStreamIn": "wsServer_rx",
+		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
 		"vBASE": [
@@ -128,13 +128,13 @@
 	},
 	"wsServer_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"wsServer_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},

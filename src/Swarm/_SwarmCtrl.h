@@ -1,12 +1,12 @@
 #ifndef OpenKAI_src_Swarm__SwarmCtrl_H_
 #define OpenKAI_src_Swarm__SwarmCtrl_H_
 
-#include "_SwarmBase.h"
+#include "w_SwarmBase.h"
 
 namespace kai
 {
 
-	class _SwarmCtrl : public _ModuleBase
+	class _SwarmCtrl : public w_ModuleBase
 	{
 	public:
 		_SwarmCtrl();

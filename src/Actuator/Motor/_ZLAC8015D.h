@@ -9,12 +9,12 @@
 #define OpenKAI_src_Actuator__ZLAC8015D_H_
 
 #include "../../Protocol/_Modbus.h"
-#include "../_ActuatorBase.h"
+#include "../w_ActuatorBase.h"
 
 namespace kai
 {
 
-	class _ZLAC8015D : public _ActuatorBase
+	class _ZLAC8015D : public w_ActuatorBase
 	{
 	public:
 		_ZLAC8015D();

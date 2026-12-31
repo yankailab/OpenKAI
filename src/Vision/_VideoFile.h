@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__VideoFile_H_
 #define OpenKAI_src_Vision__VideoFile_H_
 
-#include "_RGBbase.h"
+#include "w_RGBBase.h"
 
 namespace kai
 {
 
-	class _VideoFile : public _RGBbase
+	class _VideoFile : public w_RGBBase
 	{
 	public:
 		_VideoFile();

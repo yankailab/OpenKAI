@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_Sensor_Distance_DistancePoint_H_
 #define OpenKAI_src_Sensor_Distance_DistancePoint_H_
 
-#include "../../DataObject/PCLstream.h"
+#include "../../DataObject/d_PCLStream.h"
 #include <cmath>
 
 namespace kai

@@ -208,7 +208,7 @@ def main():
     root_selection = ["0" * 32]
     config["octGridPCL"].update({key: value for key, value in initial.items()
                                 if key not in ("nMaxCells", "nPminBuild")},
-                               vPCLframesIn=[], vSelectedCells=root_selection)
+                               d_PCLFrameVectorIn=[], vSelectedCells=root_selection)
     config["octGrid"].update({key: initial[key] for key in ("nMaxCells", "nPminBuild")})
     config["scepterTransform"].update(vT=[0, 0, 0], vR=[0, 0, 0, 1])
     initial_transform = dict(vT=[0, 0, 0], vAngle=[0, 0, 0])

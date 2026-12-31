@@ -12,7 +12,7 @@
 		"class": "_Console",
 		"bON": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"cam"
@@ -22,9 +22,9 @@
 		"class": "_OCVwindow",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": 0,
-		"RGBframeIn": "camRGB"
+		"d_RGBFrameIn": "camRGB"
 	}
 }

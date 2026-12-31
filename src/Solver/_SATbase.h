@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Solver__SATbase_H_
 #define OpenKAI_src_Solver__SATbase_H_
 
-#include "../Base/_ModuleBase.h"
+#include "../Base/w_ModuleBase.h"
 #include "../Utility/utilFile.h"
 
 namespace kai
@@ -51,7 +51,7 @@ namespace kai
 		}
 	};
 
-	class _SATbase : public _ModuleBase
+	class _SATbase : public w_ModuleBase
 	{
 	public:
 		_SATbase();

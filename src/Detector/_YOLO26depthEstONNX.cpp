@@ -81,7 +81,7 @@ namespace kai
         // No worker may read calibration or the model while either is replaced.
         stop();
         DEL(m_pTpp);
-        IF_F(!_DetectorBase::loadConfig());
+        IF_F(!w_DetectorBase::loadConfig());
         m_pTpp = createThread(jK(*m_pJ, "threadPP"), "threadPP");
         NULL_F(m_pTpp);
         const json &j = *m_pJ;
@@ -121,7 +121,7 @@ namespace kai
 
     bool _YOLO26depthEstONNX::saveConfig(bool bExport)
     {
-        IF_F(!_DetectorBase::saveConfig(false));
+        IF_F(!w_DetectorBase::saveConfig(false));
         json &j = *m_pJ;
         j["vModelInputSize"] = {m_vModelInputSize.x(), m_vModelInputSize.y()};
         j["bSwapRB"] = m_bSwapRB;
@@ -144,30 +144,30 @@ namespace kai
     bool _YOLO26depthEstONNX::link(InstanceMgr *pM)
     {
         // Depth detectors share model/RGB structures but do not produce boxes.
-        IF_F(!_ModuleBase::link(pM));
+        IF_F(!w_ModuleBase::link(pM));
         const json &j = *m_pJ;
 
         string n;
-        jKv(j, "RGBframeIn", n);
-        m_pRGBin = dynamic_cast<RGBframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!m_pRGBin, "RGBframeIn not found: " + n);
+        jKv(j, "d_RGBFrameIn", n);
+        m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+        IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + n);
 
         n.clear();
-        jKv(j, "RGBDframeOut", n);
-        m_pDout = dynamic_cast<RGBDframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!m_pDout, "RGBDframeOut not found: " + n);
+        jKv(j, "d_RGBDFrameOut", n);
+        m_pDout = dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+        IF_Le_F(!m_pDout, "d_RGBDFrameOut not found: " + n);
 
         n.clear();
-        jKv(j, "DframeOut", n);
-        m_pDepthOut = dynamic_cast<RGBframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F(!n.empty() && !m_pDepthOut, "DframeOut not found: " + n);
-        IF_Le_F(m_pDepthOut == m_pRGBin, "DframeOut must differ from RGBframeIn");
+        jKv(j, "d_RGBFrameDepthOut", n);
+        m_pDepthout = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+        IF_Le_F(!n.empty() && !m_pDepthout, "d_RGBFrameDepthOut not found: " + n);
+        IF_Le_F(m_pDepthout == m_pRGBin, "d_RGBFrameDepthOut must differ from d_RGBFrameIn");
 
         n.clear();
-        jKv(j, "PCLframeOut", n);
-        m_pPCLout = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
+        jKv(j, "d_PCLFrameOut", n);
+        m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
         IF_Le_F((!n.empty() || m_bPCL || m_bPCLrgb) && !m_pPCLout,
-                "PCLframeOut not found: " + n);
+                "d_PCLFrameOut not found: " + n);
 
         return true;
     }
@@ -272,17 +272,17 @@ namespace kai
         m_pendingStamp = 0;
     }
 
-    _Thread *_YOLO26depthEstONNX::getThread(const string &name)
+    w_Thread *_YOLO26depthEstONNX::getThread(const string &name)
     {
         if (name == "threadPP")
             return m_pTpp;
-        return _DetectorBase::getThread(name);
+        return w_DetectorBase::getThread(name);
     }
 
     bool _YOLO26depthEstONNX::check(void)
     {
         return m_pSession && m_pRGBin && m_pDout &&
-               (!(m_bPCL || m_bPCLrgb) || m_pPCLout) && _ModuleBase::check();
+               (!(m_bPCL || m_bPCLrgb) || m_pPCLout) && w_ModuleBase::check();
     }
 
     void _YOLO26depthEstONNX::update(void)
@@ -309,8 +309,8 @@ namespace kai
 
         // Publish depth immediately; cloud generation overlaps the next inference.
         m_pDout->set(input, depth, stamp);
-        if (m_pDepthOut)
-            m_pDepthOut->set(depth, stamp);
+        if (m_pDepthout)
+            m_pDepthout->set(depth, stamp);
         if (m_pPCLout && (m_bPCL || m_bPCLrgb))
             queuePointCloud(input, depth, stamp);
     }
@@ -487,7 +487,7 @@ namespace kai
     void _YOLO26depthEstONNX::console(void *pConsole)
     {
         NULL_(pConsole);
-        _DetectorBase::console(pConsole);
+        w_DetectorBase::console(pConsole);
         if (m_pTpp)
             m_pTpp->console(pConsole);
     }

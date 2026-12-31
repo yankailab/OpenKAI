@@ -1,5 +1,5 @@
 #include "../../../src/Sensor/LineScanner/_SporSensor.h"
-#include "../../../src/Protocol/_JSONbase.h"
+#include "../../../src/Protocol/w_JSONBase.h"
 
 #include <cassert>
 #include <cmath>
@@ -20,7 +20,7 @@ namespace
 		using _SporSensor::controlSchema;
 		using _SporSensor::publishFrame;
 
-		void output(PCLframe *frame) { m_pPCLout = frame; }
+		void output(d_PCLFrame *frame) { m_pPCLout = frame; }
 
 		void configure(const json &values)
 		{
@@ -33,7 +33,7 @@ namespace
 		}
 	};
 
-	class ReplyTransport : public _JSONbase
+	class ReplyTransport : public w_JSONBase
 	{
 	public:
 		vector<json> replies;
@@ -49,7 +49,7 @@ namespace
 		assert(std::abs(actual - expected) < 1e-6);
 	}
 
-	vector<GEOMETRY_POINT> read(PCLframe &output, uint64_t before, uint64_t after)
+	vector<GEOMETRY_POINT> read(d_PCLFrame &output, uint64_t before, uint64_t after)
 	{
 		vector<GEOMETRY_POINT> points;
 		const auto stamp = output.get(points);
@@ -90,7 +90,7 @@ namespace
 
 	void testPointConversion()
 	{
-		PCLframe output;
+		d_PCLFrame output;
 		SporHarness sensor;
 		sensor.output(&output);
 		sensor.configure({{"fallbackColor", {0.2, 0.4, 0.6}}, {"yOffsetM", 0.125}});
@@ -195,7 +195,7 @@ namespace
 	{
 		JsonCfg config;
 		config.setJson({{"scanner", {{"class", "_SporSensor"},
-			{"PCLframeOut", "points"}, {"thread", {{"FPS", 0}}}}}});
+			{"d_PCLFrameOut", "points"}, {"thread", {{"fps", 0}}}}}});
 		json &stored = (*config.getJson())["scanner"];
 		SporHarness sensor;
 		sensor.setConfig(&config, &stored);
@@ -269,7 +269,7 @@ namespace
 			vector<uint8_t> bytes((std::istreambuf_iterator<char>(input)), {});
 			return spor::ProfileDecoder({}, "2.6.0.2").decode(bytes);
 		};
-		PCLframe output;
+		d_PCLFrame output;
 		SporHarness sensor;
 		sensor.output(&output);
 		const auto frames = decode("profile-brightness-v2.6.0.2.bin");

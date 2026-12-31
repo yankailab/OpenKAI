@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__Invert_H_
 #define OpenKAI_src_Vision__Invert_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
 
-	class _Invert : public _RGBbase
+	class _Invert : public w_RGBBase
 	{
 	public:
 		_Invert();
@@ -34,7 +34,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 	};
 
 }

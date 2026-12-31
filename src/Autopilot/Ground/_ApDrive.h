@@ -1,8 +1,8 @@
 #ifndef OpenKAI_src_Autopilot_Ground__ApDrive_H_
 #define OpenKAI_src_Autopilot_Ground__ApDrive_H_
 
-#include "../_AutopilotBase.h"
-#include "../../Actuator/_ActuatorBase.h"
+#include "../w_AutopilotBase.h"
+#include "../../Actuator/w_ActuatorBase.h"
 
 namespace kai
 {
@@ -12,7 +12,7 @@ namespace kai
         float m_kSpd = 1.0; // velocity +/-
         float m_kStr = 1.0;
         float m_spd = 0.0;;
-        _ActuatorBase* m_pActuator = nullptr;
+        w_ActuatorBase* m_pActuator = nullptr;
 
         void update(float nSpd, float nStr)
         {
@@ -23,7 +23,7 @@ namespace kai
         }
     };
 
-    class _ApDrive : public _AutopilotBase
+    class _ApDrive : public w_AutopilotBase
     {
     public:
         _ApDrive();

@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_Net__HttpServer_H_
 #define OpenKAI_src_Net__HttpServer_H_
 
-#include "../Base/_ModuleBase.h"
+#include "../Base/w_ModuleBase.h"
 #include <atomic>
 #include <condition_variable>
 #include <memory>
@@ -13,7 +13,7 @@ namespace kai
 	class HttpServer;
 
 	// JSON-configurable static files, served by HttpServer's own IO worker.
-	class _HttpServer : public _ModuleBase
+	class _HttpServer : public w_ModuleBase
 	{
 	public:
 		_HttpServer();

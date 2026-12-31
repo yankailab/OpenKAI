@@ -82,7 +82,7 @@ function cmdHandler(event) {
     message(error || 'Command rejected', true);
   }
   if (!status) return;
-  if (state && status.ID !== state.ID) samples.length = 0;
+  if (state && status.id !== state.id) samples.length = 0;
   const wasFinding = state?.findingID;
   if (state?.standaloneNoFeedback || status.standaloneNoFeedback)
     $('#allowNoFeedback').checked = !!status.standaloneNoFeedback;
@@ -139,7 +139,7 @@ function loadTarget() {
 }
 
 function loadFields() {
-  $('#motorID').value = config.ID;
+  $('#motorID').value = config.id;
   for (const key of ['s', 'c', 'p']) {
     const range = config[key + 'Range'];
     $('#' + key + 'Min').value = range[0];
@@ -162,7 +162,7 @@ function updateControls() {
   $('#controls').disabled = busy;
   $('#params').disabled = busy || moving;
   $('#idFields').disabled = busy || moving || enabled;
-  $('#addressValue').textContent = state ? '· ' + state.ID : '';
+  $('#addressValue').textContent = state ? '· ' + state.id : '';
   $('#allowNoFeedback').disabled = moving;
   $('#outputWarning').hidden = !allow;
   $('#mode').disabled = busy || moving || state.serialOpen === false || (!state.connected && !allow);
@@ -223,15 +223,15 @@ $('#apply').onclick = () => {
   send('setConfig', { config: patch });
 };
 $('#selectID').onclick = () => {
-  if ($('#motorID').reportValidity()) send('selectID', { ID: $('#motorID').valueAsNumber });
+  if ($('#motorID').reportValidity()) send('selectID', { id: $('#motorID').valueAsNumber });
 };
 $('#findID').onclick = () => {
   if (confirm('Only one motor may be connected. Query its ID?')) send('findID', { singleMotor: true });
 };
 $('#setID').onclick = () => {
-  const ID = $('#motorID').valueAsNumber;
-  if ($('#motorID').reportValidity() && confirm('Write ID ' + ID + ' to the only motor on the bus? This changes the motor permanently.'))
-    send('setID', { ID, singleMotor: true });
+  const id = $('#motorID').valueAsNumber;
+  if ($('#motorID').reportValidity() && confirm('Write ID ' + id + ' to the only motor on the bus? This changes the motor permanently.'))
+    send('setID', { id, singleMotor: true });
 };
 $('#metric').onchange = drawHistory;
 window.addEventListener('resize', () => showFeedback(state, config));

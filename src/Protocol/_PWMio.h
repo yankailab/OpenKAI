@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_Protocol__PWMio_H_
 #define OpenKAI_src_Protocol__PWMio_H_
 
-#include "_ProtocolBase.h"
+#include "w_ProtocolBase.h"
 #include "../Utility/RC.h"
 
 #define ARDU_CMD_PWM 0
@@ -12,7 +12,7 @@
 namespace kai
 {
 
-	class _PWMio : public _ProtocolBase
+	class _PWMio : public w_ProtocolBase
 	{
 	public:
 		_PWMio();

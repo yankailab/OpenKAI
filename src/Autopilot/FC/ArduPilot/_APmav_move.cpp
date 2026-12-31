@@ -13,7 +13,7 @@ namespace kai
 
 	bool _APmav_move::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 
 		m_pRCchan[0] = nullptr;
 		m_pRCchan[1] = &m_rcOverride.chan1_raw;
@@ -43,7 +43,7 @@ namespace kai
 
 	bool _APmav_move::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -51,7 +51,7 @@ namespace kai
 
 	bool _APmav_move::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
@@ -73,7 +73,7 @@ namespace kai
 		NULL_F(m_pAP);
 		IF_F(!m_pAP->getMavlinkStream());
 
-		return this->_ModuleBase::check();
+		return this->w_ModuleBase::check();
 	}
 
 	void _APmav_move::update(void)
@@ -247,7 +247,7 @@ namespace kai
 	void _APmav_move::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
 

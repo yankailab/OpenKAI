@@ -1,7 +1,7 @@
 #include "w_AFM711.h"
 #include "../../../UI/_Console.h"
 #ifdef WITH_PROTOCOL
-#include "../../../Protocol/_JSONbase.h"
+#include "../../../Protocol/w_JSONBase.h"
 #endif
 #include <algorithm>
 #include <cmath>
@@ -54,7 +54,7 @@ namespace kai
     bool w_AFM711::loadConfig()
     {
         stop();
-        if (!_ModuleBase::loadConfig()) return false;
+        if (!w_ModuleBase::loadConfig()) return false;
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         try
         {
@@ -76,7 +76,7 @@ namespace kai
     bool w_AFM711::saveConfig(bool bExport)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (!_ModuleBase::saveConfig(false)) return false;
+        if (!w_ModuleBase::saveConfig(false)) return false;
         (*m_pJ)["sensorId"] = m_sensorId;
         (*m_pJ)["timeoutMs"] = m_timeoutNs / 1000000;
         (*m_pJ)["scanTimeoutMs"] = m_scanTimeoutNs / 1000000;
@@ -84,16 +84,16 @@ namespace kai
     }
     bool w_AFM711::link(InstanceMgr *mgr)
     {
-        if (!_ModuleBase::link(mgr)) return false;
-        auto data = [&](const char *key) -> DataObjBase * {
+        if (!w_ModuleBase::link(mgr)) return false;
+        auto data = [&](const char *key) -> d_DataObjBase * {
             string name; jKv(*m_pJ, key, name);
-            return name.empty() ? nullptr : static_cast<DataObjBase *>(mgr->findDataObject(name));
+            return name.empty() ? nullptr : static_cast<d_DataObjBase *>(mgr->findDataObject(name));
         };
-        m_pCANin = dynamic_cast<CANframeStream *>(data("CANframeStreamIn"));
-        m_pCANout = dynamic_cast<CANframeStream *>(data("CANframeStreamOut"));
+        m_pCANin = dynamic_cast<d_CANFrameStream *>(data("d_CANFrameStreamIn"));
+        m_pCANout = dynamic_cast<d_CANFrameStream *>(data("d_CANFrameStreamOut"));
         m_pRadarout = dynamic_cast<d_RadarObjStream *>(data("d_RadarObjStreamOut"));
         if (!m_pCANin || !m_pCANout || m_pCANin == m_pCANout || !m_pRadarout)
-        { LOG_E("Distinct CANframeStreamIn/Out and d_RadarObjStreamOut are required"); return false; }
+        { LOG_E("Distinct d_CANFrameStreamIn/Out and d_RadarObjStreamOut are required"); return false; }
         return true;
     }
     bool w_AFM711::check() { return m_pT && m_pCANin && m_pCANout && m_pRadarout; }
@@ -409,7 +409,7 @@ namespace kai
     void w_AFM711::console(void *console)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        _ModuleBase::console(console);
+        w_ModuleBase::console(console);
         if (console) static_cast<_Console *>(console)->addMsg("AFM711 ID=" + std::to_string(m_sensorId) +
             " scans=" + std::to_string(m_scans) + " incomplete=" + std::to_string(m_incomplete));
     }
@@ -430,7 +430,7 @@ namespace kai
             reply.update(snapshot(getTns()));
         }
         catch (const std::exception &e) { reply["ok"] = false; reply["error"] = e.what(); }
-        static_cast<_JSONbase *>(endpoint)->sendJson(reply);
+        static_cast<w_JSONBase *>(endpoint)->sendJson(reply);
 #endif
     }
 }

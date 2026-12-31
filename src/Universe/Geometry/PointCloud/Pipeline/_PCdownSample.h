@@ -13,7 +13,7 @@
 namespace kai
 {
 
-    class _PCdownSample : public _ModuleBase
+    class _PCdownSample : public w_ModuleBase
     {
     public:
         _PCdownSample();

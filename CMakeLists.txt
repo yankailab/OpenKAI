@@ -141,29 +141,29 @@ file(GLOB_RECURSE Primitive_cpp src/Primitive/*.cpp src/Primitive/*.cc src/Primi
 list(APPEND OpenKAI_cpp
 	${Primitive_cpp}
 	src/UI/_Console.cpp
-	src/File/_FileBase.cpp
+	src/File/w_FileBase.cpp
 )
 
 list(APPEND OpenKAI_cpp
   src/Universe/_TransformRigid.cpp
-  src/DataObject/BBoxStream.cpp
-  src/DataObject/BytePacketStream.cpp
-  src/DataObject/CANframeStream.cpp
+  src/DataObject/d_BBoxStream.cpp
+  src/DataObject/d_BytePacketStream.cpp
+  src/DataObject/d_CANFrameStream.cpp
   src/DataObject/d_RadarObjStream.cpp
-  src/DataObject/DataObjBase.cpp
-  src/DataObject/DataObjStream.cpp
-  src/DataObject/IMUstream.cpp
-  src/DataObject/LineFrame.cpp
-  src/DataObject/PCLframe.cpp
-  src/DataObject/PCLstream.cpp
-  src/DataObject/PCLmap.cpp
-  src/DataObject/SharedMemoryFrame.cpp
-  src/DataObject/UGLIDcellStream.cpp
+  src/DataObject/d_DataObjBase.cpp
+  src/DataObject/d_DataObjStream.cpp
+  src/DataObject/d_IMUStream.cpp
+  src/DataObject/d_LineFrame.cpp
+  src/DataObject/d_PCLFrame.cpp
+  src/DataObject/d_PCLStream.cpp
+  src/DataObject/d_PCLMap.cpp
+  src/DataObject/d_SharedMemoryFrame.cpp
+  src/DataObject/d_UGLIDCellStream.cpp
 )
 
 if(USE_MAVLINK)
   list(APPEND OpenKAI_cpp
-  src/DataObject/MavlinkStream.cpp
+  src/DataObject/d_MavlinkStream.cpp
   src/DataObject/Mavlink/MavMsgBase.cpp
   src/DataObject/Mavlink/MavAttitude.cpp
   src/DataObject/Mavlink/MavAttitudeQuaternion.cpp
@@ -177,7 +177,7 @@ if(USE_MAVLINK)
   src/DataObject/Mavlink/MavGlobalVisionPositionEstimate.cpp
   src/DataObject/Mavlink/MavGpsInput.cpp
   src/DataObject/Mavlink/MavGpsRawINT.cpp
-  src/DataObject/Mavlink/MavGpsRTCMdata.cpp
+  src/DataObject/Mavlink/MavGpsRTCMData.cpp
   src/DataObject/Mavlink/MavHeartbeat.cpp
   src/DataObject/Mavlink/MavHighresIMU.cpp
   src/DataObject/Mavlink/MavHomePosition.cpp
@@ -220,8 +220,8 @@ endif()
 
 if(USE_OPENCV)
 list(APPEND OpenKAI_cpp
-  src/DataObject/RGBframe.cpp
-  src/DataObject/RGBDframe.cpp
+  src/DataObject/d_RGBFrame.cpp
+  src/DataObject/d_RGBDFrame.cpp
 )
 endif()
 
@@ -247,14 +247,14 @@ if(WITH_UNIVERSE)
 	src/UI/Viewer/Web/_WebSelectableOctGrid.cpp
 	src/UI/Viewer/SelectableOctGridSources.cpp
 	src/UI/Viewer/Web/_WebGeometry.cpp
-  src/Universe/Grid/_OctreeGridBase.cpp
+  src/Universe/Grid/w_OctreeGridBase.cpp
 	src/Universe/Grid/_OctreeGridPCL.cpp
 	src/Universe/Grid/_SelectableOctGridPCL.cpp
 	src/Universe/Geometry/PointCloud/_PCLfile.cpp
 	src/Universe/Geometry/PointCloud/Pipeline/_PCmerge.cpp
 	src/Universe/Geometry/PointCloud/Pipeline/_PCsend.cpp
 	src/Universe/Geometry/PointCloud/Pipeline/_PCrecv.cpp
-	src/Universe/Geometry/_GeometryViewerBase.cpp
+	src/Universe/Geometry/w_GeometryViewerBase.cpp
   )
 
   if(USE_MAVLINK)
@@ -268,8 +268,8 @@ if(WITH_UNIVERSE)
     if(USE_IMGUI)
       list(APPEND OpenKAI_cpp
 			src/UI/Viewer/ImGUI/_ImGUIselectableOctGrid.cpp
-			src/UI/Viewer/ImGUI/ImGUIglRenderer.cpp
-			src/UI/Viewer/ImGUI/ImGUIbackend.cpp
+			src/UI/Viewer/ImGUI/ImGuiGLRenderer.cpp
+			src/UI/Viewer/ImGUI/ImGuiBackend.cpp
       )
     endif() # imgui
   endif() # ui
@@ -289,7 +289,7 @@ endif()
 if(WITH_ACTUATOR)
   add_definitions(-DWITH_ACTUATOR)
   list(APPEND OpenKAI_cpp
-	src/Actuator/_ActuatorBase.cpp
+	src/Actuator/w_ActuatorBase.cpp
 	src/Actuator/Motor/_DDSM.cpp
   )
   if(USE_LIBMODBUS)
@@ -330,7 +330,7 @@ if(WITH_AUTOPILOT)
   list(APPEND OpenKAI_cpp ${Autopilot_cpp})
   # _ApDrive needs the base class even without the hardware actuators.
   if(NOT WITH_ACTUATOR)
-    list(APPEND OpenKAI_cpp src/Actuator/_ActuatorBase.cpp)
+    list(APPEND OpenKAI_cpp src/Actuator/w_ActuatorBase.cpp)
   endif()
 endif()
 
@@ -387,7 +387,7 @@ if(WITH_DETECTOR)
   add_definitions(-DWITH_DETECTOR)
   if(USE_OPENCV)
     list(APPEND OpenKAI_cpp
-  		src/Detector/_DetectorBase.cpp
+      src/Detector/w_DetectorBase.cpp
   		src/Detector/_Contour.cpp
     )
     if(USE_ONNXRUNTIME)
@@ -400,7 +400,7 @@ if(WITH_DETECTOR)
     if(USE_OPENCV_CONTRIB)
       list(APPEND OpenKAI_cpp
     		src/Detector/_ArUco.cpp
-	    	src/Tracker/_TrackerBase.cpp
+        src/Tracker/w_TrackerBase.cpp
 	    	src/Tracker/_SingleTracker.cpp
       )
     endif()
@@ -422,8 +422,8 @@ endif()
 if(WITH_IO)
   add_definitions(-DWITH_IO)
   list(APPEND OpenKAI_cpp
-	src/IO/_ADIObase.cpp
-	src/IO/_IObase.cpp
+	src/IO/w_ADIOBase.cpp
+	src/IO/w_IOBase.cpp
 	src/IO/_SerialPort.cpp
 	src/IO/_TCPclient.cpp
 	src/IO/_TCPserver.cpp
@@ -446,7 +446,7 @@ if(WITH_NAVIGATION)
   file(GLOB_RECURSE Dependencies_nav src/Dependencies/minmea.c)
   list(APPEND OpenKAI_cpp
 	${Dependencies_nav}
-	src/Navigation/_NavBase.cpp
+	src/Navigation/w_NavBase.cpp
 	src/Navigation/_GPS.cpp
 	src/Navigation/_RTCMcast.cpp
 	src/Navigation/_GeoFence.cpp
@@ -456,22 +456,22 @@ endif()
 if(WITH_SLAM)
   add_definitions(-DWITH_SLAM)
   list(APPEND OpenKAI_cpp
-	src/SLAM/_SLAMbase.cpp
+	src/SLAM/w_SLAMBase.cpp
   )
   if(NOT WITH_NAVIGATION)
     list(APPEND OpenKAI_cpp
-		src/Navigation/_NavBase.cpp
+		src/Navigation/w_NavBase.cpp
     )
   endif()
   if(NOT WITH_PROTOCOL)
     list(APPEND OpenKAI_cpp
-		src/Protocol/_ProtocolBase.cpp
-		src/Protocol/_JSONbase.cpp
+		src/Protocol/w_ProtocolBase.cpp
+		src/Protocol/w_JSONBase.cpp
     )
   endif()
   if(NOT WITH_IO)
     list(APPEND OpenKAI_cpp
-		src/IO/_IObase.cpp
+		src/IO/w_IOBase.cpp
     )
   endif()
   if(NOT WITH_UNIVERSE)
@@ -588,8 +588,8 @@ if(WITH_VISION)
   add_definitions(-DWITH_VISION)
   if(USE_OPENCV)
     list(APPEND OpenKAI_cpp
-	  src/Vision/_RGBbase.cpp
-	  src/Vision/RGBD/_RGBDbase.cpp
+	  src/Vision/w_RGBBase.cpp
+	  src/Vision/RGBD/w_RGBDBase.cpp
 		src/Vision/_Camera.cpp
 		src/Vision/_HiKthermal.cpp
 		src/Vision/_VideoFile.cpp

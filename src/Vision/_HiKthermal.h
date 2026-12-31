@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Vision__HiKthermal_H_
 #define OpenKAI_src_Vision__HiKthermal_H_
 
-#include "_RGBbase.h"
+#include "w_RGBBase.h"
 #include <libuvc/libuvc.h>
 #include <libusb-1.0/libusb.h>
 
@@ -77,7 +77,7 @@
 namespace kai
 {
 
-	class _HiKthermal : public _RGBbase
+	class _HiKthermal : public w_RGBBase
 	{
 	public:
 		_HiKthermal();

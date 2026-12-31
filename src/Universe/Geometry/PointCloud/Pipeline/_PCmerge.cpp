@@ -62,7 +62,7 @@ namespace kai
 
 	bool _PCmerge::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "rVoxel", m_rVoxel);
@@ -72,7 +72,7 @@ namespace kai
 
 	bool _PCmerge::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["rVoxel"] = m_rVoxel;
@@ -83,29 +83,29 @@ namespace kai
 
 	bool _PCmerge::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 
 		string tfName;
 		jKv(*m_pJ, "_TransformRigid", tfName);
-		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "_TransformRigid not found: " + tfName);
 
 		const json &j = *m_pJ;
 
 		string outputName;
-		jKv(j, "PCLframeOut", outputName);
-		m_pPCLout = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(outputName)));
-		IF_Le_F(!m_pPCLout, "PCLframeOut not found: " + outputName);
+		jKv(j, "d_PCLFrameOut", outputName);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(outputName)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + outputName);
 
 		vector<string> names;
-		jKv(j, "vPCLframesIn", names);
-		IF_Le_F(names.empty(), "vPCLframesIn must contain at least one input");
+		jKv(j, "d_PCLFrameVectorIn", names);
+		IF_Le_F(names.empty(), "d_PCLFrameVectorIn must contain at least one input");
 		m_vpPCLin.clear();
 		for (const string &name : names)
 		{
-			PCLframe *pFramein = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-			IF_Le_F(!pFramein, "vPCLframesIn input not found: " + name);
-			IF_Le_F(pFramein == m_pPCLout, "Merge input must differ from PCLframeOut");
+			d_PCLFrame *pFramein = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+			IF_Le_F(!pFramein, "d_PCLFrameVectorIn input not found: " + name);
+			IF_Le_F(pFramein == m_pPCLout, "Merge input must differ from d_PCLFrameOut");
 			m_vpPCLin.push_back(pFramein);
 		}
 		m_vInputStamps.assign(m_vpPCLin.size(), 0);
@@ -122,7 +122,7 @@ namespace kai
 
 	bool _PCmerge::check(void)
 	{
-		return m_pPCLout && _ModuleBase::check();
+		return m_pPCLout && w_ModuleBase::check();
 	}
 
 	void _PCmerge::clear(void)

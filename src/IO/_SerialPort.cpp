@@ -17,7 +17,7 @@ namespace kai
 
 	bool _SerialPort::loadConfig(void)
 	{
-		IF_F(!this->_IObase::loadConfig());
+		IF_F(!this->w_IOBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "port", m_port);
@@ -33,7 +33,7 @@ namespace kai
 
 	bool _SerialPort::saveConfig(bool bExport)
 	{
-		IF_F(!_IObase::saveConfig(false));
+		IF_F(!w_IOBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["port"] = m_port;
@@ -50,7 +50,7 @@ namespace kai
 
 	bool _SerialPort::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_IObase::link(pM));
+		IF_F(!this->w_IOBase::link(pM));
 
 		return true;
 	}
@@ -103,7 +103,7 @@ namespace kai
 			::close(m_fd);
 			m_fd = -1;
 		}
-		_IObase::close();
+		w_IOBase::close();
 	}
 
 	void _SerialPort::waitForWrite(uint64_t stamp, uint64_t generation)
@@ -135,10 +135,10 @@ namespace kai
 			m_writeConnectionGeneration = generation;
 		}
 
-		IF_(!writePending() || !m_pBpStreamIn);
+		IF_(!writePending() || !m_pBpStreamin);
 
 		vector<BYTE_PACKET> vBp;
-		m_pBpStreamIn->get(vBp, m_tLastBpStreamIn);
+		m_pBpStreamin->get(vBp, m_tLastBpStreamIn);
 		for (const BYTE_PACKET &bp : vBp)
 		{
 			m_bpWrite = bp;
@@ -191,7 +191,7 @@ namespace kai
 
 	void _SerialPort::readPackets(void)
 	{
-		if (!m_pBpStreamOut)
+		if (!m_pBpStreamout)
 		{
 			return;
 		}
@@ -219,7 +219,7 @@ namespace kai
 			}
 			if (nR > 0)
 			{
-				m_pBpStreamOut->add({{vector<uint8_t>(pB, pB + nR), getTns()}});
+				m_pBpStreamout->add({{vector<uint8_t>(pB, pB + nR), getTns()}});
 				continue;
 			}
 			if (nR < 0 && error == EINTR)
@@ -394,7 +394,7 @@ namespace kai
 	void _SerialPort::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_IObase::console(pConsole);
+		this->w_IOBase::console(pConsole);
 	}
 
 }

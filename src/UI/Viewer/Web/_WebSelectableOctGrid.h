@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_UI_Viewer_Web__WebSelectableOctGrid_H_
 #define OpenKAI_src_UI_Viewer_Web__WebSelectableOctGrid_H_
 
-#include "../../../Universe/Geometry/_GeometryViewerBase.h"
+#include "../../../Universe/Geometry/w_GeometryViewerBase.h"
 #include "../SelectableOctGridSources.h"
 #include "WebGeometryCache.h"
 #include <atomic>
@@ -15,7 +15,7 @@ namespace kai
 	class HttpServer;
 	class WebSocketStream;
 
-	class _WebSelectableOctGrid : public _GeometryViewerBase
+	class _WebSelectableOctGrid : public w_GeometryViewerBase
 	{
 	public:
 		_WebSelectableOctGrid();

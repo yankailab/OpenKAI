@@ -15,12 +15,12 @@ namespace kai
 	bool _Mavlink::loadConfig(void)
 	{
 		stop();
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		json &j = *m_pJ;
 
 		if (!j.contains("threadR"))
 		{
-			j["threadR"] = {{"FPS", m_pT->getTargetFPS()}};
+			j["threadR"] = {{"fps", m_pT->getTargetFPS()}};
 		}
 
 		DEL(m_pTr);
@@ -39,7 +39,7 @@ namespace kai
 
 	bool _Mavlink::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
 		json &j = *m_pJ;
@@ -53,24 +53,24 @@ namespace kai
 
 	bool _Mavlink::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n;
 
-		jKv(j, "BytePacketStreamIn", n);
-		m_pBpStreamIn = dynamic_cast<BytePacketStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamIn, "BytePacketStreamIn not found: " + n);
+		jKv(j, "d_BytePacketStreamIn", n);
+		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 
 		n.clear();
-		jKv(j, "BytePacketStreamOut", n);
-		m_pBpStreamOut = dynamic_cast<BytePacketStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamOut, "BytePacketStreamOut not found: " + n);
+		jKv(j, "d_BytePacketStreamOut", n);
+		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
 
 		n.clear();
-		jKv(j, "MavlinkStream", n);
-		m_pMavStream = dynamic_cast<MavlinkStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pMavStream, "MavlinkStream not found: " + n);
+		jKv(j, "d_MavlinkStreamOut", n);
+		m_pMavStreamout = dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pMavStreamout, "d_MavlinkStream not found: " + n);
 
 		return true;
 	}
@@ -90,11 +90,11 @@ namespace kai
 	bool _Mavlink::check(void)
 	{
 		NULL_F(m_pTr);
-		IF_F(!m_pMavStream);
-		IF_F(!m_pBpStreamIn);
-		IF_F(!m_pBpStreamOut);
+		IF_F(!m_pMavStreamout);
+		IF_F(!m_pBpStreamin);
+		IF_F(!m_pBpStreamout);
 
-		return this->_ModuleBase::check();
+		return this->w_ModuleBase::check();
 	}
 
 	void _Mavlink::updateW(void)
@@ -104,9 +104,9 @@ namespace kai
 		while (m_pT->bRun())
 		{
 			m_pT->autoFPS();
-			IF_CONT(!m_pMavStream || !m_pBpStreamOut);
+			IF_CONT(!m_pMavStreamout || !m_pBpStreamout);
 
-			uint64_t tMsgLast = m_pMavStream->getEncodedMsgs(vMsg, m_tLastMavStreamIn);
+			uint64_t tMsgLast = m_pMavStreamout->getEncodedMsgs(vMsg, m_tLastMavStreamIn);
 			if (tMsgLast > m_tLastMavStreamIn)
 				m_tLastMavStreamIn = tMsgLast;
 
@@ -114,7 +114,7 @@ namespace kai
 			for (mavlink_message_t msg : vMsg)
 			{
 				int nB = mavlink_msg_to_send_buffer(pB, &msg);
-				m_pBpStreamOut->add({{vector<uint8_t>(pB, pB + nB), getTns()}});
+				m_pBpStreamout->add({{vector<uint8_t>(pB, pB + nB), getTns()}});
 
 				LOG_I("Packet added, MSG_ID = " + i2str((int)msg.msgid) + ", seq = " + i2str((int)msg.seq));
 			}
@@ -129,7 +129,7 @@ namespace kai
 		{
 			m_pTr->autoFPS();
 
-			IF_CONT(!m_pMavStream);
+			IF_CONT(!m_pMavStreamout);
 
 			IF_CONT(!readMessage(&msg));
 			m_pTr->skipSleep();
@@ -145,18 +145,18 @@ namespace kai
 				IF_CONT(msg.compid != m_devComID);
 			}
 
-			m_pMavStream->decode(msg);
+			m_pMavStreamout->decode(msg);
 		}
 	}
 
 	bool _Mavlink::readMessage(mavlink_message_t *pMsg)
 	{
-		NULL_F(m_pBpStreamIn);
+		NULL_F(m_pBpStreamin);
 		NULL_F(pMsg);
 
 		if (m_iPacketIn == m_vPacketIn.size())
 		{
-			m_pBpStreamIn->get(m_vPacketIn, m_tLastBpStreamIn);
+			m_pBpStreamin->get(m_vPacketIn, m_tLastBpStreamIn);
 			m_iPacketIn = 0;
 			m_iByteIn = 0;
 		}
@@ -191,13 +191,13 @@ namespace kai
 	void _Mavlink::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 		if (m_pTr)
 			m_pTr->console(pConsole);
 		IF_(!check());
 
 		_Console *pC = (_Console *)pConsole;
-		pC->addMsg("BytePacketStream linked", 0);
+		pC->addMsg("d_BytePacketStream linked", 0);
 		pC->addMsg("devSysID = " + i2str(m_devSysID) + " devComID = " + i2str(m_devComID));
 		pC->addMsg("Dropped packets = " + i2str(m_nDroppedPackets.load()));
 	}

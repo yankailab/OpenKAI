@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Detector__Contour_H_
 #define OpenKAI_src_Detector__Contour_H_
 
-#include "_DetectorBase.h"
+#include "w_DetectorBase.h"
 
 namespace kai
 {
 
-	class _Contour : public _DetectorBase
+	class _Contour : public w_DetectorBase
 	{
 	public:
 		_Contour();

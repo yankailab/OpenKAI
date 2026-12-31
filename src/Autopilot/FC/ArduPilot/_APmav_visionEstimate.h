@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_Autopilot_FC_ArduPilot__APmav_visionEstimate_H_
 #define OpenKAI_src_Autopilot_FC_ArduPilot__APmav_visionEstimate_H_
 
-#include "../../../Navigation/_NavBase.h"
+#include "../../../Navigation/w_NavBase.h"
 #include "_APmav_base.h"
 
 // https://ardupilot.org/copter/docs/common-vio-tracking-camera.html
@@ -9,7 +9,7 @@
 namespace kai
 {
 
-	class _APmav_visionEstimate : public _ModuleBase
+	class _APmav_visionEstimate : public w_ModuleBase
 	{
 	public:
 		_APmav_visionEstimate();
@@ -37,7 +37,7 @@ namespace kai
 
 	protected:
 		_APmav_base *m_pAP = nullptr;
-		_NavBase *m_pNav = nullptr;
+		w_NavBase *m_pNav = nullptr;
 
 		float m_linearAccelCov = 0.01;
 		float m_angularVelCov = 0.01;

@@ -9,22 +9,22 @@
 		"class": "_Console",
 		"bON": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"RealSense"
 		]
 	},
 	"wsServer": {
-		"BytePacketStreamIn": "wsServer_tx",
-		"BytePacketStreamOut": "wsServer_rx",
+		"d_BytePacketStreamIn": "wsServer_tx",
+		"d_BytePacketStreamOut": "wsServer_rx",
 		"class": "_WebSocketServer",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 1
+			"fps": 1
 		},
 		"host": "0.0.0.0",
 		"port": 7890,
@@ -36,13 +36,13 @@
 		"class": "_JSONcmd",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BytePacketStreamIn": "wsServer_rx",
-		"BytePacketStreamOut": "wsServer_tx",
+		"d_BytePacketStreamIn": "wsServer_rx",
+		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
 		"vBASE": [
@@ -53,56 +53,56 @@
 		"class": "_OCVwindow",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": 0,
-		"RGBframeIn": "rsRGB"
+		"d_RGBFrameIn": "rsRGB"
 	},
 	"viewD": {
 		"class": "_OCVwindow",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": 0,
-		"RGBframeIn": "d2rgbRGB"
+		"d_RGBFrameIn": "d2rgbRGB"
 	},
 	"d2rgb": {
 		"class": "_D2RGB",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bMeasure": false,
-		"DframeIn": "rsDepth",
-		"RGBframeOut": "d2rgbRGB"
+		"d_RGBFrameDepthIn": "rsDepth",
+		"d_RGBFrameOut": "d2rgbRGB"
 	},
 	"rsPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"rsIMU": {
 		"type": "dataObject",
-		"class": "IMUstream"
+		"class": "d_IMUStream"
 	},
 	"rsRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"rsDepth": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"d2rgbRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"viewer": {
 		"class": "_WebGeometry",
 		"webRoot": "html/viewer/_RealSense",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"host": "0.0.0.0",
 		"port": 8080,
@@ -134,7 +134,7 @@
 		],
 		"vGeometry": [
 			{
-				"PCLframeIn": "rsPCL",
+				"d_PCLFrameIn": "rsPCL",
 				"nP": 400000,
 				"nL": 0,
 				"matPointSize": 2
@@ -146,12 +146,12 @@
 		"bIMUpreview": true,
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadPP": {
-			"FPS": 30
+			"fps": 30
 		},
-		"SN": "",
+		"sn": "",
 		"tOutMs": 2000,
 		"devFPS": 30,
 		"devFPSd": 30,
@@ -182,10 +182,10 @@
 		"bTemporal": false,
 		"bHoleFilling": false,
 		"bThreshold": false,
-		"RGBframeOut": "rsRGB",
-		"DframeOut": "rsDepth",
-		"PCLframeOut": "rsPCL",
-		"IMUstreamOut": "rsIMU",
+		"d_RGBFrameOut": "rsRGB",
+		"d_RGBFrameDepthOut": "rsDepth",
+		"d_PCLFrameOut": "rsPCL",
+		"d_IMUStreamOut": "rsIMU",
 		"/IMUpreview": "bIMUpreview enables backend preview computation for verification; disable it for normal operation. Preview Start/Stop only controls display polling; embedded IMU capture continues to rsIMU for SLAM.",
 		"/sensorOptions": "Null preserves the device value; every supported SDK option is discovered and included on save. Domains separate independent sensor/filter settings. Read-only telemetry is exposed in the viewer. SDK default IMU rates can be selected with accelFPS/gyroFPS 0.",
 		"sensorOptions": {
@@ -288,13 +288,13 @@
 	},
 	"wsServer_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"wsServer_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	}

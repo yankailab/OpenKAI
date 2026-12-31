@@ -1,4 +1,4 @@
-#include "../../src/Vision/RGBD/_RGBDbase.h"
+#include "../../src/Vision/RGBD/w_RGBDBase.h"
 #include <cassert>
 #include <cmath>
 #include <iostream>
@@ -7,11 +7,11 @@ namespace
 {
     using namespace kai;
 
-    class RGBDTransformHarness : public _RGBDbase
+    class RGBDTransformHarness : public w_RGBDBase
     {
     public:
         void transform(_TransformRigid *value) { m_pTf = value; }
-        using _RGBDbase::transformPCL;
+        using w_RGBDBase::transformPCL;
     };
 
     class SnapshotTransform : public _TransformRigid
@@ -45,8 +45,8 @@ void testRGBDTransform(void)
             {"vR", {0, 0, std::sqrt(0.5), std::sqrt(0.5)}}}},
         {"mount", {{"class", "_TransformRigid"}, {"vT", {1, 0, 0}},
             {"_TransformRigidParent", "parent"}}},
-        {"cloud", {{"class", "PCLframe"}}},
-        {"camera", {{"class", "_RGBDbase"}, {"PCLframeOut", "cloud"}}}
+        {"cloud", {{"class", "d_PCLFrame"}}},
+        {"camera", {{"class", "w_RGBDBase"}, {"d_PCLFrameOut", "cloud"}}}
     });
     json &j = *cfg.getJson();
     InstanceMgr instances;

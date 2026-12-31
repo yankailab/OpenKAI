@@ -20,14 +20,14 @@ namespace kai
 
 	bool Destimator::loadConfig(void)
 	{
-		IF_F(!this->BASE::loadConfig());
+		IF_F(!this->Base::loadConfig());
 
 		return true;
 	}
 
 	bool Destimator::saveConfig(bool bExport)
 	{
-		IF_F(!BASE::saveConfig(false));
+		IF_F(!Base::saveConfig(false));
 
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();

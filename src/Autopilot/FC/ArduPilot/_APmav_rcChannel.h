@@ -7,7 +7,7 @@
 namespace kai
 {
 
-	class _APmav_rcChannel : public _ModuleBase
+	class _APmav_rcChannel : public w_ModuleBase
 	{
 	public:
 		_APmav_rcChannel();

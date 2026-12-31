@@ -88,7 +88,7 @@ namespace kai
 		}
 	};
 
-	class _PCcrop : public _ModuleBase
+	class _PCcrop : public w_ModuleBase
 	{
 	public:
 		_PCcrop();

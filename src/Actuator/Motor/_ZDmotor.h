@@ -9,12 +9,12 @@
 #define OpenKAI_src_Actuator__ZDmotor_H_
 
 #include "../../Protocol/_Modbus.h"
-#include "../_ActuatorBase.h"
+#include "../w_ActuatorBase.h"
 
 namespace kai
 {
 
-	class _ZDmotor : public _ActuatorBase
+	class _ZDmotor : public w_ActuatorBase
 	{
 	public:
 		_ZDmotor();

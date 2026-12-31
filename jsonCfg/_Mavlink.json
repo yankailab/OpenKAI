@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vBASE": [
 			"serial",
@@ -20,15 +20,15 @@
 		]
 	},
 	"serial": {
-		"BytePacketStreamIn": "serial_tx",
-		"BytePacketStreamOut": "serial_rx",
+		"d_BytePacketStreamIn": "serial_tx",
+		"d_BytePacketStreamOut": "serial_rx",
 		"class": "_SerialPort",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 10
+			"fps": 10
 		},
 		"/port": "/dev/ttyUSB0",
 		"port": "/dev/ttyACM0",
@@ -39,14 +39,14 @@
 	},
 	"mavAP": {
 		"class": "_Mavlink",
-		"MavlinkStream": "mavAP_stream",
+		"d_MavlinkStreamOut": "mavAP_stream",
 		"bON": true,
 		"bLog": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
-		"BytePacketStreamIn": "serial_rx",
-		"BytePacketStreamOut": "serial_tx",
+		"d_BytePacketStreamIn": "serial_rx",
+		"d_BytePacketStreamOut": "serial_tx",
 		"devSystemID": 1,
 		"mySystemID": 200,
 		"iMavComm": 0
@@ -55,11 +55,11 @@
 		"class": "_APmav_base",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"/_StateControl": "state",
-		"MavlinkStream": "mavAP_stream",
-		"/MavlinkStream": "mavUDP_stream",
+		"d_MavlinkStreamIn": "mavAP_stream",
+		"/d_MavlinkStreamIn": "mavUDP_stream",
 		"apType": 0,
 		"ieSendHB": 1,
 		"ieSendMsgInt": 1,
@@ -100,65 +100,65 @@
 		"_TransformRigid": "apBaseTransform"
 	},
 	"udp": {
-		"BytePacketStreamIn": "udp_tx",
-		"BytePacketStreamOut": "udp_rx",
+		"d_BytePacketStreamIn": "udp_tx",
+		"d_BytePacketStreamOut": "udp_rx",
 		"class": "_UDP",
 		"bON": false,
 		"bLog": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"/addr": "127.0.0.1",
 		"port": 14550
 	},
 	"mavUDP": {
 		"class": "_Mavlink",
-		"MavlinkStream": "mavUDP_stream",
+		"d_MavlinkStreamOut": "mavUDP_stream",
 		"bON": false,
 		"bLog": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
-		"BytePacketStreamIn": "udp_rx",
-		"BytePacketStreamOut": "udp_tx",
+		"d_BytePacketStreamIn": "udp_rx",
+		"d_BytePacketStreamOut": "udp_tx",
 		"/devSystemID": 1,
 		"mySystemID": 200,
 		"iMavComm": 0
 	},
 	"mavAP_stream": {
 		"type": "dataObject",
-		"class": "MavlinkStream",
+		"class": "d_MavlinkStream",
 		"nMsgQueue": 1024
 	},
 	"mavUDP_stream": {
 		"type": "dataObject",
-		"class": "MavlinkStream",
+		"class": "d_MavlinkStream",
 		"nMsgQueue": 1024
 	},
 	"serial_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 1024,
 		"nPbuf": 512
 	},
 	"serial_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 1024,
 		"nPbuf": 512
 	},
 	"udp_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"udp_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},

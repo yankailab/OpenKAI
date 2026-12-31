@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Vision_RGBD__Scepter_H_
 #define OpenKAI_src_Vision_RGBD__Scepter_H_
 
-#include "_RGBDbase.h"
+#include "w_RGBDBase.h"
 #include <Scepter_api.h>
 #include <Scepter_Morph_api.h>
 #include <map>
@@ -74,7 +74,7 @@ namespace kai
 		std::map<ScFrameType, bool> m_aiPreviewFrames = {};
 	};
 
-	class _Scepter : public _RGBDbase
+	class _Scepter : public w_RGBDBase
 	{
 		friend struct ScepterColorTestAccess;
 

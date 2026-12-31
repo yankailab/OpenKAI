@@ -41,7 +41,7 @@ namespace
 		static void receive(void *message, void *context)
 		{
 			auto &self = *static_cast<RTCMAssembly *>(context);
-			const auto &part = static_cast<MavGpsRTCMdata *>(message)->get();
+			const auto &part = static_cast<MavGpsRTCMData *>(message)->get();
 			assert(part.len <= sizeof(part.data));
 			++self.callbacks;
 			if (!(part.flags & 1))
@@ -71,10 +71,10 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({
-			{"mavlink", {{"class", "MavlinkStream"}}},
+			{"mavlink", {{"class", "d_MavlinkStream"}}},
 			{"transform", {{"class", "_TransformRigid"}}},
 			{"autopilot", {{"class", "_APmav_base"}, {"_TransformRigid", "transform"},
-				{"MavlinkStream", "mavlink"},
+				{"d_MavlinkStreamIn", "mavlink"},
 				{"mavMsgInt", {{"attitude", {{"id", MAVLINK_MSG_ID_ATTITUDE}, {"tInt", 0.1}}}}}}},
 		});
 		InstanceMgr instances;
@@ -89,7 +89,7 @@ namespace
 		assert(autopilot.loadConfig());
 		assert(autopilot.link(&instances));
 		assert(autopilot.check());
-		auto *stream = static_cast<MavlinkStream *>(instances.findDataObject("mavlink"));
+		auto *stream = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
 		assert(autopilot.getMavlinkStream() == stream);
 		assert(stream->get<MavAttitude>()->getDesiredInterval() == NSEC_SEC / 10);
 
@@ -170,11 +170,11 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({
-			{"mavlink", {{"class", "MavlinkStream"}}},
-			{"corrections", {{"class", "BytePacketStream"}}},
+			{"mavlink", {{"class", "d_MavlinkStream"}}},
+			{"corrections", {{"class", "d_BytePacketStream"}}},
 			{"rtcm", {{"class", "_APmav_RTCM"},
-				{"BytePacketStreamIn", "corrections"},
-				{"MavlinkStream", "mavlink"}}},
+				{"d_BytePacketStreamIn", "corrections"},
+				{"d_MavlinkStreamOut", "mavlink"}}},
 		});
 		InstanceMgr instances;
 		json &config = *cfg.getJson();
@@ -187,7 +187,7 @@ namespace
 		assert(rtcm.loadConfig());
 		assert(rtcm.link(&instances));
 		assert(rtcm.check());
-		auto *stream = static_cast<MavlinkStream *>(instances.findDataObject("mavlink"));
+		auto *stream = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
 		if (!testEncoding)
 			return;
 
@@ -227,9 +227,9 @@ namespace
 			assert(offset == length);
 			sequence = (sequence + (fragmented ? 1 : expectedPackets)) & 31;
 
-			MavlinkStream receiver;
+			d_MavlinkStream receiver;
 			RTCMAssembly assembly;
-			receiver.get<MavGpsRTCMdata>()->addCbRecv(RTCMAssembly::receive, &assembly);
+			receiver.get<MavGpsRTCMData>()->addCbRecv(RTCMAssembly::receive, &assembly);
 			// Fragment IDs allow caller-side assembly even when those frames arrive out of order.
 			if (fragmented) std::reverse(queued.begin(), queued.end());
 			mavlink_message_t parser{}, decoded{};

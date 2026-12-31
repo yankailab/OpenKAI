@@ -1,4 +1,4 @@
-#include "../../src/Universe/Grid/_OctreeGridBase.h"
+#include "../../src/Universe/Grid/w_OctreeGridBase.h"
 #include <cassert>
 #include <limits>
 
@@ -7,10 +7,10 @@ using namespace kai;
 namespace
 {
 // A grid with no PCL dependency, occupancy counts, colors or timestamps.
-class ScalarGrid : public _OctreeGridBase
+class ScalarGrid : public w_OctreeGridBase
 {
 public:
-    using _OctreeGridBase::visitCells;
+    using w_OctreeGridBase::visitCells;
     OCTGRID_CELL<double> root;
     ~ScalarGrid() override { root.release(); }
 
@@ -37,7 +37,7 @@ UUID128 pathID(const vector<unsigned> &path)
 void testOctreeGridBase()
 {
     JsonCfg config;
-    config.setJson({{"grid", {{"class", "_OctreeGridBase"}}}});
+    config.setJson({{"grid", {{"class", "w_OctreeGridBase"}}}});
     ScalarGrid grid;
     json &settings = config.getJson()->at("grid");
     grid.setName("grid");
@@ -46,7 +46,7 @@ void testOctreeGridBase()
     assert(settings.at("vPorigin") == json({0, 0, 0}));
     assert(settings.at("vRootCellSize") == json({10, 10, 10}));
     assert(settings.at("nMaxLevel") == 4);
-    assert(!settings.contains("vPCLframesIn") && !settings.contains("dTexpireCell"));
+    assert(!settings.contains("d_PCLFrameVectorIn") && !settings.contains("dTexpireCell"));
 
     // Captured visitors and typed child creation work across translation units.
     const double sample = 2.5;

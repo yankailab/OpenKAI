@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_UI_Viewer_Web__WebGeometry_H_
 #define OpenKAI_src_UI_Viewer_Web__WebGeometry_H_
 
-#include "../../../Universe/Geometry/_GeometryViewerBase.h"
+#include "../../../Universe/Geometry/w_GeometryViewerBase.h"
 #include "WebGeometryCache.h"
 #include <atomic>
 #include <condition_variable>
@@ -14,7 +14,7 @@ namespace kai
 	class HttpServer;
 	class WebSocketStream;
 
-	class _WebGeometry : public _GeometryViewerBase
+	class _WebGeometry : public w_GeometryViewerBase
 	{
 	public:
 		_WebGeometry();

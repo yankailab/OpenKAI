@@ -3,15 +3,15 @@
 #define OpenKAI_src_Sensor_LiDAR_RoboSense_Airy__Airy_H_
 
 #include "../../../../Universe/_TransformRigid.h"
-#include "../../../../DataObject/PCLstream.h"
-#include "../../../../DataObject/IMUstream.h"
-#include "../../../IMU/IMUpreview.h"
+#include "../../../../DataObject/d_PCLStream.h"
+#include "../../../../DataObject/d_IMUStream.h"
+#include "../../../IMU/IMUPreview.h"
 #include "AiryProtocol.h"
 #include <mutex>
 
 namespace kai
 {
-    class _Airy : public _ModuleBase
+    class _Airy : public w_ModuleBase
     {
         friend struct AiryTestAccess;
     public:
@@ -48,8 +48,8 @@ namespace kai
         void resetSensor(bool bClearOutput);
 
         mutable std::recursive_mutex m_mutex;
-        PCLstream *m_pPCLout = nullptr;
-        IMUstream *m_pIMUout = nullptr;
+        d_PCLStream *m_pPCLout = nullptr;
+        d_IMUStream *m_pIMUout = nullptr;
         json m_config;
         json m_observed = json::object();
         int m_msopSocket = -1;
@@ -70,9 +70,9 @@ namespace kai
         bool m_havePacket = false;
         airy::Calibration m_calibration;
         airy::Imu m_latestIMU;
-        // Viewer-only fusion, independent of raw IMUstream and cloud transforms.
+        // Viewer-only fusion, independent of raw d_IMUStream and cloud transforms.
         bool m_bIMUpreview = false;
-        IMUpreview m_imuPreview;
+        IMUPreview m_imuPreview;
         Quaterniond m_imuLeveling = Quaterniond::Identity();
         uint64_t m_previewStamp = 0;
         bool m_haveIMUleveling = false;

@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vBASE": [
 			"zlac8015_LF",
@@ -22,7 +22,7 @@
 		"class": "_Modbus",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bLog": false,
 		"modbusType": "RTU",
@@ -34,7 +34,7 @@
 		"class": "_ZLAC8015",
 		"bON": true,
 		"thread": {
-			"FPS": 5
+			"fps": 5
 		},
 		"bLog": true,
 		"_Modbus": "modbus",
@@ -55,13 +55,13 @@
 			10,
 			300
 		],
-		"ID": 1
+		"id": 1
 	},
 	"zlac8015_LB": {
 		"class": "_ZLAC8015",
 		"bON": true,
 		"thread": {
-			"FPS": 5
+			"fps": 5
 		},
 		"bLog": true,
 		"_Modbus": "modbus",
@@ -82,13 +82,13 @@
 			10,
 			300
 		],
-		"ID": 2
+		"id": 2
 	},
 	"zlac8015_RF": {
 		"class": "_ZLAC8015",
 		"bON": true,
 		"thread": {
-			"FPS": 5
+			"fps": 5
 		},
 		"bLog": true,
 		"_Modbus": "modbus",
@@ -109,13 +109,13 @@
 			10,
 			300
 		],
-		"ID": 3
+		"id": 3
 	},
 	"zlac8015_RB": {
 		"class": "_ZLAC8015",
 		"bON": true,
 		"thread": {
-			"FPS": 5
+			"fps": 5
 		},
 		"bLog": true,
 		"_Modbus": "modbus",
@@ -136,6 +136,6 @@
 			10,
 			300
 		],
-		"ID": 4
+		"id": 4
 	}
 }

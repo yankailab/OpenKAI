@@ -213,7 +213,7 @@ namespace kai
 
 	bool _WebSocketServer::loadConfig(void)
 	{
-		IF_F(!this->_IObase::loadConfig());
+		IF_F(!this->w_IOBase::loadConfig());
 		json &j = *m_pJ;
 
 		jKv(j, "wsMode", m_wsMode);
@@ -228,7 +228,7 @@ namespace kai
 
 	bool _WebSocketServer::saveConfig(bool bExport)
 	{
-		IF_F(!_IObase::saveConfig(false));
+		IF_F(!w_IOBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["wsMode"] = m_wsMode;
@@ -244,7 +244,7 @@ namespace kai
 
 	bool _WebSocketServer::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_IObase::link(pM));
+		IF_F(!this->w_IOBase::link(pM));
 		m_pM = pM;
 		return true;
 	}
@@ -261,7 +261,7 @@ namespace kai
 			m_bReadPaused = false;
 		}
 		m_ioStatus = io_closed;
-		if (!_IObase::start())
+		if (!w_IOBase::start())
 		{
 			stop();
 			return false;
@@ -275,7 +275,7 @@ namespace kai
 			std::lock_guard<std::mutex> lock(m_readMutex);
 			m_bReadPaused = true;
 		}
-		_IObase::pause();
+		w_IOBase::pause();
 	}
 
 	void _WebSocketServer::resume(void)
@@ -284,7 +284,7 @@ namespace kai
 			std::lock_guard<std::mutex> lock(m_readMutex);
 			m_bReadPaused = false;
 		}
-		_IObase::resume();
+		w_IOBase::resume();
 		std::lock_guard<std::mutex> lock(m_backendMutex);
 		if (m_backend)
 		{
@@ -303,7 +303,7 @@ namespace kai
 			std::lock_guard<std::mutex> lock(m_readMutex);
 			m_bStopping = true;
 		}
-		_IObase::stop();
+		w_IOBase::stop();
 		m_ioStatus = io_closed;
 	}
 
@@ -317,15 +317,15 @@ namespace kai
 				break;
 			}
 
-			vector<std::shared_ptr<wsClient>> vClient;
+			vector<std::shared_ptr<WSClient>> vClient;
 			{
 				std::lock_guard<std::mutex> lock(m_clientMutex);
 				vClient = m_vClient;
 			}
-			if (m_pBpStreamIn && !vClient.empty())
+			if (m_pBpStreamin && !vClient.empty())
 			{
 				vector<BYTE_PACKET> vBp;
-				m_pBpStreamIn->get(vBp, m_tLastBpStreamIn);
+				m_pBpStreamin->get(vBp, m_tLastBpStreamIn);
 				for (const BYTE_PACKET &bp : vBp)
 				{
 					if (!m_pT->bRun() || !sendPacket(vClient.front()->m_wsConn, bp))
@@ -343,14 +343,14 @@ namespace kai
 				{
 					continue;
 				}
-				BytePacketStream *pStream = pWS->getBytePacketStreamIn();
-				if (!pStream)
+				d_BytePacketStream *pStreamin = pWS->getBytePacketStreamIn();
+				if (!pStreamin)
 				{
 					continue;
 				}
 
 				vector<BYTE_PACKET> vBp;
-				pStream->get(vBp, pClient->m_tLastBpStreamIn);
+				pStreamin->get(vBp, pClient->m_tLastBpStreamIn);
 				for (const BYTE_PACKET &bp : vBp)
 				{
 					if (!m_pT->bRun() || !sendPacket(pClient->m_wsConn, bp))
@@ -399,7 +399,7 @@ namespace kai
 			return false;
 		}
 
-		vector<std::shared_ptr<wsClient>> vClient;
+		vector<std::shared_ptr<WSClient>> vClient;
 		{
 			std::lock_guard<std::mutex> lock(m_clientMutex);
 			vClient = m_vClient;
@@ -476,9 +476,9 @@ namespace kai
 		json j = json::object();
 		j["name"] = this->getName() + ".WS" + i2str(m_vClient.size());
 		j["class"] = "_WebSocket";
-		j["thread"] = {{"FPS", 1}};
+		j["thread"] = {{"fps", 1}};
 
-		auto pClient = std::make_shared<wsClient>();
+		auto pClient = std::make_shared<WSClient>();
 		pClient->m_pJcfg = std::make_shared<JsonCfg>();
 		pClient->m_pJcfg->setJson(j);
 		pClient->m_pWS = new _WebSocket();
@@ -524,7 +524,7 @@ namespace kai
 		}
 		if (m_bReadPaused) return false;
 
-		std::shared_ptr<wsClient> pClient;
+		std::shared_ptr<WSClient> pClient;
 		bool bDefaultClient = false;
 		{
 			std::lock_guard<std::mutex> lock(m_clientMutex);
@@ -537,16 +537,16 @@ namespace kai
 		}
 
 		vector<uint8_t> vB(msg, msg + size);
-		BytePacketStream *pStream = pClient->m_pWS->getBytePacketStreamOut();
-		if (pStream)
+		d_BytePacketStream *pStreamout = pClient->m_pWS->getBytePacketStreamOut();
+		if (pStreamout)
 		{
-			pStream->add({{vB, getTns()}});
+			pStreamout->add({{vB, getTns()}});
 		}
 		// Default routing remains first-client-only; command servers can opt in
 		// to receiving complete messages from every accepted connection.
-		if (m_pBpStreamOut && (bDefaultClient || m_bReadAllClients))
+		if (m_pBpStreamout && (bDefaultClient || m_bReadAllClients))
 		{
-			m_pBpStreamOut->add({{vB, getTns()}});
+			m_pBpStreamout->add({{vB, getTns()}});
 		}
 		readLock.unlock();
 
@@ -554,7 +554,7 @@ namespace kai
 		return true;
 	}
 
-	std::shared_ptr<wsClient> _WebSocketServer::findWSclient(uint64_t wsCli)
+	std::shared_ptr<WSClient> _WebSocketServer::findWSclient(uint64_t wsCli)
 	{
 		for (const auto &pClient : m_vClient)
 		{
@@ -569,7 +569,7 @@ namespace kai
 	void _WebSocketServer::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_IObase::console(pConsole);
+		this->w_IOBase::console(pConsole);
 		((_Console *)pConsole)->addMsg("nClients: " + i2str(nClient()), 1);
 	}
 

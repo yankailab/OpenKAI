@@ -10,13 +10,13 @@
 		"bON": true,
 		"bLog": false,
 		"thread": {
-			"FPS": 500
+			"fps": 500
 		},
 		"sensorId": 0,
 		"timeoutMs": 3000,
 		"scanTimeoutMs": 250,
-		"CANframeStreamIn": "can_rx",
-		"CANframeStreamOut": "can_tx",
+		"d_CANFrameStreamIn": "can_rx",
+		"d_CANFrameStreamOut": "can_tx",
 		"d_RadarObjStreamOut": "radarObjects"
 	},
 	"CANET": {
@@ -24,28 +24,28 @@
 		"bON": true,
 		"bLog": false,
 		"thread": {
-			"FPS": 500
+			"fps": 500
 		},
 		"threadR": {
-			"FPS": 500
+			"fps": 500
 		},
-		"CANframeStreamIn": "can_tx",
-		"CANframeStreamOut": "can_rx",
-		"BytePacketStreamIn": "tcp_rx",
-		"BytePacketStreamOut": "tcp_tx"
+		"d_CANFrameStreamIn": "can_tx",
+		"d_CANFrameStreamOut": "can_rx",
+		"d_BytePacketStreamIn": "tcp_rx",
+		"d_BytePacketStreamOut": "tcp_tx"
 	},
 	"tcp": {
 		"class": "_TCPclient",
 		"bON": true,
 		"bLog": false,
 		"thread": {
-			"FPS": 500
+			"fps": 500
 		},
 		"threadR": {
-			"FPS": 500
+			"fps": 500
 		},
-		"BytePacketStreamIn": "tcp_tx",
-		"BytePacketStreamOut": "tcp_rx",
+		"d_BytePacketStreamIn": "tcp_tx",
+		"d_BytePacketStreamOut": "tcp_rx",
 		"addr": "192.168.0.7",
 		"port": 20001
 	},
@@ -61,30 +61,30 @@
 		"class": "_WebSocketServer",
 		"bON": true,
 		"thread": {
-			"FPS": 60
+			"fps": 60
 		},
 		"threadR": {
-			"FPS": 1
+			"fps": 1
 		},
 		"host": "127.0.0.1",
 		"port": 7890,
 		"wsMode": 2,
 		"nClientMax": 4,
 		"tOutMs": 10000,
-		"BytePacketStreamIn": "ws_tx",
-		"BytePacketStreamOut": "ws_rx"
+		"d_BytePacketStreamIn": "ws_tx",
+		"d_BytePacketStreamOut": "ws_rx"
 	},
 	"jsonCmd": {
 		"class": "_JSONcmd",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 60
+			"fps": 60
 		},
-		"BytePacketStreamIn": "ws_rx",
-		"BytePacketStreamOut": "ws_tx",
+		"d_BytePacketStreamIn": "ws_rx",
+		"d_BytePacketStreamOut": "ws_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
 		"vBASE": [
@@ -98,35 +98,35 @@
 	},
 	"can_rx": {
 		"type": "dataObject",
-		"class": "CANframeStream",
+		"class": "d_CANFrameStream",
 		"nBuf": 4096
 	},
 	"can_tx": {
 		"type": "dataObject",
-		"class": "CANframeStream",
+		"class": "d_CANFrameStream",
 		"nBuf": 256
 	},
 	"tcp_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 512,
 		"nPbuf": 2048
 	},
 	"tcp_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 512,
 		"nPbuf": 2048
 	},
 	"ws_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 128,
 		"nPbuf": 4096
 	},
 	"ws_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 128,
 		"nPbuf": 4096
 	}

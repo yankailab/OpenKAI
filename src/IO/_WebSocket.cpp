@@ -23,7 +23,7 @@ namespace kai
 
 	bool _WebSocket::loadConfig(void)
 	{
-		IF_F(!this->_IObase::loadConfig());
+		IF_F(!this->w_IOBase::loadConfig());
 		IF_F(!m_bpStreamIn.clear(1024, 512));
 		IF_F(!m_bpStreamOut.clear(1024, 512));
 
@@ -32,7 +32,7 @@ namespace kai
 
 	bool _WebSocket::saveConfig(bool bExport)
 	{
-		IF_F(!_IObase::saveConfig(false));
+		IF_F(!w_IOBase::saveConfig(false));
 
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -40,14 +40,14 @@ namespace kai
 
 	bool _WebSocket::link(InstanceMgr *pM)
 	{
-		IF_F(!_IObase::link(pM));
-		if (!m_pBpStreamIn)
+		IF_F(!w_IOBase::link(pM));
+		if (!m_pBpStreamin)
 		{
-			m_pBpStreamIn = &m_bpStreamIn;
+			m_pBpStreamin = &m_bpStreamIn;
 		}
-		if (!m_pBpStreamOut)
+		if (!m_pBpStreamout)
 		{
-			m_pBpStreamOut = &m_bpStreamOut;
+			m_pBpStreamout = &m_bpStreamOut;
 		}
 		return true;
 	}
@@ -58,20 +58,20 @@ namespace kai
 		return true;
 	}
 
-	BytePacketStream *_WebSocket::getBytePacketStreamIn(void)
+	d_BytePacketStream *_WebSocket::getBytePacketStreamIn(void)
 	{
-		return m_pBpStreamIn;
+		return m_pBpStreamin;
 	}
 
-	BytePacketStream *_WebSocket::getBytePacketStreamOut(void)
+	d_BytePacketStream *_WebSocket::getBytePacketStreamOut(void)
 	{
-		return m_pBpStreamOut;
+		return m_pBpStreamout;
 	}
 
 	void _WebSocket::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_IObase::console(pConsole);
+		this->w_IOBase::console(pConsole);
 	}
 
 }

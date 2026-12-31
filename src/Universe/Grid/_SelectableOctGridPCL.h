@@ -53,7 +53,7 @@ namespace kai
 	}
 
 	// Optional editor and viewer snapshots for a separately running point-cloud grid.
-	class _SelectableOctGridPCL : public _ModuleBase
+	class _SelectableOctGridPCL : public w_ModuleBase
 	{
 	public:
 		_SelectableOctGridPCL();

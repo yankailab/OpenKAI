@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vBASE": [
 			"serial",
@@ -17,40 +17,40 @@
 		]
 	},
 	"serial": {
-		"BytePacketStreamOut": "serial_rx",
+		"d_BytePacketStreamOut": "serial_rx",
 		"class": "_SerialPort",
 		"bON": true,
 		"thread": {
-			"FPS": 100
+			"fps": 100
 		},
 		"threadR": {
-			"FPS": 100
+			"fps": 100
 		},
 		"bLog": true,
 		"port": "/dev/ttyAMA1",
 		"baud": 921600,
 		"/threadR": {
-			"FPS": 30
+			"fps": 30
 		}
 	},
 	"TOFsense": {
 		"class": "_TOFsense",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bLog": true,
-		"BytePacketStreamIn": "serial_rx",
-		"PCLframeOut": "TOFsensePoints"
+		"d_BytePacketStreamIn": "serial_rx",
+		"d_PCLFrameOut": "TOFsensePoints"
 	},
 	"serial_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"TOFsensePoints": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	}
 }

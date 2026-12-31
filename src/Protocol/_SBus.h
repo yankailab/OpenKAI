@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_Protocol__SBus_H_
 #define OpenKAI_src_Protocol__SBus_H_
 
-#include "_ProtocolBase.h"
+#include "w_ProtocolBase.h"
 #include "../Utility/RC.h"
 
 // SBus definition
@@ -177,7 +177,7 @@ namespace kai
 		}
 	};
 
-	class _SBus : public _ProtocolBase
+	class _SBus : public w_ProtocolBase
 	{
 	public:
 		_SBus();

@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Detector__ArUco_H_
 #define OpenKAI_src_Detector__ArUco_H_
 
-#include "../Detector/_DetectorBase.h"
+#include "../Detector/w_DetectorBase.h"
 
 namespace kai
 {
 
-	class _ArUco : public _DetectorBase
+	class _ArUco : public w_DetectorBase
 	{
 	public:
 		_ArUco();

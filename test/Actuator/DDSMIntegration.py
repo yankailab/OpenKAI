@@ -130,7 +130,7 @@ def exercise(ws, fd, motor_id, launch, no_feedback):
     assert not state["power"] and not state["move"]
     assert state["rxBytes"] == 20, state
     call("move", ok=False, on=True)
-    call("setID", ok=False, ID=7)
+    call("setID", ok=False, id=7)
     call("setConfig", ok=False, config={"aTarget": 256})
     call("setConfig", ok=False, config={"sTarget": 12, "sRange": [1, -1]})
     assert call("getConfig")["config"]["sTarget"] == 0
@@ -200,18 +200,18 @@ def exercise(ws, fd, motor_id, launch, no_feedback):
     call("findID", singleMotor=True)
     expect(frame([0xc8, 0x64, 0, 0, 0, 0, 0, 0, 0]), query, zero)
     os.write(fd, frame([7, 2, 0, 0, 0, 0, 0, 0, 0]))
-    status(connected=True, ID=7)
-    call("setID", ID=motor_id, singleMotor=True)
+    status(connected=True, id=7)
+    call("setID", id=motor_id, singleMotor=True)
     write_id = frame([0xaa, 0x55, 0x53, motor_id, 0, 0, 0, 0, 0])
     expect(write_id, frame([7, 0x74, 0, 0, 0, 0, 0, 0, 0]))
     for _ in range(4):
         assert read_frame(fd) == write_id
     expect(query)
     os.write(fd, frame([motor_id, 2, 0, 0, 0, 0, 23, 64, 4]))
-    status(connected=True, ID=motor_id, errorCode=4, alarm=True)
+    status(connected=True, id=motor_id, errorCode=4, alarm=True)
     call("power", ok=False, on=True)
     call("power", ok=False, on=True, allowNoFeedback=True)
-    call("selectID", ID=motor_id)
+    call("selectID", id=motor_id)
     call("setConfig", config={"sRange": [-50, 50]})
     call("saveConfig")
     saved = json.loads(launch.read_text())["DDSM"]
@@ -240,7 +240,7 @@ def run(binary, no_feedback):
             for asset in ("/viewer/_DDSM/js/main.js", "/common/css/theme.css", "/common/js/wsCmdBase.js"):
                 assert wait_http(base + asset, process, 3), asset
             with closing(WebSocket(f"ws://127.0.0.1:{ws_port}/", timeout=3)) as ws:
-                exercise(ws, master, config["DDSM"]["ID"], launch, no_feedback)
+                exercise(ws, master, config["DDSM"]["id"], launch, no_feedback)
         finally:
             process.send_signal(signal.SIGINT)
             try:

@@ -2,11 +2,11 @@
 #define OPENKAI_SENSOR_LIVOX1_H
 
 #include "../../../../Universe/_TransformRigid.h"
-#include "../../../../DataObject/PCLstream.h"
-#include "../../../../DataObject/IMUstream.h"
+#include "../../../../DataObject/d_PCLStream.h"
+#include "../../../../DataObject/d_IMUStream.h"
 #include "../../../../Utility/util.h"
 #include "../../../../Utility/utilNet.h"
-#include "../../../IMU/IMUpreview.h"
+#include "../../../IMU/IMUPreview.h"
 #include "Livox1Protocol.h"
 #include <array>
 #include <map>
@@ -22,7 +22,7 @@ namespace kai
         bool m_sampling = true, m_fan = true, m_highSensitivity = true;
     };
 
-    class _Livox1 : public _ModuleBase
+    class _Livox1 : public w_ModuleBase
     {
         friend struct Livox1TestAccess;
     public:
@@ -80,8 +80,8 @@ namespace kai
         bool applyConfig(const json &patch, bool live, json &errors);
 
         _TransformRigid *m_pTf = nullptr;
-        PCLstream *m_pPCLout = nullptr;
-        IMUstream *m_pIMUout = nullptr;
+        d_PCLStream *m_pPCLout = nullptr;
+        d_IMUStream *m_pIMUout = nullptr;
         mutable std::recursive_mutex m_mutex;
         std::array<int, SocketCount> m_sockets{{-1, -1, -1, -1}};
         bool m_started = false;
@@ -104,7 +104,7 @@ namespace kai
 
         Quaterniond m_mountOrientation = Quaterniond::Identity();
         bool m_bIMUpreview = false, m_bIMUstab = false;
-        IMUpreview m_imuPreview;
+        IMUPreview m_imuPreview;
         uint64_t m_tIMU = 0, m_lastIMUrx = 0;
         uint8_t m_timeType = 255;
         uint64_t m_ppsAnchorHost = 0;

@@ -9,15 +9,15 @@
 #define OpenKAI_src_Sensor__LeddarVu_H_
 
 #include <modbus.h>
-#include "../../Base/_ModuleBase.h"
-#include "../../DataObject/PCLframe.h"
+#include "../../Base/w_ModuleBase.h"
+#include "../../DataObject/d_PCLFrame.h"
 
 #define LEDDAR_MAX_DETECTIONS 16
 
 namespace kai
 {
 
-	class _LeddarVu : public _ModuleBase
+	class _LeddarVu : public w_ModuleBase
 	{
 	public:
 		_LeddarVu();
@@ -41,7 +41,7 @@ namespace kai
 		}
 
 	protected:
-		PCLframe *m_pPCLout = nullptr;
+		d_PCLFrame *m_pPCLout = nullptr;
 		Vector2f m_vRange = Vector2f(0, FLT_MAX);
 		int m_nDiv = 8;
 		float m_fovH = 360;

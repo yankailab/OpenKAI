@@ -10,7 +10,7 @@
 
 #include <libobsensor/ObSensor.hpp>
 #include <libobsensor/h/ObTypes.h>
-#include "_RGBDbase.h"
+#include "w_RGBDBase.h"
 #include <optional>
 #include <vector>
 
@@ -148,7 +148,7 @@ namespace kai
 		std::optional<bool> m_firmwareLog = std::nullopt; // obFirmwareLog
 	};
 
-	class _Orbbec : public _RGBDbase
+	class _Orbbec : public w_RGBDBase
 	{
 	public:
 		_Orbbec();

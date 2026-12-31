@@ -2,7 +2,7 @@
 #include "../../src/Universe/Geometry/PointCloud/Pipeline/_PCmerge.h"
 #include "../../src/Universe/Geometry/PointCloud/_PCLfile.h"
 #ifdef WITH_PROTOCOL
-#include "../../src/Protocol/_JSONbase.h"
+#include "../../src/Protocol/w_JSONBase.h"
 #endif
 #ifdef WITH_SENSOR
 #include "../../src/Sensor/LiDAR/Livox/Livox1/_Livox1.h"
@@ -11,7 +11,7 @@
 #include "../../src/Sensor/LiDAR/RoboSense/E1R/_E1R.h"
 #endif
 #ifdef WITH_SLAM
-#include "../../src/SLAM/_SLAMbase.h"
+#include "../../src/SLAM/w_SLAMBase.h"
 #endif
 #include <atomic>
 #include <cassert>
@@ -54,7 +54,7 @@ namespace
 		void catchUp(void) override
 		{
 			++m_wakeups;
-			_ModuleBase::catchUp();
+			w_ModuleBase::catchUp();
 		}
 
 		Isometry3d cachedPose(void)
@@ -160,7 +160,7 @@ namespace
 		};
 		SaveHarness<Consumer> consumer;
 		consumer.setName("consumer");
-		consumer.BASE::setConfig(&consumerCfg, &consumerJson);
+		consumer.Base::setConfig(&consumerCfg, &consumerJson);
 		consumer.transform(&transform);
 		assert(consumer.loadConfig());
 		assertTransformUnchanged(originalPose, originalCombined);
@@ -238,7 +238,7 @@ namespace
 	}
 
 #ifdef WITH_PROTOCOL
-	class TransformReplyTransport : public _JSONbase
+	class TransformReplyTransport : public w_JSONBase
 	{
 	public:
 		vector<json> replies;
@@ -266,7 +266,7 @@ namespace
 		assert(transform.loadConfig());
 		TransformReplyTransport transport;
 		// Exercise the same virtual dispatch used by _JSONcmd.
-		BASE &module = transform;
+		Base &module = transform;
 		const auto command = [&](const string &cmd, const json &config = json()) -> json
 		{
 			const size_t before = transport.replies.size();
@@ -409,7 +409,7 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({{"root", {{"class", "_TransformRigid"}}},
-			{"child", {{"class", "_TransformRigid"}, {"thread", {{"FPS", 1}}}}}});
+			{"child", {{"class", "_TransformRigid"}, {"thread", {{"fps", 1}}}}}});
 		TransformHarness parent;
 		TransformHarness child;
 		parent.setName("root");
@@ -443,11 +443,11 @@ namespace
 		JsonCfg cfg;
 		cfg.setJson({
 			{"aFile", {{"class", "_PCLfile"}, {"vfName", {path}},
-				{"_TransformRigid", "zMount"}, {"PCLframeOut", "cloud"}}},
+				{"_TransformRigid", "zMount"}, {"d_PCLFrameOut", "cloud"}}},
 			{"zMount", {{"class", "_TransformRigid"}, {"vT", {0, 2, 0}},
 				{"_TransformRigidParent", "zParent"}}},
 			{"zParent", {{"class", "_TransformRigid"}, {"vT", {10, 0, 0}}}},
-			{"cloud", {{"class", "PCLframe"}}}
+			{"cloud", {{"class", "d_PCLFrame"}}}
 		});
 		json &j = *cfg.getJson();
 		InstanceMgr instances;
@@ -461,7 +461,7 @@ namespace
 		auto *file = static_cast<_PCLfile *>(instances.findModule("aFile"));
 		assert(file->start());
 		vector<GEOMETRY_POINT> points;
-		static_cast<PCLframe *>(instances.findDataObject("cloud"))->get(points);
+		static_cast<d_PCLFrame *>(instances.findDataObject("cloud"))->get(points);
 		assert(points.size() == 1);
 		assert(points[0].m_vP.isApprox(Vector3f(11, 2, 0)));
 		file->stop();
@@ -474,8 +474,8 @@ namespace
 		cfg.setJson({
 			{"parent", {{"class", "_TransformRigid"}, {"vT", {10, 0, 0}}}},
 			{"mount", {{"class", "_TransformRigid"}, {"vT", {0, 2, 0}}, {"_TransformRigidParent", "parent"}}},
-			{"in", {{"class", "PCLframe"}}}, {"out", {{"class", "PCLframe"}}},
-			{"merge", {{"class", "_PCmerge"}, {"_TransformRigid", "mount"}, {"vPCLframesIn", {"in"}}, {"PCLframeOut", "out"}}}
+			{"in", {{"class", "d_PCLFrame"}}}, {"out", {{"class", "d_PCLFrame"}}},
+			{"merge", {{"class", "_PCmerge"}, {"_TransformRigid", "mount"}, {"d_PCLFrameVectorIn", {"in"}}, {"d_PCLFrameOut", "out"}}}
 		});
 		json &j = *cfg.getJson();
 		InstanceMgr instances;
@@ -490,8 +490,8 @@ namespace
 		merge.setConfig(&cfg, &j["merge"]);
 		assert(merge.loadConfig());
 		assert(merge.link(&instances));
-		auto *input = static_cast<PCLframe *>(instances.findDataObject("in"));
-		auto *output = static_cast<PCLframe *>(instances.findDataObject("out"));
+		auto *input = static_cast<d_PCLFrame *>(instances.findDataObject("in"));
+		auto *output = static_cast<d_PCLFrame *>(instances.findDataObject("out"));
 		GEOMETRY_POINT point;
 		point.m_vP = Vector3f(1, 0, 0);
 		point.m_tStamp = 1;
@@ -569,7 +569,7 @@ int main()
 	testFileLinkOrder();
 	testConsumerConfigIsolation<_PCmerge>("_PCmerge", {{"rVoxel", 0.25}});
 #ifdef WITH_SLAM
-	testConsumerConfigIsolation<_SLAMbase>("_SLAMbase", {{"bAutoStart", false}, {"tConfidenceTimeoutNs", 1234}});
+	testConsumerConfigIsolation<w_SLAMBase>("w_SLAMBase", {{"bAutoStart", false}, {"tConfidenceTimeoutNs", 1234}});
 #endif
 #ifdef WITH_SENSOR
 	testConsumerConfigIsolation<_Airy>("_Airy", {{"bReflectivity", false}});

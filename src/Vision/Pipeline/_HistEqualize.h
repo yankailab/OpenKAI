@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__HistEqualize_H_
 #define OpenKAI_src_Vision__HistEqualize_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
 
-	class _HistEqualize : public _RGBbase
+	class _HistEqualize : public w_RGBBase
 	{
 	public:
 		_HistEqualize();
@@ -34,7 +34,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 	};
 
 }

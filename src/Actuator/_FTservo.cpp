@@ -79,7 +79,7 @@ namespace kai
 		stop();
 		m_bfSet.clearAll();
 		m_bfStatus.clearAll();
-		if (!_ActuatorBase::loadConfig())
+		if (!w_ActuatorBase::loadConfig())
 		{
 			return false;
 		}
@@ -118,7 +118,7 @@ namespace kai
 
 	bool _FTservo::saveConfig(bool bExport)
 	{
-		if (!_ActuatorBase::saveConfig(false))
+		if (!w_ActuatorBase::saveConfig(false))
 		{
 			return false;
 		}
@@ -144,7 +144,7 @@ namespace kai
 
 	bool _FTservo::check(void)
 	{
-		return m_bOpened && _ActuatorBase::check();
+		return m_bOpened && w_ActuatorBase::check();
 	}
 
 	bool _FTservo::open(void)
@@ -359,7 +359,7 @@ namespace kai
 		{
 			return;
 		}
-		_ActuatorBase::console(pConsole);
+		w_ActuatorBase::console(pConsole);
 		_Console *pC = static_cast<_Console *>(pConsole);
 		pC->addMsg("_FTservo " + m_port + " @ " + i2str(m_baud) +
 			", opened=" + i2str(m_bOpened) + ", mode=" + i2str(m_activeMode) +

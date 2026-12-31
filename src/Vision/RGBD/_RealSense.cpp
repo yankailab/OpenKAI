@@ -1,6 +1,6 @@
 #include "_RealSense.h"
 #include "RealSenseOptions.h"
-#include "../../Protocol/_JSONbase.h"
+#include "../../Protocol/w_JSONBase.h"
 #include <chrono>
 
 namespace kai
@@ -57,7 +57,7 @@ namespace kai
     {
         std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
         std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-        return {{"SN", m_SN}, {"devFPS", m_devFPS}, {"devFPSd", m_devFPSd},
+        return {{"sn", m_SN}, {"devFPS", m_devFPS}, {"devFPSd", m_devFPSd},
             {"accelFPS", m_accelFPS}, {"gyroFPS", m_gyroFPS}, {"tOutMs", m_tOutMs},
             {"vSizeRGB", {m_vSizeRGB.x(), m_vSizeRGB.y()}}, {"vSizeD", {m_vSizeD.x(), m_vSizeD.y()}},
             {"vRangeD", {m_vRangeD.x(), m_vRangeD.y()}}, {"dOfs", m_dOfs},
@@ -69,7 +69,7 @@ namespace kai
 
     void _RealSense::setConfigValues(const json &j)
     {
-        m_SN = j.at("SN").get<string>();
+        m_SN = j.at("sn").get<string>();
         m_devFPS = j.at("devFPS"); m_devFPSd = j.at("devFPSd");
         m_accelFPS = j.at("accelFPS"); m_gyroFPS = j.at("gyroFPS"); m_tOutMs = j.at("tOutMs");
         m_vSizeRGB = Vector2i(j.at("vSizeRGB")[0].get<int>(), j.at("vSizeRGB")[1].get<int>());
@@ -94,7 +94,7 @@ namespace kai
     bool _RealSense::loadConfig()
     {
         std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
-        IF_F(!_ModuleBase::loadConfig());
+        IF_F(!w_ModuleBase::loadConfig());
         // Camera settings use the same validated schema as JSON command updates.
         json patch = json::object(), errors;
         const json values = configValues();
@@ -109,7 +109,7 @@ namespace kai
     bool _RealSense::saveConfig(bool bExport)
     {
         std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
-        IF_F(!_ModuleBase::saveConfig(false));
+        IF_F(!w_ModuleBase::saveConfig(false));
         IF_F(m_pTpp && !m_pTpp->saveConfig(false));
         m_pJ->update(configValues());
         return !bExport || m_pJcfg->saveToFile();
@@ -402,7 +402,7 @@ namespace kai
             std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
             if (m_bIMUpreview) m_imuPreview.reset();
         }
-        _RGBDbase::close();
+        w_RGBDBase::close();
     }
 
     void _RealSense::receiveFrame(rs2::frame frame)
@@ -582,9 +582,9 @@ namespace kai
     {
         // Called with the device lock held; SDK callbacks only take the preview
         // gate. Disabled previews never invoke the preview object, and reading
-        // snapshots never consumes the IMUstream used by SLAM.
+        // snapshots never consumes the d_IMUStream used by SLAM.
         std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-        IMUpreview::Snapshot sample;
+        IMUPreview::Snapshot sample;
         if (m_bIMUpreview) sample = m_imuPreview.snapshot();
         const uint64_t now = steadyNs();
         const auto fresh = [now](uint64_t last) {
@@ -606,7 +606,7 @@ namespace kai
     void _RealSense::console(void *pConsole)
     {
         auto lock = lockDeviceForWork();
-        _RGBDbase::console(pConsole);
+        w_RGBDBase::console(pConsole);
         if (pConsole) static_cast<_Console *>(pConsole)->addMsg("RealSense frames=" + std::to_string(m_nVideo.load()) +
             " accel=" + std::to_string(m_nAccel.load()) + " gyro=" + std::to_string(m_nGyro.load()));
     }
@@ -614,7 +614,7 @@ namespace kai
     void _RealSense::jsonCmd(const json &j, void *pJSONbase)
     {
         auto lock = lockDeviceForWork();
-        auto *endpoint = static_cast<_JSONbase *>(pJSONbase);
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONbase);
         if (!endpoint || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string()) return;
         const string cmd = j["cmd"].get<string>();
         if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig" && cmd != "getIMU") return;

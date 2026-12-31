@@ -27,7 +27,7 @@ namespace kai
 			const size_t limit;
 			std::atomic<size_t> clients{0};
 			std::mutex mutex;
-			std::vector<PCLmap::Submap> m_submaps;
+			std::vector<d_PCLMap::Submap> m_submaps;
 			uint64_t m_session = 0;
 			uint64_t m_tStamp = 0;
 			bool m_haveData = false;
@@ -236,7 +236,7 @@ namespace kai
 				session->accept(std::move(request));
 			};
 		}
-		void Stream::publish(std::vector<PCLmap::Submap> submaps, uint64_t session, uint64_t timestamp)
+		void Stream::publish(std::vector<d_PCLMap::Submap> submaps, uint64_t session, uint64_t timestamp)
 		{
 			std::unordered_set<uint64_t> ids;
 			for (const auto &submap : submaps)
@@ -288,7 +288,7 @@ namespace kai
 	_WebGLIM::~_WebGLIM() { stop(); }
 	bool _WebGLIM::loadConfig(void)
 	{
-		IF_F(!_GeometryViewerBase::loadConfig());
+		IF_F(!w_GeometryViewerBase::loadConfig());
 		const json &j = *m_pJ;
 		jKv(j, "host", m_host); jKv(j, "port", m_port);
 		jKv(j, "webRoot", m_root); jKv(j, "nClientMax", m_maxClients);
@@ -308,7 +308,7 @@ namespace kai
 
 	bool _WebGLIM::saveConfig(bool bExport)
 	{
-		IF_F(!_GeometryViewerBase::saveConfig(false));
+		IF_F(!w_GeometryViewerBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["host"] = m_host;
@@ -326,12 +326,12 @@ namespace kai
 
 	bool _WebGLIM::link(InstanceMgr *pM)
 	{
-		IF_F(!_GeometryViewerBase::link(pM));
+		IF_F(!w_GeometryViewerBase::link(pM));
 		const json &j = *m_pJ;
 		string source;
-		jKv(j, "PCLmapIn", source);
-		m_pPCLmapin = dynamic_cast<PCLmap *>(static_cast<DataObjBase *>(pM->findDataObject(source)));
-		IF_Le_F(!m_pPCLmapin, "PCLmap viewer source not found: " + source);
+		jKv(j, "d_PCLMapIn", source);
+		m_pPCLmapin = dynamic_cast<d_PCLMap *>(static_cast<d_DataObjBase *>(pM->findDataObject(source)));
+		IF_Le_F(!m_pPCLmapin, "d_PCLMap viewer source not found: " + source);
 		return true;
 	}
 	std::string _WebGLIM::hello() const
@@ -398,7 +398,7 @@ namespace kai
 		{
 			return;
 		}
-		std::vector<PCLmap::Submap> submaps;
+		std::vector<d_PCLMap::Submap> submaps;
 		uint64_t session;
 		const uint64_t timestamp = m_pPCLmapin->get(submaps, session);
 		m_stream->publish(std::move(submaps), session, timestamp);
@@ -424,6 +424,6 @@ namespace kai
 	void _WebGLIM::resume() { m_paused = false; }
 	void _WebGLIM::console(void *console)
 	{
-		_GeometryViewerBase::console(console);
+		w_GeometryViewerBase::console(console);
 	}
 }

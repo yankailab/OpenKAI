@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__ColorConvert_H_
 #define OpenKAI_src_Vision__ColorConvert_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
 
-	class _ColorConvert : public _RGBbase
+	class _ColorConvert : public w_RGBBase
 	{
 	public:
 		_ColorConvert();
@@ -34,7 +34,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 		int m_code = COLOR_RGB2GRAY;
 	};
 

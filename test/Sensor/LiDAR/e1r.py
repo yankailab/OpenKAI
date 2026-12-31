@@ -293,7 +293,7 @@ def run(args, output):
                 transform_name = saved['E1R']['_TransformRigid']
                 assert saved[transform_name] == config[transform_name], saved[transform_name]
                 assert saved['viewer'] == config['viewer'] and saved['wsServer'] == config['wsServer']
-                assert saved['E1R']['PCLstreamOut'] == config['E1R']['PCLstreamOut']
+                assert saved['E1R']['d_PCLStreamOut'] == config['E1R']['d_PCLStreamOut']
                 new_msop, new_difop = free_udp_port(), free_udp_port()
                 while len({new_msop, new_difop, msop_port, difop_port}) != 4:
                     new_msop, new_difop = free_udp_port(), free_udp_port()

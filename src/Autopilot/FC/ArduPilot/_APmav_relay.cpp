@@ -13,7 +13,7 @@ namespace kai
 
 	bool _APmav_relay::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		m_vRelay.clear();
@@ -26,7 +26,7 @@ namespace kai
 			const json &Ji = it.value();
 			IF_CONT(!Ji.is_object());
 
-			AP_relay s;
+			APRelay s;
 			s.m_configKey = it.key();
 			s.init();
 			jKv(Ji, "iChan", s.m_iChan);
@@ -39,7 +39,7 @@ namespace kai
 
 	bool _APmav_relay::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		json &channels = j["channels"];
@@ -49,7 +49,7 @@ namespace kai
 		}
 		for (size_t i = 0; i < m_vRelay.size(); ++i)
 		{
-			AP_relay &entry = m_vRelay[i];
+			APRelay &entry = m_vRelay[i];
 			if (entry.m_configKey.empty())
 			{
 				entry.m_configKey = std::to_string(i);
@@ -73,7 +73,7 @@ namespace kai
 
 	bool _APmav_relay::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
@@ -95,7 +95,7 @@ namespace kai
 		NULL_F(m_pAP);
 		NULL_F(m_pAP->getMavlinkStream());
 
-		return this->_ModuleBase::check();
+		return this->w_ModuleBase::check();
 	}
 
 	void _APmav_relay::update(void)
@@ -112,21 +112,21 @@ namespace kai
 	{
 		IF_(!check());
 
-		MavlinkStream *pMav = m_pAP->getMavlinkStream();
+		d_MavlinkStream *pMavout = m_pAP->getMavlinkStream();
 
-		for (AP_relay s : m_vRelay)
+		for (APRelay s : m_vRelay)
 		{
-			pMav->clDoSetRelay(s.m_iChan, s.m_bRelay);
+			pMavout->clDoSetRelay(s.m_iChan, s.m_bRelay);
 		}
 	}
 
 	void _APmav_relay::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 		IF_(!check());
 
-		for (AP_relay s : m_vRelay)
+		for (APRelay s : m_vRelay)
 		{
 			((_Console *)pConsole)->addMsg("Chan:" + i2str((int)s.m_iChan) + ", bRelay=" + i2str((int)s.m_bRelay), 1);
 		}

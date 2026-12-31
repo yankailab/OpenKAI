@@ -303,7 +303,7 @@ namespace kai
 
 	bool _Orbbec::loadConfig(void)
 	{
-		IF_F(!_RGBDbase::loadConfig());
+		IF_F(!w_RGBDBase::loadConfig());
 		const json &j = *m_pJ;
 
 		json startup = json::object();
@@ -332,7 +332,7 @@ namespace kai
 
 	bool _Orbbec::link(InstanceMgr *pM)
 	{
-		IF_F(!_RGBDbase::link(pM) || !m_pTpp);
+		IF_F(!w_RGBDBase::link(pM) || !m_pTpp);
 
 		return true;
 	}
@@ -341,7 +341,7 @@ namespace kai
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
 		json j = {
-			{"SN", m_SN}, {"bNetDevEnum", m_bNetDevEnum}, {"tOutMs", m_tOutMs},
+			{"sn", m_SN}, {"bNetDevEnum", m_bNetDevEnum}, {"tOutMs", m_tOutMs},
 			{"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIMU", m_bIMU},
 			{"bPCL", m_bPCL}, {"bPCLrgb", m_bPCLrgb},
 			{"devFPS", m_devFPS}, {"devFPSd", m_devFPSd},
@@ -475,7 +475,7 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
 		json schema = json::array();
 		const json values = configValues();
-		for (const string key : {"SN", "bNetDevEnum", "tOutMs", "bRGB", "bDepth", "bIMU", "bPCL", "bPCLrgb", "devFPS", "devFPSd", "vSizeRGB", "vSizeD", "dScale"})
+		for (const string key : {"sn", "bNetDevEnum", "tOutMs", "bRGB", "bDepth", "bIMU", "bPCL", "bPCLrgb", "devFPS", "devFPSd", "vSizeRGB", "vSizeD", "dScale"})
 		{
 			const auto &v = values[key];
 			schema.push_back({{"key", key}, {"type", v.is_boolean() ? "bool" : v.is_string() ? "string" : v.is_array() ? "size" : v.is_number_integer() ? "int" : "float"},
@@ -654,7 +654,7 @@ namespace kai
 	void _Orbbec::setStreamConfig(const json &j)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_SN = j.at("SN").get<string>();
+		m_SN = j.at("sn").get<string>();
 		m_bNetDevEnum = j.at("bNetDevEnum").get<bool>();
 		m_tOutMs = j.at("tOutMs").get<uint32_t>();
 		m_bRGB = j.at("bRGB").get<bool>(); m_bDepth = j.at("bDepth").get<bool>();
@@ -1284,7 +1284,7 @@ namespace kai
 				else
 				{
 					if (before[key].is_boolean()) readControl<bool>(v);
-					else if (key == "SN") readControl<string>(v);
+					else if (key == "sn") readControl<string>(v);
 					else if (key == "vSizeRGB" || key == "vSizeD")
 					{
 						if (!v.is_array() || v.size() != 2) throw std::invalid_argument("Expected [width, height]");
@@ -2647,7 +2647,7 @@ namespace kai
 	bool _Orbbec::saveConfig(bool bExport)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		IF_F(!_RGBDbase::saveConfig(false));
+		IF_F(!w_RGBDBase::saveConfig(false));
 
 		const json current = configValues();
 		for (const auto &field : current.items())
@@ -2783,7 +2783,7 @@ namespace kai
 		m_spDev.reset();
 		m_spPCLframe.reset();
 		m_bOpened = false;
-		this->_RGBDbase::close();
+		this->w_RGBDBase::close();
 	}
 
 	bool _Orbbec::start(void)
@@ -2805,7 +2805,7 @@ namespace kai
 
 	bool _Orbbec::check(void)
 	{
-		return this->_RGBDbase::check();
+		return this->w_RGBDBase::check();
 	}
 
 	void _Orbbec::update(void)
@@ -2933,7 +2933,7 @@ namespace kai
 	{
 		shared_ptr<ob::FrameSet> frames;
 		shared_ptr<ob::PointCloudFilter> filter;
-		PCLframe *pPCLout;
+		d_PCLFrame *pPCLout;
 		float scale;
 		{
 			std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
@@ -3009,7 +3009,7 @@ namespace kai
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
 		NULL_(pConsole);
-		this->_RGBDbase::console(pConsole);
+		this->w_RGBDBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
 		pC->addMsg("tDNs = " + li2str(m_tDNs) + ", dtDNs = " + li2str(m_dtDNs));
@@ -3019,7 +3019,7 @@ namespace kai
 	void _Orbbec::jsonCmd(const json &j, void *pJSONbase)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		auto *pJb = static_cast<_JSONbase *>(pJSONbase);
+		auto *pJb = static_cast<w_JSONBase *>(pJSONbase);
 		if (!pJb || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string()) return;
 		const string cmd = j["cmd"].get<string>();
 		if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig") return;

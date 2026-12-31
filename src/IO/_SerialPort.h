@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_IO__SerialPort_H_
 #define OpenKAI_src_IO__SerialPort_H_
 
-#include "_IObase.h"
+#include "w_IOBase.h"
 
 // The following two non-standard baudrates should have been defined by the system
 // If not, just fallback to number
@@ -20,7 +20,7 @@ using namespace std;
 namespace kai
 {
 
-	class _SerialPort : public _IObase
+	class _SerialPort : public w_IOBase
 	{
 	public:
 		_SerialPort();

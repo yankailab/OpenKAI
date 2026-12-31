@@ -7,14 +7,14 @@
 	},
 	"e1rPoints": {
 		"type": "dataObject",
-		"class": "PCLframe",
+		"class": "d_PCLFrame",
 		"nBuf": 50000
 	},
 	"E1R": {
 		"class": "_E1R",
 		"bON": true,
 		"thread": {
-			"FPS": 200
+			"fps": 200
 		},
 		"bLog": false,
 		"deviceIP": "192.168.1.200",
@@ -36,12 +36,12 @@
 			1.0
 		],
 		"_TransformRigid": "E1RTransform",
-		"PCLstreamOut": "e1rPoints"
+		"d_PCLStreamOut": "e1rPoints"
 	},
 	"viewer": {
 		"class": "_WebGeometry",
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"host": "0.0.0.0",
 		"port": 8080,
@@ -49,7 +49,7 @@
 		"nLbuf": 0,
 		"vGeometry": [
 			{
-				"PCLframeIn": "e1rPoints",
+				"d_PCLFrameIn": "e1rPoints",
 				"nP": 50000,
 				"matPointSize": 2
 			}
@@ -82,15 +82,15 @@
 		]
 	},
 	"wsServer": {
-		"BytePacketStreamIn": "wsServer_tx",
-		"BytePacketStreamOut": "wsServer_rx",
+		"d_BytePacketStreamIn": "wsServer_tx",
+		"d_BytePacketStreamOut": "wsServer_rx",
 		"class": "_WebSocketServer",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 1
+			"fps": 1
 		},
 		"host": "0.0.0.0",
 		"port": 7890,
@@ -102,13 +102,13 @@
 		"class": "_JSONcmd",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BytePacketStreamIn": "wsServer_rx",
-		"BytePacketStreamOut": "wsServer_tx",
+		"d_BytePacketStreamIn": "wsServer_rx",
+		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
 		"vBASE": [
@@ -117,13 +117,13 @@
 	},
 	"wsServer_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"wsServer_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},

@@ -69,7 +69,7 @@ namespace kai
 
 	bool _GLIM::validInputPoint(const GEOMETRY_POINT &point) const
 	{
-		if (!_SLAMbase::validInputPoint(point)) return false;
+		if (!w_SLAMBase::validInputPoint(point)) return false;
 		const Vector3d position = point.m_vP.cast<double>();
 		const double distanceSquared = position.squaredNorm();
 		return distanceSquared > m_distanceNear * m_distanceNear &&
@@ -86,7 +86,7 @@ namespace kai
 
 	bool _GLIM::loadConfig(void)
 	{
-		IF_F(!_SLAMbase::loadConfig());
+		IF_F(!w_SLAMBase::loadConfig());
 		const json &j = *m_pJ;
 		jKv(j, "configPath", m_configPath);
 		jKv(j, "bMapping", m_bMapping);
@@ -111,17 +111,17 @@ namespace kai
 
 	bool _GLIM::link(InstanceMgr *pM)
 	{
-		IF_F(!_SLAMbase::link(pM));
+		IF_F(!w_SLAMBase::link(pM));
 		const json &j = *m_pJ;
 		string name;
-		jKv(j, "PCLframeOut", name);
-		m_pGlobalMapout = name.empty() ? nullptr : dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-		IF_Le_F(!name.empty() && !m_pGlobalMapout, "Cannot find PCLframeOut: " + name);
-		IF_Le_F(m_pGlobalMapout && m_pGlobalMapout == m_pPCLin, "GLIM input and output must be different PCLframe streams");
+		jKv(j, "d_PCLFrameOut", name);
+		m_pGlobalMapout = name.empty() ? nullptr : dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		IF_Le_F(!name.empty() && !m_pGlobalMapout, "Cannot find d_PCLFrameOut: " + name);
+		IF_Le_F(m_pGlobalMapout && m_pGlobalMapout == m_pPCLin, "GLIM input and output must be different d_PCLFrame streams");
 		name.clear();
-		jKv(j, "PCLmapOut", name);
-		m_pSubmapStreamout = dynamic_cast<PCLmap *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-		IF_Le_F(!name.empty() && !m_pSubmapStreamout, "Cannot find PCLmapOut: " + name);
+		jKv(j, "d_PCLMapOut", name);
+		m_pSubmapStreamout = dynamic_cast<d_PCLMap *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		IF_Le_F(!name.empty() && !m_pSubmapStreamout, "Cannot find d_PCLMapOut: " + name);
 		return true;
 	}
 
@@ -257,7 +257,7 @@ namespace kai
 			return false;
 		}
 
-		IF_F(!_SLAMbase::saveConfig(false));
+		IF_F(!w_SLAMBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["configPath"] = m_configPath;
@@ -322,7 +322,7 @@ namespace kai
 		else m_odometry = glim::OdometryEstimationBase::load_module(odomLibrary);
 		IF_Le_F(!m_odometry, "Cannot load GLIM odometry: " + odomLibrary);
 		m_bRequiresIMU = m_odometry->requires_imu();
-		IF_Le_F(m_bRequiresIMU && !m_pIMUin, "Selected GLIM odometry requires IMUstreamIn");
+		IF_Le_F(m_bRequiresIMU && !m_pIMUin, "Selected GLIM odometry requires d_IMUStreamIn");
 
 		glim::CloudPreprocessorParams params;
 		const auto &pre = m_parameters["preprocess"];
@@ -346,7 +346,7 @@ namespace kai
 			const auto globalConfig = readConfig("config_global_mapping");
 			IF_Le_F(!m_pIMUin && (subConfig.param<bool>("sub_mapping", "enable_imu", true) ||
 				globalConfig.param<bool>("global_mapping", "enable_imu", true)),
-				"GLIM mapping with enable_imu requires IMUstreamIn");
+				"GLIM mapping with enable_imu requires d_IMUStreamIn");
 			const auto subLibrary = subConfig.param<string>("sub_mapping", "so_name", "");
 			const auto globalLibrary = globalConfig.param<string>("global_mapping", "so_name", "");
 			IF_Le_F(subLibrary.empty() || globalLibrary.empty(), "Missing GLIM mapping so_name");
@@ -532,7 +532,7 @@ namespace kai
 		m_mapDirty = true;
 		m_tSubmapUpdated = getTns();
 		m_submapPoints = 0;
-		vector<PCLmap::Submap> submaps;
+		vector<d_PCLMap::Submap> submaps;
 		if (m_pSubmapStreamout)
 		{
 			submaps.reserve(m_submaps.size());
@@ -548,7 +548,7 @@ namespace kai
 				}
 				continue;
 			}
-			PCLmap::Submap submap;
+			d_PCLMap::Submap submap;
 			submap.m_id = i;
 			submap.m_pose = source->T_world_origin;
 			submap.m_tStamp = source->odom_frames.empty() ? 0 : sec2nsec(source->odom_frames.back()->stamp);
@@ -772,7 +772,7 @@ namespace kai
 
 	void _GLIM::jsonCmd(const json &j, void *pJSONbase)
 	{
-		auto *transport = static_cast<_JSONbase *>(pJSONbase);
+		auto *transport = static_cast<w_JSONBase *>(pJSONbase);
 		if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string()) return;
 		const string cmd = j["cmd"].get<string>();
 		json reply = {{"cmd", cmd}, {"module", getName()}, {"bSuccess", true}};

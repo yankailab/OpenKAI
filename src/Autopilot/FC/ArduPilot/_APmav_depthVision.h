@@ -2,7 +2,7 @@
 #ifndef OpenKAI_src_Autopilot_FC_ArduPilot__APmav_depthVision_H_
 #define OpenKAI_src_Autopilot_FC_ArduPilot__APmav_depthVision_H_
 
-#include "../../../Vision/RGBD/_RGBDbase.h"
+#include "../../../Vision/RGBD/w_RGBDBase.h"
 #include "_APmav_base.h"
 
 #define N_DEPTH_ROI 16
@@ -25,7 +25,7 @@ namespace kai
 		}
 	};
 
-	class _APmav_depthVision : public _ModuleBase
+	class _APmav_depthVision : public w_ModuleBase
 	{
 	public:
 		_APmav_depthVision();
@@ -38,7 +38,7 @@ namespace kai
 
 	protected:
 		_APmav_base *m_pAP = nullptr;
-		_RGBDbase *m_pDV = nullptr;
+		w_RGBDBase *m_pDV = nullptr;
 
 		int m_nROI = 0;
 		DEPTH_ROI m_pROI[N_DEPTH_ROI];

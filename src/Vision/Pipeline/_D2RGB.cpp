@@ -21,7 +21,7 @@ namespace kai
 
 	bool _D2RGB::loadConfig(void)
 	{
-		IF_F(!_RGBDbase::loadConfig());
+		IF_F(!w_RGBDBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "nHistLev", m_nHistLev);
@@ -35,7 +35,7 @@ namespace kai
 
 	bool _D2RGB::saveConfig(bool bExport)
 	{
-		IF_F(!_RGBDbase::saveConfig(false));
+		IF_F(!w_RGBDBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["nHistLev"] = m_nHistLev;
@@ -49,12 +49,12 @@ namespace kai
 
 	bool _D2RGB::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_RGBDbase::link(pM));
+		IF_F(!this->w_RGBDBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
-		jKv(j, "DframeIn", n);
-		m_pDin = dynamic_cast<RGBframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
+		jKv(j, "d_RGBFrameDepthIn", n);
+		m_pDin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		NULL_F(m_pDin);
 
 		return true;

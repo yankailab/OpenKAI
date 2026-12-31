@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"GLIM",
@@ -17,15 +17,15 @@
 		]
 	},
 	"wsServer": {
-		"BytePacketStreamIn": "wsServer_tx",
-		"BytePacketStreamOut": "wsServer_rx",
+		"d_BytePacketStreamIn": "wsServer_tx",
+		"d_BytePacketStreamOut": "wsServer_rx",
 		"class": "_WebSocketServer",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 1
+			"fps": 1
 		},
 		"host": "0.0.0.0",
 		"port": 7890,
@@ -37,13 +37,13 @@
 		"class": "_JSONcmd",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BytePacketStreamIn": "wsServer_rx",
-		"BytePacketStreamOut": "wsServer_tx",
+		"d_BytePacketStreamIn": "wsServer_rx",
+		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
 		"vBASE": [
@@ -54,31 +54,31 @@
 		"class": "_OCVwindow",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": 0,
-		"RGBframeIn": "rsRGB"
+		"d_RGBFrameIn": "rsRGB"
 	},
 	"viewD": {
 		"class": "_OCVwindow",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": 0,
-		"RGBframeIn": "d2rgbRGB"
+		"d_RGBFrameIn": "d2rgbRGB"
 	},
 	"RealSense": {
 		"class": "_RealSense",
 		"bIMUpreview": false,
 		"bON": true,
 		"thread": {
-			"FPS": 200
+			"fps": 200
 		},
 		"threadPP": {
-			"FPS": 30
+			"fps": 30
 		},
-		"SN": "",
+		"sn": "",
 		"devFPS": 30,
 		"devFPSd": 30,
 		"accelFPS": 250,
@@ -102,10 +102,10 @@
 		"bPCL": true,
 		"bPCLrgb": false,
 		"bAlign": false,
-		"PCLframeOut": "rsPCL",
-		"IMUstreamOut": "rsIMU",
-		"RGBframeOut": "rsRGB",
-		"DframeOut": "rsDepth",
+		"d_PCLFrameOut": "rsPCL",
+		"d_IMUStreamOut": "rsIMU",
+		"d_RGBFrameOut": "rsRGB",
+		"d_RGBFrameDepthOut": "rsDepth",
 		"/sensorOptions": "Keep all active streams on the camera hardware capture clock for synchronized depth/IMU SLAM.",
 		"sensorOptions": {
 			"depth": {
@@ -120,22 +120,22 @@
 		"class": "_D2RGB",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bMeasure": false,
-		"DframeIn": "rsDepth",
-		"RGBframeOut": "d2rgbRGB"
+		"d_RGBFrameDepthIn": "rsDepth",
+		"d_RGBFrameOut": "d2rgbRGB"
 	},
 	"glimPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"viewer": {
 		"class": "_WebGLIM",
 		"webRoot": "html/viewer/_GLIM",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"host": "0.0.0.0",
 		"port": 8080,
@@ -163,63 +163,63 @@
 			0.01,
 			1000000
 		],
-		"PCLmapIn": "GLIMMap"
+		"d_PCLMapIn": "GLIMMap"
 	},
 	"GLIM": {
 		"class": "_GLIM",
 		"exportPath": "data/glim_realSense",
 		"bON": true,
 		"thread": {
-			"FPS": 100
+			"fps": 100
 		},
-		"PCLframeIn": "rsPCL",
-		"IMUstreamIn": "rsIMU",
+		"d_PCLFrameIn": "rsPCL",
+		"d_IMUStreamIn": "rsIMU",
 		"configPath": "jsonCfg/glim_realSense",
 		"bAutoStart": false,
 		"bMapping": true,
 		"bPublishLiveMap": false,
 		"nMinPoints": 100,
 		"tConfidenceTimeoutNs": 1000000000,
-		"PCLframeOut": "glimPCL",
+		"d_PCLFrameOut": "glimPCL",
 		"nMapPoints": 400000,
 		"nLiveFrames": 60,
 		"tMapUpdateNs": 200000000,
-		"PCLmapOut": "GLIMMap",
+		"d_PCLMapOut": "GLIMMap",
 		"_TransformRigid": "GLIMTransform"
 	},
 	"d2rgbRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"GLIMMap": {
 		"type": "dataObject",
-		"class": "PCLmap"
+		"class": "d_PCLMap"
 	},
 	"rsPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"rsIMU": {
 		"type": "dataObject",
-		"class": "IMUstream"
+		"class": "d_IMUStream"
 	},
 	"rsRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"rsDepth": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"wsServer_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"wsServer_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},

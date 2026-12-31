@@ -33,7 +33,7 @@ namespace kai::webmavlink
 		return result;
 	}
 
-	json telemetry(MavlinkStream &stream, uint64_t sequence, uint64_t nowNs,
+	json telemetry(d_MavlinkStream &stream, uint64_t sequence, uint64_t nowNs,
 		uint64_t unixTimeMs, uint64_t staleAfterMs)
 	{
 		json result = envelope("telemetry");

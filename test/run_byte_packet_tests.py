@@ -31,7 +31,7 @@ def main():
     options = parser.parse_args()
     build = options.build_directory.resolve()
     entries = json.loads((build / "compile_commands.json").read_text())
-    entry = next(item for item in entries if item["file"].endswith("/src/Protocol/_ProtocolBase.cpp"))
+    entry = next(item for item in entries if item["file"].endswith("/src/Protocol/w_ProtocolBase.cpp"))
     use_mavlink = "-DUSE_MAVLINK" in shlex.split(entry["command"])
     if (options.mavlink_only or options.mavlink_receive_only) and not use_mavlink:
         parser.error("MAVLink tests require a build with USE_MAVLINK=ON")
@@ -39,14 +39,14 @@ def main():
     sources = [
         "test/Protocol/BytePacketProtocols.cpp",
         "test/Protocol/CANframeStreams.cpp",
-        "test/DataObject/BytePacketStream.cpp",
-        "test/DataObject/DataObjStream.cpp",
+        "test/DataObject/d_BytePacketStream.cpp",
+        "test/DataObject/d_DataObjStream.cpp",
         "test/IO/BytePacketTransports.cpp",
         "test/IO/BytePacketWebSocket.cpp",
     ]
     if use_mavlink:
         sources.extend([
-            "test/DataObject/MavlinkStream.cpp",
+            "test/DataObject/d_MavlinkStream.cpp",
             "test/Autopilot/MavlinkStreams.cpp",
         ])
     with tempfile.TemporaryDirectory(prefix="openkai-byte-packets-") as temp:

@@ -28,7 +28,7 @@ namespace kai
 
 	bool _LeddarVu::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "nDiv", m_nDiv);
@@ -60,7 +60,7 @@ namespace kai
 
 	bool _LeddarVu::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["nDiv"] = m_nDiv;
@@ -88,13 +88,13 @@ namespace kai
 
 	bool _LeddarVu::link(InstanceMgr *pM)
 	{
-		IF_F(!_ModuleBase::link(pM));
+		IF_F(!w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n;
-		jKv(j, "PCLframeOut", n);
-		m_pPCLout = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pPCLout, "PCLframeOut not found: " + n);
+		jKv(j, "d_PCLFrameOut", n);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + n);
 
 		return true;
 	}
@@ -323,7 +323,7 @@ namespace kai
 	void _LeddarVu::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
 

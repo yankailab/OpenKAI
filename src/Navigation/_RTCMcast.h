@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Navigation__RTCMcast_H_
 #define OpenKAI_src_Navigation__RTCMcast_H_
 
-#include "../Protocol/_ProtocolBase.h"
+#include "../Protocol/w_ProtocolBase.h"
 #include "../Utility/utilEvent.h"
 
 // 0 RTCM BEGIN 0xD3
@@ -118,7 +118,7 @@ namespace kai
 		}
 	};
 
-	class _RTCMcast : public _ProtocolBase
+	class _RTCMcast : public w_ProtocolBase
 	{
 	public:
 		_RTCMcast(void);

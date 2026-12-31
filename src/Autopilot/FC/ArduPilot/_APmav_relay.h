@@ -7,7 +7,7 @@
 namespace kai
 {
 
-	struct AP_relay
+	struct APRelay
 	{
 		string m_configKey;
 		uint8_t m_iChan;
@@ -20,7 +20,7 @@ namespace kai
 		}
 	};
 
-	class _APmav_relay : public _ModuleBase
+	class _APmav_relay : public w_ModuleBase
 	{
 	public:
 		_APmav_relay();
@@ -44,7 +44,7 @@ namespace kai
 
 	protected:
 		_APmav_base *m_pAP = nullptr;
-		vector<AP_relay> m_vRelay;
+		vector<APRelay> m_vRelay;
 	};
 
 }

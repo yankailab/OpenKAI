@@ -1,9 +1,9 @@
 # DataObject ownership and interfaces
 
-Images, depth, points, lines, maps, detections, tracked boxes, and IMU samples are owned by independent DataObjects. `*Frame` classes replace complete payloads with `set(...)` and copy them with `get(...)`. `*Stream` classes append timestamped elements with `add(...)` and copy retained histories with `get(...)`. Detection and tracking outputs use `BBoxStream`; IMU channels use `IMUstream`. Consumers resolve a DataObject name through `InstanceMgr::findDataObject` instead of calling a producer module. `OCTGRID_CELL` and selectable-grid cell interfaces remain grid-owned.
+Images, depth, points, lines, maps, detections, tracked boxes, and IMU samples are owned by independent DataObjects. `*Frame` classes replace complete payloads with `set(...)` and copy them with `get(...)`. `*Stream` classes append timestamped elements with `add(...)` and copy retained histories with `get(...)`. Detection and tracking outputs use `d_BBoxStream`; IMU channels use `d_IMUStream`. Consumers resolve a DataObject name through `InstanceMgr::findDataObject` instead of calling a producer module. `OCTGRID_CELL` and selectable-grid cell interfaces remain grid-owned.
 
-`BBoxStream`, `BytePacketStream`, `CANframeStream`, `UGLIDcellStream`, and `PCLstream` inherit
-`DataObjStream<T>` with `BBOX_OBJ`, `BYTE_PACKET`, `CAN_FRAME`, `UGLID_CELL_T`, and `GEOMETRY_POINT`
+`d_BBoxStream`, `d_BytePacketStream`, `d_CANFrameStream`, `d_UGLIDCellStream`, and `d_PCLStream` inherit
+`d_DataObjStream<T>` with `BBOX_OBJ`, `BYTE_PACKET`, `CAN_FRAME`, `UGLID_CELL_T`, and `GEOMETRY_POINT`
 elements, respectively. Their shared `add(const vector<T>&, tStamp = 0)` copies
 elements into a bounded ring without changing element timestamps. The optional
 timestamp updates only the stream's `m_tStamp`; zero uses the current backend
@@ -26,37 +26,37 @@ advance that cursor from the elements they process. Producers that require
 incremental delivery must coordinate increasing, nonzero element timestamps;
 the stream preserves duplicate, zero, and out-of-order timestamps as supplied.
 
-`PCLstream` retains up to `nBuf` points (default 100000) in its ring. Its
+`d_PCLStream` retains up to `nBuf` points (default 100000) in its ring. Its
 `get(points, tStampFrom)` requires an explicit point-time cursor; zero selects
-all retained points with nonzero timestamps. `PCLframe` derives from `PCLstream`
+all retained points with nonzero timestamps. `d_PCLFrame` derives from `d_PCLStream`
 and adds `get(points)` to copy the entire storage vector in physical buffer
 order, including unused and zero-timestamp slots. It also provides
 `set(points, tStamp)` to replace the whole vector, set `nBuf` to the input size,
-and reset the ring write position to zero. Use each `PCLframe` exclusively for
+and reset the ring write position to zero. Use each `d_PCLFrame` exclusively for
 stream accumulation with `add` or whole-frame replacement with `set`.
 Consumers needing arrival order use `get(points, tStampFrom)` instead.
 An empty frame has `nBuf: 0`; a zero-capacity stream retains no points.
 `clear(nBuf)` empties the ring and optionally changes capacity; `clear()` keeps
 capacity. A stream producer can therefore target either storage class, while
-frame consumers require a `PCLframe` destination. Consumers decide temporal
+frame consumers require a `d_PCLFrame` destination. Consumers decide temporal
 validity and age; producers do not rewrite capture times or discard old points.
 
 Declare each DataObject as a top-level launch object. DataObjects have no worker thread:
 
 ```json
 {
-  "image": { "type": "dataObject", "class": "RGBframe" },
-  "rgbd": { "type": "dataObject", "class": "RGBDframe" },
-  "points": { "type": "dataObject", "class": "PCLframe" },
-  "lines": { "type": "dataObject", "class": "LineFrame" },
-  "imu": { "type": "dataObject", "class": "IMUstream" },
-  "detections": { "type": "dataObject", "class": "BBoxStream" },
-  "map": { "type": "dataObject", "class": "PCLmap" }
+  "image": { "type": "dataObject", "class": "d_RGBFrame" },
+  "rgbd": { "type": "dataObject", "class": "d_RGBDFrame" },
+  "points": { "type": "dataObject", "class": "d_PCLFrame" },
+  "lines": { "type": "dataObject", "class": "d_LineFrame" },
+  "imu": { "type": "dataObject", "class": "d_IMUStream" },
+  "detections": { "type": "dataObject", "class": "d_BBoxStream" },
+  "map": { "type": "dataObject", "class": "d_PCLMap" }
 }
 ```
 
 A DataObject can remain enabled when its producer is disabled. Its initial
-payload contains no valid records; a `PCLframe` whole-buffer read still returns
+payload contains no valid records; a `d_PCLFrame` whole-buffer read still returns
 its configured `nBuf` zero-timestamp slots. DataObject names must be unique, and
 configured readers require the matching type.
 
@@ -66,39 +66,39 @@ DataObject link keys end in `In` for inputs and `Out` for outputs. The suffix de
 
 | Module | Input | Output |
 | --- | --- | --- |
-| Camera/image producers | Device or file | `RGBframeOut` |
-| Image filters | `RGBframeIn` (depth filter: `DframeIn`; mask: `RGBframeMaskIn`) | `RGBframeOut` |
-| `_OCVwindow`, `_GstOutput` | `RGBframeIn` | Window or video output |
-| `_Contour`, `_ArUco`, `_YOLO26detectONNX` | `RGBframeIn` | `BBoxStreamOut` |
-| `_SingleTracker` | `RGBframeIn`, target commands through `_TrackerBase` | `BBoxStreamOut` |
-| `_APmav_follow`, `_APmav_land` | `BBoxStreamIn`; optional `_TrackerBase` and `BBoxStreamTrackIn` | Existing autopilot controls |
-| `_PCLfile`, `_PCrecv` | File or transport as configured | `PCLframeOut` |
-| `_PCtransform` | `PCLframeIn` | `PCLframeOut` |
-| `_PCmerge` | `vPCLframesIn` array | `PCLframeOut` |
-| `_PCsend` | `PCLframeIn` | Existing transport module |
-| `_PCregistCol` | `PCLframeIn` | `PCLframeOut` |
-| `_LCalign` | `PCLframeIn`, `RGBframeIn` | `PCLframeOut` |
-| `_PCregistICP`, `_PCregistGlobal` | `PCLframeSrcIn`, `PCLframeTgtIn` | Existing registration result |
-| `_OctreeGridPCL` | `vPCLframesIn` array | Cell counts and persistent selection |
+| Camera/image producers | Device or file | `d_RGBFrameOut` |
+| Image filters | `d_RGBFrameIn` (depth filter: `d_RGBFrameDepthIn`; mask: `d_RGBFrameMaskIn`) | `d_RGBFrameOut` |
+| `_OCVwindow`, `_GstOutput` | `d_RGBFrameIn` | Window or video output |
+| `_Contour`, `_ArUco`, `_YOLO26detectONNX` | `d_RGBFrameIn` | `d_BBoxStreamOut` |
+| `_SingleTracker` | `d_RGBFrameIn`, target commands through `w_TrackerBase` | `d_BBoxStreamOut` |
+| `_APmav_follow`, `_APmav_land` | `d_BBoxStreamIn`; optional `w_TrackerBase` and `d_BBoxStreamTrackIn` | Existing autopilot controls |
+| `_PCLfile`, `_PCrecv` | File or transport as configured | `d_PCLFrameOut` |
+| `_PCtransform` | `d_PCLFrameIn` | `d_PCLFrameOut` |
+| `_PCmerge` | `d_PCLFrameVectorIn` array | `d_PCLFrameOut` |
+| `_PCsend` | `d_PCLFrameIn` | Existing transport module |
+| `_PCregistCol` | `d_PCLFrameIn` | `d_PCLFrameOut` |
+| `_LCalign` | `d_PCLFrameIn`, `d_RGBFrameIn` | `d_PCLFrameOut` |
+| `_PCregistICP`, `_PCregistGlobal` | `d_PCLFrameSourceIn`, `d_PCLFrameTargetIn` | Existing registration result |
+| `_OctreeGridPCL` | `d_PCLFrameVectorIn` array | Cell counts and persistent selection |
 | `_SelectableOctGridPCL` | `_OctreeGridPCL` module link | Optional viewer cell snapshots and editing |
-| `_BenewakeTF`, `_TOFsense` | `BytePacketStreamIn` | `PCLframeOut` |
-| `_LeddarVu` | Modbus device | `PCLframeOut` |
-| `_Livox1`, `_Livox2` | Owned UDP sockets; `lvxIP` and host ports | `PCLstreamOut`; optional `IMUstreamOut` |
-| `_Airy`, `_E1R` | Owned MSOP/DIFOP UDP sockets | `PCLstreamOut`; Airy also supports `IMUstreamOut` |
-| `_SLAMbase`, `_GLIM` | `PCLframeIn`; optional `IMUstreamIn` | `_GLIM`: optional `PCLframeOut` and `PCLmapOut` |
-| RGBD camera modules | Device | `RGBframeOut`, `DframeOut`, `IRframeOut`, `RGBDframeOut`, `RGBDtRGBframeOut`, `RGBDtDframeOut`, `PCLframeOut`, `IMUstreamOut` |
-| `_WebGLIM` | `PCLmapIn` | Browser map stream |
+| `_BenewakeTF`, `_TOFsense` | `d_BytePacketStreamIn` | `d_PCLFrameOut` |
+| `_LeddarVu` | Modbus device | `d_PCLFrameOut` |
+| `_Livox1`, `_Livox2` | Owned UDP sockets; `lvxIP` and host ports | `d_PCLStreamOut`; optional `d_IMUStreamOut` |
+| `_Airy`, `_E1R` | Owned MSOP/DIFOP UDP sockets | `d_PCLStreamOut`; Airy also supports `d_IMUStreamOut` |
+| `w_SLAMBase`, `_GLIM` | `d_PCLFrameIn`; optional `d_IMUStreamIn` | `_GLIM`: optional `d_PCLFrameOut` and `d_PCLMapOut` |
+| RGBD camera modules | Device | `d_RGBFrameOut`, `d_RGBFrameDepthOut`, `d_RGBFrameIROut`, `d_RGBDFrameOut`, `d_RGBDFrameAlignedToRGBOut`, `d_RGBDFrameAlignedToDepthOut`, `d_PCLFrameOut`, `d_IMUStreamOut` |
+| `_WebGLIM` | `d_PCLMapIn` | Browser map stream |
 
-Point pipeline inputs and outputs must use different streams. Replace old `_PointCloud`, `_GeometryBase`, `globalMapPCL`, and `vGeometryBase` data references with the applicable keys above. A former `_PointCloud` object used only for storage becomes a `PCLframe` DataObject declaration; remove its `thread` and `nP` settings.
+Point pipeline inputs and outputs must use different streams. Replace old `_PointCloud`, `_GeometryBase`, `globalMapPCL`, and `vGeometryBase` data references with the applicable keys above. A former `_PointCloud` object used only for storage becomes a `d_PCLFrame` DataObject declaration; remove its `thread` and `nP` settings.
 
 The `_PointCloud`, `_GeometryBase`, and `_Line` module classes have been removed.
-Remaining former geometry subclasses inherit directly from `_ModuleBase` and retain an optional
+Remaining former geometry subclasses inherit directly from `w_ModuleBase` and retain an optional
 `_TransformRigid *m_pTf` link. Point-cloud transforms use the linked module's combined pose,
 including its parent chain. Without a link, the transform is identity. Point-cloud producers
-declare a `PCLframe *m_pPCLout` for whole-frame replacement, or a
-`PCLstream *m_pPCLout` for incremental LiDAR packets, resolved from `PCLframeOut`
-or `PCLstreamOut` respectively. The referenced DataObject owns
-the point data and remains managed by `InstanceMgr`. Use a `LineFrame` DataObject
+declare a `d_PCLFrame *m_pPCLout` for whole-frame replacement, or a
+`d_PCLStream *m_pPCLout` for incremental LiDAR packets, resolved from `d_PCLFrameOut`
+or `d_PCLStreamOut` respectively. The referenced DataObject owns
+the point data and remains managed by `InstanceMgr`. Use a `d_LineFrame` DataObject
 declaration for line storage. Geometry viewers retain their existing typed input
 streams and camera settings.
 
@@ -106,16 +106,16 @@ For example, a file, grid, and viewer can share one cloud without referring to t
 
 ```json
 {
-  "filePoints": { "type": "dataObject", "class": "PCLframe" },
+  "filePoints": { "type": "dataObject", "class": "d_PCLFrame" },
   "pcFile": {
     "class": "_PCLfile",
-    "PCLframeOut": "filePoints",
+    "d_PCLFrameOut": "filePoints",
     "vfName": ["data/PointCloud/StanfordBunny/bun000.ply"]
   },
   "octGridPCL": {
     "class": "_OctreeGridPCL",
     "bON": true,
-    "vPCLframesIn": ["filePoints"],
+    "d_PCLFrameVectorIn": ["filePoints"],
     "vSelectedCells": [],
     "nWfilMed": 1,
     "nWfilAvr": 1,
@@ -129,7 +129,7 @@ For example, a file, grid, and viewer can share one cloud without referring to t
   "viewer": {
     "class": "_WebSelectableOctGrid",
     "port": 8080,
-    "vGeometry": [{ "PCLframeIn": "filePoints", "nP": 400000 }],
+    "vGeometry": [{ "d_PCLFrameIn": "filePoints", "nP": 400000 }],
     "vSelectableOctGrid": [{ "_SelectableOctGridPCL": "octGrid" }]
   }
 }
@@ -152,18 +152,18 @@ available so far and truncates to an integer count. Selection occupancy and
 bookkeeping, and cell expiration immediately discards the cell and its filter
 history. Clearing a payload or rebuilding the grid also resets filter history.
 
-Both web and ImGUI geometry viewers retain `vGeometry`. Each entry names `PCLframeIn`, `LineFrameIn`, or both, with an optional display `name`. Existing `nP`, `nL`, visibility, and material settings remain viewer limits and styling. The old `_GeometryBase` entry and `bFrame` setting are removed. `vSelectableOctGrid` remains unchanged. `_WebGLIM` reads the stream named by `PCLmapIn`; its source `_GLIM` writes that same stream through `PCLmapOut`.
+Both web and ImGUI geometry viewers retain `vGeometry`. Each entry names `d_PCLFrameIn`, `d_LineFrameIn`, or both, with an optional display `name`. Existing `nP`, `nL`, visibility, and material settings remain viewer limits and styling. The old `_GeometryBase` entry and `bFrame` setting are removed. `vSelectableOctGrid` remains unchanged. `_WebGLIM` reads the stream named by `d_PCLMapIn`; its source `_GLIM` writes that same stream through `d_PCLMapOut`.
 
 ## Bounding box and target streams
 
-Replace detection canvas storage with a `BBoxStream` DataObject and remove its
+Replace detection canvas storage with a `d_BBoxStream` DataObject and remove its
 worker-thread and drawing settings. Detectors and trackers resolve the stream
-named by `BBoxStreamOut`; `_APmav_follow` and `_APmav_land` resolve detections
-through `BBoxStreamIn`. DataObjects do not belong in a console's `vBASE` module
+named by `d_BBoxStreamOut`; `_APmav_follow` and `_APmav_land` resolve detections
+through `d_BBoxStreamIn`. DataObjects do not belong in a console's `vBASE` module
 list. Each detector or tracker appends timestamped elements; existing history is
 retained until the configured `nBuf` capacity evicts older elements.
 
-`BBoxStream` owns copied `BBOX_OBJ` records. A record's `m_type` determines the
+`d_BBoxStream` owns copied `BBOX_OBJ` records. A record's `m_type` determines the
 meaning of its position and dimensions:
 
 | Type | `m_vPos` | `m_vDim` |
@@ -209,9 +209,9 @@ target-loss hold while retaining a 100 ms element freshness limit. Set this limi
 with the expected camera and inference latency in mind.
 
 Optional tracking uses a separate output stream. Configure a `_SingleTracker`
-with `RGBframeIn` and `BBoxStreamOut`, then configure the follower's
-`_TrackerBase` with that tracker module and `BBoxStreamTrackIn` with the same
-output stream. The tracker stream must differ from `BBoxStreamIn`. Starting
+with `d_RGBFrameIn` and `d_BBoxStreamOut`, then configure the follower's
+`w_TrackerBase` with that tracker module and `d_BBoxStreamTrackIn` with the same
+output stream. The tracker stream must differ from `d_BBoxStreamIn`. Starting
 and stopping a track remain tracker commands; target geometry is read from the
 DataObject. Tracking boxes use the same pixel
 convention as detection boxes.
@@ -232,10 +232,10 @@ See [Testing and debugging](6-test.md) for build requirements and other suites.
 
 ## Frame ownership and timing
 
-RGBframe, RGBDframe, PCLframe, LineFrame, and PCLmap use copying `set(...)` and
+d_RGBFrame, d_RGBDFrame, d_PCLFrame, d_LineFrame, and d_PCLMap use copying `set(...)` and
 `get(...)` interfaces. `set` replaces the complete stored payload with a copy of
 caller-owned data; `get` copies that payload into caller-owned output buffers.
-Later writes to either copy do not change the other. BBoxStream and IMUstream
+Later writes to either copy do not change the other. d_BBoxStream and d_IMUStream
 use append/get history interfaces instead. DataObjects have no shared snapshot
 objects or revision counters.
 
@@ -256,14 +256,14 @@ if (imageStream->getTstamp() != lastTimestamp)
 }
 ```
 
-`RGBframe::get(Mat &image)` copies pixels. `RGBDframe::get(Mat &rgb, Mat &depth)`
+`d_RGBFrame::get(Mat &image)` copies pixels. `d_RGBDFrame::get(Mat &rgb, Mat &depth)`
 copies both images from the same update. Image dimensions come from the copied
-matrices. `PCLframe::get(vector<GEOMETRY_POINT> &points)` and
-`LineFrame::get(vector<GEOMETRY_LINE> &lines)` copy the record vectors.
+matrices. `d_PCLFrame::get(vector<GEOMETRY_POINT> &points)` and
+`d_LineFrame::get(vector<GEOMETRY_LINE> &lines)` copy the record vectors.
 An empty `set` clears the stored payload; give it a changed timestamp so
 polling consumers observe the clear.
 
-`IMUstream::addGyro(value, stamp)` and
+`d_IMUStream::addGyro(value, stamp)` and
 `addAcc(value, stamp)` append samples in constant time.
 `get(deque<IMU_DATA> &gyro, deque<IMU_DATA> &acc)` copies both bounded histories,
 each capped by `nBuf` (default 1000), and returns their common update timestamp.
@@ -294,7 +294,7 @@ clears occupancy and allows the current frame to be consumed once under the
 new root.
 
 Distance drivers (`_BenewakeTF`, `_TOFsense`, `_LeddarVu`) publish raw readings
-through a required `PCLframeOut` DataObject. Each division occupies one
+through a required `d_PCLFrameOut` DataObject. Each division occupies one
 `GEOMETRY_POINT` slot; TOFsense indexes slots by sensor ID and retains the latest
 reading of each ID. Positions are in meters in the horizontal XY plane, with +X
 forward and Z zero. For division `i`, the angle is
@@ -308,7 +308,7 @@ TOFsense status readings have zero position and zero point timestamp, retaining
 their division slot. Consumers must check the point timestamp before reading
 the position. A scalar consumer reads `points.front().m_vP.norm()` after checking
 that the frame is nonempty and the first point is valid. `_APmav_land` now links
-its distance input using `PCLframeIn` instead of a sensor module reference.
+its distance input using `d_PCLFrameIn` instead of a sensor module reference.
 
 Distance drivers no longer expose source type or scalar aggregation APIs. The
 old `nMed`/`nAvr` filtering settings are removed because output uses raw distances;
@@ -319,16 +319,16 @@ publish complete frames; `0x41` keeps the nearest valid return per division and
 invalidates divisions without detections.
 
 Livox1, Livox2, Airy, and E1R append each decoded packet directly to
-`PCLstreamOut`. They retain no private cloud history or host frame assembly.
+`d_PCLStreamOut`. They retain no private cloud history or host frame assembly.
 Buffer capacity belongs to the destination's `nBuf`. The drivers preserve point
 capture timestamps; the stream update timestamp records host publication time.
 Clearing a driver clears its destination. IMU publication remains independent.
-The supplied viewer/SLAM profiles use `PCLframe` destinations so readers can
+The supplied viewer/SLAM profiles use `d_PCLFrame` destinations so readers can
 snapshot the retained ring. LiDAR SLAM profiles set `scanDurationMs: 100` on
 `_GLIM`, which selects fresh points from the latest capture-time window and
 tracks its own cursor rather than replaying the entire retained history.
 
-`PCLmap::get(vector<Submap> &submaps, uint64_t &session)` copies each submap's
+`d_PCLMap::get(vector<Submap> &submaps, uint64_t &session)` copies each submap's
 local point vector and pose, copies the SLAM session ID, and returns the map
 timestamp. Session identifies an estimator lifecycle; it is not an update
 counter. Viewers retain their own copied map and send only changed poses or new
@@ -338,9 +338,9 @@ uses GLM3 with map timestamps. Legacy wire decoders are not supported.
 
 ## Examples and scope
 
-Updated launches include `Detectors.json`, `WebViewer3D.json`, `ImGUI.json`, `APmav_drive.json`, `Orbbec.json`, `Scepter.json`, `GLIM_orbbec.json`, `GLIM_scepter.json`, and `_GLIM.json`. `Livox1.json` is the standalone Avia-generation LiDAR example; `Livox2.json` is the Mid-360 example. Set `Lvx1.lvxIP` to the sensor address. Both Livox drivers own their UDP sockets, select the host address from the route, and accept host ports directly on the instance. They decode their respective Ethernet protocols without an external Livox SDK and append to `PCLstream` (or derived `PCLframe`) and optional `IMUstream` objects. Their web viewers use the existing geometry streaming protocol. See the [Livox1 setup and controls](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_Livox1/README.md) for model support and legacy protocol settings. Build LiDAR with `WITH_SENSOR` and `WITH_UNIVERSE`; the examples' WebSocket command service also needs `WITH_IO`. Open3D is not required. `_GLIM.json` declares input streams but needs a producer to populate them.
+Updated launches include `Detectors.json`, `WebViewer3D.json`, `ImGUI.json`, `APmav_drive.json`, `Orbbec.json`, `Scepter.json`, `GLIM_orbbec.json`, `GLIM_scepter.json`, and `_GLIM.json`. `Livox1.json` is the standalone Avia-generation LiDAR example; `Livox2.json` is the Mid-360 example. Set `Lvx1.lvxIP` to the sensor address. Both Livox drivers own their UDP sockets, select the host address from the route, and accept host ports directly on the instance. They decode their respective Ethernet protocols without an external Livox SDK and append to `d_PCLStream` (or derived `d_PCLFrame`) and optional `d_IMUStream` objects. Their web viewers use the existing geometry streaming protocol. See the [Livox1 setup and controls](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_Livox1/README.md) for model support and legacy protocol settings. Build LiDAR with `WITH_SENSOR` and `WITH_UNIVERSE`; the examples' WebSocket command service also needs `WITH_IO`. Open3D is not required. `_GLIM.json` declares input streams but needs a producer to populate them.
 
-The old `_IMUbase` preview modules are absent from the migrated examples; camera and LiDAR IMU data go to `IMUstream`. The `_LCalign.json` launch now uses point and image DataObjects but retains legacy viewer and IMU settings. Legacy `.kiss` launches still reference older Tools/Open3D interfaces and are not migrated examples. Open3D point registration now uses the point stream keys above, while its registration and visualization algorithms still require `USE_OPEN3D`. Other `USE_OPEN3D` interfaces remain outside this migration.
+The old `_IMUbase` preview modules are absent from the migrated examples; camera and LiDAR IMU data go to `d_IMUStream`. The `_LCalign.json` launch now uses point and image DataObjects but retains legacy viewer and IMU settings. Legacy `.kiss` launches still reference older Tools/Open3D interfaces and are not migrated examples. Open3D point registration now uses the point stream keys above, while its registration and visualization algorithms still require `USE_OPEN3D`. Other `USE_OPEN3D` interfaces remain outside this migration.
 
 ## Point transport and validation
 

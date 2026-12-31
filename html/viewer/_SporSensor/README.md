@@ -25,7 +25,7 @@ and module name is **sporSensor**. No new point-cloud transport is introduced.
 ## Profiles and connection
 
 The latest profile appears in the X/Z plane. Sensor coordinates are converted
-from millimetres to metres in `PCLframe`; host `yOffsetM` positions the line along
+from millimetres to metres in `d_PCLFrame`; host `yOffsetM` positions the line along
 Y. The viewer can orbit, pan, zoom, fit the current profile and reset the camera.
 Brightness colors use the optional per-point intensity; samples without
 brightness use the configured fallback color. Invalid sensor samples are omitted.

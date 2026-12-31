@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Vision__Threshold_H_
 #define OpenKAI_src_Vision__Threshold_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
@@ -44,7 +44,7 @@ namespace kai
 		}
 	};
 
-	class _Threshold : public _RGBbase
+	class _Threshold : public w_RGBBase
 	{
 	public:
 		_Threshold();
@@ -65,7 +65,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 		vector<IMG_THRESHOLD> m_vFilter;
 	};
 

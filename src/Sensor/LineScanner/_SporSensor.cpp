@@ -1,5 +1,5 @@
 #include "_SporSensor.h"
-#include "../../Protocol/_JSONbase.h"
+#include "../../Protocol/w_JSONBase.h"
 #include "../../UI/_Console.h"
 #include <spor/detail/json.hpp>
 #include <arpa/inet.h>
@@ -184,7 +184,7 @@ namespace kai
 
 	bool _SporSensor::loadConfig(void)
 	{
-		IF_F(!_ModuleBase::loadConfig());
+		IF_F(!w_ModuleBase::loadConfig());
 		json patch = json::object(), errors;
 		for (const auto &spec : sporSchema())
 		{
@@ -202,7 +202,7 @@ namespace kai
 	bool _SporSensor::saveConfig(bool bExport)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 		m_pJ->update(m_config);
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -210,11 +210,11 @@ namespace kai
 
 	bool _SporSensor::link(InstanceMgr *pM)
 	{
-		IF_F(!_ModuleBase::link(pM));
+		IF_F(!w_ModuleBase::link(pM));
 		string name;
-		jKv(*m_pJ, "PCLframeOut", name);
-		m_pPCLout = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-		IF_Le_F(!m_pPCLout, "PCLframeOut not found: " + name);
+		jKv(*m_pJ, "d_PCLFrameOut", name);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + name);
 		return true;
 	}
 
@@ -228,7 +228,7 @@ namespace kai
 	bool _SporSensor::check(void)
 	{
 		NULL_F(m_pPCLout);
-		return _ModuleBase::check();
+		return w_ModuleBase::check();
 	}
 
 	json _SporSensor::configValues(void) const
@@ -620,7 +620,7 @@ namespace kai
 	void _SporSensor::console(void *pConsole)
 	{
 		if (!pConsole) return;
-		_ModuleBase::console(pConsole);
+		w_ModuleBase::console(pConsole);
 		std::lock_guard<std::recursive_mutex> lock(m_mutex);
 		auto *console = static_cast<_Console *>(pConsole);
 		console->addMsg("SporSensor: " + string(m_opened ? "connected" : "disconnected") +
@@ -630,7 +630,7 @@ namespace kai
 
 	void _SporSensor::jsonCmd(const json &j, void *pJSONbase)
 	{
-		auto *transport = static_cast<_JSONbase *>(pJSONbase);
+		auto *transport = static_cast<w_JSONBase *>(pJSONbase);
 		if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string()) return;
 		const string cmd = j["cmd"];
 		const std::set<string> commands = {"getConfig", "setConfig", "saveConfig", "startAcquisition",

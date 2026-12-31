@@ -19,7 +19,7 @@ namespace kai
 
 	bool _PCrecv::loadConfig(void)
 	{
-		IF_F(!_ModuleBase::loadConfig());
+		IF_F(!w_ModuleBase::loadConfig());
 		jKv(*m_pJ, "nPmax", m_nPmax);
 		IF_Le_F(m_nPmax == 0, "nPmax must be positive");
 		m_vPacket.reserve(pcstream::maxPacketBytes);
@@ -28,7 +28,7 @@ namespace kai
 
 	bool _PCrecv::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 		(*m_pJ)["nPmax"] = m_nPmax;
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -36,22 +36,22 @@ namespace kai
 
 	bool _PCrecv::link(InstanceMgr *pM)
 	{
-		IF_F(!_ModuleBase::link(pM));
+		IF_F(!w_ModuleBase::link(pM));
 
 		string tfName;
 		jKv(*m_pJ, "_TransformRigid", tfName);
-		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "_TransformRigid not found: " + tfName);
 
 		string name;
-		jKv(*m_pJ, "PCLframeOut", name);
-		m_pPCLout = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-		IF_Le_F(!m_pPCLout, "PCLframeOut not found: " + name);
+		jKv(*m_pJ, "d_PCLFrameOut", name);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + name);
 
 		name.clear();
-		jKv(*m_pJ, "BytePacketStreamIn", name);
-		m_pBpStreamIn = dynamic_cast<BytePacketStream *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-		IF_Le_F(!m_pBpStreamIn, "BytePacketStreamIn not found: " + name);
+		jKv(*m_pJ, "d_BytePacketStreamIn", name);
+		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + name);
 		m_tLastBpStreamIn = 0;
 		return true;
 	}
@@ -64,7 +64,7 @@ namespace kai
 
 	bool _PCrecv::check(void)
 	{
-		return m_pBpStreamIn && m_pPCLout && _ModuleBase::check();
+		return m_pBpStreamin && m_pPCLout && w_ModuleBase::check();
 	}
 
 	void _PCrecv::clear(void)
@@ -89,7 +89,7 @@ namespace kai
 				continue;
 			}
 
-			m_pBpStreamIn->get(vPackets, m_tLastBpStreamIn);
+			m_pBpStreamin->get(vPackets, m_tLastBpStreamIn);
 			for (const BYTE_PACKET &packet : vPackets)
 			{
 				for (uint8_t byte : packet.m_vB)

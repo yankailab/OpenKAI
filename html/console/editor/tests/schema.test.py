@@ -56,22 +56,22 @@ class StreamReferenceSchemaTest(unittest.TestCase):
         self.assertTrue(tree[("_TransformRigidChildren",)]["multiple"])
         for name in ("_Livox1", "_Livox2", "_Airy", "_E1R", "_PCLfile", "_PCmerge", "_PCrecv", "_PCsend",
                      "_PCcrop", "_PCremove", "_PCdownSample", "_PCregistCol",
-                     "_NavBase", "_AutopilotBase", "_LCalign"):
+                     "w_NavBase", "w_AutopilotBase", "_LCalign"):
             with self.subTest(class_name=name):
-                self.assertEqual(self.classes[name]["baseClasses"], ["_ModuleBase"])
+                self.assertEqual(self.classes[name]["baseClasses"], ["w_ModuleBase"])
                 self.assertEqual(self.dependencies(name)[("_TransformRigid",)]["targetClass"], "_TransformRigid")
                 for key in ("vT", "vR", "vPos", "vOrt"):
                     self.assertNotIn((key,), self.parameters(name))
         for key in ("vT", "vR"):
             self.assertIn((key,), self.parameters("_TransformRigid"))
-        self.assertEqual(self.classes["_GeometryViewerBase"]["baseClasses"], ["_ModuleBase"])
-        self.assertNotIn(("_TransformRigid",), self.dependencies("_GeometryViewerBase"))
-        self.assertNotIn(("dirSave",), self.parameters("_GeometryViewerBase"))
+        self.assertEqual(self.classes["w_GeometryViewerBase"]["baseClasses"], ["w_ModuleBase"])
+        self.assertNotIn(("_TransformRigid",), self.dependencies("w_GeometryViewerBase"))
+        self.assertNotIn(("dirSave",), self.parameters("w_GeometryViewerBase"))
 
     def test_octree_grid_inheritance_and_payload_configuration(self):
-        for name, base in (("_OctreeGridBase", "_ModuleBase"),
-                           ("_OctreeGridPCL", "_OctreeGridBase"),
-                           ("_SelectableOctGridPCL", "_ModuleBase")):
+        for name, base in (("w_OctreeGridBase", "w_ModuleBase"),
+                           ("_OctreeGridPCL", "w_OctreeGridBase"),
+                           ("_SelectableOctGridPCL", "w_ModuleBase")):
             self.assertEqual(self.classes[name]["baseClasses"], [base])
             self.assertTrue(self.classes[name]["creatable"])
             parameters = self.parameters(name)
@@ -79,16 +79,16 @@ class StreamReferenceSchemaTest(unittest.TestCase):
                 if name == "_SelectableOctGridPCL":
                     self.assertNotIn((key,), parameters)
                 else:
-                    self.assertEqual(parameters[(key,)]["declaredIn"], "_OctreeGridBase")
+                    self.assertEqual(parameters[(key,)]["declaredIn"], "w_OctreeGridBase")
             self.assertNotIn(("_TransformRigid",), self.dependencies(name))
         self.assertNotIn("_SelectableOctGrid", self.classes)
         self.assertEqual(self.dependencies("_SelectableOctGridPCL")[("_OctreeGridPCL",)]["targetClass"], "_OctreeGridPCL")
         self.assertNotIn(("vSelectedCells",), self.parameters("_SelectableOctGridPCL"))
         self.assertIn(("vSelectedCells",), self.parameters("_OctreeGridPCL"))
-        base_parameters = self.parameters("_OctreeGridBase")
+        base_parameters = self.parameters("w_OctreeGridBase")
         self.assertEqual(base_parameters[("nMaxLevel",)]["default"], 4)
         self.assertEqual(base_parameters[("vRootCellSize",)]["default"], [10, 10, 10])
-        for key in ("vPCLframesIn", "dTexpireCell", "dTexpirePCL"):
+        for key in ("d_PCLFrameVectorIn", "dTexpireCell", "dTexpirePCL"):
             self.assertNotIn((key,), base_parameters)
             self.assertEqual(self.parameters("_OctreeGridPCL")[(key,)]["declaredIn"], "_OctreeGridPCL")
 
@@ -104,10 +104,10 @@ class StreamReferenceSchemaTest(unittest.TestCase):
         self.assertEqual(set(self.schema["audit"]["factoryClassesWithoutDeclaration"]), registered.difference(self.classes))
 
     def test_data_object_factories_and_configuration_defaults(self):
-        names = {"BBoxStream", "BytePacketStream", "CANframeStream", "IMUstream", "LineFrame", "MavlinkStream", "PCLframe", "PCLstream", "PCLmap",
-                 "RGBframe", "RGBDframe", "SharedMemoryFrame", "UGLIDcellStream"}
-        stream_classes = {"BBoxStream", "BytePacketStream", "CANframeStream", "UGLIDcellStream", "PCLstream"}
-        guarded_classes = {"RGBframe": "USE_OPENCV", "RGBDframe": "USE_OPENCV", "MavlinkStream": "USE_MAVLINK"}
+        names = {"d_BBoxStream", "d_BytePacketStream", "d_CANFrameStream", "d_IMUStream", "d_LineFrame", "d_MavlinkStream", "d_PCLFrame", "d_PCLStream", "d_PCLMap",
+                 "d_RGBFrame", "d_RGBDFrame", "d_SharedMemoryFrame", "d_UGLIDCellStream"}
+        stream_classes = {"d_BBoxStream", "d_BytePacketStream", "d_CANFrameStream", "d_UGLIDCellStream", "d_PCLStream"}
+        guarded_classes = {"d_RGBFrame": "USE_OPENCV", "d_RGBDFrame": "USE_OPENCV", "d_MavlinkStream": "USE_MAVLINK"}
         self.assertEqual(
             {name for name, entry in self.classes.items() if entry["category"] == "DataObject" and entry["creatable"]},
             names,
@@ -115,7 +115,7 @@ class StreamReferenceSchemaTest(unittest.TestCase):
         for name in names:
             with self.subTest(class_name=name):
                 record, parameters = self.classes[name], self.parameters(name)
-                base = "PCLstream" if name == "PCLframe" else "DataObjStream" if name in stream_classes else "DataObjBase"
+                base = "d_PCLStream" if name == "d_PCLFrame" else "d_DataObjStream" if name in stream_classes else "d_DataObjBase"
                 self.assertEqual(record["baseClasses"], [base])
                 self.assertEqual(record["instanceKind"], "dataObject")
                 self.assertEqual(parameters[("type",)]["default"], "dataObject")
@@ -124,39 +124,39 @@ class StreamReferenceSchemaTest(unittest.TestCase):
                 self.assertIs(parameters[("bLog",)]["default"], False)
                 guards = [["ifdef " + guarded_classes[name]]] if name in guarded_classes else [[]]
                 self.assertEqual(record["buildConditions"], guards)
-        self.assertFalse(self.classes["DataObjBase"]["creatable"])
-        self.assertFalse(self.classes["DataObjStream"]["creatable"])
-        self.assertEqual(self.classes["DataObjStream"]["baseClasses"], ["DataObjBase"])
-        self.assertEqual(self.parameters("DataObjStream"), self.parameters("DataObjBase"))
+        self.assertFalse(self.classes["d_DataObjBase"]["creatable"])
+        self.assertFalse(self.classes["d_DataObjStream"]["creatable"])
+        self.assertEqual(self.classes["d_DataObjStream"]["baseClasses"], ["d_DataObjBase"])
+        self.assertEqual(self.parameters("d_DataObjStream"), self.parameters("d_DataObjBase"))
         for name in stream_classes:
             with self.subTest(stream_class=name):
                 parameters = self.parameters(name)
-                for path, parameter in self.parameters("DataObjBase").items():
+                for path, parameter in self.parameters("d_DataObjBase").items():
                     self.assertEqual(parameters[path], parameter)
                 self.assertNotIn(("thread",), {tuple(c["path"]) for c in self.classes[name]["containers"]})
-        for name in ("BBoxStream", "CANframeStream", "IMUstream", "UGLIDcellStream"):
+        for name in ("d_BBoxStream", "d_CANFrameStream", "d_IMUStream", "d_UGLIDCellStream"):
             self.assertEqual(self.parameters(name)[("nBuf",)]["type"], "integer")
             self.assertEqual(self.parameters(name)[("nBuf",)]["default"], 1000)
-        for name in ("PCLstream", "PCLframe"):
+        for name in ("d_PCLStream", "d_PCLFrame"):
             self.assertEqual(self.parameters(name)[("nBuf",)]["type"], "integer")
             self.assertEqual(self.parameters(name)[("nBuf",)]["default"], 100000)
-        self.assertEqual(self.parameters("BBoxStream")[("vContainerDim",)]["type"], "array")
-        shared = self.parameters("SharedMemoryFrame")
+        self.assertEqual(self.parameters("d_BBoxStream")[("vContainerDim",)]["type"], "array")
+        shared = self.parameters("d_SharedMemoryFrame")
         for key, value in {"shmName": "", "nB": 0, "bWriter": True}.items():
             self.assertEqual(shared[(key,)]["default"], value)
 
     def test_byte_packet_ports_replace_transport_dependencies(self):
-        classes = ("_IObase", "_UDP", "_TCPclient", "_SerialPort", "_WebSocketServer",
-                   "_ProtocolBase", "_JSONbase", "_Mavlink", "_USR_CANET", "_RTCMcast")
+        classes = ("w_IOBase", "_UDP", "_TCPclient", "_SerialPort", "_WebSocketServer",
+                   "w_ProtocolBase", "w_JSONBase", "_Mavlink", "_USR_CANET", "_RTCMcast")
         for name in classes:
             with self.subTest(class_name=name):
                 dependencies = self.dependencies(name)
-                for key in ("BytePacketStreamIn", "BytePacketStreamOut"):
+                for key in ("d_BytePacketStreamIn", "d_BytePacketStreamOut"):
                     self.assertEqual(dependencies[(key,)]["targetKind"], "dataObject")
-                    self.assertEqual(dependencies[(key,)]["targetClass"], "BytePacketStream")
-                self.assertNotIn(("_IObase",), dependencies)
+                    self.assertEqual(dependencies[(key,)]["targetClass"], "d_BytePacketStream")
+                self.assertNotIn(("w_IOBase",), dependencies)
                 self.assertNotIn(("_IObaseSend",), dependencies)
-        parameters = self.parameters("BytePacketStream")
+        parameters = self.parameters("d_BytePacketStream")
         self.assertEqual(parameters[("nPacket",)]["default"], 256)
         self.assertEqual(parameters[("nPbuf",)]["default"], 2000)
 
@@ -164,22 +164,23 @@ class StreamReferenceSchemaTest(unittest.TestCase):
         for name in ("_Mavlink", "_APmav_base", "_APmav_copter", "_APmav_rover", "_APmav_RTCM"):
             with self.subTest(class_name=name):
                 dependencies = self.dependencies(name)
-                stream = dependencies[("MavlinkStream",)]
+                direction = "Out" if name in ("_Mavlink", "_APmav_RTCM") else "In"
+                stream = dependencies[("d_MavlinkStream" + direction,)]
                 self.assertEqual(stream["targetKind"], "dataObject")
-                self.assertEqual(stream["targetClass"], "MavlinkStream")
+                self.assertEqual(stream["targetClass"], "d_MavlinkStream")
                 self.assertTrue(stream["required"])
                 self.assertNotIn(("MavlinkStreamIn",), dependencies)
                 self.assertNotIn(("MavlinkStreamOut",), dependencies)
                 self.assertNotIn(("_Mavlink",), dependencies)
         self.assertNotIn(("vRoutings",), self.dependencies("_Mavlink"))
-        queue = self.parameters("MavlinkStream")[("nMsgQueue",)]
+        queue = self.parameters("d_MavlinkStream")[("nMsgQueue",)]
         self.assertEqual(queue["type"], "integer")
         self.assertEqual(queue["cppType"], "size_t")
         self.assertEqual(queue["default"], 1024)
         self.assertNotIn("defaultExpression", queue)
 
     def test_io_threads_are_independently_configurable(self):
-        classes = ("_IObase", "_UDP", "_TCPclient", "_SerialPort", "_WebSocket", "_WebSocketServer",
+        classes = ("w_IOBase", "_UDP", "_TCPclient", "_SerialPort", "_WebSocket", "_WebSocketServer",
                    "_SocketCAN", "_USR_CANET")
         for name in classes:
             with self.subTest(class_name=name):
@@ -187,8 +188,8 @@ class StreamReferenceSchemaTest(unittest.TestCase):
                 containers = {tuple(c["path"]): c["type"] for c in self.classes[name]["containers"]}
                 for thread in ("thread", "threadR"):
                     self.assertEqual(containers[(thread,)], "object")
-                    self.assertEqual(parameters[(thread, "FPS")]["type"], "number")
-                    self.assertEqual(parameters[(thread, "FPS")]["default"], 30)
+                    self.assertEqual(parameters[(thread, "fps")]["type"], "number")
+                    self.assertEqual(parameters[(thread, "fps")]["default"], 30)
                     self.assertEqual(parameters[(thread, "bLog")]["type"], "boolean")
                     self.assertNotIn((thread, "class"), parameters)
                     self.assertNotIn((thread, "name"), parameters)
@@ -197,16 +198,16 @@ class StreamReferenceSchemaTest(unittest.TestCase):
         self.assertNotIn("_CANbase", self.classes)
         for name in ("_SocketCAN", "_USR_CANET"):
             with self.subTest(class_name=name):
-                self.assertEqual(self.classes[name]["baseClasses"], ["_ModuleBase"])
-                for key in ("CANframeStreamIn", "CANframeStreamOut"):
+                self.assertEqual(self.classes[name]["baseClasses"], ["w_ModuleBase"])
+                for key in ("d_CANFrameStreamIn", "d_CANFrameStreamOut"):
                     dependency = self.dependencies(name)[(key,)]
                     self.assertEqual(dependency["targetKind"], "dataObject")
-                    self.assertEqual(dependency["targetClass"], "CANframeStream")
+                    self.assertEqual(dependency["targetClass"], "d_CANFrameStream")
 
     def test_realsense_validated_configuration_and_option_domains(self):
         parameters = self.parameters("_RealSense")
         expected = {
-            "SN": "string", "devFPS": "integer", "devFPSd": "integer",
+            "sn": "string", "devFPS": "integer", "devFPSd": "integer",
             "accelFPS": "integer", "gyroFPS": "integer", "tOutMs": "integer",
             "vSizeRGB": "array", "vSizeD": "array", "vRangeD": "array", "dOfs": "number",
             "bRGB": "boolean", "bDepth": "boolean", "bIR": "boolean", "bIMU": "boolean",
@@ -262,9 +263,9 @@ class StreamReferenceSchemaTest(unittest.TestCase):
             with self.subTest(class_name=name):
                 parameters = self.parameters(name)
                 dependencies = self.dependencies(name)
-                stream = dependencies[("IMUstreamOut",)]
-                self.assertEqual(parameters[("IMUstreamOut",)]["type"], "string")
-                self.assertEqual(stream["targetClass"], "IMUstream")
+                stream = dependencies[("d_IMUStreamOut",)]
+                self.assertEqual(parameters[("d_IMUStreamOut",)]["type"], "string")
+                self.assertEqual(stream["targetClass"], "d_IMUStream")
                 self.assertEqual(stream["targetKind"], "dataObject")
                 self.assertFalse(stream["multiple"])
                 self.assertFalse(stream.get("required", False))
@@ -274,7 +275,7 @@ class StreamReferenceSchemaTest(unittest.TestCase):
                 self.assertFalse(any(p[0] == "threadStream" for p in parameters))
                 for thread in threads:
                     self.assertEqual(containers[(thread,)], "object")
-                    self.assertEqual(parameters[(thread, "FPS")]["type"], "number")
+                    self.assertEqual(parameters[(thread, "fps")]["type"], "number")
                     self.assertEqual(parameters[(thread, "bLog")]["type"], "boolean")
                     self.assertIs(parameters[(thread, "bLog")]["default"], False)
                     self.assertNotIn((thread, "class"), parameters)
@@ -282,16 +283,16 @@ class StreamReferenceSchemaTest(unittest.TestCase):
 
     def test_optional_stream_links_do_not_block_valid_configurations(self):
         optional = {
-            "_Camera": ("RGBframeOut",),
-            "_RealSense": ("RGBframeOut", "RGBDframeOut", "RGBDtRGBframeOut", "RGBDtDframeOut",
-                           "DframeOut", "IRframeOut", "PCLframeOut", "IMUstreamOut"),
-            "_GLIM": ("PCLframeOut", "PCLmapOut", "IMUstreamIn"),
+            "_Camera": ("d_RGBFrameOut",),
+            "_RealSense": ("d_RGBFrameOut", "d_RGBDFrameOut", "d_RGBDFrameAlignedToRGBOut", "d_RGBDFrameAlignedToDepthOut",
+                           "d_RGBFrameDepthOut", "d_RGBFrameIROut", "d_PCLFrameOut", "d_IMUStreamOut"),
+            "_GLIM": ("d_PCLFrameOut", "d_PCLMapOut", "d_IMUStreamIn"),
         }
         for name, keys in optional.items():
             for key in keys:
                 with self.subTest(class_name=name, key=key):
                     self.assertFalse(self.dependencies(name)[(key,)].get("required", False))
-        for name, key in (("_GLIM", "PCLframeIn"), ("_Crop", "RGBframeIn"), ("_WebGLIM", "PCLmapIn")):
+        for name, key in (("_GLIM", "d_PCLFrameIn"), ("_Crop", "d_RGBFrameIn"), ("_WebGLIM", "d_PCLMapIn")):
             self.assertTrue(self.dependencies(name)[(key,)]["required"])
 
     def test_dependencies_identify_the_runtime_factory(self):
@@ -302,19 +303,19 @@ class StreamReferenceSchemaTest(unittest.TestCase):
                 with self.subTest(class_name=record["name"], path=dependency["path"]):
                     self.assertIn(dependency["targetKind"], ("module", "dataObject"))
         self.assertEqual(self.dependencies("_Console")[("vBASE",)]["targetKind"], "module")
-        for name, path in (("_Camera", ("RGBframeOut",)), ("_GLIM", ("PCLmapOut",)),
-                           ("_PCmerge", ("vPCLframesIn",)), ("_WebGeometry", ("vGeometry", "*", "PCLframeIn"))):
+        for name, path in (("_Camera", ("d_RGBFrameOut",)), ("_GLIM", ("d_PCLMapOut",)),
+                           ("_PCmerge", ("d_PCLFrameVectorIn",)), ("_WebGeometry", ("vGeometry", "*", "d_PCLFrameIn"))):
             self.assertEqual(self.dependencies(name)[path]["targetKind"], "dataObject")
 
     def test_detection_and_tracking_references_are_name_strings(self):
         classes = self.classes
         expected = {
-            "_Contour": ["RGBframeIn", "BBoxStreamOut"],
-            "_ArUco": ["RGBframeIn", "BBoxStreamOut"],
-            "_YOLO26detectONNX": ["RGBframeIn", "BBoxStreamOut"],
-            "_SingleTracker": ["RGBframeIn", "BBoxStreamOut"],
-            "_APmav_follow": ["BBoxStreamIn", "BBoxStreamTrackIn"],
-            "_APmav_land": ["BBoxStreamIn", "BBoxStreamTrackIn"],
+            "_Contour": ["d_RGBFrameIn", "d_BBoxStreamOut"],
+            "_ArUco": ["d_RGBFrameIn", "d_BBoxStreamOut"],
+            "_YOLO26detectONNX": ["d_RGBFrameIn", "d_BBoxStreamOut"],
+            "_SingleTracker": ["d_RGBFrameIn", "d_BBoxStreamOut"],
+            "_APmav_follow": ["d_BBoxStreamIn", "d_BBoxStreamTrackIn"],
+            "_APmav_land": ["d_BBoxStreamIn", "d_BBoxStreamTrackIn"],
         }
         for name, keys in expected.items():
             parameters = {tuple(p["path"]): p for p in classes[name]["parameters"]}
@@ -326,29 +327,29 @@ class StreamReferenceSchemaTest(unittest.TestCase):
                     self.assertEqual(parameter["type"], "string")
                     self.assertTrue(parameter["dependency"])
                     self.assertFalse(dependency["multiple"])
-                    target = "RGBframe" if key == "RGBframeIn" else "BBoxStream"
+                    target = "d_RGBFrame" if key == "d_RGBFrameIn" else "d_BBoxStream"
                     self.assertEqual(dependency["targetClass"], target)
 
 
     def test_directional_data_object_references(self):
         expected = {
-            "_Camera": {"RGBframeOut": "RGBframe"},
+            "_Camera": {"d_RGBFrameOut": "d_RGBFrame"},
             "_YOLO26depthEstONNX": {
-                "RGBframeIn": "RGBframe", "RGBDframeOut": "RGBDframe",
-                "DframeOut": "RGBframe", "PCLframeOut": "PCLframe",
+                "d_RGBFrameIn": "d_RGBFrame", "d_RGBDFrameOut": "d_RGBDFrame",
+                "d_RGBFrameDepthOut": "d_RGBFrame", "d_PCLFrameOut": "d_PCLFrame",
             },
-            "_Crop": {"RGBframeIn": "RGBframe", "RGBframeOut": "RGBframe"},
-            "_Mask": {"RGBframeMaskIn": "RGBframe"},
+            "_Crop": {"d_RGBFrameIn": "d_RGBFrame", "d_RGBFrameOut": "d_RGBFrame"},
+            "_Mask": {"d_RGBFrameMaskIn": "d_RGBFrame"},
             "_Orbbec": {
-                "RGBframeOut": "RGBframe", "DframeOut": "RGBframe", "IRframeOut": "RGBframe",
-                "RGBDframeOut": "RGBDframe", "RGBDtRGBframeOut": "RGBDframe",
-                "RGBDtDframeOut": "RGBDframe", "PCLframeOut": "PCLframe", "IMUstreamOut": "IMUstream",
+                "d_RGBFrameOut": "d_RGBFrame", "d_RGBFrameDepthOut": "d_RGBFrame", "d_RGBFrameIROut": "d_RGBFrame",
+                "d_RGBDFrameOut": "d_RGBDFrame", "d_RGBDFrameAlignedToRGBOut": "d_RGBDFrame",
+                "d_RGBDFrameAlignedToDepthOut": "d_RGBDFrame", "d_PCLFrameOut": "d_PCLFrame", "d_IMUStreamOut": "d_IMUStream",
             },
-            "_Livox1": {"PCLstreamOut": "PCLstream", "IMUstreamOut": "IMUstream"},
-            "_Livox2": {"PCLstreamOut": "PCLstream", "IMUstreamOut": "IMUstream"},
-            "_GLIM": {"PCLframeIn": "PCLframe", "IMUstreamIn": "IMUstream", "PCLframeOut": "PCLframe", "PCLmapOut": "PCLmap"},
-            "_WebGLIM": {"PCLmapIn": "PCLmap"},
-            "_PCregistICP": {"PCLframeSrcIn": "PCLframe", "PCLframeTgtIn": "PCLframe"},
+            "_Livox1": {"d_PCLStreamOut": "d_PCLStream", "d_IMUStreamOut": "d_IMUStream"},
+            "_Livox2": {"d_PCLStreamOut": "d_PCLStream", "d_IMUStreamOut": "d_IMUStream"},
+            "_GLIM": {"d_PCLFrameIn": "d_PCLFrame", "d_IMUStreamIn": "d_IMUStream", "d_PCLFrameOut": "d_PCLFrame", "d_PCLMapOut": "d_PCLMap"},
+            "_WebGLIM": {"d_PCLMapIn": "d_PCLMap"},
+            "_PCregistICP": {"d_PCLFrameSourceIn": "d_PCLFrame", "d_PCLFrameTargetIn": "d_PCLFrame"},
         }
         for name, keys in expected.items():
             parameters = {tuple(p["path"]): p for p in self.classes[name]["parameters"]}
@@ -359,30 +360,30 @@ class StreamReferenceSchemaTest(unittest.TestCase):
                     self.assertTrue(parameters[(key,)]["dependency"])
                     self.assertEqual(dependencies[(key,)]["targetClass"], target)
                     self.assertFalse(dependencies[(key,)]["multiple"])
-            for old in ("RGBframe", "RGBframeMask", "Dframe", "IRframe", "RGBDframe", "RGBDtRGBframe", "RGBDtDframe", "PCLframe", "PCLmap", "IMUframe", "IMUstream", "PCLframeSrc", "PCLframeTgt"):
+            for old in ("d_RGBFrame", "RGBframeMask", "Dframe", "IRframe", "d_RGBDFrame", "RGBDtRGBframe", "RGBDtDframe", "d_PCLFrame", "d_PCLMap", "IMUframe", "d_IMUStream", "PCLframeSrc", "PCLframeTgt"):
                 self.assertNotIn((old,), dependencies, name)
 
     def test_depth_detector_link_override(self):
         record = self.classes['_YOLO26depthEstONNX']
         parameters = {tuple(p['path']): p for p in record['parameters']}
         dependencies = {tuple(d['path']): d for d in record['dependencies']}
-        self.assertNotIn(('BBoxStreamOut',), parameters)
-        self.assertNotIn(('BBoxStreamOut',), dependencies)
-        self.assertTrue(dependencies[('RGBframeIn',)]['required'])
-        self.assertTrue(dependencies[('RGBDframeOut',)]['required'])
-        self.assertFalse(dependencies[('DframeOut',)].get('required', False))
-        self.assertFalse(dependencies[('PCLframeOut',)].get('required', False))
+        self.assertNotIn(('d_BBoxStreamOut',), parameters)
+        self.assertNotIn(('d_BBoxStreamOut',), dependencies)
+        self.assertTrue(dependencies[('d_RGBFrameIn',)]['required'])
+        self.assertTrue(dependencies[('d_RGBDFrameOut',)]['required'])
+        self.assertFalse(dependencies[('d_RGBFrameDepthOut',)].get('required', False))
+        self.assertFalse(dependencies[('d_PCLFrameOut',)].get('required', False))
 
     def test_directional_list_and_viewer_adapters(self):
         for name in ("_OctreeGridPCL", "_PCmerge"):
             dependencies = {tuple(d["path"]): d for d in self.classes[name]["dependencies"]}
             with self.subTest(class_name=name):
-                self.assertEqual(dependencies[("vPCLframesIn",)]["targetClass"], "PCLframe")
-                self.assertTrue(dependencies[("vPCLframesIn",)]["multiple"])
+                self.assertEqual(dependencies[("d_PCLFrameVectorIn",)]["targetClass"], "d_PCLFrame")
+                self.assertTrue(dependencies[("d_PCLFrameVectorIn",)]["multiple"])
                 self.assertNotIn(("vPCLframes",), dependencies)
         for name in ("_WebGeometry", "_WebSelectableOctGrid", "_ImGUIselectableOctGrid"):
             dependencies = {tuple(d["path"]): d for d in self.classes[name]["dependencies"]}
-            for target in ("PCLframe", "LineFrame"):
+            for target in ("d_PCLFrame", "d_LineFrame"):
                 with self.subTest(class_name=name, target=target):
                     self.assertEqual(dependencies[("vGeometry", "*", target + "In")]["targetClass"], target)
                     self.assertNotIn(("vGeometry", "*", target), dependencies)

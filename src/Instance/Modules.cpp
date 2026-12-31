@@ -18,7 +18,7 @@ namespace kai
 	{
 	}
 
-	_ModuleBase *Modules::createInstance(const string &name)
+	w_ModuleBase *Modules::createInstance(const string &name)
 	{
 		IF_N(name.empty());
 
@@ -28,14 +28,14 @@ namespace kai
 		// modules
 
 #ifdef WITH_UNIVERSE
-		ADD_MODULE(_OctreeGridBase);
+		ADD_MODULE(w_OctreeGridBase);
 		ADD_MODULE(_OctreeGridPCL);
 		ADD_MODULE(_SelectableOctGridPCL);
 		ADD_MODULE(_PCLfile);
 		ADD_MODULE(_PCmerge);
 		ADD_MODULE(_PCsend);
 		ADD_MODULE(_PCrecv);
-		ADD_MODULE(_GeometryViewerBase);
+		ADD_MODULE(w_GeometryViewerBase);
 		ADD_MODULE(_WebSelectableOctGrid);
 		ADD_MODULE(_WebGeometry);
 #ifdef USE_MAVLINK
@@ -77,7 +77,7 @@ namespace kai
 #endif
 
 #ifdef WITH_AUTOPILOT
-		ADD_MODULE(_AutopilotBase);
+		ADD_MODULE(w_AutopilotBase);
 		ADD_MODULE(_ApDrive);
 #endif
 
@@ -106,7 +106,7 @@ namespace kai
 
 #ifdef WITH_COMPUTE
 #ifdef USE_OPENCL
-		ADD_MODULE(clBase);
+		ADD_MODULE(ClBase);
 #endif
 #endif
 
@@ -155,7 +155,7 @@ namespace kai
 #endif
 
 #if defined(WITH_SLAM)
-		ADD_MODULE(_SLAMbase);
+		ADD_MODULE(w_SLAMBase);
 #if defined(USE_GLIM)
 		ADD_MODULE(_GLIM);
 #if defined(WITH_UNIVERSE)
@@ -172,14 +172,14 @@ namespace kai
 #ifdef WITH_PROTOCOL
 		ADD_MODULE(_SocketCAN);
 		ADD_MODULE(_USR_CANET);
-		ADD_MODULE(_JSONbase);
+		ADD_MODULE(w_JSONBase);
 		ADD_MODULE(_JSONcmd);
 #ifdef USE_MAVLINK
 		ADD_MODULE(_Mavlink);
 #endif
 		ADD_MODULE(_SBus);
 		ADD_MODULE(_PWMio);
-		ADD_MODULE(_ProtocolBase);
+		ADD_MODULE(w_ProtocolBase);
 		ADD_MODULE(_Xbee);
 #endif
 
@@ -211,7 +211,7 @@ namespace kai
 #endif // sensor
 
 #ifdef WITH_SWARM
-		ADD_MODULE(_SwarmBase);
+		ADD_MODULE(w_SwarmBase);
 		ADD_MODULE(_SwarmCtrl);
 #endif
 
@@ -272,7 +272,7 @@ namespace kai
 	}
 
 	template <typename T>
-	_ModuleBase *Modules::createInst(void)
+	w_ModuleBase *Modules::createInst(void)
 	{
 		T *pInst = new T();
 		return pInst;

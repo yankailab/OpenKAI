@@ -21,7 +21,7 @@ namespace kai
 
 	bool _PCcrop::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		const json *pJF = jK(j, "vFilter");
@@ -52,11 +52,11 @@ namespace kai
 
 	bool _PCcrop::link(InstanceMgr *pM)
 	{
-		IF_F(!_ModuleBase::link(pM));
+		IF_F(!w_ModuleBase::link(pM));
 
 		string tfName;
 		jKv(*m_pJ, "_TransformRigid", tfName);
-		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "_TransformRigid not found: " + tfName);
 
 		return true;
@@ -64,7 +64,7 @@ namespace kai
 
 	bool _PCcrop::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		json &filters = j["vFilter"];
@@ -115,7 +115,7 @@ namespace kai
 
 	bool _PCcrop::check(void)
 	{
-		return _ModuleBase::check();
+		return w_ModuleBase::check();
 	}
 
 	void _PCcrop::update(void)

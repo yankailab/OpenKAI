@@ -2,10 +2,10 @@
 #define OpenKAI_src_Universe_Grid__OctreeGridPCL_H_
 
 #include <mutex>
-#include "../../DataObject/PCLframe.h"
+#include "../../DataObject/d_PCLFrame.h"
 #include "../../Filter/Median.h"
 #include "../../Filter/Average.h"
-#include "_OctreeGridBase.h"
+#include "w_OctreeGridBase.h"
 
 namespace kai
 {
@@ -29,7 +29,7 @@ namespace kai
 		}
 	};
 
-	class _OctreeGridPCL : public _OctreeGridBase
+	class _OctreeGridPCL : public w_OctreeGridBase
 	{
 		friend class _SelectableOctGridPCL;
 
@@ -48,7 +48,7 @@ namespace kai
 		virtual bool bSelectedOccupied(float threshold);
 
 		// Return the spatial cell; point data is accessed through getT().
-		using _OctreeGridBase::getCell;
+		using w_OctreeGridBase::getCell;
 		virtual OCTGRID_CELL<OCTGRID_CELL_PCL> *addCellPoint(const GEOMETRY_POINT &gP, const uint64_t &tNow, int nMaxLevTo = -1, bool bAdd = true);
 		virtual OCTGRID_CELL<OCTGRID_CELL_PCL> *getCell(const Vector3f &vP, int nMaxLevTo = -1);
 		virtual OCTGRID_CELL<OCTGRID_CELL_PCL> *getCell(const UUID128 &id);
@@ -85,7 +85,7 @@ namespace kai
 
 		struct PointInput
 		{
-			PCLframe *m_pFramein = nullptr;
+			d_PCLFrame *m_pFramein = nullptr;
 			uint64_t m_tStamp = 0;
 		};
 

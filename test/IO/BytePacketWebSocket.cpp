@@ -17,14 +17,14 @@ namespace
 	class WebSocketHarness : public _WebSocketServer
 	{
 	public:
-		void attach(BytePacketStream &input, BytePacketStream &output)
+		void attach(d_BytePacketStream &input, d_BytePacketStream &output)
 		{
-			m_pBpStreamIn = &input;
-			m_pBpStreamOut = &output;
+			m_pBpStreamin = &input;
+			m_pBpStreamout = &output;
 		}
 	};
 
-	static size_t packetCount(BytePacketStream &stream)
+	static size_t packetCount(d_BytePacketStream &stream)
 	{
 		vector<BYTE_PACKET> packets;
 		stream.get(packets);
@@ -102,11 +102,11 @@ namespace
 		JsonCfg cfg;
 		cfg.setJson({{"class", "_WebSocketServer"}, {"name", "duplex-ws"},
 					 {"host", "127.0.0.1"}, {"port", ntohs(addr.sin_port)}, {"wsMode", mode}, {"tOutMs", 1500},
-					 {"thread", {{"FPS", 500}}}, {"threadR", {{"FPS", 500}}}});
+					 {"thread", {{"fps", 500}}}, {"threadR", {{"fps", 500}}}});
 		if (readAll) (*cfg.getJson())["bReadAllClients"] = true;
 		InstanceMgr manager;
-		BytePacketStream input;
-		BytePacketStream output;
+		d_BytePacketStream input;
+		d_BytePacketStream output;
 		WebSocketHarness server;
 		server.setConfig(&cfg, cfg.getJson());
 		assert(server.loadConfig());

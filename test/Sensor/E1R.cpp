@@ -11,7 +11,7 @@ namespace kai
 {
     struct E1RTestAccess
     {
-        static void output(_E1R &driver, PCLstream &cloud) { driver.m_pPCLout = &cloud; }
+        static void output(_E1R &driver, d_PCLStream &cloud) { driver.m_pPCLout = &cloud; }
         static void packet(_E1R &driver, const e1r::Msop &packet, uint64_t received = 100000000000ULL)
         { driver.handleMSOP(packet, received); }
         static void info(_E1R &driver, const e1r::Difop &packet) { driver.handleDIFOP(packet, getTns()); }
@@ -43,7 +43,7 @@ namespace
         _TransformRigid m_transform;
     };
 
-    class InspectableStream : public PCLstream
+    class InspectableStream : public d_PCLStream
     {
     public:
         GEOMETRY_POINT newest()
@@ -103,7 +103,7 @@ namespace
         config.setJson({{"name", "e1r-retry-test"}, {"class", "_E1R"},
             {"deviceIP", "127.0.0.1"}, {"bindIP", "127.0.0.1"},
             {"msopPort", msopPort}, {"difopPort", difopPort}});
-        PCLstream cloud;
+        d_PCLStream cloud;
         DriverWithTransform driver;
         driver.setConfig(&config, config.getJson());
         assert(driver.loadConfig());
@@ -166,7 +166,7 @@ namespace
     void testImmediatePacketsAndSequence()
     {
         DriverWithTransform driver;
-        PCLstream cloud;
+        d_PCLStream cloud;
         Access::output(driver, cloud);
         const uint64_t before = getTns();
         Access::packet(driver, packet(0, 1000000));
@@ -195,7 +195,7 @@ namespace
     void testSequenceResetAndMissingPrefix()
     {
         DriverWithTransform driver;
-        PCLstream cloud;
+        d_PCLStream cloud;
         Access::output(driver, cloud);
         Access::packet(driver, packet(0, 1000000));
         Access::packet(driver, packet(0, 1000000));
@@ -217,7 +217,7 @@ namespace
     void testFilteringAndTransform()
     {
         DriverWithTransform driver;
-        PCLstream cloud;
+        d_PCLStream cloud;
         Access::output(driver, cloud);
         configure(driver, {{"vRangeD", {1.0, 10.0}}});
         driver.m_transform.setTranslation(1, 2, 3);
@@ -250,7 +250,7 @@ namespace
     void testCapacityAndClear()
     {
         DriverWithTransform driver;
-        PCLstream cloud;
+        d_PCLStream cloud;
         Access::output(driver, cloud);
         assert(cloud.clear(96)); // Capacity belongs to the output stream.
         Access::packet(driver, packet(0, 1000000, 96));
@@ -319,7 +319,7 @@ namespace
         DriverWithTransform driver;
         json errors;
         const json before = Access::config(driver);
-        PCLstream cloud;
+        d_PCLStream cloud;
         Access::output(driver, cloud);
         Access::packet(driver, packet(0, 1000000));
         vector<GEOMETRY_POINT> points;

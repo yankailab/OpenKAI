@@ -9,15 +9,15 @@
 #define OpenKAI_src_Tools__LCalign_H_
 
 #include "../Universe/_TransformRigid.h"
-#include "../DataObject/PCLframe.h"
+#include "../DataObject/d_PCLFrame.h"
 #include "../Base/cv.h"
-#include "../DataObject/RGBframe.h"
-#include "../Protocol/_JSONbase.h"
+#include "../DataObject/d_RGBFrame.h"
+#include "../Protocol/w_JSONBase.h"
 
 namespace kai
 {
 
-	class _LCalign : public _ModuleBase
+	class _LCalign : public w_ModuleBase
 	{
 	public:
 		_LCalign();
@@ -59,9 +59,9 @@ namespace kai
 
 	protected:
 		_TransformRigid *m_pTf = nullptr;
-		PCLframe *m_pPCLout = nullptr;
-		PCLframe *m_pPCLin = nullptr;
-		RGBframe *m_pRGBin = nullptr;
+		d_PCLFrame *m_pPCLout = nullptr;
+		d_PCLFrame *m_pPCLin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 
 		// Camera
 		// intrinsics

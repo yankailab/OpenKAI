@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Vision__Morphology_H_
 #define OpenKAI_src_Vision__Morphology_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
@@ -42,7 +42,7 @@ namespace kai
 		}
 	};
 
-	class _Morphology : public _RGBbase
+	class _Morphology : public w_RGBBase
 	{
 	public:
 		_Morphology();
@@ -63,7 +63,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 		vector<IMG_MORPH> m_vFilter;
 	};
 

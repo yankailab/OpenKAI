@@ -1,6 +1,6 @@
 /* Livox SDK2 Ethernet driver. Mid-360 uses non-repetitive, timestamped scans. */
 #include "_Livox2.h"
-#include "../../../../Protocol/_JSONbase.h"
+#include "../../../../Protocol/w_JSONBase.h"
 #include <poll.h>
 
 namespace kai
@@ -39,8 +39,8 @@ namespace kai
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         IF_Le_F(m_started, "Stop Livox before loading its configuration");
-        IF_F(!_ModuleBase::loadConfig());
-        if (!m_pJ->at("thread").contains("FPS")) m_pT->setTargetFPS(0);
+        IF_F(!w_ModuleBase::loadConfig());
+        if (!m_pJ->at("thread").contains("fps")) m_pT->setTargetFPS(0);
         json patch = json::object(), errors;
         const json values = configValues();
         for (const auto &entry : values.items())
@@ -53,33 +53,33 @@ namespace kai
     bool _Livox2::saveConfig(bool bExport)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        IF_F(!_ModuleBase::saveConfig(false));
+        IF_F(!w_ModuleBase::saveConfig(false));
         m_pJ->update(configValues());
         return !bExport || m_pJcfg->saveToFile();
     }
 
     bool _Livox2::link(InstanceMgr *pM)
     {
-        IF_F(!_ModuleBase::link(pM));
+        IF_F(!w_ModuleBase::link(pM));
 
         string tfName;
         jKv(*m_pJ, "_TransformRigid", tfName);
-        m_pTf = dynamic_cast<_TransformRigid *>(static_cast<_ModuleBase *>(pM->findModule(tfName)));
+        m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
         IF_Le_F(!tfName.empty() && !m_pTf, "_TransformRigid not found: " + tfName);
         m_mountOrientation = m_pTf ? m_pTf->getRotation() : Quaterniond::Identity();
 
         string name;
-        jKv(*m_pJ, "PCLstreamOut", name);
-        m_pPCLout = dynamic_cast<PCLstream *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-        IF_Le_F(!m_pPCLout, "PCLstreamOut not found: " + name);
+        jKv(*m_pJ, "d_PCLStreamOut", name);
+        m_pPCLout = dynamic_cast<d_PCLStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+        IF_Le_F(!m_pPCLout, "d_PCLStreamOut not found: " + name);
         name.clear();
-        jKv(*m_pJ, "IMUstreamOut", name);
-        m_pIMUout = dynamic_cast<IMUstream *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-        IF_Le_F(!name.empty() && !m_pIMUout, "IMUstreamOut not found: " + name);
+        jKv(*m_pJ, "d_IMUStreamOut", name);
+        m_pIMUout = dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+        IF_Le_F(!name.empty() && !m_pIMUout, "d_IMUStreamOut not found: " + name);
         return true;
     }
 
-    bool _Livox2::check() { return m_pPCLout && m_pT && _ModuleBase::check(); }
+    bool _Livox2::check() { return m_pPCLout && m_pT && w_ModuleBase::check(); }
 
     bool _Livox2::openSockets(string &error)
     {
@@ -634,7 +634,7 @@ namespace kai
         schema["lvxWorkMode"] = {{"type", "integer"}, {"label", "Work mode"}, {"choices", choices({{1, "Sampling"}, {2, "Idle"}, {9, "Ready"}})}};
         schema["lvxIMUdataEn"] = {{"type", "integer"}, {"label", "IMU output"}, {"choices", choices({{0, "Disabled"}, {1, "Enabled"}})}};
         schema["tOutSec"] = {{"type", "integer"}, {"label", "Disconnect timeout (s)"}, {"min", 1}, {"max", 120}};
-        schema["bIMUpreview"] = {{"type", "bool"}, {"label", "Enable IMU preview"}, {"description", "Compute viewer orientation and graphs; raw IMUstream output is independent"}};
+        schema["bIMUpreview"] = {{"type", "bool"}, {"label", "Enable IMU preview"}, {"description", "Compute viewer orientation and graphs; raw d_IMUStream output is independent"}};
         schema["bIMUstab"] = {{"type", "bool"}, {"label", "Stabilize cloud roll/pitch"}, {"description", "Requires Enable IMU preview. Leave disabled for SLAM; SLAM performs its own IMU fusion"}};
         schema["bReflectivity"] = {{"type", "bool"}, {"label", "Reflectivity coloring"}};
         schema["vColorDefault"] = {{"type", "array"}, {"label", "Default RGB color"}, {"length", 3}, {"min", 0}, {"max", 1}};
@@ -767,7 +767,7 @@ namespace kai
 
     json _Livox2::imuValues() const
     {
-        IMUpreview::Snapshot sample;
+        IMUPreview::Snapshot sample;
         if (m_bIMUpreview) sample = m_imuPreview.snapshot();
         const uint64_t now = getTns();
         const bool open = m_lvxState != lvxState_deviceQuery;
@@ -782,7 +782,7 @@ namespace kai
     void _Livox2::console(void *console)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        _ModuleBase::console(console);
+        w_ModuleBase::console(console);
         if (console) static_cast<_Console *>(console)->addMsg("Livox state=" + std::to_string(m_lvxState) + " SN=" + m_detectedSN +
             " IMU=" + std::to_string(m_imuSamples) + " " + m_lastError);
     }
@@ -790,7 +790,7 @@ namespace kai
     void _Livox2::jsonCmd(const json &request, void *pJSONbase)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        auto *endpoint = static_cast<_JSONbase *>(pJSONbase);
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONbase);
         if (!endpoint || !request.is_object() || !request.contains("cmd") || !request.at("cmd").is_string()) return;
         const string command = request.at("cmd");
         if (command != "getConfig" && command != "setConfig" && command != "saveConfig" && command != "getIMU") return;

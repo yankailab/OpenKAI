@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Detector__YOLO26detectONNX_H_
 #define OpenKAI_src_Detector__YOLO26detectONNX_H_
 
-#include "_DetectorBase.h"
+#include "w_DetectorBase.h"
 #include <onnxruntime_cxx_api.h>
 #include <algorithm>
 #include <cstring>
@@ -16,7 +16,7 @@
 namespace kai
 {
 
-	class _YOLO26detectONNX : public _DetectorBase
+	class _YOLO26detectONNX : public w_DetectorBase
 	{
 	public:
 		_YOLO26detectONNX();

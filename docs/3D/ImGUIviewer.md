@@ -1,10 +1,10 @@
 # Dear ImGui selectable octree grid viewer
 
-`_ImGUIselectableOctGrid` is a lightweight viewer module for OpenKAI 3D geometry streams. It derives from `_GeometryViewerBase`, copies geometry from `PCLframe` and `LineFrame` DataObjects and `_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS*)` cell snapshots, and renders through Dear ImGui without using Open3D viewer APIs.
+`_ImGUIselectableOctGrid` is a lightweight viewer module for OpenKAI 3D geometry streams. It derives from `w_GeometryViewerBase`, copies geometry from `d_PCLFrame` and `d_LineFrame` DataObjects and `_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS*)` cell snapshots, and renders through Dear ImGui without using Open3D viewer APIs.
 
 The viewer lives in `src/UI/Viewer/ImGUI/`: `_ImGUIselectableOctGrid.*` implements
-the module, `ImGUIbackend.*` handles the window/input backend, and
-`ImGUIglRenderer.*` renders its geometry with OpenGL. It reads the
+the module, `ImGuiBackend.*` handles the window/input backend, and
+`ImGuiGLRenderer.*` renders its geometry with OpenGL. It reads the
 `_SelectableOctGridPCL` editor module, as does the browser viewer `_WebSelectableOctGrid`.
 
 ## Build the viewer
@@ -53,14 +53,14 @@ Use the class name `_ImGUIselectableOctGrid` in JSON:
     "vCamEye": [0.0, -8.0, 4.0],
     "vCamUp": [0.0, 0.0, 1.0],
     "thread": {
-      "FPS": 30
+      "fps": 30
     },
     "threadUI": {
-      "FPS": 60
+      "fps": 60
     },
     "vGeometry": [
       {
-        "PCLframeIn": "lidar_points",
+        "d_PCLFrameIn": "lidar_points",
         "nP": 200000,
         "matPointSize": 2,
         "matCol": [1.0, 1.0, 1.0]
@@ -78,7 +78,7 @@ Use the class name `_ImGUIselectableOctGrid` in JSON:
 }
 ```
 
-`vGeometry` entries name `PCLframe` and/or `LineFrame` DataObjects through `PCLframeIn` and `LineFrameIn`.
+`vGeometry` entries name `d_PCLFrame` and/or `d_LineFrame` DataObjects through `d_PCLFrameIn` and `d_LineFrameIn`.
 `vSelectableOctGrid` accepts only `_SelectableOctGridPCL` sources for cell streams.
 Each editor links a separate `_OctreeGridPCL` through its `_OctreeGridPCL` key.
 The backend owns selections and counting; disable the editor and viewer at launch
@@ -100,7 +100,7 @@ are shared with the [web viewer](WebViewer3D.md#viewer-sources).
 
 The old source name lists and generic reference-frame entries are removed.
 Per-source caps use `nP`, `nL`, and `nC`; zero disables that output. Octree grids
-have no point/line output API. Their `vPCLframesIn` setting lists
+have no point/line output API. Their `d_PCLFrameVectorIn` setting lists
 point-cloud DataObject names.
 
 ## Sample PLY Test
@@ -112,7 +112,7 @@ data/PointCloud/StanfordBunny/bun000.ply
 ```
 
 This sample uses `_PCLfile` for PLY file I/O and publishes an independent
-`PCLframe`. The sample and runtime point/line viewers work without Open3D. The sample is `bun000.ply`, a 1.9 MB Stanford Bunny range scan mirror from the University of New Mexico public directory:
+`d_PCLFrame`. The sample and runtime point/line viewers work without Open3D. The sample is `bun000.ply`, a 1.9 MB Stanford Bunny range scan mirror from the University of New Mexico public directory:
 
 ```bash
 curl -L https://www.cs.unm.edu/~angel/TEST/CODE/Code/BUNNY/data/bun000.ply \

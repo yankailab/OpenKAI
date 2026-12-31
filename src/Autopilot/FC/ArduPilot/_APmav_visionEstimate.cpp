@@ -24,7 +24,7 @@ namespace kai
 
 	bool _APmav_visionEstimate::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "bPos", m_bPos);
@@ -50,7 +50,7 @@ namespace kai
 
 	bool _APmav_visionEstimate::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["bPos"] = m_bPos;
@@ -75,7 +75,7 @@ namespace kai
 
 	bool _APmav_visionEstimate::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n;
@@ -86,8 +86,8 @@ namespace kai
 		NULL_F(m_pAP);
 
 		n = "";
-		jKv(j, "_NavBase", n);
-		m_pNav = (_NavBase *)(pM->findModule(n));
+		jKv(j, "w_NavBase", n);
+		m_pNav = (w_NavBase *)(pM->findModule(n));
 		NULL_F(m_pNav);
 
 		return true;
@@ -105,7 +105,7 @@ namespace kai
 		NULL_F(m_pAP->getMavlinkStream());
 		NULL_F(m_pNav);
 
-		return this->_ModuleBase::check();
+		return this->w_ModuleBase::check();
 	}
 
 	void _APmav_visionEstimate::update(void)
@@ -242,7 +242,7 @@ namespace kai
 	void _APmav_visionEstimate::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
 		string msg;

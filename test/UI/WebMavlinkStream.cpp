@@ -16,7 +16,7 @@
 namespace
 {
 	using namespace kai;
-	class Stream : public MavlinkStream
+	class Stream : public d_MavlinkStream
 	{
 	public:
 		size_t pending()
@@ -144,9 +144,9 @@ namespace
 	void moduleConfigTest(bool network)
 	{
 		JsonCfg cfg;
-		cfg.setJson({{"vehicle", {{"class", "MavlinkStream"}}}, {"viewer", {{"class", "_WebMavlinkStream"},
-			{"MavlinkStream", "vehicle"}, {"webRoot", "html/viewer/mavlink"}, {"modelsRoot", "/missing/test-models"},
-			{"thread", {{"FPS", 20}}}, {"scene", {{"trailMaxPoints", 500}}}}}});
+		cfg.setJson({{"vehicle", {{"class", "d_MavlinkStream"}}}, {"viewer", {{"class", "_WebMavlinkStream"},
+			{"d_MavlinkStreamIn", "vehicle"}, {"webRoot", "html/viewer/mavlink"}, {"modelsRoot", "/missing/test-models"},
+			{"thread", {{"fps", 20}}}, {"scene", {{"trailMaxPoints", 500}}}}}});
 		InstanceMgr instances;
 		json &config = *cfg.getJson();
 		assert(instances.addDataObject("vehicle", &cfg, &config["vehicle"]));
@@ -155,7 +155,7 @@ namespace
 		viewer.setName("viewer"); viewer.setConfig(&cfg, &config["viewer"]);
 		assert(viewer.loadConfig() && viewer.link(&instances) && viewer.check());
 		assert(viewer.saveConfig(false));
-		assert(config["viewer"]["modelsRoot"] == "/missing/test-models" && config["viewer"]["MavlinkStream"] == "vehicle");
+		assert(config["viewer"]["modelsRoot"] == "/missing/test-models" && config["viewer"]["d_MavlinkStreamIn"] == "vehicle");
 		config["viewer"]["port"] = -1;
 		assert(!viewer.loadConfig());
 		if (!network) return;

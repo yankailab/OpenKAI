@@ -1,6 +1,6 @@
 export const CELL_BYTES = 20; // 16-byte ID + RGBA8
 
-// Little-endian ID: bits 127:126 reserved, 125:6 child path, 5:0 depth.
+// Little-endian id: bits 127:126 reserved, 125:6 child path, 5:0 depth.
 export function cellDepth(cells, at = 0) {
   return cells[at] & 63;
 }

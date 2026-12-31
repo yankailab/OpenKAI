@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__Thermal2RGB_H_
 #define OpenKAI_src_Vision__Thermal2RGB_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
 
-	class _Thermal2RGB : public _RGBbase
+	class _Thermal2RGB : public w_RGBBase
 	{
 	public:
 		_Thermal2RGB();
@@ -35,7 +35,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 
 		Vector2f m_vTrange = Vector2f::Zero();	// temperature range to show
 

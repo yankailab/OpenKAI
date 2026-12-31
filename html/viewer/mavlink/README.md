@@ -19,7 +19,7 @@ has no transmit stream attached. A separate `udpSitl` connection on **14551**
 provides the transport wiring for future OpenKAI handlers.
 
 For an existing OpenKAI application, copy the `viewer` object into its launch
-configuration and set `viewer.MavlinkStream` to its existing `MavlinkStream`
+configuration and set `viewer.d_MavlinkStreamIn` to its existing `d_MavlinkStream`
 data object. It can share that object with other consumers without consuming
 messages. The module is registered with `WITH_UNIVERSE=ON` and `USE_MAVLINK=ON`.
 CMake fetches the [MAVLink headers](../../../docs/1-setup.md#build-options) into `3rdparty/c_library_v2`.

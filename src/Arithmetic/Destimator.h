@@ -8,13 +8,13 @@
 #ifndef OpenKAI_src_Arithmetic_Destimator_H_
 #define OpenKAI_src_Arithmetic_Destimator_H_
 
-#include "../Base/BASE.h"
+#include "../Base/Base.h"
 #include "PolyFit.h"
 
 namespace kai
 {
 
-	class Destimator : public BASE
+	class Destimator : public Base
 	{
 	public:
 		Destimator();

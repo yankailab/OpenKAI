@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__ImgFile_H_
 #define OpenKAI_src_Vision__ImgFile_H_
 
-#include "_RGBbase.h"
+#include "w_RGBBase.h"
 
 namespace kai
 {
 
-	class _ImgFile : public _RGBbase
+	class _ImgFile : public w_RGBBase
 	{
 	public:
 		_ImgFile();

@@ -34,13 +34,13 @@
 		"bON": false,
 		"deviceID": 0,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vSizeRGB": [
 			640,
 			480
 		],
-		"RGBframeOut": "cameraRGB",
+		"d_RGBFrameOut": "cameraRGB",
 		"/Window": "OKview",
 		"/_Console": "OK_Console"
 	},
@@ -54,7 +54,7 @@
 		],
 		"fov": 100,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		}
 	},
 	"pcf": {
@@ -63,12 +63,12 @@
 		"bLog": true,
 		"/_PCviewer": "pcv",
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vfName": [
 			"/home/kai/dev/Open3D/examples/test_data/fragment.pcd"
 		],
-		"PCLframeOut": "pcfPCL",
+		"d_PCLFrameOut": "pcfPCL",
 		"/migration": "The current _PCLfile reader accepts PLY data. Convert the external PCD file to PLY and update vfName before use; the original path is preserved here.",
 		"/_Console": "OK_Console"
 	},
@@ -86,10 +86,10 @@
 			0.5
 		],
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"PCLframeIn": "pcfPCL",
-		"PCLframeOut": "tfPcfPCL",
+		"d_PCLFrameIn": "pcfPCL",
+		"d_PCLFrameOut": "tfPcfPCL",
 		"/_PCviewer": "pcv",
 		"/nMt": 1,
 		"/vColOvrr": [
@@ -104,7 +104,7 @@
 		"bON": true,
 		"/_PCviewer": "pcv",
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"rVoxel": 0.1,
 		"/migration": "The current _PCdownSample has no point-stream input/output implementation; the old source link is retained as /_PCbase.",
@@ -116,7 +116,7 @@
 		"bON": true,
 		"/_PCviewer": "pcv",
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"rVoxel": 0.1,
 		"/migration": "The current _PCdownSample has no point-stream input/output implementation; the old source link is retained as /_PCbase.",
@@ -138,10 +138,10 @@
 			0
 		],
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"PCLframeIn": "pcfPCL",
-		"PCLframeOut": "tfRRglobalPCL",
+		"d_PCLFrameIn": "pcfPCL",
+		"d_PCLFrameOut": "tfRRglobalPCL",
 		"/_Console": "OK_Console",
 		"/nMt": 1,
 		"/paramKiss": "/home/kai/config/tfRRglobal.kiss"
@@ -155,10 +155,10 @@
 		"maxNNnormal": 30,
 		"maxNNfpfh": 100,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"PCLframeSrcIn": "pcfPCL",
-		"PCLframeTgtIn": "tfPcfPCL",
+		"d_PCLFrameSourceIn": "pcfPCL",
+		"d_PCLFrameTargetIn": "tfPcfPCL",
 		"/_Console": "OK_Console",
 		"/iMt": 0,
 		"/rVoxel": 0.1
@@ -177,10 +177,10 @@
 			0
 		],
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"PCLframeIn": "tfRRglobalPCL",
-		"PCLframeOut": "tfRRicpPCL",
+		"d_PCLFrameIn": "tfRRglobalPCL",
+		"d_PCLFrameOut": "tfRRicpPCL",
 		"/_Console": "OK_Console",
 		"/_PCviewer": "pcv",
 		"/nMt": 1,
@@ -197,11 +197,11 @@
 		"_PCtransform": "tfRRicp",
 		"thr": 0.2,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"/class": "_PCregistGlobal",
-		"PCLframeSrcIn": "tfRRglobalPCL",
-		"PCLframeTgtIn": "tfPcfPCL",
+		"d_PCLFrameSourceIn": "tfRRglobalPCL",
+		"d_PCLFrameTargetIn": "tfPcfPCL",
 		"/_Console": "OK_Console",
 		"/iMt": 0
 	},
@@ -236,7 +236,7 @@
 			1000.0
 		],
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		}
 	},
 	"tf1": {
@@ -253,17 +253,17 @@
 			0
 		],
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"PCLframeIn": "rs1PCL",
-		"PCLframeOut": "tf1PCL",
+		"d_PCLFrameIn": "rs1PCL",
+		"d_PCLFrameOut": "tf1PCL",
 		"/_PCviewer": "pcv",
 		"/nMt": 1,
 		"/paramKiss": "/home/kai/config/tf1.kiss"
 	},
 	"rs2": {
 		"class": "_RealSensePC",
-		"FPS": 30,
+		"fps": 30,
 		"bON": false,
 		"bLog": true,
 		"_Console": "OK_Console",
@@ -293,7 +293,7 @@
 			1000.0
 		],
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		}
 	},
 	"tf2": {
@@ -309,8 +309,8 @@
 			0,
 			0
 		],
-		"PCLframeIn": "rs2PCL",
-		"PCLframeOut": "tf2PCL",
+		"d_PCLFrameIn": "rs2PCL",
+		"d_PCLFrameOut": "tf2PCL",
 		"/_PCviewer": "pcv",
 		"/nMt": 1,
 		"/paramKiss": "/home/kai/config/tf2.kiss"
@@ -346,7 +346,7 @@
 			1000.0
 		],
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		}
 	},
 	"tf3": {
@@ -362,25 +362,25 @@
 			0,
 			0
 		],
-		"PCLframeIn": "rs3PCL",
-		"PCLframeOut": "tf3PCL",
+		"d_PCLFrameIn": "rs3PCL",
+		"d_PCLFrameOut": "tf3PCL",
 		"/_PCviewer": "pcv",
 		"/nMt": 1,
 		"/paramKiss": "/home/kai/config/tf3.kiss"
 	},
 	"ws": {
-		"BytePacketStreamIn": "ws_tx",
-		"BytePacketStreamOut": "ws_rx",
+		"d_BytePacketStreamIn": "ws_tx",
+		"d_BytePacketStreamOut": "ws_rx",
 		"class": "_WebSocket",
 		"bON": false,
 		"bLog": false,
 		"thread": {
-			"FPS": 100
+			"fps": 100
 		},
 		"/Window": "OKview",
 		"/_wakeUp": "ui",
 		"/threadR": {
-			"FPS": 1
+			"fps": 1
 		}
 	},
 	"ui": {
@@ -388,27 +388,27 @@
 		"bON": false,
 		"Window": "OKview",
 		"_Console": "OK_Console",
-		"BytePacketStreamIn": "ws_rx",
-		"BytePacketStreamOut": "ws_tx",
+		"d_BytePacketStreamIn": "ws_rx",
+		"d_BytePacketStreamOut": "ws_tx",
 		"PCT": [
 			"tf1",
 			"tf2",
 			"tf3"
 		],
 		"thread": {
-			"FPS": 1
+			"fps": 1
 		}
 	},
 	"UDPsend": {
-		"BytePacketStreamIn": "UDPsend_tx",
+		"d_BytePacketStreamIn": "UDPsend_tx",
 		"class": "_UDP",
 		"bON": false,
 		"bLog": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"addrRemote": "127.0.0.1",
 		"portRemote": 19840,
@@ -420,25 +420,25 @@
 		"class": "_PCsend",
 		"bON": false,
 		"bLog": true,
-		"BytePacketStreamOut": "UDPsend_tx",
+		"d_BytePacketStreamOut": "UDPsend_tx",
 		"nB": 256,
 		"tInt": 100000,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"PCLframeIn": "rs1PCL",
+		"d_PCLFrameIn": "rs1PCL",
 		"/Window": "OKview",
 		"/_Console": "OpenKAI"
 	},
 	"UDPrecv": {
-		"BytePacketStreamOut": "UDPrecv_rx",
+		"d_BytePacketStreamOut": "UDPrecv_rx",
 		"class": "_UDP",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"portLocal": 19840,
 		"/Window": "OKview",
@@ -448,89 +448,89 @@
 	"PCrecv": {
 		"class": "_PCrecv",
 		"bON": false,
-		"BytePacketStreamIn": "UDPrecv_rx",
+		"d_BytePacketStreamIn": "UDPrecv_rx",
 		"/_PCviewer": "pcv",
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"PCLframeOut": "PCrecvPCL",
+		"d_PCLFrameOut": "PCrecvPCL",
 		"/Window": "OKview",
 		"/_Console": "OpenKAI",
 		"/nB": 1280
 	},
 	"cameraRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"pcfPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"tfPcfPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"tfRRglobalPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"tfRRicpPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"rs1PCL": {
 		"type": "dataObject",
-		"class": "PCLframe",
+		"class": "d_PCLFrame",
 		"/migration": "No current producer: legacy _RealSensePC is preserved as format-only. Connect a compatible producer before use."
 	},
 	"tf1PCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"rs2PCL": {
 		"type": "dataObject",
-		"class": "PCLframe",
+		"class": "d_PCLFrame",
 		"/migration": "No current producer: legacy _RealSensePC is preserved as format-only. Connect a compatible producer before use."
 	},
 	"tf2PCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"rs3PCL": {
 		"type": "dataObject",
-		"class": "PCLframe",
+		"class": "d_PCLFrame",
 		"/migration": "No current producer: legacy _RealSensePC is preserved as format-only. Connect a compatible producer before use."
 	},
 	"tf3PCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"PCrecvPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"/migration": "Format-only modules without a current implementation: Window, _PCui, _PCviewer, _RealSensePC. Their original class names and settings are preserved.",
 	"ws_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"ws_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"UDPsend_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"UDPrecv_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	}

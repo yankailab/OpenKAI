@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Net__Uploader_H_
 #define OpenKAI_src_Net__Uploader_H_
 
-#include "../File/_FileBase.h"
+#include "../File/w_FileBase.h"
 #include "../UI/_Console.h"
 
 #include "base64.h"
@@ -24,7 +24,7 @@ namespace kai
 		uploader_curl = 1,
 	};
 
-	class _Uploader : public _FileBase
+	class _Uploader : public w_FileBase
 	{
 	public:
 		_Uploader(void);

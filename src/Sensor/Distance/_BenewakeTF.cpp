@@ -24,7 +24,7 @@ namespace kai
 
 	bool _BenewakeTF::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv<float>(j, "vRange", m_vRange);
@@ -37,7 +37,7 @@ namespace kai
 
 	bool _BenewakeTF::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 		json &j = *m_pJ;
 		j["vRange"] = {m_vRange.x(), m_vRange.y()};
 
@@ -47,18 +47,18 @@ namespace kai
 
 	bool _BenewakeTF::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
-		jKv(j, "BytePacketStreamIn", n);
-		m_pBpStreamIn = dynamic_cast<BytePacketStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamIn, "BytePacketStreamIn not found: " + n);
+		jKv(j, "d_BytePacketStreamIn", n);
+		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 
 		n.clear();
-		jKv(j, "PCLframeOut", n);
-		m_pPCLout = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pPCLout, "PCLframeOut not found: " + n);
+		jKv(j, "d_PCLFrameOut", n);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + n);
 
 		return true;
 	}
@@ -73,7 +73,7 @@ namespace kai
 	{
 		while (m_pT->bRun())
 		{
-			if (!m_pBpStreamIn || !m_pPCLout)
+			if (!m_pBpStreamin || !m_pPCLout)
 			{
 				m_pT->sleepT(NSEC_SEC);
 				continue;
@@ -90,11 +90,11 @@ namespace kai
 
 	bool _BenewakeTF::readByte(uint8_t *pB)
 	{
-		NULL_F(m_pBpStreamIn);
+		NULL_F(m_pBpStreamin);
 		if (m_iByteIn == m_vBytesIn.size())
 		{
 			vector<BYTE_PACKET> vPacket;
-			m_pBpStreamIn->get(vPacket, m_tLastBpStreamIn);
+			m_pBpStreamin->get(vPacket, m_tLastBpStreamIn);
 			m_vBytesIn.clear();
 			m_iByteIn = 0;
 			for (const BYTE_PACKET &packet : vPacket)
@@ -159,7 +159,7 @@ namespace kai
 	void _BenewakeTF::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
 		NULL_(m_pPCLout);
 		vector<GEOMETRY_POINT> points;

@@ -141,7 +141,7 @@ namespace
         bool joinedBeforeDestruction = false;
     };
 
-    class ObservedThread : public _Thread
+    class ObservedThread : public w_Thread
     {
     public:
         ObservedThread(ThreadObservation &observation, bool controlledWorker)
@@ -156,8 +156,8 @@ namespace
         bool joined() const { return m_threadID == 0; }
         bool startThread(void *(*worker)(void *), void *argument) override
         {
-            if (!m_controlledWorker) return _Thread::startThread(worker, argument);
-            return _Thread::startThread(waitForStop, this);
+            if (!m_controlledWorker) return w_Thread::startThread(worker, argument);
+            return w_Thread::startThread(waitForStop, this);
         }
     private:
         static void *waitForStop(void *argument)
@@ -181,7 +181,7 @@ namespace
             return static_cast<ObservedThread *>(this->getThread("thread"));
         }
     protected:
-        _Thread *createThread(json *config, const string &name) override
+        w_Thread *createThread(json *config, const string &name) override
         {
             if (!config) config = &((*this->m_pJ)[name] = json::object());
             auto thread = std::make_unique<ObservedThread>(m_observation, m_controlledWorker);
@@ -197,7 +197,7 @@ namespace
 
     json driverConfig(const string &type, const string &port)
     {
-        json config = {{"class", type}, {"thread", {{"FPS", 100}}}};
+        json config = {{"class", type}, {"thread", {{"fps", 100}}}};
         if (type == "_Modbus")
             config.update({{"modbusType", "RTU"}, {"rtuPort", port},
                            {"rtuBaud", 115200}, {"rtuParity", "N"}});

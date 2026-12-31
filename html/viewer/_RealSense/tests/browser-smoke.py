@@ -418,11 +418,11 @@ def main():
                 window.wsSendCmd = command => { sent.push(command); return true; };
                 window.dispatchEvent(new Event('wscmdstatechange'));
                 assert(sent.length === 1 && sent[0].cmd === 'getConfig', 'Connect must load config');
-                const config = { SN: '', bIMU: true, bIMUpreview: true, vSizeD: [848, 480], accelFPS: 250,
+                const config = { sn: '', bIMU: true, bIMUpreview: true, vSizeD: [848, 480], accelFPS: 250,
                     sensorOptions: { depth: { RS2_OPTION_EXPOSURE: 8500, RS2_OPTION_ENABLE_AUTO_EXPOSURE: false },
                         color: { RS2_OPTION_EXPOSURE: 100 } } };
                 const schema = [
-                    {key:'SN', category:'Streams and point cloud', type:'string', restart:true},
+                    {key:'sn', category:'Streams and point cloud', type:'string', restart:true},
                     {key:'bIMU', category:'Streams and point cloud', type:'bool', restart:true},
                     {key:'bIMUpreview', label:'Enable IMU preview', category:'IMU preview', type:'bool', restart:false},
                     {key:'vSizeD', category:'Streams and point cloud', type:'size', restart:true},

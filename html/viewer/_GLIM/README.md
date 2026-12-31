@@ -42,8 +42,8 @@ order when integrating both libraries into another build.
 ## Sensor and viewer connections
 
 ```text
-sensor → PCLframe → _GLIM → PCLmap → _WebGLIM → browser
-       IMUstream ↗       ↘ optional PCLframe output
+sensor → d_PCLFrame → _GLIM → d_PCLMap → _WebGLIM → browser
+       d_IMUStream ↗       ↘ optional d_PCLFrame output
 ```
 
 The viewer reads an independent submap DataObject:
@@ -51,24 +51,24 @@ The viewer reads an independent submap DataObject:
 ```json
 {
   "class": "_WebGLIM",
-  "PCLmapIn": "slamMap",
+  "d_PCLMapIn": "slamMap",
   "webRoot": "html/viewer/_GLIM",
   "host": "0.0.0.0",
   "port": 8080,
-  "thread": {"FPS": 10},
+  "thread": {"fps": 10},
   "matPointSize": 2
 }
 ```
 
 `_WebGLIM` is built when `WITH_SLAM`, `USE_GLIM` and `WITH_UNIVERSE` are enabled.
 It shares the HTTP server and camera configuration with other viewers and owns
-its submap protocol. It reads `PCLmapIn` rather than the flat `PCLframeOut` output or
+its submap protocol. It reads `d_PCLMapIn` rather than the flat `d_PCLFrameOut` output or
 point/line geometry streams. Add the GLIM module name to `_JSONcmd.vBASE` and
 enter that same module name in the viewer's command panel.
 
-For another sensor, connect its camera `PCLframeOut` or LiDAR `PCLstreamOut` to a
-`PCLframe` DataObject named by GLIM's `PCLframeIn`. Connect optional
-`IMUstreamOut` through `IMUstreamIn` and select the matching `configPath`.
+For another sensor, connect its camera `d_PCLFrameOut` or LiDAR `d_PCLStreamOut` to a
+`d_PCLFrame` DataObject named by GLIM's `d_PCLFrameIn`. Connect optional
+`d_IMUStreamOut` through `d_IMUStreamIn` and select the matching `configPath`.
 Clouds use metres and increasing capture timestamps in nanoseconds. When using
 an IMU, samples must use m/s² including gravity and rad/s, calibrated IMU-to-cloud
 extrinsics, and the same capture clock as the points. Keep the input cloud
@@ -82,7 +82,7 @@ approximately 10 Hz. With `global_shutter_lidar: false`, per-point capture times
 supply the relative offsets used for deskewing; depth-camera profiles use zero
 offsets. Stream update timestamps signal changed storage and are separate from
 point capture times. See [GLIM input timing](../../../docs/GLIM.md) for details.
-Configure GLIM's `PCLmapOut` output and the viewer's `PCLmapIn` with the same
+Configure GLIM's `d_PCLMapOut` output and the viewer's `d_PCLMapIn` with the same
 DataObject name.
 
 The Orbbec example uses native depth, a 0.3–6 m range, 5 cm preprocessing cells,
@@ -139,7 +139,7 @@ automatic metre legend following orbit and zoom. Coloring runs on the GPU and
 uses the viewer camera, not the tracked sensor. **Submap** assigns a distinct
 color to each completed map section. GLIM does not preserve camera RGB here.
 
-The optional `PCLframeOut` output remains available to other modules. By default,
+The optional `d_PCLFrameOut` output remains available to other modules. By default,
 `bPublishLiveMap: false` updates that output cloud only after a completed-submap change
 or finalization, subject to `tMapUpdateNs`; `nMapPoints` caps that output alone.
 Set `bPublishLiveMap: true` to include the bounded recent-frame preview

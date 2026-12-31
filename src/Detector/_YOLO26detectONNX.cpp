@@ -23,7 +23,7 @@ namespace kai
 
 	bool _YOLO26detectONNX::loadConfig(void)
 	{
-		IF_F(!this->_DetectorBase::loadConfig());
+		IF_F(!this->w_DetectorBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "confidence", m_confidence);
@@ -42,7 +42,7 @@ namespace kai
 
 	bool _YOLO26detectONNX::saveConfig(bool bExport)
 	{
-		IF_F(!_DetectorBase::saveConfig(false));
+		IF_F(!w_DetectorBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["confidence"] = m_confidence;
@@ -93,7 +93,7 @@ namespace kai
 	{
 		NULL_F(m_pSession);
 
-		return this->_DetectorBase::check();
+		return this->w_DetectorBase::check();
 	}
 
 	void _YOLO26detectONNX::update(void)
@@ -335,7 +335,7 @@ namespace kai
 	void _YOLO26detectONNX::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_DetectorBase::console(pConsole);
+		this->w_DetectorBase::console(pConsole);
 		IF_(!check());
 	}
 }

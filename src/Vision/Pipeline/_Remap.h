@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__Remap_H_
 #define OpenKAI_src_Vision__Remap_H_
 
-#include "../_RGBbase.h"
+#include "../w_RGBBase.h"
 
 namespace kai
 {
 
-	class _Remap : public _RGBbase
+	class _Remap : public w_RGBBase
 	{
 	public:
 		_Remap();
@@ -45,7 +45,7 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
 		bool m_bReady = false;
 		string m_fCalib = "";
 

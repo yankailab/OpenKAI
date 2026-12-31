@@ -13,7 +13,7 @@ namespace kai
 
     bool _ApDrive::loadConfig(void)
     {
-        IF_F(!this->_AutopilotBase::loadConfig());
+        IF_F(!this->w_AutopilotBase::loadConfig());
         const json &j = *m_pJ;
 
         jKv(j, "nSpd", m_nSpd);
@@ -27,7 +27,7 @@ namespace kai
 
     bool _ApDrive::saveConfig(bool bExport)
     {
-        IF_F(!_AutopilotBase::saveConfig(false));
+        IF_F(!w_AutopilotBase::saveConfig(false));
 
         json &j = *m_pJ;
         j["nSpd"] = m_nSpd;
@@ -53,7 +53,7 @@ namespace kai
                 value["kStr"] = motor.m_kStr;
                 if (motor.m_pActuator)
                 {
-                    value["_ActuatorBase"] = motor.m_pActuator->getName();
+                    value["w_ActuatorBase"] = motor.m_pActuator->getName();
                 }
             }
         }
@@ -64,7 +64,7 @@ namespace kai
 
     bool _ApDrive::link(InstanceMgr *pM)
     {
-        IF_F(!this->_AutopilotBase::link(pM));
+        IF_F(!this->w_AutopilotBase::link(pM));
         const json &j = *m_pJ;
 
         m_vM.clear();
@@ -83,8 +83,8 @@ namespace kai
             jKv(Ji, "kStr", m.m_kStr);
 
             string n = "";
-            jKv(Ji, "_ActuatorBase", n);
-            m.m_pActuator = (_ActuatorBase *)(pM->findModule(n));
+            jKv(Ji, "w_ActuatorBase", n);
+            m.m_pActuator = (w_ActuatorBase *)(pM->findModule(n));
 
             m_vM.push_back(m);
         }
@@ -100,7 +100,7 @@ namespace kai
 
     bool _ApDrive::check(void)
     {
-        return this->_AutopilotBase::check();
+        return this->w_AutopilotBase::check();
     }
 
     void _ApDrive::update(void)
@@ -159,7 +159,7 @@ namespace kai
     void _ApDrive::console(void *pConsole)
     {
         NULL_(pConsole);
-        this->_AutopilotBase::console(pConsole);
+        this->w_AutopilotBase::console(pConsole);
 
         _Console *pC = (_Console *)pConsole;
         pC->addMsg("nSpd = " + f2str(m_nSpd) + ", nDir = " + f2str(m_nDir) + ", nStr = " + f2str(m_nStr));

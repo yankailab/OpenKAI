@@ -100,8 +100,8 @@ namespace kai
 		const json &j = *m_pJ;
 
 		string n = "";
-		jKv(j, "PCLframeIn", n);
-		m_pPCLin = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
+		jKv(j, "d_PCLFrameIn", n);
+		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 
 		return true;
 	}

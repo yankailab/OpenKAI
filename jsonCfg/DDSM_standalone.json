@@ -5,12 +5,12 @@
 	},
 	"DDSM": {
 		"class": "_DDSM",
-		"thread": { "FPS": 10 },
-		"threadR": { "FPS": 50 },
+		"thread": { "fps": 10 },
+		"threadR": { "fps": 50 },
 		"_SerialPort": "serial",
-		"BytePacketStreamIn": "serial_rx",
-		"BytePacketStreamOut": "serial_tx",
-		"ID": 1,
+		"d_BytePacketStreamIn": "serial_rx",
+		"d_BytePacketStreamOut": "serial_tx",
+		"id": 1,
 		"mode": 2,
 		"standaloneNoFeedback": true,
 		"bfSetPower": true,
@@ -24,14 +24,14 @@
 	},
 	"serial": {
 		"class": "_SerialPort",
-		"thread": { "FPS": 30 },
-		"threadR": { "FPS": 30 },
-		"BytePacketStreamIn": "serial_tx",
-		"BytePacketStreamOut": "serial_rx",
+		"thread": { "fps": 30 },
+		"threadR": { "fps": 30 },
+		"d_BytePacketStreamIn": "serial_tx",
+		"d_BytePacketStreamOut": "serial_rx",
 		"port": "/dev/ttyACM0",
 		"baud": 115200,
 		"dropOnReconnect": true
 	},
-	"serial_tx": { "type": "dataObject", "class": "BytePacketStream" },
-	"serial_rx": { "type": "dataObject", "class": "BytePacketStream" }
+	"serial_tx": { "type": "dataObject", "class": "d_BytePacketStream" },
+	"serial_rx": { "type": "dataObject", "class": "d_BytePacketStream" }
 }

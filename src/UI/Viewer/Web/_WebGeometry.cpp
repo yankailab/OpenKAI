@@ -19,7 +19,7 @@ namespace kai
 
 	bool _WebGeometry::loadConfig(void)
 	{
-		IF_F(!_GeometryViewerBase::loadConfig());
+		IF_F(!w_GeometryViewerBase::loadConfig());
 		const json &j = *m_pJ;
 		jKv(j, "host", m_host);
 		jKv(j, "port", m_port);
@@ -45,7 +45,7 @@ namespace kai
 
 	bool _WebGeometry::saveConfig(bool bExport)
 	{
-		IF_F(!_GeometryViewerBase::saveConfig(false));
+		IF_F(!w_GeometryViewerBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["host"] = m_host;
@@ -62,7 +62,7 @@ namespace kai
 
 	bool _WebGeometry::link(InstanceMgr *pM)
 	{
-		IF_F(!_GeometryViewerBase::link(pM));
+		IF_F(!w_GeometryViewerBase::link(pM));
 		const json &j = *m_pJ;
 		IF_Le_F(j.contains("vSelectableOctGrid") || j.contains("nCbuf"), "WebGeometry supports only vGeometry points and lines");
 		string error;
@@ -124,7 +124,7 @@ namespace kai
 		m_pT->run();
 		try
 		{
-			// An owned/joined worker avoids _Thread's asynchronous cancellation during teardown.
+			// An owned/joined worker avoids w_Thread's asynchronous cancellation during teardown.
 			m_worker = std::thread([this] { update(); });
 		}
 		catch (const std::exception &e)
@@ -240,7 +240,7 @@ namespace kai
 	}
 	void _WebGeometry::console(void *console)
 	{
-		_GeometryViewerBase::console(console);
+		w_GeometryViewerBase::console(console);
 		if (console) for (const auto &stream : m_streams)
 			static_cast<_Console *>(console)->addMsg(string(webselectableoctgrid::name(stream.type)) + " clients: " +
 				std::to_string(stream.transport ? stream.transport->nClient() : 0) + ", frame bytes: " + std::to_string(stream.bytes.load()));

@@ -13,7 +13,7 @@ namespace kai
 
 	bool _SBus::loadConfig(void)
 	{
-		IF_F(!this->_ProtocolBase::loadConfig());
+		IF_F(!this->w_ProtocolBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "bSender", m_bSender);
@@ -39,7 +39,7 @@ namespace kai
 
 	bool _SBus::saveConfig(bool bExport)
 	{
-		IF_F(!_ProtocolBase::saveConfig(false));
+		IF_F(!w_ProtocolBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["bSender"] = m_bSender;
@@ -53,7 +53,7 @@ namespace kai
 
 	bool _SBus::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ProtocolBase::link(pM));
+		IF_F(!this->w_ProtocolBase::link(pM));
 
 		return true;
 	}
@@ -76,7 +76,7 @@ namespace kai
 
 	bool _SBus::check(void)
 	{
-		return this->_ProtocolBase::check();
+		return this->w_ProtocolBase::check();
 	}
 
 	void _SBus::updateW(void)
@@ -154,10 +154,10 @@ namespace kai
 	void _SBus::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ProtocolBase::console(pConsole);
+		this->w_ProtocolBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
-		pC->addMsg(check() ? "BytePacketStream linked" : "BytePacketStream unavailable");
+		pC->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable");
 
 		pC->addMsg("Raw: " + i2str(m_frame.m_pRC[0].raw()) + "|" + i2str(m_frame.m_pRC[1].raw()) + "|" + i2str(m_frame.m_pRC[2].raw()) + "|" + i2str(m_frame.m_pRC[3].raw()) + "|" + i2str(m_frame.m_pRC[4].raw()) + "|" + i2str(m_frame.m_pRC[5].raw()) + "|" + i2str(m_frame.m_pRC[6].raw()) + "|" + i2str(m_frame.m_pRC[7].raw()) + "|" + i2str(m_frame.m_pRC[8].raw()) + "|" + i2str(m_frame.m_pRC[9].raw()) + "|" + i2str(m_frame.m_pRC[10].raw()) + "|" + i2str(m_frame.m_pRC[11].raw()) + "|" + i2str(m_frame.m_pRC[12].raw()) + "|" + i2str(m_frame.m_pRC[13].raw()) + "|" + i2str(m_frame.m_pRC[14].raw()) + "|" + i2str(m_frame.m_pRC[15].raw()));
 

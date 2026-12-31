@@ -1,14 +1,14 @@
 #ifndef OpenKAI_src_Protocol__Modbus_H_
 #define OpenKAI_src_Protocol__Modbus_H_
 
-#include "../Base/_ModuleBase.h"
+#include "../Base/w_ModuleBase.h"
 #include <modbus.h>
 #include <mutex>
 
 namespace kai
 {
 
-	class _Modbus : public _ModuleBase
+	class _Modbus : public w_ModuleBase
 	{
 	public:
 		_Modbus();

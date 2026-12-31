@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_IO__UDP_H_
 #define OpenKAI_src_IO__UDP_H_
 
-#include "_IObase.h"
+#include "w_IOBase.h"
 
 namespace kai
 {
 
-	class _UDP : public _IObase
+	class _UDP : public w_IOBase
 	{
 	public:
 		_UDP();

@@ -1,6 +1,6 @@
 // Run with ../run_byte_packet_tests.py after building the WITH_PROTOCOL target.
 
-#include "../../src/Protocol/_JSONbase.h"
+#include "../../src/Protocol/w_JSONBase.h"
 #ifdef USE_MAVLINK
 #include "../../src/Protocol/_Mavlink.h"
 #endif
@@ -21,16 +21,16 @@ namespace kai
 	class _PacketTest : public T
 	{
 	public:
-		_PacketTest(BytePacketStream *pIn, BytePacketStream *pOut = nullptr)
+		_PacketTest(d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout = nullptr)
 		{
-			this->m_pBpStreamIn = pIn;
-			this->m_pBpStreamOut = pOut;
+			this->m_pBpStreamin = pStreamin;
+			this->m_pBpStreamout = pStreamout;
 		}
 
 		bool check(void) override
 		{
 			// Exercise parsers without starting module worker threads.
-			return this->m_pBpStreamIn || this->m_pBpStreamOut;
+			return this->m_pBpStreamin || this->m_pBpStreamout;
 		}
 
 		bool readCommand(PROTOCOL_CMD *pCmd)
@@ -51,17 +51,17 @@ namespace kai
 #endif
 	};
 
-	void addText(BytePacketStream &stream, const string &text)
+	void addText(d_BytePacketStream &stream, const string &text)
 	{
 		stream.add({{vector<uint8_t>(text.begin(), text.end()), getTns()}});
 	}
 
 	void testJsonPackets(void)
 	{
-		BytePacketStream input;
-		BytePacketStream output;
-		_PacketTest<_JSONbase> reader(&input, &output);
-		_PacketTest<_JSONbase> observer(&input);
+		d_BytePacketStream input;
+		d_BytePacketStream output;
+		_PacketTest<w_JSONBase> reader(&input, &output);
+		_PacketTest<w_JSONBase> observer(&input);
 		string text;
 		addText(input, "{\"n\":1}E");
 		assert(!reader.readJson(&text));
@@ -105,8 +105,8 @@ namespace kai
 
 	void testBinaryPackets(void)
 	{
-		BytePacketStream input;
-		_PacketTest<_ProtocolBase> reader(&input);
+		d_BytePacketStream input;
+		_PacketTest<w_ProtocolBase> reader(&input);
 		PROTOCOL_CMD cmd;
 		cmd.clear();
 		input.add({{{PB_BEGIN, 7, 2}, getTns()}});
@@ -134,7 +134,7 @@ namespace kai
 #ifdef USE_MAVLINK
 	void testMavlinkPackets(void)
 	{
-		BytePacketStream input;
+		d_BytePacketStream input;
 		_PacketTest<_Mavlink> receiver(&input);
 		mavlink_message_t sent;
 		mavlink_msg_heartbeat_pack(1, 2, &sent, MAV_TYPE_QUADROTOR,
@@ -189,13 +189,13 @@ namespace kai
 	{
 		JsonCfg cfg;
 		cfg.setJson({
-			{"bytesIn", {{"class", "BytePacketStream"}}},
-			{"bytesOut", {{"class", "BytePacketStream"}}},
-			{"mavlink", {{"class", "MavlinkStream"}}},
+			{"bytesIn", {{"class", "d_BytePacketStream"}}},
+			{"bytesOut", {{"class", "d_BytePacketStream"}}},
+			{"mavlink", {{"class", "d_MavlinkStream"}}},
 			{"codec", {{"class", "_Mavlink"},
-				{"BytePacketStreamIn", "bytesIn"}, {"BytePacketStreamOut", "bytesOut"},
-				{"MavlinkStream", "mavlink"},
-				{"thread", {{"FPS", 500}}}, {"threadR", {{"FPS", 500}}},
+				{"d_BytePacketStreamIn", "bytesIn"}, {"d_BytePacketStreamOut", "bytesOut"},
+				{"d_MavlinkStreamOut", "mavlink"},
+				{"thread", {{"fps", 500}}}, {"threadR", {{"fps", 500}}},
 				{"devSystemID", 1}, {"devComponentID", 2}, {"iMavComm", MAVLINK_COMM_1}}},
 		});
 		InstanceMgr instances;
@@ -203,9 +203,9 @@ namespace kai
 		for (const string name : {"bytesIn", "bytesOut", "mavlink"})
 			assert(instances.addDataObject(name, &cfg, &config[name]));
 		assert(instances.initAll());
-		auto *bytesIn = static_cast<BytePacketStream *>(instances.findDataObject("bytesIn"));
-		auto *bytesOut = static_cast<BytePacketStream *>(instances.findDataObject("bytesOut"));
-		auto *stream = static_cast<MavlinkStream *>(instances.findDataObject("mavlink"));
+		auto *bytesIn = static_cast<d_BytePacketStream *>(instances.findDataObject("bytesIn"));
+		auto *bytesOut = static_cast<d_BytePacketStream *>(instances.findDataObject("bytesOut"));
+		auto *stream = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
 		std::atomic<int> heartbeats{0};
 		stream->get<MavHeartbeat>()->addCbRecv(countDecodedHeartbeat, &heartbeats);
 		MavlinkWorkerHarness codec;
@@ -284,7 +284,7 @@ int main(int argc, char **argv)
 	{
 		runDataObjStreamTests();
 		runBytePacketStreamTests();
-		std::cout << "DataObjStream timestamp, storage, and concurrency regressions passed\n";
+		std::cout << "d_DataObjStream timestamp, storage, and concurrency regressions passed\n";
 		return 0;
 	}
 	if (argc > 1 && std::string(argv[1]) == "--can-only")
@@ -311,7 +311,7 @@ int main(int argc, char **argv)
 	}
 	if (argc > 1 && std::string(argv[1]) == "--mavlink-only")
 	{
-		std::cout << "MavlinkStream storage, codec, and consumer regressions passed\n";
+		std::cout << "d_MavlinkStream storage, codec, and consumer regressions passed\n";
 		return 0;
 	}
 #else
@@ -332,7 +332,7 @@ int main(int argc, char **argv)
 	kai::testJsonPackets();
 	kai::testBinaryPackets();
 	runCANStreamTests();
-	std::cout << (byteOnly ? "DataObjStream, byte transport, and non-MAVLink protocol regressions passed\n"
-		: "DataObjStream and MavlinkStream storage, transport, protocol, and consumer regressions passed\n");
+	std::cout << (byteOnly ? "d_DataObjStream, byte transport, and non-MAVLink protocol regressions passed\n"
+		: "d_DataObjStream and d_MavlinkStream storage, transport, protocol, and consumer regressions passed\n");
 	return 0;
 }

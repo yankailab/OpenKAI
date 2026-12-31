@@ -37,29 +37,29 @@ namespace
 	{
 		JsonCfg m_cfg;
 		InstanceMgr m_instances;
-		BytePacketStream *m_pBytesout = nullptr;
-		PCLframe *m_pPCLin = nullptr;
+		d_BytePacketStream *m_pBytesout = nullptr;
+		d_PCLFrame *m_pPCLin = nullptr;
 
 		Streams(void)
 		{
 			m_cfg.setJson({
-				{"bytes", {{"class", "BytePacketStream"}}},
-				{"points", {{"class", "PCLframe"}}},
+				{"bytes", {{"class", "d_BytePacketStream"}}},
+				{"points", {{"class", "d_PCLFrame"}}},
 			});
 			json &j = *m_cfg.getJson();
 			assert(m_instances.addDataObject("bytes", &m_cfg, &j["bytes"]));
 			assert(m_instances.addDataObject("points", &m_cfg, &j["points"]));
 			assert(m_instances.initAll());
-			m_pBytesout = static_cast<BytePacketStream *>(m_instances.findDataObject("bytes"));
-			m_pPCLin = static_cast<PCLframe *>(m_instances.findDataObject("points"));
+			m_pBytesout = static_cast<d_BytePacketStream *>(m_instances.findDataObject("bytes"));
+			m_pPCLin = static_cast<d_PCLFrame *>(m_instances.findDataObject("points"));
 		}
 
-		void configure(_ModuleBase &sensor, const string &name, json settings = json::object())
+		void configure(w_ModuleBase &sensor, const string &name, json settings = json::object())
 		{
 			settings["class"] = name;
-			settings["BytePacketStreamIn"] = "bytes";
-			settings["PCLframeOut"] = "points";
-			settings["thread"] = {{"FPS", 200}};
+			settings["d_BytePacketStreamIn"] = "bytes";
+			settings["d_PCLFrameOut"] = "points";
+			settings["thread"] = {{"fps", 200}};
 			json &j = (*m_cfg.getJson())["sensor"];
 			j = settings;
 			sensor.setConfig(&m_cfg, &j);
@@ -284,9 +284,9 @@ namespace
 		_TOFsense sensor;
 		streams.configure(sensor, "_TOFsense");
 		json &j = (*streams.m_cfg.getJson())["sensor"];
-		j["PCLframeOut"] = "bytes";
+		j["d_PCLFrameOut"] = "bytes";
 		assert(!sensor.link(&streams.m_instances));
-		j.erase("PCLframeOut");
+		j.erase("d_PCLFrameOut");
 		assert(!sensor.link(&streams.m_instances));
 		j["nDiv"] = 0;
 		assert(!sensor.loadConfig());

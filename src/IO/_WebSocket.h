@@ -8,11 +8,11 @@
 #ifndef OpenKAI_src_IO__WebSocket_H_
 #define OpenKAI_src_IO__WebSocket_H_
 
-#include "_IObase.h"
+#include "w_IOBase.h"
 
 namespace kai
 {
-	class _WebSocket : public _IObase
+	class _WebSocket : public w_IOBase
 	{
 	public:
 		_WebSocket();
@@ -24,13 +24,13 @@ namespace kai
 		bool start(void) override;
 		virtual void console(void *pConsole);
 
-		BytePacketStream *getBytePacketStreamIn(void);
-		BytePacketStream *getBytePacketStreamOut(void);
+		d_BytePacketStream *getBytePacketStreamIn(void);
+		d_BytePacketStream *getBytePacketStreamOut(void);
 
 	protected:
 		// Accepted clients own streams when no named DataObjects are configured.
-		BytePacketStream m_bpStreamIn;
-		BytePacketStream m_bpStreamOut;
+		d_BytePacketStream m_bpStreamIn;
+		d_BytePacketStream m_bpStreamOut;
 
 	};
 

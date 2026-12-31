@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"ebyte"
@@ -20,7 +20,7 @@
 		"bON": true,
 		"bLog": true,
 		"thread": {
-			"FPS": 1
+			"fps": 1
 		},
 		"/modbusType": "RTU",
 		"modbusType": "TCP",
@@ -35,7 +35,7 @@
 		"bON": true,
 		"bLog": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"_Modbus": "modbus",
 		"/iID": 32,

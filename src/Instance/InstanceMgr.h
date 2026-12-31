@@ -1,12 +1,12 @@
 #ifndef OpenKAI_src_Instance_InstanceMgr_H_
 #define OpenKAI_src_Instance_InstanceMgr_H_
 
-#include "../DataObject/DataObjBase.h"
+#include "../DataObject/d_DataObjBase.h"
 #include "JsonCfg.h"
 
 namespace kai
 {
-	class _ModuleBase;
+	class w_ModuleBase;
 
 	class InstanceMgr
 	{
@@ -46,8 +46,8 @@ namespace kai
 		bool m_bLog = true;
 
 		vector<JsonCfg> m_vJcfg;		  // correspondent to each .json file
-		vector<_ModuleBase *> m_vModules; // hold flat from all the .json files
-		vector<DataObjBase *> m_vDataStreams;
+		vector<w_ModuleBase *> m_vModules; // hold flat from all the .json files
+		vector<d_DataObjBase *> m_vDataStreams;
 	};
 
 }

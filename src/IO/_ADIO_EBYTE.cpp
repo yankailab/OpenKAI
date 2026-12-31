@@ -21,7 +21,7 @@ namespace kai
 
 	bool _ADIO_EBYTE::loadConfig(void)
 	{
-		IF_F(!this->_ADIObase::loadConfig());
+		IF_F(!this->w_ADIOBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "iID", m_iID);
@@ -31,7 +31,7 @@ namespace kai
 
 	bool _ADIO_EBYTE::saveConfig(bool bExport)
 	{
-		IF_F(!_ADIObase::saveConfig(false));
+		IF_F(!w_ADIOBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["iID"] = m_iID;
@@ -42,7 +42,7 @@ namespace kai
 
 	bool _ADIO_EBYTE::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ADIObase::link(pM));
+		IF_F(!this->w_ADIOBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
@@ -67,7 +67,7 @@ namespace kai
 		NULL_F(m_pMB);
 		IF_F(!m_pMB->bOpen());
 
-		return this->_ADIObase::check();
+		return this->w_ADIOBase::check();
 	}
 
 	bool _ADIO_EBYTE::start(void)
@@ -139,7 +139,7 @@ namespace kai
 	void _ADIO_EBYTE::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ADIObase::console(pConsole);
+		this->w_ADIOBase::console(pConsole);
 	}
 
 }

@@ -21,7 +21,7 @@ namespace kai
 
 	bool _Crop::loadConfig(void)
 	{
-		IF_F(!_RGBbase::loadConfig());
+		IF_F(!w_RGBBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv<int>(j, "vRoi", m_vRoi);
@@ -31,7 +31,7 @@ namespace kai
 
 	bool _Crop::saveConfig(bool bExport)
 	{
-		IF_F(!_RGBbase::saveConfig(false));
+		IF_F(!w_RGBBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["vRoi"] = {m_vRoi.x(), m_vRoi.y(), m_vRoi.z(), m_vRoi.w()};
@@ -42,12 +42,12 @@ namespace kai
 
 	bool _Crop::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_RGBbase::link(pM));
+		IF_F(!this->w_RGBBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
-		jKv(j, "RGBframeIn", n);
-		m_pRGBin = dynamic_cast<RGBframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
+		jKv(j, "d_RGBFrameIn", n);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		NULL_F(m_pRGBin);
 
 		return true;

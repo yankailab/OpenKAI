@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"GLIM",
@@ -17,15 +17,15 @@
 		]
 	},
 	"wsServer": {
-		"BytePacketStreamIn": "wsServer_tx",
-		"BytePacketStreamOut": "wsServer_rx",
+		"d_BytePacketStreamIn": "wsServer_tx",
+		"d_BytePacketStreamOut": "wsServer_rx",
 		"class": "_WebSocketServer",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 1
+			"fps": 1
 		},
 		"host": "0.0.0.0",
 		"port": 7890,
@@ -37,13 +37,13 @@
 		"class": "_JSONcmd",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BytePacketStreamIn": "wsServer_rx",
-		"BytePacketStreamOut": "wsServer_tx",
+		"d_BytePacketStreamIn": "wsServer_rx",
+		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
 		"vBASE": [
@@ -54,28 +54,28 @@
 		"class": "_OCVwindow",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": 0,
-		"RGBframeIn": "OrbbecRGB"
+		"d_RGBFrameIn": "OrbbecRGB"
 	},
 	"viewD": {
 		"class": "_OCVwindow",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": 0,
-		"RGBframeIn": "d2rgbRGB"
+		"d_RGBFrameIn": "d2rgbRGB"
 	},
 	"Orbbec": {
 		"class": "_Orbbec",
 		"bON": true,
 		"thread": {
-			"FPS": 200
+			"fps": 200
 		},
 		"threadPP": {
-			"FPS": 30
+			"fps": 30
 		},
 		"devFPS": 30,
 		"vSizeRGB": [
@@ -87,9 +87,9 @@
 			640,
 			480
 		],
-		"PCLframeOut": "obPCL",
-		"IMUstreamOut": "obIMU",
-		"SN": "",
+		"d_PCLFrameOut": "obPCL",
+		"d_IMUStreamOut": "obIMU",
+		"sn": "",
 		"tOutMs": 1000,
 		"bRGB": false,
 		"bDepth": true,
@@ -112,37 +112,37 @@
 		"OB_PROP_HW_NOISE_REMOVE_FILTER_THRESHOLD_FLOAT": null,
 		"OB_PROP_COLOR_MIRROR_BOOL": null,
 		"OB_PROP_DEPTH_MIRROR_BOOL": null,
-		"RGBframeOut": "OrbbecRGB",
-		"DframeOut": "OrbbecDepth"
+		"d_RGBFrameOut": "OrbbecRGB",
+		"d_RGBFrameDepthOut": "OrbbecDepth"
 	},
 	"d2rgb": {
 		"class": "_D2RGB",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bMeasure": false,
-		"DframeIn": "OrbbecDepth",
-		"RGBframeOut": "d2rgbRGB"
+		"d_RGBFrameDepthIn": "OrbbecDepth",
+		"d_RGBFrameOut": "d2rgbRGB"
 	},
 	"obPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"obIMU": {
 		"type": "dataObject",
-		"class": "IMUstream"
+		"class": "d_IMUStream"
 	},
 	"glimPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"viewer": {
 		"class": "_WebGLIM",
 		"webRoot": "html/viewer/_GLIM",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"host": "0.0.0.0",
 		"port": 8080,
@@ -170,55 +170,55 @@
 			0.01,
 			1000000
 		],
-		"PCLmapIn": "GLIMMap"
+		"d_PCLMapIn": "GLIMMap"
 	},
 	"GLIM": {
 		"class": "_GLIM",
 		"exportPath": "data/glim",
 		"bON": true,
 		"thread": {
-			"FPS": 100
+			"fps": 100
 		},
-		"PCLframeIn": "obPCL",
-		"IMUstreamIn": "obIMU",
+		"d_PCLFrameIn": "obPCL",
+		"d_IMUStreamIn": "obIMU",
 		"configPath": "jsonCfg/glim_orbbec",
 		"bAutoStart": false,
 		"bMapping": true,
 		"bPublishLiveMap": false,
 		"nMinPoints": 100,
 		"tConfidenceTimeoutNs": 1000000000,
-		"PCLframeOut": "glimPCL",
+		"d_PCLFrameOut": "glimPCL",
 		"nMapPoints": 400000,
 		"nLiveFrames": 60,
 		"tMapUpdateNs": 200000000,
-		"PCLmapOut": "GLIMMap",
+		"d_PCLMapOut": "GLIMMap",
 		"_TransformRigid": "GLIMTransform"
 	},
 	"OrbbecRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"OrbbecDepth": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"d2rgbRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"GLIMMap": {
 		"type": "dataObject",
-		"class": "PCLmap"
+		"class": "d_PCLMap"
 	},
 	"wsServer_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"wsServer_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},

@@ -41,9 +41,9 @@ public:
 class AutopilotHarness : public _APmav_rover
 {
 public:
-    void attach(MavlinkStream &stream)
+    void attach(d_MavlinkStream &stream)
     {
-        m_pMavStream = &stream;
+        m_pMavStreamin = &stream;
         m_customModeFC = AP_ROVER_MANUAL;
         m_modeFC = apMode_manual;
         m_armFC = apArm_arm;
@@ -78,7 +78,7 @@ public:
 struct Fixture
 {
     JsonCfg cfg;
-    MavlinkStream stream;
+    d_MavlinkStream stream;
     AutopilotHarness autopilot;
     GridHarness grid;
     _GeoFence fence;
@@ -87,18 +87,18 @@ struct Fixture
     explicit Fixture(double turn = 60, bool emergencyActiveLow = false, bool bumperActiveLow = false)
     {
         cfg.setJson({
-            {"stream", {{"class", "MavlinkStream"}}},
+            {"stream", {{"class", "d_MavlinkStream"}}},
             {"autopilot", {{"class", "_APmav_rover"}}},
             {"grid", {{"class", "_OctreeGridPCL"}, {"nMaxLevel", 1}, {"dTexpireCell", NSEC_SEC},
                 {"vSelectedCells", {"00000000000000000000000000000000"}}}},
-            {"fence", {{"class", "_GeoFence"}, {"type", _GeoFence_polygon}, {"estD", 2},
+            {"fence", {{"class", "_GeoFence"}, {"type", GeoFencePolygon}, {"estD", 2},
                 {"vPolygon", {{-0.001, -0.001}, {-0.001, 0.001}, {0.001, 0.001}, {0.001, -0.001}}}}},
             {"rover", {{"class", "_AProver_LiDAR"}, {"bumperTurnDeg", turn}, {"hdgToleranceDeg", 5}, {"tOutBtn", NSEC_SEC},
                 {"speedGo", 0.3}, {"steerTurn", 0.4}, {"octGridOccu", 2},
                 {"bEmergencyActiveLow", emergencyActiveLow}, {"bBumperActiveLow", bumperActiveLow}}},
         });
         auto &config = *cfg.getJson();
-        auto load = [&](BASE &object, const char *name)
+        auto load = [&](Base &object, const char *name)
         {
             object.setName(name);
             object.setConfig(&cfg, &config[name]);

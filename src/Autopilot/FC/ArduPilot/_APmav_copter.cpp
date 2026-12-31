@@ -122,7 +122,7 @@ namespace kai
 	{
 		IF_(!check());
 
-		m_pMavStream->clNavTakeoff(alt);
+		m_pMavStreamin->clNavTakeoff(alt);
 	}
 
 	void _APmav_copter::console(void *pConsole)
@@ -138,7 +138,7 @@ namespace kai
 
 	void _APmav_copter::jsonCmd(const json &j, void *pJSONbase)
 	{
-		_JSONbase *pJb = (_JSONbase *)pJSONbase;
+		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 	}

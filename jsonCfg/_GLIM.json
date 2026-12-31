@@ -1,31 +1,31 @@
 {
   "slamPoints": {
     "type": "dataObject",
-    "class": "PCLframe"
+    "class": "d_PCLFrame"
   },
   "slamIMU": {
     "type": "dataObject",
-    "class": "IMUstream"
+    "class": "d_IMUStream"
   },
   "slam": {
     "class": "_GLIM",
     "bON": true,
     "thread": {
-      "FPS": 100
+      "fps": 100
     },
-    "PCLframeIn": "slamPoints",
-    "IMUstreamIn": "slamIMU",
+    "d_PCLFrameIn": "slamPoints",
+    "d_IMUStreamIn": "slamIMU",
     "configPath": "jsonCfg/glim_orbbec",
     "bAutoStart": true,
     "bMapping": true,
     "nMinPoints": 100,
     "tConfidenceTimeoutNs": 1000000000,
-    "PCLmapOut": "slamMap",
+    "d_PCLMapOut": "slamMap",
     "_TransformRigid": "slamTransform"
   },
   "slamMap": {
     "type": "dataObject",
-    "class": "PCLmap"
+    "class": "d_PCLMap"
   },
   "slamTransform": {
     "class": "_TransformRigid",

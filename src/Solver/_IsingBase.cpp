@@ -21,7 +21,7 @@ namespace kai
 
 	bool _IsingBase::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "fName", m_fName);
@@ -31,7 +31,7 @@ namespace kai
 
 	bool _IsingBase::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["fName"] = m_fName;
@@ -42,14 +42,14 @@ namespace kai
 
 	bool _IsingBase::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 
 		return true;
 	}
 
 	bool _IsingBase::check(void)
 	{
-		return _ModuleBase::check();
+		return w_ModuleBase::check();
 	}
 
 	void _IsingBase::clear(void)
@@ -103,7 +103,7 @@ namespace kai
 
 		// Ising terms
 		ISING_JW Jw;
-		set<vLongBit> setJw;
+		set<VLongBit> setJw;
 
 		for (i++; i < vLines.size(); i++)
 		{
@@ -152,7 +152,7 @@ namespace kai
 		for (size_t i = 0; i < m_vJw.size(); i++)
 		{
 			ISING_JW *pJw = &m_vJw[i];
-			vLongBit *pWb = &pJw->m_w;
+			VLongBit *pWb = &pJw->m_w;
 
 			int64_t J = pJw->m_J;
 			for (uint64_t s : pWb->getVp())
@@ -216,7 +216,7 @@ namespace kai
 		sort(m_vJw.begin(), m_vJw.end());
 	}
 
-	ISING_JW *_IsingBase::getJw(const vLongBit &w)
+	ISING_JW *_IsingBase::getJw(const VLongBit &w)
 	{
 		for (size_t i = 0; i < m_vJw.size(); i++)
 		{
@@ -229,7 +229,7 @@ namespace kai
 		return nullptr;
 	}
 
-	bool _IsingBase::assignSpin(const vLongBit &w, int8_t s)
+	bool _IsingBase::assignSpin(const VLongBit &w, int8_t s)
 	{
 		auto it = findSpinAssign(w);
 		IF_F(it != m_vSpinAssign.end());
@@ -242,7 +242,7 @@ namespace kai
 		return true;
 	}
 
-	void _IsingBase::clearSpinAssign(const vLongBit &w)
+	void _IsingBase::clearSpinAssign(const VLongBit &w)
 	{
 		auto it = findSpinAssign(w);
 		IF_(it == m_vSpinAssign.end());
@@ -250,7 +250,7 @@ namespace kai
 		m_vSpinAssign.erase(it);
 	}
 
-	int8_t _IsingBase::getSpinAssign(const vLongBit &w)
+	int8_t _IsingBase::getSpinAssign(const VLongBit &w)
 	{
 		auto it = findSpinAssign(w);
 		IF__(it == m_vSpinAssign.end(), 0);
@@ -258,7 +258,7 @@ namespace kai
 		return (int8_t)it->m_J;
 	}
 
-	vector<ISING_JW>::iterator _IsingBase::findSpinAssign(const vLongBit &w)
+	vector<ISING_JW>::iterator _IsingBase::findSpinAssign(const VLongBit &w)
 	{
 		for (auto it = m_vSpinAssign.begin(); it != m_vSpinAssign.end(); ++it)
 		{
@@ -273,7 +273,7 @@ namespace kai
 	void _IsingBase::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 	}
 
 }

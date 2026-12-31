@@ -11,7 +11,7 @@ namespace
 {
 	using namespace kai;
 
-	class FailingCANthread : public _Thread
+	class FailingCANthread : public w_Thread
 	{
 	public:
 		bool startThread(void *(*pStart)(void *), void *pArg) override
@@ -49,15 +49,15 @@ namespace
 			return Codec::readFrame();
 		}
 
-		void setStreams(CANframeStream *pIn, CANframeStream *pOut)
+		void setStreams(d_CANFrameStream *pStreamin, d_CANFrameStream *pStreamout)
 		{
-			this->m_pCANframeIn = pIn;
-			this->m_pCANframeOut = pOut;
+			this->m_pCANframein = pStreamin;
+			this->m_pCANframeout = pStreamout;
 		}
 
 		FailingCANthread *failWorker(bool bRead)
 		{
-			_Thread *&pThread = bRead ? this->m_pTr : this->m_pT;
+			w_Thread *&pThread = bRead ? this->m_pTr : this->m_pT;
 			delete pThread;
 			FailingCANthread *pFailure = new FailingCANthread();
 			pThread = pFailure;
@@ -111,13 +111,13 @@ namespace
 	class CANetHarness : public CANworkerHarness<_USR_CANET>
 	{
 	public:
-		void setBytes(BytePacketStream *pIn, BytePacketStream *pOut)
+		void setBytes(d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout)
 		{
-			m_pBpStreamIn = pIn;
-			m_pBpStreamOut = pOut;
+			m_pBpStreamin = pStreamin;
+			m_pBpStreamout = pStreamout;
 		}
 
-		void attachStreams(CANframeStream &in, CANframeStream &out, BytePacketStream &bytesIn, BytePacketStream &bytesOut)
+		void attachStreams(d_CANFrameStream &in, d_CANFrameStream &out, d_BytePacketStream &bytesIn, d_BytePacketStream &bytesOut)
 		{
 			setStreams(&in, &out);
 			setBytes(&bytesIn, &bytesOut);
@@ -133,7 +133,7 @@ namespace
 			m_bOpened = true;
 		}
 
-		void attachStreams(CANframeStream &in, CANframeStream &out, BytePacketStream &bytesIn, BytePacketStream &bytesOut)
+		void attachStreams(d_CANFrameStream &in, d_CANFrameStream &out, d_BytePacketStream &bytesIn, d_BytePacketStream &bytesOut)
 		{
 			setStreams(&in, &out);
 		}
@@ -148,18 +148,18 @@ namespace
 		}
 	};
 
-	void configure(_ModuleBase &codec, JsonCfg &cfg)
+	void configure(w_ModuleBase &codec, JsonCfg &cfg)
 	{
 		const string className = dynamic_cast<_SocketCAN *>(&codec) ? "_SocketCAN" : "_USR_CANET";
 		cfg.setJson({{"codec", {
 			{"class", className},
-			{"thread", {{"FPS", 500}}}, {"threadR", {{"FPS", 500}}}
+			{"thread", {{"fps", 500}}}, {"threadR", {{"fps", 500}}}
 		}}});
 		codec.setName("codec");
 		codec.setConfig(&cfg, &(*cfg.getJson())["codec"]);
 		assert(codec.loadConfig());
 		assert(codec.saveConfig(false));
-		assert((*cfg.getJson())["codec"]["threadR"]["FPS"] == 500);
+		assert((*cfg.getJson())["codec"]["threadR"]["fps"] == 500);
 	}
 
 	CAN_FRAME frame(uint32_t id, uint8_t length, uint64_t tStamp, bool bExtended = false, bool bRTR = false)
@@ -194,10 +194,10 @@ namespace
 
 	void testCANetFrames(void)
 	{
-		BytePacketStream bytesIn;
-		BytePacketStream bytesOut;
-		CANframeStream framesIn;
-		CANframeStream framesOut;
+		d_BytePacketStream bytesIn;
+		d_BytePacketStream bytesOut;
+		d_CANFrameStream framesIn;
+		d_CANFrameStream framesOut;
 		JsonCfg cfg;
 		CANetHarness codec;
 		configure(codec, cfg);
@@ -280,8 +280,8 @@ namespace
 			{
 				for (bool readBeforeReconnect : {false, true})
 				{
-					BytePacketStream bytesIn;
-					CANframeStream framesOut;
+					d_BytePacketStream bytesIn;
+					d_CANFrameStream framesOut;
 					JsonCfg cfg;
 					CANetHarness codec;
 					configure(codec, cfg);
@@ -326,8 +326,8 @@ namespace
 	{
 		int fd[2];
 		socketPair(fd);
-		CANframeStream framesIn;
-		CANframeStream framesOut;
+		d_CANFrameStream framesIn;
+		d_CANFrameStream framesOut;
 		SocketCANharness codec;
 		codec.attach(fd[0]);
 		codec.setStreams(&framesIn, &framesOut);
@@ -389,7 +389,7 @@ namespace
 	{
 		int fd[2];
 		socketPair(fd);
-		CANframeStream framesIn;
+		d_CANFrameStream framesIn;
 		SocketCANharness codec;
 		codec.attach(fd[0]);
 		codec.setStreams(&framesIn, nullptr);
@@ -433,10 +433,10 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({
-			{"framesIn", {{"class", "CANframeStream"}}},
-			{"framesOut", {{"class", "CANframeStream"}}},
-			{"bytesIn", {{"class", "BytePacketStream"}}},
-			{"bytesOut", {{"class", "BytePacketStream"}}},
+			{"framesIn", {{"class", "d_CANFrameStream"}}},
+			{"framesOut", {{"class", "d_CANFrameStream"}}},
+			{"bytesIn", {{"class", "d_BytePacketStream"}}},
+			{"bytesOut", {{"class", "d_BytePacketStream"}}},
 			{"codec", json::object()}
 		});
 		InstanceMgr instances;
@@ -446,8 +446,8 @@ namespace
 			assert(instances.addDataObject(name, &cfg, &config[name]));
 		}
 		assert(instances.initAll());
-		const json send{{"class", "_USR_CANET"}, {"CANframeStreamIn", "framesIn"}, {"BytePacketStreamOut", "bytesOut"}};
-		const json receive{{"class", "_USR_CANET"}, {"CANframeStreamOut", "framesOut"}, {"BytePacketStreamIn", "bytesIn"}};
+		const json send{{"class", "_USR_CANET"}, {"d_CANFrameStreamIn", "framesIn"}, {"d_BytePacketStreamOut", "bytesOut"}};
+		const json receive{{"class", "_USR_CANET"}, {"d_CANFrameStreamOut", "framesOut"}, {"d_BytePacketStreamIn", "bytesIn"}};
 		for (const json &links : {send, receive})
 		{
 			config["codec"] = links;
@@ -463,16 +463,16 @@ namespace
 			}
 		}
 		config["codec"] = send;
-		config["codec"]["CANframeStreamIn"] = "bytesIn";
+		config["codec"]["d_CANFrameStreamIn"] = "bytesIn";
 		_USR_CANET invalid;
 		invalid.setName("codec");
 		invalid.setConfig(&cfg, &config["codec"]);
 		assert(invalid.loadConfig());
 		assert(!invalid.link(&instances));
-		config["codec"] = {{"class", "_USR_CANET"}, {"CANframeStreamIn", "framesIn"}};
+		config["codec"] = {{"class", "_USR_CANET"}, {"d_CANFrameStreamIn", "framesIn"}};
 		assert(!invalid.link(&instances));
 
-		for (const string key : {"CANframeStreamIn", "CANframeStreamOut"})
+		for (const string key : {"d_CANFrameStreamIn", "d_CANFrameStreamOut"})
 		{
 			config["codec"] = {{"class", "_SocketCAN"}, {key, "framesIn"}};
 			_SocketCAN codec;
@@ -532,10 +532,10 @@ namespace
 	{
 		for (const bool bRead : {false, true})
 		{
-			CANframeStream framesIn;
-			CANframeStream framesOut;
-			BytePacketStream bytesIn;
-			BytePacketStream bytesOut;
+			d_CANFrameStream framesIn;
+			d_CANFrameStream framesOut;
+			d_BytePacketStream bytesIn;
+			d_BytePacketStream bytesOut;
 			JsonCfg cfg;
 			Codec codec;
 			configure(codec, cfg);
@@ -549,10 +549,10 @@ namespace
 
 	void testCANworkers(void)
 	{
-		BytePacketStream bytesIn;
-		BytePacketStream bytesOut;
-		CANframeStream framesIn;
-		CANframeStream framesOut;
+		d_BytePacketStream bytesIn;
+		d_BytePacketStream bytesOut;
+		d_CANFrameStream framesIn;
+		d_CANFrameStream framesOut;
 		JsonCfg canetCfg;
 		CANetHarness canet;
 		configure(canet, canetCfg);
@@ -570,7 +570,7 @@ namespace
 
 		int fd[2];
 		socketPair(fd);
-		CANframeStream socketFramesOut;
+		d_CANFrameStream socketFramesOut;
 		JsonCfg socketCfg;
 		SocketCANharness socketCodec;
 		configure(socketCodec, socketCfg);

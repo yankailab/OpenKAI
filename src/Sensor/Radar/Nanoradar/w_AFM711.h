@@ -1,8 +1,8 @@
 #ifndef OPENKAI_SENSOR_RADAR_NANORADAR_W_AFM711_H
 #define OPENKAI_SENSOR_RADAR_NANORADAR_W_AFM711_H
 
-#include "../../../Base/_ModuleBase.h"
-#include "../../../DataObject/CANframeStream.h"
+#include "../../../Base/w_ModuleBase.h"
+#include "../../../DataObject/d_CANFrameStream.h"
 #include "../../../DataObject/d_RadarObjStream.h"
 #include <array>
 #include <deque>
@@ -11,7 +11,7 @@
 namespace kai
 {
     // SR71/AFM711 CAN protocol v1.1 (2025-08-25), standard classic CAN.
-    class w_AFM711 : public _ModuleBase
+    class w_AFM711 : public w_ModuleBase
     {
         friend struct AFM711TestAccess;
     public:
@@ -41,7 +41,7 @@ namespace kai
         void acknowledge(uint32_t id, const uint8_t *data, uint64_t stamp);
 
         mutable std::recursive_mutex m_mutex;
-        CANframeStream *m_pCANin = nullptr, *m_pCANout = nullptr;
+        d_CANFrameStream *m_pCANin = nullptr, *m_pCANout = nullptr;
         d_RadarObjStream *m_pRadarout = nullptr;
         int m_sensorId = 0;
         uint64_t m_cursor = 0, m_lastTx = 0, m_lastRx = 0, m_lastState = 0;

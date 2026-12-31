@@ -9,22 +9,22 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"scepter"
 		]
 	},
 	"wsServer": {
-		"BytePacketStreamIn": "wsServer_tx",
-		"BytePacketStreamOut": "wsServer_rx",
+		"d_BytePacketStreamIn": "wsServer_tx",
+		"d_BytePacketStreamOut": "wsServer_rx",
 		"class": "_WebSocketServer",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 1
+			"fps": 1
 		},
 		"host": "0.0.0.0",
 		"port": 7890,
@@ -36,13 +36,13 @@
 		"class": "_JSONcmd",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BytePacketStreamIn": "wsServer_rx",
-		"BytePacketStreamOut": "wsServer_tx",
+		"d_BytePacketStreamIn": "wsServer_rx",
+		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
 		"vBASE": [
@@ -53,29 +53,29 @@
 		"class": "_OCVwindow",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": 0,
-		"RGBframeIn": "scepterRGB"
+		"d_RGBFrameIn": "scepterRGB"
 	},
 	"viewD": {
 		"class": "_OCVwindow",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": 0,
-		"RGBframeIn": "d2rgbRGB"
+		"d_RGBFrameIn": "d2rgbRGB"
 	},
 	"scepter": {
 		"class": "_Scepter",
 		"bON": true,
 		"bLog": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadPP": {
-			"FPS": 30
+			"fps": 30
 		},
 		"devURI": "",
 		"vSizeRGB": [
@@ -86,7 +86,7 @@
 			0,
 			4.0
 		],
-		"PCLframeOut": "scPCL",
+		"d_PCLFrameOut": "scPCL",
 		"bRGB": true,
 		"bDepth": true,
 		"btRGB": true,
@@ -145,29 +145,29 @@
 		"scAIModuleParams": [],
 		"scAIModuleInputFrames": [],
 		"scAIModulePreviewFrames": [],
-		"RGBframeOut": "scepterRGB",
-		"DframeOut": "scepterDepth"
+		"d_RGBFrameOut": "scepterRGB",
+		"d_RGBFrameDepthOut": "scepterDepth"
 	},
 	"d2rgb": {
 		"class": "_D2RGB",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bMeasure": false,
-		"DframeIn": "scepterDepth",
-		"RGBframeOut": "d2rgbRGB"
+		"d_RGBFrameDepthIn": "scepterDepth",
+		"d_RGBFrameOut": "d2rgbRGB"
 	},
 	"scPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"viewer": {
 		"class": "_WebGeometry",
 		"webRoot": "html/viewer/_Scepter",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"host": "0.0.0.0",
 		"port": 8080,
@@ -199,7 +199,7 @@
 		],
 		"vGeometry": [
 			{
-				"PCLframeIn": "scPCL",
+				"d_PCLFrameIn": "scPCL",
 				"nP": 400000,
 				"nL": 0,
 				"matPointSize": 2
@@ -208,25 +208,25 @@
 	},
 	"scepterRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"scepterDepth": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"d2rgbRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"wsServer_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"wsServer_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	}

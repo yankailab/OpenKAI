@@ -8,17 +8,17 @@
 #ifndef OpenKAI_src_UI_OCVwindow_H_
 #define OpenKAI_src_UI_OCVwindow_H_
 
-#include "../DataObject/RGBframe.h"
-#include "../DataObject/BBoxStream.h"
+#include "../DataObject/d_RGBFrame.h"
+#include "../DataObject/d_BBoxStream.h"
 
-#include "../Base/_ModuleBase.h"
+#include "../Base/w_ModuleBase.h"
 
 #include "../Base/cv.h"
 #include <opencv2/highgui.hpp>
 
 namespace kai
 {
-	class _OCVwindow : public _ModuleBase
+	class _OCVwindow : public w_ModuleBase
 	{
 	public:
 		_OCVwindow();
@@ -40,8 +40,8 @@ namespace kai
 		}
 
 	protected:
-		RGBframe *m_pRGBin = nullptr;
-		BBoxStream *m_pBBoxIn = nullptr;
+		d_RGBFrame *m_pRGBin = nullptr;
+		d_BBoxStream *m_pBBoxin = nullptr;
 
 		Vector2i m_vSize = Vector2i(1280, 720);
 		bool m_bFullScreen = false;

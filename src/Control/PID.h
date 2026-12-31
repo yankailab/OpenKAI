@@ -8,13 +8,13 @@
 #ifndef OpenKAI_src_Control_PID_H_
 #define OpenKAI_src_Control_PID_H_
 
-#include "../Base/BASE.h"
+#include "../Base/Base.h"
 #include "../UI/_Console.h"
 
 namespace kai
 {
 
-	class PID : public BASE
+	class PID : public Base
 	{
 	public:
 		PID();

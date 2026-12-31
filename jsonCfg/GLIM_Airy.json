@@ -7,7 +7,7 @@
 	},
 	"airyPoints": {
 		"type": "dataObject",
-		"class": "PCLframe",
+		"class": "d_PCLFrame",
 		"nBuf": 200000
 	},
 	"Airy": {
@@ -15,7 +15,7 @@
 		"bIMUpreview": false,
 		"bON": true,
 		"thread": {
-			"FPS": 200
+			"fps": 200
 		},
 		"bLog": false,
 		"deviceIP": "192.168.1.200",
@@ -37,20 +37,20 @@
 		],
 		"imuPort": 6688,
 		"bIMUoutput": true,
-		"IMUstreamOut": "airyIMU",
+		"d_IMUStreamOut": "airyIMU",
 		"_TransformRigid": "AiryTransform",
-		"PCLstreamOut": "airyPoints"
+		"d_PCLStreamOut": "airyPoints"
 	},
 	"wsServer": {
-		"BytePacketStreamIn": "wsServer_tx",
-		"BytePacketStreamOut": "wsServer_rx",
+		"d_BytePacketStreamIn": "wsServer_tx",
+		"d_BytePacketStreamOut": "wsServer_rx",
 		"class": "_WebSocketServer",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 1
+			"fps": 1
 		},
 		"host": "0.0.0.0",
 		"port": 7890,
@@ -62,13 +62,13 @@
 		"class": "_JSONcmd",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BytePacketStreamIn": "wsServer_rx",
-		"BytePacketStreamOut": "wsServer_tx",
+		"d_BytePacketStreamIn": "wsServer_rx",
+		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
 		"vBASE": [
@@ -78,13 +78,13 @@
 	},
 	"wsServer_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"wsServer_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
@@ -92,7 +92,7 @@
 		"class": "_Console",
 		"bON": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"GLIM",
@@ -102,7 +102,7 @@
 	"sensorViewer": {
 		"class": "_WebGeometry",
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"host": "0.0.0.0",
 		"port": 8081,
@@ -110,7 +110,7 @@
 		"nLbuf": 0,
 		"vGeometry": [
 			{
-				"PCLframeIn": "airyPoints",
+				"d_PCLFrameIn": "airyPoints",
 				"nP": 200000,
 				"matPointSize": 2
 			}
@@ -147,7 +147,7 @@
 		"webRoot": "html/viewer/_GLIM",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"host": "0.0.0.0",
 		"port": 8080,
@@ -175,41 +175,41 @@
 			0.01,
 			1000000
 		],
-		"PCLmapIn": "GLIMMap"
+		"d_PCLMapIn": "GLIMMap"
 	},
 	"GLIM": {
 		"class": "_GLIM",
 		"exportPath": "data/glim_airy",
 		"bON": true,
 		"thread": {
-			"FPS": 100
+			"fps": 100
 		},
-		"PCLframeIn": "airyPoints",
+		"d_PCLFrameIn": "airyPoints",
 		"configPath": "jsonCfg/glim_airy",
 		"bAutoStart": false,
 		"bMapping": true,
 		"bPublishLiveMap": false,
 		"nMinPoints": 100,
 		"tConfidenceTimeoutNs": 1000000000,
-		"PCLframeOut": "glimPCL",
+		"d_PCLFrameOut": "glimPCL",
 		"nMapPoints": 400000,
 		"nLiveFrames": 60,
 		"tMapUpdateNs": 200000000,
-		"PCLmapOut": "GLIMMap",
+		"d_PCLMapOut": "GLIMMap",
 		"_TransformRigid": "GLIMTransform",
 		"scanDurationMs": 100
 	},
 	"glimPCL": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"GLIMMap": {
 		"type": "dataObject",
-		"class": "PCLmap"
+		"class": "d_PCLMap"
 	},
 	"airyIMU": {
 		"type": "dataObject",
-		"class": "IMUstream",
+		"class": "d_IMUStream",
 		"nBuf": 4000
 	},
 	"AiryTransform": {

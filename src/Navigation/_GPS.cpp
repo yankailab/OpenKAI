@@ -21,14 +21,14 @@ namespace kai
 
 	bool _GPS::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 
 		return true;
 	}
 
 	bool _GPS::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -36,13 +36,13 @@ namespace kai
 
 	bool _GPS::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
-		jKv(j, "BytePacketStreamIn", n);
-		m_pBpStreamIn = dynamic_cast<BytePacketStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamIn, "BytePacketStreamIn not found: " + n);
+		jKv(j, "d_BytePacketStreamIn", n);
+		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 
 		return true;
 	}
@@ -69,11 +69,11 @@ namespace kai
 
 	bool _GPS::readByte(uint8_t *pB)
 	{
-		NULL_F(m_pBpStreamIn);
+		NULL_F(m_pBpStreamin);
 		if (m_iByteIn == m_vBytesIn.size())
 		{
 			vector<BYTE_PACKET> vPacket;
-			m_pBpStreamIn->get(vPacket, m_tLastBpStreamIn);
+			m_pBpStreamin->get(vPacket, m_tLastBpStreamIn);
 			m_vBytesIn.clear();
 			m_iByteIn = 0;
 			for (const BYTE_PACKET &packet : vPacket)
@@ -229,10 +229,10 @@ namespace kai
 	void _GPS::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
-		if (!m_pBpStreamIn)
+		if (!m_pBpStreamin)
 		{
 			pC->addMsg("Input stream unavailable");
 			return;

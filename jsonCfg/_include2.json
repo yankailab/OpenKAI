@@ -9,17 +9,17 @@
 		"class": "_Camera",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"deviceID": 0,
 		"vSizeRGB": [
 			640,
 			480
 		],
-		"RGBframeOut": "camRGB"
+		"d_RGBFrameOut": "camRGB"
 	},
 	"camRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	}
 }

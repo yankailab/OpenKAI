@@ -1,11 +1,11 @@
 #ifndef OpenKAI_src_Tools__CamCalib_H_
 #define OpenKAI_src_Tools__CamCalib_H_
 
-#include "../Base/_ModuleBase.h"
+#include "../Base/w_ModuleBase.h"
 
 namespace kai
 {
-	class _CamCalib : public _ModuleBase
+	class _CamCalib : public w_ModuleBase
 	{
 	public:
 		_CamCalib();

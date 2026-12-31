@@ -1,8 +1,8 @@
 #ifndef OpenKAI_src_UI_Viewer_SelectableOctGridSources_H_
 #define OpenKAI_src_UI_Viewer_SelectableOctGridSources_H_
 
-#include "../../DataObject/PCLframe.h"
-#include "../../DataObject/LineFrame.h"
+#include "../../DataObject/d_PCLFrame.h"
+#include "../../DataObject/d_LineFrame.h"
 #include "../../Universe/Grid/_SelectableOctGridPCL.h"
 
 namespace kai
@@ -17,8 +17,8 @@ namespace kai
 
 	struct VIEWER_GEOMETRY_SOURCE : VIEWER_SOURCE_STYLE
 	{
-		PCLframe *m_pPCLframein = nullptr;
-		LineFrame *m_pLineFramein = nullptr;
+		d_PCLFrame *m_pPCLframein = nullptr;
+		d_LineFrame *m_pLineFramein = nullptr;
 		int m_nP = 0;
 		int m_nL = 0;
 		float m_matPointSize = 2;

@@ -11,7 +11,7 @@
 namespace kai
 {
 
-	class _APmav_move : public _ModuleBase
+	class _APmav_move : public w_ModuleBase
 	{
 	public:
 		_APmav_move();

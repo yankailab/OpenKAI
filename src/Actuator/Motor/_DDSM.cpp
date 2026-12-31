@@ -3,7 +3,7 @@
 #include "../../IO/_SerialPort.h"
 #endif
 #ifdef WITH_PROTOCOL
-#include "../../Protocol/_JSONbase.h"
+#include "../../Protocol/w_JSONBase.h"
 #endif
 
 namespace kai
@@ -33,7 +33,7 @@ namespace kai
 
 	bool _DDSM::loadConfig(void)
 	{
-		IF_F(!_ActuatorBase::loadConfig());
+		IF_F(!w_ActuatorBase::loadConfig());
 		IF_Le_F(!validID(m_ID) || m_mode < ddsm_current || m_mode > ddsm_pos, "Invalid DDSM ID or mode");
 
 		// Only an explicit launch request can own a move without a command client.
@@ -61,7 +61,7 @@ namespace kai
 
 	bool _DDSM::saveConfig(bool bExport)
 	{
-		IF_F(!_ActuatorBase::saveConfig(false));
+		IF_F(!w_ActuatorBase::saveConfig(false));
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
 		IF__(!bExport, true);
@@ -70,26 +70,26 @@ namespace kai
 
 	bool _DDSM::link(InstanceMgr *pM)
 	{
-		IF_F(!_ActuatorBase::link(pM));
+		IF_F(!w_ActuatorBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n;
-		jKv(j, "BytePacketStreamOut", n);
-		m_pBpStreamOut = dynamic_cast<BytePacketStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pBpStreamOut, "BytePacketStreamOut not found: " + n);
+		jKv(j, "d_BytePacketStreamOut", n);
+		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
 
 #ifdef WITH_IO
 		if (jKv(j, "_SerialPort", n))
 		{
-			m_pSerial = dynamic_cast<_SerialPort *>(static_cast<_ModuleBase *>(pM->findModule(n)));
+			m_pSerial = dynamic_cast<_SerialPort *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
 			IF_Le_F(!m_pSerial, "Serial port not found: " + n);
 		}
 #endif
 		IF_Le_F(m_standalone && !m_pSerial, "Standalone output requires a linked _SerialPort");
-		if (jKv(j, "BytePacketStreamIn", n))
+		if (jKv(j, "d_BytePacketStreamIn", n))
 		{
-			m_pBpStreamIn = dynamic_cast<BytePacketStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-			IF_Le_F(!m_pBpStreamIn, "BytePacketStreamIn not found: " + n);
+			m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+			IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 		}
 		return true;
 	}
@@ -99,7 +99,7 @@ namespace kai
 		NULL_F(m_pT);
 		NULL_F(m_pTr);
 		IF_F(!m_pT->startThread(getUpdate, this));
-		if (m_pBpStreamIn && !m_pTr->startThread(getUpdateR, this))
+		if (m_pBpStreamin && !m_pTr->startThread(getUpdateR, this))
 		{
 			m_pT->join();
 			return false;
@@ -121,7 +121,7 @@ namespace kai
 
 	bool _DDSM::check(void)
 	{
-		return m_pBpStreamOut && _ActuatorBase::check();
+		return m_pBpStreamout && w_ActuatorBase::check();
 	}
 
 	bool _DDSM::connected(void)
@@ -163,7 +163,7 @@ namespace kai
 			m_query = data[1] == 0x74;
 		}
 		m_tRequest = getTns();
-		m_pBpStreamOut->add({{data, m_tRequest}});
+		m_pBpStreamout->add({{data, m_tRequest}});
 	}
 
 	void _DDSM::setOutput(int16_t value, bool brake)
@@ -252,7 +252,7 @@ namespace kai
 
 			// A linked serial port keeps viewer controls active even with no receive stream.
 			// Legacy output-only streams without this link are driven by their parent.
-			if (m_pBpStreamIn || m_pSerial)
+			if (m_pBpStreamin || m_pSerial)
 			{
 				if (!m_bfSet.b(actuator_power) || !m_bfSet.b(actuator_move) ||
 					!outputReady(m_allowNoFeedback) || (!m_standalone && bCmdTimeout()) ||
@@ -263,7 +263,7 @@ namespace kai
 						stopOutput();
 						power(false);
 					}
-					else if (m_pBpStreamIn && m_ieReadStatus.update(now))
+					else if (m_pBpStreamin && m_ieReadStatus.update(now))
 					{
 						sendFrame({id, 0x74, 0, 0, 0, 0, 0, 0, 0, 0});
 					}
@@ -318,7 +318,7 @@ namespace kai
 	void _DDSM::readCMD(void)
 	{
 		vector<BYTE_PACKET> packets;
-		m_pBpStreamIn->get(packets, m_tLastPacket);
+		m_pBpStreamin->get(packets, m_tLastPacket);
 		std::lock_guard lock(m_actuatorMutex);
 		for (const BYTE_PACKET &packet : packets)
 		{
@@ -436,7 +436,7 @@ namespace kai
 		}
 		else
 		{
-			const json *id = jK(j, "ID");
+			const json *id = jK(j, "id");
 			if (!id || !id->is_number_integer() || *id < 1 || *id > 253 || !validID(id->get<int>()))
 			{
 				return "Use ID 1–253, excluding 200";
@@ -486,7 +486,7 @@ namespace kai
 		{
 			return "DDSM is stopped";
 		}
-		if (!m_pBpStreamOut || (!m_pBpStreamIn && !m_pSerial))
+		if (!m_pBpStreamout || (!m_pBpStreamin && !m_pSerial))
 		{
 			return "DDSM control requires a managed output stream";
 		}
@@ -528,7 +528,7 @@ namespace kai
 		}
 		if (cmd == "findID" || cmd == "selectID" || cmd == "setID")
 		{
-			if (!m_pBpStreamIn && cmd != "selectID")
+			if (!m_pBpStreamin && cmd != "selectID")
 			{
 				return "Motor ID discovery and programming require a receive stream";
 			}
@@ -629,7 +629,7 @@ namespace kai
 			status["errorCode"] = m_errorCode;
 			status["ageMs"] = m_tFeedback ? int64_t((getTns() - m_tFeedback) / NSEC_MSEC) : -1;
 		}
-		static_cast<_JSONbase *>(pJSONbase)->sendJson(reply);
+		static_cast<w_JSONBase *>(pJSONbase)->sendJson(reply);
 #endif
 	}
 
@@ -637,8 +637,8 @@ namespace kai
 	{
 		NULL_(pConsole);
 		std::lock_guard lock(m_actuatorMutex);
-		_ActuatorBase::console(pConsole);
-		if (m_pBpStreamIn)
+		w_ActuatorBase::console(pConsole);
+		if (m_pBpStreamin)
 		{
 			auto *pC = static_cast<_Console *>(pConsole);
 			if (m_standalone)

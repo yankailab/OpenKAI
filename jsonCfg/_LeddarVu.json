@@ -29,13 +29,13 @@
 		"bON": false,
 		"deviceID": 0,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vSizeRGB": [
 			640,
 			480
 		],
-		"RGBframeOut": "cameraRGB",
+		"d_RGBFrameOut": "cameraRGB",
 		"/Window": "OKview",
 		"/_Console": "OK_Console"
 	},
@@ -60,7 +60,7 @@
 		"bOvershootManagement": true,
 		"oprMode": 1,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vRange": [
 			0.1,
@@ -71,8 +71,8 @@
 		"/_Console": "OK_Console",
 		"/showScale": 30.0,
 		"/showDegOffset": -24.0,
-		"/_RGBbase": "camera",
-		"PCLframeOut": "leddarVu0Points"
+		"/w_RGBBase": "camera",
+		"d_PCLFrameOut": "leddarVu0Points"
 	},
 	"leddarVu1": {
 		"class": "_LeddarVu",
@@ -95,7 +95,7 @@
 		"bOvershootManagement": true,
 		"oprMode": 1,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vRange": [
 			0.1,
@@ -105,8 +105,8 @@
 		"/Window": "OKview",
 		"/showScale": 30.0,
 		"/showDegOffset": -24.0,
-		"/_RGBbase": "camera",
-		"PCLframeOut": "leddarVu1Points"
+		"/w_RGBBase": "camera",
+		"d_PCLFrameOut": "leddarVu1Points"
 	},
 	"leddarVu2": {
 		"class": "_LeddarVu",
@@ -129,7 +129,7 @@
 		"bOvershootManagement": true,
 		"oprMode": 1,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vRange": [
 			0.1,
@@ -139,24 +139,24 @@
 		"/Window": "OKview",
 		"/showScale": 30.0,
 		"/showDegOffset": -24.0,
-		"/_RGBbase": "camera",
-		"PCLframeOut": "leddarVu2Points"
+		"/w_RGBBase": "camera",
+		"d_PCLFrameOut": "leddarVu2Points"
 	},
 	"cameraRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"/migration": "Format-only modules without a current implementation: Window. Their original class names and settings are preserved.",
 	"leddarVu0Points": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"leddarVu1Points": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	},
 	"leddarVu2Points": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	}
 }

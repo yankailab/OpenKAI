@@ -3,7 +3,7 @@
 
 #include "_APmav_follow.h"
 #include "../../../Utility/utilEvent.h"
-#include "../../../DataObject/PCLframe.h"
+#include "../../../DataObject/d_PCLFrame.h"
 
 namespace kai
 {
@@ -51,7 +51,7 @@ namespace kai
 		}
 
 	protected:
-		PCLframe *m_pPCLin = nullptr;
+		d_PCLFrame *m_pPCLin = nullptr;
 		Vector2f m_vDSrange = Vector2f::Zero();
 
 		vector<AP_LAND_TAG> m_vTags;

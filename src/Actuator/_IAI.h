@@ -9,12 +9,12 @@
 #define OpenKAI_src_Actuator__IAI_H_
 
 #include "../Protocol/_Modbus.h"
-#include "_ActuatorBase.h"
+#include "w_ActuatorBase.h"
 
 namespace kai
 {
 
-	class _IAI : public _ActuatorBase
+	class _IAI : public w_ActuatorBase
 	{
 	public:
 		_IAI();

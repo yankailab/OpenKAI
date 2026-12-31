@@ -19,7 +19,7 @@ namespace kai
 
 	bool _Uploader::loadConfig(void)
 	{
-		IF_F(!this->_FileBase::loadConfig());
+		IF_F(!this->w_FileBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "dir", m_dir);
@@ -40,7 +40,7 @@ namespace kai
 
 	bool _Uploader::saveConfig(bool bExport)
 	{
-		IF_F(!_FileBase::saveConfig(false));
+		IF_F(!w_FileBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["dir"] = m_dir;
@@ -62,7 +62,7 @@ namespace kai
 
 	bool _Uploader::check(void)
 	{
-		return this->_FileBase::check();
+		return this->w_FileBase::check();
 	}
 
 	void _Uploader::update(void)
@@ -204,7 +204,7 @@ namespace kai
 	void _Uploader::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_FileBase::console(pConsole);
+		this->w_FileBase::console(pConsole);
 		IF_(!check());
 
 		_Console *pC = (_Console *)pConsole;

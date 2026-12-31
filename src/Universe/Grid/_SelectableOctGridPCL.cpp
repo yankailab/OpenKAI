@@ -1,5 +1,5 @@
 #include "_SelectableOctGridPCL.h"
-#include "../../Protocol/_JSONbase.h"
+#include "../../Protocol/w_JSONBase.h"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -160,7 +160,7 @@ namespace kai
 
 	bool _SelectableOctGridPCL::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		IF_Le_F(j.contains("nMaxLines"), "Use nMaxCells for grid publication limits");
@@ -181,10 +181,10 @@ namespace kai
 
 	bool _SelectableOctGridPCL::link(InstanceMgr *pM)
 	{
-		IF_F(!_ModuleBase::link(pM));
+		IF_F(!w_ModuleBase::link(pM));
 		string name;
 		jKv(*m_pJ, "_OctreeGridPCL", name);
-		m_pOGpcl = dynamic_cast<_OctreeGridPCL *>(static_cast<BASE *>(pM->findModule(name)));
+		m_pOGpcl = dynamic_cast<_OctreeGridPCL *>(static_cast<Base *>(pM->findModule(name)));
 		IF_Le_F(!m_pOGpcl, "_OctreeGridPCL not found: " + name);
 		std::lock_guard<std::mutex> gridLock(m_pOGpcl->m_gridMutex);
 		std::lock_guard<std::mutex> cellsLock(m_cellsMutex);
@@ -195,7 +195,7 @@ namespace kai
 
 	bool _SelectableOctGridPCL::check(void)
 	{
-		return _ModuleBase::check() && m_pOGpcl && m_pOGpcl->check();
+		return w_ModuleBase::check() && m_pOGpcl && m_pOGpcl->check();
 	}
 
 	bool _SelectableOctGridPCL::start(void)
@@ -230,7 +230,7 @@ namespace kai
 
 	bool _SelectableOctGridPCL::saveConfigLocked(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 		IF_F(!m_pOGpcl->saveConfigLocked(false));
 
 		json &j = *m_pJ;
@@ -424,6 +424,6 @@ namespace kai
 		}
 		reply["bSuccess"] = error.empty();
 		if (!error.empty()) reply["error"] = error;
-		if (pJSONbase) static_cast<_JSONbase *>(pJSONbase)->sendJson(reply);
+		if (pJSONbase) static_cast<w_JSONBase *>(pJSONbase)->sendJson(reply);
 	}
 }

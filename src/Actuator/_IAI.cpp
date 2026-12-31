@@ -17,14 +17,14 @@ namespace kai
 
 	bool _IAI::loadConfig(void)
 	{
-		IF_F(!this->_ActuatorBase::loadConfig());
+		IF_F(!this->w_ActuatorBase::loadConfig());
 
 		return true;
 	}
 
 	bool _IAI::saveConfig(bool bExport)
 	{
-		IF_F(!_ActuatorBase::saveConfig(false));
+		IF_F(!w_ActuatorBase::saveConfig(false));
 
 		IF__(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -32,7 +32,7 @@ namespace kai
 
 	bool _IAI::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ActuatorBase::link(pM));
+		IF_F(!this->w_ActuatorBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
@@ -54,7 +54,7 @@ namespace kai
 		NULL_F(m_pMB);
 		IF_F(!m_pMB->bOpen());
 
-		return this->_ActuatorBase::check();
+		return this->w_ActuatorBase::check();
 	}
 
 	void _IAI::update(void)

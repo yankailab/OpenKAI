@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const labels = {
-  SN: 'Serial number', tOutMs: 'Frame timeout (ms)', bRGB: 'RGB stream', bDepth: 'Depth stream',
+  sn: 'Serial number', tOutMs: 'Frame timeout (ms)', bRGB: 'RGB stream', bDepth: 'Depth stream',
   bIR: 'Infrared stream', bIMU: 'Embedded IMU', bPCL: 'Depth point cloud', bPCLrgb: 'RGB point cloud',
   bAlign: 'Align depth to color', devFPS: 'RGB frame rate', devFPSd: 'Depth frame rate',
   accelFPS: 'Accelerometer rate (Hz)', gyroFPS: 'Gyroscope rate (Hz)',
@@ -147,7 +147,7 @@ export class RealSenseControls {
         input.placeholder = spec.type === 'size' ? '[width, height]' :
           spec.type === 'range' ? '[minimum, maximum]' :
           spec.type === 'array' ? '[values]' : spec.type === 'rect' ? '[x1, y1, x2, y2]' :
-          spec.type === 'object' ? '{}' : spec.key === 'SN' ? 'Any connected camera' :
+          spec.type === 'object' ? '{}' : spec.key === 'sn' ? 'Any connected camera' :
           spec.nullable ? 'Preserve camera setting' : '';
         if (input.tagName === 'TEXTAREA') input.rows = 3;
       }

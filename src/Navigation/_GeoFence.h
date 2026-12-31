@@ -1,18 +1,18 @@
 #ifndef OpenKAI_src_Navigation__GeoFence_H_
 #define OpenKAI_src_Navigation__GeoFence_H_
 
-#include "../Protocol/_JSONbase.h"
+#include "../Protocol/w_JSONBase.h"
 #include <mutex>
 
 namespace kai
 {
-	enum _GeoFence_TYPE
+	enum GeoFenceType
 	{
-		_GeoFence_circle = 0,
-		_GeoFence_polygon = 1,
+		GeoFenceCircle = 0,
+		GeoFencePolygon = 1,
 	};
 
-	struct _GeoFence_STATUS
+	struct GeoFenceStatus
 	{
 		bool bValid = false;
 		bool bCurrentBreach = false;
@@ -23,7 +23,7 @@ namespace kai
 		float turnDeg = 0; // shortest turn to reflectedHdgDeg, positive right, negative left
 	};
 
-	class _GeoFence : public _ModuleBase
+	class _GeoFence : public w_ModuleBase
 	{
 	public:
 		_GeoFence();
@@ -37,12 +37,12 @@ namespace kai
 
 		virtual bool saveConfig(bool bExport) override;
 
-		virtual _GeoFence_TYPE getType(void);
+		virtual GeoFenceType getType(void);
 		// Evaluates immediately; no fence worker tick is required before reading status.
 		void setPosHdg(const Vector2d& vP, float hdgDeg);	// lat lon
 		void setPolygon(const vector<vector<double> >& vvCoord);
 		bool bBreach(void); // current OR predicted breach; use getStatus().bTurnRequired for recovery
-		_GeoFence_STATUS getStatus(void); // coherent snapshot; check bValid before navigating
+		GeoFenceStatus getStatus(void); // coherent snapshot; check bValid before navigating
 		void getP(Vector2d* pP, Vector2d* pPnext);
 
 	private:
@@ -57,9 +57,9 @@ namespace kai
 		}
 
 	protected:
-		_GeoFence_TYPE m_type = _GeoFence_polygon;
+		GeoFenceType m_type = GeoFencePolygon;
 		std::mutex m_fenceMutex;
-		_GeoFence_STATUS m_status;
+		GeoFenceStatus m_status;
 
 		float m_estD = 1;
 		float m_hdg = 0;
@@ -67,7 +67,7 @@ namespace kai
 		Vector2d m_vPnext = Vector2d::Zero();	// vehicle estimated next position
 		vector<vector<double> > m_vPolygon;
 
-		_JSONbase* m_pJb = nullptr;
+		w_JSONBase* m_pJb = nullptr;
 	};
 
 }

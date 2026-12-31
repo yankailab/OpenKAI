@@ -110,7 +110,7 @@ namespace
 
 	void retainedPointFrameTest()
 	{
-		PCLframe points;
+		d_PCLFrame points;
 		assert(points.clear(4));
 		VIEWER_GEOMETRY_SOURCE source;
 		source.m_pPCLframein = &points;

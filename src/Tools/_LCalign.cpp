@@ -26,7 +26,7 @@ namespace kai
 
 	bool _LCalign::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv<int>(j, "vCsize", m_vCsize);
@@ -46,38 +46,38 @@ namespace kai
 
 	bool _LCalign::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 
 		string tfName;
 		jKv(*m_pJ, "_TransformRigid", tfName);
-		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "_TransformRigid not found: " + tfName);
 
 		const json &j = *m_pJ;
 		string n;
 
 		n = "";
-		jKv(j, "PCLframeOut", n);
-		m_pPCLout = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pPCLout, "PCLframeOut not found: " + n);
+		jKv(j, "d_PCLFrameOut", n);
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + n);
 
 		n = "";
-		jKv(j, "PCLframeIn", n);
-		m_pPCLin = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pPCLin, "PCLframeIn not found: " + n);
-		IF_Le_F(m_pPCLin == m_pPCLout, "PCLframeIn must differ from PCLframeOut");
+		jKv(j, "d_PCLFrameIn", n);
+		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pPCLin, "d_PCLFrameIn not found: " + n);
+		IF_Le_F(m_pPCLin == m_pPCLout, "d_PCLFrameIn must differ from d_PCLFrameOut");
 
 		n = "";
-		jKv(j, "RGBframeIn", n);
-		m_pRGBin = dynamic_cast<RGBframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!m_pRGBin, "RGBframeIn not found: " + n);
+		jKv(j, "d_RGBFrameIn", n);
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + n);
 
 		return true;
 	}
 
 	bool _LCalign::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["vCsize"] = {m_vCsize.x(), m_vCsize.y()};
@@ -99,7 +99,7 @@ namespace kai
 		NULL_F(m_pPCLin);
 		NULL_F(m_pRGBin);
 
-		return this->_ModuleBase::check();
+		return this->w_ModuleBase::check();
 	}
 
 	void _LCalign::clear(void)
@@ -282,7 +282,7 @@ namespace kai
 	void _LCalign::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
 		string msg;
@@ -291,7 +291,7 @@ namespace kai
 
 	void _LCalign::jsonCmd(const json &j, void *pJSONbase)
 	{
-		_JSONbase *pJb = (_JSONbase *)pJSONbase;
+		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
 
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));

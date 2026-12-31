@@ -196,7 +196,7 @@
             const parent = get(this.document, parentPath);
             if (!object(parent)) throw new Error("New instances need an object container.");
             const runtimeNames = new Set(parentPath.length ? [] : this.nodes().filter(node => !node.nested).map(node => node.name));
-            let key = name || (className === "InstanceMgr" ? "APP" : className.replace(/^_+/, "").replace(/^[A-Z]/, ch => ch.toLowerCase()));
+            let key = name || (className === "InstanceMgr" ? "APP" : className.replace(/^(?:[wd]_|_+)/, "").replace(/^[A-Z]/, ch => ch.toLowerCase()));
             if (!name) {
                 const base = key || "instance";
                 for (let n = 2; own(parent, key) || runtimeNames.has(key); n++) key = base + n;

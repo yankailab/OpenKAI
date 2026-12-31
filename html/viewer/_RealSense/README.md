@@ -19,7 +19,7 @@ and current values. SDK options are grouped by depth, color and motion sensor,
 plus each supported processing filter. An option appears once per sensor or
 filter: controls with the same SDK name on different sensors remain independent.
 Read-only device values are displayed but cannot be edited. Capture configuration
-uses the canonical keys `SN`, `devFPS` and `devFPSd`; SDK options appear only in
+uses the canonical keys `sn`, `devFPS` and `devFPSd`; SDK options appear only in
 their sensor or filter section.
 
 A field change immediately sends a `setConfig` patch. Device failures appear
@@ -30,7 +30,7 @@ written before capture starts remain editable;
 the backend records their writability before starting the pipeline.
 Accelerometer and gyroscope rates of **0** let the SDK choose a supported rate;
 the D455 configuration explicitly uses **250 Hz** acceleration and **200 Hz**
-gyroscope capture. IMU samples go to the `IMUstream` named by `IMUstreamOut` for
+gyroscope capture. IMU samples go to the `d_IMUStream` named by `d_IMUStreamOut` for
 consumers such as GLIM, independently of the browser preview.
 
 A blank optional field or **Preserve camera setting** stores `null`, which tells
@@ -61,7 +61,7 @@ The left panel follows the Orbbec viewer layout: rotating XYZ axes, roll/pitch/y
 and six ten-second plots for gyroscope (rad/s) and acceleration (m/s²). Connect
 the command connection, then click **Start IMU**. The preview uses the camera
 module selected under Camera controls and polls at up to 10 Hz. **Stop IMU** stops
-only the preview; it does not change embedded IMU capture or `IMUstreamOut`.
+only the preview; it does not change embedded IMU capture or `d_IMUStreamOut`.
 Disconnecting or changing the camera module stops and clears the preview.
 
 `bIMUpreview` defaults to `false` and skips backend preview fusion and snapshot

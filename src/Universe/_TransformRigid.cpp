@@ -6,7 +6,7 @@
  */
 
 #include "_TransformRigid.h"
-#include "../Protocol/_JSONbase.h"
+#include "../Protocol/w_JSONBase.h"
 
 namespace kai
 {
@@ -25,7 +25,7 @@ namespace kai
 
     bool _TransformRigid::loadConfig(void)
     {
-        IF_F(!this->_ModuleBase::loadConfig());
+        IF_F(!this->w_ModuleBase::loadConfig());
         const json &j = *m_pJ;
 
         jKv<double>(j, "vT", m_vT);
@@ -39,13 +39,13 @@ namespace kai
 
     bool _TransformRigid::link(InstanceMgr *pM)
     {
-        IF_F(!this->_ModuleBase::link(pM));
+        IF_F(!this->w_ModuleBase::link(pM));
 
         const json &j = *m_pJ;
 
         string nP;
         jKv(j, "_TransformRigidParent", nP);
-        _TransformRigid *pParent = dynamic_cast<_TransformRigid *>(static_cast<_ModuleBase *>(pM->findModule(nP)));
+        _TransformRigid *pParent = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(nP)));
         IF_Le_F(!nP.empty() && !pParent, "_TransformRigidParent not found: " + nP);
         if (pParent && !attachParent(pParent))
         {
@@ -56,7 +56,7 @@ namespace kai
         jKv(j, "_TransformRigidChildren", vN);
         for (const string &n : vN)
         {
-            _TransformRigid *pTf = dynamic_cast<_TransformRigid *>(static_cast<_ModuleBase *>(pM->findModule(n)));
+            _TransformRigid *pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
             IF_Le_F(!pTf, "_TransformRigid child not found: " + n);
             IF_F(!pTf->attachParent(this));
         }
@@ -105,7 +105,7 @@ namespace kai
 
     bool _TransformRigid::saveConfig(bool bExport)
     {
-        IF_F(!_ModuleBase::saveConfig(false));
+        IF_F(!w_ModuleBase::saveConfig(false));
 
         std::lock_guard<std::recursive_mutex> lock(m_mtxPose);
         json &j = *m_pJ;
@@ -118,7 +118,7 @@ namespace kai
 
     bool _TransformRigid::check(void)
     {
-        return this->_ModuleBase::check();
+        return this->w_ModuleBase::check();
     }
 
     void _TransformRigid::setTranslation(const Vector3d &vP)
@@ -279,7 +279,7 @@ namespace kai
     void _TransformRigid::console(void *pConsole)
     {
         NULL_(pConsole);
-        this->_ModuleBase::console(pConsole);
+        this->w_ModuleBase::console(pConsole);
 
         std::lock_guard<std::recursive_mutex> lock(m_mtxPose);
         _Console *pC = (_Console *)pConsole;
@@ -290,7 +290,7 @@ namespace kai
 
     void _TransformRigid::jsonCmd(const json &j, void *pJSONbase)
     {
-        auto *transport = static_cast<_JSONbase *>(pJSONbase);
+        auto *transport = static_cast<w_JSONBase *>(pJSONbase);
         if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string()) return;
         const string cmd = j["cmd"].get<string>();
         if (cmd != "getConfig" && cmd != "setConfig" && cmd != "saveConfig") return;

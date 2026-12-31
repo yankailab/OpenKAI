@@ -1,8 +1,8 @@
 #ifndef OpenKAI_src_Actuator__DDSM_H_
 #define OpenKAI_src_Actuator__DDSM_H_
 
-#include "../_ActuatorBase.h"
-#include "../../DataObject/BytePacketStream.h"
+#include "../w_ActuatorBase.h"
+#include "../../DataObject/d_BytePacketStream.h"
 #include "../../Utility/util.h"
 
 #define DDSM_CMD_NB 10
@@ -18,7 +18,7 @@ namespace kai
 		ddsm_pos = 0x03,
 	};
 
-	class _DDSM : public _ActuatorBase
+	class _DDSM : public w_ActuatorBase
 	{
 	public:
 		_DDSM();
@@ -60,9 +60,9 @@ namespace kai
 		}
 
 	protected:
-		_Thread *m_pTr = nullptr;
-		BytePacketStream *m_pBpStreamOut = nullptr;
-		BytePacketStream *m_pBpStreamIn = nullptr;
+		w_Thread *m_pTr = nullptr;
+		d_BytePacketStream *m_pBpStreamout = nullptr;
+		d_BytePacketStream *m_pBpStreamin = nullptr;
 		vector<uint8_t> m_rx;
 		uint64_t m_tLastPacket = 0;
 		uint64_t m_tFeedback = 0;

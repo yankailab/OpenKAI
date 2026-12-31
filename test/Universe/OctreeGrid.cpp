@@ -1,5 +1,5 @@
 #include "../../src/Universe/Grid/_SelectableOctGridPCL.h"
-#include "../../src/Protocol/_JSONbase.h"
+#include "../../src/Protocol/w_JSONBase.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -49,7 +49,7 @@ string idHex(const UUID128 &id)
 class BackendHarness : public _OctreeGridPCL
 {
 public:
-    void attach(PCLframe &frame) { m_vPointInputs.push_back({&frame, 0}); }
+    void attach(d_PCLFrame &frame) { m_vPointInputs.push_back({&frame, 0}); }
     void tick() { updateGrid(); }
 
     void ageCells(uint64_t stamp)
@@ -76,7 +76,7 @@ struct Fixture
     JsonCfg config;
     BackendHarness backend;
     GridHarness grid;
-    PCLframe input;
+    d_PCLFrame input;
     string configPath;
 
     explicit Fixture(json settings, bool persist = false)
@@ -129,7 +129,7 @@ struct Fixture
     }
 };
 
-class GridReplyTransport : public _JSONbase
+class GridReplyTransport : public w_JSONBase
 {
 public:
     vector<json> replies;
@@ -882,10 +882,10 @@ void testRuntimeWithoutEditor()
     config["editor"]["bON"] = false;
     config["viewer"] = {{"class", "_WebSelectableOctGrid"}, {"bON", false}};
     config["commands"] = {{"class", "_JSONcmd"}, {"bON", false}};
-    config["points"] = {{"type", "dataObject"}, {"class", "PCLframe"}};
+    config["points"] = {{"type", "dataObject"}, {"class", "d_PCLFrame"}};
     config["grid"]["bON"] = true;
-    config["grid"]["vPCLframesIn"] = {"points"};
-    config["grid"]["thread"]["FPS"] = 100;
+    config["grid"]["d_PCLFrameVectorIn"] = {"points"};
+    config["grid"]["thread"]["fps"] = 100;
     assert(launch.saveToFile());
 
     InstanceMgr instances;
@@ -893,7 +893,7 @@ void testRuntimeWithoutEditor()
     assert(!instances.findModule("editor") && !instances.findModule("viewer") && !instances.findModule("commands"));
     assert(instances.initAll() && instances.linkAll());
     auto *backend = static_cast<_OctreeGridPCL *>(instances.findModule("grid"));
-    auto *points = static_cast<PCLframe *>(instances.findDataObject("points"));
+    auto *points = static_cast<d_PCLFrame *>(instances.findDataObject("points"));
     assert(backend && points && backend->getSelectedCells().size() == 1);
     assert(sameID(backend->getSelectedCells().front(), selected));
     assert(!backend->bSelectedOccupied(0));

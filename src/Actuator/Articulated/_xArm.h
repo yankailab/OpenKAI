@@ -1,14 +1,14 @@
 #ifndef OpenKAI_src_Actuator_Articulated__xArm_H_
 #define OpenKAI_src_Actuator_Articulated__xArm_H_
 
-#include "../_ActuatorBase.h"
+#include "../w_ActuatorBase.h"
 
 class XArmAPI;
 
 namespace kai
 {
 
-	class _xArm : public _ActuatorBase
+	class _xArm : public w_ActuatorBase
 	{
 	public:
 		_xArm();

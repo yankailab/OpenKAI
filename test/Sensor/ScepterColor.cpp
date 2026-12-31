@@ -1,5 +1,5 @@
 #include "../../src/Vision/RGBD/_Scepter.h"
-#include "../../src/Protocol/_JSONbase.h"
+#include "../../src/Protocol/w_JSONBase.h"
 #include <cassert>
 #include <chrono>
 #include <condition_variable>
@@ -11,7 +11,7 @@ namespace kai
 {
 	struct ScepterColorTestAccess
 	{
-		static void attach(_Scepter &driver, PCLframe &cloud)
+		static void attach(_Scepter &driver, d_PCLFrame &cloud)
 		{
 			driver.m_scDevHandle = reinterpret_cast<ScDeviceHandle>(1);
 			driver.m_bOpened = true;
@@ -109,7 +109,7 @@ namespace
 		bool blockFollowing = false, nextEntered = false, nextReleased = false;
 	} blockedCapture;
 
-	class ReplyTransport : public _JSONbase
+	class ReplyTransport : public w_JSONBase
 	{
 	public:
 		bool sendJson(const json &value) override { reply = value; return true; }
@@ -118,7 +118,7 @@ namespace
 
 	struct Fixture
 	{
-		PCLframe cloud;
+		d_PCLFrame cloud;
 		_Scepter driver;
 		Fixture() { sdk = {}; Access::attach(driver, cloud); }
 		std::vector<GEOMETRY_POINT> publish()
@@ -386,8 +386,8 @@ namespace
 	void configuration()
 	{
 		JsonCfg cfg;
-		cfg.setJson({{"camera", {{"class", "_Scepter"}, {"thread", {{"FPS", 10}}},
-			{"threadPP", {{"FPS", 10}}}, {"pclColorMaxAgeMs", 275}}}});
+		cfg.setJson({{"camera", {{"class", "_Scepter"}, {"thread", {{"fps", 10}}},
+			{"threadPP", {{"fps", 10}}}, {"pclColorMaxAgeMs", 275}}}});
 		json &settings = (*cfg.getJson())["camera"];
 		_Scepter driver;
 		driver.setName("camera");

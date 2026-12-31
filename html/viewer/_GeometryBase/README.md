@@ -16,7 +16,7 @@ installs the web viewers and their shared assets.
 "viewer": {
   "class": "_WebGeometry",
   "bON": true,
-  "thread": { "FPS": 30 },
+  "thread": { "fps": 30 },
   "host": "0.0.0.0",
   "port": 8080,
   "nPbuf": 400000,
@@ -25,14 +25,14 @@ installs the web viewers and their shared assets.
   "bAutoBound": true,
   "bShowGrid": true,
   "vGeometry": [
-    { "PCLframeIn": "points", "nP": 400000, "nL": 0, "matPointSize": 2 },
-    { "LineFrameIn": "lines", "nP": 0, "nL": 10000 }
+    { "d_PCLFrameIn": "points", "nP": 400000, "nL": 0, "matPointSize": 2 },
+    { "d_LineFrameIn": "lines", "nP": 0, "nL": 10000 }
   ]
 }
 ```
 
-`vGeometry` resolves independent `PCLframe` and `LineFrame` DataObjects through
-`PCLframeIn` and `LineFrameIn`. Declare
+`vGeometry` resolves independent `d_PCLFrame` and `d_LineFrame` DataObjects through
+`d_PCLFrameIn` and `d_LineFrameIn`. Declare
 those streams in the launch configuration and connect producers to the same
 names. A source entry may contain either or both stream types; `name` optionally
 sets its display label. Per-source `nP` and `nL` are capped by `nPbuf` and

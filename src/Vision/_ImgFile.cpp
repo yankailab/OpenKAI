@@ -20,7 +20,7 @@ namespace kai
 
 	bool _ImgFile::loadConfig(void)
 	{
-		IF_F(!_RGBbase::loadConfig());
+		IF_F(!w_RGBBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "file", m_file);
@@ -30,7 +30,7 @@ namespace kai
 
 	bool _ImgFile::saveConfig(bool bExport)
 	{
-		IF_F(!_RGBbase::saveConfig(false));
+		IF_F(!w_RGBBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["file"] = m_file;

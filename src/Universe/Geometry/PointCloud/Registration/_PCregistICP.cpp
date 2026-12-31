@@ -22,7 +22,7 @@ namespace kai
 
     bool _PCregistICP::loadConfig(void)
     {
-        IF_F(!this->_ModuleBase::loadConfig());
+        IF_F(!this->w_ModuleBase::loadConfig());
         const json &j = *m_pJ;
 
         jKv(j, "est", (int &)m_est);
@@ -33,7 +33,7 @@ namespace kai
 
     bool _PCregistICP::saveConfig(bool bExport)
     {
-        IF_F(!_ModuleBase::saveConfig(false));
+        IF_F(!w_ModuleBase::saveConfig(false));
 
         json &j = *m_pJ;
         j["est"] = static_cast<int>(m_est);
@@ -45,19 +45,19 @@ namespace kai
 
     bool _PCregistICP::link(InstanceMgr *pM)
     {
-        IF_F(!this->_ModuleBase::link(pM));
+        IF_F(!this->w_ModuleBase::link(pM));
         const json &j = *m_pJ;
 
         string n;
 
         n = "";
-        jKv(j, "PCLframeSrcIn", n);
-        m_pSrcin = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
+        jKv(j, "d_PCLFrameSourceIn", n);
+        m_pSrcin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
         IF_Le_F(!m_pSrcin, n + ": not found");
 
         n = "";
-        jKv(j, "PCLframeTgtIn", n);
-        m_pTgtin = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
+        jKv(j, "d_PCLFrameTargetIn", n);
+        m_pTgtin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
         IF_Le_F(!m_pTgtin, n + ": not found");
 
         n = "";
@@ -80,7 +80,7 @@ namespace kai
         NULL_F(m_pTgtin);
         NULL_F(m_pTf);
 
-        return _ModuleBase::check();
+        return w_ModuleBase::check();
     }
 
     void _PCregistICP::update(void)
@@ -138,7 +138,7 @@ namespace kai
     void _PCregistICP::console(void *pConsole)
     {
         NULL_(pConsole);
-        this->_ModuleBase::console(pConsole);
+        this->w_ModuleBase::console(pConsole);
         ((_Console *)pConsole)->addMsg("Fitness = " + f2str((float)m_RR.fitness_) + ", Inliner_rmse = " + f2str((float)m_RR.inlier_rmse_));
     }
 

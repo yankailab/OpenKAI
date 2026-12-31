@@ -1,9 +1,9 @@
 #ifndef OpenKAI_src_Protocol__USR_CANET_H_
 #define OpenKAI_src_Protocol__USR_CANET_H_
 
-#include "../Base/_ModuleBase.h"
-#include "../DataObject/BytePacketStream.h"
-#include "../DataObject/CANframeStream.h"
+#include "../Base/w_ModuleBase.h"
+#include "../DataObject/d_BytePacketStream.h"
+#include "../DataObject/d_CANFrameStream.h"
 #include <atomic>
 
 #define CANET_BUF_N 13
@@ -11,7 +11,7 @@
 namespace kai
 {
 
-	class _USR_CANET : public _ModuleBase
+	class _USR_CANET : public w_ModuleBase
 	{
 	public:
 		_USR_CANET();
@@ -39,7 +39,7 @@ namespace kai
 		virtual bool readFrame(void);
 
 	protected:
-		_Thread *getThread(const string &name) override;
+		w_Thread *getThread(const string &name) override;
 
 	private:
 		void updateW(void);
@@ -57,15 +57,15 @@ namespace kai
 		}
 
 	protected:
-		_Thread *m_pTr = nullptr;
-		CANframeStream *m_pCANframeIn = nullptr;
+		w_Thread *m_pTr = nullptr;
+		d_CANFrameStream *m_pCANframein = nullptr;
 		uint64_t m_tLastCANframeIn = 0;
-		CANframeStream *m_pCANframeOut = nullptr;
+		d_CANFrameStream *m_pCANframeout = nullptr;
 		uint64_t m_tLastCANframeOut = 0;
 
-		BytePacketStream *m_pBpStreamIn = nullptr;
+		d_BytePacketStream *m_pBpStreamin = nullptr;
 		uint64_t m_tLastBpStreamIn = 0;
-		BytePacketStream *m_pBpStreamOut = nullptr;
+		d_BytePacketStream *m_pBpStreamout = nullptr;
 		vector<uint8_t> m_vFrameBytes;
 		uint64_t m_readConnectionGeneration = 0;
 		std::atomic<uint64_t> m_nFrameRecv{0};

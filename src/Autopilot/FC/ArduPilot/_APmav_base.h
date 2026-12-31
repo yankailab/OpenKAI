@@ -1,8 +1,8 @@
 #ifndef OpenKAI_src_Autopilot_FC_ArduPilot__APmav_base_H_
 #define OpenKAI_src_Autopilot_FC_ArduPilot__APmav_base_H_
 
-#include "../../../DataObject/MavlinkStream.h"
-#include "../../_AutopilotBase.h"
+#include "../../../DataObject/d_MavlinkStream.h"
+#include "../../w_AutopilotBase.h"
 
 namespace kai
 {
@@ -26,7 +26,7 @@ namespace kai
 		}
 	};
 
-	class _APmav_base : public _AutopilotBase
+	class _APmav_base : public w_AutopilotBase
 	{
 	public:
 		_APmav_base();
@@ -48,7 +48,7 @@ namespace kai
 		virtual int32_t getCustomMode(void);
 
 		// Mavlink
-		virtual MavlinkStream *getMavlinkStream(void);
+		virtual d_MavlinkStream *getMavlinkStream(void);
 		virtual int getMyType(void);
 		virtual uint8_t getMySysID(void);
 		virtual uint8_t getMyComID(void);
@@ -79,7 +79,7 @@ namespace kai
 		}
 
 	protected:
-		MavlinkStream *m_pMavStream = nullptr;
+		d_MavlinkStream *m_pMavStreamin = nullptr;
 
 		int m_myType = MAV_TYPE_GCS;
 		uint8_t m_mySysID = 255;

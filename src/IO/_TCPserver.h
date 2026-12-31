@@ -8,8 +8,8 @@
 #ifndef OpenKAI_src_IO__TCPserver_H_
 #define OpenKAI_src_IO__TCPserver_H_
 
-#include "../Base/_ModuleBase.h"
-#include "../IO/_IObase.h"
+#include "../Base/w_ModuleBase.h"
+#include "../IO/w_IOBase.h"
 #include "_TCPclient.h"
 
 #define N_LISTEN 1
@@ -18,7 +18,7 @@
 namespace kai
 {
 
-	class _TCPserver : public _ModuleBase
+	class _TCPserver : public w_ModuleBase
 	{
 	public:
 		_TCPserver();

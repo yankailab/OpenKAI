@@ -5,13 +5,13 @@ namespace kai
     d_RadarObjStream::d_RadarObjStream() { clear(); }
     bool d_RadarObjStream::loadConfig()
     {
-        if (!DataObjStream::loadConfig()) return false;
+        if (!d_DataObjStream::loadConfig()) return false;
         jKv(*m_pJ, "nBuf", m_nBuf);
         return clear(m_nBuf);
     }
     bool d_RadarObjStream::saveConfig(bool bExport)
     {
-        if (!DataObjStream::saveConfig(false)) return false;
+        if (!d_DataObjStream::saveConfig(false)) return false;
         { std::shared_lock lock(m_sMutex); (*m_pJ)["nBuf"] = m_nBuf; }
         return !bExport || m_pJcfg->saveToFile();
     }
@@ -40,7 +40,7 @@ namespace kai
     }
     RADAR_SCAN d_RadarObjStream::latest()
     {
-        // DataObjStream's mutex is shared by snapshot and history operations.
+        // d_DataObjStream's mutex is shared by snapshot and history operations.
         std::shared_lock lock(m_sMutex);
         return m_latest;
     }

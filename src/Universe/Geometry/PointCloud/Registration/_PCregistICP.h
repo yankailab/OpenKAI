@@ -9,7 +9,7 @@
 #define OpenKAI_src_Universe_Geometry_PointCloud_PCregistICP_H_
 
 #include "../Pipeline/_PCtransform.h"
-#include "../../../../DataObject/PCLframe.h"
+#include "../../../../DataObject/d_PCLFrame.h"
 using namespace open3d::pipelines::registration;
 
 namespace kai
@@ -21,7 +21,7 @@ namespace kai
 		icp_p2plane = 1,
 	};
 
-	class _PCregistICP : public _ModuleBase
+	class _PCregistICP : public w_ModuleBase
 	{
 	public:
 		_PCregistICP();
@@ -46,8 +46,8 @@ namespace kai
 	protected:
 		float m_thr = 0.02; // ICP threshold
 		PCREGIST_ICP_EST m_est = icp_p2point;
-		PCLframe *m_pSrcin = NULL;
-		PCLframe *m_pTgtin = NULL;
+		d_PCLFrame *m_pSrcin = NULL;
+		d_PCLFrame *m_pTgtin = NULL;
 		RegistrationResult m_RR;
 		_PCtransform *m_pTf = NULL;
 		double m_lastFit = 0.0;

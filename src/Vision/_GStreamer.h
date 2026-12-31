@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Vision__GStreamer_H_
 #define OpenKAI_src_Vision__GStreamer_H_
 
-#include "_RGBbase.h"
+#include "w_RGBBase.h"
 
 namespace kai
 {
 
-	class _GStreamer : public _RGBbase
+	class _GStreamer : public w_RGBBase
 	{
 	public:
 		_GStreamer();

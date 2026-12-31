@@ -2,7 +2,7 @@
 #define OpenKAI_src_UI_Viewer_Web_WebGLIMProtocol_H_
 
 #include "../../../Net/HttpServer.h"
-#include "../../../DataObject/PCLmap.h"
+#include "../../../DataObject/d_PCLMap.h"
 #include <cstdint>
 #include <memory>
 
@@ -31,7 +31,7 @@ namespace kai
 			~Stream();
 			HttpServer::Upgrade upgradeHandler();
 			// Retain the complete copied map for reconnects and slow clients.
-			void publish(std::vector<PCLmap::Submap> submaps, uint64_t session, uint64_t timestamp);
+			void publish(std::vector<d_PCLMap::Submap> submaps, uint64_t session, uint64_t timestamp);
 			size_t nClient() const;
 			// Stop producer and HttpServer before calling stop().
 			void stop();

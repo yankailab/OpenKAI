@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"pcFile",
@@ -21,12 +21,12 @@
 		"bON": true,
 		"bLog": true,
 		"thread": {
-			"FPS": 1
+			"fps": 1
 		},
 		"vfName": [
 			"data/PointCloud/StanfordBunny/bun000.ply"
 		],
-		"PCLframeOut": "pcFilePoints"
+		"d_PCLFrameOut": "pcFilePoints"
 	},
 	"octGridPCL": {
 		"class": "_OctreeGridPCL",
@@ -35,7 +35,7 @@
 		"bON": true,
 		"bLog": true,
 		"thread": {
-			"FPS": 5
+			"fps": 5
 		},
 		"vRootCellSize": [
 			1.0,
@@ -45,7 +45,7 @@
 		"nMaxLevel": 4,
 		"dTexpireCell": 0,
 		"dTexpirePCL": 0,
-		"vPCLframesIn": [
+		"d_PCLFrameVectorIn": [
 			"pcFilePoints"
 		],
 		"vSelectedCells": []
@@ -56,7 +56,7 @@
 		"_OctreeGridPCL": "octGridPCL",
 		"bLog": true,
 		"thread": {
-			"FPS": 5
+			"fps": 5
 		},
 		"vColCellOcc": [
 			1,
@@ -69,10 +69,10 @@
 	"viewer": {
 		"class": "_ImGUIselectableOctGrid",
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadUI": {
-			"FPS": 60
+			"fps": 60
 		},
 		"vWinSize": [
 			1280,
@@ -102,7 +102,7 @@
 		],
 		"vGeometry": [
 			{
-				"PCLframeIn": "pcFilePoints"
+				"d_PCLFrameIn": "pcFilePoints"
 			}
 		],
 		"vSelectableOctGrid": [
@@ -113,6 +113,6 @@
 	},
 	"pcFilePoints": {
 		"type": "dataObject",
-		"class": "PCLframe"
+		"class": "d_PCLFrame"
 	}
 }

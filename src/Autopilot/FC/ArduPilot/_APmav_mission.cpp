@@ -14,7 +14,7 @@ namespace kai
 
 	bool _APmav_mission::loadConfig(void)
 	{
-		IF_F(!this->_ModuleBase::loadConfig());
+		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "tOutSec", m_tOutSec);
@@ -24,7 +24,7 @@ namespace kai
 
 	bool _APmav_mission::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["tOutSec"] = m_tOutSec;
@@ -35,7 +35,7 @@ namespace kai
 
 	bool _APmav_mission::link(InstanceMgr *pM)
 	{
-		IF_F(!this->_ModuleBase::link(pM));
+		IF_F(!this->w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n = "";
@@ -50,7 +50,7 @@ namespace kai
 	{
 		IF_F(!check());
 		NULL_F(m_pT);
-		m_pMavStream = m_pAP->getMavlinkStream();
+		m_pMavStreamin = m_pAP->getMavlinkStream();
 		return m_pT->startThread(getUpdate, this);
 	}
 
@@ -64,12 +64,12 @@ namespace kai
 
 	void _APmav_mission::clearMavlinkCallbacks(void)
 	{
-		NULL_(m_pMavStream);
+		NULL_(m_pMavStreamin);
 
-		m_pMavStream->get<MavMissionRequestInt>()->clearCbRecv(sCbMavRecvMissionRequestInt, this);
-		m_pMavStream->get<MavMissionAck>()->clearCbRecv(sCbMavRecvMissionAck, this);
-		m_pMavStream->get<MavMissionCount>()->clearCbRecv(sCbMavRecvMissionCount, this);
-		m_pMavStream->get<MavMissionItemInt>()->clearCbRecv(sCbMavRecvMissionItemInt, this);
+		m_pMavStreamin->get<MavMissionRequestInt>()->clearCbRecv(sCbMavRecvMissionRequestInt, this);
+		m_pMavStreamin->get<MavMissionAck>()->clearCbRecv(sCbMavRecvMissionAck, this);
+		m_pMavStreamin->get<MavMissionCount>()->clearCbRecv(sCbMavRecvMissionCount, this);
+		m_pMavStreamin->get<MavMissionItemInt>()->clearCbRecv(sCbMavRecvMissionItemInt, this);
 	}
 
 	bool _APmav_mission::check(void)
@@ -77,7 +77,7 @@ namespace kai
 		NULL_F(m_pAP);
 		NULL_F(m_pAP->getMavlinkStream());
 
-		return this->_ModuleBase::check();
+		return this->w_ModuleBase::check();
 	}
 
 	void _APmav_mission::update(void)
@@ -95,7 +95,7 @@ namespace kai
 	{
 		IF_(!check());
 
-		MavlinkStream *pMav = m_pMavStream;
+		d_MavlinkStream *pMavin = m_pMavStreamin;
 
 		if (m_mState == apMission_none)
 		{
@@ -111,8 +111,8 @@ namespace kai
 			m_tOut.reStart(getTns());
 
 			m_mState = apMission_UL_missionRequestInt;
-			pMav->get<MavMissionRequestInt>()->addCbRecv(sCbMavRecvMissionRequestInt, this);
-			pMav->get<MavMissionAck>()->addCbRecv(sCbMavRecvMissionAck, this);
+			pMavin->get<MavMissionRequestInt>()->addCbRecv(sCbMavRecvMissionRequestInt, this);
+			pMavin->get<MavMissionAck>()->addCbRecv(sCbMavRecvMissionAck, this);
 
 			sendMissionCount();
 		}
@@ -133,7 +133,7 @@ namespace kai
 			m_tOut.setTout(m_tOutSec * NSEC_SEC);
 			m_tOut.reStart(getTns());
 
-			pMav->get<MavMissionCount>()->addCbRecv(sCbMavRecvMissionCount, this);
+			pMavin->get<MavMissionCount>()->addCbRecv(sCbMavRecvMissionCount, this);
 			m_mState = apMission_DL_missionCount;
 		}
 
@@ -236,7 +236,7 @@ namespace kai
 		m_nMissionDL = pM->get().count;
 		m_iMissionDL = 0;
 
-		m_pMavStream->get<MavMissionItemInt>()->addCbRecv(sCbMavRecvMissionItemInt, this);
+		m_pMavStreamin->get<MavMissionItemInt>()->addCbRecv(sCbMavRecvMissionItemInt, this);
 		m_mState = apMission_DL_missionRequestInt;
 		m_tOut.reStart(getTns());
 	}
@@ -325,7 +325,7 @@ namespace kai
 	void _APmav_mission::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		this->_ModuleBase::console(pConsole);
+		this->w_ModuleBase::console(pConsole);
 
 		_Console *pC = (_Console *)pConsole;
 		pC->addMsg("mState = " + i2str(m_mState), 1);

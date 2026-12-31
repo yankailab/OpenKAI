@@ -38,7 +38,7 @@ The catalog scans repository C++ headers and sources, excluding `src/Dependencie
   "name": "_Crop",
   "category": "Vision/Pipeline",
   "source": "src/Vision/Pipeline/_Crop.h:16",
-  "baseClasses": ["_RGBbase"],
+  "baseClasses": ["w_RGBBase"],
   "creatable": true,
   "instanceKind": "module",
   "buildConditions": [["ifdef WITH_VISION", "ifdef USE_OPENCV"]],
@@ -52,7 +52,7 @@ The catalog scans repository C++ headers and sources, excluding `src/Dependencie
 
 The example shows the record shape; generated records contain the actual parameters and dependencies. `source` references a declaration, usually `repository/path:line`. Audited adapters may use `repository/path:method`. `declarations`, when present, preserves duplicate declaration locations.
 
-`baseClasses` lists direct C++ base types. Parameters, dependencies, and container shapes are **already flattened** through inheritance, with a derived path replacing the inherited path. Consumers should not merge inherited field arrays again. Embedded `_Thread` and `StateBase` configuration is flattened at its actual JSON path. Fields retain `declaredIn`, and embedded fields also carry `embeddedClass`.
+`baseClasses` lists direct C++ base types. Parameters, dependencies, and container shapes are **already flattened** through inheritance, with a derived path replacing the inherited path. Consumers should not merge inherited field arrays again. Embedded `w_Thread` and `StateBase` configuration is flattened at its actual JSON path. Fields retain `declaredIn`, and embedded fields also carry `embeddedClass`.
 
 `creatable` means the class is registered by `ADD_MODULE` in `Modules::createInstance` or `ADD_DATA_STREAM` in `DataObjects::createInstance`. `instanceKind` identifies the registered factory (`module` or `dataObject`). DataObjects inherit `type: "dataObject"` in their generated defaults so new editor nodes select the stream factory. The editor reports a class whose configured `type` selects the wrong factory. Helper classes, base classes, and templates remain discoverable but cannot be instantiated by the current launch factory. `InstanceMgr` is the special application block, not a normal factory module. `buildConditions` records alternative preprocessor stacks at factory registration; it does **not** say that a user's binary enabled those features. A class can be creatable in the catalog and unavailable in a particular build.
 
@@ -60,12 +60,12 @@ The example shows the record shape; generated records contain the actual paramet
 
 ```json
 {
-  "path": ["thread", "FPS"],
+  "path": ["thread", "fps"],
   "type": "number",
   "default": 30,
-  "declaredIn": "_Thread",
-  "embeddedClass": "_Thread",
-  "source": "src/Base/_Thread.cpp:60"
+  "declaredIn": "w_Thread",
+  "embeddedClass": "w_Thread",
+  "source": "src/Base/w_Thread.cpp:60"
 }
 ```
 
@@ -74,7 +74,7 @@ The example shows the record shape; generated records contain the actual paramet
 | Path | Configuration value |
 | --- | --- |
 | `["deviceID"]` | `instance.deviceID` |
-| `["thread", "FPS"]` | `instance.thread.FPS` |
+| `["thread", "fps"]` | `instance.thread.FPS` |
 | `["vGeometry", "*", "matPointSize"]` | A material value in every `vGeometry` array entry. |
 | `["motors", "*", "kSpd"]` | A value in each named `motors` object entry. |
 | `["states", "*", "next"]` | The next-state name in each embedded state. |
@@ -100,8 +100,8 @@ Absence of a default does not mean a field is required. Avoid filling every unkn
 
 ```json
 {
-  "path": ["RGBframeIn"],
-  "targetClass": "RGBframe",
+  "path": ["d_RGBFrameIn"],
+  "targetClass": "d_RGBFrame",
   "targetKind": "dataObject",
   "multiple": false,
   "required": true,
@@ -111,22 +111,22 @@ Absence of a default does not mean a field is required. Avoid filling every unkn
 }
 ```
 
-A dependency means the owning instance looks up a module or DataObject by name. It is stored as the ordinary instance-name string in the exported config. The graph draws an arrow from the provider to the dependent instance that retains its pointer (provider port to dependency socket). Compatible providers include `targetClass` and derived classes according to the catalog's inheritance tree. `targetKind` records which runtime lookup is used: `module` for `findModule`, `dataObject` for `findDataObject`. Providers must also select the correct factory through their `type` setting (omitted means `module`). A generic `BASE` module dependency cannot use a DataObject, even though both share that C++ base. Older catalogs without kind metadata retain class-only compatibility.
+A dependency means the owning instance looks up a module or DataObject by name. It is stored as the ordinary instance-name string in the exported config. The graph draws an arrow from the provider to the dependent instance that retains its pointer (provider port to dependency socket). Compatible providers include `targetClass` and derived classes according to the catalog's inheritance tree. `targetKind` records which runtime lookup is used: `module` for `findModule`, `dataObject` for `findDataObject`. Providers must also select the correct factory through their `type` setting (omitted means `module`). A generic `Base` module dependency cannot use a DataObject, even though both share that C++ base. Older catalogs without kind metadata retain class-only compatibility.
 
 `multiple: true` means the value at `path` is an array of instance-name strings, such as `_Console.vBASE`. A path containing a wildcard represents repeated fields; `multiple` still describes **each terminal value**, not the container:
 
 ```json
 {
-  "path": ["vGeometry", "*", "PCLframeIn"],
-  "targetClass": "PCLframe",
+  "path": ["vGeometry", "*", "d_PCLFrameIn"],
+  "targetClass": "d_PCLFrame",
   "multiple": false,
   "containers": [{"path": ["vGeometry"], "type": "array"}]
 }
 ```
 
-The resulting launch value is `"vGeometry": [{"PCLframeIn": "cloud"}]`. `_ApDrive.motors` uses an object map instead, for example `"motors": {"left": {"_ActuatorBase": "motor"}}`.
+The resulting launch value is `"vGeometry": [{"d_PCLFrameIn": "cloud"}]`. `_ApDrive.motors` uses an object map instead, for example `"motors": {"left": {"w_ActuatorBase": "motor"}}`.
 
-`required: true` is emitted only for a clear, immediate unconditional scalar-link failure check. A guard that fails only when a supplied name cannot be resolved does not make an omitted connection required. Its absence does not guarantee an optional link; conditional validation and hardware state remain in C++. Thread scheduling references describe the source as written; the editor cannot make an embedded `_Thread` factory-creatable.
+`required: true` is emitted only for a clear, immediate unconditional scalar-link failure check. A guard that fails only when a supplied name cannot be resolved does not make an omitted connection required. Its absence does not guarantee an optional link; conditional validation and hardware state remain in C++. Thread scheduling references describe the source as written; the editor cannot make an embedded `w_Thread` factory-creatable.
 
 ## Extraction and audit boundaries
 

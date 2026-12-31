@@ -19,7 +19,7 @@ namespace kai
 
 	bool _PCsend::loadConfig(void)
 	{
-		IF_F(!_ModuleBase::loadConfig());
+		IF_F(!w_ModuleBase::loadConfig());
 		jKv(*m_pJ, "tInt", m_tInt);
 		jKv(*m_pJ, "nB", m_nB);
 		IF_Le_F(m_nB < int(pcstream::headerBytes + pcstream::pointBytes) ||
@@ -30,7 +30,7 @@ namespace kai
 
 	bool _PCsend::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 		(*m_pJ)["tInt"] = m_tInt;
 		(*m_pJ)["nB"] = m_nB;
 		IF__(!bExport, true);
@@ -39,22 +39,22 @@ namespace kai
 
 	bool _PCsend::link(InstanceMgr *pM)
 	{
-		IF_F(!_ModuleBase::link(pM));
+		IF_F(!w_ModuleBase::link(pM));
 
 		string tfName;
 		jKv(*m_pJ, "_TransformRigid", tfName);
-		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "_TransformRigid not found: " + tfName);
 
 		string name;
-		jKv(*m_pJ, "BytePacketStreamOut", name);
-		m_pBpStreamOut = dynamic_cast<BytePacketStream *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-		IF_Le_F(!m_pBpStreamOut, "BytePacketStreamOut not found: " + name);
+		jKv(*m_pJ, "d_BytePacketStreamOut", name);
+		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + name);
 
 		name.clear();
-		jKv(*m_pJ, "PCLframeIn", name);
-		m_pPCLin = dynamic_cast<PCLframe *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-		IF_Le_F(!m_pPCLin, "PCLframeIn not found: " + name);
+		jKv(*m_pJ, "d_PCLFrameIn", name);
+		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		IF_Le_F(!m_pPCLin, "d_PCLFrameIn not found: " + name);
 		m_tInput = 0;
 		return true;
 	}
@@ -67,7 +67,7 @@ namespace kai
 
 	bool _PCsend::check(void)
 	{
-		return m_pBpStreamOut && m_pPCLin && !m_vPacket.empty() && _ModuleBase::check();
+		return m_pBpStreamout && m_pPCLin && !m_vPacket.empty() && w_ModuleBase::check();
 	}
 
 	void _PCsend::update(void)
@@ -121,7 +121,7 @@ namespace kai
 				pcstream::packUint(pPoint + 24, point.m_tStamp, 8);
 			}
 
-			m_pBpStreamOut->add({{vector<uint8_t>(pBytes, pBytes + bytes), getTns()}});
+			m_pBpStreamout->add({{vector<uint8_t>(pBytes, pBytes + bytes), getTns()}});
 			first += count;
 		}
 		while (first < m_vPoints.size() && m_pT->bRun());

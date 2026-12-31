@@ -1,6 +1,6 @@
 #ifdef OPENKAI_AFM711_TEST
 #include "../../src/Sensor/Radar/Nanoradar/w_AFM711.h"
-#include "../../src/Protocol/_JSONbase.h"
+#include "../../src/Protocol/w_JSONBase.h"
 #include <cassert>
 #include <iostream>
 #include <thread>
@@ -9,7 +9,7 @@ namespace kai
 {
     struct AFM711TestAccess
     {
-        static void attach(w_AFM711 &d, CANframeStream &rx, CANframeStream &tx, d_RadarObjStream &out)
+        static void attach(w_AFM711 &d, d_CANFrameStream &rx, d_CANFrameStream &tx, d_RadarObjStream &out)
         { d.m_pCANin = &rx; d.m_pCANout = &tx; d.m_pRadarout = &out; }
         static void receive(w_AFM711 &d, const CAN_FRAME &f) { d.receive(f); }
         static void tick(w_AFM711 &d, uint64_t t) { d.service(t); }
@@ -30,13 +30,13 @@ namespace
     }
     struct Harness
     {
-        CANframeStream rx, tx;
+        d_CANFrameStream rx, tx;
         d_RadarObjStream objects;
         JsonCfg cfg;
         w_AFM711 driver;
         Harness()
         {
-            cfg.setJson({{"class", "w_AFM711"}, {"thread", {{"FPS", 200}}}});
+            cfg.setJson({{"class", "w_AFM711"}, {"thread", {{"fps", 200}}}});
             driver.setName("radar"); driver.setConfig(&cfg, cfg.getJson());
             assert(driver.loadConfig()); A::attach(driver, rx, tx, objects);
         }
@@ -134,7 +134,7 @@ namespace
         // No extra region write follows the two unacknowledgeable disables.
         const auto frames=h.sent(); assert(std::count_if(frames.begin(),frames.end(),[](const auto &f){return f.m_ID==0x403;})==3);
     }
-    struct Reply : _JSONbase { json last; bool sendJson(const json &j) override {last=j;return true;} };
+    struct Reply : w_JSONBase { json last; bool sendJson(const json &j) override {last=j;return true;} };
     void commandsAndLifecycle()
     {
         Harness h; h.state(); Reply reply;

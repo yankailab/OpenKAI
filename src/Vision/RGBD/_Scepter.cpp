@@ -233,7 +233,7 @@ namespace kai
 
 	bool _Scepter::loadConfig(void)
 	{
-		IF_F(!_RGBDbase::loadConfig());
+		IF_F(!w_RGBDBase::loadConfig());
 		const json &j = *m_pJ;
 
 		json startup = json::object();
@@ -250,7 +250,7 @@ namespace kai
 		// Explicit sc options take precedence over the common RGBD settings.
 		if (const json *pJthread = jK(j, "thread"))
 		{
-			jKv(*pJthread, "FPS", m_scCtrl.m_frameRate);
+			jKv(*pJthread, "fps", m_scCtrl.m_frameRate);
 		}
 		m_scCtrl.m_resolutionToF = {(uint16_t)m_vSizeD.x(), (uint16_t)m_vSizeD.y()};
 		if (!j.contains("vSizeD"))
@@ -281,7 +281,7 @@ namespace kai
 
 	bool _Scepter::link(InstanceMgr *pM)
 	{
-		IF_F(!_RGBDbase::link(pM) || !m_pTpp);
+		IF_F(!w_RGBDBase::link(pM) || !m_pTpp);
 
 		return true;
 	}
@@ -403,7 +403,7 @@ namespace kai
 	bool _Scepter::saveConfig(bool bExport)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
-		IF_F(!_RGBDbase::saveConfig(false));
+		IF_F(!w_RGBDBase::saveConfig(false));
 
 		m_pJ->update(configValues());
 
@@ -650,7 +650,7 @@ namespace kai
 
 	bool _Scepter::check(void)
 	{
-		return this->_RGBDbase::check();
+		return this->w_RGBDBase::check();
 	}
 
 	std::unique_lock<std::recursive_mutex> _Scepter::lockScForWork(void)
@@ -917,7 +917,7 @@ namespace kai
 
 	void _Scepter::jsonCmd(const json &j, void *pJSONbase)
 	{
-		auto *transport = static_cast<_JSONbase *>(pJSONbase);
+		auto *transport = static_cast<w_JSONBase *>(pJSONbase);
 		if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string()) return;
 
 		const string cmd = j["cmd"].get<string>();

@@ -100,7 +100,7 @@ namespace kai
 
 		n = "";
 		jKv(j, "_OctreeGridPCL", n);
-		m_pOctGrid = dynamic_cast<_OctreeGridPCL *>(static_cast<BASE *>(pM->findModule(n)));
+		m_pOctGrid = dynamic_cast<_OctreeGridPCL *>(static_cast<Base *>(pM->findModule(n)));
 		IF_Le_F(!m_pOctGrid, "_OctreeGridPCL not found: " + n);
 
 		n = "";
@@ -269,7 +269,7 @@ namespace kai
 		return true;
 	}
 
-	void _AProver_LiDAR::updateAuto(float heading, const _GeoFence_STATUS &fence)
+	void _AProver_LiDAR::updateAuto(float heading, const GeoFenceStatus &fence)
 	{
 		// Contact takes priority over prediction: back away until the bumper releases.
 		if (m_bBumper)
@@ -386,7 +386,7 @@ namespace kai
 	void _AProver_LiDAR::jsonCmd(const json &j, void *pJSONbase)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
-		_JSONbase *pJb = (_JSONbase *)pJSONbase;
+		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 

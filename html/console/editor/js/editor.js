@@ -212,7 +212,7 @@
     state.pending = { sourceId: node.id, dependency };
     state.selected = node.id;
     $('connection-hint').hidden = false;
-    $('connection-hint').textContent = `Choose a ${dependency.targetClass || 'BASE'} provider for ${node.name}.${pathLabel(dependency.path)} · Esc cancels`;
+    $('connection-hint').textContent = `Choose a ${dependency.targetClass || 'Base'} provider for ${node.name}.${pathLabel(dependency.path)} · Esc cancels`;
     renderGraph();
     if (!sameSelection) renderInspector();
   }
@@ -282,7 +282,7 @@
         row.append(element('span', 'dep-label', pathLabel(dependency.path)));
         const port = button('', event => { event.stopPropagation(); }, 'port dependency-port');
         port.dataset.path = pathKey(dependency.path);
-        port.title = `${dependency.targetClass || 'BASE'} provider → ${pathLabel(dependency.path)}; click or drag to a provider`;
+        port.title = `${dependency.targetClass || 'Base'} provider → ${pathLabel(dependency.path)}; click or drag to a provider`;
         port.setAttribute('aria-label', `Connect ${pathLabel(dependency.path)} for ${node.name}`);
         port.addEventListener('pointerdown', event => {
           if (event.button !== 0) return;
@@ -456,7 +456,7 @@
     const edges = state.model.dependencies(node.id);
     for (const definition of node.definition?.dependencies || []) {
       const group = element('div', 'dependency-group');
-      group.append(element('h3', '', pathLabel(definition.path)), element('small', '', `${definition.targetClass || 'BASE'}${definition.multiple || definition.path.includes('*') ? ' · multiple' : ''}${definition.required ? ' · required' : ''}`));
+      group.append(element('h3', '', pathLabel(definition.path)), element('small', '', `${definition.targetClass || 'Base'}${definition.multiple || definition.path.includes('*') ? ' · multiple' : ''}${definition.required ? ' · required' : ''}`));
       const matching = edges.filter(edge => pathKey(edge.definition?.path || []) === pathKey(definition.path));
       for (const edge of matching) {
         const row = element('div', `dependency-link${edge.resolved ? '' : ' unresolved'}`);
@@ -628,11 +628,11 @@
     $('new-config').onclick = () => loadDocument(initialConfig(), 'OpenKAI.json');
     $('load-example').onclick = () => loadDocument({
       APP: { class: 'InstanceMgr', appName: 'CameraCrop', bLog: true, bStdErr: true },
-      cam: { class: '_Camera', bON: true, thread: { FPS: 30 }, deviceID: 0, vSizeRGB: [640, 480], RGBframeOut: 'camRGB' },
-      crop: { class: '_Crop', thread: { FPS: 30 }, RGBframeIn: 'camRGB', RGBframeOut: 'cropRGB', vRoi: [0, 0, 320, 240] },
-      view: { class: '_OCVwindow', thread: { FPS: 30 }, RGBframeIn: 'cropRGB' },
-      camRGB: { type: 'dataObject', class: 'RGBframe' },
-      cropRGB: { type: 'dataObject', class: 'RGBframe' }
+      cam: { class: '_Camera', bON: true, thread: { fps: 30 }, deviceID: 0, vSizeRGB: [640, 480], d_RGBFrameOut: 'camRGB' },
+      crop: { class: '_Crop', thread: { fps: 30 }, d_RGBFrameIn: 'camRGB', d_RGBFrameOut: 'cropRGB', vRoi: [0, 0, 320, 240] },
+      view: { class: '_OCVwindow', thread: { fps: 30 }, d_RGBFrameIn: 'cropRGB' },
+      camRGB: { type: 'dataObject', class: 'd_RGBFrame' },
+      cropRGB: { type: 'dataObject', class: 'd_RGBFrame' }
     }, 'CameraCrop.json');
     $('open-config').onclick = () => $('config-file').click();
     $('config-file').onchange = async event => {

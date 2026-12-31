@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"/serialAP",
@@ -20,16 +20,16 @@
 	},
 
 	"wsServer": {
-		"BytePacketStreamIn": "wsServer_tx",
-		"BytePacketStreamOut": "wsServer_rx",
+		"d_BytePacketStreamIn": "wsServer_tx",
+		"d_BytePacketStreamOut": "wsServer_rx",
 		"class": "_WebSocketServer",
 		"bON": true,
 		"bLog": 0,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 10
+			"fps": 10
 		},
 		"wsMode": 2,
 		"host": "0.0.0.0",
@@ -40,45 +40,45 @@
 		"class": "_JSONcmd",
 		"bON": true,
 		"thread": {
-			"FPS": 1
+			"fps": 1
 		},
 		"threadR": {
-			"FPS": 1
+			"fps": 1
 		},
 		"vBASE": [
 			"geoFence"
 		],
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
-		"BytePacketStreamIn": "wsServer_rx",
-		"BytePacketStreamOut": "wsServer_tx"
+		"d_BytePacketStreamIn": "wsServer_rx",
+		"d_BytePacketStreamOut": "wsServer_tx"
 	},
 
 
 	"serialAP": {
-		"BytePacketStreamIn": "serialAP_tx",
-		"BytePacketStreamOut": "serialAP_rx",
+		"d_BytePacketStreamIn": "serialAP_tx",
+		"d_BytePacketStreamOut": "serialAP_rx",
 		"class": "_SerialPort",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"port": "/dev/ttyACM0",
 		"baud": 115200
 	},
 	"udpAP": {
-		"BytePacketStreamIn": "udpAP_tx",
-		"BytePacketStreamOut": "udpAP_rx",
+		"d_BytePacketStreamIn": "udpAP_tx",
+		"d_BytePacketStreamOut": "udpAP_rx",
 		"class": "_UDP",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"addrRemote": "192.168.16.203",
 		"portRemote": 24602,
@@ -88,16 +88,16 @@
 	},
 	"mavAP": {
 		"class": "_Mavlink",
-		"MavlinkStream": "mavAP_stream",
+		"d_MavlinkStreamOut": "mavAP_stream",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bLog": false,
-		"BytePacketStreamIn": "udpAP_rx",
-		"BytePacketStreamOut": "udpAP_tx",
-		"/BytePacketStreamIn": "serialAP_rx",
-		"/BytePacketStreamOut": "serialAP_tx",
+		"d_BytePacketStreamIn": "udpAP_rx",
+		"d_BytePacketStreamOut": "udpAP_tx",
+		"/d_BytePacketStreamIn": "serialAP_rx",
+		"/d_BytePacketStreamOut": "serialAP_tx",
 		"mySystemID": 200,
 		"iMavComm": 0
 	},
@@ -106,10 +106,10 @@
 		"class": "_APmav_base",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"_StateControl": "state",
-		"MavlinkStream": "mavAP_stream",
+		"d_MavlinkStreamIn": "mavAP_stream",
 		"apType": 1,
 		"ieSendHB": 1,
 		"ieSendMsgInt": 1,
@@ -154,50 +154,50 @@
 		"class": "_GeoFence",
 		"bON": true,
 		"thread": {
-			"FPS": 2
+			"fps": 2
 		},
-		"_JSONbase": "",
+		"w_JSONBase": "",
 		"_APmav_base": "apBase",
 		"estD":1
 	},
 	"mavAP_stream": {
 		"type": "dataObject",
-		"class": "MavlinkStream",
+		"class": "d_MavlinkStream",
 		"nMsgQueue": 1024
 	},
 	"wsServer_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"wsServer_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"serialAP_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"serialAP_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"udpAP_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"udpAP_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},

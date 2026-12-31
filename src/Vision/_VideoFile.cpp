@@ -20,7 +20,7 @@ namespace kai
 
 	bool _VideoFile::loadConfig(void)
 	{
-		IF_F(!_RGBbase::loadConfig());
+		IF_F(!w_RGBBase::loadConfig());
 		const json &j = *m_pJ;
 
 		jKv(j, "videoFile", m_videoFile);
@@ -30,7 +30,7 @@ namespace kai
 
 	bool _VideoFile::saveConfig(bool bExport)
 	{
-		IF_F(!_RGBbase::saveConfig(false));
+		IF_F(!w_RGBBase::saveConfig(false));
 
 		json &j = *m_pJ;
 		j["videoFile"] = m_videoFile;
@@ -65,7 +65,7 @@ namespace kai
 
 	void _VideoFile::close(void)
 	{
-		this->_RGBbase::close();
+		this->w_RGBBase::close();
 		m_vc.release();
 	}
 

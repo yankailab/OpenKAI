@@ -6,7 +6,7 @@
         "class": "InstanceMgr"
     },
     "apBase": {
-        "MavlinkStream": "apMavlink_stream",
+        "d_MavlinkStreamIn": "apMavlink_stream",
         "_StateControl": "state",
         "_TransformRigid": "apBaseTransform",
         "apType": 1,
@@ -53,7 +53,7 @@
             }
         },
         "thread": {
-            "FPS": 10
+            "fps": 10
         }
     },
     "apBaseTransform": {
@@ -72,26 +72,26 @@
         ]
     },
     "apMavlink": {
-        "/BytePacketStreamIn": "serialAP_rx",
-        "/BytePacketStreamOut": "serialAP_tx",
+        "/d_BytePacketStreamIn": "serialAP_rx",
+        "/d_BytePacketStreamOut": "serialAP_tx",
         "/devSystemID": 0,
-        "BytePacketStreamIn": "udpAP_rx",
-        "BytePacketStreamOut": "udpAP_tx",
-        "MavlinkStream": "apMavlink_stream",
+        "d_BytePacketStreamIn": "udpAP_rx",
+        "d_BytePacketStreamOut": "udpAP_tx",
+        "d_MavlinkStreamOut": "apMavlink_stream",
         "bLog": false,
         "bON": true,
         "class": "_Mavlink",
         "iMavComm": 0,
         "mySystemID": 255,
         "thread": {
-            "FPS": 10
+            "fps": 10
         },
         "threadR": {
-            "FPS": 10
+            "fps": 10
         }
     },
     "apMavlink_stream": {
-        "class": "MavlinkStream",
+        "class": "d_MavlinkStream",
         "nMsgQueue": 1024,
         "type": "dataObject"
     },
@@ -120,38 +120,38 @@
         "tOutBtn": 200000000,
         "tOutNav": 2000000000,
         "thread": {
-            "FPS": 10
+            "fps": 10
         }
     },
     "camDepth": {
-        "class": "RGBframe",
+        "class": "d_RGBFrame",
         "type": "dataObject"
     },
     "camRGB": {
-        "class": "RGBframe",
+        "class": "d_RGBFrame",
         "type": "dataObject"
     },
     "console": {
         "bON": false,
         "class": "_Console",
         "thread": {
-            "FPS": 10
+            "fps": 10
         },
         "vBASE": [
             "apRover"
         ]
     },
     "geoFence": {
-        "_JSONbase": "jsonCmd",
+        "w_JSONBase": "jsonCmd",
         "bLog": false,
         "bON": true,
         "class": "_GeoFence",
         "estD": 1.0,
         "name": "geoFence",
         "thread": {
-            "FPS": 5,
+            "fps": 5,
             "bLog": false,
-            "class": "_Thread",
+            "class": "w_Thread",
             "name": "thread"
         },
         "type": 1,
@@ -201,12 +201,12 @@
         "nMaxLevel": 5,
         "name": "octGridPCL",
         "thread": {
-            "FPS": 10,
+            "fps": 10,
             "bLog": false,
-            "class": "_Thread",
+            "class": "w_Thread",
             "name": "thread"
         },
-        "vPCLframesIn": [
+        "d_PCLFrameVectorIn": [
             "scPC"
         ],
         "vPorigin": [
@@ -278,24 +278,24 @@
         "nMaxCells": 18333,
         "nPminBuild": 100,
         "thread": {
-            "FPS": 10,
+            "fps": 10,
             "bLog": false,
-            "class": "_Thread",
+            "class": "w_Thread",
             "name": "thread"
         }
     },
     "pcFilePoints": {
-        "class": "PCLframe",
+        "class": "d_PCLFrame",
         "type": "dataObject"
     },
     "scPC": {
-        "class": "PCLframe",
+        "class": "d_PCLFrame",
         "type": "dataObject"
     },
     "scepter": {
-        "DframeOut": "camDepth",
-        "PCLframeOut": "scPC",
-        "RGBframeOut": "camRGB",
+        "d_RGBFrameDepthOut": "camDepth",
+        "d_PCLFrameOut": "scPC",
+        "d_RGBFrameOut": "camRGB",
         "_TransformRigid": "scepterTransform",
         "bConfidence": true,
         "bDepth": true,
@@ -369,15 +369,15 @@
         "scWDRExposureTimes": [],
         "scWorkMode": 0,
         "thread": {
-            "FPS": 10,
+            "fps": 10,
             "bLog": false,
-            "class": "_Thread",
+            "class": "w_Thread",
             "name": "thread"
         },
         "threadPP": {
-            "FPS": 10,
+            "fps": 10,
             "bLog": false,
-            "class": "_Thread",
+            "class": "w_Thread",
             "name": "threadPP"
         },
         "vRangeD": [
@@ -398,9 +398,9 @@
         "class": "_TransformRigid",
         "name": "scepterTransform",
         "thread": {
-            "FPS": 30,
+            "fps": 30,
             "bLog": false,
-            "class": "_Thread",
+            "class": "w_Thread",
             "name": "thread"
         },
         "vR": [
@@ -428,7 +428,7 @@
         "nPbuf": 400000,
         "port": 8082,
         "thread": {
-            "FPS": 30
+            "fps": 30
         },
         "vCamEye": [
             0,
@@ -451,7 +451,7 @@
         ],
         "vGeometry": [
             {
-                "PCLframeIn": "scPC",
+                "d_PCLFrameIn": "scPC",
                 "matPointSize": 2,
                 "nL": 0,
                 "nP": 400000
@@ -462,35 +462,35 @@
     "serialAP": {
         "//port": "/dev/ttyS0",
         "/port": "/dev/ttyAMA0",
-        "BytePacketStreamIn": "serialAP_tx",
-        "BytePacketStreamOut": "serialAP_rx",
+        "d_BytePacketStreamIn": "serialAP_tx",
+        "d_BytePacketStreamOut": "serialAP_rx",
         "bON": false,
         "baud": 115200,
         "class": "_SerialPort",
         "port": "/dev/ttyACM0",
         "thread": {
-            "FPS": 10
+            "fps": 10
         },
         "threadR": {
-            "FPS": 10
+            "fps": 10
         }
     },
     "serialAP_rx": {
-        "class": "BytePacketStream",
+        "class": "d_BytePacketStream",
         "nPacket": 1024,
         "nPbuf": 512,
         "type": "dataObject"
     },
     "serialAP_tx": {
-        "class": "BytePacketStream",
+        "class": "d_BytePacketStream",
         "nPacket": 1024,
         "nPbuf": 512,
         "type": "dataObject"
     },
     "udpAP": {
         "/portLocal": 24600,
-        "BytePacketStreamIn": "udpAP_tx",
-        "BytePacketStreamOut": "udpAP_rx",
+        "d_BytePacketStreamIn": "udpAP_tx",
+        "d_BytePacketStreamOut": "udpAP_rx",
         "addrRemote": "192.168.16.203",
         "bON": true,
         "bW2R": false,
@@ -498,31 +498,31 @@
         "class": "_UDP",
         "portRemote": 24602,
         "thread": {
-            "FPS": 30
+            "fps": 30
         },
         "threadR": {
-            "FPS": 30
+            "fps": 30
         }
     },
     "udpAP_rx": {
-        "class": "BytePacketStream",
+        "class": "d_BytePacketStream",
         "nPacket": 256,
         "nPbuf": 2000,
         "type": "dataObject"
     },
     "udpAP_tx": {
-        "class": "BytePacketStream",
+        "class": "d_BytePacketStream",
         "nPacket": 256,
         "nPbuf": 2000,
         "type": "dataObject"
     },
     "viewCam": {
-        "RGBframeIn": "camRGB",
+        "d_RGBFrameIn": "camRGB",
         "bFullScreen": 0,
         "bON": false,
         "class": "_OCVwindow",
         "thread": {
-            "FPS": 20
+            "fps": 20
         }
     },
     "viewer": {
@@ -538,7 +538,7 @@
         "nPbuf": 400000,
         "port": 8080,
         "thread": {
-            "FPS": 30
+            "fps": 30
         },
         "vCamEye": [
             0,
@@ -561,7 +561,7 @@
         ],
         "vGeometry": [
             {
-                "PCLframeIn": "scPC",
+                "d_PCLFrameIn": "scPC",
                 "matPointSize": 2,
                 "nL": 0,
                 "nP": 400000
@@ -582,17 +582,17 @@
         "webRoot": "html/viewer/_SelectableOctGrid"
     },
     "jsonCmd": {
-        "BytePacketStreamIn": "wsServer_rx",
-        "BytePacketStreamOut": "wsServer_tx",
+        "d_BytePacketStreamIn": "wsServer_rx",
+        "d_BytePacketStreamOut": "wsServer_tx",
         "bON": true,
         "class": "_JSONcmd",
         "msgFinishRecv": "EOJ",
         "msgFinishSend": "",
         "thread": {
-            "FPS": 10
+            "fps": 10
         },
         "threadR": {
-            "FPS": 30
+            "fps": 30
         },
         "vBASE": [
             "apRover",
@@ -604,8 +604,8 @@
         ]
     },
     "wsServer": {
-        "BytePacketStreamIn": "wsServer_tx",
-        "BytePacketStreamOut": "wsServer_rx",
+        "d_BytePacketStreamIn": "wsServer_tx",
+        "d_BytePacketStreamOut": "wsServer_rx",
         "bON": true,
         "bReadAllClients": true,
         "class": "_WebSocketServer",
@@ -614,21 +614,21 @@
         "port": 7890,
         "tOutMs": 10000,
         "thread": {
-            "FPS": 30
+            "fps": 30
         },
         "threadR": {
-            "FPS": 1
+            "fps": 1
         },
         "wsMode": 3
     },
     "wsServer_rx": {
-        "class": "BytePacketStream",
+        "class": "d_BytePacketStream",
         "nPacket": 256,
         "nPbuf": 2000,
         "type": "dataObject"
     },
     "wsServer_tx": {
-        "class": "BytePacketStream",
+        "class": "d_BytePacketStream",
         "nPacket": 256,
         "nPbuf": 2000,
         "type": "dataObject"

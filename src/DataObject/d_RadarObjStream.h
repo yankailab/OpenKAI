@@ -1,7 +1,7 @@
 #ifndef OPENKAI_DATA_OBJECT_D_RADAR_OBJ_STREAM_H
 #define OPENKAI_DATA_OBJECT_D_RADAR_OBJ_STREAM_H
 
-#include "DataObjStream.h"
+#include "d_DataObjStream.h"
 
 namespace kai
 {
@@ -32,7 +32,7 @@ namespace kai
         vector<RADAR_OBJ> m_objects;
     };
 
-    class d_RadarObjStream : public DataObjStream<RADAR_OBJ>
+    class d_RadarObjStream : public d_DataObjStream<RADAR_OBJ>
     {
     public:
         d_RadarObjStream();

@@ -103,35 +103,35 @@ namespace kai
 		string n;
 
 		n = "";
-		jKv(j, "PIDpitch", n);
+		jKv(j, "pidPitch", n);
 		m_pPitch = (PID *)(pM->findModule(n));
 
 		n = "";
-		jKv(j, "PIDroll", n);
+		jKv(j, "pidRoll", n);
 		m_pRoll = (PID *)(pM->findModule(n));
 
 		n = "";
-		jKv(j, "PIDalt", n);
+		jKv(j, "pidAlt", n);
 		m_pAlt = (PID *)(pM->findModule(n));
 
 		n = "";
-		jKv(j, "PIDyaw", n);
+		jKv(j, "pidYaw", n);
 		m_pYaw = (PID *)(pM->findModule(n));
 
 		n = "";
-		jKv(j, "_TrackerBase", n);
-		m_pTracker = dynamic_cast<_TrackerBase *>(static_cast<_ModuleBase *>(pM->findModule(n)));
-		IF_Le_F(!n.empty() && !m_pTracker, "_TrackerBase not found: " + n);
+		jKv(j, "w_TrackerBase", n);
+		m_pTracker = dynamic_cast<w_TrackerBase *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
+		IF_Le_F(!n.empty() && !m_pTracker, "w_TrackerBase not found: " + n);
 
 		n = "";
-		jKv(j, "BBoxStreamIn", n);
-		m_pBBin = dynamic_cast<BBoxStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(m_pBBin == nullptr, "BBoxStreamIn not found: " + n);
+		jKv(j, "d_BBoxStreamIn", n);
+		m_pBBin = dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(m_pBBin == nullptr, "d_BBoxStreamIn not found: " + n);
 
 		n = "";
-		jKv(j, "BBoxStreamTrackIn", n);
-		m_pBBtrackin = dynamic_cast<BBoxStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F((m_pTracker || !n.empty()) && !m_pBBtrackin, "BBoxStreamTrackIn not found: " + n);
+		jKv(j, "d_BBoxStreamTrackIn", n);
+		m_pBBtrackin = dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F((m_pTracker || !n.empty()) && !m_pBBtrackin, "d_BBoxStreamTrackIn not found: " + n);
 		IF_Le_F(m_pTracker && m_pBBtrackin == m_pBBin, "Detection and tracking BBoxStreams must be distinct");
 
 		return true;
@@ -275,7 +275,7 @@ namespace kai
 		return true;
 	}
 
-	bool _APmav_follow::readTargetObjects(BBoxStream *pStreamin, vector<BBOX_OBJ> &vObjects, Vector3f &vDim)
+	bool _APmav_follow::readTargetObjects(d_BBoxStream *pStreamin, vector<BBOX_OBJ> &vObjects, Vector3f &vDim)
 	{
 		NULL_F(pStreamin);
 		pStreamin->get(vObjects);

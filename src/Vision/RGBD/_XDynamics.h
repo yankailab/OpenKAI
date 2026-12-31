@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Vision_RGBD__XDynamics_H_
 #define OpenKAI_src_Vision_RGBD__XDynamics_H_
 
-#include "_RGBDbase.h"
+#include "w_RGBDBase.h"
 #include <xdyn_strm/xdyn_streamer.h>
 #include <xdyn_strm/xdyn_define.h>
 #include <xdyn_strm/xdyn_utils.h>
@@ -83,7 +83,7 @@ namespace kai
 		}
 	};
 
-	class _XDynamics : public _RGBDbase
+	class _XDynamics : public w_RGBDBase
 	{
 	public:
 		_XDynamics();

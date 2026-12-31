@@ -41,15 +41,15 @@ The sample runs `_WebGeometry` on TCP **8080** and `_JSONcmd` on TCP **7890**.
 {
   "Lvx1": {
     "class": "_Livox1",
-    "thread": {"FPS": 0},
+    "thread": {"fps": 0},
     "lvxIP": "192.168.1.100",
     "lvxPortBroadcast": 55000,
     "lvxPortCmd": 65000,
     "lvxHostPortCmd": 56000,
     "lvxHostPortPCL": 56001,
     "lvxHostPortIMU": 56002,
-    "PCLstreamOut": "livoxPoints",
-    "IMUstreamOut": "livoxIMU",
+    "d_PCLStreamOut": "livoxPoints",
+    "d_IMUStreamOut": "livoxIMU",
     "bIMUpreview": true
   }
 }
@@ -100,8 +100,8 @@ Status refreshes every two seconds and more often while settings are pending.
 The device panel includes firmware, current work state, the heartbeat status code,
 and packet/point counters.
 Refresh pauses while a field has focus so unfinished input is preserved.
-Packets append immediately to `PCLstreamOut`; the destination's `nBuf` owns the
-retained point count. The supplied `PCLframe` destination lets the viewer read
+Packets append immediately to `d_PCLStreamOut`; the destination's `nBuf` owns the
+retained point count. The supplied `d_PCLFrame` destination lets the viewer read
 that ring as a snapshot. Point timestamp validity and age are consumer decisions. Power saving, standby, and disabled sampling can stop
 point-cloud delivery; select normal mode and enable sampling to resume it.
 
@@ -109,7 +109,7 @@ point-cloud delivery; select normal mode and enable sampling to resume it.
 
 Click **Start IMU** for orientation axes and six gyro/acceleration plots. The
 preview reads a non-consuming snapshot at up to 10 Hz. **Stop IMU** only stops
-browser polling; `IMUstreamOut` remains available to other modules. Gyroscope
+browser polling; `d_IMUStreamOut` remains available to other modules. Gyroscope
 units are rad/s and acceleration units are m/s². Orientation is relative; yaw
 can drift without a heading reference. Disabled, disconnected, or stale samples
 clear the display.

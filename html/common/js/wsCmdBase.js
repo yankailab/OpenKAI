@@ -79,7 +79,7 @@ function wsSendCmd(command) {
   try {
     if (!command || typeof command !== 'object' || Array.isArray(command)) throw new Error('Command must be a JSON object');
     const text = JSON.stringify(command);
-    // _JSONbase::recvJson uses a literal terminator, including inside strings.
+    // w_JSONBase::recvJson uses a literal terminator, including inside strings.
     if (text.includes(strEOJ)) throw new Error('Command contains the reserved EOJ delimiter');
     wsSocket.send(text + strEOJ);
     return true;

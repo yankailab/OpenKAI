@@ -29,7 +29,7 @@ port; see the [Livox networking notes](../../html/viewer/_Livox2/README.md).
 from g to m/s² once, using 9.80665; gyroscope values are rad/s. No additional
 acceleration scale is needed. `bIMUstab: false` keeps points in the original LiDAR
 coordinates for GLIM's inertial motion compensation. The driver appends packets
-immediately to `PCLstreamOut`; `livoxPoints.nBuf` retains 100,000 points. GLIM's
+immediately to `d_PCLStreamOut`; `livoxPoints.nBuf` retains 100,000 points. GLIM's
 `scanDurationMs: 100` selects non-overlapping recent point windows at approximately
 10 Hz, using per-point sensor timestamps. The Mid-360 packet frame counter does
 not delimit these scans.

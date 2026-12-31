@@ -9,12 +9,12 @@
 #define OpenKAI_src_Universe_Geometry_PointCloud_PCLfile_H_
 
 #include "../../_TransformRigid.h"
-#include "../../../DataObject/PCLframe.h"
+#include "../../../DataObject/d_PCLFrame.h"
 
 namespace kai
 {
 
-	class _PCLfile : public _ModuleBase
+	class _PCLfile : public w_ModuleBase
 	{
 	public:
 		_PCLfile();
@@ -43,7 +43,7 @@ namespace kai
 
 	protected:
 		_TransformRigid *m_pTf = nullptr;
-		PCLframe *m_pPCLout = nullptr;
+		d_PCLFrame *m_pPCLout = nullptr;
 		vector<string> m_vfName;
 	};
 

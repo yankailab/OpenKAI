@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"/serialAP",
@@ -25,29 +25,29 @@
 
 
 	"serialAP": {
-		"BytePacketStreamIn": "serialAP_tx",
-		"BytePacketStreamOut": "serialAP_rx",
+		"d_BytePacketStreamIn": "serialAP_tx",
+		"d_BytePacketStreamOut": "serialAP_rx",
 		"class": "_SerialPort",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"port": "/dev/ttyACM0",
 		"baud": 115200
 	},
 	"udpAP": {
-		"BytePacketStreamIn": "udpAP_tx",
-		"BytePacketStreamOut": "udpAP_rx",
+		"d_BytePacketStreamIn": "udpAP_tx",
+		"d_BytePacketStreamOut": "udpAP_rx",
 		"class": "_UDP",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"addrRemote": "192.168.16.203",
 		"portRemote": 24603,
@@ -57,16 +57,16 @@
 	},
 	"mavAP": {
 		"class": "_Mavlink",
-		"MavlinkStream": "mavAP_stream",
+		"d_MavlinkStreamOut": "mavAP_stream",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bLog": false,
-		"BytePacketStreamIn": "udpAP_rx",
-		"BytePacketStreamOut": "udpAP_tx",
-		"/BytePacketStreamIn": "serialAP_rx",
-		"/BytePacketStreamOut": "serialAP_tx",
+		"d_BytePacketStreamIn": "udpAP_rx",
+		"d_BytePacketStreamOut": "udpAP_tx",
+		"/d_BytePacketStreamIn": "serialAP_rx",
+		"/d_BytePacketStreamOut": "serialAP_tx",
 		"mySystemID": 200,
 		"iMavComm": 0
 	},
@@ -75,10 +75,10 @@
 		"class": "_APmav_base",
 		"bON": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"_StateControl": "state",
-		"MavlinkStream": "mavAP_stream",
+		"d_MavlinkStreamIn": "mavAP_stream",
 		"apType": 0,
 		"ieSendHB": 1,
 		"ieSendMsgInt": 1,
@@ -121,27 +121,27 @@
 
 
 	"tcpNtrip": {
-		"BytePacketStreamOut": "tcpNtrip_rx",
+		"d_BytePacketStreamOut": "tcpNtrip_rx",
 		"class": "_TCPclient",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"addr": "127.0.0.1",
 		"port": 24608
 	},
 	"serialRTCM": {
-		"BytePacketStreamOut": "serialRTCM_rx",
+		"d_BytePacketStreamOut": "serialRTCM_rx",
 		"class": "_SerialPort",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 10
+			"fps": 10
 		},
 		"port": "/dev/ttyUSB0",
 		"baud": 115200
@@ -151,17 +151,17 @@
 		"class": "_RTCMcast",
 		"bON": false,
 		"thread": {
-			"FPS": 1
+			"fps": 1
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"/BytePacketStreamIn": "tcpNtrip_rx",
-		"BytePacketStreamIn": "serialRTCM_rx",
-		"BytePacketStreamOut": "udpRTCMsvr_tx",
-		"/RTCMmsg": [
+		"/d_BytePacketStreamIn": "tcpNtrip_rx",
+		"d_BytePacketStreamIn": "serialRTCM_rx",
+		"d_BytePacketStreamOut": "udpRTCMsvr_tx",
+		"/rtcmMsg": [
 			{
-				"ID": 1006,
+				"id": 1006,
 				"bSendOnceOnly": 0,
 				"ieSendSec": 1,
 				"tOutSec": 1
@@ -169,14 +169,14 @@
 		]
 	},
 	"udpRTCMsvr": {
-		"BytePacketStreamIn": "udpRTCMsvr_tx",
+		"d_BytePacketStreamIn": "udpRTCMsvr_tx",
 		"class": "_UDP",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"addrRemote": "127.0.0.1",
 		"portRemote": 24609,
@@ -187,14 +187,14 @@
 
 
 	"udpRTCMcli": {
-		"BytePacketStreamOut": "udpRTCMcli_rx",
+		"d_BytePacketStreamOut": "udpRTCMcli_rx",
 		"class": "_UDP",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"/addrRemote": "127.0.0.1",
 		"/portRemote": 24609,
@@ -207,66 +207,66 @@
 		"class": "_APmav_RTCM",
 		"bON": true,
 		"thread": {
-			"FPS": 1
+			"fps": 1
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BytePacketStreamIn": "serialRTCM_rx",
-		"/BytePacketStreamIn": "udpRTCMcli_rx",
-		"//BytePacketStreamIn": "tcpNtrip_rx",
-		"MavlinkStream": "mavAP_stream"
+		"d_BytePacketStreamIn": "serialRTCM_rx",
+		"/d_BytePacketStreamIn": "udpRTCMcli_rx",
+		"//d_BytePacketStreamIn": "tcpNtrip_rx",
+		"d_MavlinkStreamOut": "mavAP_stream"
 	},
 	"mavAP_stream": {
 		"type": "dataObject",
-		"class": "MavlinkStream",
+		"class": "d_MavlinkStream",
 		"nMsgQueue": 1024
 	},
 	"serialAP_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"serialAP_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"udpAP_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"udpAP_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"tcpNtrip_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"serialRTCM_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"udpRTCMsvr_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"udpRTCMcli_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},

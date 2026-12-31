@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_UI_Viewer_Web__WebGLIM_H_
 #define OpenKAI_src_UI_Viewer_Web__WebGLIM_H_
 
-#include "../../../Universe/Geometry/_GeometryViewerBase.h"
+#include "../../../Universe/Geometry/w_GeometryViewerBase.h"
 #include "WebGLIMProtocol.h"
 #include <atomic>
 #include <condition_variable>
@@ -10,7 +10,7 @@
 
 namespace kai
 {
-	class _WebGLIM : public _GeometryViewerBase
+	class _WebGLIM : public w_GeometryViewerBase
 	{
 	public:
 		_WebGLIM();
@@ -30,7 +30,7 @@ namespace kai
 		void update() override;
 		void publish();
 		std::string hello() const;
-		PCLmap *m_pPCLmapin = nullptr;
+		d_PCLMap *m_pPCLmapin = nullptr;
 		std::string m_host = "0.0.0.0", m_root = "html/viewer/_GLIM";
 		int m_port = 8080, m_maxClients = 8;
 		float m_pointSize = 2;

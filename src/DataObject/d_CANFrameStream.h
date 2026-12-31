@@ -1,0 +1,54 @@
+/*
+ * d_CANFrameStream.h
+ *
+ *  Created on: Sep 28, 2026
+ *      Author: yankai
+ */
+
+#ifndef OPENKAI_DATA_OBJECT_D_CAN_FRAME_STREAM_H
+#define OPENKAI_DATA_OBJECT_D_CAN_FRAME_STREAM_H
+
+#include "d_DataObjStream.h"
+
+#define CAN_FRAME_BUF_N 64
+
+namespace kai
+{
+	struct CAN_FRAME
+	{
+		uint32_t m_ID = 0;
+		uint8_t m_pData[CAN_FRAME_BUF_N]{};
+		uint8_t m_nData = 0;
+		bool m_bExtended = false;
+		bool m_bRTR = false;
+		uint64_t m_tStamp = 0;
+
+		void clear(void)
+		{
+			m_ID = 0;
+			memset(m_pData, 0, CAN_FRAME_BUF_N);
+			m_nData = 0;
+			m_bExtended = false;
+			m_bRTR = false;
+			m_tStamp = 0;
+		}
+	};
+
+	class d_CANFrameStream : public d_DataObjStream<CAN_FRAME>
+	{
+	public:
+		d_CANFrameStream();
+		virtual ~d_CANFrameStream();
+		void console(void *pConsole) override;
+
+		bool loadConfig(void);
+		bool saveConfig(bool bExport = false);
+
+		bool clear(size_t nBuf);
+
+	protected:
+		uint32_t m_nBuf = 1000;
+	};
+
+}
+#endif

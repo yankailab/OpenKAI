@@ -13,7 +13,7 @@ namespace kai
 
     bool _Xbee::loadConfig(void)
     {
-        IF_F(!this->_ProtocolBase::loadConfig());
+        IF_F(!this->w_ProtocolBase::loadConfig());
         const json &j = *m_pJ;
 
         string addr = "";
@@ -25,7 +25,7 @@ namespace kai
 
     bool _Xbee::saveConfig(bool bExport)
     {
-        IF_F(!_ProtocolBase::saveConfig(false));
+        IF_F(!w_ProtocolBase::saveConfig(false));
 
         json &j = *m_pJ;
         std::ostringstream address;
@@ -38,7 +38,7 @@ namespace kai
 
     bool _Xbee::link(InstanceMgr *pM)
     {
-        IF_F(!this->_ProtocolBase::link(pM));
+        IF_F(!this->w_ProtocolBase::link(pM));
 
         return true;
     }
@@ -53,7 +53,7 @@ namespace kai
 
     bool _Xbee::check(void)
     {
-        return this->_ProtocolBase::check();
+        return this->w_ProtocolBase::check();
     }
 
     void _Xbee::updateW(void)
@@ -82,17 +82,17 @@ namespace kai
         NULL_(pB);
         IF_(nB == 0);
 
-        XBframe_transitRequest f;
+        XBFrameTransitRequest f;
         f.m_destAddr = dest;
         f.encode(pB, nB);
 
-        NULL_(m_pBpStreamOut);
-        m_pBpStreamOut->add({{vector<uint8_t>(f.m_pF, f.m_pF + f.m_nF), getTns()}});
+        NULL_(m_pBpStreamout);
+        m_pBpStreamout->add({{vector<uint8_t>(f.m_pF, f.m_pF + f.m_nF), getTns()}});
     }
 
     void _Xbee::updateR(void)
     {
-        XBframe xbFrame;
+        XBFrame xbFrame;
         xbFrame.clear();
 
         while (m_pTr->bRun())
@@ -109,7 +109,7 @@ namespace kai
         }
     }
 
-    bool _Xbee::readFrame(XBframe *pF)
+    bool _Xbee::readFrame(XBFrame *pF)
     {
         IF_F(!check());
         NULL_F(pF);
@@ -125,7 +125,7 @@ namespace kai
         return false;
     }
 
-    void _Xbee::handleFrame(XBframe *pF)
+    void _Xbee::handleFrame(XBFrame *pF)
     {
         NULL_(pF);
 
@@ -134,7 +134,7 @@ namespace kai
         if (fType == 0x90)
         {
             // Receive Packet
-            XBframe_receivePacket rP;
+            XBFrameReceivePacket rP;
             IF_(!rP.decode(pF->m_pB, pF->m_iB));
 
             m_cbReceivePacket.call(rP);
@@ -198,8 +198,8 @@ namespace kai
     void _Xbee::console(void *pConsole)
     {
         NULL_(pConsole);
-        this->_ProtocolBase::console(pConsole);
+        this->w_ProtocolBase::console(pConsole);
 
-        ((_Console *)pConsole)->addMsg(check() ? "BytePacketStream linked" : "BytePacketStream unavailable", 0);
+        ((_Console *)pConsole)->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable", 0);
     }
 }

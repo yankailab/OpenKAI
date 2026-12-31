@@ -8,8 +8,8 @@
 #ifndef OpenKAI_src_Solver__IsingBase_H_
 #define OpenKAI_src_Solver__IsingBase_H_
 
-#include "../Base/_ModuleBase.h"
-#include "../Primitive/vLongBit.h"
+#include "../Base/w_ModuleBase.h"
+#include "../Primitive/VLongBit.h"
 #include "../Utility/utilFile.h"
 #include <set>
 
@@ -18,7 +18,7 @@ namespace kai
 	struct ISING_JW
 	{
 		int64_t m_J;
-		vLongBit m_w; // Ising spin indices, empty indices as DC term
+		VLongBit m_w; // Ising spin indices, empty indices as DC term
 
 		void clear(void)
 		{
@@ -37,7 +37,7 @@ namespace kai
 		}
 	};
 
-	class _IsingBase : public _ModuleBase
+	class _IsingBase : public w_ModuleBase
 	{
 	public:
 		_IsingBase();
@@ -57,12 +57,12 @@ namespace kai
 
 		void addJw(const ISING_JW &Jw);
 		void sortJw(void);
-		ISING_JW *getJw(const vLongBit &w);
+		ISING_JW *getJw(const VLongBit &w);
 
-		bool assignSpin(const vLongBit &w, int8_t s);	// return true if added assignment into m_vSpinAssign, false if already assigned
-		void clearSpinAssign(const vLongBit &w);	// delete the element in m_vSpinAssign if existed for w
-		int8_t getSpinAssign(const vLongBit &w);	// return the assignment +1/-1 from m_vSpinAssign if existed, return 0 if not assigned in m_vSpinAssign
-		vector<ISING_JW>::iterator findSpinAssign(const vLongBit &w);
+		bool assignSpin(const VLongBit &w, int8_t s);	// return true if added assignment into m_vSpinAssign, false if already assigned
+		void clearSpinAssign(const VLongBit &w);	// delete the element in m_vSpinAssign if existed for w
+		int8_t getSpinAssign(const VLongBit &w);	// return the assignment +1/-1 from m_vSpinAssign if existed, return 0 if not assigned in m_vSpinAssign
+		vector<ISING_JW>::iterator findSpinAssign(const VLongBit &w);
 
 	protected:
 		string m_fName = "";

@@ -9,14 +9,14 @@
 #define OpenKAI_src_Universe_Geometry_PointCloud_PCregistCol_H_
 
 #include "../../../_TransformRigid.h"
-#include "../../../../DataObject/PCLframe.h"
+#include "../../../../DataObject/d_PCLFrame.h"
 #include <open3d/pipelines/registration/ColoredICP.h>
 using namespace open3d::pipelines::registration;
 
 namespace kai
 {
 
-	class _PCregistCol : public _ModuleBase
+	class _PCregistCol : public w_ModuleBase
 	{
 	public:
 		_PCregistCol();
@@ -55,8 +55,8 @@ namespace kai
 		// voxel down frame buf
 		double m_rVoxel = 0.1;
 
-		PCLframe *m_pPCLout = nullptr;
-		PCLframe *m_pPCLin = nullptr;
+		d_PCLFrame *m_pPCLout = nullptr;
+		d_PCLFrame *m_pPCLin = nullptr;
 		RegistrationResult m_RR;
 		double m_minFit = 0.0;
 	};

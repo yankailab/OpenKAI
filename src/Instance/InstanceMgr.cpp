@@ -86,7 +86,7 @@ namespace kai
 
 	bool InstanceMgr::initAll(void)
 	{
-		for (DataObjBase *pD : m_vDataStreams)
+		for (d_DataObjBase *pD : m_vDataStreams)
 		{
 			if (!pD->loadConfig())
 			{
@@ -97,7 +97,7 @@ namespace kai
 			LOG_I("Initialized: " + pD->getName());
 		}
 
-		for (_ModuleBase *pM : m_vModules)
+		for (w_ModuleBase *pM : m_vModules)
 		{
 			if (!pM->loadConfig())
 			{
@@ -113,7 +113,7 @@ namespace kai
 
 	bool InstanceMgr::linkAll(void)
 	{
-		for (_ModuleBase *pM : m_vModules)
+		for (w_ModuleBase *pM : m_vModules)
 		{
 			if (!pM->link(this))
 			{
@@ -129,7 +129,7 @@ namespace kai
 
 	bool InstanceMgr::startAll(void)
 	{
-		for (_ModuleBase *pM : m_vModules)
+		for (w_ModuleBase *pM : m_vModules)
 		{
 			if (!pM->start())
 			{
@@ -145,7 +145,7 @@ namespace kai
 
 	void InstanceMgr::pauseAll(void)
 	{
-		for (_ModuleBase *pM : m_vModules)
+		for (w_ModuleBase *pM : m_vModules)
 		{
 			pM->pause();
 		}
@@ -153,7 +153,7 @@ namespace kai
 
 	void InstanceMgr::resumeAll(void)
 	{
-		for (_ModuleBase *pM : m_vModules)
+		for (w_ModuleBase *pM : m_vModules)
 		{
 			pM->resume();
 		}
@@ -161,7 +161,7 @@ namespace kai
 
 	void InstanceMgr::stopAll(void)
 	{
-		for (_ModuleBase *pM : m_vModules)
+		for (w_ModuleBase *pM : m_vModules)
 		{
 			pM->stop();
 		}
@@ -186,13 +186,13 @@ namespace kai
 
 	void InstanceMgr::cleanAll(void)
 	{
-		for (_ModuleBase *pM : m_vModules)
+		for (w_ModuleBase *pM : m_vModules)
 		{
 			DEL(pM);
 		}
 		m_vModules.clear();
 
-		for (DataObjBase *pD : m_vDataStreams)
+		for (d_DataObjBase *pD : m_vDataStreams)
 		{
 			DEL(pD);
 		}
@@ -209,7 +209,7 @@ namespace kai
 		IF_Le_F(c.empty(), "Class name is empty: " + name);
 
 		Modules md;
-		_ModuleBase *pM = md.createInstance(c);
+		w_ModuleBase *pM = md.createInstance(c);
 		IF_Le_F(pM == nullptr, "Instance not created: " + name);
 
 		pM->setName(name);
@@ -230,7 +230,7 @@ namespace kai
 		IF_Le_F(c.empty(), "Class name is empty: " + name);
 
 		DataObjects ds;
-		DataObjBase *pD = ds.createInstance(c);
+		d_DataObjBase *pD = ds.createInstance(c);
 		IF_Le_F(pD == nullptr, "Data stream not created: " + name);
 
 		pD->setName(name);
@@ -245,7 +245,7 @@ namespace kai
 	{
 		IF_N(name.empty());
 
-		for (_ModuleBase *pM : m_vModules)
+		for (w_ModuleBase *pM : m_vModules)
 		{
 			IF__(name == pM->getName(), pM);
 		}
@@ -257,7 +257,7 @@ namespace kai
 	{
 		IF_N(name.empty());
 
-		for (DataObjBase *pD : m_vDataStreams)
+		for (d_DataObjBase *pD : m_vDataStreams)
 		{
 			IF__(name == pD->getName(), pD);
 		}
@@ -305,7 +305,7 @@ namespace kai
 		JsonCfg *pJc = findJsonCfg(name);
 		IF_Le_F(!pJc, "Module not found in JSON: " + name);
 
-		_ModuleBase *pM = static_cast<_ModuleBase *>(pModule);
+		w_ModuleBase *pM = static_cast<w_ModuleBase *>(pModule);
 		pM->setName(name);
 		pM->setConfig(pJc, jK(*pJc->getJson(), name));
 		m_vModules.push_back(pM);

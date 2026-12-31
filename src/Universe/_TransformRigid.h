@@ -8,7 +8,7 @@
 #ifndef OpenKAI_src_Universe__TransformRigid_H_
 #define OpenKAI_src_Universe__TransformRigid_H_
 
-#include "../Base/_ModuleBase.h"
+#include "../Base/w_ModuleBase.h"
 #include "../Utility/util.h"
 #include "../Utility/utilTime.h"
 #include "../UI/_Console.h"
@@ -19,7 +19,7 @@ namespace kai
 
     // Rigid transforms form a kinematic tree linked before worker threads start.
 
-    class _TransformRigid : public _ModuleBase
+    class _TransformRigid : public w_ModuleBase
     {
     public:
         _TransformRigid();

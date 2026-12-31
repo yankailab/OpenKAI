@@ -8,14 +8,14 @@
 #ifndef OpenKAI_src_Navigation__GPS_H_
 #define OpenKAI_src_Navigation__GPS_H_
 
-#include "../Base/_ModuleBase.h"
-#include "../DataObject/BytePacketStream.h"
+#include "../Base/w_ModuleBase.h"
+#include "../DataObject/d_BytePacketStream.h"
 #include "../Dependencies/minmea.h"
 
 namespace kai
 {
 
-	class _GPS : public _ModuleBase
+	class _GPS : public w_ModuleBase
 	{
 	public:
 		_GPS(void);
@@ -39,7 +39,7 @@ namespace kai
 		}
 
 	protected:
-		BytePacketStream *m_pBpStreamIn = nullptr;
+		d_BytePacketStream *m_pBpStreamin = nullptr;
 		uint64_t m_tLastBpStreamIn = 0;
 		vector<uint8_t> m_vBytesIn;
 		size_t m_iByteIn = 0;

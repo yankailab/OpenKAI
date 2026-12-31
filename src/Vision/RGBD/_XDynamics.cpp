@@ -26,7 +26,7 @@ namespace kai
 
     bool _XDynamics::loadConfig(void)
     {
-        IF_F(!_RGBDbase::loadConfig());
+        IF_F(!w_RGBDBase::loadConfig());
         const json &j = *m_pJ;
 
         jKv(j, "xdDevType", m_xdDevType);
@@ -43,15 +43,15 @@ namespace kai
         jKv(j, "bAE", m_xdCtrl.m_bAE);
         jKv(j, "preDist", m_xdCtrl.m_preDist);
 
-        jKv(j, "DtdnMethod", m_xdCtrl.m_DtdnMethod);
-        jKv(j, "DtdnLev", m_xdCtrl.m_DtdnLev);
-        jKv(j, "DsdnMethod", m_xdCtrl.m_DsdnMethod);
-        jKv(j, "DsdnLev", m_xdCtrl.m_DsdnLev);
+        jKv(j, "dTdnMethod", m_xdCtrl.m_DtdnMethod);
+        jKv(j, "dTdnLev", m_xdCtrl.m_DtdnLev);
+        jKv(j, "dSdnMethod", m_xdCtrl.m_DsdnMethod);
+        jKv(j, "dSdnLev", m_xdCtrl.m_DsdnLev);
 
-        jKv(j, "GtdnMethod", m_xdCtrl.m_GtdnMethod);
-        jKv(j, "GtdnLev", m_xdCtrl.m_GtdnLev);
-        jKv(j, "GsdnMethod", m_xdCtrl.m_GsdnMethod);
-        jKv(j, "GsdnLev", m_xdCtrl.m_GsdnLev);
+        jKv(j, "gTdnMethod", m_xdCtrl.m_GtdnMethod);
+        jKv(j, "gTdnLev", m_xdCtrl.m_GtdnLev);
+        jKv(j, "gSdnMethod", m_xdCtrl.m_GsdnMethod);
+        jKv(j, "gSdnLev", m_xdCtrl.m_GsdnLev);
 
         jKv(j, "dFlyPixLev", m_xdCtrl.m_dFlyPixLev);
 
@@ -60,7 +60,7 @@ namespace kai
 
     bool _XDynamics::saveConfig(bool bExport)
     {
-        IF_F(!_RGBDbase::saveConfig(false));
+        IF_F(!w_RGBDBase::saveConfig(false));
 
         json &j = *m_pJ;
         j["xdDevType"] = m_xdDevType;
@@ -76,14 +76,14 @@ namespace kai
         j["rgbFmt"] = m_xdCtrl.m_rgbFmt;
         j["bAE"] = m_xdCtrl.m_bAE;
         j["preDist"] = m_xdCtrl.m_preDist;
-        j["DtdnMethod"] = m_xdCtrl.m_DtdnMethod;
-        j["DtdnLev"] = m_xdCtrl.m_DtdnLev;
-        j["DsdnMethod"] = m_xdCtrl.m_DsdnMethod;
-        j["DsdnLev"] = m_xdCtrl.m_DsdnLev;
-        j["GtdnMethod"] = m_xdCtrl.m_GtdnMethod;
-        j["GtdnLev"] = m_xdCtrl.m_GtdnLev;
-        j["GsdnMethod"] = m_xdCtrl.m_GsdnMethod;
-        j["GsdnLev"] = m_xdCtrl.m_GsdnLev;
+        j["dTdnMethod"] = m_xdCtrl.m_DtdnMethod;
+        j["dTdnLev"] = m_xdCtrl.m_DtdnLev;
+        j["dSdnMethod"] = m_xdCtrl.m_DsdnMethod;
+        j["dSdnLev"] = m_xdCtrl.m_DsdnLev;
+        j["gTdnMethod"] = m_xdCtrl.m_GtdnMethod;
+        j["gTdnLev"] = m_xdCtrl.m_GtdnLev;
+        j["gSdnMethod"] = m_xdCtrl.m_GsdnMethod;
+        j["gSdnLev"] = m_xdCtrl.m_GsdnLev;
         j["dFlyPixLev"] = m_xdCtrl.m_dFlyPixLev;
 
         IF__(!bExport, true);
@@ -92,7 +92,7 @@ namespace kai
 
     bool _XDynamics::link(InstanceMgr *pM)
     {
-        IF_F(!this->_RGBDbase::link(pM));
+        IF_F(!this->w_RGBDBase::link(pM));
 
         return true;
     }
@@ -252,7 +252,7 @@ namespace kai
             releaseHDL();
             XdynContextUninit();
         }
-        _RGBDbase::close();
+        w_RGBDBase::close();
     }
 
     bool _XDynamics::start(void)
@@ -274,7 +274,7 @@ namespace kai
     {
         NULL_F(m_pT);
 
-        return _RGBDbase::check();
+        return w_RGBDBase::check();
     }
 
     void _XDynamics::update(void)
@@ -459,7 +459,7 @@ namespace kai
     void _XDynamics::console(void *pConsole)
     {
         NULL_(pConsole);
-        this->_ModuleBase::console(pConsole);
+        this->w_ModuleBase::console(pConsole);
 
         _Console *pC = (_Console *)pConsole;
         //		pC->addMsg("nState: " + i2str(m_vStates.size()), 0);

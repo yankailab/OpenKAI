@@ -72,7 +72,7 @@ Replies contain `bSuccess`, `status`, optional `error`, and the supplied
 - `setMode` with `mode` (1 current, 2 speed, 3 position), `power` and `move` with
   boolean `on`. A move can include `mode` and `target` together.
 - `keepAlive`, `stop`, `brake` (speed), and `gotoOrigin` (position)
-- `selectID` with `ID`, `findID` with `singleMotor: true`, and `setID` with both fields
+- `selectID` with `id`, `findID` with `singleMotor: true`, and `setID` with both fields
 
 To allow missing feedback, include `"allowNoFeedback": true` on the individual
 `setMode`, `power`, `move` and `brake` commands. The move setting applies until

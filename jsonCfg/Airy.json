@@ -7,7 +7,7 @@
 	},
 	"airyPoints": {
 		"type": "dataObject",
-		"class": "PCLframe",
+		"class": "d_PCLFrame",
 		"nBuf": 200000
 	},
 	"Airy": {
@@ -15,7 +15,7 @@
 		"bIMUpreview": true,
 		"bON": true,
 		"thread": {
-			"FPS": 200
+			"fps": 200
 		},
 		"bLog": false,
 		"deviceIP": "192.168.1.200",
@@ -37,14 +37,14 @@
 		],
 		"imuPort": 6688,
 		"bIMUoutput": true,
-		"IMUstreamOut": "airyIMU",
+		"d_IMUStreamOut": "airyIMU",
 		"_TransformRigid": "AiryTransform",
-		"PCLstreamOut": "airyPoints"
+		"d_PCLStreamOut": "airyPoints"
 	},
 	"viewer": {
 		"class": "_WebGeometry",
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"host": "0.0.0.0",
 		"port": 8080,
@@ -52,7 +52,7 @@
 		"nLbuf": 0,
 		"vGeometry": [
 			{
-				"PCLframeIn": "airyPoints",
+				"d_PCLFrameIn": "airyPoints",
 				"nP": 200000,
 				"matPointSize": 2
 			}
@@ -85,15 +85,15 @@
 		]
 	},
 	"wsServer": {
-		"BytePacketStreamIn": "wsServer_tx",
-		"BytePacketStreamOut": "wsServer_rx",
+		"d_BytePacketStreamIn": "wsServer_tx",
+		"d_BytePacketStreamOut": "wsServer_rx",
 		"class": "_WebSocketServer",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 1
+			"fps": 1
 		},
 		"host": "0.0.0.0",
 		"port": 7890,
@@ -105,13 +105,13 @@
 		"class": "_JSONcmd",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BytePacketStreamIn": "wsServer_rx",
-		"BytePacketStreamOut": "wsServer_tx",
+		"d_BytePacketStreamIn": "wsServer_rx",
+		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
 		"vBASE": [
@@ -120,19 +120,19 @@
 	},
 	"wsServer_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"wsServer_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"airyIMU": {
 		"type": "dataObject",
-		"class": "IMUstream",
+		"class": "d_IMUStream",
 		"nBuf": 4000
 	},
 	"AiryTransform": {

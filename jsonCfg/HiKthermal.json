@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": false,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"cam",
@@ -20,16 +20,16 @@
 		"class": "_OCVwindow",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bFullScreen": false,
-		"RGBframeIn": "thermalRGBRGB"
+		"d_RGBFrameIn": "thermalRGBRGB"
 	},
 	"hik": {
 		"class": "_HiKthermal",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"deviceID": 0,
 		"streamType": 2,
@@ -39,27 +39,27 @@
 		],
 		"vendorID": 11231,
 		"productID": 258,
-		"RGBframeOut": "hikRGB"
+		"d_RGBFrameOut": "hikRGB"
 	},
 	"thermalRGB": {
 		"class": "_Thermal2RGB",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vTrange": [
 			23,
 			39
 		],
-		"RGBframeOut": "thermalRGBRGB",
-		"RGBframeIn": "hikRGB"
+		"d_RGBFrameOut": "thermalRGBRGB",
+		"d_RGBFrameIn": "hikRGB"
 	},
 	"hikRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"thermalRGBRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	}
 }

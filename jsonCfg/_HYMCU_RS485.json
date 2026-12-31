@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"vBASE": [
 			"modbus",
@@ -21,7 +21,7 @@
 		"class": "_Modbus",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bLog": false,
 		"modbusType": "RTU",
@@ -34,7 +34,7 @@
 		"class": "_HYMCU_RS485",
 		"bON": true,
 		"thread": {
-			"FPS": 5
+			"fps": 5
 		},
 		"bLog": true,
 		"_Modbus": "modbus",
@@ -76,7 +76,7 @@
 		"class": "_HYMCU_RS485",
 		"bON": true,
 		"thread": {
-			"FPS": 5
+			"fps": 5
 		},
 		"bLog": true,
 		"_Modbus": "modbus",

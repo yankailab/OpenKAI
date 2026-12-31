@@ -1,7 +1,7 @@
 #ifndef OpenKAI_src_Autopilot_FC_ArduPilot__APmav_mission_H_
 #define OpenKAI_src_Autopilot_FC_ArduPilot__APmav_mission_H_
 
-#include "../../../Protocol/_JSONbase.h"
+#include "../../../Protocol/w_JSONBase.h"
 #include "../../../Utility/utilEvent.h"
 #include "_APmav_move.h"
 
@@ -40,7 +40,7 @@ namespace kai
 		apMission_DL_missionAck = 7,
 	};
 
-	class _APmav_mission : public _ModuleBase
+	class _APmav_mission : public w_ModuleBase
 	{
 	public:
 		_APmav_mission();
@@ -116,7 +116,7 @@ namespace kai
 
 	protected:
 		_APmav_base *m_pAP = nullptr;
-		MavlinkStream *m_pMavStream = nullptr;
+		d_MavlinkStream *m_pMavStreamin = nullptr;
 
 		vector<AP_MISSION> m_vMissionUL;
 		int m_iMissionUL;

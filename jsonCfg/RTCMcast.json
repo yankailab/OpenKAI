@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"tcpNtrip",
@@ -21,42 +21,42 @@
 
 
 	"tcpNtrip": {
-		"BytePacketStreamOut": "tcpNtrip_rx",
+		"d_BytePacketStreamOut": "tcpNtrip_rx",
 		"class": "_TCPclient",
 		"bON": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"addr": "127.0.0.1",
 		"port": 24608
 	},
 
 	"serialRTCM": {
-		"BytePacketStreamOut": "serialRTCM_rx",
+		"d_BytePacketStreamOut": "serialRTCM_rx",
 		"class": "_SerialPort",
 		"bON": true,
 		"thread": {
-			"FPS": 50
+			"fps": 50
 		},
 		"threadR": {
-			"FPS": 50
+			"fps": 50
 		},
 		"port": "/dev/ttyUSB0",
 		"baud": 115200
 	},
 
 	"udpRTCMsvr": {
-		"BytePacketStreamIn": "udpRTCMsvr_tx",
+		"d_BytePacketStreamIn": "udpRTCMsvr_tx",
 		"class": "_UDP",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"threadR": {
-			"FPS": 10
+			"fps": 10
 		},
 		"addrRemote": "127.0.0.1",
 		"portRemote": 24609,
@@ -69,30 +69,30 @@
 		"class": "_RTCMcast",
 		"bON": true,
 		"thread": {
-			"FPS": 1
+			"fps": 1
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
-		"/BytePacketStreamIn": "tcpNtrip_rx",
-		"BytePacketStreamIn": "serialRTCM_rx",
-		"BytePacketStreamOut": "udpRTCMsvr_tx"
+		"/d_BytePacketStreamIn": "tcpNtrip_rx",
+		"d_BytePacketStreamIn": "serialRTCM_rx",
+		"d_BytePacketStreamOut": "udpRTCMsvr_tx"
 	},
 	"tcpNtrip_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"serialRTCM_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	},
 	"udpRTCMsvr_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 256,
 		"nPbuf": 2000
 	}

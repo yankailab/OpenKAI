@@ -8,13 +8,13 @@
 #ifndef OpenKAI_src_Tracker__SingleTracker_H_
 #define OpenKAI_src_Tracker__SingleTracker_H_
 
-#include "../DataObject/RGBframe.h"
-#include "_TrackerBase.h"
+#include "../DataObject/d_RGBFrame.h"
+#include "w_TrackerBase.h"
 
 namespace kai
 {
 
-	class _SingleTracker : public _TrackerBase
+	class _SingleTracker : public w_TrackerBase
 	{
 	public:
 		_SingleTracker();

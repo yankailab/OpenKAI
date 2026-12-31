@@ -73,9 +73,9 @@ The default YOLO26 export uses end-to-end detection, so `_YOLO26detectONNX` filt
 
 ## Config Example
 
-Declare `camRGB` as `{ "type": "dataObject", "class": "RGBframe" }` and set the
-camera's `RGBframeOut` output to `camRGB`. Declare a `BBoxStream` DataObject for
-`BBoxStreamOut`; consumers such as `_APmav_follow` read it through `BBoxStreamIn`.
+Declare `camRGB` as `{ "type": "dataObject", "class": "d_RGBFrame" }` and set the
+camera's `d_RGBFrameOut` output to `camRGB`. Declare a `d_BBoxStream` DataObject for
+`d_BBoxStreamOut`; consumers such as `_APmav_follow` read it through `d_BBoxStreamIn`.
 The detector keeps a local image copy while inference runs and appends detected
 objects to the stream's bounded history. Empty results preserve existing history;
 consumers filter each object's timestamp to discard stale targets. Boxes use
@@ -85,15 +85,15 @@ see [DataObject interfaces](DataStreamGeometry.md#bounding-box-and-target-stream
 
 ```json
 {
-  "camRGB": { "type": "dataObject", "class": "RGBframe" },
-  "detections": { "type": "dataObject", "class": "BBoxStream" },
+  "camRGB": { "type": "dataObject", "class": "d_RGBFrame" },
+  "detections": { "type": "dataObject", "class": "d_BBoxStream" },
   "YOLO26detectONNX": {
     "class": "_YOLO26detectONNX",
     "bON": true,
-    "thread": { "FPS": 30 },
+    "thread": { "fps": 30 },
     "bLog": true,
-    "RGBframeIn": "camRGB",
-    "BBoxStreamOut": "detections",
+    "d_RGBFrameIn": "camRGB",
+    "d_BBoxStreamOut": "detections",
     "fModel": "/home/kai/dev/models/yolo26n.onnx",
     "confidence": 0.25,
     "score": 0.45,

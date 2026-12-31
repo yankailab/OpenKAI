@@ -8,12 +8,12 @@
 #ifndef OpenKAI_src_Protocol__JSONcmd_H_
 #define OpenKAI_src_Protocol__JSONcmd_H_
 
-#include "_JSONbase.h"
+#include "w_JSONBase.h"
 
 namespace kai
 {
 
-	class _JSONcmd : public _JSONbase
+	class _JSONcmd : public w_JSONBase
 	{
 	public:
 		_JSONcmd();
@@ -50,10 +50,10 @@ namespace kai
 			return NULL;
 		}
 
-		BASE* findModule(const string& n);
+		Base* findModule(const string& n);
 
 	protected:
-		vector<BASE *> m_vpB;
+		vector<Base *> m_vpB;
 	};
 
 }

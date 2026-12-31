@@ -17,12 +17,12 @@ namespace kai
 	bool _USR_CANET::loadConfig(void)
 	{
 		stop();
-		IF_F(!_ModuleBase::loadConfig());
+		IF_F(!w_ModuleBase::loadConfig());
 		json &j = *m_pJ;
 
 		if (!j.contains("threadR"))
 		{
-			j["threadR"] = {{"FPS", m_pT->getTargetFPS()}};
+			j["threadR"] = {{"fps", m_pT->getTargetFPS()}};
 		}
 
 		DEL(m_pTr);
@@ -32,7 +32,7 @@ namespace kai
 
 	bool _USR_CANET::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
 		IF__(!bExport, true);
@@ -41,32 +41,32 @@ namespace kai
 
 	bool _USR_CANET::link(InstanceMgr *pM)
 	{
-		IF_F(!_ModuleBase::link(pM));
+		IF_F(!w_ModuleBase::link(pM));
 		const json &j = *m_pJ;
 
 		string n;
-		jKv(j, "BytePacketStreamIn", n);
-		m_pBpStreamIn = dynamic_cast<BytePacketStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pBpStreamIn, "BytePacketStreamIn not found: " + n);
+		jKv(j, "d_BytePacketStreamIn", n);
+		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!n.empty() && !m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 
 		n.clear();
-		jKv(j, "BytePacketStreamOut", n);
-		m_pBpStreamOut = dynamic_cast<BytePacketStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pBpStreamOut, "BytePacketStreamOut not found: " + n);
+		jKv(j, "d_BytePacketStreamOut", n);
+		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!n.empty() && !m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
 
 		n.clear();
-		jKv(j, "CANframeStreamIn", n);
-		m_pCANframeIn = dynamic_cast<CANframeStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pCANframeIn, "CANframeStreamIn not found: " + n);
+		jKv(j, "d_CANFrameStreamIn", n);
+		m_pCANframein = dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!n.empty() && !m_pCANframein, "d_CANFrameStreamIn not found: " + n);
 
 		n.clear();
-		jKv(j, "CANframeStreamOut", n);
-		m_pCANframeOut = dynamic_cast<CANframeStream *>(static_cast<DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pCANframeOut, "CANframeStreamOut not found: " + n);
-		IF_Le_F((m_pCANframeIn != nullptr) != (m_pBpStreamOut != nullptr),
-			"CANframeStreamIn and BytePacketStreamOut must be configured together");
-		IF_Le_F((m_pBpStreamIn != nullptr) != (m_pCANframeOut != nullptr),
-			"BytePacketStreamIn and CANframeStreamOut must be configured together");
+		jKv(j, "d_CANFrameStreamOut", n);
+		m_pCANframeout = dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		IF_Le_F(!n.empty() && !m_pCANframeout, "d_CANFrameStreamOut not found: " + n);
+		IF_Le_F((m_pCANframein != nullptr) != (m_pBpStreamout != nullptr),
+			"d_CANFrameStreamIn and d_BytePacketStreamOut must be configured together");
+		IF_Le_F((m_pBpStreamin != nullptr) != (m_pCANframeout != nullptr),
+			"d_BytePacketStreamIn and d_CANFrameStreamOut must be configured together");
 		IF_Le_F(!bOpen(), "No CAN frame streams configured");
 
 		m_tLastCANframeIn = 0;
@@ -83,9 +83,9 @@ namespace kai
 
 	bool _USR_CANET::bOpen(void)
 	{
-		return ((m_pCANframeIn != nullptr) == (m_pBpStreamOut != nullptr)) &&
-			((m_pBpStreamIn != nullptr) == (m_pCANframeOut != nullptr)) &&
-			(m_pCANframeIn || m_pCANframeOut);
+		return ((m_pCANframein != nullptr) == (m_pBpStreamout != nullptr)) &&
+			((m_pBpStreamin != nullptr) == (m_pCANframeout != nullptr)) &&
+			(m_pCANframein || m_pCANframeout);
 	}
 
 	void _USR_CANET::close(void)
@@ -108,7 +108,7 @@ namespace kai
 	bool _USR_CANET::check(void)
 	{
 		IF_F(!m_pTr || !bOpen());
-		return _ModuleBase::check();
+		return w_ModuleBase::check();
 	}
 
 	bool _USR_CANET::bRun(void)
@@ -171,13 +171,13 @@ namespace kai
 		}
 	}
 
-	_Thread *_USR_CANET::getThread(const string &name)
+	w_Thread *_USR_CANET::getThread(const string &name)
 	{
 		if (m_pTr && m_pTr->getName() == name)
 		{
 			return m_pTr;
 		}
-		return _ModuleBase::getThread(name);
+		return w_ModuleBase::getThread(name);
 	}
 
 	void _USR_CANET::updateW(void)
@@ -208,10 +208,10 @@ namespace kai
 
 	bool _USR_CANET::sendFrame(void)
 	{
-		IF_F(!check() || !m_pCANframeIn || !m_pBpStreamOut);
+		IF_F(!check() || !m_pCANframein || !m_pBpStreamout);
 
 		vector<CAN_FRAME> vFrames;
-		m_pCANframeIn->get(vFrames, m_tLastCANframeIn);
+		m_pCANframein->get(vFrames, m_tLastCANframeIn);
 		bool bSent = false;
 		for (const CAN_FRAME &f : vFrames)
 		{
@@ -236,7 +236,7 @@ namespace kai
 			vBytes[3] = (f.m_ID >> 8) & 0xFF;
 			vBytes[4] = f.m_ID & 0xFF;
 			memcpy(&vBytes[5], f.m_pData, f.m_nData);
-			m_pBpStreamOut->add({{vBytes, getTns()}});
+			m_pBpStreamout->add({{vBytes, getTns()}});
 			bSent = true;
 
 			LOG_I("Sent: id=" + i2str(f.m_ID) + ", len=" + i2str(f.m_nData));
@@ -246,10 +246,10 @@ namespace kai
 
 	bool _USR_CANET::readFrame(void)
 	{
-		IF_F(!check() || !m_pBpStreamIn || !m_pCANframeOut);
+		IF_F(!check() || !m_pBpStreamin || !m_pCANframeout);
 
 		vector<BYTE_PACKET> vPackets;
-		m_pBpStreamIn->get(vPackets, m_tLastBpStreamIn);
+		m_pBpStreamin->get(vPackets, m_tLastBpStreamIn);
 		vector<CAN_FRAME> vFrames;
 		for (const BYTE_PACKET &packet : vPackets)
 		{
@@ -293,7 +293,7 @@ namespace kai
 			}
 		}
 		IF_F(vFrames.empty());
-		m_pCANframeOut->add(vFrames, m_tLastCANframeOut);
+		m_pCANframeout->add(vFrames, m_tLastCANframeOut);
 		m_nFrameRecv += vFrames.size();
 		return true;
 	}
@@ -301,7 +301,7 @@ namespace kai
 	void _USR_CANET::console(void *pConsole)
 	{
 		NULL_(pConsole);
-		_ModuleBase::console(pConsole);
+		w_ModuleBase::console(pConsole);
 		if (m_pTr)
 		{
 			m_pTr->console(pConsole);

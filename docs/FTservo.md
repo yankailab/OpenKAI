@@ -21,10 +21,10 @@ cmake --build build-ftservo --parallel 4
 
 [`jsonCfg/FTservo.json`](https://github.com/yankailab/OpenKAI/blob/master/jsonCfg/FTservo.json)
 follows the console/module structure of `jsonCfg/DDSM.json`. `_FTservo` owns its
-serial port, so it does not need a `_SerialPort` module or a `BytePacketStream`.
+serial port, so it does not need a `_SerialPort` module or a `d_BytePacketStream`.
 Use one `_FTservo` instance per serial port.
 
-Set `port`, `baud`, and `ID` to match the connected servo, then run:
+Set `port`, `baud`, and `id` to match the connected servo, then run:
 
 ```bash
 ./build-ftservo/OpenKAI jsonCfg/FTservo.json
@@ -38,7 +38,7 @@ servo; adjust ranges to the actual model and mechanism.
 
 | Field | Meaning |
 | --- | --- |
-| `ID` | Existing servo address, 0–253. Broadcast IDs are rejected. |
+| `id` | Existing servo address, 0–253. Broadcast IDs are rejected. |
 | `baud` | Host baud rate: 9600, 19200, 38400, 57600, 115200, 500000, or 1000000. Must already match the servo. |
 | `mode` | `0`: position; `1`: continuous wheel speed. Applied on connection and after `setMode()`. |
 | `bfSetPower` | Requested torque state, also controlled by `power(bool)`. |
@@ -52,7 +52,7 @@ servo; adjust ranges to the actual model and mechanism.
 
 Targets are limited by configured ranges and the protocol's signed 15-bit
 position/speed magnitudes before conversion. The driver uses the current
-`_ActuatorBase` position, speed, acceleration, current, and command/status flags.
+`w_ActuatorBase` position, speed, acceleration, current, and command/status flags.
 Position, signed speed, signed current, and movement state come from one
 validated feedback packet; units are model-specific, with no SI conversion.
 Targets remain active until changed or movement/power is disabled.

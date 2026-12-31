@@ -1,5 +1,5 @@
 #include "_E1R.h"
-#include "../../../../Protocol/_JSONbase.h"
+#include "../../../../Protocol/w_JSONBase.h"
 #include <poll.h>
 #include <limits>
 
@@ -61,7 +61,7 @@ namespace kai
     bool _E1R::loadConfig()
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        IF_F(!_ModuleBase::loadConfig());
+        IF_F(!w_ModuleBase::loadConfig());
         json patch = json::object(), errors;
         for (const auto &field : m_config.items())
         {
@@ -77,28 +77,28 @@ namespace kai
     bool _E1R::saveConfig(bool bExport)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        IF_F(!_ModuleBase::saveConfig(false));
+        IF_F(!w_ModuleBase::saveConfig(false));
         m_pJ->update(m_config);
         return !bExport || m_pJcfg->saveToFile();
     }
 
     bool _E1R::link(InstanceMgr *pM)
     {
-        IF_F(!_ModuleBase::link(pM));
+        IF_F(!w_ModuleBase::link(pM));
 
         string tfName;
         jKv(*m_pJ, "_TransformRigid", tfName);
-        m_pTf = dynamic_cast<_TransformRigid *>(static_cast<_ModuleBase *>(pM->findModule(tfName)));
+        m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
         IF_Le_F(!tfName.empty() && !m_pTf, "_TransformRigid not found: " + tfName);
 
         string name;
-        jKv(*m_pJ, "PCLstreamOut", name);
-        m_pPCLout = dynamic_cast<PCLstream *>(static_cast<DataObjBase *>(pM->findDataObject(name)));
-        IF_Le_F(!m_pPCLout, "PCLstreamOut not found: " + name);
+        jKv(*m_pJ, "d_PCLStreamOut", name);
+        m_pPCLout = dynamic_cast<d_PCLStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+        IF_Le_F(!m_pPCLout, "d_PCLStreamOut not found: " + name);
         return true;
     }
 
-    bool _E1R::check() { return m_pPCLout && _ModuleBase::check(); }
+    bool _E1R::check() { return m_pPCLout && w_ModuleBase::check(); }
 
     bool _E1R::openSockets(const json &config, string &error)
     {
@@ -441,7 +441,7 @@ namespace kai
     void _E1R::console(void *pConsole)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        _ModuleBase::console(pConsole);
+        w_ModuleBase::console(pConsole);
         if (pConsole) static_cast<_Console *>(pConsole)->addMsg("E1R " + statusValues().at("state").get<string>() +
             " " + m_selectedIP + " points=" + std::to_string(m_points) + " " + m_lastError);
     }
@@ -449,7 +449,7 @@ namespace kai
     void _E1R::jsonCmd(const json &request, void *pJSONbase)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        auto *endpoint = static_cast<_JSONbase *>(pJSONbase);
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONbase);
         if (!endpoint || !request.is_object() || !request.contains("cmd") || !request.at("cmd").is_string()) return;
         const string command = request.at("cmd");
         const bool set = command == "setConfig" || command == "config.set";

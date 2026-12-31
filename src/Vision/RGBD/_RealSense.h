@@ -7,12 +7,12 @@
 #include <map>
 #include <mutex>
 #include <set>
-#include "_RGBDbase.h"
-#include "../../Sensor/IMU/IMUpreview.h"
+#include "w_RGBDBase.h"
+#include "../../Sensor/IMU/IMUPreview.h"
 
 namespace kai
 {
-    class _RealSense : public _RGBDbase
+    class _RealSense : public w_RGBDBase
     {
         friend struct RealSensePreviewTestAccess;
     public:
@@ -76,7 +76,7 @@ namespace kai
         rs2::threshold_filter m_threshold;
         rs2::align m_align{RS2_STREAM_COLOR};
         rs2::pointcloud m_pointcloud;
-        IMUpreview m_imuPreview;
+        IMUPreview m_imuPreview;
         std::atomic<uint64_t> m_lastVideo{0};
         std::atomic<uint64_t> m_lastAccel{0};
         std::atomic<uint64_t> m_lastGyro{0};

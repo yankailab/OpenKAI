@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise real UDP MAVLink -> MavlinkStream -> WebSocket -> Cesium/three.js.
+"""Exercise real UDP MAVLink -> d_MavlinkStream -> WebSocket -> Cesium/three.js.
 
 Uses a minimal receive-only fixture with temporary loopback ports, Chrome and
 only Python's standard library. No autopilot is contacted and no command is sent.

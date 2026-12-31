@@ -9,7 +9,7 @@
 		"class": "_Console",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"vBASE": [
 			"/udpAP",
@@ -26,10 +26,10 @@
 		"bON": true,
 		"bFullScreen": false,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"RGBframeIn": "camRGB",
-		"BBoxStreamIn": "detections",
+		"d_RGBFrameIn": "camRGB",
+		"d_BBoxStreamIn": "detections",
 		"/vBASE": [
 			"cam",
 			"/arUco",
@@ -39,15 +39,15 @@
 		"/bShow": 1
 	},
 	"udpAP": {
-		"BytePacketStreamIn": "udpAP_tx",
-		"BytePacketStreamOut": "udpAP_rx",
+		"d_BytePacketStreamIn": "udpAP_tx",
+		"d_BytePacketStreamOut": "udpAP_rx",
 		"class": "_UDP",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"threadR": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bW2R": true,
 		"bWbroadcast": 0,
@@ -57,15 +57,15 @@
 		"/bServer": 0
 	},
 	"serialAP": {
-		"BytePacketStreamIn": "serialAP_tx",
-		"BytePacketStreamOut": "serialAP_rx",
+		"d_BytePacketStreamIn": "serialAP_tx",
+		"d_BytePacketStreamOut": "serialAP_rx",
 		"class": "_SerialPort",
 		"bON": true,
 		"thread": {
-			"FPS": 100
+			"fps": 100
 		},
 		"threadR": {
-			"FPS": 100
+			"fps": 100
 		},
 		"/port": "/dev/ttyAMA0",
 		"port": "/dev/ttyACM0",
@@ -75,14 +75,14 @@
 	},
 	"mavAP": {
 		"class": "_Mavlink",
-		"MavlinkStream": "mavAP_stream",
+		"d_MavlinkStreamOut": "mavAP_stream",
 		"bON": true,
 		"bLog": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BytePacketStreamIn": "serialAP_rx",
-		"BytePacketStreamOut": "serialAP_tx",
+		"d_BytePacketStreamIn": "serialAP_rx",
+		"d_BytePacketStreamOut": "serialAP_tx",
 		"mySystemID": 200,
 		"iMavComm": 0
 	},
@@ -90,9 +90,9 @@
 		"class": "_APmav_base",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
-		"MavlinkStream": "mavAP_stream",
+		"d_MavlinkStreamIn": "mavAP_stream",
 		"ieSendHB": 1,
 		"ieSendMsgInt": 1,
 		"mavMsgInt": {
@@ -137,7 +137,7 @@
 		"class": "_GStreamer",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"/pipeline": "rtspsrc latency=0 location=rtsp://192.168.10.1:8554/video ! queue ! rtph264depay ! queue ! avdec_h264 ! queue ! videoconvert ! appsink max-buffers=1 drop=true",
 		"/pipeline_2": "rtspsrc latency=0 location=rtsp://192.168.10.1:8554/video ! queue ! rtph264depay ! queue ! avdec_h264 ! tee name=t t. ! queue ! videoconvert ! appsink max-buffers=1 sync=false drop=true t. ! queue ! rtph264pay mtu=1400 config-interval=1 pt=96 ! udpsink host=127.0.0.1 port=5678 auto-multicast=false",
@@ -146,42 +146,42 @@
 			1280,
 			720
 		],
-		"RGBframeOut": "camRGB"
+		"d_RGBFrameOut": "camRGB"
 	},
 	"arUco": {
 		"class": "_ArUco",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
-		"BBoxStreamOut": "detections",
+		"d_BBoxStreamOut": "detections",
 		"dict": 17,
-		"RGBframeIn": "camRGB"
+		"d_RGBFrameIn": "camRGB"
 	},
 	"YOLO": {
 		"class": "_YOLOv8",
 		"bON": true,
 		"thread": {
-			"FPS": 30
+			"fps": 30
 		},
 		"bLog": true,
-		"_RGBbase": "cam",
-		"BBoxStreamOut": "detections",
+		"w_RGBBase": "cam",
+		"d_BBoxStreamOut": "detections",
 		"fModel": "/home/kai/dev/models/yolov8n.onnx",
 		"confidence": 0.001,
 		"bLetterBoxForSquare": 0
 	},
 	"detections": {
 		"type": "dataObject",
-		"class": "BBoxStream"
+		"class": "d_BBoxStream"
 	},
 	"PIDroll": {
 		"class": "PID",
 		"bON": true,
-		"P": -1.0,
-		"I": 0.0,
-		"Imax": 0.0,
-		"D": 0.0,
+		"p": -1.0,
+		"i": 0.0,
+		"iMax": 0.0,
+		"d": 0.0,
 		"vRin": [
 			0,
 			1
@@ -194,10 +194,10 @@
 	"PIDpitch": {
 		"class": "PID",
 		"bON": true,
-		"P": 1.0,
-		"I": 0.0,
-		"Imax": 0.0,
-		"D": 0.0,
+		"p": 1.0,
+		"i": 0.0,
+		"iMax": 0.0,
+		"d": 0.0,
 		"vRin": [
 			0,
 			1
@@ -211,10 +211,10 @@
 		"class": "_APmav_follow",
 		"bON": true,
 		"thread": {
-			"FPS": 10
+			"fps": 10
 		},
 		"_APmav_base": "apBase",
-		"BBoxStreamIn": "detections",
+		"d_BBoxStreamIn": "detections",
 		"iClass": 0,
 		"tOutTargetNotFound": 500000000,
 		"vPsp": [
@@ -225,40 +225,40 @@
 		],
 		"nWmed": 3,
 		"kTpred": 1.0,
-		"PIDroll": "PIDroll",
-		"PIDpitch": "PIDpitch"
+		"pidRoll": "PIDroll",
+		"pidPitch": "PIDpitch"
 	},
 	"camRGB": {
 		"type": "dataObject",
-		"class": "RGBframe"
+		"class": "d_RGBFrame"
 	},
 	"/migration": "Format-only modules without a current implementation: _YOLOv8. Their original class names and settings are preserved. Classes present in source but not registered in the current factory: PID.",
 	"mavAP_stream": {
 		"type": "dataObject",
-		"class": "MavlinkStream",
+		"class": "d_MavlinkStream",
 		"nMsgQueue": 1024
 	},
 	"udpAP_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 10,
 		"nPbuf": 512
 	},
 	"udpAP_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 10,
 		"nPbuf": 512
 	},
 	"serialAP_tx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 10,
 		"nPbuf": 512
 	},
 	"serialAP_rx": {
 		"type": "dataObject",
-		"class": "BytePacketStream",
+		"class": "d_BytePacketStream",
 		"nPacket": 10,
 		"nPbuf": 512
 	},

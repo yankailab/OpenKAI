@@ -10,7 +10,7 @@ namespace kai
 {
     struct Livox1TestAccess
     {
-        static void outputs(_Livox1 &driver, PCLstream &cloud, IMUstream &imu)
+        static void outputs(_Livox1 &driver, d_PCLStream &cloud, d_IMUStream &imu)
         { driver.m_pPCLout = &cloud; driver.m_pIMUout = &imu; }
         static void transform(_Livox1 &driver, _TransformRigid &transform) { driver.m_pTf = &transform; }
         static bool config(_Livox1 &driver, const json &patch, json &errors, bool live = true)
@@ -124,8 +124,8 @@ namespace
     struct DriverFixture
     {
         JsonCfg config;
-        PCLstream cloud;
-        IMUstream imu;
+        d_PCLStream cloud;
+        d_IMUStream imu;
         _Livox1 driver;
         uint16_t broadcastPort, commandPort, pointPort, imuPort;
         explicit DriverFixture(uint16_t sensorPort)
@@ -137,7 +137,7 @@ namespace
                 {"lvxIP", "127.0.0.2"}, {"lvxHostIP", "127.0.0.1"},
                 {"lvxPortBroadcast", broadcastPort}, {"lvxPortCmd", sensorPort},
                 {"lvxHostPortCmd", commandPort}, {"lvxHostPortPCL", pointPort}, {"lvxHostPortIMU", imuPort}});
-            driver.BASE::setConfig(&config, config.getJson());
+            driver.Base::setConfig(&config, config.getJson());
             assert(driver.loadConfig()); Access::outputs(driver, cloud, imu);
         }
     };
@@ -356,7 +356,7 @@ namespace
 
     void testOutputAdapters()
     {
-        PCLstream cloud; IMUstream imu; _Livox1 driver; _TransformRigid transform;
+        d_PCLStream cloud; d_IMUStream imu; _Livox1 driver; _TransformRigid transform;
         Access::outputs(driver, cloud, imu); Access::model(driver); Access::connected(driver);
         transform.setTranslation(5, -3, 2); Access::transform(driver, transform);
         const uint64_t stamp = 10000000000ULL;
@@ -390,7 +390,7 @@ namespace
         assert(Access::transport(driver).at("invalidPackets") == invalidBefore);
         Access::imu(driver, imuPacket(stamp));
         Access::imu(driver, imuPacket(stamp));
-        deque<IMUstream::IMU_DATA> gyro, acc;
+        deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc); assert(gyro.size() == 1 && acc.size() == 1);
         assert(gyro[0].m_t == stamp && acc[0].m_t == stamp);
         assert(std::abs(gyro[0].m_v.y() + 0.2f) < 1e-5f);
@@ -435,7 +435,7 @@ namespace
             {"bReflectivity", false}, {"bIMUpreview", true}}, errors));
         assert(Access::values(driver).at("lvxReturnMode") == 3);
         assert(driver.saveConfig(false));
-        _Livox1 restored; restored.BASE::setConfig(&fixture.config, fixture.config.getJson());
+        _Livox1 restored; restored.Base::setConfig(&fixture.config, fixture.config.getJson());
         assert(restored.loadConfig());
         assert(Access::values(restored).at("lvxReturnMode") == 3);
         assert(Access::values(restored).at("bIMUpreview") == true);
@@ -666,7 +666,7 @@ namespace
         Access::service(driver, now + 2 * NSEC_SEC + 1);
         assert(Access::transport(driver).at("discovering") == true);
         assert(Access::pending(driver).empty());
-        deque<IMUstream::IMU_DATA> gyro, acc; fixture.imu.get(gyro, acc);
+        deque<d_IMUStream::IMU_DATA> gyro, acc; fixture.imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
         fixture.cloud.get(points, 0); assert(points.empty());
         sensor.send(broadcast(), fixture.broadcastPort); Access::receiveBroadcast(driver);

@@ -14,13 +14,13 @@ namespace kai
 	bool _WebMavlinkStream::loadConfig()
 	{
 		stop();
-		IF_F(!_ModuleBase::loadConfig());
+		IF_F(!w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 		jKv(j, "host", m_host);
 		jKv(j, "port", m_port);
 		jKv(j, "webRoot", m_root);
 		jKv(j, "modelsRoot", m_modelsRoot);
-		jKv(j, "MavlinkStream", m_streamName);
+		jKv(j, "d_MavlinkStreamIn", m_streamName);
 		jKv(j, "nClientMax", m_maxClients);
 		jKv(j, "staleAfterMs", m_staleAfterMs);
 		if (j.contains("scene")) m_scene = j["scene"];
@@ -41,13 +41,13 @@ namespace kai
 
 	bool _WebMavlinkStream::saveConfig(bool bExport)
 	{
-		IF_F(!_ModuleBase::saveConfig(false));
+		IF_F(!w_ModuleBase::saveConfig(false));
 		json &j = *m_pJ;
 		j["host"] = m_host;
 		j["port"] = m_port;
 		j["webRoot"] = m_root;
 		j["modelsRoot"] = m_modelsRoot;
-		j["MavlinkStream"] = m_streamName;
+		j["d_MavlinkStreamIn"] = m_streamName;
 		j["nClientMax"] = m_maxClients;
 		j["staleAfterMs"] = m_staleAfterMs;
 		j["scene"] = m_scene;
@@ -57,15 +57,15 @@ namespace kai
 
 	bool _WebMavlinkStream::link(InstanceMgr *pM)
 	{
-		IF_F(!_ModuleBase::link(pM));
-		m_stream = dynamic_cast<MavlinkStream *>(static_cast<DataObjBase *>(pM->findDataObject(m_streamName)));
-		IF_Le_F(!m_stream, "MavlinkStream not found: " + m_streamName);
+		IF_F(!w_ModuleBase::link(pM));
+		m_pMavStreamin = dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(m_streamName)));
+		IF_Le_F(!m_pMavStreamin, "d_MavlinkStream not found: " + m_streamName);
 		return true;
 	}
 
 	bool _WebMavlinkStream::check()
 	{
-		return m_stream && _ModuleBase::check();
+		return m_pMavStreamin && w_ModuleBase::check();
 	}
 
 	bool _WebMavlinkStream::start()
@@ -134,7 +134,7 @@ namespace kai
 	{
 		const auto unixTimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(
 			std::chrono::system_clock::now().time_since_epoch()).count();
-		const auto payload = webmavlink::telemetry(*m_stream, ++m_sequence, getTns(), unixTimeMs, m_staleAfterMs)
+		const auto payload = webmavlink::telemetry(*m_pMavStreamin, ++m_sequence, getTns(), unixTimeMs, m_staleAfterMs)
 			.dump(-1, ' ', false, json::error_handler_t::replace);
 		auto frame = std::make_shared<std::vector<uint8_t>>(payload.begin(), payload.end());
 		m_frameBytes = frame->size();
@@ -157,7 +157,7 @@ namespace kai
 	void _WebMavlinkStream::resume() { m_paused = false; }
 	void _WebMavlinkStream::console(void *pConsole)
 	{
-		_ModuleBase::console(pConsole);
+		w_ModuleBase::console(pConsole);
 		if (pConsole) static_cast<_Console *>(pConsole)->addMsg("MAVLink clients: " +
 			std::to_string(m_transport ? m_transport->nClient() : 0) + ", frame bytes: " + std::to_string(m_frameBytes.load()));
 	}

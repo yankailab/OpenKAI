@@ -8,14 +8,14 @@
 #ifndef OpenKAI_src_IO__TCPclient_H_
 #define OpenKAI_src_IO__TCPclient_H_
 
-#include "_IObase.h"
+#include "w_IOBase.h"
 
 #define N_TCP_BUF 512
 
 namespace kai
 {
 
-	class _TCPclient : public _IObase
+	class _TCPclient : public w_IOBase
 	{
 	public:
 		_TCPclient();

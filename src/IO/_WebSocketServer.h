@@ -14,7 +14,7 @@
 
 namespace kai
 {
-	struct wsClient
+	struct WSClient
 	{
 		_WebSocket *m_pWS = nullptr;
 		// Accepted connections own transient configuration, outside the launch document.
@@ -22,7 +22,7 @@ namespace kai
 		uint64_t m_wsConn = 0;
 		uint64_t m_tLastBpStreamIn = 0;
 
-		~wsClient()
+		~WSClient()
 		{
 			delete m_pWS;
 		}
@@ -37,7 +37,7 @@ namespace kai
 		wsSocket_txt_bcast = 3,
 	};
 
-	class _WebSocketServer : public _IObase
+	class _WebSocketServer : public w_IOBase
 	{
 	public:
 		_WebSocketServer();
@@ -63,13 +63,13 @@ namespace kai
 		void cbClose(uint64_t client);
 		bool cbMessage(uint64_t client, const unsigned char *msg, uint64_t size, int type);
 
-		std::shared_ptr<wsClient> findWSclient(uint64_t wsCli);
+		std::shared_ptr<WSClient> findWSclient(uint64_t wsCli);
 		void updateW(void) override;
 		void updateR(void) override;
 
 	protected:
 		InstanceMgr* m_pM = nullptr;
-		vector<std::shared_ptr<wsClient>> m_vClient;
+		vector<std::shared_ptr<WSClient>> m_vClient;
 		std::mutex m_clientMutex;
 		int m_nClientMax = 128;
 		WSSOCKET_MODE m_wsMode = wsSocket_txt_bcast;
