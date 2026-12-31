@@ -1,4 +1,4 @@
-# YOLO26detectONNX Setup
+# YOLO26DetectONNX Setup
 
 `w_YOLO26DetectONNX` runs Ultralytics YOLO26 detection ONNX models with ONNX Runtime for inference and OpenCV for image preprocessing and NMS fallback. It supports the default YOLO26 end-to-end output `(N, 300, 6)` and the traditional one-to-many export output `(N, nc + 4, predictions)`.
 

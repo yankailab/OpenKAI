@@ -61,10 +61,10 @@ namespace kai
 
 	protected:
 		w_Thread *m_pTr = nullptr;
-		d_CANFrameStream *m_pCANframein = nullptr;
-		uint64_t m_tLastCANframeIn = 0;
-		d_CANFrameStream *m_pCANframeout = nullptr;
-		uint64_t m_tLastCANframeOut = 0;
+		d_CANFrameStream *m_pCANFramein = nullptr;
+		uint64_t m_tLastCANFrameIn = 0;
+		d_CANFrameStream *m_pCANFrameout = nullptr;
+		uint64_t m_tLastCANFrameOut = 0;
 
 		d_BytePacketStream *m_pBpStreamin = nullptr;
 		uint64_t m_tLastBpStreamIn = 0;

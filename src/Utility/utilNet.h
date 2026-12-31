@@ -34,7 +34,7 @@ namespace kai
 		return true;
 	}
 
-	inline bool parseIPport(const char *pIn, uint8_t *pIP, uint16_t *pPort)
+	inline bool parseIPPort(const char *pIn, uint8_t *pIP, uint16_t *pPort)
 	{
 		NULL_F(pIn);
 		NULL_F(pIP);

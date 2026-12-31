@@ -25,9 +25,9 @@ If a firewall is enabled, allow UDP traffic from the sensor to those host ports
 and broadcast discovery replies to the driver's automatically assigned query
 port; see the [Livox networking notes](../../html/viewer/w_Livox2/README.md).
 
-`lvxIMUdataEn: 1` enables the built-in 200 Hz IMU. `w_Livox2` converts acceleration
+`lvxIMUDataEn: 1` enables the built-in 200 Hz IMU. `w_Livox2` converts acceleration
 from g to m/s² once, using 9.80665; gyroscope values are rad/s. No additional
-acceleration scale is needed. `bIMUstab: false` keeps points in the original LiDAR
+acceleration scale is needed. `bIMUStab: false` keeps points in the original LiDAR
 coordinates for GLIM's inertial motion compensation. The driver appends packets
 immediately to `d_PCLStreamOut`; `livoxPoints.nBuf` retains 100,000 points. GLIM's
 `scanDurationMs: 100` selects non-overlapping recent point windows at approximately

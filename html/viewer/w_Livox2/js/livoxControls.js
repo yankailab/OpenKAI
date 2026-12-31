@@ -4,9 +4,9 @@ const labels = {
   lvxPortQuery: 'Sensor discovery UDP port', lvxHostPortCmd: 'Host command UDP port',
   receiveBufferBytes: 'UDP receive buffer (bytes)',
   lvxHostPortState: 'Status UDP port', lvxHostPortPCL: 'Point cloud UDP port', lvxHostPortIMU: 'IMU UDP port',
-  lvxPCLdataType: 'Point coordinates', lvxPatternMode: 'Scan pattern', lvxDetectMode: 'Detection mode',
-  lvxWorkMode: 'Work mode', lvxIMUdataEn: 'Embedded IMU',
-  bIMUstab: 'Stabilize point cloud with IMU', bReflectivity: 'Color by reflectivity',
+  lvxPCLDataType: 'Point coordinates', lvxPatternMode: 'Scan pattern', lvxDetectMode: 'Detection mode',
+  lvxWorkMode: 'Work mode', lvxIMUDataEn: 'Embedded IMU',
+  bIMUStab: 'Stabilize point cloud with IMU', bReflectivity: 'Color by reflectivity',
   vColorDefault: 'Point color [R, G, B]', vRangeD: 'Distance range [minimum, maximum] (m)',
   tOutSec: 'Device timeout (s)'
 };

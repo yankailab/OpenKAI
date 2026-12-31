@@ -137,24 +137,24 @@ namespace
         JsonCfg config;
         config.setJson({{"name", "realsense-preview-test"}, {"class", "w_RealSense"},
                         {"bRGB", false}, {"bDepth", false}, {"bIR", false}, {"bIMU", true},
-                        {"bPCL", false}, {"bPCLrgb", false}, {"bAlign", false}});
+                        {"bPCL", false}, {"bPCLRGB", false}, {"bAlign", false}});
         d_IMUStream imu;
         w_RealSense driver;
         driver.Base::setConfig(&config, config.getJson());
         assert(driver.loadConfig());
         Access::output(driver, imu);
-        assert(Access::config(driver).at("bIMUpreview") == false);
+        assert(Access::config(driver).at("bIMUPreview") == false);
         const auto schema = Access::schema(driver);
         const auto field = std::find_if(schema.begin(), schema.end(),
                                         [](const json &entry)
                                         {
-                                            return entry.at("key") == "bIMUpreview";
+                                            return entry.at("key") == "bIMUPreview";
                                         });
         assert(field != schema.end() && field->at("type") == "bool" &&
                field->at("restart") == false);
         json errors;
-        assert(!Access::config(driver, {{"bIMUpreview", 1}}, errors));
-        assert(errors.contains("bIMUpreview") && Access::config(driver).at("bIMUpreview") == false);
+        assert(!Access::config(driver, {{"bIMUPreview", 1}}, errors));
+        assert(errors.contains("bIMUPreview") && Access::config(driver).at("bIMUPreview") == false);
 
         // Mark the module open without a hardware pipeline. Preview-only edits
         // must succeed without trying to reopen a physical camera.
@@ -167,7 +167,7 @@ namespace
         assert(values.at("available") == false && values.at("tGyro") == "0");
         assert(Access::retained(driver).m_tGyro == 0);
 
-        configure(driver, {{"bIMUpreview", true}});
+        configure(driver, {{"bIMUPreview", true}});
         assert(Access::values(driver).at("available") == false);
         source.sample();
         source.sample();
@@ -175,7 +175,7 @@ namespace
         assert(values.at("deviceOpen") == true && values.at("previewEnabled") == true);
         assert(values.at("available") == true && values.at("orientationValid") == true);
         const auto retained = Access::retained(driver);
-        configure(driver, {{"bIMUpreview", false}});
+        configure(driver, {{"bIMUPreview", false}});
         source.sample();
         source.sample();
         values = Access::values(driver);
@@ -186,7 +186,7 @@ namespace
         driver.close();
         assert(Access::retained(driver).m_tFusion == retained.m_tFusion); // No reset while off.
 
-        configure(driver, {{"bIMUpreview", true}});
+        configure(driver, {{"bIMUPreview", true}});
         assert(Access::retained(driver).m_tGyro == 0 && Access::retained(driver).m_tFusion == 0);
         Access::opened(driver, true);
         source.sample();
@@ -206,7 +206,7 @@ namespace
             });
         for (int i = 0; i < 100; ++i)
         {
-            configure(driver, {{"bIMUpreview", i % 2 == 0}});
+            configure(driver, {{"bIMUPreview", i % 2 == 0}});
         }
         producer.join();
         std::deque<d_IMUStream::IMU_DATA> gyro;
@@ -216,15 +216,15 @@ namespace
         assert(std::abs(acc.back().m_v.z() - 9.80665f) < 1e-5f);
         assert(std::abs(gyro.back().m_v.z() - 0.3f) < 1e-6f);
 
-        configure(driver, {{"bIMUpreview", true}});
+        configure(driver, {{"bIMUPreview", true}});
         assert(driver.saveConfig(false));
-        assert(config.getJson()->at("bIMUpreview") == true);
+        assert(config.getJson()->at("bIMUPreview") == true);
         Access::opened(driver, false);
         w_RealSense restored;
         restored.Base::setConfig(&config, config.getJson());
-        assert(restored.loadConfig() && Access::config(restored).at("bIMUpreview") == true);
-        configure(restored, {{"bIMUpreview", false}});
-        assert(restored.saveConfig(false) && config.getJson()->at("bIMUpreview") == false);
+        assert(restored.loadConfig() && Access::config(restored).at("bIMUPreview") == true);
+        configure(restored, {{"bIMUPreview", false}});
+        assert(restored.saveConfig(false) && config.getJson()->at("bIMUPreview") == false);
     }
 }
 

@@ -143,7 +143,7 @@
 	},
 	"RealSense": {
 		"class": "w_RealSense",
-		"bIMUpreview": true,
+		"bIMUPreview": true,
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -154,7 +154,7 @@
 		"sn": "",
 		"tOutMs": 2000,
 		"devFPS": 30,
-		"devFPSd": 30,
+		"devFPSD": 30,
 		"accelFPS": 250,
 		"gyroFPS": 200,
 		"vSizeRGB": [
@@ -175,7 +175,7 @@
 		"bIR": false,
 		"bIMU": true,
 		"bPCL": true,
-		"bPCLrgb": true,
+		"bPCLRGB": true,
 		"bAlign": false,
 		"bDecimation": false,
 		"bSpatial": false,
@@ -186,7 +186,7 @@
 		"d_RGBFrameDepthOut": "rsDepth",
 		"d_PCLFrameOut": "rsPCL",
 		"d_IMUStreamOut": "rsIMU",
-		"/IMUpreview": "bIMUpreview enables backend preview computation for verification; disable it for normal operation. Preview Start/Stop only controls display polling; embedded IMU capture continues to rsIMU for SLAM.",
+		"/IMUpreview": "bIMUPreview enables backend preview computation for verification; disable it for normal operation. Preview Start/Stop only controls display polling; embedded IMU capture continues to rsIMU for SLAM.",
 		"/sensorOptions": "Null preserves the device value; every supported SDK option is discovered and included on save. Domains separate independent sensor/filter settings. Read-only telemetry is exposed in the viewer. SDK default IMU rates can be selected with accelFPS/gyroFPS 0.",
 		"sensorOptions": {
 			"color": {

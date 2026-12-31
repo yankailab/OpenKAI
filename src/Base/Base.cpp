@@ -83,7 +83,7 @@ namespace kai
 		pC->addMsg(this->getName(), COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
 	}
 
-	void Base::jsonCmd(const json &j, void *pJSONbase)
+	void Base::jsonCmd(const json &j, void *pJSONBase)
 	{
 	}
 

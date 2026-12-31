@@ -19,13 +19,13 @@ and current values. SDK options are grouped by depth, color and motion sensor,
 plus each supported processing filter. An option appears once per sensor or
 filter: controls with the same SDK name on different sensors remain independent.
 Read-only device values are displayed but cannot be edited. Capture configuration
-uses the canonical keys `sn`, `devFPS` and `devFPSd`; SDK options appear only in
+uses the canonical keys `sn`, `devFPS` and `devFPSD`; SDK options appear only in
 their sensor or filter section.
 
 A field change immediately sends a `setConfig` patch. Device failures appear
 above the settings, and the backend's accepted configuration replaces the edited
 value. Capture and SDK option changes restart camera capture; changing only
-`bIMUpreview` takes effect without restarting capture. Settings that can only be
+`bIMUPreview` takes effect without restarting capture. Settings that can only be
 written before capture starts remain editable;
 the backend records their writability before starting the pipeline.
 Accelerometer and gyroscope rates of **0** let the SDK choose a supported rate;
@@ -64,7 +64,7 @@ module selected under Camera controls and polls at up to 10 Hz. **Stop IMU** sto
 only the preview; it does not change embedded IMU capture or `d_IMUStreamOut`.
 Disconnecting or changing the camera module stops and clears the preview.
 
-`bIMUpreview` defaults to `false` and skips backend preview fusion and snapshot
+`bIMUPreview` defaults to `false` and skips backend preview fusion and snapshot
 work. `RealSense.json` enables it for sensor verification; `GLIM_realSense.json`
 disables it. Change **Enable IMU preview** in the controls and save the
 configuration to persist the choice. Browser Start/Stop controls polling;

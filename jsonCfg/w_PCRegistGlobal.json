@@ -152,8 +152,8 @@
 		"_PCtransform": "tfRRglobal",
 		"rNormal": 0.2,
 		"rFeature": 0.5,
-		"maxNNnormal": 30,
-		"maxNNfpfh": 100,
+		"maxNNNormal": 30,
+		"maxNNFPFH": 100,
 		"thread": {
 			"fps": 30
 		},

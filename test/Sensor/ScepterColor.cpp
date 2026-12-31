@@ -19,7 +19,7 @@ namespace kai
 			driver.m_pPCLout = &cloud;
 			driver.m_bRGB = false;
 			driver.m_bDepth = true;
-			driver.m_bPCL = driver.m_bPCLrgb = driver.m_btRGB = true;
+			driver.m_bPCL = driver.m_bPCLRGB = driver.m_btRGB = true;
 		}
 
 		static bool capture(w_Scepter &driver)
@@ -51,7 +51,7 @@ namespace kai
 		static bool pending(w_Scepter &driver)
 		{
 			std::lock_guard<std::mutex> lock(driver.m_mutexPCL);
-			return driver.m_bPCLframe;
+			return driver.m_bPCLFrame;
 		}
 
 		static uint64_t depthStamp(w_Scepter &driver)
@@ -79,7 +79,7 @@ namespace kai
 			}
 			else
 			{
-				driver.m_bPCLrgb = false;
+				driver.m_bPCLRGB = false;
 			}
 		}
 
@@ -424,7 +424,7 @@ namespace
 		assert(transport.m_reply.at("bSuccess") == true &&
 		       transport.m_reply.at("deviceOpen") == true);
 		assert(!transport.m_reply.at("schema").empty());
-		assert(transport.m_reply.at("config").at("bPCLrgb") == true);
+		assert(transport.m_reply.at("config").at("bPCLRGB") == true);
 	}
 
 	void pixelOrderAndZeroDeviceTimestamps()

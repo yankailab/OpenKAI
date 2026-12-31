@@ -448,8 +448,8 @@ namespace kai
 		json j = {
 			{"sn", m_sn}, {"bNetDevEnum", m_bNetDevEnum}, {"tOutMs", m_tOutMs},
 		          {"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIMU", m_bIMU},
-		          {"bPCL", m_bPCL}, {"bPCLrgb", m_bPCLrgb},
-		          {"devFPS", m_devFPS}, {"devFPSd", m_devFPSd},
+		          {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB},
+		          {"devFPS", m_devFPS}, {"devFPSD", m_devFPSD},
 		          {"vSizeRGB", {m_vSizeRGB.x(), m_vSizeRGB.y()}},
 		          {"vSizeD", {m_vSizeD.x(), m_vSizeD.y()}}, {"dScale", m_dScale}};
 		j["OB_PROP_LDP_BOOL"] = m_orbbecCtrl.m_ldp ? json(*m_orbbecCtrl.m_ldp) : json(nullptr);
@@ -778,7 +778,7 @@ namespace kai
 		json schema = json::array();
 		const json values = configValues();
 		for (const string key : {"sn", "bNetDevEnum", "tOutMs", "bRGB", "bDepth", "bIMU", "bPCL",
-		                         "bPCLrgb", "devFPS", "devFPSd", "vSizeRGB", "vSizeD", "dScale"})
+		                         "bPCLRGB", "devFPS", "devFPSD", "vSizeRGB", "vSizeD", "dScale"})
 		{
 			const auto &v = values[key];
 			schema.push_back({{"key", key},
@@ -1446,9 +1446,9 @@ namespace kai
 		m_bDepth = j.at("bDepth").get<bool>();
 		m_bIMU = j.at("bIMU").get<bool>();
 		m_bPCL = j.at("bPCL").get<bool>();
-		m_bPCLrgb = j.at("bPCLrgb").get<bool>();
+		m_bPCLRGB = j.at("bPCLRGB").get<bool>();
 		m_devFPS = j.at("devFPS").get<int>();
-		m_devFPSd = j.at("devFPSd").get<int>();
+		m_devFPSD = j.at("devFPSD").get<int>();
 		m_vSizeRGB = Vector2i(j.at("vSizeRGB")[0].get<int>(), j.at("vSizeRGB")[1].get<int>());
 		m_vSizeD = Vector2i(j.at("vSizeD")[0].get<int>(), j.at("vSizeD")[1].get<int>());
 		m_dScale = j.at("dScale").get<float>();
@@ -2846,10 +2846,10 @@ namespace kai
 			}
 		}
 		IF_F(!errors.empty());
-		if (next["bPCLrgb"].get<bool>() &&
+		if (next["bPCLRGB"].get<bool>() &&
 		    (!next["bRGB"].get<bool>() || !next["bDepth"].get<bool>()))
 		{
-			errors["bPCLrgb"] = "RGB point cloud requires both RGB and depth streams";
+			errors["bPCLRGB"] = "RGB point cloud requires both RGB and depth streams";
 			return false;
 		}
 		if (next["bPCL"].get<bool>() && !next["bDepth"].get<bool>())
@@ -4656,11 +4656,11 @@ namespace kai
 			if (m_bDepth)
 			{
 				m_spConfig->enableVideoStream(OB_STREAM_DEPTH, m_vSizeD.x(), m_vSizeD.y(),
-				                              m_devFPSd, OB_FORMAT_Y16);
+				                              m_devFPSD, OB_FORMAT_Y16);
 			}
 
 			// For point cloud generation
-			if (m_bPCLrgb)
+			if (m_bPCLRGB)
 			{
 				m_spConfig->setFrameAggregateOutputMode(
 				    OB_FRAME_AGGREGATE_OUTPUT_ALL_TYPE_FRAME_REQUIRE);
@@ -4715,7 +4715,7 @@ namespace kai
 			// Point cloud filter
 			m_spPCF = std::make_shared<ob::PointCloudFilter>();
 			// m_spPCF->setCameraParam(m_spPipe->getCameraParam());
-			if (m_bPCLrgb)
+			if (m_bPCLRGB)
 			{
 				m_spPCF->setCreatePointFormat(OB_FORMAT_RGB_POINT);
 			}
@@ -4772,7 +4772,7 @@ namespace kai
 		}
 		m_spPipe.reset();
 		m_spDev.reset();
-		m_spPCLframe.reset();
+		m_spPCLFrame.reset();
 		m_bOpened = false;
 		this->w_RGBDBase::close();
 	}
@@ -4907,18 +4907,18 @@ namespace kai
 			{
 				m_pRGBDout->set(mRGB, mDepth, tDepth);
 			}
-			if (m_bPCLrgb && m_pRGBDtRGBout)
+			if (m_bPCLRGB && m_pRGBDToRGBout)
 			{
-				m_pRGBDtRGBout->set(mRGB, mDepth, tDepth);
+				m_pRGBDToRGBout->set(mRGB, mDepth, tDepth);
 			}
 		}
 
 		// Capture must not wait for point conversion or per-point insertion.
 		// Replacing this slot drops obsolete work when the cloud worker is slower.
-		if (m_pPCLout && ((m_bPCLrgb && spFrameRGB && spFrameD) ||
-			(!m_bPCLrgb && m_bPCL && spFrameD)))
+		if (m_pPCLout && ((m_bPCLRGB && spFrameRGB && spFrameD) ||
+			(!m_bPCLRGB && m_bPCL && spFrameD)))
 		{
-			m_spPCLframe = spFS;
+			m_spPCLFrame = spFS;
 		}
 
 		return true;
@@ -4943,7 +4943,7 @@ namespace kai
 		float scale;
 		{
 			std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-			frames = std::move(m_spPCLframe);
+			frames = std::move(m_spPCLFrame);
 			filter = m_spPCF;
 			pPCLout = m_pPCLout;
 			scale = m_dScale;
@@ -5038,10 +5038,10 @@ namespace kai
 		pC->addMsg("tRGBNs = " + li2str(m_tRGBNs) + ", dtRGBNs = " + li2str(m_dtRGBNs));
 	}
 
-	void w_Orbbec::jsonCmd(const json &j, void *pJSONbase)
+	void w_Orbbec::jsonCmd(const json &j, void *pJSONBase)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		auto *pJb = static_cast<w_JSONBase *>(pJSONbase);
+		auto *pJb = static_cast<w_JSONBase *>(pJSONBase);
 		if (!pJb || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
 		{
 			return;

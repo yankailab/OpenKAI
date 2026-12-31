@@ -57,4 +57,4 @@ clears independently. The backend reuses the existing protocol serialization.
 Cell streams and `w_JSONCmd` commands are not part of this viewer.
 
 Regression checks for both geometry viewers are documented in
-[`../tests/README.md`](../tests/README.md).
+[the OpenKAI test guide](https://github.com/yankailab/OpenKAI/blob/master/docs/6-test.md#tests-without-an-openkai-build).

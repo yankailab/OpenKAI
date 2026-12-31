@@ -117,7 +117,7 @@ def run(args, temp):
             result['cloud'] = dict(frames=len(clouds), counts=clouds, seconds=time.monotonic()-start)
             points.close()
             points = None
-            for invalid in [{'tOutSec': 0}, {'lvxIMUdataEn': 7}, {'unexpectedSetting': 1}]:
+            for invalid in [{'tOutSec': 0}, {'lvxIMUDataEn': 7}, {'unexpectedSetting': 1}]:
                 rejected = commands.request('setConfig', config=invalid)
                 assert not rejected.get('bSuccess'), rejected
             changed = 50 if original['tOutSec'] != 50 else 100
@@ -128,16 +128,16 @@ def run(args, temp):
             assert on_disk['Lvx1']['tOutSec'] == changed, on_disk['Lvx1']
             assert on_disk['wsServer']['port'] == cmd_port
             success(commands.request('setConfig', config={'tOutSec': original['tOutSec']}))
-            success(commands.request('setConfig', config={'lvxIMUdataEn': 0}))
+            success(commands.request('setConfig', config={'lvxIMUDataEn': 0}))
             eventually(lambda: commands.request('getIMU'), lambda r: not r.get('enabled') and not r.get('available'))
-            success(commands.request('setConfig', config={'lvxIMUdataEn': original['lvxIMUdataEn']}))
+            success(commands.request('setConfig', config={'lvxIMUDataEn': original['lvxIMUDataEn']}))
             eventually(lambda: commands.request('getIMU'), lambda r: r.get('available'))
             result['controls'] = ['invalid patches rejected', 'disconnect timeout', 'save temporary launch', 'IMU off/on']
             for data_type in [2, 3, 1]:
-                success(commands.request('setConfig', config={'lvxPCLdataType': data_type}))
+                success(commands.request('setConfig', config={'lvxPCLDataType': data_type}))
                 applied = eventually(lambda: commands.request('getConfig'),
                                      lambda r: r.get('status', {}).get('configApplied') and
-                                     r.get('status', {}).get('observed', {}).get('lvxPCLdataType') == data_type)
+                                     r.get('status', {}).get('observed', {}).get('lvxPCLDataType') == data_type)
                 count_before = applied['status']['pointPackets']
                 eventually(lambda: commands.request('getConfig'),
                            lambda r: r.get('status', {}).get('pointPackets', 0) >= count_before + 3)
@@ -178,7 +178,7 @@ def run(args, temp):
             if commands:
                 try:
                     if original:
-                        commands.request('setConfig', config={k: original[k] for k in ['tOutSec', 'lvxIMUdataEn', 'lvxPCLdataType']})
+                        commands.request('setConfig', config={k: original[k] for k in ['tOutSec', 'lvxIMUDataEn', 'lvxPCLDataType']})
                     if args.glim:
                         commands.request('stop', module='GLIM')
                 except (OSError, EOFError, TimeoutError) as error:

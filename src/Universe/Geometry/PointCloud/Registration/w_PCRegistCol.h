@@ -51,7 +51,7 @@ namespace kai
 		w_TransformRigid *m_pTf = nullptr;
 		double m_maxDistance = 0.1;
 		double m_rNormal = 0.2;
-		int m_maxNNnormal = 30;
+		int m_maxNNNormal = 30;
 		double m_rFitness = 1e-6;
 		double m_rRMSE = 1e-6;
 		int m_maxIter = 30;

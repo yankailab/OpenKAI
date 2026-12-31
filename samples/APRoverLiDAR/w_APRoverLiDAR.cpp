@@ -34,8 +34,8 @@ namespace kai
 		jKv(j, "speed", m_speed);
 		jKv(j, "pwmM", m_pwmM);
 		jKv(j, "pwmD", m_pwmD);
-		jKv(j, "iRCsteer", m_iRCsteer);
-		jKv(j, "iRCthrottle", m_iRCthrottle);
+		jKv(j, "iRCSteer", m_iRCSteer);
+		jKv(j, "iRCThrottle", m_iRCThrottle);
 
 		jKv(j, "tOutBtn", m_tOutBtn);
 		jKv(j, "apModeMove", m_apModeMove);
@@ -46,7 +46,7 @@ namespace kai
 		jKv(j, "hdgToleranceDeg", m_hdgToleranceDeg);
 		jKv(j, "tOutNav", m_tOutNav);
 
-		jKv(j, "iRCservo", m_iRCservo);
+		jKv(j, "iRCServo", m_iRCServo);
 		jKv(j, "pwmServoON", m_pwmServoON);
 		jKv(j, "pwmServoOFF", m_pwmServoOFF);
 		jKv(j, "bEmergencyActiveLow", m_bEmergencyActiveLow);
@@ -75,8 +75,8 @@ namespace kai
 		j["speed"] = m_speed;
 		j["pwmM"] = m_pwmM;
 		j["pwmD"] = m_pwmD;
-		j["iRCsteer"] = m_iRCsteer;
-		j["iRCthrottle"] = m_iRCthrottle;
+		j["iRCSteer"] = m_iRCSteer;
+		j["iRCThrottle"] = m_iRCThrottle;
 		j["tOutBtn"] = m_tOutBtn;
 		j["apModeMove"] = m_apModeMove;
 		j["octGridOccu"] = m_octGridOccu;
@@ -85,7 +85,7 @@ namespace kai
 		j["bumperTurnDeg"] = m_bumperTurnDeg;
 		j["hdgToleranceDeg"] = m_hdgToleranceDeg;
 		j["tOutNav"] = m_tOutNav;
-		j["iRCservo"] = m_iRCservo;
+		j["iRCServo"] = m_iRCServo;
 		j["pwmServoON"] = m_pwmServoON;
 		j["pwmServoOFF"] = m_pwmServoOFF;
 		j["bEmergencyActiveLow"] = m_bEmergencyActiveLow;
@@ -394,10 +394,10 @@ namespace kai
 	void w_APRoverLiDAR::updateDrive(void)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
-		setRCchan(m_iRCservo, m_bServoON ? m_pwmServoON : m_pwmServoOFF, false);
-		setRCchan(m_iRCsteer,
+		setRCChan(m_iRCServo, m_bServoON ? m_pwmServoON : m_pwmServoOFF, false);
+		setRCChan(m_iRCSteer,
 		          constrain(m_steer * m_pwmD + m_pwmM, m_pwmM - m_pwmD, m_pwmM + m_pwmD), false);
-		setRCchan(m_iRCthrottle,
+		setRCChan(m_iRCThrottle,
 		          constrain(m_speed * m_pwmD + m_pwmM, m_pwmM - m_pwmD, m_pwmM + m_pwmD),
 		          true); // flash cmd to AP mavlink
 	}
@@ -422,10 +422,10 @@ namespace kai
 		pC->addMsg("bumperState = " + i2str(m_bumperState));
 	}
 
-	void w_APRoverLiDAR::jsonCmd(const json &j, void *pJSONbase)
+	void w_APRoverLiDAR::jsonCmd(const json &j, void *pJSONBase)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
-		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONbase);
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 

@@ -6,7 +6,7 @@ namespace kai
 {
 	namespace
 	{
-		static void updatePCLcell(OCTGRID_CELL_PCL *pCell, const GEOMETRY_POINT &p, uint64_t tNow)
+		static void updatePCLCell(OCTGRID_CELL_PCL *pCell, const GEOMETRY_POINT &p, uint64_t tNow)
 		{
 			NULL_(pCell);
 
@@ -183,7 +183,7 @@ namespace kai
 		jKv(j, "nWfilAvr", m_nWfilAvr);
 		m_nWfilMed = std::max(1, m_nWfilMed);
 		m_nWfilAvr = std::max(1, m_nWfilAvr);
-		jKv(j, "d_PCLFrameVectorIn", m_vPCLframesIn);
+		jKv(j, "d_PCLFrameVectorIn", m_vPCLFramesIn);
 
 		m_vSelectedCells.clear();
 		const json *ids = jK(j, "vSelectedCells");
@@ -231,7 +231,7 @@ namespace kai
 		j["dTexpirePCL"] = m_dTexpirePCL;
 		j["nWfilMed"] = m_nWfilMed;
 		j["nWfilAvr"] = m_nWfilAvr;
-		j["d_PCLFrameVectorIn"] = m_vPCLframesIn;
+		j["d_PCLFrameVectorIn"] = m_vPCLFramesIn;
 		j["vSelectedCells"] = selectedCellIDsJSON();
 		j.erase("nP");
 		j.erase("vGeometryBase");
@@ -244,8 +244,8 @@ namespace kai
 	{
 		IF_F(!this->w_OctreeGridBase::link(pM));
 		m_vPointInputs.clear();
-		m_vPointInputs.reserve(m_vPCLframesIn.size());
-		for (const string &name : m_vPCLframesIn)
+		m_vPointInputs.reserve(m_vPCLFramesIn.size());
+		for (const string &name : m_vPCLFramesIn)
 		{
 			auto *pFramein =
 			    dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
@@ -377,7 +377,7 @@ namespace kai
 				                  pPcl->m_filAvr.init(m_nWfilAvr);
 			                  }
 			                  NULL_F(pPcl);
-			                  updatePCLcell(pPcl, gP, tNow);
+			                  updatePCLCell(pPcl, gP, tNow);
 			                  return true;
 		                  });
 	}

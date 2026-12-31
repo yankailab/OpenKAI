@@ -173,7 +173,7 @@ namespace
 		assert(points[0].m_vP.isZero() && points[0].m_vC.x() == 456);
 	}
 
-	void testTOFsense(void)
+	void testTOFSense(void)
 	{
 		Streams streams;
 		w_TOFSense sensor;
@@ -340,7 +340,7 @@ extern "C" int __wrap_modbus_receive_confirmation(modbus_t *, uint8_t *dest)
 int main()
 {
 	testBenewake();
-	testTOFsense();
+	testTOFSense();
 #ifdef USE_LIBMODBUS
 	testLeddarRegisters();
 	testLeddarFast();

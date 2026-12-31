@@ -22,7 +22,7 @@ namespace kai
 		virtual void console(void *pConsole) override;
 
 	private:
-		void updateRCchannel(void);
+		void updateRCChannel(void);
 
 		static void *getUpdate(void *pInstance)
 		{

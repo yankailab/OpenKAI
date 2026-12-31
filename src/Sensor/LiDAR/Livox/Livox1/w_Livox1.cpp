@@ -43,11 +43,11 @@ namespace kai
         m_state = State::Discovering;
         m_pending.clear();
         m_tLastPCL = 0;
-        if (m_bIMUpreview)
+        if (m_bIMUPreview)
         {
             m_imuPreview.reset();
         }
-        m_tIMU = m_lastIMUrx = 0;
+        m_tIMU = m_lastIMURx = 0;
     }
 
     bool w_Livox1::loadConfig()
@@ -240,7 +240,7 @@ namespace kai
             return false;
         }
         m_state = State::Discovering;
-        m_lastRx = m_lastHeartbeat = m_lastIMUrx = 0;
+        m_lastRx = m_lastHeartbeat = m_lastIMURx = 0;
         m_lvxDevType = livox1::Unknown;
         m_firmwareKnown = false;
         m_workState = 0;
@@ -249,7 +249,7 @@ namespace kai
         m_observed = json::object();
         m_pending.clear();
         m_configFailed = false;
-        if (m_bIMUpreview)
+        if (m_bIMUPreview)
         {
             m_imuPreview.reset();
         }
@@ -431,7 +431,7 @@ namespace kai
                 }
                 else
                 {
-                    handleIMUdata(bytes, size_t(length));
+                    handleIMUData(bytes, size_t(length));
                 }
             }
         }
@@ -632,7 +632,7 @@ namespace kai
         {
             return false;
         }
-        if (key == "lvxIMUdataEn" && !livox1::hasImu(m_lvxDevType))
+        if (key == "lvxIMUDataEn" && !livox1::hasImu(m_lvxDevType))
         {
             return false;
         }
@@ -649,7 +649,7 @@ namespace kai
         {
             return false;
         }
-        if (key == "lvxFan" || key == "lvxReturnMode" || key == "lvxIMUdataEn" ||
+        if (key == "lvxFan" || key == "lvxReturnMode" || key == "lvxIMUDataEn" ||
             key == "lvxScanPattern" || key == "lvxHighSensitivity")
         {
             const uint8_t minMajor = m_lvxDevType == livox1::Mid40 ? 3
@@ -678,7 +678,7 @@ namespace kai
         {
             sendCommand(1, livox1::GetReturn, {}, true, key);
         }
-        else if (key == "lvxIMUdataEn")
+        else if (key == "lvxIMUDataEn")
         {
             sendCommand(1, livox1::GetImu, {}, true, key);
         }
@@ -714,7 +714,7 @@ namespace kai
         {
             sendCommand(1, livox1::SetReturn, {m_lvxCfg.m_returnMode}, true, key);
         }
-        else if (key == "lvxIMUdataEn")
+        else if (key == "lvxIMUDataEn")
         {
             sendCommand(1, livox1::SetImu, {m_lvxCfg.m_imuDataEn}, true, key);
         }
@@ -759,7 +759,7 @@ namespace kai
         // These settings persist in the device's flash. Read before writing so
         // restarts and browser reconnects do not cause unnecessary flash writes.
         for (const char *key :
-             {"lvxReturnMode", "lvxIMUdataEn", "lvxFan", "lvxScanPattern", "lvxHighSensitivity"})
+             {"lvxReturnMode", "lvxIMUDataEn", "lvxFan", "lvxScanPattern", "lvxHighSensitivity"})
         {
             querySetting(key);
         }
@@ -971,8 +971,8 @@ namespace kai
         m_timeType = 255;
         m_ppsAnchorHost = 0;
         m_ppsAnchorOffset = 0;
-        m_tIMU = m_lastIMUrx = 0;
-        if (m_bIMUpreview)
+        m_tIMU = m_lastIMURx = 0;
+        if (m_bIMUPreview)
         {
             m_imuPreview.reset();
         }
@@ -1079,7 +1079,7 @@ namespace kai
         m_pPCLout->add(points);
     }
 
-    void w_Livox1::handleIMUdata(const uint8_t *bytes, size_t length)
+    void w_Livox1::handleIMUData(const uint8_t *bytes, size_t length)
     {
         if (!m_lvxCfg.m_imuDataEn || !livox1::validData(bytes, length) || bytes[9] != 6)
         {
@@ -1109,7 +1109,7 @@ namespace kai
             {
                 return;
             }
-            if (m_bIMUpreview)
+            if (m_bIMUPreview)
             {
                 m_imuPreview.reset();
             }
@@ -1119,19 +1119,19 @@ namespace kai
             }
         }
         m_tIMU = stamp;
-        m_lastIMUrx = getTns();
-        m_lastRx = m_lastIMUrx;
+        m_lastIMURx = getTns();
+        m_lastRx = m_lastIMURx;
         ++m_imuSamples;
         if (m_pIMUout)
         {
             m_pIMUout->addAcc(acc, stamp);
             m_pIMUout->addGyro(gyro, stamp);
         }
-        if (m_bIMUpreview)
+        if (m_bIMUPreview)
         {
             m_imuPreview.addAcc(acc, stamp);
             m_imuPreview.addGyro(gyro, stamp);
-            if (m_bIMUstab)
+            if (m_bIMUStab)
             {
                 const auto preview = m_imuPreview.snapshot();
                 if (preview.m_orientationValid && m_pTf)
@@ -1168,7 +1168,7 @@ namespace kai
                             {"lvxReturnMode", config.m_returnMode},
                             {"lvxScanPattern", config.m_scanPattern},
                             {"lvxWorkMode", config.m_workMode},
-                            {"lvxIMUdataEn", config.m_imuDataEn},
+                            {"lvxIMUDataEn", config.m_imuDataEn},
                             {"lvxSampling", config.m_sampling},
                             {"lvxFan", config.m_fan},
                             {"lvxHighSensitivity", config.m_highSensitivity}};
@@ -1194,12 +1194,12 @@ namespace kai
                 {"lvxReturnMode", m_lvxCfg.m_returnMode},
                 {"lvxScanPattern", m_lvxCfg.m_scanPattern},
                 {"lvxWorkMode", m_lvxCfg.m_workMode},
-                {"lvxIMUdataEn", m_lvxCfg.m_imuDataEn},
+                {"lvxIMUDataEn", m_lvxCfg.m_imuDataEn},
                 {"lvxSampling", m_lvxCfg.m_sampling},
                 {"lvxFan", m_lvxCfg.m_fan},
                 {"lvxHighSensitivity", m_lvxCfg.m_highSensitivity},
-                {"bIMUpreview", m_bIMUpreview},
-                {"bIMUstab", m_bIMUstab},
+                {"bIMUPreview", m_bIMUPreview},
+                {"bIMUStab", m_bIMUStab},
                 {"bReflectivity", m_bReflectivity},
                 {"tOutSec", m_timeoutNs / kNsPerSec},
                 {"vColorDefault", {m_vColorDefault.x(), m_vColorDefault.y(), m_vColorDefault.z()}},
@@ -1238,7 +1238,7 @@ namespace kai
             {"type", "integer"},
             {"label", "Work mode"},
             {"choices", choices({{1, "Normal"}, {2, "Power saving"}, {3, "Standby"}})}};
-        schema["lvxIMUdataEn"] = {{"type", "integer"},
+        schema["lvxIMUDataEn"] = {{"type", "integer"},
                                   {"label", "IMU output"},
                                   {"choices", choices({{0, "Disabled"}, {1, "200 Hz"}})}};
         schema["lvxSampling"] = {{"type", "bool"},
@@ -1253,7 +1253,7 @@ namespace kai
             {"label", "High sensitivity"},
             {"description", "High sensitivity detection on Avia and Tele-15"}};
         for (const char *key :
-             {"lvxReturnMode", "lvxScanPattern", "lvxIMUdataEn", "lvxFan", "lvxHighSensitivity"})
+             {"lvxReturnMode", "lvxScanPattern", "lvxIMUDataEn", "lvxFan", "lvxHighSensitivity"})
         {
             schema[key]["supported"] = supportsSetting(key);
             if (!supportsSetting(key))
@@ -1264,12 +1264,12 @@ namespace kai
         }
         schema["tOutSec"] = {
             {"type", "integer"}, {"label", "Disconnect timeout (s)"}, {"min", 2}, {"max", 120}};
-        schema["bIMUpreview"] = {
+        schema["bIMUPreview"] = {
             {"type", "bool"},
             {"label", "Enable IMU preview"},
             {"description",
              "Compute viewer orientation and graphs; raw d_IMUStream output is independent"}};
-        schema["bIMUstab"] = {
+        schema["bIMUStab"] = {
             {"type", "bool"},
             {"label", "Stabilize cloud roll/pitch"},
             {"description",
@@ -1414,10 +1414,10 @@ namespace kai
                 }
             }
         }
-        if (next.at("bIMUstab").get<bool>() && !next.at("bIMUpreview").get<bool>())
+        if (next.at("bIMUStab").get<bool>() && !next.at("bIMUPreview").get<bool>())
         {
-            errors["bIMUstab"] =
-                "bIMUstab requires bIMUpreview=true; enable preview or disable stabilization";
+            errors["bIMUStab"] =
+                "bIMUStab requires bIMUPreview=true; enable preview or disable stabilization";
         }
         if (!errors.empty())
         {
@@ -1436,12 +1436,12 @@ namespace kai
         m_lvxCfg.m_returnMode = next.at("lvxReturnMode");
         m_lvxCfg.m_scanPattern = next.at("lvxScanPattern");
         m_lvxCfg.m_workMode = next.at("lvxWorkMode");
-        m_lvxCfg.m_imuDataEn = next.at("lvxIMUdataEn");
+        m_lvxCfg.m_imuDataEn = next.at("lvxIMUDataEn");
         m_lvxCfg.m_sampling = next.at("lvxSampling");
         m_lvxCfg.m_fan = next.at("lvxFan");
         m_lvxCfg.m_highSensitivity = next.at("lvxHighSensitivity");
-        m_bIMUpreview = next.at("bIMUpreview");
-        m_bIMUstab = next.at("bIMUstab");
+        m_bIMUPreview = next.at("bIMUPreview");
+        m_bIMUStab = next.at("bIMUStab");
         m_bReflectivity = next.at("bReflectivity");
         m_timeoutNs = next.at("tOutSec").get<uint64_t>() * kNsPerSec;
         for (int i = 0; i < 3; ++i)
@@ -1454,12 +1454,12 @@ namespace kai
         }
         if (before != next)
         {
-            if (m_bIMUpreview && (before.at("bIMUpreview") != next.at("bIMUpreview") ||
-                                  before.at("lvxIMUdataEn") != next.at("lvxIMUdataEn")))
+            if (m_bIMUPreview && (before.at("bIMUPreview") != next.at("bIMUPreview") ||
+                                  before.at("lvxIMUDataEn") != next.at("lvxIMUDataEn")))
             {
                 m_imuPreview.reset();
             }
-            if (before.at("lvxIMUdataEn") != next.at("lvxIMUdataEn"))
+            if (before.at("lvxIMUDataEn") != next.at("lvxIMUDataEn"))
             {
                 m_tIMU = 0;
                 if (live && m_pIMUout)
@@ -1467,7 +1467,7 @@ namespace kai
                     m_pIMUout->clear();
                 }
             }
-            if (live && !m_bIMUstab && before.at("bIMUstab") != next.at("bIMUstab"))
+            if (live && !m_bIMUStab && before.at("bIMUStab") != next.at("bIMUStab"))
             {
                 // Restore the configured mounting transform after preview stabilization.
                 if (m_pTf)
@@ -1481,7 +1481,7 @@ namespace kai
         {
             bool changed = false;
             for (const char *key :
-                 {"lvxCoordinate", "lvxReturnMode", "lvxScanPattern", "lvxWorkMode", "lvxIMUdataEn",
+                 {"lvxCoordinate", "lvxReturnMode", "lvxScanPattern", "lvxWorkMode", "lvxIMUDataEn",
                   "lvxSampling", "lvxFan", "lvxHighSensitivity"})
             {
                 changed |= before.at(key) != next.at(key);
@@ -1512,17 +1512,17 @@ namespace kai
     json w_Livox1::imuValues() const
     {
         IMUPreview::Snapshot sample;
-        if (m_bIMUpreview)
+        if (m_bIMUPreview)
         {
             sample = m_imuPreview.snapshot();
         }
         const uint64_t now = getTns();
         const bool open = m_state != State::Discovering && m_state != State::Handshaking;
-        const bool enabled = m_lvxCfg.m_imuDataEn && supportsSetting("lvxIMUdataEn");
-        const bool available = m_bIMUpreview && open && enabled && sample.m_tGyro && m_lastIMUrx &&
-                               now - m_lastIMUrx < kNsPerSec / 2;
+        const bool enabled = m_lvxCfg.m_imuDataEn && supportsSetting("lvxIMUDataEn");
+        const bool available = m_bIMUPreview && open && enabled && sample.m_tGyro && m_lastIMURx &&
+                               now - m_lastIMURx < kNsPerSec / 2;
         return {{"enabled", enabled},
-                {"previewEnabled", m_bIMUpreview},
+                {"previewEnabled", m_bIMUPreview},
                 {"deviceOpen", open},
                 {"available", available},
                 {"tGyro", std::to_string(sample.m_tGyro)},
@@ -1550,10 +1550,10 @@ namespace kai
         }
     }
 
-    void w_Livox1::jsonCmd(const json &request, void *pJSONbase)
+    void w_Livox1::jsonCmd(const json &request, void *pJSONBase)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        auto *endpoint = static_cast<w_JSONBase *>(pJSONbase);
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
         if (!endpoint || !request.is_object() || !request.contains("cmd") ||
             !request.at("cmd").is_string())
         {

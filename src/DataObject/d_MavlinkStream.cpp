@@ -21,7 +21,7 @@ namespace kai
 		m_vpMsgRegistry.push_back(&m_globalVisionPositionEstimate);
 		m_vpMsgRegistry.push_back(&m_gpsInput);
 		m_vpMsgRegistry.push_back(&m_gpsRawINT);
-		m_vpMsgRegistry.push_back(&m_gpsRTCMdata);
+		m_vpMsgRegistry.push_back(&m_gpsRTCMData);
 		m_vpMsgRegistry.push_back(&m_heartbeat);
 		m_vpMsgRegistry.push_back(&m_highresIMU);
 		m_vpMsgRegistry.push_back(&m_homePosition);

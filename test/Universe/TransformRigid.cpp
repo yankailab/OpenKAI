@@ -619,9 +619,9 @@ int main()
 	testConsumerConfigIsolation<w_Airy>("w_Airy", {{"bReflectivity", false}});
 	testConsumerConfigIsolation<w_E1R>("w_E1R", {{"bReflectivity", false}});
 	testConsumerConfigIsolation<w_Livox1>("w_Livox1", {{"lvxIP", "127.0.0.2"},
-		{"bIMUpreview", true}, {"bIMUstab", true}}, {{"bIMUstab", false}});
+		{"bIMUPreview", true}, {"bIMUStab", true}}, {{"bIMUStab", false}});
 	testConsumerConfigIsolation<w_Livox2>("w_Livox2", {{"lvxIP", "127.0.0.2"},
-		{"bIMUpreview", true}, {"bIMUstab", true}}, {{"bIMUstab", false}});
+		{"bIMUPreview", true}, {"bIMUStab", true}}, {{"bIMUStab", false}});
 #endif
 	std::cout << "Rigid transform tests passed\n";
 }

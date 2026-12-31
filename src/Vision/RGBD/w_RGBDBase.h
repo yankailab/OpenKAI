@@ -38,8 +38,8 @@ namespace kai
 
 		// Output frames own their pixels; depth channels are calibrated CV_32FC1.
 		d_RGBDFrame *m_pRGBDout = nullptr;
-		d_RGBDFrame *m_pRGBDtRGBout = nullptr; // RGBD transformed to RGB
-		d_RGBDFrame *m_pRGBDtDout = nullptr; // RGBD transformed to D
+		d_RGBDFrame *m_pRGBDToRGBout = nullptr; // RGBD transformed to RGB
+		d_RGBDFrame *m_pRGBDToDepthout = nullptr; // RGBD transformed to D
 
 		d_RGBFrame *m_pDout = nullptr; // real distance unit float mat
 		d_RGBFrame *m_pIRout = nullptr;
@@ -51,7 +51,7 @@ namespace kai
 		w_Thread *m_pTpp = nullptr;
 
 		// config
-		int m_devFPSd = 30;
+		int m_devFPSD = 30;
 		Vector2i m_vSizeD = Vector2i(1280, 720);
 		Vector2f m_vRangeD = Vector2f(0, FLT_MAX);
 		float m_dScale = 1.0; // scaling calibration
@@ -67,7 +67,7 @@ namespace kai
 
 		bool m_bIMU = false;
 		bool m_bPCL = false; // Depth point cloud
-		bool m_bPCLrgb = false; // RGB point cloud
+		bool m_bPCLRGB = false; // RGB point cloud
 	};
 
 }

@@ -1,5 +1,5 @@
 const $ = selector => document.querySelector(selector);
-const labels = { bRGB: 'RGB stream', bDepth: 'Depth stream', bIR: 'IR stream', bPCL: 'Depth point cloud', bPCLrgb: 'RGB point cloud', pclStride: 'Point cloud pixel stride', dScale: 'Point cloud scale', scScanTime: 'Device scan timeout (ms)', scExposureTimeToF: 'ToF exposure (µs)', scExposureTimeRGB: 'Color exposure (µs)', scColorAECMaxExposureTime: 'Color AEC max exposure (µs)' };
+const labels = { bRGB: 'RGB stream', bDepth: 'Depth stream', bIR: 'IR stream', bPCL: 'Depth point cloud', bPCLRGB: 'RGB point cloud', pclStride: 'Point cloud pixel stride', dScale: 'Point cloud scale', scScanTime: 'Device scan timeout (ms)', scExposureTimeToF: 'ToF exposure (µs)', scExposureTimeRGB: 'Color exposure (µs)', scColorAECMaxExposureTime: 'Color AEC max exposure (µs)' };
 function labelFor(key) {
   return labels[key] || key.replace(/^sc/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z])([A-Z][a-z])/g, '$1 $2');
 }

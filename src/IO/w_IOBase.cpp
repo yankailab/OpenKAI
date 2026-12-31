@@ -213,12 +213,12 @@ namespace kai
 		m_ioStatus = io_closed;
 	}
 
-	IO_STATUS w_IOBase::getIOstatus(void)
+	IO_STATUS w_IOBase::getIOStatus(void)
 	{
 		return m_ioStatus.load();
 	}
 
-	void w_IOBase::setIOstatus(IO_STATUS s)
+	void w_IOBase::setIOStatus(IO_STATUS s)
 	{
 		m_ioStatus = s;
 	}

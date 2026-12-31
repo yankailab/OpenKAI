@@ -60,7 +60,7 @@ namespace kai
 		void cbClose(uint64_t client);
 		bool cbMessage(uint64_t client, const unsigned char *msg, uint64_t size, int type);
 
-		std::shared_ptr<WSClient> findWSclient(uint64_t wsCli);
+		std::shared_ptr<WSClient> findWSClient(uint64_t wsCli);
 		void updateW(void) override;
 		void updateR(void) override;
 

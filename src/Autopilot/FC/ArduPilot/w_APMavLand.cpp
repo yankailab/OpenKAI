@@ -7,7 +7,7 @@ namespace kai
 
 	w_APMavLand::w_APMavLand()
 	{
-		m_vDSrange.setZero();
+		m_vDSRange.setZero();
 
 		m_vFov = Vector2f(60, 60);
 
@@ -23,7 +23,7 @@ namespace kai
 		IF_F(!this->w_APMavFollow::loadConfig());
 		const json &j = *m_pJ;
 
-		jKv<float>(j, "vDSrange", m_vDSrange);
+		jKv<float>(j, "vDSRange", m_vDSRange);
 		jKv<float>(j, "vFov", m_vFov);
 		jKv<float>(j, "vComplete", m_vComplete);
 		jKv(j, "zrK", m_zrK);
@@ -60,7 +60,7 @@ namespace kai
 		IF_F(!w_APMavFollow::saveConfig(false));
 
 		json &j = *m_pJ;
-		j["vDSrange"] = {m_vDSrange[0], m_vDSrange[1]};
+		j["vDSRange"] = {m_vDSRange[0], m_vDSRange[1]};
 		j["vFov"] = {m_vFov[0], m_vFov[1]};
 		j["vComplete"] = {m_vComplete[0], m_vComplete[1], m_vComplete[2], m_vComplete[3]};
 		j["zrK"] = m_zrK;
@@ -256,8 +256,8 @@ namespace kai
 	void w_APMavLand::updatePID(void)
 	{
 		uint64_t tNow = getTns();
-		float dTs = (!m_tLastPIDupdate) ? 0 : (tNow - m_tLastPIDupdate) * kSecPerNs;
-		m_tLastPIDupdate = tNow;
+		float dTs = (!m_tLastPIDUpdate) ? 0 : (tNow - m_tLastPIDUpdate) * kSecPerNs;
+		m_tLastPIDUpdate = tNow;
 
 		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;
 		m_vSpd.y() = (m_pRoll) ? m_pRoll->update(m_vPvar.y(), m_vPsp.y(), dTs) : 0;

@@ -92,7 +92,7 @@ namespace kai
 			uint64_t m_tStamp = 0;
 		};
 
-		vector<string> m_vPCLframesIn;
+		vector<string> m_vPCLFramesIn;
 		vector<PointInput> m_vPointInputs;
 		vector<GEOMETRY_POINT> m_vInputPoints;
 		uint64_t m_dTexpirePCL = 0;

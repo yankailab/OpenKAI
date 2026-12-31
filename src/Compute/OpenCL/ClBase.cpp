@@ -69,10 +69,10 @@ namespace kai
         r = clGetDeviceIDs(platform, CL_DEVICE_TYPE_GPU, 1, &m_clDev, nullptr);
         IF_F(r != CL_SUCCESS);
 
-        m_clContext = clCreateContext(m_pCLcontextProps, 1, &m_clDev, nullptr, nullptr, &r);
+        m_clContext = clCreateContext(m_pCLContextProps, 1, &m_clDev, nullptr, nullptr, &r);
         IF_F(r != CL_SUCCESS);
 
-        m_clCmdQ = clCreateCommandQueueWithProperties(m_clContext, m_clDev, m_pCLqProp, &r);
+        m_clCmdQ = clCreateCommandQueueWithProperties(m_clContext, m_clDev, m_pCLQProp, &r);
         IF_F(r != CL_SUCCESS);
 
         return true;

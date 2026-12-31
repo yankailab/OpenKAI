@@ -292,9 +292,9 @@ namespace kai
                    ", " + f2str(m_vR.w()) + ")");
     }
 
-    void w_TransformRigid::jsonCmd(const json &j, void *pJSONbase)
+    void w_TransformRigid::jsonCmd(const json &j, void *pJSONBase)
     {
-        auto *transport = static_cast<w_JSONBase *>(pJSONbase);
+        auto *transport = static_cast<w_JSONBase *>(pJSONBase);
         if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
         {
             return;

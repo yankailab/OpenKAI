@@ -41,7 +41,7 @@ namespace kai
 		virtual bool check(void) override;
 		virtual void update(void) override;
 		virtual void console(void *pConsole) override;
-		virtual void jsonCmd(const json &j, void *pJSONbase) override;
+		virtual void jsonCmd(const json &j, void *pJSONBase) override;
 
 		virtual void setSteerSpeed(float steer, float spd);
 
@@ -66,8 +66,8 @@ namespace kai
 		float m_speed = 0.0; // normalized, [-1, 1]
 		float m_pwmM = 1500;
 		float m_pwmD = 500;
-		uint8_t m_iRCsteer = 1;
-		uint8_t m_iRCthrottle = 3;
+		uint8_t m_iRCSteer = 1;
+		uint8_t m_iRCThrottle = 3;
 
 		AP_LIDAR_BTN m_btnPressed = apLiDAR_btnNone;
 		uint64_t m_tLastBtn = 0;
@@ -101,7 +101,7 @@ namespace kai
 		std::recursive_mutex m_ctrlMutex;
 
 		bool m_bServoON = false;
-		uint8_t m_iRCservo = 6;
+		uint8_t m_iRCServo = 6;
 		float m_pwmServoON = 2000;
 		float m_pwmServoOFF = 1500;
 

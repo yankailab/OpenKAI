@@ -167,9 +167,9 @@ namespace kai
 		pC->addMsg("hdg: " + f2str(m_hdg));
 	}
 
-	void w_GeoFence::jsonCmd(const json &j, void *pJSONbase)
+	void w_GeoFence::jsonCmd(const json &j, void *pJSONBase)
 	{
-		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONbase);
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 

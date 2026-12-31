@@ -12,7 +12,7 @@
 	},
 	"Airy": {
 		"class": "w_Airy",
-		"bIMUpreview": true,
+		"bIMUPreview": true,
 		"bON": true,
 		"thread": {
 			"fps": 200
@@ -36,7 +36,7 @@
 			1.0
 		],
 		"imuPort": 6688,
-		"bIMUoutput": true,
+		"bIMUOutput": true,
 		"d_IMUStreamOut": "airyIMU",
 		"w_TransformRigid": "AiryTransform",
 		"d_PCLStreamOut": "airyPoints"

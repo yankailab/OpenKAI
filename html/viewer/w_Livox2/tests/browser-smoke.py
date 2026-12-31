@@ -74,7 +74,7 @@ def check_mock_imu(browser):
         };
         window.dispatchEvent(new Event('wscmdstatechange'));
         assert(sent.length === 1 && sent[0].cmd === 'getConfig', 'Connecting must not automatically start IMU polling');
-        const configReply = request => reply({...request, bSuccess:true, deviceOpen:true, config:{lvxIMUdataEn:1}});
+        const configReply = request => reply({...request, bSuccess:true, deviceOpen:true, config:{lvxIMUDataEn:1}});
         configReply(sent[0]);
         $('#imuStart').click();
         const first = sent.at(-1);
@@ -187,13 +187,13 @@ def check_controls(browser, captured=None):
         window.dispatchEvent(new Event('wscmdstatechange'));
         assert(sent.length === 1 && sent[0].cmd === 'getConfig', 'Connect must load config');
         assert($('#lidarModule').value === 'Lvx1', 'Default module must match launch configuration');
-        let config = {lvxIP:'192.168.16.120', lvxPCLdataType:1, lvxIMUdataEn:1, bIMUpreview:true, bReflectivity:true,
+        let config = {lvxIP:'192.168.16.120', lvxPCLDataType:1, lvxIMUDataEn:1, bIMUPreview:true, bReflectivity:true,
             tOutSec:3, vRangeD:[0.1,40], vColorDefault:[1,1,1]};
         const schema = {
             lvxIP:{type:'string',readOnly:true},
-            lvxPCLdataType:{type:'integer', choices:[{value:1,label:'Cartesian high'},{value:2,label:'Cartesian low'},{value:3,label:'Spherical'}]},
-            lvxIMUdataEn:{type:'integer',choices:[{value:0,label:'Off'},{value:1,label:'On'}]},
-            bIMUpreview:{type:'bool',label:'Enable IMU preview'},
+            lvxPCLDataType:{type:'integer', choices:[{value:1,label:'Cartesian high'},{value:2,label:'Cartesian low'},{value:3,label:'Spherical'}]},
+            lvxIMUDataEn:{type:'integer',choices:[{value:0,label:'Off'},{value:1,label:'On'}]},
+            bIMUPreview:{type:'bool',label:'Enable IMU preview'},
             bReflectivity:{type:'bool'}, tOutSec:{type:'integer',min:1,max:120},
             vRangeD:{type:'range',length:2,min:0,max:10000}, vColorDefault:{type:'array',length:3,min:0,max:1},
             unsupported:{type:'int',supported:false}
@@ -210,15 +210,15 @@ def check_controls(browser, captured=None):
         assert(field('unsupported').disabled, 'Unsupported controls must remain disabled');
         assert($('#deviceStatus').textContent.includes('123'), 'Packet counters must be visible');
         const change = (key,value) => { const input=field(key); input.value=value; input.dispatchEvent(new Event('change')); return sent.at(-1); };
-        let request=change('lvxIMUdataEn','0');
-        assert(request.config.lvxIMUdataEn === 0, 'IMU enum must be numeric');
+        let request=change('lvxIMUDataEn','0');
+        assert(request.config.lvxIMUDataEn === 0, 'IMU enum must be numeric');
         assert($('#lidarFields').disabled, 'Pending write must lock settings');
         reply({requestId:'stale'});
         reply({module:'OtherLiDAR'});
         reply({cmd:'getIMU'});
         assert($('#lidarFields').disabled, 'Unrelated replies must not unlock settings');
-        reply({bSuccess:false,errors:{lvxIMUdataEn:'Sensor rejected setting'}});
-        assert(field('lvxIMUdataEn').value === '1', 'Rejected setting must restore accepted value');
+        reply({bSuccess:false,errors:{lvxIMUDataEn:'Sensor rejected setting'}});
+        assert(field('lvxIMUDataEn').value === '1', 'Rejected setting must restore accepted value');
         assert($('#configStatus').textContent.includes('Sensor rejected setting'), 'Device error must be visible');
         request=change('bReflectivity','false');
         assert(request.config.bReflectivity === false, 'Boolean controls must remain boolean'); reply();
@@ -231,15 +231,15 @@ def check_controls(browser, captured=None):
         }
         request=change('vColorDefault','[1,0.5,0]');
         assert(JSON.stringify(request.config.vColorDefault) === '[1,0.5,0]', 'Color must preserve numeric vector'); reply();
-        request=change('lvxPCLdataType','2'); config.lvxPCLdataType=2;
+        request=change('lvxPCLDataType','2'); config.lvxPCLDataType=2;
         reply({status:{state:'work',pendingCommands:1,configApplied:false}});
         assert($('#lidarFields').disabled && $('#saveConfig').disabled, 'Queued sensor writes must block further writes');
         assert($('#configStatus').textContent.includes('waiting for sensor acknowledgement'), 'Queued write must be distinguished from ACK');
         await new Promise(resolve => setTimeout(resolve,650));
         assert(sent.at(-1).cmd === 'getConfig', 'Queued write must poll device status');
         reply(); assert(!$('#lidarFields').disabled, 'Sensor ACK must unlock controls');
-        request=change('bIMUpreview','false');
-        assert(request.config.bIMUpreview===false,'Preview must be a persisted boolean independent of IMU capture'); reply();
+        request=change('bIMUPreview','false');
+        assert(request.config.bIMUPreview===false,'Preview must be a persisted boolean independent of IMU capture'); reply();
         $('#saveConfig').click();
         assert(sent.at(-1).cmd === 'saveConfig' && !('config' in sent.at(-1)) && !('path' in sent.at(-1)), 'Save must use original launch file');
         reply(); assert($('#configStatus').textContent.includes('saved to disk'), 'Save success must be visible');
@@ -295,7 +295,7 @@ def run_live(browser, url, screenshot_path=None):
                 assert(field,'Missing live field '+spec.key);
                 assert(field.disabled === (!!spec.readOnly || spec.supported===false),'Wrong field writability '+spec.key);
             }
-            assert(config.config.lvxIMUdataEn === 1,'Embedded IMU must be enabled');
+            assert(config.config.lvxIMUDataEn === 1,'Embedded IMU must be enabled');
             assert(imu.enabled && imu.deviceOpen && imu.available,'IMU capture must be available');
             assert(Math.abs(Math.hypot(...imu.quaternion)-1)<0.001,'Quaternion must be normalized');
             for(const key of ['tAcc','tGyro','tFusion']) assert(typeof imu[key]==='string' && BigInt(imu[key])>0n,'IMU timestamps must be ns strings');

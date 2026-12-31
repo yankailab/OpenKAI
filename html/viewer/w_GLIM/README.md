@@ -203,7 +203,7 @@ Replies echo `cmd`, `module`, `requestId`, and include `bSuccess`, optional
 position/orientation/angles, frame/map/submap counts and `canSavePointCloud`.
 `session` identifies the SLAM lifecycle. `submapTimestampNs` is the submap
 output timestamp used as `mapTimestampNs` by the viewer protocol.
-`imuSamples`, `maxIMUgapNs`, `frameIntervalMs`, `processingMs`, cumulative `workMs`,
+`imuSamples`, `maxIMUGapNs`, `frameIntervalMs`, `processingMs`, cumulative `workMs`,
 `updates`, `inputPoints` and `registrationPoints` support
 [performance measurement](../../../docs/GLIM.md#measuring-performance).
 `poseTimestampNs`, `inputTimestampNs`, `mapTimestampNs`, and `submapTimestampNs` are decimal strings

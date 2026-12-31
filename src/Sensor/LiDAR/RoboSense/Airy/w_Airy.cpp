@@ -51,8 +51,8 @@ namespace kai
             {"deviceSensorIP", "sensorIp"},
             {"deviceDestinationIP", "destinationIp"},
             {"deviceMAC", "mac"},
-            {"deviceMSOPport", "msopPort"},
-            {"deviceDIFOPport", "difopPort"},
+            {"deviceMSOPPort", "msopPort"},
+            {"deviceDIFOPPort", "difopPort"},
             {"deviceRPM", "rpm"},
             {"deviceMotorSpeed", "motorSpeed"},
             {"deviceReturnMode", "returnMode"},
@@ -64,15 +64,15 @@ namespace kai
             {"deviceAppFirmware", "appFirmware"},
             {"deviceMotorFirmware", "motorFirmware"},
             {"deviceInstallMode", "installMode"},
-            {"deviceFOVstart", "fovStart"},
-            {"deviceFOVend", "fovEnd"},
+            {"deviceFOVStart", "fovStart"},
+            {"deviceFOVEnd", "fovEnd"},
             {"deviceMainVoltage", "mainVoltage"},
             {"deviceInputVoltage", "inputVoltage"},
             {"deviceBaseVoltage", "baseVoltage"},
             {"deviceTemperature", "temperatureC"},
-            {"deviceIMUquaternion", "imuQuaternion"},
-            {"deviceIMUtranslation", "imuTranslation"},
-            {"deviceIMUcalibrationValid", "imuCalibrationValid"}};
+            {"deviceIMUQuaternion", "imuQuaternion"},
+            {"deviceIMUTranslation", "imuTranslation"},
+            {"deviceIMUCalibrationValid", "imuCalibrationValid"}};
     }
 
     w_Airy::w_Airy()
@@ -85,8 +85,8 @@ namespace kai
                     {"receiveBufferBytes", 4194304},
                     {"tOutSec", 3},
                     {"bReflectivity", true},
-                    {"bIMUoutput", true},
-                    {"bIMUpreview", false},
+                    {"bIMUOutput", true},
+                    {"bIMUPreview", false},
                     {"bUseSensorTime", true},
                     {"vRangeD", {0.1, 60.0}},
                     {"vColorDefault", {1.0, 1.0, 1.0}}};
@@ -240,7 +240,7 @@ namespace kai
         m_started = false;
         m_haveSequence = false;
         m_havePacket = false;
-        resetIMUpreview();
+        resetIMUPreview();
     }
 
     void w_Airy::update()
@@ -328,8 +328,8 @@ namespace kai
                     m_selectedIP.clear();
                     m_calibration = airy::Calibration{};
                 }
-                m_lastIMUstamp = 0;
-                resetIMUpreview();
+                m_lastIMUStamp = 0;
+                resetIMUPreview();
                 if (m_pIMUout)
                 {
                     m_pIMUout->clear();
@@ -425,12 +425,12 @@ namespace kai
     {
         m_haveSequence = false;
         m_havePacket = false;
-        m_lastMSOP = m_lastDIFOP = m_lastIMU = m_lastIMUstamp = 0;
+        m_lastMSOP = m_lastDIFOP = m_lastIMU = m_lastIMUStamp = 0;
         m_selectedIP.clear();
         m_observed = json::object();
         m_calibration = airy::Calibration{};
         m_latestIMU = airy::Imu{};
-        resetIMUpreview();
+        resetIMUPreview();
         m_timedOut = false;
         if (bClearOutput && m_pIMUout)
         {
@@ -470,8 +470,8 @@ namespace kai
         {
             m_haveSequence = m_havePacket = false;
             ++m_clockResets;
-            m_lastIMUstamp = 0;
-            resetIMUpreview();
+            m_lastIMUStamp = 0;
+            resetIMUPreview();
             if (m_pIMUout)
             {
                 m_pIMUout->clear();
@@ -582,9 +582,9 @@ namespace kai
         m_lastIMU = receivedNs;
         const uint64_t stamp = std::max<uint64_t>(
             m_config.at("bUseSensorTime").get<bool>() ? packet.m_timestampNs : receivedNs, 1);
-        if (m_lastIMUstamp && stamp <= m_lastIMUstamp)
+        if (m_lastIMUStamp && stamp <= m_lastIMUStamp)
         {
-            if (m_lastIMUstamp - stamp < kNsPerSec)
+            if (m_lastIMUStamp - stamp < kNsPerSec)
             {
                 ++m_imuOutOfOrder;
                 return;
@@ -593,29 +593,29 @@ namespace kai
             {
                 m_pIMUout->clear();
             }
-            resetIMUpreview();
+            resetIMUPreview();
             ++m_clockResets;
         }
         m_latestIMU = packet;
-        m_lastIMUstamp = stamp;
+        m_lastIMUStamp = stamp;
         const Vector3f gyro(packet.m_angularVelocity[0], packet.m_angularVelocity[1],
                             packet.m_angularVelocity[2]);
         const Vector3f acc(packet.m_acceleration[0], packet.m_acceleration[1],
                            packet.m_acceleration[2]);
-        if (m_bIMUpreview)
+        if (m_bIMUPreview)
         {
             if (m_previewStamp && stamp - m_previewStamp > kNsPerSec / 2)
             {
-                resetIMUpreview();
+                resetIMUPreview();
             }
             if (!acc.allFinite() || !gyro.allFinite() || !std::isfinite(acc.squaredNorm()) ||
                 acc.squaredNorm() < 1e-12f)
             {
-                resetIMUpreview();
+                resetIMUPreview();
             }
             else
             {
-                if (!m_haveIMUleveling)
+                if (!m_haveIMULeveling)
                 {
                     // Airy's IMU can report gravity along -Z. Start from gravity
                     // instead of Mahony's identity (which cannot correct an exactly
@@ -623,14 +623,14 @@ namespace kai
                     // affects only fusion; compose it back into the displayed pose.
                     m_imuLeveling =
                         Quaterniond::FromTwoVectors(acc.cast<double>(), Vector3d::UnitZ());
-                    m_haveIMUleveling = true;
+                    m_haveIMULeveling = true;
                 }
                 m_imuPreview.addAcc((m_imuLeveling * acc.cast<double>()).cast<float>(), stamp);
                 m_imuPreview.addGyro((m_imuLeveling * gyro.cast<double>()).cast<float>(), stamp);
             }
             m_previewStamp = stamp;
         }
-        if (!m_config.at("bIMUoutput").get<bool>())
+        if (!m_config.at("bIMUOutput").get<bool>())
         {
             return;
         }
@@ -651,17 +651,17 @@ namespace kai
         const bool open =
             m_started && last && now - last < m_config.at("tOutSec").get<uint64_t>() * kNsPerSec;
         const bool rawAvailable = open && m_lastIMU && now - m_lastIMU < kNsPerSec;
-        const bool available = m_bIMUpreview && rawAvailable;
+        const bool available = m_bIMUPreview && rawAvailable;
         json values = {
-            {"enabled", m_config.at("bIMUoutput")},
-            {"previewEnabled", m_bIMUpreview},
+            {"enabled", m_config.at("bIMUOutput")},
+            {"previewEnabled", m_bIMUPreview},
             {"available", available},
             {"rawAvailable", rawAvailable},
             {"deviceOpen", open},
-            {"timestampNs", std::to_string(m_lastIMUstamp)},
+            {"timestampNs", std::to_string(m_lastIMUStamp)},
             {"sensorTimestampNs", std::to_string(m_latestIMU.m_timestampNs)},
-            {"tGyro", std::to_string(m_lastIMUstamp)},
-            {"tAcc", std::to_string(m_lastIMUstamp)},
+            {"tGyro", std::to_string(m_lastIMUStamp)},
+            {"tAcc", std::to_string(m_lastIMUStamp)},
             {"tFusion", "0"},
             {"gyro", m_latestIMU.m_angularVelocity},
             {"acc", m_latestIMU.m_acceleration},
@@ -675,9 +675,9 @@ namespace kai
             {"accelRange", m_latestIMU.m_accelRange},
             {"gyroRange", m_latestIMU.m_gyroRange},
             {"temperatureRaw", m_latestIMU.m_temperatureRaw},
-            {"fusion", m_bIMUpreview},
+            {"fusion", m_bIMUPreview},
             {"orientationFrame", "gravity-aligned preview; yaw is relative and may drift"}};
-        if (!m_bIMUpreview)
+        if (!m_bIMUPreview)
         {
             return values;
         }
@@ -687,20 +687,20 @@ namespace kai
         values["tFusion"] = std::to_string(preview.m_tFusion);
         values["quaternion"] = {orientation.w(), orientation.x(), orientation.y(), orientation.z()};
         values["rpy"] = {rpy.x(), rpy.y(), rpy.z()};
-        values["orientationValid"] = available && m_haveIMUleveling && preview.m_orientationValid;
+        values["orientationValid"] = available && m_haveIMULeveling && preview.m_orientationValid;
         return values;
     }
 
-    void w_Airy::resetIMUpreview()
+    void w_Airy::resetIMUPreview()
     {
-        if (!m_bIMUpreview)
+        if (!m_bIMUPreview)
         {
             return;
         }
         m_imuPreview.reset();
         m_imuLeveling.setIdentity();
         m_previewStamp = 0;
-        m_haveIMUleveling = false;
+        m_haveIMULeveling = false;
     }
 
     void w_Airy::clear()
@@ -716,8 +716,8 @@ namespace kai
         {
             m_pIMUout->clear();
         }
-        m_lastIMUstamp = 0;
-        resetIMUpreview();
+        m_lastIMUStamp = 0;
+        resetIMUPreview();
     }
 
     json w_Airy::configValues() const
@@ -766,13 +766,13 @@ namespace kai
                              {"max", 120}};
         schema["bReflectivity"] = {
             {"type", "bool"}, {"label", "Reflectivity coloring"}, {"category", "Point cloud"}};
-        schema["bIMUoutput"] = {
+        schema["bIMUOutput"] = {
             {"type", "bool"},
             {"label", "Publish raw IMU samples"},
             {"category", "IMU"},
             {"description",
                 "Publish accelerometer and gyroscope values in SI units in the raw IMU axes; no orientation fusion or LiDAR extrinsic transform is applied."}};
-        schema["bIMUpreview"] = {{"type", "bool"}, {"label", "Enable IMU preview"},
+        schema["bIMUPreview"] = {{"type", "bool"}, {"label", "Enable IMU preview"},
             {"category", "IMU"},
             {"description",
                 "Run viewer-only orientation fusion. Disabled by default to save CPU; raw IMU publication is independent."}};
@@ -911,29 +911,29 @@ namespace kai
                 m_lastError.clear();
             }
             if (live && m_pIMUout && (m_config.at("bUseSensorTime") != next.at("bUseSensorTime") ||
-                 m_config.at("bIMUoutput") != next.at("bIMUoutput")))
+                 m_config.at("bIMUOutput") != next.at("bIMUOutput")))
             {
                 m_pIMUout->clear();
             }
             if (m_config.at("bUseSensorTime") != next.at("bUseSensorTime"))
             {
-                m_lastIMUstamp = 0;
-                resetIMUpreview();
+                m_lastIMUStamp = 0;
+                resetIMUPreview();
             }
             m_config = next;
         }
-        const bool previewEnabled = next.at("bIMUpreview");
-        if (m_bIMUpreview != previewEnabled)
+        const bool previewEnabled = next.at("bIMUPreview");
+        if (m_bIMUPreview != previewEnabled)
         {
-            m_bIMUpreview = previewEnabled;
-            if (m_bIMUpreview)
+            m_bIMUPreview = previewEnabled;
+            if (m_bIMUPreview)
             {
-                resetIMUpreview();
+                resetIMUPreview();
             }
             else
             {
                 m_previewStamp = 0;
-                m_haveIMUleveling = false;
+                m_haveIMULeveling = false;
             }
         }
         return true;
@@ -967,14 +967,14 @@ namespace kai
                 {"imuSamples", m_imuSamples},
                 {"imuOutOfOrder", m_imuOutOfOrder},
                 {"imu", imuValues()},
-                {"lastIMUageMs", m_lastIMU ? json((now - m_lastIMU) / kNsPerMs) : json()},
+                {"lastIMUAgeMs", m_lastIMU ? json((now - m_lastIMU) / kNsPerMs) : json()},
                 {"droppedPackets", m_droppedPackets},
                 {"invalidPackets", m_invalidPackets},
                 {"outOfOrderPackets", m_outOfOrderPackets},
                 {"clockResets", m_clockResets},
                 {"lastPacketAgeMs", last ? json((now - last) / kNsPerMs) : json()},
-                {"lastMSOPageMs", m_lastMSOP ? json((now - m_lastMSOP) / kNsPerMs) : json()},
-                {"lastDIFOPageMs", m_lastDIFOP ? json((now - m_lastDIFOP) / kNsPerMs) : json()},
+                {"lastMSOPAgeMs", m_lastMSOP ? json((now - m_lastMSOP) / kNsPerMs) : json()},
+                {"lastDIFOPAgeMs", m_lastDIFOP ? json((now - m_lastDIFOP) / kNsPerMs) : json()},
                 {"deviceControlSupported", false},
                 {"lastError", m_lastError},
                 {"observed", m_observed}};
@@ -993,10 +993,10 @@ namespace kai
         }
     }
 
-    void w_Airy::jsonCmd(const json &request, void *pJSONbase)
+    void w_Airy::jsonCmd(const json &request, void *pJSONBase)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        auto *endpoint = static_cast<w_JSONBase *>(pJSONbase);
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
         if (!endpoint || !request.is_object() || !request.contains("cmd") ||
             !request.at("cmd").is_string())
         {

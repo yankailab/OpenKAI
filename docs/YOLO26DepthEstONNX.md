@@ -63,7 +63,7 @@ Use the `-depth` models. The existing `yolo26n.onnx` through `yolo26x.onnx` file
 
 ## Build and preview
 
-Install the ONNX Runtime C/C++ dependency as described in [YOLO26 detection setup](YOLO26detectONNX.md#dependencies), then enable the same detector and vision components:
+Install the ONNX Runtime C/C++ dependency as described in [YOLO26 detection setup](YOLO26DetectONNX.md#dependencies), then enable the same detector and vision components:
 
 ```bash
 cmake -S . -B build \
@@ -82,12 +82,12 @@ cmake --build build -j
 | `d_RGBFrameIn` | Source d_RGBFrame containing the usual OpenCV BGR camera image. |
 | `d_RGBDFrameOut` | Required d_RGBDFrame receiving aligned RGB and float depth in metres. |
 | `d_RGBFrameDepthOut` | Optional d_RGBFrame carrying the same float depth map to `w_D2RGB` for the window preview. |
-| `d_PCLFrameOut` | d_PCLFrame required when `bPCL` or `bPCLrgb` is enabled. |
-| `bPCL`, `bPCLrgb` | Enable cloud output; `bPCLrgb` uses source RGB colors, otherwise points are white. |
+| `d_PCLFrameOut` | d_PCLFrame required when `bPCL` or `bPCLRGB` is enabled. |
+| `bPCL`, `bPCLRGB` | Enable cloud output; `bPCLRGB` uses source RGB colors, otherwise points are white. |
 | `vFocal` | Calibrated `[fx, fy]` in pixels, both positive. |
 | `vPrincipal` | Calibrated `[cx, cy]` in pixels. |
 | `vSizeCalib` | `[width, height]` of the image used for calibration; intrinsics scale to the incoming frame. |
-| `nPCLstep` | Pixel sampling stride for cloud generation; 1 includes every valid pixel. |
+| `nPCLStep` | Pixel sampling stride for cloud generation; 1 includes every valid pixel. |
 | `dScale`, `dOfs` | Optional correction `depth_metres = predicted_depth * dScale + dOfs`. Defaults are 1 and 0. |
 | `vRangeD` | Accepted depth interval in metres; invalid or out-of-range depth becomes 0 and is omitted from clouds. |
 | `nThread` | ONNX Runtime CPU inference workers: 0 (default) selects the physical-core pool; a positive value limits the count. |

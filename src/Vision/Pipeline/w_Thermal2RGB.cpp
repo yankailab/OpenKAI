@@ -87,7 +87,7 @@ namespace kai
 		m_pRGBout->set(mOut, tStamp);
 	}
 
-	void w_Thermal2RGB::jsonCmd(const json &j, void *pJSONbase)
+	void w_Thermal2RGB::jsonCmd(const json &j, void *pJSONBase)
 	{
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
@@ -97,7 +97,7 @@ namespace kai
 			jKv<float>(j, "vTrange", m_vTrange);
 		}
 
-		this->w_RGBBase::jsonCmd(j, pJSONbase);
+		this->w_RGBBase::jsonCmd(j, pJSONBase);
 	}
 
 }

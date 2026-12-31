@@ -120,7 +120,7 @@ namespace kai
 		virtual bool link(InstanceMgr *pM) override;
 		virtual bool start(void) override;
 		virtual void console(void *pConsole) override;
-		void jsonCmd(const json &j, void *pJSONbase) override;
+		void jsonCmd(const json &j, void *pJSONBase) override;
 
 		void power(bool bON);
 		void move(bool bMove);

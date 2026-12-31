@@ -38,8 +38,8 @@ namespace kai
 		cl_device_id m_clDev;
 
 		cl_context m_clContext;
-		cl_context_properties *m_pCLcontextProps = nullptr;
-		cl_queue_properties *m_pCLqProp = nullptr;
+		cl_context_properties *m_pCLContextProps = nullptr;
+		cl_queue_properties *m_pCLQProp = nullptr;
 
 		cl_command_queue m_clCmdQ;
 

@@ -20,7 +20,7 @@ namespace kai
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
 		virtual bool start(void) override;
-		virtual void jsonCmd(const json &j, void *pJSONbase) override;
+		virtual void jsonCmd(const json &j, void *pJSONBase) override;
 
 	private:
 		void filter(void);

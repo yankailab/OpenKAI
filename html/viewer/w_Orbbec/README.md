@@ -58,5 +58,5 @@ live parameters.
 No browser request can select a save-file path.
 
 The shared geometry snapshot regression checks are documented in
-[`../tests/README.md`](../tests/README.md). Camera hardware is required to validate
+[the OpenKAI test guide](https://github.com/yankailab/OpenKAI/blob/master/docs/6-test.md#tests-without-an-openkai-build). Camera hardware is required to validate
 live capture and device property changes.

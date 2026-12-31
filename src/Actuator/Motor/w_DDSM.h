@@ -31,7 +31,7 @@ namespace kai
 		void stop(void) override;
 		virtual bool check(void) override;
 		void console(void *pConsole) override;
-		void jsonCmd(const json &j, void *pJSONbase) override;
+		void jsonCmd(const json &j, void *pJSONBase) override;
 
 	protected:
 		string motorCommand(const string &cmd, const json &j);

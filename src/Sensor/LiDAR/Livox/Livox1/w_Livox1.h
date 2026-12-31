@@ -96,7 +96,7 @@ namespace kai
         void querySetting(const string &key);
         bool supportsSetting(const string &key) const;
         void handlePointCloudData(const uint8_t *bytes, size_t length);
-        void handleIMUdata(const uint8_t *bytes, size_t length);
+        void handleIMUData(const uint8_t *bytes, size_t length);
         uint64_t dataTimestamp(const uint8_t *bytes);
         void resetClocks();
         json configValues() const;
@@ -135,11 +135,11 @@ namespace kai
         json m_observed = json::object();
 
         Quaterniond m_mountOrientation = Quaterniond::Identity();
-        bool m_bIMUpreview = false;
-        bool m_bIMUstab = false;
+        bool m_bIMUPreview = false;
+        bool m_bIMUStab = false;
         IMUPreview m_imuPreview;
         uint64_t m_tIMU = 0;
-        uint64_t m_lastIMUrx = 0;
+        uint64_t m_lastIMURx = 0;
         uint8_t m_timeType = 255;
         uint64_t m_ppsAnchorHost = 0;
         int64_t m_ppsAnchorOffset = 0;

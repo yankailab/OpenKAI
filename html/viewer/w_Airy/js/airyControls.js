@@ -2,7 +2,7 @@ const $ = selector => document.querySelector(selector);
 const labels = {
   deviceIP: 'Sensor source IP', bindIP: 'Host bind IP', msopPort: 'Point cloud UDP port',
   difopPort: 'Device information UDP port', receiveBufferBytes: 'Receive buffer (bytes)',
-  imuPort: 'IMU UDP port', bIMUoutput: 'Publish IMU samples',
+  imuPort: 'IMU UDP port', bIMUOutput: 'Publish IMU samples',
 
   bUseSensorTime: 'Use sensor timestamps', bReflectivity: 'Color by reflectivity',
   vColorDefault: 'Point color [R, G, B]', vRangeD: 'Distance range [minimum, maximum] (m)',
@@ -10,16 +10,16 @@ const labels = {
 };
 const deviceLabels = {
   deviceSensorIP: 'Sensor IPv4', deviceDestinationIP: 'Destination IPv4', deviceMAC: 'Sensor MAC address',
-  deviceMSOPport: 'MSOP UDP port', deviceDIFOPport: 'DIFOP UDP port',
+  deviceMSOPPort: 'MSOP UDP port', deviceDIFOPPort: 'DIFOP UDP port',
   deviceRPM: 'Configured rotation speed (RPM)', deviceMotorSpeed: 'Measured motor speed (RPM)',
   deviceReturnMode: 'Return mode',
   deviceTimeMode: 'Time synchronization mode', deviceTimeStatus: 'Time synchronization status',
   deviceSerial: 'Serial number', deviceMainFirmware: 'Mainboard firmware', deviceBaseFirmware: 'Baseboard firmware',
   deviceAppFirmware: 'Application firmware', deviceMotorFirmware: 'Motor firmware',
-  deviceInstallMode: 'Installation mode', deviceFOVstart: 'Field of view start (°)', deviceFOVend: 'Field of view end (°)',
+  deviceInstallMode: 'Installation mode', deviceFOVStart: 'Field of view start (°)', deviceFOVEnd: 'Field of view end (°)',
   deviceMainVoltage: 'Mainboard voltage (V)', deviceInputVoltage: 'Input voltage (V)', deviceBaseVoltage: 'Baseboard voltage (V)',
-  deviceTemperature: 'Sensor temperature (°C)', deviceIMUquaternion: 'IMU calibration quaternion [X, Y, Z, W]',
-  deviceIMUtranslation: 'IMU calibration translation (raw)', deviceIMUcalibrationValid: 'IMU calibration available'
+  deviceTemperature: 'Sensor temperature (°C)', deviceIMUQuaternion: 'IMU calibration quaternion [X, Y, Z, W]',
+  deviceIMUTranslation: 'IMU calibration translation (raw)', deviceIMUCalibrationValid: 'IMU calibration available'
 };
 const formatValue = value => value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
 const errorText = errors => Object.entries(errors || {}).map(([key, value]) => `${labels[key] || key}: ${formatValue(value)}`).join(' · ');
@@ -153,8 +153,8 @@ export class AiryControls {
       points: 'Points received', droppedPackets: 'Dropped packets',
       invalidPackets: 'Invalid packets', outOfOrderPackets: 'Out-of-order packets',
       clockResets: 'Sensor clock resets', lastPacketAgeMs: 'Last packet age (ms)',
-      lastMSOPageMs: 'Last point packet age (ms)', lastDIFOPageMs: 'Last device packet age (ms)',
-      lastIMUageMs: 'Last IMU packet age (ms)',
+      lastMSOPAgeMs: 'Last point packet age (ms)', lastDIFOPAgeMs: 'Last device packet age (ms)',
+      lastIMUAgeMs: 'Last IMU packet age (ms)',
       lastError: 'Last receiver error'
     };
     for (const [key, label] of Object.entries(labels)) {

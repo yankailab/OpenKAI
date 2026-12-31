@@ -102,7 +102,7 @@ namespace kai
 		m_tPointRead = m_tPointCursor = m_tPointNewest = 0;
 		m_dqGyro.clear();
 		m_dqAcc.clear();
-		m_bIMUbatch = false;
+		m_bIMUBatch = false;
 		m_tStampLastGyro = 0;
 		m_tStampLatestGyro = 0;
 		m_tStampLastAcc = 0;
@@ -170,7 +170,7 @@ namespace kai
 		m_tPointRead = m_tPointCursor = m_tPointNewest = 0;
 		m_dqGyro.clear();
 		m_dqAcc.clear();
-		m_bIMUbatch = false;
+		m_bIMUBatch = false;
 		m_tStampLastGyro = 0;
 		m_tStampLatestGyro = 0;
 		m_tStampLastAcc = 0;
@@ -280,7 +280,7 @@ namespace kai
 			return false;
 		}
 
-		if (!m_bIMUbatch)
+		if (!m_bIMUBatch)
 		{
 			// Copy history once per batch. The two sensor channels can arrive
 			// separately with equal capture times, so inspect both histories.
@@ -305,7 +305,7 @@ namespace kai
 			{
 				++m_iGyro;
 			}
-			m_bIMUbatch = true;
+			m_bIMUBatch = true;
 		}
 
 		// Accelerometers and gyroscopes can run at different rates (for example
@@ -373,7 +373,7 @@ namespace kai
 			return true;
 		}
 
-		m_bIMUbatch = false;
+		m_bIMUBatch = false;
 		return false;
 	}
 

@@ -289,9 +289,9 @@ namespace kai
 		pC->addMsg(msg);
 	}
 
-	void w_LCAlign::jsonCmd(const json &j, void *pJSONbase)
+	void w_LCAlign::jsonCmd(const json &j, void *pJSONBase)
 	{
-		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONbase);
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
 
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));

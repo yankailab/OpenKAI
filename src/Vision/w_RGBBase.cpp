@@ -81,7 +81,7 @@ namespace kai
 		this->w_ModuleBase::console(pConsole);
 	}
 
-	void w_RGBBase::jsonCmd(const json &j, void *pJSONbase)
+	void w_RGBBase::jsonCmd(const json &j, void *pJSONBase)
 	{
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));

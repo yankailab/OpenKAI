@@ -59,12 +59,12 @@ namespace kai
 	protected:
 		// m_pT sends queued frames; m_pTr receives frames from the socket.
 		w_Thread *m_pTr = nullptr;
-		d_CANFrameStream *m_pCANframein = nullptr;
-		uint64_t m_tLastCANframeIn = 0;
+		d_CANFrameStream *m_pCANFramein = nullptr;
+		uint64_t m_tLastCANFrameIn = 0;
 		vector<CAN_FRAME> m_vFrameIn;
 		size_t m_iFrameIn = 0;
-		d_CANFrameStream *m_pCANframeout = nullptr;
-		uint64_t m_tLastCANframeOut = 0;
+		d_CANFrameStream *m_pCANFrameout = nullptr;
+		uint64_t m_tLastCANFrameOut = 0;
 
 		string m_ifName = "can0";
 		int m_socket = -1;

@@ -19,7 +19,7 @@ namespace kai
 		{
 			const bool points = type == webselectableoctgrid::Type::Points;
 			const uint64_t stamp = points
-				? (source.m_pPCLframein ? source.m_pPCLframein->getTstamp() : 0)
+				? (source.m_pPCLFramein ? source.m_pPCLFramein->getTstamp() : 0)
 			           : (source.m_pLineFramein ? source.m_pLineFramein->getTstamp() : 0);
 			const bool changed = m_bytes.empty() || stamp != m_tStamp;
 			if (!changed && expiry <= m_tFirstVisible)
@@ -30,9 +30,9 @@ namespace kai
 			if (changed)
 			{
 				m_tStamp = stamp;
-				if (points && source.m_pPCLframein)
+				if (points && source.m_pPCLFramein)
 				{
-					m_tStamp = source.m_pPCLframein->get(m_points);
+					m_tStamp = source.m_pPCLFramein->get(m_points);
 				}
 				else if (!points && source.m_pLineFramein)
 				{

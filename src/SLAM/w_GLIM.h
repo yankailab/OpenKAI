@@ -32,7 +32,7 @@ namespace kai
 		~w_GLIM() override;
 		bool loadConfig(void) override;
 		bool link(InstanceMgr *pM) override;
-		void jsonCmd(const json &j, void *pJSONbase) override;
+		void jsonCmd(const json &j, void *pJSONBase) override;
 		json status(void);
 		bool saveConfig(bool bExport) override;
 		bool savePointCloud(const string &path, size_t &count, string &error);
@@ -104,7 +104,7 @@ namespace kai
 		size_t m_mapPoints = 0;
 		size_t m_processedFrames = 0;
 		size_t m_imuSamples = 0;
-		uint64_t m_maxIMUgapNs = 0;
+		uint64_t m_maxIMUGapNs = 0;
 		double m_frameIntervalMs = 0.0;
 		double m_processingMs = 0.0;
 		// Cumulative work time, including polls that do not produce a pose.

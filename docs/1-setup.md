@@ -103,11 +103,11 @@ corresponding modules. See the linked guides for extra packages.
 | `WITH_ALL_MODULES` | Enable the standard module groups and OpenCV with contrib. Select hardware SDKs separately. |
 | `USE_MAVLINK` + `WITH_PROTOCOL` | MAVLink `c_library_v2` headers and the protocol module. Add `WITH_AUTOPILOT` and `WITH_ARDUPILOT` for flight controllers. |
 | `USE_LIBMODBUS` | libmodbus for protocol, I/O, actuator or sensor modules. |
-| `USE_FTSERVO` | [FTServo_Linux](FTservo.md), also enables actuators. |
+| `USE_FTSERVO` | [FTServo_Linux](FTServo.md), also enables actuators. |
 | `USE_XARM` + `WITH_ACTUATOR`, `USE_DYNAMIXEL` | [xArm and Dynamixel SDKs](misc.md#xarm-and-dynamixel). |
-| `USE_IMGUI` + `WITH_UI` + `WITH_UNIVERSE` | [Dear ImGui](3D/ImGUIviewer.md) with GLFW or SDL2. |
+| `USE_IMGUI` + `WITH_UI` + `WITH_UNIVERSE` | [Dear ImGui](3D/ImGuiViewer.md) with GLFW or SDL2. |
 | `USE_OPENCV` + `WITH_VISION` | [OpenCV](opencv.md) `5.0.0`. `USE_OPENCV_CONTRIB` also enables OpenCV. Both contrib and CUDA builds use the matching extra modules. |
-| `USE_OPEN3D` + `WITH_UNIVERSE` | [Open3D](open3D.md) `v0.19.0`. |
+| `USE_OPEN3D` + `WITH_UNIVERSE` | [Open3D](Open3D.md) `v0.19.0`. |
 | `USE_GLIM` + `WITH_SLAM` | [GTSAM](GLIM.md) `4.3a1`, gtsam_points and GLIM `v1.2.2`. |
 | `USE_MUJOCO` | [MuJoCo](sim/MuJoCo.md) `4.1.0` with Filament and Vulkan. |
 | `USE_REALSENSE`, `USE_ORBBEC` or `USE_SCEPTER_SDK` | librealsense `v2.58.4`, OrbbecSDK_v2 or ScepterSDK. Add `WITH_VISION` and `USE_OPENCV` for the RGB-D drivers. |
@@ -119,7 +119,7 @@ corresponding modules. See the linked guides for extra packages.
 | `WITH_IO` + `USE_WSSERVER` | WebSocket I/O uses system Boost.Asio and Beast. |
 
 GPU drivers, toolkits and standalone binary downloads remain separate.
-See [YOLO26](YOLO26detectONNX.md) for the ONNX Runtime `1.26.0` binary release
+See [YOLO26](YOLO26DetectONNX.md) for the ONNX Runtime `1.26.0` binary release
 used with `USE_ONNXRUNTIME`, `USE_OPENCV` and `WITH_DETECTOR`.
 
 ## Optional prerequisites
@@ -135,14 +135,14 @@ RealSense camera uses `./okApt.sh --glim --opencv --realsense`.
 | `--opencv` | [OpenCV](opencv.md) with or without contrib. Includes video I/O on all hosts and desktop packages on non-ARM hosts. |
 | `--video`, `--desktop` | Video I/O and codecs, or GTK and desktop video sinks, independently of OpenCV |
 | `--glim` | [GLIM](GLIM.md) CPU SLAM, including Boost |
-| `--open3d` | [Open3D](open3D.md), including Boost and the ARM headless packages on ARM |
+| `--open3d` | [Open3D](Open3D.md), including Boost and the ARM headless packages on ARM |
 | `--pcl` | System Point Cloud Library for `USE_PCL` |
-| `--imgui`, `--imgui-sdl2` | [ImGui](3D/ImGUIviewer.md) with GLFW and OpenGL, or SDL2 and OpenGL ES. Both include Boost. |
+| `--imgui`, `--imgui-sdl2` | [ImGui](3D/ImGuiViewer.md) with GLFW and OpenGL, or SDL2 and OpenGL ES. Both include Boost. |
 | `--mujoco` | [MuJoCo](sim/MuJoCo.md) with Filament and Vulkan |
 | `--gphoto2`, `--realsense` | Build prerequisites for the corresponding camera repositories |
 | `--exif` | ExifTool for JPEG metadata editing |
 | `--opencl` | OpenCL headers, loader and `clinfo` |
-| `--onnxruntime` | Download and extraction tools for the [ONNX Runtime archive](YOLO26detectONNX.md) |
+| `--onnxruntime` | Download and extraction tools for the [ONNX Runtime archive](YOLO26DetectONNX.md) |
 | `--jetson-inference` | [Jetson Inference](misc.md#jetson-inference) system libraries. Supply JetPack, CUDA, cuDNN and TensorRT separately. |
 
 ### OpenCL

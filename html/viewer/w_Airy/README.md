@@ -70,7 +70,7 @@ preview. Orientation is estimated from acceleration and gyroscope samples;
 yaw may drift without a heading reference. The estimate is for visualization
 and does not change the point cloud, raw IMU stream or GLIM configuration.
 
-`bIMUpreview` defaults to `false` and skips backend preview fusion and snapshot
+`bIMUPreview` defaults to `false` and skips backend preview fusion and snapshot
 work. `Airy.json` enables it for sensor verification; `GLIM_Airy.json` disables
 it. Change **Enable IMU preview** in the controls and save the configuration to
 persist the choice. Browser Start/Stop controls polling; disabling this setting
@@ -93,7 +93,7 @@ and the GLIM viewer in `jsonCfg/GLIM_Airy.json`.
 
 ## IMU and GLIM
 
-`Airy.json` publishes IMU samples to `airyIMU`; `bIMUoutput` controls publication
+`Airy.json` publishes IMU samples to `airyIMU`; `bIMUOutput` controls publication
 inside OpenKAI and does not turn the sensor's IMU on or off. `GLIM_Airy.json`
 also exposes this stream but uses continuous-time LiDAR-only odometry by default.
 The Airy DIFOP contains a nonidentity IMU calibration quaternion and translation;

@@ -57,19 +57,19 @@ namespace kai
 		string n;
 
 		jKv(j, "d_CANFrameStreamIn", n);
-		m_pCANframein =
+		m_pCANFramein =
 		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pCANframein, "d_CANFrameStreamIn not found: " + n);
+		IF_Le_F(!n.empty() && !m_pCANFramein, "d_CANFrameStreamIn not found: " + n);
 
 		n.clear();
 		jKv(j, "d_CANFrameStreamOut", n);
-		m_pCANframeout =
+		m_pCANFrameout =
 		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pCANframeout, "d_CANFrameStreamOut not found: " + n);
-		IF_Le_F(!m_pCANframein && !m_pCANframeout,
+		IF_Le_F(!n.empty() && !m_pCANFrameout, "d_CANFrameStreamOut not found: " + n);
+		IF_Le_F(!m_pCANFramein && !m_pCANFrameout,
 		        "d_CANFrameStreamIn or d_CANFrameStreamOut is required");
 
-		m_tLastCANframeIn = 0;
+		m_tLastCANFrameIn = 0;
 		m_vFrameIn.clear();
 		m_iFrameIn = 0;
 		return true;
@@ -90,7 +90,7 @@ namespace kai
 	bool w_SocketCAN::check(void)
 	{
 		IF_F(!m_pTr || !bOpen());
-		IF_F(!m_pCANframein && !m_pCANframeout);
+		IF_F(!m_pCANFramein && !m_pCANFrameout);
 		return w_ModuleBase::check();
 	}
 
@@ -259,10 +259,10 @@ namespace kai
 
 	bool w_SocketCAN::sendFrame(void)
 	{
-		IF_F(!m_pCANframein || !bOpen());
+		IF_F(!m_pCANFramein || !bOpen());
 		if (m_iFrameIn == m_vFrameIn.size())
 		{
-			m_pCANframein->get(m_vFrameIn, m_tLastCANframeIn);
+			m_pCANFramein->get(m_vFrameIn, m_tLastCANFrameIn);
 			m_iFrameIn = 0;
 		}
 
@@ -274,7 +274,7 @@ namespace kai
 			if (f.m_nData > CAN_MAX_DLEN || f.m_id > idMask)
 			{
 				LOG_E("Invalid classical CAN frame");
-				m_tLastCANframeIn = std::max(m_tLastCANframeIn, f.m_tStamp);
+				m_tLastCANFrameIn = std::max(m_tLastCANFrameIn, f.m_tStamp);
 				++m_iFrameIn;
 				continue;
 			}
@@ -308,7 +308,7 @@ namespace kai
 				}
 			}
 
-			m_tLastCANframeIn = std::max(m_tLastCANframeIn, f.m_tStamp);
+			m_tLastCANFrameIn = std::max(m_tLastCANFrameIn, f.m_tStamp);
 			++m_iFrameIn;
 			bSent = true;
 		}
@@ -317,7 +317,7 @@ namespace kai
 
 	bool w_SocketCAN::readFrame(void)
 	{
-		NULL_F(m_pCANframeout);
+		NULL_F(m_pCANFrameout);
 		can_frame canF{};
 		{
 			std::shared_lock lock(m_connectionMutex);
@@ -341,9 +341,9 @@ namespace kai
 		f.m_id = canF.can_id & (f.m_bExtended ? CAN_EFF_MASK : CAN_SFF_MASK);
 		f.m_nData = canF.len;
 		memcpy(f.m_pData, canF.data, canF.len);
-		f.m_tStamp = std::max(getTns(), m_tLastCANframeOut + 1);
-		m_tLastCANframeOut = f.m_tStamp;
-		m_pCANframeout->add({f}, f.m_tStamp);
+		f.m_tStamp = std::max(getTns(), m_tLastCANFrameOut + 1);
+		m_tLastCANFrameOut = f.m_tStamp;
+		m_pCANFrameout->add({f}, f.m_tStamp);
 		++m_nFrameRecv;
 		return true;
 	}

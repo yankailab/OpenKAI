@@ -51,17 +51,17 @@ namespace kai
             {"deviceSensorIP", "sensorIp"},
             {"deviceNetmask", "netmask"},
             {"deviceMAC", "mac"},
-            {"deviceMSOPip", "msopIp"},
-            {"deviceMSOPlocalPort", "msopLocalPort"},
-            {"deviceMSOPport", "msopPort"},
-            {"deviceDIFOPip", "difopIp"},
-            {"deviceDIFOPlocalPort", "difopLocalPort"},
-            {"deviceDIFOPport", "difopPort"},
+            {"deviceMSOPIP", "msopIp"},
+            {"deviceMSOPLocalPort", "msopLocalPort"},
+            {"deviceMSOPPort", "msopPort"},
+            {"deviceDIFOPIP", "difopIp"},
+            {"deviceDIFOPLocalPort", "difopLocalPort"},
+            {"deviceDIFOPPort", "difopPort"},
             {"deviceFrameRate", "frameRate"},
             {"deviceReturnMode", "returnMode"},
             {"deviceTimeMode", "timeMode"},
             {"deviceTimeStatus", "timeStatus"},
-            {"devicePHYmode", "phyMode"},
+            {"devicePHYMode", "phyMode"},
             {"deviceSerial", "serial"},
             {"deviceFirmware", "firmware"}};
     }
@@ -703,8 +703,8 @@ namespace kai
                 {"outOfOrderPackets", m_outOfOrderPackets},
                 {"clockResets", m_clockResets},
                 {"lastPacketAgeMs", last ? json((now - last) / kNsPerMs) : json()},
-                {"lastMSOPageMs", m_lastMSOP ? json((now - m_lastMSOP) / kNsPerMs) : json()},
-                {"lastDIFOPageMs", m_lastDIFOP ? json((now - m_lastDIFOP) / kNsPerMs) : json()},
+                {"lastMSOPAgeMs", m_lastMSOP ? json((now - m_lastMSOP) / kNsPerMs) : json()},
+                {"lastDIFOPAgeMs", m_lastDIFOP ? json((now - m_lastDIFOP) / kNsPerMs) : json()},
                 {"deviceControlSupported", false},
                 {"lastError", m_lastError},
                 {"observed", m_observed}};
@@ -723,10 +723,10 @@ namespace kai
         }
     }
 
-    void w_E1R::jsonCmd(const json &request, void *pJSONbase)
+    void w_E1R::jsonCmd(const json &request, void *pJSONBase)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        auto *endpoint = static_cast<w_JSONBase *>(pJSONbase);
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
         if (!endpoint || !request.is_object() || !request.contains("cmd") ||
             !request.at("cmd").is_string())
         {

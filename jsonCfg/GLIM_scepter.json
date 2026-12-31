@@ -94,7 +94,7 @@
 		"btDepth": false,
 		"bIR": false,
 		"bPCL": true,
-		"bPCLrgb": false,
+		"bPCLRGB": false,
 		"pclStride": 2,
 		"scScanTime": 3000,
 		"scPixelFormat": 4,

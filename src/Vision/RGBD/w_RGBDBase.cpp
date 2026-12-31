@@ -21,7 +21,7 @@ namespace kai
 		IF_F(!w_RGBBase::loadConfig());
 		const json &j = *m_pJ;
 
-		jKv(j, "devFPSd", m_devFPSd);
+		jKv(j, "devFPSD", m_devFPSD);
 		jKv<int>(j, "vSizeD", m_vSizeD);
 		jKv<float>(j, "vRangeD", m_vRangeD);
 		jKv(j, "dScale", m_dScale);
@@ -36,7 +36,7 @@ namespace kai
 
 		jKv(j, "bIMU", m_bIMU);
 		jKv(j, "bPCL", m_bPCL);
-		jKv(j, "bPCLrgb", m_bPCLrgb);
+		jKv(j, "bPCLRGB", m_bPCLRGB);
 
 		return true;
 	}
@@ -46,7 +46,7 @@ namespace kai
 		IF_F(!w_RGBBase::saveConfig(false));
 
 		json &j = *m_pJ;
-		j["devFPSd"] = m_devFPSd;
+		j["devFPSD"] = m_devFPSD;
 		j["vSizeD"] = {m_vSizeD.x(), m_vSizeD.y()};
 		j["vRangeD"] = {m_vRangeD.x(), m_vRangeD.y()};
 		j["dScale"] = m_dScale;
@@ -59,7 +59,7 @@ namespace kai
 		j["fConfidenceThr"] = m_fConfidenceThr;
 		j["bIMU"] = m_bIMU;
 		j["bPCL"] = m_bPCL;
-		j["bPCLrgb"] = m_bPCLrgb;
+		j["bPCLRGB"] = m_bPCLRGB;
 
 		IF_F(m_pTpp && !m_pTpp->saveConfig(false));
 
@@ -86,15 +86,15 @@ namespace kai
 
 		n = "";
 		jKv(j, "d_RGBDFrameAlignedToRGBOut", n);
-		m_pRGBDtRGBout =
+		m_pRGBDToRGBout =
 		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pRGBDtRGBout, "d_RGBDFrameAlignedToRGBOut not found: " + n);
+		IF_Le_F(!n.empty() && !m_pRGBDToRGBout, "d_RGBDFrameAlignedToRGBOut not found: " + n);
 
 		n = "";
 		jKv(j, "d_RGBDFrameAlignedToDepthOut", n);
-		m_pRGBDtDout =
+		m_pRGBDToDepthout =
 		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pRGBDtDout, "d_RGBDFrameAlignedToDepthOut not found: " + n);
+		IF_Le_F(!n.empty() && !m_pRGBDToDepthout, "d_RGBDFrameAlignedToDepthOut not found: " + n);
 
 		n = "";
 		jKv(j, "d_RGBFrameDepthOut", n);

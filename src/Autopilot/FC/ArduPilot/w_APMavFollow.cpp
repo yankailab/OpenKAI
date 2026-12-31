@@ -134,10 +134,10 @@ namespace kai
 
 		n = "";
 		jKv(j, "d_BBoxStreamTrackIn", n);
-		m_pBBtrackin =
+		m_pBBTrackin =
 		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F((m_pTracker || !n.empty()) && !m_pBBtrackin, "d_BBoxStreamTrackIn not found: " + n);
-		IF_Le_F(m_pTracker && m_pBBtrackin == m_pBBin,
+		IF_Le_F((m_pTracker || !n.empty()) && !m_pBBTrackin, "d_BBoxStreamTrackIn not found: " + n);
+		IF_Le_F(m_pTracker && m_pBBTrackin == m_pBBin,
 		        "Detection and tracking BBoxStreams must be distinct");
 
 		return true;
@@ -152,7 +152,7 @@ namespace kai
 	bool w_APMavFollow::check(void)
 	{
 		NULL_F(m_pBBin);
-		IF_F(m_pTracker && (!m_pBBtrackin || m_pBBtrackin == m_pBBin));
+		IF_F(m_pTracker && (!m_pBBTrackin || m_pBBTrackin == m_pBBin));
 
 		return this->w_APMavMove::check();
 	}
@@ -216,7 +216,7 @@ namespace kai
 					m_tTrackStart = m_tTargetUpdate;
 					m_tTrackWatermark = m_tTrackStart;
 					vector<BBOX_OBJ> vPrevious;
-					m_pBBtrackin->get(vPrevious);
+					m_pBBTrackin->get(vPrevious);
 					uint64_t tNow = getTns();
 					for (const BBOX_OBJ &object : vPrevious)
 					{
@@ -228,7 +228,7 @@ namespace kai
 
 			vector<BBOX_OBJ> vTracked;
 			Vector3f vDim;
-			if (m_tTrackStart && readTargetObjects(m_pBBtrackin, vTracked, vDim))
+			if (m_tTrackStart && readTargetObjects(m_pBBTrackin, vTracked, vDim))
 			{
 				uint64_t tNow = getTns();
 				uint64_t tNewest = bFound ? m_tTargetUpdate : 0;
@@ -348,8 +348,8 @@ namespace kai
 	{
 		uint64_t tNow = getTns();
 		float dTs =
-		    (m_tLastPIDupdate == 0) ? 0 : (static_cast<float>(tNow - m_tLastPIDupdate)) * kSecPerNs;
-		m_tLastPIDupdate = tNow;
+		    (m_tLastPIDUpdate == 0) ? 0 : (static_cast<float>(tNow - m_tLastPIDUpdate)) * kSecPerNs;
+		m_tLastPIDUpdate = tNow;
 
 		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;
 		m_vSpd.y() = (m_pRoll) ? m_pRoll->update(m_vPvar.y(), m_vPsp.y(), dTs) : 0;
@@ -359,7 +359,7 @@ namespace kai
 
 	void w_APMavFollow::clearPID(void)
 	{
-		m_tLastPIDupdate = 0;
+		m_tLastPIDUpdate = 0;
 
 		if (m_pPitch)
 		{

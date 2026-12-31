@@ -7,7 +7,7 @@ namespace kai
 {
 
 	w_YOLO26DetectONNX::w_YOLO26DetectONNX()
-	    : m_env(ORT_LOGGING_LEVEL_WARNING, "OpenKAI_YOLO26detectONNX"),
+	    : m_env(ORT_LOGGING_LEVEL_WARNING, "OpenKAI_w_YOLO26DetectONNX"),
 	      m_memoryInfo(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault))
 	{
 		m_vModelInputSize = Vector2i(640, 640);

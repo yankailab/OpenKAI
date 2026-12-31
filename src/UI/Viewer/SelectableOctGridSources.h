@@ -17,7 +17,7 @@ namespace kai
 
 	struct VIEWER_GEOMETRY_SOURCE : VIEWER_SOURCE_STYLE
 	{
-		d_PCLFrame *m_pPCLframein = nullptr;
+		d_PCLFrame *m_pPCLFramein = nullptr;
 		d_LineFrame *m_pLineFramein = nullptr;
 		int m_nP = 0;
 		int m_nL = 0;

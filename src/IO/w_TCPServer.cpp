@@ -92,7 +92,7 @@ namespace kai
 			//  pClient->m_strAddr = inet_ntoa(pAddr->sin_addr);
 			//  pClient->m_socket = socketNew;
 			//  pClient->m_bClient = false;
-			//  pClient->setIOstatus(io_opened);
+			//  pClient->setIOStatus(io_opened);
 
 			if (!pClient->start())
 			{
@@ -114,7 +114,7 @@ namespace kai
 		while (itr != m_lClient.end())
 		{
 			w_TCPClient *pClient = *itr;
-			if (pClient->getIOstatus() != io_opened)
+			if (pClient->getIOStatus() != io_opened)
 			{
 				itr = m_lClient.erase(itr);
 				delete pClient;

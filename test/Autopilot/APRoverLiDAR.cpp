@@ -682,5 +682,5 @@ int main(int argc, char **argv)
     testFenceTurns();
     testInvalidNavigationStopsAuto();
     testSampleConfigPersistence(argv[1]);
-    std::cout << "AProver LiDAR regressions passed\n";
+    std::cout << "APRover LiDAR regressions passed\n";
 }

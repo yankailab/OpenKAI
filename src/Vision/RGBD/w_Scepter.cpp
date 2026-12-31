@@ -45,10 +45,10 @@ namespace kai
 			f("scExposureTimeRGB", c.m_tExposureRGB, "Color");
 			f("scColorGain", c.m_gainRGB, "Color");
 			f("scColorAECMaxExposureTime", c.m_tAECMaxExposureRGB, "Color");
-			f("scColorAECROIX", c.m_aecROIRGBorigin.x, "Color");
-			f("scColorAECROIY", c.m_aecROIRGBorigin.y, "Color");
-			f("scColorAECROIWidth", c.m_aecROIRGBsize.width, "Color");
-			f("scColorAECROIHeight", c.m_aecROIRGBsize.height, "Color");
+			f("scColorAECROIX", c.m_aecROIRGBOrigin.x, "Color");
+			f("scColorAECROIY", c.m_aecROIRGBOrigin.y, "Color");
+			f("scColorAECROIWidth", c.m_aecROIRGBSize.width, "Color");
+			f("scColorAECROIHeight", c.m_aecROIRGBSize.height, "Color");
 			f("scTimeFilterEnabled", c.m_timeFilter.enable, "Filters and IR");
 			f("scTimeFilterThreshold", c.m_timeFilter.threshold, "Filters and IR");
 			f("scConfidenceFilterEnabled", c.m_confidenceFilter.enable, "Filters and IR");
@@ -390,7 +390,7 @@ namespace kai
 		}
 		m_scCtrl.m_resolutionRGB = {static_cast<uint16_t>(m_vSizeRGB.x()),
 		                            static_cast<uint16_t>(m_vSizeRGB.y())};
-		m_scCtrl.m_aecROIRGBsize = m_scCtrl.m_resolutionRGB;
+		m_scCtrl.m_aecROIRGBSize = m_scCtrl.m_resolutionRGB;
 		m_scCtrl.m_bTransformRGBToDepth = m_btRGB;
 		m_scCtrl.m_bTransformDepthToRGB = m_btDepth;
 		if (!startup.contains("scFrameRate"))
@@ -421,7 +421,7 @@ namespace kai
 	json w_Scepter::configValues(void)
 	{
 		json j = {{"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIR", m_bIR},
-		          {"bPCL", m_bPCL}, {"bPCLrgb", m_bPCLrgb}, {"pclStride", m_pclStride},
+		          {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB}, {"pclStride", m_pclStride},
 		          {"pclColorMaxAgeMs", m_pclColorMaxAgeMs}, {"dScale", m_dScale}};
 		visitScControls(m_scCtrl,
 		                [&](const char *key, auto &value, const char *)
@@ -434,7 +434,7 @@ namespace kai
 	json w_Scepter::controlSchema(void)
 	{
 		json schema = json::array();
-		for (const char *key : {"bRGB", "bDepth", "bIR", "bPCL", "bPCLrgb"})
+		for (const char *key : {"bRGB", "bDepth", "bIR", "bPCL", "bPCLRGB"})
 		{
 			schema.push_back(scFieldSpec(key, false, "Streams and point cloud"));
 		}
@@ -513,24 +513,24 @@ namespace kai
 			changed["scHDR"] = false;
 		}
 		// Keep a full-frame AEC ROI full-frame when changing color resolution.
-		if (m_scCtrl.m_aecROIRGBorigin.x == 0 && m_scCtrl.m_aecROIRGBorigin.y == 0 &&
-		    m_scCtrl.m_aecROIRGBsize.width == m_scCtrl.m_resolutionRGB.width &&
-		    m_scCtrl.m_aecROIRGBsize.height == m_scCtrl.m_resolutionRGB.height)
+		if (m_scCtrl.m_aecROIRGBOrigin.x == 0 && m_scCtrl.m_aecROIRGBOrigin.y == 0 &&
+		    m_scCtrl.m_aecROIRGBSize.width == m_scCtrl.m_resolutionRGB.width &&
+		    m_scCtrl.m_aecROIRGBSize.height == m_scCtrl.m_resolutionRGB.height)
 		{
 			if (patch.contains("scColorWidth") && !patch.contains("scColorAECROIWidth"))
 			{
-				candidate.m_aecROIRGBsize.width = candidate.m_resolutionRGB.width;
-				changed["scColorAECROIWidth"] = candidate.m_aecROIRGBsize.width;
+				candidate.m_aecROIRGBSize.width = candidate.m_resolutionRGB.width;
+				changed["scColorAECROIWidth"] = candidate.m_aecROIRGBSize.width;
 			}
 			if (patch.contains("scColorHeight") && !patch.contains("scColorAECROIHeight"))
 			{
-				candidate.m_aecROIRGBsize.height = candidate.m_resolutionRGB.height;
-				changed["scColorAECROIHeight"] = candidate.m_aecROIRGBsize.height;
+				candidate.m_aecROIRGBSize.height = candidate.m_resolutionRGB.height;
+				changed["scColorAECROIHeight"] = candidate.m_aecROIRGBSize.height;
 			}
 		}
-		if (uint32_t(candidate.m_aecROIRGBorigin.x) + candidate.m_aecROIRGBsize.width >
+		if (uint32_t(candidate.m_aecROIRGBOrigin.x) + candidate.m_aecROIRGBSize.width >
 		        candidate.m_resolutionRGB.width ||
-		    uint32_t(candidate.m_aecROIRGBorigin.y) + candidate.m_aecROIRGBsize.height >
+		    uint32_t(candidate.m_aecROIRGBOrigin.y) + candidate.m_aecROIRGBSize.height >
 		        candidate.m_resolutionRGB.height)
 		{
 			errors["scColorAECROIWidth"] = "Color AEC ROI must fit inside the color resolution";
@@ -580,7 +580,7 @@ namespace kai
 		jKv(patch, "bDepth", m_bDepth);
 		jKv(patch, "bIR", m_bIR);
 		jKv(patch, "bPCL", m_bPCL);
-		jKv(patch, "bPCLrgb", m_bPCLrgb);
+		jKv(patch, "bPCLRGB", m_bPCLRGB);
 		jKv(patch, "pclStride", m_pclStride);
 		jKv(patch, "dScale", m_dScale);
 		jKv(patch, "pclColorMaxAgeMs", m_pclColorMaxAgeMs);
@@ -802,12 +802,12 @@ namespace kai
 		apply({"scAutoExposureRGB"}, true,
 		      [&]
 		      {
-			      return setRGBexposureControlMode(c.m_bAutoExposureRGB);
+			      return setRGBExposureControlMode(c.m_bAutoExposureRGB);
 		      });
 		apply({"scExposureTimeRGB"}, !m_scCtrl.m_bAutoExposureRGB,
 		      [&]
 		      {
-			      return setRGBexposureTime(c.m_tExposureRGB);
+			      return setRGBExposureTime(c.m_tExposureRGB);
 		      });
 		apply({"scColorGain"}, !m_scCtrl.m_bAutoExposureRGB,
 		      [&]
@@ -823,8 +823,8 @@ namespace kai
 		      m_scCtrl.m_bAutoExposureRGB,
 		      [&]
 		      {
-			      return setColorAECROI(c.m_aecROIRGBorigin.x, c.m_aecROIRGBorigin.y,
-			                            c.m_aecROIRGBsize.width, c.m_aecROIRGBsize.height);
+			      return setColorAECROI(c.m_aecROIRGBOrigin.x, c.m_aecROIRGBOrigin.y,
+			                            c.m_aecROIRGBSize.width, c.m_aecROIRGBSize.height);
 		      });
 		apply({"scIRGMMGain"}, true,
 		      [&]
@@ -1034,7 +1034,7 @@ namespace kai
 	void w_Scepter::clearScFrames(void)
 	{
 		std::lock_guard<std::mutex> lock(m_mutexPCL);
-		m_bPCLframe = false;
+		m_bPCLFrame = false;
 		m_pclFrame = {};
 		m_colorPCL.release();
 		m_tColorPCL = m_tColorDevice = 0;
@@ -1122,7 +1122,7 @@ namespace kai
 		Mat mDepth;
 		Mat mtRGB;
 		Mat mtDepth;
-		ScPCLframe pclFrame;
+		ScPCLFrame pclFrame;
 		const uint64_t tStamp = getTns();
 
 		if (m_bRGB && sFr.color == 1)
@@ -1145,7 +1145,7 @@ namespace kai
 			    copyScFrame(scfDepth, mDepth))
 			{
 				m_vSizeD = Vector2i(mDepth.cols, mDepth.rows);
-				if (m_pPCLout && (m_bPCL || m_bPCLrgb))
+				if (m_pPCLout && (m_bPCL || m_bPCLRGB))
 				{
 					// Finish SDK work before releasing the capture lock. Requiring
 					// the PCL worker to acquire it can starve that worker while the
@@ -1161,7 +1161,7 @@ namespace kai
 						pclFrame.m_height = mDepth.rows;
 						pclFrame.m_stride = m_pclStride;
 						pclFrame.m_scale = m_dScale;
-						pclFrame.m_bColor = m_bPCLrgb && m_btRGB;
+						pclFrame.m_bColor = m_bPCLRGB && m_btRGB;
 						pclFrame.m_colorMaxAgeMs = m_pclColorMaxAgeMs;
 						pclFrame.m_tStamp = tStamp;
 						pclFrame.m_tDevice = scfDepth.deviceTimestamp;
@@ -1213,14 +1213,14 @@ namespace kai
 			m_pRGBDout->set(mRGB, mDepth, tStamp);
 		}
 
-		if (m_pRGBDtDout && !mtRGB.empty() && !mDepth.empty())
+		if (m_pRGBDToDepthout && !mtRGB.empty() && !mDepth.empty())
 		{
-			m_pRGBDtDout->set(mtRGB, mDepth, tStamp);
+			m_pRGBDToDepthout->set(mtRGB, mDepth, tStamp);
 		}
 
-		if (m_pRGBDtRGBout && !mRGB.empty() && !mtDepth.empty())
+		if (m_pRGBDToRGBout && !mRGB.empty() && !mtDepth.empty())
 		{
-			m_pRGBDtRGBout->set(mRGB, mtDepth, tStamp);
+			m_pRGBDToRGBout->set(mRGB, mtDepth, tStamp);
 		}
 
 		{
@@ -1236,7 +1236,7 @@ namespace kai
 				// One pending slot keeps the latest frame when postprocessing is
 				// slower than capture, without building a backlog of stale depth.
 				m_pclFrame = std::move(pclFrame);
-				m_bPCLframe = true;
+				m_bPCLFrame = true;
 			}
 		}
 
@@ -1258,13 +1258,13 @@ namespace kai
 	{
 		NULL_(m_pPCLout);
 
-		ScPCLframe frame;
+		ScPCLFrame frame;
 		Mat color;
 		{
 			std::lock_guard<std::mutex> lock(m_mutexPCL);
-			IF_(!m_bPCLframe);
+			IF_(!m_bPCLFrame);
 			frame = std::move(m_pclFrame);
-			m_bPCLframe = false;
+			m_bPCLFrame = false;
 
 			const uint64_t now = getTns();
 			const uint64_t maxAge = uint64_t(frame.m_colorMaxAgeMs) * kNsPerMs;
@@ -1322,9 +1322,9 @@ namespace kai
 		m_pPCLout->set(vPCL, tStamp);
 	}
 
-	void w_Scepter::jsonCmd(const json &j, void *pJSONbase)
+	void w_Scepter::jsonCmd(const json &j, void *pJSONBase)
 	{
-		auto *transport = static_cast<w_JSONBase *>(pJSONbase);
+		auto *transport = static_cast<w_JSONBase *>(pJSONBase);
 		if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
 		{
 			return;
@@ -1400,7 +1400,7 @@ namespace kai
 		return (status == SC_OK) ? true : false;
 	}
 
-	bool w_Scepter::setRGBexposureControlMode(bool bAuto)
+	bool w_Scepter::setRGBExposureControlMode(bool bAuto)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bAutoExposureRGB = bAuto;
@@ -1410,7 +1410,7 @@ namespace kai
 		return (status == SC_OK) ? true : false;
 	}
 
-	bool w_Scepter::setRGBexposureTime(int tExposure)
+	bool w_Scepter::setRGBExposureTime(int tExposure)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_tExposureRGB = tExposure;
@@ -1620,8 +1620,8 @@ namespace kai
 	bool w_Scepter::setColorAECROI(uint16_t x, uint16_t y, uint16_t width, uint16_t height)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
-		m_scCtrl.m_aecROIRGBorigin = {x, y};
-		m_scCtrl.m_aecROIRGBsize = {width, height};
+		m_scCtrl.m_aecROIRGBOrigin = {x, y};
+		m_scCtrl.m_aecROIRGBSize = {width, height};
 
 		ScStatus status = scSetColorAECROI(m_scDevHandle, x, y, width, height);
 		return (status == SC_OK) ? true : false;

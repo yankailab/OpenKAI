@@ -267,9 +267,9 @@ if(WITH_UNIVERSE)
   if(WITH_UI)
     if(USE_IMGUI)
       list(APPEND OpenKAI_cpp
-			src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp
-			src/UI/Viewer/ImGUI/ImGuiGLRenderer.cpp
-			src/UI/Viewer/ImGUI/ImGuiBackend.cpp
+			src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp
+			src/UI/Viewer/ImGui/ImGuiGLRenderer.cpp
+			src/UI/Viewer/ImGui/ImGuiBackend.cpp
       )
     endif() # imgui
   endif() # ui

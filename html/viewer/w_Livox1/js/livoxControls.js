@@ -7,9 +7,9 @@ const labels = {
   lvxHostPortPCL: 'Point cloud UDP port', lvxHostPortIMU: 'IMU UDP port',
   lvxCoordinate: 'Point coordinates', lvxReturnMode: 'Return mode', lvxScanPattern: 'Scan pattern',
   lvxHighSensitivity: 'High sensitivity',
-  lvxSampling: 'Point cloud capture', lvxFan: 'Sensor fan', bIMUpreview: 'Enable IMU preview',
-  lvxWorkMode: 'Power mode', lvxIMUdataEn: 'Embedded IMU',
-  bIMUstab: 'Stabilize point cloud with IMU', bReflectivity: 'Color by reflectivity',
+  lvxSampling: 'Point cloud capture', lvxFan: 'Sensor fan', bIMUPreview: 'Enable IMU preview',
+  lvxWorkMode: 'Power mode', lvxIMUDataEn: 'Embedded IMU',
+  bIMUStab: 'Stabilize point cloud with IMU', bReflectivity: 'Color by reflectivity',
   vColorDefault: 'Point color [R, G, B]', vRangeD: 'Distance range [minimum, maximum] (m)',
   tOutSec: 'Device timeout (s)'
 };

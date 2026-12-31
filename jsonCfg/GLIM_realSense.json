@@ -70,7 +70,7 @@
 	},
 	"RealSense": {
 		"class": "w_RealSense",
-		"bIMUpreview": false,
+		"bIMUPreview": false,
 		"bON": true,
 		"thread": {
 			"fps": 200
@@ -80,7 +80,7 @@
 		},
 		"sn": "",
 		"devFPS": 30,
-		"devFPSd": 30,
+		"devFPSD": 30,
 		"accelFPS": 250,
 		"gyroFPS": 200,
 		"tOutMs": 1000,
@@ -100,7 +100,7 @@
 		"bDepth": true,
 		"bIMU": true,
 		"bPCL": true,
-		"bPCLrgb": false,
+		"bPCLRGB": false,
 		"bAlign": false,
 		"d_PCLFrameOut": "rsPCL",
 		"d_IMUStreamOut": "rsIMU",

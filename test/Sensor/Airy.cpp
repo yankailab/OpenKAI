@@ -62,12 +62,12 @@ namespace kai
 
         static bool previewEnabled(w_Airy &driver)
         {
-            return driver.m_bIMUpreview;
+            return driver.m_bIMUPreview;
         }
 
         static bool levelingReady(w_Airy &driver)
         {
-            return driver.m_haveIMUleveling;
+            return driver.m_haveIMULeveling;
         }
 
         static uint64_t previewStamp(w_Airy &driver)
@@ -480,14 +480,14 @@ namespace
         imu.get(gyro, acc);
         assert(gyro.size() == 1 && gyro[0].m_t == 1000000000);
         assert(Access::status(driver).at("clockResets") == 1);
-        configure(driver, {{"bIMUoutput", false}});
+        configure(driver, {{"bIMUOutput", false}});
         data.m_timestampNs += 1000000;
         Access::imu(driver, data);
         imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
         assert(Access::status(driver).at("imuPackets") == 4 &&
                Access::status(driver).at("imuSamples") == 2);
-        configure(driver, {{"bIMUoutput", true}, {"bUseSensorTime", false}});
+        configure(driver, {{"bIMUOutput", true}, {"bUseSensorTime", false}});
         Access::imu(driver, data, 7000000000);
         imu.get(gyro, acc);
         assert(gyro.size() == 1 && gyro[0].m_t == 7000000000);
@@ -502,14 +502,14 @@ namespace
         assert(Access::imuValues(driver).at("timestampNs") == "0");
     }
 
-    void testIMUpreview()
+    void testIMUPreview()
     {
         w_DriverWithTransform driver;
         d_PCLStream cloud;
         d_IMUStream imu;
         Access::output(driver, cloud, &imu);
         Access::running(driver, true);
-        configure(driver, {{"bIMUpreview", true}});
+        configure(driver, {{"bIMUPreview", true}});
         driver.m_transform.setTranslation(1, 2, 3);
         driver.m_transform.setRotation(0, 0, 0.5, 0.5);
         const auto mount = driver.m_transform.getPose().matrix().eval();
@@ -560,7 +560,7 @@ namespace
         assert((gyro.back().m_v - Vector3f(0, 0, 1)).norm() == 0 && acc.back().m_v.z() < 0);
         const auto samples = Access::status(driver).at("imuSamples");
 
-        configure(driver, {{"bIMUoutput", false}});
+        configure(driver, {{"bIMUOutput", false}});
         assert(Access::imuValues(driver).at("orientationValid") == true);
         assert(Access::imuValues(driver).at("tGyro") == std::to_string(data.m_timestampNs));
         for (unsigned i = 0; i < 20; ++i)
@@ -613,8 +613,8 @@ namespace
         Access::output(driver, cloud, &imu);
         Access::running(driver, true);
         assert(!Access::previewEnabled(driver));
-        assert(Access::config(driver).at("bIMUpreview") == false);
-        assert(Access::schema(driver).at("bIMUpreview").at("type") == "bool");
+        assert(Access::config(driver).at("bIMUPreview") == false);
+        assert(Access::schema(driver).at("bIMUPreview").at("type") == "bool");
         Access::info(driver, calibration());
         Access::packet(driver, packet(1, 1000000000));
         vector<GEOMETRY_POINT> points;
@@ -646,7 +646,7 @@ namespace
         imu.get(gyro, acc);
         assert(gyro.size() == 20 && acc.size() == 20); // Disabled preview still supplies SLAM.
 
-        configure(driver, {{"bIMUpreview", true}});
+        configure(driver, {{"bIMUPreview", true}});
         assert(Access::previewEnabled(driver) && cloud.get(points, 0) == cloudUpdate &&
                points.size() == storedPoints);
         imu.get(gyro, acc);
@@ -661,7 +661,7 @@ namespace
             values = sample();
         }
         const auto rawCount = Access::status(driver).at("imuSamples").get<size_t>();
-        configure(driver, {{"bIMUpreview", false}});
+        configure(driver, {{"bIMUPreview", false}});
         assert(!Access::previewEnabled(driver) && cloud.get(points, 0) == cloudUpdate &&
                points.size() == storedPoints);
         for (unsigned i = 0; i < 20; ++i)
@@ -676,7 +676,7 @@ namespace
 
         // Re-enabling starts a fresh gravity seed, never the previous integrated
         // yaw or the samples accumulated while fusion was disabled.
-        configure(driver, {{"bIMUpreview", true}});
+        configure(driver, {{"bIMUPreview", true}});
         assert(Access::imuValues(driver).at("orientationValid") == false);
         assert(Access::imuValues(driver).at("tFusion") == "0");
         data.m_acceleration = {{0, 0, 9.80665}};
@@ -691,7 +691,7 @@ namespace
         {
             assert(std::abs(q[i].get<double>()) < 1e-6);
         }
-        configure(driver, {{"bIMUpreview", false}});
+        configure(driver, {{"bIMUPreview", false}});
         driver.clear();
         Access::resetSensor(driver);
         assert(Access::previewStamp(driver) == 0 && !Access::levelingReady(driver));
@@ -702,7 +702,7 @@ namespace
     {
         JsonCfg config;
         config.setJson({{"name", "airy-config-test"}, {"class", "w_Airy"},
-            {"deviceIP", "127.0.0.2"}, {"bUseSensorTime", false}, {"bIMUoutput", false}});
+            {"deviceIP", "127.0.0.2"}, {"bUseSensorTime", false}, {"bIMUOutput", false}});
         d_PCLStream cloud;
         d_IMUStream imu;
         w_DriverWithTransform driver;
@@ -730,12 +730,12 @@ namespace
         assert(driver.saveConfig(false));
         assertStreamsUnchanged();
         config.getJson()->update(
-            {{"deviceIP", "127.0.0.3"}, {"bUseSensorTime", true}, {"bIMUoutput", true}});
+            {{"deviceIP", "127.0.0.3"}, {"bUseSensorTime", true}, {"bIMUOutput", true}});
         assert(driver.loadConfig());
         assertStreamsUnchanged();
         assert(Access::config(driver).at("deviceIP") == "127.0.0.3");
         // A live clock/output change still discards old samples deliberately.
-        configure(driver, {{"bIMUoutput", false}});
+        configure(driver, {{"bIMUOutput", false}});
         std::deque<d_IMUStream::IMU_DATA> gyro;
         std::deque<d_IMUStream::IMU_DATA> acc;
         imu.get(gyro, acc);
@@ -773,10 +773,10 @@ namespace
                                 {{"splitAngle", 360}},
                                 {{"nMaxFramePoints", 96}},
                                 {{"frameTimeoutMs", 250}},
-                                {{"bIMUoutput", 1}},
-                                {{"bIMUpreview", 1}},
-                                {{"bIMUpreview", "true"}},
-                                {{"bIMUpreview", nullptr}},
+                                {{"bIMUOutput", 1}},
+                                {{"bIMUPreview", 1}},
+                                {{"bIMUPreview", "true"}},
+                                {{"bIMUPreview", nullptr}},
                                 {{"deviceIP", "999.0.0.1"}},
                                 {{"bReflectivity", false}, {"unexpected", 1}},
                                 {{"deviceRPM", 1200}}};
@@ -806,7 +806,7 @@ int main()
     testSequenceAndRecovery();
     testFilteringTransformAndCapacity();
     testIMU();
-    testIMUpreview();
+    testIMUPreview();
     testPreviewOptIn();
     testConfigPreservesLinkedStreams();
     testConfig();

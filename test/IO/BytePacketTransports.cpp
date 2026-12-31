@@ -498,7 +498,7 @@ namespace
 		w_UDPTransportHarness transport;
 		configureWorkers(transport, cfg, "w_UDP");
 		transport.attach(-1, nullptr, &out);
-		transport.setIOstatus(io_closed);
+		transport.setIOStatus(io_closed);
 		transport.configurePort(ntohs(local.sin_port));
 		assert(transport.start());
 		waitOpenAttempt(transport);
@@ -532,7 +532,7 @@ namespace
 		w_TCPTransportHarness transport;
 		configureWorkers(transport, cfg, "w_TCPClient");
 		transport.attach(-1, nullptr, &out);
-		transport.setIOstatus(io_closed);
+		transport.setIOStatus(io_closed);
 		transport.configurePeer(ntohs(address.sin_port));
 		assert(transport.start());
 		waitOpenAttempt(transport); // Bound but not listening: the first connect is refused.
@@ -673,7 +673,7 @@ namespace
 		d_BytePacketStream out;
 		w_TCPTransportHarness transport;
 		transport.attach(-1, nullptr, &out);
-		transport.setIOstatus(io_closed);
+		transport.setIOStatus(io_closed);
 		transport.configurePeer(ntohs(address.sin_port));
 		uint64_t lastStamp = 0;
 		for (uint64_t generation = 1; generation <= 2; ++generation)

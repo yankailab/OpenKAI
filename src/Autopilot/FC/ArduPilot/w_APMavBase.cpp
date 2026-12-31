@@ -260,12 +260,12 @@ namespace kai
 		m_pMavStreamin->add<MavParamSet>(message);
 	}
 
-	int w_APMavBase::getGPSfixType(void)
+	int w_APMavBase::getGPSFixType(void)
 	{
 		return m_gpsFixType;
 	}
 
-	int w_APMavBase::getGPShacc(void)
+	int w_APMavBase::getGPSHAcc(void)
 	{
 		return m_gpsHacc;
 	}
@@ -335,9 +335,9 @@ namespace kai
 		           1);
 	}
 
-	void w_APMavBase::jsonCmd(const json &j, void *pJSONbase)
+	void w_APMavBase::jsonCmd(const json &j, void *pJSONBase)
 	{
-		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONbase);
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 

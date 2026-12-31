@@ -139,9 +139,9 @@ namespace kai
 		pC->addMsg("\tcustom mode=\t" + i2str(getCustomMode()) + "\t" + getModeName(), 1);
 	}
 
-	void w_APMavRover::jsonCmd(const json &j, void *pJSONbase)
+	void w_APMavRover::jsonCmd(const json &j, void *pJSONBase)
 	{
-		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONbase);
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONBase);
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 	}

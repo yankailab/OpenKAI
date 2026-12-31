@@ -11,7 +11,7 @@ There is no browser-side installation, npm build, CDN, or separate web server.
 
 The viewer and its `WebSelectableOctGridProtocol.h` header live in
 `src/UI/Viewer/Web/`. The native viewer is `w_ImGuiSelectableOctGrid` in
-`src/UI/Viewer/ImGUI/`.
+`src/UI/Viewer/ImGui/`.
 
 `w_SelectableOctGridPCL` is an optional editor derived directly from `w_ModuleBase`.
 Its `w_OctreeGridPCL` configuration key links a separately running grid instance.

@@ -52,8 +52,8 @@ namespace
 
 		void setStreams(d_CANFrameStream *pStreamin, d_CANFrameStream *pStreamout)
 		{
-			this->m_pCANframein = pStreamin;
-			this->m_pCANframeout = pStreamout;
+			this->m_pCANFramein = pStreamin;
+			this->m_pCANFrameout = pStreamout;
 		}
 
 		w_FailingCANThread *failWorker(bool bRead)
@@ -109,7 +109,7 @@ namespace
 		std::atomic<pthread_t> m_readThread{0};
 	};
 
-	class w_CANetHarness : public w_CANWorkerHarness<w_USRCANET>
+	class w_CANETHarness : public w_CANWorkerHarness<w_USRCANET>
 	{
 	public:
 		void setBytes(d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout)
@@ -196,14 +196,14 @@ namespace
 		bytes.insert(bytes.end(), suffix.begin(), suffix.end());
 	}
 
-	void testCANetFrames(void)
+	void testCANETFrames(void)
 	{
 		d_BytePacketStream bytesIn;
 		d_BytePacketStream bytesOut;
 		d_CANFrameStream framesIn;
 		d_CANFrameStream framesOut;
 		JsonCfg cfg;
-		w_CANetHarness codec;
+		w_CANETHarness codec;
 		configure(codec, cfg);
 		codec.setStreams(&framesIn, &framesOut);
 		codec.setBytes(&bytesIn, &bytesOut);
@@ -275,7 +275,7 @@ namespace
 		assert(::socketpair(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK, 0, fd) == 0);
 	}
 
-	void testCANetReconnect(void)
+	void testCANETReconnect(void)
 	{
 		const vector<uint8_t> oldRecord{2, 0, 0, 1, 0x23, 10, 11, 0, 0, 0, 0, 0, 0};
 		const vector<uint8_t> newRecord{0x88, 0, 0x1a, 0xbc, 0xde, 10, 11, 12, 13, 14, 15, 16, 17};
@@ -289,7 +289,7 @@ namespace
 					d_BytePacketStream bytesIn;
 					d_CANFrameStream framesOut;
 					JsonCfg cfg;
-					w_CANetHarness codec;
+					w_CANETHarness codec;
 					configure(codec, cfg);
 					codec.setStreams(nullptr, &framesOut);
 					codec.setBytes(&bytesIn, nullptr);
@@ -329,7 +329,7 @@ namespace
 		}
 	}
 
-	void testSocketCANframes(void)
+	void testSocketCANFrames(void)
 	{
 		int fd[2];
 		socketPair(fd);
@@ -394,7 +394,7 @@ namespace
 		::close(fd[1]);
 	}
 
-	void testSocketCANretry(void)
+	void testSocketCANRetry(void)
 	{
 		int fd[2];
 		socketPair(fd);
@@ -439,7 +439,7 @@ namespace
 		::close(fd[1]);
 	}
 
-	void testCANlinks(void)
+	void testCANLinks(void)
 	{
 		JsonCfg cfg;
 		cfg.setJson({
@@ -561,14 +561,14 @@ namespace
 		}
 	}
 
-	void testCANworkers(void)
+	void testCANWorkers(void)
 	{
 		d_BytePacketStream bytesIn;
 		d_BytePacketStream bytesOut;
 		d_CANFrameStream framesIn;
 		d_CANFrameStream framesOut;
 		JsonCfg canetCfg;
-		w_CANetHarness canet;
+		w_CANETHarness canet;
 		configure(canet, canetCfg);
 		canet.setBytes(&bytesIn, &bytesOut);
 		canet.setStreams(&framesIn, &framesOut);
@@ -607,17 +607,17 @@ namespace
 		assert(unopened.start());
 		::usleep(5000);
 		assertStopped(unopened);
-		testStartRollback<w_CANetHarness>();
+		testStartRollback<w_CANETHarness>();
 		testStartRollback<w_UnopenedSocketCANHarness>();
 	}
 }
 
 void runCANStreamTests(void)
 {
-	testCANetFrames();
-	testCANetReconnect();
-	testSocketCANframes();
-	testSocketCANretry();
-	testCANlinks();
-	testCANworkers();
+	testCANETFrames();
+	testCANETReconnect();
+	testSocketCANFrames();
+	testSocketCANRetry();
+	testCANLinks();
+	testCANWorkers();
 }

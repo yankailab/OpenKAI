@@ -184,12 +184,12 @@ namespace kai
 		bool m_bRendererInit = false;
 	};
 
-	ImGuiBackend *createImGUIbackend(void)
+	ImGuiBackend *createImGuiBackend(void)
 	{
 		return new ImGuiBackendGLFW();
 	}
 
-	const char *getImGUIbackendName(void)
+	const char *getImGuiBackendName(void)
 	{
 #if defined(OKAI_IMGUI_RENDERER_OPENGLES)
 		return "GLFW + OpenGL ES";
@@ -415,12 +415,12 @@ namespace kai
 		bool m_bRendererInit = false;
 	};
 
-	ImGuiBackend *createImGUIbackend(void)
+	ImGuiBackend *createImGuiBackend(void)
 	{
 		return new ImGuiBackendSDL();
 	}
 
-	const char *getImGUIbackendName(void)
+	const char *getImGuiBackendName(void)
 	{
 #if defined(OKAI_IMGUI_RENDERER_OPENGLES)
 		return "SDL2 + OpenGL ES";
@@ -463,12 +463,12 @@ namespace kai
 		}
 	};
 
-	ImGuiBackend *createImGUIbackend(void)
+	ImGuiBackend *createImGuiBackend(void)
 	{
 		return new ImGuiBackendNull();
 	}
 
-	const char *getImGUIbackendName(void)
+	const char *getImGuiBackendName(void)
 	{
 		return "none";
 	}

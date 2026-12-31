@@ -1,8 +1,8 @@
 const $ = selector => document.querySelector(selector);
 const labels = {
   sn: 'Serial number', tOutMs: 'Frame timeout (ms)', bRGB: 'RGB stream', bDepth: 'Depth stream',
-  bIR: 'Infrared stream', bIMU: 'Embedded IMU', bPCL: 'Depth point cloud', bPCLrgb: 'RGB point cloud',
-  bAlign: 'Align depth to color', devFPS: 'RGB frame rate', devFPSd: 'Depth frame rate',
+  bIR: 'Infrared stream', bIMU: 'Embedded IMU', bPCL: 'Depth point cloud', bPCLRGB: 'RGB point cloud',
+  bAlign: 'Align depth to color', devFPS: 'RGB frame rate', devFPSD: 'Depth frame rate',
   accelFPS: 'Accelerometer rate (Hz)', gyroFPS: 'Gyroscope rate (Hz)',
   vSizeRGB: 'RGB size [width, height]', vSizeD: 'Depth size [width, height]',
   vRangeD: 'Depth range [minimum, maximum] (m)', dOfs: 'Depth offset (m)',

@@ -47,7 +47,7 @@
 			3
 		],
 		"devFPS": 15,
-		"devFPSd": 15,
+		"devFPSD": 15,
 		"vSizeRGB": [
 			320,
 			240
@@ -88,7 +88,7 @@
 			6
 		],
 		"devFPS": 10,
-		"devFPSd": 10,
+		"devFPSD": 10,
 		"vSizeRGB": [
 			320,
 			240
@@ -129,7 +129,7 @@
 			10
 		],
 		"devFPS": 10,
-		"devFPSd": 10,
+		"devFPSD": 10,
 		"vSizeRGB": [
 			320,
 			240
@@ -168,7 +168,7 @@
 			5
 		],
 		"devFPS": 5,
-		"devFPSd": 5,
+		"devFPSD": 5,
 		"vSizeRGB": [
 			320,
 			240

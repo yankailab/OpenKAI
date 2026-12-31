@@ -1,6 +1,6 @@
 # Shared web UI assets
 
-The viewers, AProver and console editor share this directory. Keep
+The viewers, APRover and console editor share this directory. Keep
 their paths relative to `html/common` when copying or deploying a UI.
 
 ## Styles
@@ -14,7 +14,7 @@ Load shared stylesheets in this order, followed by the UI's own stylesheet:
 | `css/point-cloud.css` | All viewers except MAVLink |
 | `css/viewer-panels.css` | GLIM, Orbbec, RealSense, Scepter, SporSensor |
 | `css/sensor-controls.css` | Orbbec, RealSense, Scepter, SporSensor |
-| `css/control.css` | AProver |
+| `css/control.css` | APRover |
 
 Shared rules contain matching declarations from the existing UIs. Page-specific
 layouts, controls and responsive differences remain in each UI's `css/` folder.
@@ -49,13 +49,13 @@ For a standalone static server, serve the complete `html` tree, for example:
 python3 -m http.server 8000 --directory html
 ```
 
-Then open `/viewer/w_GeometryBase/`, `/AProver/aprover.html`, or
+Then open `/viewer/w_GeometryBase/`, `/APRover/aprover.html`, or
 `/console/editor/` as appropriate. Directly opening a viewer's `index.html`
 still launches its backend connection, and the editor still works offline.
 
-[AProver](../AProver/aprover.html) is the companion UI for
+[APRover](../APRover/aprover.html) is the companion UI for
 [`samples/APRoverLiDAR`](../../samples/APRoverLiDAR/). Serve the `html` tree
-on the sample's host and open `http://<sample-host>:8000/AProver/aprover.html`.
+on the sample's host and open `http://<sample-host>:8000/APRover/aprover.html`.
 It connects to that host's WebSocket port `7890`, using the `apRover` controller
 and `geoFence` modules configured in
 [`APRoverLiDAR.json`](../../samples/APRoverLiDAR/APRoverLiDAR.json).

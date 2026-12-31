@@ -24,8 +24,8 @@ namespace kai
 		virtual void getFramebufferSize(int *pW, int *pH) const = 0;
 	};
 
-	ImGuiBackend *createImGUIbackend(void);
-	const char *getImGUIbackendName(void);
+	ImGuiBackend *createImGuiBackend(void);
+	const char *getImGuiBackendName(void);
 }
 
 #endif

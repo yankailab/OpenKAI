@@ -60,8 +60,8 @@
 			80.0
 		],
 		"bPCL": true,
-		"bPCLrgb": true,
-		"nPCLstep": 2,
+		"bPCLRGB": true,
+		"nPCLStep": 2,
 		"/intrinsics": "EXAMPLE VALUES: replace vFocal [fx,fy] and vPrincipal [cx,cy] with calibrated intrinsics in pixels at vSizeCalib before using the point cloud for measurement. Intrinsics scale to the input frame size. Use undistorted RGB input.",
 		"vFocal": [
 			600.0,

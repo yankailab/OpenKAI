@@ -1,4 +1,4 @@
-# AProver LiDAR lawnmower rover
+# APRover LiDAR lawnmower rover
 
 Build the `APRoverLiDAR` sample with ArduPilot/MAVLink, Universe, OpenCV and
 Scepter support enabled. From the repository root:
@@ -22,7 +22,7 @@ backend process running through all three steps.
 1. Open **http://ROVER:8082/** for the Scepter viewer. Click **Start**, leaving
    the camera module as `scepter` and command port as `7890`. Configure the
    sensor, keep depth capture and point-cloud output (`bDepth`, `bPCL`) enabled.
-   For colored points, also keep `bPCLrgb` and color-to-depth alignment
+   For colored points, also keep `bPCLRGB` and color-to-depth alignment
    (`scTransformColorToDepth`, initialized by `btRGB` in the sample) enabled.
    Then click **Save config**. Saved settings update the
    `scepter` section of the original launch JSON.
@@ -39,7 +39,7 @@ backend process running through all three steps.
    **Load** restores the running selections. The Transform panel also separates
    **Load**, **Apply**, and **Save**. Both viewers consume `scPC`, the
    Scepter point-cloud stream used for collision detection.
-3. Open **http://ROVER:8081/AProver/aprover.html** to operate the rover. **Load**
+3. Open **http://ROVER:8081/APRover/aprover.html** to operate the rover. **Load**
    retrieves the saved geofence; otherwise tap at least three map points around
    the boundary in order, without crossing edges, and select **Set** to save it. **Start** starts auto mode once a valid fence and
    fresh position/heading telemetry are available. Hold a direction for manual
@@ -95,7 +95,7 @@ position/heading telemetry becomes invalid.
 | `apRover.tOutNav` | Maximum auto position/heading age in nanoseconds; default 2 s. |
 | `apRover.bEmergencyActiveLow`, `bBumperActiveLow` | Set `true` when the input is LOW while pressed. This sample enables both; omitted settings retain HIGH-means-pressed behavior. |
 | `apRover.apModeMove` | ArduRover driving mode; default 0 (MANUAL). The controller requests this mode and arming when moving. |
-| `apRover.iRCsteer`, `iRCthrottle`, `iRCservo` | One-based MAVLink RC override channels. |
+| `apRover.iRCSteer`, `iRCThrottle`, `iRCServo` | One-based MAVLink RC override channels. |
 | `apRover.pwmM`, `pwmD` | Neutral PWM and command range. |
 | `apRover.pwmServoON`, `pwmServoOFF` | Cutter channel PWM values. |
 | `geoFence.estD` | Forward prediction distance in metres. |

@@ -207,11 +207,11 @@ class StreamReferenceSchemaTest(unittest.TestCase):
     def test_realsense_validated_configuration_and_option_domains(self):
         parameters = self.parameters("w_RealSense")
         expected = {
-            "sn": "string", "devFPS": "integer", "devFPSd": "integer",
+            "sn": "string", "devFPS": "integer", "devFPSD": "integer",
             "accelFPS": "integer", "gyroFPS": "integer", "tOutMs": "integer",
             "vSizeRGB": "array", "vSizeD": "array", "vRangeD": "array", "dOfs": "number",
             "bRGB": "boolean", "bDepth": "boolean", "bIR": "boolean", "bIMU": "boolean",
-            "bPCL": "boolean", "bPCLrgb": "boolean", "bAlign": "boolean", "bDecimation": "boolean",
+            "bPCL": "boolean", "bPCLRGB": "boolean", "bAlign": "boolean", "bDecimation": "boolean",
             "bSpatial": "boolean", "bTemporal": "boolean", "bHoleFilling": "boolean", "bThreshold": "boolean",
             "sensorOptions": "object",
         }

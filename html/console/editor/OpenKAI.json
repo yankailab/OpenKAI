@@ -3,7 +3,7 @@
   "title": "OpenKAI editor class catalog",
   "description": "Source-derived editor metadata; not a JSON Schema validator. See SCHEMA.md.",
   "generator": "tools/generate-schema.py",
-  "sourceDigest": "12a5abf363ecec62733743b93a8917ffd64fd9bb134c54b49d6e7b97919d44fb",
+  "sourceDigest": "eabfa7c3df57a1ae9c189b3f9af721bab41ee0442625ad93a29523a0bf889988",
   "categories": [
     "Actuator",
     "Actuator/Articulated",
@@ -40,7 +40,7 @@
     "Tools",
     "Tracker",
     "UI",
-    "UI/Viewer/ImGUI",
+    "UI/Viewer/ImGui",
     "UI/Viewer/Web",
     "Universe",
     "Universe/Geometry",
@@ -7055,7 +7055,7 @@
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:126",
           "typeEvidence": "key-convention",
           "cppVariable": "n",
-          "cppType": "m_pBBtracki",
+          "cppType": "m_pBBTracki",
           "dependency": true
         },
         {
@@ -7519,7 +7519,7 @@
           "source": "src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp:126",
           "typeEvidence": "key-convention",
           "cppVariable": "n",
-          "cppType": "m_pBBtracki",
+          "cppType": "m_pBBTracki",
           "dependency": true
         },
         {
@@ -7830,13 +7830,13 @@
         },
         {
           "path": [
-            "vDSrange"
+            "vDSRange"
           ],
           "type": "array",
           "declaredIn": "w_APMavLand",
           "source": "src/Autopilot/FC/ArduPilot/w_APMavLand.cpp:26",
           "typeEvidence": "declaration",
-          "cppVariable": "m_vDSrange",
+          "cppVariable": "m_vDSRange",
           "cppType": "Vector2f",
           "defaultExpression": "Vector2f::Zero()"
         },
@@ -8339,7 +8339,7 @@
         },
         {
           "path": [
-            "iRCmodeChan"
+            "iRCModeChan"
           ],
           "type": "integer",
           "declaredIn": "w_APMavRcChannel",
@@ -8351,7 +8351,7 @@
         },
         {
           "path": [
-            "iRCstickH"
+            "iRCStickH"
           ],
           "type": "integer",
           "declaredIn": "w_APMavRcChannel",
@@ -8363,7 +8363,7 @@
         },
         {
           "path": [
-            "iRCstickV"
+            "iRCStickV"
           ],
           "type": "integer",
           "declaredIn": "w_APMavRcChannel",
@@ -8415,7 +8415,7 @@
         },
         {
           "path": [
-            "vRCmodeDiv"
+            "vRCModeDiv"
           ],
           "type": "array",
           "declaredIn": "w_APMavRcChannel",
@@ -13257,13 +13257,13 @@
         },
         {
           "path": [
-            "bPCLrgb"
+            "bPCLRGB"
           ],
           "type": "boolean",
           "declaredIn": "w_YOLO26DepthEstONNX",
           "source": "src/Detector/w_YOLO26DepthEstONNX.cpp:110",
           "typeEvidence": "declaration",
-          "cppVariable": "m_bPCLrgb",
+          "cppVariable": "m_bPCLRGB",
           "cppType": "bool",
           "default": false
         },
@@ -13365,13 +13365,13 @@
         },
         {
           "path": [
-            "nPCLstep"
+            "nPCLStep"
           ],
           "type": "integer",
           "declaredIn": "w_YOLO26DepthEstONNX",
           "source": "src/Detector/w_YOLO26DepthEstONNX.cpp:114",
           "typeEvidence": "declaration",
-          "cppVariable": "m_nPCLstep",
+          "cppVariable": "m_nPCLStep",
           "cppType": "int",
           "default": 1
         },
@@ -20956,26 +20956,26 @@
         },
         {
           "path": [
-            "bIMUpreview"
+            "bIMUPreview"
           ],
           "type": "boolean",
           "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1201",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
-          "cppVariable": "m_bIMUpreview",
+          "cppVariable": "m_bIMUPreview",
           "cppType": "bool",
           "typeEvidence": "declaration",
           "default": false
         },
         {
           "path": [
-            "bIMUstab"
+            "bIMUStab"
           ],
           "type": "boolean",
           "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1202",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
-          "cppVariable": "m_bIMUstab",
+          "cppVariable": "m_bIMUStab",
           "cppType": "bool",
           "typeEvidence": "declaration",
           "default": false
@@ -21120,7 +21120,7 @@
         },
         {
           "path": [
-            "lvxIMUdataEn"
+            "lvxIMUDataEn"
           ],
           "type": "integer",
           "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1197",
@@ -21425,26 +21425,26 @@
         },
         {
           "path": [
-            "bIMUpreview"
+            "bIMUPreview"
           ],
           "type": "boolean",
           "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1004",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
-          "cppVariable": "m_bIMUpreview",
+          "cppVariable": "m_bIMUPreview",
           "cppType": "bool",
           "typeEvidence": "declaration",
           "default": false
         },
         {
           "path": [
-            "bIMUstab"
+            "bIMUStab"
           ],
           "type": "boolean",
           "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1005",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
-          "cppVariable": "m_bIMUstab",
+          "cppVariable": "m_bIMUStab",
           "cppType": "bool",
           "typeEvidence": "declaration",
           "default": false
@@ -21584,7 +21584,7 @@
         },
         {
           "path": [
-            "lvxIMUdataEn"
+            "lvxIMUDataEn"
           ],
           "type": "integer",
           "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1003",
@@ -21608,7 +21608,7 @@
         },
         {
           "path": [
-            "lvxPCLdataType"
+            "lvxPCLDataType"
           ],
           "type": "integer",
           "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:997",
@@ -21871,7 +21871,7 @@
         },
         {
           "path": [
-            "bIMUoutput"
+            "bIMUOutput"
           ],
           "type": "boolean",
           "source": "src/Sensor/LiDAR/RoboSense/Airy/w_Airy.cpp:loadConfig",
@@ -21881,7 +21881,7 @@
         },
         {
           "path": [
-            "bIMUpreview"
+            "bIMUPreview"
           ],
           "type": "boolean",
           "source": "src/Sensor/LiDAR/RoboSense/Airy/w_Airy.cpp:loadConfig",
@@ -24222,8 +24222,8 @@
     },
     {
       "name": "w_ImGuiSelectableOctGrid",
-      "category": "UI/Viewer/ImGUI",
-      "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.h:86",
+      "category": "UI/Viewer/ImGui",
+      "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.h:86",
       "baseClasses": [
         "w_GeometryViewerBase"
       ],
@@ -24234,7 +24234,7 @@
           ],
           "type": "boolean",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:133",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:133",
           "typeEvidence": "declaration",
           "cppVariable": "m_bAutoBound",
           "cppType": "bool",
@@ -24258,7 +24258,7 @@
           ],
           "type": "boolean",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:140",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:140",
           "typeEvidence": "declaration",
           "cppVariable": "m_bGpuRender",
           "cppType": "bool",
@@ -24293,7 +24293,7 @@
           ],
           "type": "boolean",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:132",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:132",
           "typeEvidence": "declaration",
           "cppVariable": "m_bShowGrid",
           "cppType": "bool",
@@ -24305,7 +24305,7 @@
           ],
           "type": "boolean",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:131",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:131",
           "typeEvidence": "declaration",
           "cppVariable": "m_bShowPanel",
           "cppType": "bool",
@@ -24365,7 +24365,7 @@
           ],
           "type": "number",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:138",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:138",
           "typeEvidence": "declaration",
           "cppVariable": "m_lineScale",
           "cppType": "float",
@@ -24377,7 +24377,7 @@
           ],
           "type": "integer",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:128",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:128",
           "typeEvidence": "declaration",
           "cppVariable": "m_nCbuf",
           "cppType": "int",
@@ -24425,7 +24425,7 @@
           ],
           "type": "number",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:137",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:137",
           "typeEvidence": "declaration",
           "cppVariable": "m_pointScale",
           "cppType": "float",
@@ -24437,7 +24437,7 @@
           ],
           "type": "number",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:134",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:134",
           "typeEvidence": "declaration",
           "cppVariable": "m_sMove",
           "cppType": "float",
@@ -24449,7 +24449,7 @@
           ],
           "type": "number",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:135",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:135",
           "typeEvidence": "declaration",
           "cppVariable": "m_sOrbit",
           "cppType": "float",
@@ -24461,7 +24461,7 @@
           ],
           "type": "number",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:136",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:136",
           "typeEvidence": "declaration",
           "cppVariable": "m_sZoom",
           "cppType": "float",
@@ -24529,7 +24529,7 @@
           ],
           "type": "array",
           "declaredIn": "w_ImGuiSelectableOctGrid",
-          "source": "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp:139",
+          "source": "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp:139",
           "typeEvidence": "declaration",
           "cppVariable": "m_vBgCol",
           "cppType": "Vector4f",
@@ -24959,8 +24959,8 @@
     },
     {
       "name": "ImGuiBackend",
-      "category": "UI/Viewer/ImGUI",
-      "source": "src/UI/Viewer/ImGUI/ImGuiBackend.h:12",
+      "category": "UI/Viewer/ImGui",
+      "source": "src/UI/Viewer/ImGui/ImGuiBackend.h:12",
       "baseClasses": [],
       "parameters": [],
       "dependencies": [],
@@ -24972,8 +24972,8 @@
     },
     {
       "name": "ImGuiBackendGLFW",
-      "category": "UI/Viewer/ImGUI",
-      "source": "src/UI/Viewer/ImGUI/ImGuiBackend.cpp:24",
+      "category": "UI/Viewer/ImGui",
+      "source": "src/UI/Viewer/ImGui/ImGuiBackend.cpp:24",
       "baseClasses": [
         "ImGuiBackend"
       ],
@@ -24987,8 +24987,8 @@
     },
     {
       "name": "ImGuiBackendNull",
-      "category": "UI/Viewer/ImGUI",
-      "source": "src/UI/Viewer/ImGUI/ImGuiBackend.cpp:436",
+      "category": "UI/Viewer/ImGui",
+      "source": "src/UI/Viewer/ImGui/ImGuiBackend.cpp:436",
       "baseClasses": [
         "ImGuiBackend"
       ],
@@ -25002,8 +25002,8 @@
     },
     {
       "name": "ImGuiBackendSDL",
-      "category": "UI/Viewer/ImGUI",
-      "source": "src/UI/Viewer/ImGUI/ImGuiBackend.cpp:218",
+      "category": "UI/Viewer/ImGui",
+      "source": "src/UI/Viewer/ImGui/ImGuiBackend.cpp:218",
       "baseClasses": [
         "ImGuiBackend"
       ],
@@ -25017,8 +25017,8 @@
     },
     {
       "name": "ImGuiGLRenderer",
-      "category": "UI/Viewer/ImGUI",
-      "source": "src/UI/Viewer/ImGUI/ImGuiGLRenderer.h:25",
+      "category": "UI/Viewer/ImGui",
+      "source": "src/UI/Viewer/ImGui/ImGuiGLRenderer.h:25",
       "baseClasses": [],
       "parameters": [],
       "dependencies": [],
@@ -28722,13 +28722,13 @@
         },
         {
           "path": [
-            "maxNNnormal"
+            "maxNNNormal"
           ],
           "type": "integer",
           "declaredIn": "w_PCRegistCol",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistCol.cpp:27",
           "typeEvidence": "declaration",
-          "cppVariable": "m_maxNNnormal",
+          "cppVariable": "m_maxNNNormal",
           "cppType": "int",
           "default": 30
         },
@@ -28968,25 +28968,25 @@
         },
         {
           "path": [
-            "maxNNfpfh"
+            "maxNNFPFH"
           ],
           "type": "integer",
           "declaredIn": "w_PCRegistGlobal",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistGlobal.cpp:28",
           "typeEvidence": "declaration",
-          "cppVariable": "m_maxNNfpfh",
+          "cppVariable": "m_maxNNFPFH",
           "cppType": "int",
           "default": 100
         },
         {
           "path": [
-            "maxNNnormal"
+            "maxNNNormal"
           ],
           "type": "integer",
           "declaredIn": "w_PCRegistGlobal",
           "source": "src/Universe/Geometry/PointCloud/Registration/w_PCRegistGlobal.cpp:27",
           "typeEvidence": "declaration",
-          "cppVariable": "m_maxNNnormal",
+          "cppVariable": "m_maxNNNormal",
           "cppType": "int",
           "default": 30
         },
@@ -29604,7 +29604,7 @@
           "declaredIn": "w_OctreeGridPCL",
           "source": "src/Universe/Grid/w_OctreeGridPCL.cpp:186",
           "typeEvidence": "declaration",
-          "cppVariable": "m_vPCLframesIn",
+          "cppVariable": "m_vPCLFramesIn",
           "cppType": "vector<string>",
           "dependency": true,
           "extraction": "audited-adapter"
@@ -31916,13 +31916,13 @@
         },
         {
           "path": [
-            "bPCLrgb"
+            "bPCLRGB"
           ],
           "type": "boolean",
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:39",
           "typeEvidence": "declaration",
-          "cppVariable": "m_bPCLrgb",
+          "cppVariable": "m_bPCLRGB",
           "cppType": "bool",
           "default": false
         },
@@ -32012,13 +32012,13 @@
         },
         {
           "path": [
-            "devFPSd"
+            "devFPSD"
           ],
           "type": "integer",
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:24",
           "typeEvidence": "declaration",
-          "cppVariable": "m_devFPSd",
+          "cppVariable": "m_devFPSD",
           "cppType": "int",
           "default": 30
         },
@@ -36358,7 +36358,7 @@
         },
         {
           "path": [
-            "bPCLrgb"
+            "bPCLRGB"
           ],
           "type": "boolean",
           "source": "src/Vision/RGBD/w_Orbbec.cpp:configValues",
@@ -36442,7 +36442,7 @@
         },
         {
           "path": [
-            "devFPSd"
+            "devFPSD"
           ],
           "type": "integer",
           "source": "src/Vision/RGBD/w_Orbbec.cpp:configValues",
@@ -37019,13 +37019,13 @@
         },
         {
           "path": [
-            "bIMUpreview"
+            "bIMUPreview"
           ],
           "type": "boolean",
           "source": "src/Vision/RGBD/w_RealSense.cpp:91",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
-          "cppVariable": "m_bIMUpreview",
+          "cppVariable": "m_bIMUPreview",
           "cppType": "bool",
           "typeEvidence": "declaration",
           "default": false
@@ -37081,13 +37081,13 @@
         },
         {
           "path": [
-            "bPCLrgb"
+            "bPCLRGB"
           ],
           "type": "boolean",
           "source": "src/Vision/RGBD/w_RealSense.cpp:93",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
-          "cppVariable": "m_bPCLrgb",
+          "cppVariable": "m_bPCLRGB",
           "cppType": "bool",
           "typeEvidence": "declaration",
           "default": false
@@ -37184,13 +37184,13 @@
         },
         {
           "path": [
-            "devFPSd"
+            "devFPSD"
           ],
           "type": "integer",
           "source": "src/Vision/RGBD/w_RealSense.cpp:79",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
-          "cppVariable": "m_devFPSd",
+          "cppVariable": "m_devFPSD",
           "cppType": "int",
           "typeEvidence": "declaration",
           "default": 30
@@ -37930,13 +37930,13 @@
         },
         {
           "path": [
-            "bPCLrgb"
+            "bPCLRGB"
           ],
           "type": "boolean",
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:39",
           "typeEvidence": "declaration",
-          "cppVariable": "m_bPCLrgb",
+          "cppVariable": "m_bPCLRGB",
           "cppType": "bool",
           "default": false
         },
@@ -38026,13 +38026,13 @@
         },
         {
           "path": [
-            "devFPSd"
+            "devFPSD"
           ],
           "type": "integer",
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:24",
           "typeEvidence": "declaration",
-          "cppVariable": "m_devFPSd",
+          "cppVariable": "m_devFPSD",
           "cppType": "int",
           "default": 30
         },
@@ -38458,13 +38458,13 @@
         },
         {
           "path": [
-            "bPCLrgb"
+            "bPCLRGB"
           ],
           "type": "boolean",
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:39",
           "typeEvidence": "declaration",
-          "cppVariable": "m_bPCLrgb",
+          "cppVariable": "m_bPCLRGB",
           "cppType": "bool",
           "default": false
         },
@@ -38554,13 +38554,13 @@
         },
         {
           "path": [
-            "devFPSd"
+            "devFPSD"
           ],
           "type": "integer",
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:24",
           "typeEvidence": "declaration",
-          "cppVariable": "m_devFPSd",
+          "cppVariable": "m_devFPSD",
           "cppType": "int",
           "default": 30
         },
@@ -39668,13 +39668,13 @@
         },
         {
           "path": [
-            "bPCLrgb"
+            "bPCLRGB"
           ],
           "type": "boolean",
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:39",
           "typeEvidence": "declaration",
-          "cppVariable": "m_bPCLrgb",
+          "cppVariable": "m_bPCLRGB",
           "cppType": "bool",
           "default": false
         },
@@ -39788,13 +39788,13 @@
         },
         {
           "path": [
-            "devFPSd"
+            "devFPSD"
           ],
           "type": "integer",
           "declaredIn": "w_RGBDBase",
           "source": "src/Vision/RGBD/w_RGBDBase.cpp:24",
           "typeEvidence": "declaration",
-          "cppVariable": "m_devFPSd",
+          "cppVariable": "m_devFPSD",
           "cppType": "int",
           "default": 30
         },
@@ -40530,12 +40530,12 @@
       "src/Tracker/w_SingleTracker.h",
       "src/Tracker/w_TrackerBase.cpp",
       "src/Tracker/w_TrackerBase.h",
-      "src/UI/Viewer/ImGUI/ImGuiBackend.cpp",
-      "src/UI/Viewer/ImGUI/ImGuiBackend.h",
-      "src/UI/Viewer/ImGUI/ImGuiGLRenderer.cpp",
-      "src/UI/Viewer/ImGUI/ImGuiGLRenderer.h",
-      "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp",
-      "src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.h",
+      "src/UI/Viewer/ImGui/ImGuiBackend.cpp",
+      "src/UI/Viewer/ImGui/ImGuiBackend.h",
+      "src/UI/Viewer/ImGui/ImGuiGLRenderer.cpp",
+      "src/UI/Viewer/ImGui/ImGuiGLRenderer.h",
+      "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.cpp",
+      "src/UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.h",
       "src/UI/Viewer/SelectableOctGridSources.cpp",
       "src/UI/Viewer/SelectableOctGridSources.h",
       "src/UI/Viewer/Web/WebAssets.h",

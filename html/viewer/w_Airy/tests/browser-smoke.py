@@ -75,7 +75,7 @@ def check_mock_imu(browser):
         };
         window.dispatchEvent(new Event('wscmdstatechange'));
         assert(sent.length === 1 && sent[0].cmd === 'getConfig', 'Connecting must not automatically start IMU polling');
-        const configReply = request => reply({...request, bSuccess:true, deviceOpen:true, config:{bIMUoutput:true}});
+        const configReply = request => reply({...request, bSuccess:true, deviceOpen:true, config:{bIMUOutput:true}});
         configReply(sent[0]);
         $('#imuStart').click();
         const first = sent.at(-1);
@@ -208,12 +208,12 @@ def check_controls(browser, captured=None):
         assert(sent.length === 1 && sent[0].cmd === 'getConfig', 'Connect must load config');
         assert($('#lidarModule').value === 'Airy', 'Default module must match launch configuration');
         let config = {deviceIP:'192.168.1.200', msopPort:6699, imuPort:6688,
-            bIMUoutput:true, bIMUpreview:true, bReflectivity:true, tOutSec:3,
+            bIMUOutput:true, bIMUPreview:true, bReflectivity:true, tOutSec:3,
             vRangeD:[0.1,60], vColorDefault:[1,1,1]};
         const schema = {
             deviceIP:{type:'string',category:'Receiver'}, msopPort:{type:'integer',min:1,max:65535},
-            imuPort:{type:'integer',min:1,max:65535}, bIMUoutput:{type:'bool',category:'IMU'},
-            bIMUpreview:{type:'bool',label:'Enable IMU preview'},
+            imuPort:{type:'integer',min:1,max:65535}, bIMUOutput:{type:'bool',category:'IMU'},
+            bIMUPreview:{type:'bool',label:'Enable IMU preview'},
             bReflectivity:{type:'bool'}, tOutSec:{type:'integer',min:1,max:120},
             vRangeD:{type:'range',length:2,min:0,max:81.915}, vColorDefault:{type:'array',length:3,min:0,max:1},
             deviceReturnMode:{type:'integer',readOnly:true,category:'Device parameters',
@@ -262,10 +262,10 @@ def check_controls(browser, captured=None):
         assert(JSON.stringify(request.config.vColorDefault)==='[1,0.5,0]','Color must preserve numeric vector'); reply();
         request=change('deviceIP','0.0.0.0');
         assert(request.config.deviceIP==='0.0.0.0','Source filter must retain string type'); reply();
-        request=change('bIMUoutput','false');
-        assert(request.config.bIMUoutput===false,'IMU publication must be a local boolean setting'); reply();
-        request=change('bIMUpreview','false');
-        assert(request.config.bIMUpreview===false,'Preview must be a persisted boolean independent of IMU capture'); reply();
+        request=change('bIMUOutput','false');
+        assert(request.config.bIMUOutput===false,'IMU publication must be a local boolean setting'); reply();
+        request=change('bIMUPreview','false');
+        assert(request.config.bIMUPreview===false,'Preview must be a persisted boolean independent of IMU capture'); reply();
         $('#saveConfig').click();
         assert(sent.at(-1).cmd==='saveConfig' && !('config' in sent.at(-1)) && !('path' in sent.at(-1)), 'Save must use launch file');
         reply(); assert($('#configStatus').textContent.includes('saved to disk'), 'Save success must be visible');

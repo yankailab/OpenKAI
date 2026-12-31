@@ -56,8 +56,8 @@ namespace kai
 		// 1: default: relative
 		virtual void setYawSpeed(float steer, float speed, float yawMode = 1.0);
 
-		virtual void setRCchan(uint8_t iChan, uint16_t v, bool bSendCmd = false);
-		virtual void releaseRCoverride(void);
+		virtual void setRCChan(uint8_t iChan, uint16_t v, bool bSendCmd = false);
+		virtual void releaseRCOverride(void);
 
 	private:
 		static void *getUpdate(void *pInstance)
@@ -70,7 +70,7 @@ namespace kai
 		w_APMavBase *m_pAP = nullptr;
 
 		mavlink_rc_channels_override_t m_rcOverride{};
-		uint16_t *m_pRCchan[19] = {};
+		uint16_t *m_pRCChan[19] = {};
 	};
 
 }

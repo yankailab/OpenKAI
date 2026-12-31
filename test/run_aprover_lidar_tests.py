@@ -18,7 +18,7 @@ def main():
     entry = next(item for item in entries if item["file"].endswith("/samples/APRoverLiDAR/w_APRoverLiDAR.cpp"))
     with tempfile.TemporaryDirectory(prefix="openkai-aprover-lidar-tests-") as temp:
         objects = []
-        for index, source in enumerate(["test/Autopilot/AProverLiDAR.cpp", "samples/APRoverLiDAR/w_APRoverLiDAR.cpp"]):
+        for index, source in enumerate(["test/Autopilot/APRoverLiDAR.cpp", "samples/APRoverLiDAR/w_APRoverLiDAR.cpp"]):
             obj = str(pathlib.Path(temp) / f"test-{index}.o")
             args = shlex.split(entry["command"])
             args[args.index("-o") + 1] = obj

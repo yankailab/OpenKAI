@@ -24,8 +24,8 @@ namespace kai
 
         jKv(j, "rNormal", m_rNormal);
         jKv(j, "rFeature", m_rFeature);
-        jKv(j, "maxNNnormal", m_maxNNnormal);
-        jKv(j, "maxNNfpfh", m_maxNNfpfh);
+        jKv(j, "maxNNNormal", m_maxNNNormal);
+        jKv(j, "maxNNFPFH", m_maxNNFPFH);
 
         return true;
     }
@@ -37,8 +37,8 @@ namespace kai
         json &j = *m_pJ;
         j["rNormal"] = m_rNormal;
         j["rFeature"] = m_rFeature;
-        j["maxNNnormal"] = m_maxNNnormal;
-        j["maxNNfpfh"] = m_maxNNfpfh;
+        j["maxNNNormal"] = m_maxNNNormal;
+        j["maxNNFPFH"] = m_maxNNFPFH;
 
         OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
@@ -122,10 +122,10 @@ namespace kai
 
     std::shared_ptr<Feature> w_PCRegistGlobal::preprocess(open3d::geometry::PointCloud &pc)
     {
-        pc.EstimateNormals(open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNnormal));
+        pc.EstimateNormals(open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNNormal));
         return ComputeFPFHFeature(
             pc,
-            open3d::geometry::KDTreeSearchParamHybrid(m_rFeature, m_maxNNfpfh));
+            open3d::geometry::KDTreeSearchParamHybrid(m_rFeature, m_maxNNFPFH));
     }
 
     void w_PCRegistGlobal::console(void *pConsole)

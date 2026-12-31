@@ -15,29 +15,29 @@ namespace kai
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
 
-		m_pRCchan[0] = nullptr;
-		m_pRCchan[1] = &m_rcOverride.chan1_raw;
-		m_pRCchan[2] = &m_rcOverride.chan2_raw;
-		m_pRCchan[3] = &m_rcOverride.chan3_raw;
-		m_pRCchan[4] = &m_rcOverride.chan4_raw;
-		m_pRCchan[5] = &m_rcOverride.chan5_raw;
-		m_pRCchan[6] = &m_rcOverride.chan6_raw;
-		m_pRCchan[7] = &m_rcOverride.chan7_raw;
-		m_pRCchan[8] = &m_rcOverride.chan8_raw;
-		m_pRCchan[9] = &m_rcOverride.chan9_raw;
-		m_pRCchan[10] = &m_rcOverride.chan10_raw;
-		m_pRCchan[11] = &m_rcOverride.chan11_raw;
-		m_pRCchan[12] = &m_rcOverride.chan12_raw;
-		m_pRCchan[13] = &m_rcOverride.chan13_raw;
-		m_pRCchan[14] = &m_rcOverride.chan14_raw;
-		m_pRCchan[15] = &m_rcOverride.chan15_raw;
-		m_pRCchan[16] = &m_rcOverride.chan16_raw;
-		m_pRCchan[17] = &m_rcOverride.chan17_raw;
-		m_pRCchan[18] = &m_rcOverride.chan18_raw;
+		m_pRCChan[0] = nullptr;
+		m_pRCChan[1] = &m_rcOverride.chan1_raw;
+		m_pRCChan[2] = &m_rcOverride.chan2_raw;
+		m_pRCChan[3] = &m_rcOverride.chan3_raw;
+		m_pRCChan[4] = &m_rcOverride.chan4_raw;
+		m_pRCChan[5] = &m_rcOverride.chan5_raw;
+		m_pRCChan[6] = &m_rcOverride.chan6_raw;
+		m_pRCChan[7] = &m_rcOverride.chan7_raw;
+		m_pRCChan[8] = &m_rcOverride.chan8_raw;
+		m_pRCChan[9] = &m_rcOverride.chan9_raw;
+		m_pRCChan[10] = &m_rcOverride.chan10_raw;
+		m_pRCChan[11] = &m_rcOverride.chan11_raw;
+		m_pRCChan[12] = &m_rcOverride.chan12_raw;
+		m_pRCChan[13] = &m_rcOverride.chan13_raw;
+		m_pRCChan[14] = &m_rcOverride.chan14_raw;
+		m_pRCChan[15] = &m_rcOverride.chan15_raw;
+		m_pRCChan[16] = &m_rcOverride.chan16_raw;
+		m_pRCChan[17] = &m_rcOverride.chan17_raw;
+		m_pRCChan[18] = &m_rcOverride.chan18_raw;
 
 		for (int i = 1; i < kAPMavRCChannels; i++)
 		{
-			*m_pRCchan[i] = UINT16_MAX;
+			*m_pRCChan[i] = UINT16_MAX;
 		}
 
 		return true;
@@ -240,13 +240,13 @@ namespace kai
 			speed, yawMode, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
-	void w_APMavMove::setRCchan(uint8_t iChan, uint16_t v, bool bSendCmd)
+	void w_APMavMove::setRCChan(uint8_t iChan, uint16_t v, bool bSendCmd)
 	{
 		IF_(iChan < 1);
 		IF_(iChan >= kAPMavRCChannels);
-		NULL_(m_pRCchan[iChan]);
+		NULL_(m_pRCChan[iChan]);
 
-		*m_pRCchan[iChan] = v;
+		*m_pRCChan[iChan] = v;
 
 		IF_(!bSendCmd);
 		NULL_(m_pAP);
@@ -254,9 +254,9 @@ namespace kai
 		    m_rcOverride, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
-	void w_APMavMove::releaseRCoverride(void)
+	void w_APMavMove::releaseRCOverride(void)
 	{
-		for (uint16_t *pC : m_pRCchan)
+		for (uint16_t *pC : m_pRCChan)
 		{
 			IF_CONT(!pC);
 			*pC = 0;
@@ -275,7 +275,7 @@ namespace kai
 		w_Console *pC = static_cast<w_Console *>(pConsole);
 
 		string strRC = "RC chan: ";
-		for (uint16_t *pC : m_pRCchan)
+		for (uint16_t *pC : m_pRCChan)
 		{
 			int rc = 0;
 			if (pC)

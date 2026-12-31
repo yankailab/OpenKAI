@@ -151,7 +151,7 @@ namespace kai
                                     m_xdCtrl.m_vSpaceInt.w()};
 
         // pStream->SetWorkMode();
-        pStream->SetFps(m_devFPSd);
+        pStream->SetFps(m_devFPSD);
         pStream->SetCamInt(phaseInt, spaceInt);
         pStream->SetCamFreq(m_xdCtrl.m_vFreq.x(), m_xdCtrl.m_vFreq.y());
         pStream->SetCamBinning(static_cast<XDYN_BINNING_MODE_e>(
@@ -237,19 +237,19 @@ namespace kai
             return false;
         }
 
-        m_pXDstream = pStream;
+        m_pXDStream = pStream;
         m_bOpened = true;
         return true;
     }
 
     void w_XDynamics::close(void)
     {
-        if (m_pXDstream)
+        if (m_pXDStream)
         {
-            m_pXDstream->StopStreaming();
-            m_pXDstream->CloseCamera();
-            DestroyStreamer(m_pXDstream);
-            m_pXDstream = nullptr;
+            m_pXDStream->StopStreaming();
+            m_pXDStream->CloseCamera();
+            DestroyStreamer(m_pXDStream);
+            m_pXDStream = nullptr;
             releaseHDL();
             XdynContextUninit();
         }
@@ -344,7 +344,7 @@ namespace kai
         {
             pConf = &pData[MEM_AGENT_SINK_CONFID];
         }
-        if (m_pPCLout && (m_bPCL || m_bPCLrgb) && m_xdHDL.m_bInit &&
+        if (m_pPCLout && (m_bPCL || m_bPCLRGB) && m_xdHDL.m_bInit &&
             !mDepth.empty() && !mRGB.empty() && pConf && pConf->addr)
         {
             runHDL(reinterpret_cast<unsigned short *>(pD->addr),

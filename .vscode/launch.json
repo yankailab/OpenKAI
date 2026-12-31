@@ -855,12 +855,12 @@
             ]
         },
         {
-            "name": "(gdb) ImGUI.json",
+            "name": "(gdb) ImGui.json",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/build/OpenKAI",
             "args": [
-                "${workspaceFolder}/jsonCfg/ImGUI.json"
+                "${workspaceFolder}/jsonCfg/ImGui.json"
             ],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

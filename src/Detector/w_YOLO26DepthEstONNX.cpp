@@ -77,7 +77,7 @@ namespace kai
     }
 
     w_YOLO26DepthEstONNX::w_YOLO26DepthEstONNX()
-        : m_env(ORT_LOGGING_LEVEL_WARNING, "OpenKAI_YOLO26depthEstONNX"),
+        : m_env(ORT_LOGGING_LEVEL_WARNING, "OpenKAI_w_YOLO26DepthEstONNX"),
           m_memoryInfo(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault))
     {
     }
@@ -107,11 +107,11 @@ namespace kai
         jKv(j, "dScale", m_dScale);
         jKv(j, "dOfs", m_dOfs);
         jKv(j, "bPCL", m_bPCL);
-        jKv(j, "bPCLrgb", m_bPCLrgb);
+        jKv(j, "bPCLRGB", m_bPCLRGB);
         jKv<float>(j, "vFocal", m_vFocal);
         jKv<float>(j, "vPrincipal", m_vPrincipal);
         jKv<int>(j, "vSizeCalib", m_vSizeCalib);
-        jKv(j, "nPCLstep", m_nPCLstep);
+        jKv(j, "nPCLStep", m_nPCLStep);
 
         IF_Le_F(
             m_nThread < 0 || m_vModelInputSize.minCoeff() <= 0 ||
@@ -124,9 +124,9 @@ namespace kai
                     m_dScale <= 0 || !std::isfinite(m_dOfs),
                 "Invalid depth range, dScale or dOfs");
 
-        IF_Le_F(m_nPCLstep < 1, "nPCLstep must be positive");
+        IF_Le_F(m_nPCLStep < 1, "nPCLStep must be positive");
 
-        IF_Le_F((m_bPCL || m_bPCLrgb) &&
+        IF_Le_F((m_bPCL || m_bPCLRGB) &&
                     (!m_vFocal.allFinite() || m_vFocal.minCoeff() <= 0 ||
                      !m_vPrincipal.allFinite() || m_vSizeCalib.minCoeff() <= 0),
                 "Point clouds require calibrated vFocal, vPrincipal and vSizeCalib");
@@ -147,11 +147,11 @@ namespace kai
         j["dScale"] = m_dScale;
         j["dOfs"] = m_dOfs;
         j["bPCL"] = m_bPCL;
-        j["bPCLrgb"] = m_bPCLrgb;
+        j["bPCLRGB"] = m_bPCLRGB;
         j["vFocal"] = {m_vFocal.x(), m_vFocal.y()};
         j["vPrincipal"] = {m_vPrincipal.x(), m_vPrincipal.y()};
         j["vSizeCalib"] = {m_vSizeCalib.x(), m_vSizeCalib.y()};
-        j["nPCLstep"] = m_nPCLstep;
+        j["nPCLStep"] = m_nPCLStep;
         IF_F(m_pTpp && !m_pTpp->saveConfig(false));
 
         return !bExport || m_pJcfg->saveToFile();
@@ -183,7 +183,7 @@ namespace kai
         n.clear();
         jKv(j, "d_PCLFrameOut", n);
         m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-        IF_Le_F((!n.empty() || m_bPCL || m_bPCLrgb) && !m_pPCLout,
+        IF_Le_F((!n.empty() || m_bPCL || m_bPCLRGB) && !m_pPCLout,
                 "d_PCLFrameOut not found: " + n);
 
         return true;
@@ -256,7 +256,7 @@ namespace kai
     {
         IF_F(!check());
         IF_F(m_pT->bRun() || (m_pTpp && m_pTpp->bRun()));
-        if (m_bPCL || m_bPCLrgb)
+        if (m_bPCL || m_bPCLRGB)
         {
             NULL_F(m_pTpp);
             if (!m_pTpp->startThread(getTPP, this))
@@ -315,7 +315,7 @@ namespace kai
     bool w_YOLO26DepthEstONNX::check(void)
     {
         return m_pSession && m_pRGBin && m_pDout &&
-               (!(m_bPCL || m_bPCLrgb) || m_pPCLout) && w_ModuleBase::check();
+               (!(m_bPCL || m_bPCLRGB) || m_pPCLout) && w_ModuleBase::check();
     }
 
     void w_YOLO26DepthEstONNX::update(void)
@@ -346,7 +346,7 @@ namespace kai
         {
             m_pDepthout->set(depth, stamp);
         }
-        if (m_pPCLout && (m_bPCL || m_bPCLrgb))
+        if (m_pPCLout && (m_bPCL || m_bPCLRGB))
         {
             queuePointCloud(input, depth, stamp);
         }
@@ -518,12 +518,12 @@ namespace kai
         // Pixel-centre convention matches OpenCV resizing of the calibrated image.
         const float cx = (m_vPrincipal.x() + 0.5f) * sx - 0.5f;
         const float cy = (m_vPrincipal.y() + 0.5f) * sy - 0.5f;
-        cloud.reserve(((size_t(depth.cols) - 1) / m_nPCLstep + 1) *
-                      ((size_t(depth.rows) - 1) / m_nPCLstep + 1));
-        for (int y = 0; y < depth.rows; y += m_nPCLstep)
+        cloud.reserve(((size_t(depth.cols) - 1) / m_nPCLStep + 1) *
+                      ((size_t(depth.rows) - 1) / m_nPCLStep + 1));
+        for (int y = 0; y < depth.rows; y += m_nPCLStep)
         {
             const float *row = depth.ptr<float>(y);
-            for (int x = 0; x < depth.cols; x += m_nPCLstep)
+            for (int x = 0; x < depth.cols; x += m_nPCLStep)
             {
                 const float z = row[x];
                 if (!std::isfinite(z) || z <= 0)
@@ -538,7 +538,7 @@ namespace kai
                 }
                 const Vector3f point(px, py, z);
                 Vector3f color(1, 1, 1);
-                if (m_bPCLrgb)
+                if (m_bPCLRGB)
                 {
                     const Vec3b c = rgb.at<Vec3b>(y, x);
                     color = Vector3f(c[2] / 255.0f, c[1] / 255.0f, c[0] / 255.0f);

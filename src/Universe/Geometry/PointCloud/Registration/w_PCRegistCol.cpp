@@ -24,7 +24,7 @@ namespace kai
         jKv(j, "rVoxel", m_rVoxel);
         jKv(j, "maxDistance", m_maxDistance);
         jKv(j, "rNormal", m_rNormal);
-        jKv(j, "maxNNnormal", m_maxNNnormal);
+        jKv(j, "maxNNNormal", m_maxNNNormal);
         jKv(j, "rFitness", m_rFitness);
         jKv(j, "rRMSE", m_rRMSE);
         jKv(j, "maxIter", m_maxIter);
@@ -41,7 +41,7 @@ namespace kai
         j["rVoxel"] = m_rVoxel;
         j["maxDistance"] = m_maxDistance;
         j["rNormal"] = m_rNormal;
-        j["maxNNnormal"] = m_maxNNnormal;
+        j["maxNNNormal"] = m_maxNNNormal;
         j["rFitness"] = m_rFitness;
         j["rRMSE"] = m_rRMSE;
         j["maxIter"] = m_maxIter;
@@ -136,12 +136,12 @@ namespace kai
         if (pSrc->normals_.empty())
         {
             pSrc->EstimateNormals(
-                open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNnormal));
+                open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNNormal));
         }
         if (pTgt->normals_.empty())
         {
             pTgt->EstimateNormals(
-                open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNnormal));
+                open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNNormal));
         }
 
         m_rr = RegistrationColoredICP(

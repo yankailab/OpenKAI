@@ -76,7 +76,7 @@ namespace kai
 
 	protected:
 		d_BBoxStream *m_pBBin = nullptr;
-		d_BBoxStream *m_pBBtrackin = nullptr;
+		d_BBoxStream *m_pBBTrackin = nullptr;
 		uint64_t m_tTargetUpdate = 0;
 		uint64_t m_tLastDetection = 0;
 		uint64_t m_tTrackStart = 0;
@@ -98,7 +98,7 @@ namespace kai
 		Vector4f m_vPvar = Vector4f::Zero(); // variable in pitch, roll, alt, yaw (NEDH)
 		Vector4f m_vPsp = Vector4f::Zero(); // correspondent set point
 		Vector4f m_vSpd = Vector4f::Zero(); // PID output that goes into speed ctrl
-		uint64_t m_tLastPIDupdate = 0;
+		uint64_t m_tLastPIDUpdate = 0;
 
 		PID *m_pPitch = nullptr;
 		PID *m_pRoll = nullptr;

@@ -27,7 +27,7 @@ namespace kai
         bool open(void) override;
         void close(void) override;
         void console(void *pConsole) override;
-        void jsonCmd(const json &j, void *pJSONbase) override;
+        void jsonCmd(const json &j, void *pJSONBase) override;
 
     private:
         std::unique_lock<std::recursive_mutex> lockDeviceForWork() const;
@@ -63,7 +63,7 @@ namespace kai
         // SDK callbacks never take m_deviceMutex: pipeline.stop() joins them.
         // Serialize preview enable/disable with callback add/reset/snapshot calls.
         mutable std::mutex m_imuPreviewMutex;
-        bool m_bIMUpreview = false;
+        bool m_bIMUPreview = false;
         string m_sn;
         int m_accelFPS = 0;
         int m_gyroFPS = 0;

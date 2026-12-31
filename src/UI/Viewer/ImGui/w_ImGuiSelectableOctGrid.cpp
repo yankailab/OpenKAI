@@ -274,7 +274,7 @@ namespace kai
 	bool w_ImGuiSelectableOctGrid::collectGeometry(const VIEWER_GEOMETRY_SOURCE &source,
 	    GeometryCache &cache, IMGUI_VIEWER_OBJ &object, uint64_t expiry)
 	{
-		const uint64_t points = source.m_pPCLframein ? source.m_pPCLframein->getTstamp() : 0;
+		const uint64_t points = source.m_pPCLFramein ? source.m_pPCLFramein->getTstamp() : 0;
 		const uint64_t lines = source.m_pLineFramein ? source.m_pLineFramein->getTstamp() : 0;
 		if (cache.m_geometry && cache.m_tPoints == points && cache.m_tLines == lines &&
 		    expiry <= cache.m_tFirstVisible)
@@ -283,9 +283,9 @@ namespace kai
 			return false;
 		}
 
-		if (source.m_pPCLframein && (!cache.m_geometry || cache.m_tPoints != points))
+		if (source.m_pPCLFramein && (!cache.m_geometry || cache.m_tPoints != points))
 		{
-			cache.m_tPoints = source.m_pPCLframein->get(cache.m_points);
+			cache.m_tPoints = source.m_pPCLFramein->get(cache.m_points);
 		}
 		if (source.m_pLineFramein && (!cache.m_geometry || cache.m_tLines != lines))
 		{
@@ -364,7 +364,7 @@ namespace kai
 
 	void w_ImGuiSelectableOctGrid::updateUI(void)
 	{
-		m_pBackend = createImGUIbackend();
+		m_pBackend = createImGuiBackend();
 		if (!m_pBackend ||
 		    !m_pBackend->init(this->getName(), m_vWinSize.x(), m_vWinSize.y(), m_bFullScreen))
 		{
@@ -450,7 +450,7 @@ namespace kai
 		ImGui::SetNextWindowPos(ImVec2(12, 12), ImGuiCond_Once);
 		ImGui::SetNextWindowSize(ImVec2(320, 0), ImGuiCond_Once);
 		ImGui::Begin("Viewer", &m_bShowPanel, ImGuiWindowFlags_AlwaysAutoResize);
-		ImGui::Text("Backend: %s", getImGUIbackendName());
+		ImGui::Text("Backend: %s", getImGuiBackendName());
 		ImGui::Text("Update: %.1f FPS", m_pT ? m_pT->getFPS() : 0.0f);
 		ImGui::Text("UI: %.1f FPS", m_pTui ? m_pTui->getFPS() : 0.0f);
 

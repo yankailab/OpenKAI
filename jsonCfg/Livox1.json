@@ -17,7 +17,7 @@
 	},
 	"Lvx1": {
 		"class": "w_Livox1",
-		"bIMUpreview": true,
+		"bIMUPreview": true,
 		"bON": true,
 		"thread": {
 			"fps": 0
@@ -29,8 +29,8 @@
 		"lvxHostPortIMU": 56002,
 		"tOutSec": 10,
 		"lvxWorkMode": 1,
-		"lvxIMUdataEn": 1,
-		"bIMUstab": false,
+		"lvxIMUDataEn": 1,
+		"bIMUStab": false,
 		"d_IMUStreamOut": "livoxIMU",
 		"bReflectivity": true,
 		"vRangeD": [

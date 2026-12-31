@@ -20,7 +20,7 @@ namespace kai
 
 namespace kai
 {
-	struct XDctrl
+	struct XDCtrl
 	{
 		Vector4i m_vPhaseInt = {1000000, 1000000, 0, 0};
 		Vector4i m_vSpaceInt = {1000000, 1000000, 0, 0};
@@ -50,7 +50,7 @@ namespace kai
 		uint8_t m_dFlyPixLev = 0;
 	};
 
-	struct XDhdl
+	struct XDHandle
 	{
 		bool m_bInit;
 		void *m_pHDL;
@@ -143,9 +143,9 @@ namespace kai
 		int m_xdDevType = XDYN_DEV_TYPE_TOF_RGB;
 		int m_xdProductType = XDYN_PRODUCT_TYPE_XD_400;
 		XdynCamInfo_t m_xdCamInfo;
-		XDYN_Streamer *m_pXDstream = nullptr;
-		XDctrl m_xdCtrl;
-		XDhdl m_xdHDL;
+		XDYN_Streamer *m_pXDStream = nullptr;
+		XDCtrl m_xdCtrl;
+		XDHandle m_xdHDL;
 	};
 
 }

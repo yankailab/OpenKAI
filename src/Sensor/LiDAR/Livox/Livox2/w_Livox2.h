@@ -173,7 +173,7 @@ namespace kai
 		virtual bool start(void) override;
 		void stop(void) override;
 		virtual void console(void *pConsole) override;
-		void jsonCmd(const json &j, void *pJSONbase) override;
+		void jsonCmd(const json &j, void *pJSONBase) override;
 		virtual void clear(void);
 
 		LVX2_CONFIG getConfig(void);
@@ -212,7 +212,7 @@ namespace kai
 		void handleInfo(const uint8_t *data, size_t length, uint16_t count);
 		void handlePushCmd(const LIVOX2_CMD &cmd);
 		void handlePointCloudData(const LIVOX2_DATA &data);
-		void handleIMUdata(const LIVOX2_DATA &data);
+		void handleIMUData(const LIVOX2_DATA &data);
 		json configValues() const;
 		json controlSchema() const;
 		json imuValues() const;
@@ -258,11 +258,11 @@ namespace kai
 		LVX2_CONFIG m_lvxCfg;
 
 		Quaterniond m_mountOrientation = Quaterniond::Identity();
-		bool m_bIMUpreview = false;
-		bool m_bIMUstab = false;
+		bool m_bIMUPreview = false;
+		bool m_bIMUStab = false;
 		IMUPreview m_imuPreview;
 		uint64_t m_tIMU = 0;
-		uint64_t m_lastIMUrx = 0;
+		uint64_t m_lastIMURx = 0;
 		d_IMUStream *m_pIMUout = nullptr;
 
 		Vector3f m_vColorDefault = Vector3f::Ones();

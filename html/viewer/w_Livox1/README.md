@@ -50,7 +50,7 @@ The sample runs `w_WebGeometry` on TCP **8080** and `w_JSONCmd` on TCP **7890**.
     "lvxHostPortIMU": 56002,
     "d_PCLStreamOut": "livoxPoints",
     "d_IMUStreamOut": "livoxIMU",
-    "bIMUpreview": true
+    "bIMUPreview": true
   }
 }
 ```
@@ -85,7 +85,7 @@ controls are available for the connected model and firmware, including:
 - Non-repetitive or repetitive scanning (`lvxScanPattern`), where supported.
 - High sensitivity (`lvxHighSensitivity`) on supported Avia and Tele-15 firmware.
 - Normal, power saving, or standby power mode (`lvxWorkMode`).
-- Point cloud sampling (`lvxSampling`), IMU capture (`lvxIMUdataEn`), and fan
+- Point cloud sampling (`lvxSampling`), IMU capture (`lvxIMUDataEn`), and fan
   control (`lvxFan`), where supported.
 - OpenKAI device timeout, distance range, point color,
   reflectivity, IMU preview, and stabilization.
@@ -114,9 +114,9 @@ units are rad/s and acceleration units are m/s². Orientation is relative; yaw
 can drift without a heading reference. Disabled, disconnected, or stale samples
 clear the display.
 
-`bIMUpreview` enables backend preview fusion; the sample enables it. Disabling
+`bIMUPreview` enables backend preview fusion; the sample enables it. Disabling
 preview removes that computation while preserving raw IMU capture. Point-cloud
-stabilization (`bIMUstab`) requires preview fusion and is off in the sample.
+stabilization (`bIMUStab`) requires preview fusion and is off in the sample.
 Keep stabilization off when another module needs the raw cloud for SLAM.
 Devices without an IMU do not provide preview samples.
 

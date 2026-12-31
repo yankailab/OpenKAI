@@ -58,22 +58,22 @@ namespace kai
 
 		n.clear();
 		jKv(j, "d_CANFrameStreamIn", n);
-		m_pCANframein =
+		m_pCANFramein =
 		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pCANframein, "d_CANFrameStreamIn not found: " + n);
+		IF_Le_F(!n.empty() && !m_pCANFramein, "d_CANFrameStreamIn not found: " + n);
 
 		n.clear();
 		jKv(j, "d_CANFrameStreamOut", n);
-		m_pCANframeout =
+		m_pCANFrameout =
 		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
-		IF_Le_F(!n.empty() && !m_pCANframeout, "d_CANFrameStreamOut not found: " + n);
-		IF_Le_F((m_pCANframein != nullptr) != (m_pBpStreamout != nullptr),
+		IF_Le_F(!n.empty() && !m_pCANFrameout, "d_CANFrameStreamOut not found: " + n);
+		IF_Le_F((m_pCANFramein != nullptr) != (m_pBpStreamout != nullptr),
 		        "d_CANFrameStreamIn and d_BytePacketStreamOut must be configured together");
-		IF_Le_F((m_pBpStreamin != nullptr) != (m_pCANframeout != nullptr),
+		IF_Le_F((m_pBpStreamin != nullptr) != (m_pCANFrameout != nullptr),
 		        "d_BytePacketStreamIn and d_CANFrameStreamOut must be configured together");
 		IF_Le_F(!bOpen(), "No CAN frame streams configured");
 
-		m_tLastCANframeIn = 0;
+		m_tLastCANFrameIn = 0;
 		m_tLastBpStreamIn = 0;
 		m_vFrameBytes.clear();
 		m_readConnectionGeneration = 0;
@@ -87,9 +87,9 @@ namespace kai
 
 	bool w_USRCANET::bOpen(void)
 	{
-		return ((m_pCANframein != nullptr) == (m_pBpStreamout != nullptr)) &&
-		       ((m_pBpStreamin != nullptr) == (m_pCANframeout != nullptr)) &&
-		       (m_pCANframein || m_pCANframeout);
+		return ((m_pCANFramein != nullptr) == (m_pBpStreamout != nullptr)) &&
+		       ((m_pBpStreamin != nullptr) == (m_pCANFrameout != nullptr)) &&
+		       (m_pCANFramein || m_pCANFrameout);
 	}
 
 	void w_USRCANET::close(void)
@@ -212,15 +212,15 @@ namespace kai
 
 	bool w_USRCANET::sendFrame(void)
 	{
-		IF_F(!check() || !m_pCANframein || !m_pBpStreamout);
+		IF_F(!check() || !m_pCANFramein || !m_pBpStreamout);
 
 		vector<CAN_FRAME> vFrames;
-		m_pCANframein->get(vFrames, m_tLastCANframeIn);
+		m_pCANFramein->get(vFrames, m_tLastCANFrameIn);
 		bool bSent = false;
 		for (const CAN_FRAME &f : vFrames)
 		{
 			// The stream timestamp can be newer than its individual frames.
-			m_tLastCANframeIn = std::max(m_tLastCANframeIn, f.m_tStamp);
+			m_tLastCANFrameIn = std::max(m_tLastCANFrameIn, f.m_tStamp);
 			IF_CONT(f.m_nData > 8 || f.m_id > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));
 
 			vector<uint8_t> vBytes(kCANETBufferSize, 0);
@@ -250,7 +250,7 @@ namespace kai
 
 	bool w_USRCANET::readFrame(void)
 	{
-		IF_F(!check() || !m_pBpStreamin || !m_pCANframeout);
+		IF_F(!check() || !m_pBpStreamin || !m_pCANFrameout);
 
 		vector<BYTE_PACKET> vPackets;
 		m_pBpStreamin->get(vPackets, m_tLastBpStreamIn);
@@ -284,8 +284,8 @@ namespace kai
 				        f.m_id > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));
 
 				memcpy(f.m_pData, &pB[5], f.m_nData);
-				m_tLastCANframeOut = std::max(getTns(), m_tLastCANframeOut + 1);
-				f.m_tStamp = m_tLastCANframeOut;
+				m_tLastCANFrameOut = std::max(getTns(), m_tLastCANFrameOut + 1);
+				f.m_tStamp = m_tLastCANFrameOut;
 				vFrames.push_back(f);
 
 				LOG_I("Recv: id=" + i2str(f.m_id) + ", len=" + i2str(f.m_nData));
@@ -297,7 +297,7 @@ namespace kai
 			}
 		}
 		IF_F(vFrames.empty());
-		m_pCANframeout->add(vFrames, m_tLastCANframeOut);
+		m_pCANFrameout->add(vFrames, m_tLastCANFrameOut);
 		m_nFrameRecv += vFrames.size();
 		return true;
 	}

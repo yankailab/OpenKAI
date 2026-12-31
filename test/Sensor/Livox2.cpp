@@ -39,7 +39,7 @@ namespace kai
 
         static void imu(w_Livox2 &driver, const LIVOX2_DATA &packet)
         {
-            driver.handleIMUdata(packet);
+            driver.handleIMUData(packet);
         }
 
         static json snapshot(w_Livox2 &driver)
@@ -576,7 +576,7 @@ namespace
         imu.get(gyro, acc);
         assert(gyro.size() == 1 && gyro[0].m_t == 1000000000);
         json errors;
-        assert(Livox2TestAccess::config(driver, {{"lvxIMUdataEn", 0}}, errors));
+        assert(Livox2TestAccess::config(driver, {{"lvxIMUDataEn", 0}}, errors));
         Livox2TestAccess::imu(driver, imuPacket(driver, 1005000000));
         imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
@@ -589,8 +589,8 @@ namespace
         w_Livox2 driver;
         Access::outputs(driver, cloud, imu);
         Access::connected(driver);
-        assert(Access::values(driver).at("bIMUpreview") == false);
-        const auto spec = Access::schema(driver).at("bIMUpreview");
+        assert(Access::values(driver).at("bIMUPreview") == false);
+        const auto spec = Access::schema(driver).at("bIMUPreview");
         assert(spec.at("type") == "bool" && spec.at("label") == "Enable IMU preview");
         const uint64_t stamp = 10000000000ULL;
         Access::imu(driver, imuPacket(driver, stamp));
@@ -610,13 +610,13 @@ namespace
 
         json errors;
         const auto before = Access::values(driver);
-        assert(!Access::config(driver, {{"bIMUpreview", 1}, {"bReflectivity", false}}, errors));
-        assert(errors.contains("bIMUpreview") && Access::values(driver) == before);
-        assert(!Access::config(driver, {{"bIMUstab", true}, {"bReflectivity", false}}, errors));
-        assert(errors.at("bIMUstab").get<string>().find("bIMUpreview=true") != string::npos);
+        assert(!Access::config(driver, {{"bIMUPreview", 1}, {"bReflectivity", false}}, errors));
+        assert(errors.contains("bIMUPreview") && Access::values(driver) == before);
+        assert(!Access::config(driver, {{"bIMUStab", true}, {"bReflectivity", false}}, errors));
+        assert(errors.at("bIMUStab").get<string>().find("bIMUPreview=true") != string::npos);
         assert(Access::values(driver) == before);
 
-        assert(Access::config(driver, {{"bIMUpreview", true}}, errors));
+        assert(Access::config(driver, {{"bIMUPreview", true}}, errors));
         cloud.get(actual, 0);
         assert(actual.size() == 2);
         state = Access::snapshot(driver);
@@ -642,7 +642,7 @@ namespace
         assert(gyro.size() == 4 && acc.size() == 4);
 
         const auto active = Access::previewState(driver);
-        assert(Access::config(driver, {{"bIMUpreview", false}}, errors));
+        assert(Access::config(driver, {{"bIMUPreview", false}}, errors));
         cloud.get(actual, 0);
         assert(actual.size() == 2);
         Access::imu(driver, imuPacket(driver, stamp + 20000000));
@@ -654,8 +654,8 @@ namespace
         assert(gyro.back().m_t == stamp + 20000000 &&
                std::abs(acc.back().m_v.z() - 9.80665f) < 1e-5f);
         assert(Access::previewState(driver).m_tGyro == active.m_tGyro);
-        assert(Access::config(driver, {{"lvxIMUdataEn", 0}}, errors));
-        assert(Access::config(driver, {{"lvxIMUdataEn", 1}}, errors));
+        assert(Access::config(driver, {{"lvxIMUDataEn", 0}}, errors));
+        assert(Access::config(driver, {{"lvxIMUDataEn", 1}}, errors));
         Access::imu(driver, imuPacket(driver, stamp + 25000000));
         Access::imu(
             driver,
@@ -668,7 +668,7 @@ namespace
         assert(dormant.m_orientationValid &&
                dormant.m_quaternion.coeffs() == active.m_quaternion.coeffs());
 
-        assert(Access::config(driver, {{"bIMUpreview", true}}, errors));
+        assert(Access::config(driver, {{"bIMUPreview", true}}, errors));
         state = Access::snapshot(driver);
         assert(state.at("tGyro") == "0" && state.at("orientationValid") == false);
         assert(Access::previewState(driver).m_tFusion == 0);
@@ -680,11 +680,11 @@ namespace
         Access::imu(driver, imuPacket(driver, 1010000000));
         assert(Access::snapshot(driver).at("orientationValid") == true);
 
-        assert(Access::config(driver, {{"bIMUstab", true}}, errors));
+        assert(Access::config(driver, {{"bIMUStab", true}}, errors));
         const auto stabilized = Access::values(driver);
-        assert(!Access::config(driver, {{"bIMUpreview", false}, {"bReflectivity", false}}, errors));
-        assert(errors.contains("bIMUstab") && Access::values(driver) == stabilized);
-        assert(Access::config(driver, {{"bIMUpreview", false}, {"bIMUstab", false}}, errors));
+        assert(!Access::config(driver, {{"bIMUPreview", false}, {"bReflectivity", false}}, errors));
+        assert(errors.contains("bIMUStab") && Access::values(driver) == stabilized);
+        assert(Access::config(driver, {{"bIMUPreview", false}, {"bIMUStab", false}}, errors));
     }
 
     void testIMUPreviewPersistence()
@@ -695,13 +695,13 @@ namespace
         w_Livox2 driver;
         driver.Base::setConfig(&config, config.getJson());
         assert(driver.loadConfig() && driver.saveConfig(false));
-        assert(config.getJson()->at("bIMUpreview") == false);
+        assert(config.getJson()->at("bIMUPreview") == false);
         json errors;
-        assert(Access::config(driver, {{"bIMUpreview", true}}, errors));
-        assert(driver.saveConfig(false) && config.getJson()->at("bIMUpreview") == true);
+        assert(Access::config(driver, {{"bIMUPreview", true}}, errors));
+        assert(driver.saveConfig(false) && config.getJson()->at("bIMUPreview") == true);
         w_Livox2 restored;
         restored.Base::setConfig(&config, config.getJson());
-        assert(restored.loadConfig() && Access::values(restored).at("bIMUpreview") == true);
+        assert(restored.loadConfig() && Access::values(restored).at("bIMUPreview") == true);
         assert(Access::snapshot(restored).at("available") == false);
     }
 
@@ -709,7 +709,7 @@ namespace
     {
         JsonCfg config;
         config.setJson({{"name", "livox-config-test"}, {"class", "w_Livox2"},
-                        {"lvxIP", "127.0.0.2"}, {"lvxIMUdataEn", 0}});
+                        {"lvxIP", "127.0.0.2"}, {"lvxIMUDataEn", 0}});
         d_PCLStream cloud;
         d_IMUStream imu;
         w_Livox2 driver;
@@ -736,13 +736,13 @@ namespace
         assertStreamsUnchanged();
         assert(driver.saveConfig(false));
         assertStreamsUnchanged();
-        (*config.getJson())["lvxIMUdataEn"] = 1;
+        (*config.getJson())["lvxIMUDataEn"] = 1;
         assert(driver.loadConfig());
         assertStreamsUnchanged();
-        assert(Access::values(driver).at("lvxIMUdataEn") == 1);
+        assert(Access::values(driver).at("lvxIMUDataEn") == 1);
         // Live changes still reset the stream when the sensor mode changes.
         json errors;
-        assert(Access::config(driver, {{"lvxIMUdataEn", 0}}, errors));
+        assert(Access::config(driver, {{"lvxIMUDataEn", 0}}, errors));
         std::deque<d_IMUStream::IMU_DATA> gyro;
         std::deque<d_IMUStream::IMU_DATA> acc;
         imu.get(gyro, acc);
@@ -758,14 +758,14 @@ namespace
         Access::commandPort(driver, sink.port());
         const json before = Livox2TestAccess::values(driver);
         json errors;
-        assert(!Livox2TestAccess::config(driver, {{"lvxPCLdataType", 99}, {"bReflectivity", false}},
+        assert(!Livox2TestAccess::config(driver, {{"lvxPCLDataType", 99}, {"bReflectivity", false}},
                                          errors));
         assert(Livox2TestAccess::values(driver) == before); // validation is transactional
         assert(!Livox2TestAccess::config(driver, {{"lvxHostIP", "1.2.3.4"}}, errors));
         assert(!Livox2TestAccess::config(driver, {{"vRangeD", {10, 1}}}, errors));
         assert(!Livox2TestAccess::config(driver, {{"vColorDefault", {0, "bad", 1}}}, errors));
         assert(!Livox2TestAccess::config(driver, {{"lvxPatternMode", 1}}, errors));
-        assert(Livox2TestAccess::config(driver, {{"lvxPCLdataType", 2}, {"bReflectivity", false}},
+        assert(Livox2TestAccess::config(driver, {{"lvxPCLDataType", 2}, {"bReflectivity", false}},
                                         errors));
         Livox2TestAccess::connected(driver);
         Livox2TestAccess::queue(driver, kKeyDetectMode, 1);
@@ -796,7 +796,7 @@ namespace
         }
         assert(Livox2TestAccess::failed(driver));
         assert(Livox2TestAccess::pending(driver) == 0);
-        assert(Livox2TestAccess::config(driver, {{"lvxIMUdataEn", 0}},
+        assert(Livox2TestAccess::config(driver, {{"lvxIMUDataEn", 0}},
                                         errors)); // unrelated edit retries failed detect too
         const auto recovery = Livox2TestAccess::pendingCommands(driver);
         assert(recovery.size() == 6);
@@ -814,7 +814,7 @@ namespace
         assert(Livox2TestAccess::observed(driver)
                    .empty()); // malformed TLV cannot partially update status
         Livox2TestAccess::info(driver, {0, 0, 1, 0, 3}, 1);
-        assert(Livox2TestAccess::observed(driver).at("lvxPCLdataType") == 3);
+        assert(Livox2TestAccess::observed(driver).at("lvxPCLDataType") == 3);
     }
 
     LIVOX2_CMD discoveryReply(uint32_t sequence, uint16_t commandPort, const char *ip = "127.0.0.2")
@@ -947,7 +947,7 @@ namespace
         await(
             [&]
             {
-                return Access::transport(driver).at("observed").value("lvxPCLdataType", 0) == 3;
+                return Access::transport(driver).at("observed").value("lvxPCLDataType", 0) == 3;
             });
 
         // Saving preserves automatic host selection, so moving to another NIC still works.

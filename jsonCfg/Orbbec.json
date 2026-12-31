@@ -87,7 +87,7 @@
 			640,
 			480
 		],
-		"devFPSd": 30,
+		"devFPSD": 30,
 		"vSizeD": [
 			640,
 			480
@@ -100,7 +100,7 @@
 		"bDepth": true,
 		"bIMU": true,
 		"bPCL": true,
-		"bPCLrgb": true,
+		"bPCLRGB": true,
 		"/OrbbecControls": "null preserves the camera setting (OrbbecCtrl default). Set a BOOL option to true/false or an INT/FLOAT option to a supported number to override it.",
 		"OB_PROP_COLOR_AUTO_EXPOSURE_BOOL": null,
 		"OB_PROP_COLOR_EXPOSURE_INT": null,

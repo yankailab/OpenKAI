@@ -614,11 +614,11 @@ namespace kai
 		return actuatorCommand(cmd, j);
 	}
 
-	void w_DDSM::jsonCmd(const json &j, void *pJSONbase)
+	void w_DDSM::jsonCmd(const json &j, void *pJSONBase)
 	{
 #ifdef WITH_PROTOCOL
 		string cmd;
-		if (!pJSONbase || !jKv(j, "cmd", cmd))
+		if (!pJSONBase || !jKv(j, "cmd", cmd))
 		{
 			return;
 		}
@@ -648,7 +648,7 @@ namespace kai
 			status["errorCode"] = m_errorCode;
 			status["ageMs"] = m_tFeedback ? int64_t((getTns() - m_tFeedback) / kNsPerMs) : -1;
 		}
-		static_cast<w_JSONBase *>(pJSONbase)->sendJson(reply);
+		static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
 #endif
 	}
 

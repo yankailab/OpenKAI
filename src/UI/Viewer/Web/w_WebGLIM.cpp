@@ -480,9 +480,9 @@ namespace kai
 		const json &j = *m_pJ;
 		string source;
 		jKv(j, "d_PCLMapIn", source);
-		m_pPCLmapin =
+		m_pPCLMapin =
 		    dynamic_cast<d_PCLMap *>(static_cast<d_DataObjBase *>(pM->findDataObject(source)));
-		IF_Le_F(!m_pPCLmapin, "d_PCLMap viewer source not found: " + source);
+		IF_Le_F(!m_pPCLMapin, "d_PCLMap viewer source not found: " + source);
 		return true;
 	}
 
@@ -514,7 +514,7 @@ namespace kai
 
 	bool w_WebGLIM::start()
 	{
-		IF_F(m_running || !m_pT || !m_pPCLmapin);
+		IF_F(m_running || !m_pT || !m_pPCLMapin);
 		m_http = std::make_unique<HttpServer>();
 		m_stream = std::make_unique<webglim::Stream>(m_http->context(), hello(), m_maxClients);
 		m_tStamp = UINT64_MAX;
@@ -588,13 +588,13 @@ namespace kai
 
 	void w_WebGLIM::publish()
 	{
-		if (m_pPCLmapin->getTstamp() == m_tStamp)
+		if (m_pPCLMapin->getTstamp() == m_tStamp)
 		{
 			return;
 		}
 		std::vector<d_PCLMap::Submap> submaps;
 		uint64_t session;
-		const uint64_t timestamp = m_pPCLmapin->get(submaps, session);
+		const uint64_t timestamp = m_pPCLMapin->get(submaps, session);
 		m_stream->publish(std::move(submaps), session, timestamp);
 		m_tStamp = timestamp;
 	}

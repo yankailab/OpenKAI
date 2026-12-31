@@ -80,7 +80,7 @@ namespace kai
         static void imu(w_Livox1 &driver, const vector<uint8_t> &bytes)
         {
             assert(driver.recvLivoxData(bytes.data(), bytes.size()));
-            driver.handleIMUdata(bytes.data(), bytes.size());
+            driver.handleIMUData(bytes.data(), bytes.size());
         }
 
         static uint64_t timestamp(w_Livox1 &driver, const vector<uint8_t> &bytes)
@@ -607,14 +607,14 @@ namespace
         imu.get(gyro, acc);
         assert(gyro.size() == 1); // UI preview never consumes SLAM data
         json errors;
-        assert(Access::config(driver, {{"bIMUpreview", true}}, errors));
+        assert(Access::config(driver, {{"bIMUPreview", true}}, errors));
         Access::imu(driver, imuPacket(stamp + 5000000));
         Access::imu(driver, imuPacket(stamp + 10000000));
         assert(Access::preview(driver).at("available") == true);
         assert(Access::preview(driver).at("orientationValid") == true);
         imu.get(gyro, acc);
         assert(gyro.size() == 3);
-        assert(Access::config(driver, {{"lvxIMUdataEn", 0}}, errors));
+        assert(Access::config(driver, {{"lvxIMUDataEn", 0}}, errors));
         imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
         driver.clear();
@@ -635,7 +635,7 @@ namespace
             {{"lvxIP", "239.1.2.3"}}, {{"lvxHostIP", "not-an-ip"}},
             {{"lvxHostPortPCL", fixture.m_imuPort}}, {{"lvxPortCmd", 0}},
             {{"lvxHostPortIMU", 65536}}, {{"receiveBufferBytes", -1}}, {{"vRangeD", {10, 1}}}, {{"vColorDefault", {1, "bad", 1}}},
-                                {{"bIMUpreview", 1}}, {{"bIMUstab", true}, {"bReflectivity", false}}
+                                {{"bIMUPreview", 1}}, {{"bIMUStab", true}, {"bReflectivity", false}}
         };
         for (const auto &patch : invalid)
         {
@@ -645,14 +645,14 @@ namespace
         assert(!Access::config(driver, {{"lvxHostIP", "127.0.0.3"}}, errors));
         assert(Access::values(driver) == before);
         assert(Access::config(driver, {{"lvxReturnMode", 3}, {"lvxScanPattern", 1},
-                               {"bReflectivity", false}, {"bIMUpreview", true}}, errors));
+                               {"bReflectivity", false}, {"bIMUPreview", true}}, errors));
         assert(Access::values(driver).at("lvxReturnMode") == 3);
         assert(driver.saveConfig(false));
         w_Livox1 restored;
         restored.Base::setConfig(&fixture.m_config, fixture.m_config.getJson());
         assert(restored.loadConfig());
         assert(Access::values(restored).at("lvxReturnMode") == 3);
-        assert(Access::values(restored).at("bIMUpreview") == true);
+        assert(Access::values(restored).at("bIMUPreview") == true);
     }
 
     void testPersistentParameters()

@@ -440,7 +440,7 @@ namespace
             {{"vColorDefault", {0, 0, 1.1}}},
             {{"vRangeD", {0, std::numeric_limits<double>::infinity()}}},
             {{"unknown", 1}},
-            {{"devicePHYmode", 2}},
+            {{"devicePHYMode", 2}},
         };
         for (const auto &patch : invalid)
         {
@@ -460,13 +460,13 @@ namespace
         info.m_timestampUs = 123456789;
         Access::info(driver, info);
         const json values = Access::config(driver);
-        assert(values.at("deviceSensorIP") == "192.168.1.200" && values.at("devicePHYmode") == 2);
+        assert(values.at("deviceSensorIP") == "192.168.1.200" && values.at("devicePHYMode") == 2);
         assert(Access::status(driver).at("deviceControlSupported") == false);
         assert(Access::status(driver).at("observed").at("timestampUs") == "123456789");
         configure(driver,
                   values); // A complete web round-trip preserves unchanged read-only values.
-        assert(!Access::config(driver, {{"devicePHYmode", 1}}, errors));
-        assert(Access::config(driver).at("devicePHYmode") == 2);
+        assert(!Access::config(driver, {{"devicePHYMode", 1}}, errors));
+        assert(Access::config(driver).at("devicePHYMode") == 2);
     }
 }
 

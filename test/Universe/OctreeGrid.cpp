@@ -92,7 +92,7 @@ namespace
     public:
         void attach(w_OctreeGridPCL &grid)
         {
-            m_pOGpcl = &grid;
+            m_pOGPCL = &grid;
         }
 
         void tick()

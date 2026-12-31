@@ -86,12 +86,12 @@ namespace kai
         float m_dScale = 1.0f;
         float m_dOfs = 0.0f;
         bool m_bPCL = false;
-        bool m_bPCLrgb = false;
+        bool m_bPCLRGB = false;
         // Pinhole intrinsics in pixels at vSizeCalib, for an undistorted RGB image.
         Vector2f m_vFocal = Vector2f::Zero();
         Vector2f m_vPrincipal = Vector2f::Zero();
         Vector2i m_vSizeCalib = Vector2i::Zero();
-        int m_nPCLstep = 1;
+        int m_nPCLStep = 1;
     };
 }
 #endif

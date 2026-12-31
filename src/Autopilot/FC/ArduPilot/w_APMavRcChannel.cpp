@@ -19,13 +19,13 @@ namespace kai
 		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
-		jKv(j, "iRCmodeChan", m_rcMode.m_iChan);
-		jKv<int>(j, "vRCmodeDiv", m_rcMode.m_vDiv);
-		jKv(j, "iRCstickV", m_rcStickV.m_iChan);
-		jKv(j, "iRCstickH", m_rcStickH.m_iChan);
+		jKv(j, "iRCModeChan", m_rcMode.m_iChan);
+		jKv<int>(j, "vRCModeDiv", m_rcMode.m_vDiv);
+		jKv(j, "iRCStickV", m_rcStickV.m_iChan);
+		jKv(j, "iRCStickH", m_rcStickH.m_iChan);
 
-		jKv<int>(j, "vRCmodeDiv", m_rcStickV.m_vDiv);
-		jKv<int>(j, "vRCmodeDiv", m_rcStickH.m_vDiv);
+		jKv<int>(j, "vRCModeDiv", m_rcStickV.m_vDiv);
+		jKv<int>(j, "vRCModeDiv", m_rcStickH.m_vDiv);
 
 		m_rcMode.update();
 		m_rcStickV.update();
@@ -39,10 +39,10 @@ namespace kai
 		IF_F(!w_ModuleBase::saveConfig(false));
 
 		json &j = *m_pJ;
-		j["iRCmodeChan"] = m_rcMode.m_iChan;
-		j["vRCmodeDiv"] = m_rcMode.m_vDiv;
-		j["iRCstickV"] = m_rcStickV.m_iChan;
-		j["iRCstickH"] = m_rcStickH.m_iChan;
+		j["iRCModeChan"] = m_rcMode.m_iChan;
+		j["vRCModeDiv"] = m_rcMode.m_vDiv;
+		j["iRCStickV"] = m_rcStickV.m_iChan;
+		j["iRCStickH"] = m_rcStickH.m_iChan;
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -81,11 +81,11 @@ namespace kai
 		{
 			m_pT->autoFPS();
 
-			updateRCchannel();
+			updateRCChannel();
 		}
 	}
 
-	void w_APMavRcChannel::updateRCchannel(void)
+	void w_APMavRcChannel::updateRCChannel(void)
 	{
 		IF_(!check());
 

@@ -128,7 +128,7 @@ namespace
 		d_PCLFrame points;
 		assert(points.clear(4));
 		VIEWER_GEOMETRY_SOURCE source;
-		source.m_pPCLframein = &points;
+		source.m_pPCLFramein = &points;
 		source.m_nP = 4;
 		WebGeometryCache cache;
 		auto point = [](float position, uint64_t stamp)

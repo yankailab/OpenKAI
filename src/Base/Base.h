@@ -27,7 +27,7 @@ namespace kai
 		virtual bool saveConfig(bool bExport = false);
 
 		virtual void console(void *pConsole);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual void jsonCmd(const json &j, void *pJSONBase);
 
 	protected:
 		JsonCfg *m_pJcfg = nullptr;

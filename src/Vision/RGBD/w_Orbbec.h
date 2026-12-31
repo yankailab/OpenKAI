@@ -213,7 +213,7 @@ namespace kai
 		void stop(void) override;
 		virtual bool check(void) override;
 		virtual void console(void *pConsole) override;
-		virtual void jsonCmd(const json &j, void *pJSONbase) override;
+		virtual void jsonCmd(const json &j, void *pJSONBase) override;
 
 		virtual bool saveConfig(bool bExport) override;
 
@@ -394,7 +394,7 @@ namespace kai
 
 		std::shared_ptr<ob::PointCloudFilter> m_spPCF = nullptr;
 		// Keep only the latest RGBD frameset for the slower point-cloud worker.
-		std::shared_ptr<ob::FrameSet> m_spPCLframe = nullptr;
+		std::shared_ptr<ob::FrameSet> m_spPCLFrame = nullptr;
 
 		uint64_t m_tDNs;
 		uint64_t m_dtDNs;

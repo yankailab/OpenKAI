@@ -26,7 +26,7 @@ namespace kai
 		virtual bool check(void) override;
 		virtual void clear(void);
 		virtual void console(void *pConsole) override;
-		virtual void jsonCmd(const json &j, void *pJSONbase) override;
+		virtual void jsonCmd(const json &j, void *pJSONBase) override;
 
 		virtual bool saveConfig(bool bExport) override;
 

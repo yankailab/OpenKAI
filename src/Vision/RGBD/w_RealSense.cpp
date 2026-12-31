@@ -76,7 +76,7 @@ namespace kai
         std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
         return {{"sn", m_sn},
                 {"devFPS", m_devFPS},
-                {"devFPSd", m_devFPSd},
+                {"devFPSD", m_devFPSD},
                 {"accelFPS", m_accelFPS},
                 {"gyroFPS", m_gyroFPS},
                 {"tOutMs", m_tOutMs},
@@ -88,9 +88,9 @@ namespace kai
                 {"bDepth", m_bDepth},
                 {"bIR", m_bIR},
                 {"bIMU", m_bIMU},
-                {"bIMUpreview", m_bIMUpreview},
+                {"bIMUPreview", m_bIMUPreview},
                 {"bPCL", m_bPCL},
-                {"bPCLrgb", m_bPCLrgb},
+                {"bPCLRGB", m_bPCLRGB},
                 {"bAlign", m_bAlign},
                 {"bDecimation", m_bDecimation},
                 {"bSpatial", m_bSpatial},
@@ -104,7 +104,7 @@ namespace kai
     {
         m_sn = j.at("sn").get<string>();
         m_devFPS = j.at("devFPS");
-        m_devFPSd = j.at("devFPSd");
+        m_devFPSD = j.at("devFPSD");
         m_accelFPS = j.at("accelFPS");
         m_gyroFPS = j.at("gyroFPS");
         m_tOutMs = j.at("tOutMs");
@@ -117,7 +117,7 @@ namespace kai
         m_bIR = j.at("bIR");
         m_bIMU = j.at("bIMU");
         m_bPCL = j.at("bPCL");
-        m_bPCLrgb = j.at("bPCLrgb");
+        m_bPCLRGB = j.at("bPCLRGB");
         m_bAlign = j.at("bAlign");
         m_bDecimation = j.at("bDecimation");
         m_bSpatial = j.at("bSpatial");
@@ -126,15 +126,15 @@ namespace kai
         m_bThreshold = j.at("bThreshold");
         m_sensorOptions = j.at("sensorOptions");
         std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-        const bool enablePreview = j.at("bIMUpreview");
-        if (enablePreview && !m_bIMUpreview)
+        const bool enablePreview = j.at("bIMUPreview");
+        if (enablePreview && !m_bIMUPreview)
         {
-            m_bIMUpreview = true;
+            m_bIMUPreview = true;
             m_imuPreview.reset();
         }
         else
         {
-            m_bIMUpreview = enablePreview;
+            m_bIMUPreview = enablePreview;
         }
     }
 
@@ -395,12 +395,12 @@ namespace kai
             }
         }
         if (!next["bRGB"].get<bool>() &&
-            (next["bAlign"].get<bool>() || next["bPCLrgb"].get<bool>()))
+            (next["bAlign"].get<bool>() || next["bPCLRGB"].get<bool>()))
         {
             errors["bRGB"] = "RGB is required for alignment or colored points";
         }
         if (!next["bDepth"].get<bool>() &&
-            (next["bAlign"].get<bool>() || next["bPCL"].get<bool>() || next["bPCLrgb"].get<bool>()))
+            (next["bAlign"].get<bool>() || next["bPCL"].get<bool>() || next["bPCLRGB"].get<bool>()))
         {
             errors["bDepth"] = "Depth is required for alignment or point clouds";
         }
@@ -418,7 +418,7 @@ namespace kai
             return true;
         }
         json hardwareNext = next;
-        hardwareNext["bIMUpreview"] = before.at("bIMUpreview");
+        hardwareNext["bIMUPreview"] = before.at("bIMUPreview");
         const bool reopen = live && m_bOpened && hardwareNext != before;
         json hardwareBefore = json::object();
         if (reopen)
@@ -521,7 +521,7 @@ namespace kai
                          : v.is_array() ? (entry.key() == "vRangeD" ? "range" : "size")
                          : v.is_number_integer() ? "int"
                                                  : "float"}};
-            if (entry.key() == "bIMUpreview")
+            if (entry.key() == "bIMUPreview")
             {
                 field["label"] = "Enable IMU preview";
                 field["category"] = "IMU preview";
@@ -590,7 +590,7 @@ namespace kai
             if (m_bDepth)
             {
                 config.enable_stream(RS2_STREAM_DEPTH, m_vSizeD.x(), m_vSizeD.y(), RS2_FORMAT_Z16,
-                                     m_devFPSd);
+                                     m_devFPSD);
             }
             if (m_bRGB)
             {
@@ -600,7 +600,7 @@ namespace kai
             if (m_bIR)
             {
                 config.enable_stream(RS2_STREAM_INFRARED, 1, m_vSizeD.x(), m_vSizeD.y(),
-                                     RS2_FORMAT_Y8, m_devFPSd);
+                                     RS2_FORMAT_Y8, m_devFPSD);
             }
             if (m_bIMU)
             {
@@ -689,7 +689,7 @@ namespace kai
         m_sensors.clear();
         {
             std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-            if (m_bIMUpreview)
+            if (m_bIMUPreview)
             {
                 m_imuPreview.reset();
             }
@@ -716,7 +716,7 @@ namespace kai
                         m_pIMUout->addAcc({v.x, v.y, v.z}, stamp);
                     }
                     std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-                    if (m_bIMUpreview)
+                    if (m_bIMUPreview)
                     {
                         m_imuPreview.addAcc({v.x, v.y, v.z}, stamp);
                     }
@@ -730,7 +730,7 @@ namespace kai
                         m_pIMUout->addGyro({v.x, v.y, v.z}, stamp);
                     }
                     std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-                    if (m_bIMUpreview)
+                    if (m_bIMUPreview)
                     {
                         m_imuPreview.addGyro({v.x, v.y, v.z}, stamp);
                     }
@@ -930,9 +930,9 @@ namespace kai
             {
                 m_pRGBDout->set(rgb, distance, stamp);
             }
-            if (m_bAlign && m_pRGBDtRGBout)
+            if (m_bAlign && m_pRGBDToRGBout)
             {
-                m_pRGBDtRGBout->set(rgb, distance, stamp);
+                m_pRGBDToRGBout->set(rgb, distance, stamp);
             }
         }
     }
@@ -940,11 +940,11 @@ namespace kai
     void w_RealSense::updatePC(const rs2::frame &depth, const rs2::frame &color, const Mat &rgb,
                                uint64_t stamp)
     {
-        if (!m_pPCLout || (!m_bPCL && !m_bPCLrgb))
+        if (!m_pPCLout || (!m_bPCL && !m_bPCLRGB))
         {
             return;
         }
-        if (m_bPCLrgb && color)
+        if (m_bPCLRGB && color)
         {
             m_pointcloud.map_to(color);
         }
@@ -967,7 +967,7 @@ namespace kai
             }
             Vector3f point(p.x * z / p.z, p.y * z / p.z, z);
             Vector3f c(1, 1, 1);
-            if (m_bPCLrgb && !rgb.empty())
+            if (m_bPCLRGB && !rgb.empty())
             {
                 const auto &uv = uvs[i];
                 if (std::isfinite(uv.u) && std::isfinite(uv.v) && uv.u >= 0 && uv.u < 1 &&
@@ -990,7 +990,7 @@ namespace kai
         // snapshots never consumes the d_IMUStream used by SLAM.
         std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
         IMUPreview::Snapshot sample;
-        if (m_bIMUpreview)
+        if (m_bIMUPreview)
         {
             sample = m_imuPreview.snapshot();
         }
@@ -999,12 +999,12 @@ namespace kai
         {
             return last && (last >= now || now - last <= kNsPerSec / 2);
         };
-        const bool available = m_bIMUpreview && m_bOpened && m_bIMU && sample.m_tGyro &&
+        const bool available = m_bIMUPreview && m_bOpened && m_bIMU && sample.m_tGyro &&
                                sample.m_tAcc &&
             fresh(m_lastGyro.load()) &&
                                fresh(m_lastAccel.load());
         return {{"enabled", m_bIMU},
-                {"previewEnabled", m_bIMUpreview},
+                {"previewEnabled", m_bIMUPreview},
                 {"deviceOpen", m_bOpened},
                 {"available", available},
                 // Strings preserve capture-clock nanoseconds beyond JS integer precision.
@@ -1017,7 +1017,7 @@ namespace kai
                  {sample.m_quaternion.w(), sample.m_quaternion.x(), sample.m_quaternion.y(),
                   sample.m_quaternion.z()}},
                 {"rpy", {sample.m_rpy.x(), sample.m_rpy.y(), sample.m_rpy.z()}},
-                {"fusion", m_bIMUpreview},
+                {"fusion", m_bIMUPreview},
                 {"orientationValid", available && sample.m_orientationValid}};
     }
 
@@ -1034,10 +1034,10 @@ namespace kai
         }
     }
 
-    void w_RealSense::jsonCmd(const json &j, void *pJSONbase)
+    void w_RealSense::jsonCmd(const json &j, void *pJSONBase)
     {
         auto lock = lockDeviceForWork();
-        auto *endpoint = static_cast<w_JSONBase *>(pJSONbase);
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
         if (!endpoint || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
         {
             return;

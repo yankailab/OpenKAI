@@ -48,8 +48,8 @@ namespace kai
 		ScIRGMMCorrectionParams m_irGMMCorrection = {1, false}; // threshold [1, 100], enable
 		float m_gainRGB = 1.0f;
 		int m_tAECMaxExposureRGB = 4000; // microseconds
-		ScVector2u16 m_aecROIRGBorigin = {0, 0};
-		ScResolution m_aecROIRGBsize = {1280, 720};
+		ScVector2u16 m_aecROIRGBOrigin = {0, 0};
+		ScResolution m_aecROIRGBSize = {1280, 720};
 
 		bool m_bWDR = true;
 		// Only explicitly configured frame indices are stored; counts vary by device.
@@ -84,7 +84,7 @@ namespace kai
 		virtual bool link(InstanceMgr *pM) override;
 		virtual bool start(void) override;
 		virtual bool check(void) override;
-		virtual void jsonCmd(const json &j, void *pJSONbase) override;
+		virtual void jsonCmd(const json &j, void *pJSONBase) override;
 
 		virtual bool saveConfig(bool bExport) override;
 
@@ -95,8 +95,8 @@ namespace kai
 		bool setCamCtrl(const ScCtrl &camCtrl);
 		bool setToFexposureControlMode(bool bAuto);
 		bool setToFexposureTime(int tExposure);
-		bool setRGBexposureControlMode(bool bAuto);
-		bool setRGBexposureTime(int tExposure);
+		bool setRGBExposureControlMode(bool bAuto);
+		bool setRGBExposureTime(int tExposure);
 		bool setTimeFilter(bool bON, int thr);
 		bool setConfidenceFilter(bool bON, int thr);
 		bool setFlyingPixelFilter(bool bON, int thr);
@@ -175,7 +175,7 @@ namespace kai
 		ScCtrl m_scCtrl;
 		uint64_t m_tFrameInterval = 0; // minimal interval between frame reading
 
-		struct ScPCLframe
+		struct ScPCLFrame
 		{
 			vector<ScVector3f> m_points;
 			int m_width = 0;
@@ -190,8 +190,8 @@ namespace kai
 
 		// Lock order, when both are needed: m_mutexScFrame then m_mutexPCL.
 		std::mutex m_mutexPCL;
-		ScPCLframe m_pclFrame;
-		bool m_bPCLframe = false;
+		ScPCLFrame m_pclFrame;
+		bool m_bPCLFrame = false;
 		Mat m_colorPCL;
 		uint64_t m_tColorPCL = 0;
 		uint64_t m_tColorDevice = 0;

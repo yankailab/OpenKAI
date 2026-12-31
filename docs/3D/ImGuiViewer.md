@@ -2,7 +2,7 @@
 
 `w_ImGuiSelectableOctGrid` is a lightweight viewer module for OpenKAI 3D geometry streams. It derives from `w_GeometryViewerBase`, copies geometry from `d_PCLFrame` and `d_LineFrame` DataObjects and `w_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS*)` cell snapshots, and renders through Dear ImGui without using Open3D viewer APIs.
 
-The viewer lives in `src/UI/Viewer/ImGUI/`: `w_ImGuiSelectableOctGrid.*` implements
+The viewer lives in `src/UI/Viewer/ImGui/`: `w_ImGuiSelectableOctGrid.*` implements
 the module, `ImGuiBackend.*` handles the window/input backend, and
 `ImGuiGLRenderer.*` renders its geometry with OpenGL. It reads the
 `w_SelectableOctGridPCL` editor module, as does the browser viewer `w_WebSelectableOctGrid`.
@@ -105,7 +105,7 @@ point-cloud DataObject names.
 
 ## Sample PLY Test
 
-`jsonCfg/ImGUI.json` is configured to load:
+`jsonCfg/ImGui.json` is configured to load:
 
 ```text
 data/PointCloud/StanfordBunny/bun000.ply
@@ -122,7 +122,7 @@ curl -L https://www.cs.unm.edu/~angel/TEST/CODE/Code/BUNNY/data/bun000.ply \
 Run the viewer from the repository root so the relative PLY path resolves:
 
 ```bash
-./build/OpenKAI jsonCfg/ImGUI.json
+./build/OpenKAI jsonCfg/ImGui.json
 ```
 
 ## Controls

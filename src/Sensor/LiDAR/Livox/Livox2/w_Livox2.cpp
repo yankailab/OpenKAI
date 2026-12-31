@@ -46,11 +46,11 @@ namespace kai
         m_lvxState = lvxState_deviceQuery;
         m_pending.clear();
         m_tLastPCL = 0;
-        if (m_bIMUpreview)
+        if (m_bIMUPreview)
         {
             m_imuPreview.reset();
         }
-        m_tIMU = m_lastIMUrx = 0;
+        m_tIMU = m_lastIMURx = 0;
     }
 
     bool w_Livox2::loadConfig()
@@ -235,13 +235,13 @@ namespace kai
         }
         m_lvxState = lvxState_deviceQuery;
         m_lvxCmdPort = 0;
-        m_lastRx = m_lastDiscovery = m_lastQuery = m_lastIMUrx = 0;
+        m_lastRx = m_lastDiscovery = m_lastQuery = m_lastIMURx = 0;
         m_detectedSN.clear();
         m_observed = json::object();
         m_pending.clear();
         m_configFailed = false;
         m_tLastPCL = 0;
-        if (m_bIMUpreview)
+        if (m_bIMUPreview)
         {
             m_imuPreview.reset();
         }
@@ -409,7 +409,7 @@ namespace kai
                 }
                 else
                 {
-                    handleIMUdata(data);
+                    handleIMUData(data);
                 }
             }
             else
@@ -490,11 +490,11 @@ namespace kai
             m_configFailed = false;
             m_lastError = "LiDAR timed out; rediscovering";
             m_tLastPCL = 0;
-            if (m_bIMUpreview)
+            if (m_bIMUPreview)
             {
                 m_imuPreview.reset();
             }
-            m_tIMU = m_lastIMUrx = 0;
+            m_tIMU = m_lastIMURx = 0;
             if (m_pIMUout)
             {
                 m_pIMUout->clear();
@@ -584,7 +584,7 @@ namespace kai
         m_configFailed = false;
         m_lastError.clear();
         m_tLastPCL = 0;
-        if (m_bIMUpreview)
+        if (m_bIMUPreview)
         {
             m_imuPreview.reset();
         }
@@ -768,11 +768,11 @@ namespace kai
             const uint16_t size = livox2::u16(data + offset + 2);
             const uint8_t *value = data + offset + 4;
             const std::pair<uint16_t, const char *> byteKeys[] = {
-                {kKeyPclDataType, "lvxPCLdataType"},
+                {kKeyPclDataType, "lvxPCLDataType"},
                 {kKeyPatternMode, "lvxPatternMode"},
                 {kKeyDetectMode, "lvxDetectMode"},
                 {kKeyWorkMode, "lvxWorkMode"},
-                {kKeyImuDataEn, "lvxIMUdataEn"}, {kKeyCurWorkState, "workState"}};
+                {kKeyImuDataEn, "lvxIMUDataEn"}, {kKeyCurWorkState, "workState"}};
             for (const auto &field : byteKeys)
             {
                 if (key == field.first && size >= 1)
@@ -898,7 +898,7 @@ namespace kai
         }
     }
 
-    void w_Livox2::handleIMUdata(const LIVOX2_DATA &data)
+    void w_Livox2::handleIMUData(const LIVOX2_DATA &data)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         if (!m_lvxCfg.m_imuDataEn || data.m_dataType != kLivoxLidarImuData)
@@ -925,7 +925,7 @@ namespace kai
                 {
                     continue;
                 }
-                if (m_bIMUpreview)
+                if (m_bIMUPreview)
                 {
                     m_imuPreview.reset();
                 }
@@ -935,19 +935,19 @@ namespace kai
                 }
             }
             m_tIMU = stamp;
-            m_lastIMUrx = getTns();
-            m_lastRx = m_lastIMUrx;
+            m_lastIMURx = getTns();
+            m_lastRx = m_lastIMURx;
             ++m_imuSamples;
             if (m_pIMUout)
             {
                 m_pIMUout->addAcc(acc, stamp);
                 m_pIMUout->addGyro(gyro, stamp);
             }
-            if (m_bIMUpreview)
+            if (m_bIMUPreview)
             {
                 m_imuPreview.addAcc(acc, stamp);
                 m_imuPreview.addGyro(gyro, stamp);
-                if (m_bIMUstab)
+                if (m_bIMUStab)
                 {
                     const auto preview = m_imuPreview.snapshot();
                     if (preview.m_orientationValid && m_pTf)
@@ -970,9 +970,9 @@ namespace kai
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         json errors;
         const json patch = {
-            {"lvxPCLdataType", cfg.m_pclDataType}, {"lvxPatternMode", cfg.m_patternMode},
+            {"lvxPCLDataType", cfg.m_pclDataType}, {"lvxPatternMode", cfg.m_patternMode},
             {"lvxDetectMode", cfg.m_detectMode}, {"lvxWorkMode", cfg.m_workMode},
-            {"lvxIMUdataEn", cfg.m_imuDataEn},
+            {"lvxIMUDataEn", cfg.m_imuDataEn},
             {"lvxHostIP", ipString(cfg.m_hostIP)},
             {"lvxHostPortState", cfg.m_hostPortState},
             {"lvxHostPortPCL", cfg.m_hostPortPCL},
@@ -994,15 +994,15 @@ namespace kai
                 {"lvxHostPortState", m_lvxCfg.m_hostPortState},
                 {"lvxHostPortPCL", m_lvxCfg.m_hostPortPCL},
                 {"lvxHostPortIMU", m_lvxCfg.m_hostPortIMU},
-                {"lvxPCLdataType", m_lvxCfg.m_pclDataType},
+                {"lvxPCLDataType", m_lvxCfg.m_pclDataType},
                 {"lvxPatternMode", m_lvxCfg.m_patternMode},
                 {"lvxFrameRate", m_lvxCfg.m_frameRate},
                 {"lvxDetectMode", m_lvxCfg.m_detectMode},
                 {"lvxWorkModeAfterBoot", m_lvxCfg.m_workModeAfterBoot},
                 {"lvxWorkMode", m_lvxCfg.m_workMode},
-                {"lvxIMUdataEn", m_lvxCfg.m_imuDataEn},
-                {"bIMUpreview", m_bIMUpreview},
-                {"bIMUstab", m_bIMUstab},
+                {"lvxIMUDataEn", m_lvxCfg.m_imuDataEn},
+                {"bIMUPreview", m_bIMUPreview},
+                {"bIMUStab", m_bIMUStab},
                 {"bReflectivity", m_bReflectivity},
                 {"tOutSec", m_timeoutNs / kNsPerSec},
                 {"vColorDefault", {m_vColorDefault.x(), m_vColorDefault.y(), m_vColorDefault.z()}},
@@ -1021,7 +1021,7 @@ namespace kai
             }
             return result;
         };
-        schema["lvxPCLdataType"] = {{"type", "integer"}, {"label", "Point format"},
+        schema["lvxPCLDataType"] = {{"type", "integer"}, {"label", "Point format"},
             {"choices", choices({{1, "Cartesian 32-bit (mm)"}, {2, "Cartesian 16-bit (cm)"},
                             {3, "Spherical"}})}};
         schema["lvxPatternMode"] = {{"type", "integer"},
@@ -1034,17 +1034,17 @@ namespace kai
             {"type", "integer"},
             {"label", "Work mode"},
             {"choices", choices({{1, "Sampling"}, {2, "Idle"}, {9, "Ready"}})}};
-        schema["lvxIMUdataEn"] = {{"type", "integer"},
+        schema["lvxIMUDataEn"] = {{"type", "integer"},
                                   {"label", "IMU output"},
                                   {"choices", choices({{0, "Disabled"}, {1, "Enabled"}})}};
         schema["tOutSec"] = {
             {"type", "integer"}, {"label", "Disconnect timeout (s)"}, {"min", 1}, {"max", 120}};
-        schema["bIMUpreview"] = {
+        schema["bIMUPreview"] = {
             {"type", "bool"},
             {"label", "Enable IMU preview"},
             {"description",
              "Compute viewer orientation and graphs; raw d_IMUStream output is independent"}};
-        schema["bIMUstab"] = {
+        schema["bIMUStab"] = {
             {"type", "bool"}, {"label", "Stabilize cloud roll/pitch"},
             {"description",
                 "Requires Enable IMU preview. Leave disabled for SLAM; SLAM performs its own IMU fusion"}};
@@ -1194,10 +1194,10 @@ namespace kai
                 }
             }
         }
-        if (next.at("bIMUstab").get<bool>() && !next.at("bIMUpreview").get<bool>())
+        if (next.at("bIMUStab").get<bool>() && !next.at("bIMUPreview").get<bool>())
         {
-            errors["bIMUstab"] =
-                "bIMUstab requires bIMUpreview=true; enable preview or disable stabilization";
+            errors["bIMUStab"] =
+                "bIMUStab requires bIMUPreview=true; enable preview or disable stabilization";
         }
         if (!errors.empty())
         {
@@ -1212,15 +1212,15 @@ namespace kai
         m_lvxCfg.m_hostPortState = next.at("lvxHostPortState");
         m_lvxCfg.m_hostPortPCL = next.at("lvxHostPortPCL");
         m_lvxCfg.m_hostPortIMU = next.at("lvxHostPortIMU");
-        m_lvxCfg.m_pclDataType = next.at("lvxPCLdataType");
+        m_lvxCfg.m_pclDataType = next.at("lvxPCLDataType");
         m_lvxCfg.m_patternMode = next.at("lvxPatternMode");
         m_lvxCfg.m_detectMode = next.at("lvxDetectMode");
         m_lvxCfg.m_workMode = next.at("lvxWorkMode");
-        m_lvxCfg.m_imuDataEn = next.at("lvxIMUdataEn");
+        m_lvxCfg.m_imuDataEn = next.at("lvxIMUDataEn");
         m_lvxCfg.m_frameRate = next.at("lvxFrameRate");
         m_lvxCfg.m_workModeAfterBoot = next.at("lvxWorkModeAfterBoot");
-        m_bIMUpreview = next.at("bIMUpreview");
-        m_bIMUstab = next.at("bIMUstab");
+        m_bIMUPreview = next.at("bIMUPreview");
+        m_bIMUStab = next.at("bIMUStab");
         m_bReflectivity = next.at("bReflectivity");
         m_timeoutNs = next.at("tOutSec").get<uint64_t>() * kNsPerSec;
         for (int i = 0; i < 3; ++i)
@@ -1233,12 +1233,12 @@ namespace kai
         }
         if (before != next)
         {
-            if (m_bIMUpreview && (before.at("bIMUpreview") != next.at("bIMUpreview") ||
-                                  before.at("lvxIMUdataEn") != next.at("lvxIMUdataEn")))
+            if (m_bIMUPreview && (before.at("bIMUPreview") != next.at("bIMUPreview") ||
+                                  before.at("lvxIMUDataEn") != next.at("lvxIMUDataEn")))
             {
                 m_imuPreview.reset();
             }
-            if (before.at("lvxIMUdataEn") != next.at("lvxIMUdataEn"))
+            if (before.at("lvxIMUDataEn") != next.at("lvxIMUDataEn"))
             {
                 m_tIMU = 0;
                 if (live && m_pIMUout)
@@ -1246,7 +1246,7 @@ namespace kai
                     m_pIMUout->clear();
                 }
             }
-            if (live && !m_bIMUstab && before.at("bIMUstab") != next.at("bIMUstab"))
+            if (live && !m_bIMUStab && before.at("bIMUStab") != next.at("bIMUStab"))
             {
                 // Restore the configured mounting transform after preview stabilization.
                 if (m_pTf)
@@ -1257,9 +1257,9 @@ namespace kai
         }
         if (live && m_lvxState != lvxState_deviceQuery)
         {
-            const std::pair<const char *, uint16_t> keys[] = {{"lvxPCLdataType", kKeyPclDataType},
+            const std::pair<const char *, uint16_t> keys[] = {{"lvxPCLDataType", kKeyPclDataType},
                 {"lvxPatternMode", kKeyPatternMode}, {"lvxDetectMode", kKeyDetectMode},
-                {"lvxWorkMode", kKeyWorkMode}, {"lvxIMUdataEn", kKeyImuDataEn}};
+                {"lvxWorkMode", kKeyWorkMode}, {"lvxIMUDataEn", kKeyImuDataEn}};
             if (m_configFailed && !patch.empty())
             {
                 // The desired values remain visible after a device rejection.
@@ -1308,16 +1308,16 @@ namespace kai
     json w_Livox2::imuValues() const
     {
         IMUPreview::Snapshot sample;
-        if (m_bIMUpreview)
+        if (m_bIMUPreview)
         {
             sample = m_imuPreview.snapshot();
         }
         const uint64_t now = getTns();
         const bool open = m_lvxState != lvxState_deviceQuery;
-        const bool available = m_bIMUpreview && open && m_lvxCfg.m_imuDataEn && sample.m_tGyro &&
-                               m_lastIMUrx && now - m_lastIMUrx < kNsPerSec / 2;
+        const bool available = m_bIMUPreview && open && m_lvxCfg.m_imuDataEn && sample.m_tGyro &&
+                               m_lastIMURx && now - m_lastIMURx < kNsPerSec / 2;
         return {{"enabled", bool(m_lvxCfg.m_imuDataEn)},
-                {"previewEnabled", m_bIMUpreview},
+                {"previewEnabled", m_bIMUPreview},
                 {"deviceOpen", open},
                 {"available", available},
                 {"tGyro", std::to_string(sample.m_tGyro)},
@@ -1345,10 +1345,10 @@ namespace kai
         }
     }
 
-    void w_Livox2::jsonCmd(const json &request, void *pJSONbase)
+    void w_Livox2::jsonCmd(const json &request, void *pJSONBase)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        auto *endpoint = static_cast<w_JSONBase *>(pJSONbase);
+        auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
         if (!endpoint || !request.is_object() || !request.contains("cmd") ||
             !request.at("cmd").is_string())
         {

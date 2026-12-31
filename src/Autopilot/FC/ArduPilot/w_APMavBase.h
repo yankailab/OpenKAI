@@ -38,7 +38,7 @@ namespace kai
 		virtual bool start(void) override;
 		virtual bool check(void) override;
 		virtual void console(void *pConsole) override;
-		virtual void jsonCmd(const json &j, void *pJSONbase) override;
+		virtual void jsonCmd(const json &j, void *pJSONBase) override;
 
 		virtual AP_MODE getMode(void) override;
 		virtual AP_ARM getArm(void) override;
@@ -58,8 +58,8 @@ namespace kai
 		virtual void setMount(AP_MOUNT &mount);
 
 		// status
-		int getGPSfixType(void);
-		int getGPShacc(void);
+		int getGPSFixType(void);
+		int getGPSHAcc(void);
 
 	protected:
 		// update loop

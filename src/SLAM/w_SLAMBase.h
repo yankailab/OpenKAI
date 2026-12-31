@@ -58,7 +58,7 @@ namespace kai
 		d_IMUStream *m_pIMUin = nullptr;
 		std::deque<d_IMUStream::IMU_DATA> m_dqGyro;
 		std::deque<d_IMUStream::IMU_DATA> m_dqAcc;
-		bool m_bIMUbatch = false;
+		bool m_bIMUBatch = false;
 		uint64_t m_tStampLastGyro = 0; // last consumed gyro sample
 		uint64_t m_tStampLastAcc = 0;  // latest observed acceleration sample
 		uint64_t m_tStampLatestGyro = 0; // includes samples waiting for acceleration

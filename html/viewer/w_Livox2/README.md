@@ -27,7 +27,7 @@ All LiDAR networking is configured in the `w_Livox2` instance:
 {
   "Lvx1": {
     "class": "w_Livox2",
-    "bIMUpreview": true,
+    "bIMUPreview": true,
     "thread": {"fps": 0},
     "lvxIP": "192.168.16.120",
     "lvxHostPortCmd": 56101,
@@ -104,13 +104,13 @@ Disabled, disconnected or stale data clears the plots and orientation rather tha
 remaining displayed as live samples. Changing the selected module or disconnecting
 also stops and clears the preview.
 
-`bIMUpreview` defaults to `false` and skips backend preview fusion and snapshot
+`bIMUPreview` defaults to `false` and skips backend preview fusion and snapshot
 work. `Livox2.json` enables it for sensor verification; `GLIM_livox2.json`
 disables it. Change **Enable IMU preview** in the controls and save the
 configuration to persist the choice. Browser Start/Stop controls polling;
 disabling this setting is what stops backend preview computation.
-Livox's optional `bIMUstab` cloud stabilization uses the same orientation estimate
-and requires `bIMUpreview: true`. Turn stabilization off before disabling preview,
+Livox's optional `bIMUStab` cloud stabilization uses the same orientation estimate
+and requires `bIMUPreview: true`. Turn stabilization off before disabling preview,
 or update both flags together. Incompatible combinations are rejected.
 
 Use `jsonCfg/GLIM_livox2.json` with its `jsonCfg/glim_livox2/` settings to run
@@ -127,7 +127,7 @@ across WebSocket messages. Both directions include `module` and `requestId`.
 
 ```json
 {"module":"Lvx1","cmd":"getConfig","requestId":"lidar-1"}
-{"module":"Lvx1","cmd":"setConfig","requestId":"lidar-2","config":{"lvxIMUdataEn":1}}
+{"module":"Lvx1","cmd":"setConfig","requestId":"lidar-2","config":{"lvxIMUDataEn":1}}
 {"module":"Lvx1","cmd":"setConfig","requestId":"lidar-3","config":{"tOutSec":3}}
 {"module":"Lvx1","cmd":"saveConfig","requestId":"lidar-4"}
 {"module":"Lvx1","cmd":"getIMU","requestId":"imu-1"}

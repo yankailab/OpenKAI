@@ -73,7 +73,7 @@ namespace kai
 		bool start(void) override;
 		void stop(void) override;
 		bool check(void) override;
-		void jsonCmd(const json &j, void *pJSONbase) override;
+		void jsonCmd(const json &j, void *pJSONBase) override;
 
 		// Persist editor settings and the linked grid's configuration/selection.
 		bool saveConfig(bool bExport) override;
@@ -104,7 +104,7 @@ namespace kai
 		}
 
 	protected:
-		w_OctreeGridPCL *m_pOGpcl = nullptr; // backend must outlive this editor's worker
+		w_OctreeGridPCL *m_pOGPCL = nullptr; // backend must outlive this editor's worker
 
 		// Compact published snapshot; viewers construct the geometry.
 		int m_nMaxCells = 8333;

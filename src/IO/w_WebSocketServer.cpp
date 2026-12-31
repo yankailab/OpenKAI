@@ -571,7 +571,7 @@ namespace kai
 			LOG_E("Accepted WebSocket configuration failed");
 			return;
 		}
-		pWS->setIOstatus(io_opened);
+		pWS->setIOStatus(io_opened);
 		pClient->m_wsConn = client;
 		m_vClient.push_back(pClient);
 
@@ -585,7 +585,7 @@ namespace kai
 		{
 			if ((*it)->m_wsConn == client)
 			{
-				(*it)->m_pWS->setIOstatus(io_closed);
+				(*it)->m_pWS->setIOStatus(io_closed);
 				m_vClient.erase(it);
 				LOG_I("Connection closed");
 				return;
@@ -612,7 +612,7 @@ namespace kai
 		bool bDefaultClient = false;
 		{
 			std::lock_guard<std::mutex> lock(m_clientMutex);
-			pClient = findWSclient(client);
+			pClient = findWSClient(client);
 			if (!pClient)
 			{
 				return true;
@@ -639,7 +639,7 @@ namespace kai
 		return true;
 	}
 
-	std::shared_ptr<WSClient> w_WebSocketServer::findWSclient(uint64_t wsCli)
+	std::shared_ptr<WSClient> w_WebSocketServer::findWSClient(uint64_t wsCli)
 	{
 		for (const auto &pClient : m_vClient)
 		{

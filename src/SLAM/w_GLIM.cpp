@@ -497,7 +497,7 @@ namespace kai
 		{
 			if (previousIMU)
 			{
-				m_maxIMUgapNs = std::max(m_maxIMUgapNs, stamp - previousIMU);
+				m_maxIMUGapNs = std::max(m_maxIMUGapNs, stamp - previousIMU);
 			}
 			previousIMU = stamp;
 			++m_imuSamples;
@@ -862,7 +862,7 @@ namespace kai
 			m_pSubmapStreamout->set({}, m_session, m_tSubmapUpdated);
 		}
 		m_mapUpdatedNs = m_mapPoints = m_processedFrames = 0;
-		m_imuSamples = m_maxIMUgapNs = 0;
+		m_imuSamples = m_maxIMUGapNs = 0;
 		m_frameIntervalMs = m_processingMs = 0.0;
 		m_stageTimeNs.fill(0);
 		m_updates = m_inputPoints = m_registrationPoints = 0;
@@ -952,7 +952,7 @@ namespace kai
 		    {"inputTimestampNs", std::to_string(m_tStampLastFrame)},
 		    {"frames", m_processedFrames},
 		    {"imuSamples", m_imuSamples},
-		    {"maxIMUgapNs", m_maxIMUgapNs},
+		    {"maxIMUGapNs", m_maxIMUGapNs},
 		    {"frameIntervalMs", m_frameIntervalMs},
 		    {"processingMs", m_processingMs},
 		    {"updates", m_updates},
@@ -976,9 +976,9 @@ namespace kai
 		    {"frame", "map"}};
 	}
 
-	void w_GLIM::jsonCmd(const json &j, void *pJSONbase)
+	void w_GLIM::jsonCmd(const json &j, void *pJSONBase)
 	{
-		auto *transport = static_cast<w_JSONBase *>(pJSONbase);
+		auto *transport = static_cast<w_JSONBase *>(pJSONBase);
 		if (!transport || !j.is_object() || !j.contains("cmd") || !j["cmd"].is_string())
 		{
 			return;

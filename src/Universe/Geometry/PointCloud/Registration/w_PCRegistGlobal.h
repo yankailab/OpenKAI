@@ -44,8 +44,8 @@ namespace kai
 	protected:
 		double m_rNormal = 0.2;
 		double m_rFeature = 0.5;
-		int m_maxNNnormal = 30;
-		int m_maxNNfpfh = 100;
+		int m_maxNNNormal = 30;
+		int m_maxNNFPFH = 100;
 
 		d_PCLFrame *m_pSrcin = nullptr;
 		d_PCLFrame *m_pTgtin = nullptr;

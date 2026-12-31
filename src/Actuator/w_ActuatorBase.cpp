@@ -309,11 +309,11 @@ namespace kai
 		return reply;
 	}
 
-	void w_ActuatorBase::jsonCmd(const json &j, void *pJSONbase)
+	void w_ActuatorBase::jsonCmd(const json &j, void *pJSONBase)
 	{
 #ifdef WITH_PROTOCOL
 		string cmd;
-		if (!pJSONbase || !jKv(j, "cmd", cmd))
+		if (!pJSONBase || !jKv(j, "cmd", cmd))
 		{
 			return;
 		}
@@ -322,7 +322,7 @@ namespace kai
 			std::lock_guard lock(m_actuatorMutex);
 			reply = actuatorReply(j, actuatorCommand(cmd, j));
 		}
-		static_cast<w_JSONBase *>(pJSONbase)->sendJson(reply);
+		static_cast<w_JSONBase *>(pJSONBase)->sendJson(reply);
 #endif
 	}
 

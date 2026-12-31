@@ -53,7 +53,7 @@ namespace kai
 
 	protected:
 		d_PCLFrame *m_pPCLin = nullptr;
-		Vector2f m_vDSrange = Vector2f::Zero();
+		Vector2f m_vDSRange = Vector2f::Zero();
 
 		vector<AP_LAND_TAG> m_vTags;
 		AP_LAND_TAG *m_pTag = nullptr;

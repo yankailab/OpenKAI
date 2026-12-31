@@ -179,7 +179,7 @@ namespace kai
 			}
 			else if constexpr (std::is_same_v<T, MavGpsRTCMData>)
 			{
-				return &m_gpsRTCMdata;
+				return &m_gpsRTCMData;
 			}
 			else if constexpr (std::is_same_v<T, MavHeartbeat>)
 			{
@@ -361,7 +361,7 @@ namespace kai
 		MavGlobalVisionPositionEstimate m_globalVisionPositionEstimate;
 		MavGpsInput m_gpsInput;
 		MavGpsRawINT m_gpsRawINT;
-		MavGpsRTCMData m_gpsRTCMdata;
+		MavGpsRTCMData m_gpsRTCMData;
 		MavHeartbeat m_heartbeat;
 		MavHighresIMU m_highresIMU;
 		MavHomePosition m_homePosition;

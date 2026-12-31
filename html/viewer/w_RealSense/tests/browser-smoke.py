@@ -418,13 +418,13 @@ def main():
                 window.wsSendCmd = command => { sent.push(command); return true; };
                 window.dispatchEvent(new Event('wscmdstatechange'));
                 assert(sent.length === 1 && sent[0].cmd === 'getConfig', 'Connect must load config');
-                const config = { sn: '', bIMU: true, bIMUpreview: true, vSizeD: [848, 480], accelFPS: 250,
+                const config = { sn: '', bIMU: true, bIMUPreview: true, vSizeD: [848, 480], accelFPS: 250,
                     sensorOptions: { depth: { RS2_OPTION_EXPOSURE: 8500, RS2_OPTION_ENABLE_AUTO_EXPOSURE: false },
                         color: { RS2_OPTION_EXPOSURE: 100 } } };
                 const schema = [
                     {key:'sn', category:'Streams and point cloud', type:'string', restart:true},
                     {key:'bIMU', category:'Streams and point cloud', type:'bool', restart:true},
-                    {key:'bIMUpreview', label:'Enable IMU preview', category:'IMU preview', type:'bool', restart:false},
+                    {key:'bIMUPreview', label:'Enable IMU preview', category:'IMU preview', type:'bool', restart:false},
                     {key:'vSizeD', category:'Streams and point cloud', type:'size', restart:true},
                     {key:'accelFPS', category:'Streams and point cloud', type:'int', min:0, restart:true},
                     {key:'RS2_OPTION_EXPOSURE', domain:'depth', category:'Depth sensor', type:'float',
@@ -464,8 +464,8 @@ def main():
                     const input = field(key); input.value = value; input.dispatchEvent(new Event('change'));
                     return sent.at(-1);
                 };
-                let request = change('bIMUpreview', 'false');
-                assert(request.config.bIMUpreview===false,'Preview must use a boolean independent of camera capture'); reply();
+                let request = change('bIMUPreview', 'false');
+                assert(request.config.bIMUPreview===false,'Preview must use a boolean independent of camera capture'); reply();
                 request = change('sensorOptions.depth.RS2_OPTION_EXPOSURE', '9000');
                 assert(JSON.stringify(request.config) === '{"sensorOptions":{"depth":{"RS2_OPTION_EXPOSURE":9000}}}', 'Depth patch must preserve other sensor overrides');
                 assert($('#cameraFields').disabled, 'Pending change must lock controls');

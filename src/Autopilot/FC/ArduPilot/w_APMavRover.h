@@ -41,7 +41,7 @@ namespace kai
 		virtual bool start(void) override;
 		virtual bool check(void) override;
 		virtual void console(void *pConsole) override;
-		virtual void jsonCmd(const json &j, void *pJSONbase) override;
+		virtual void jsonCmd(const json &j, void *pJSONBase) override;
 
 		// copter specific
 		virtual string getModeName(void);

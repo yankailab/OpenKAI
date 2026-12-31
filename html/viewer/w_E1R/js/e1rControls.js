@@ -9,12 +9,12 @@ const labels = {
 };
 const deviceLabels = {
   deviceSensorIP: 'Sensor IPv4', deviceNetmask: 'Sensor subnet mask', deviceMAC: 'Sensor MAC address',
-  deviceMSOPip: 'MSOP destination IPv4', deviceMSOPlocalPort: 'MSOP source UDP port',
-  deviceMSOPport: 'MSOP destination UDP port', deviceDIFOPip: 'DIFOP destination IPv4',
-  deviceDIFOPlocalPort: 'DIFOP source UDP port', deviceDIFOPport: 'DIFOP destination UDP port',
+  deviceMSOPIP: 'MSOP destination IPv4', deviceMSOPLocalPort: 'MSOP source UDP port',
+  deviceMSOPPort: 'MSOP destination UDP port', deviceDIFOPIP: 'DIFOP destination IPv4',
+  deviceDIFOPLocalPort: 'DIFOP source UDP port', deviceDIFOPPort: 'DIFOP destination UDP port',
   deviceFrameRate: 'Sensor frame-rate code (raw)', deviceReturnMode: 'Return mode',
   deviceTimeMode: 'Time synchronization mode', deviceTimeStatus: 'Time synchronization status',
-  devicePHYmode: 'Ethernet PHY mode', deviceSerial: 'Serial number', deviceFirmware: 'Firmware version'
+  devicePHYMode: 'Ethernet PHY mode', deviceSerial: 'Serial number', deviceFirmware: 'Firmware version'
 };
 const formatValue = value => value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
 const errorText = errors => Object.entries(errors || {}).map(([key, value]) => `${labels[key] || key}: ${formatValue(value)}`).join(' · ');
@@ -138,7 +138,7 @@ export class E1RControls {
       points: 'Points received', droppedPackets: 'Dropped packets',
       invalidPackets: 'Invalid packets', outOfOrderPackets: 'Out-of-order packets',
       clockResets: 'Sensor clock resets', lastPacketAgeMs: 'Last packet age (ms)',
-      lastMSOPageMs: 'Last point packet age (ms)', lastDIFOPageMs: 'Last device packet age (ms)',
+      lastMSOPAgeMs: 'Last point packet age (ms)', lastDIFOPAgeMs: 'Last device packet age (ms)',
       lastError: 'Last receiver error'
     };
     for (const [key, label] of Object.entries(labels)) {

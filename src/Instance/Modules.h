@@ -38,7 +38,7 @@
 
 #ifdef WITH_UI
 #ifdef USE_IMGUI
-#include "../UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.h"
+#include "../UI/Viewer/ImGui/w_ImGuiSelectableOctGrid.h"
 #endif
 #endif
 

@@ -134,9 +134,9 @@ namespace kai
 				static_cast<VIEWER_SOURCE_STYLE &>(source) = style;
 				if (!pointName.empty())
 				{
-					source.m_pPCLframein = dynamic_cast<d_PCLFrame *>(
+					source.m_pPCLFramein = dynamic_cast<d_PCLFrame *>(
 					    static_cast<d_DataObjBase *>(manager->findDataObject(pointName)));
-					if (!source.m_pPCLframein)
+					if (!source.m_pPCLFramein)
 					{
 						return sourceError(error, "d_PCLFrameIn not found: " + pointName);
 					}
@@ -160,7 +160,7 @@ namespace kai
 				{
 					return sourceError(error, "Invalid geometry limits/material: " + style.m_name);
 				}
-				source.m_nP = source.m_pPCLframein ? std::min(source.m_nP, nP) : 0;
+				source.m_nP = source.m_pPCLFramein ? std::min(source.m_nP, nP) : 0;
 				source.m_nL = source.m_pLineFramein ? std::min(source.m_nL, nL) : 0;
 				sources.m_vGeometry.push_back(source);
 			}

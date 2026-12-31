@@ -26,7 +26,7 @@ namespace kai
         bool start() override;
         void stop() override;
         void console(void *pConsole) override;
-        void jsonCmd(const json &request, void *pJSONbase) override;
+        void jsonCmd(const json &request, void *pJSONBase) override;
         void clear();
 
     protected:
@@ -52,7 +52,7 @@ namespace kai
         void handleDIFOP(const airy::Difop &packet, uint64_t receivedNs);
         void handleIMU(const airy::Imu &packet, uint64_t receivedNs);
         json imuValues() const;
-        void resetIMUpreview();
+        void resetIMUPreview();
         void resetSensor(bool bClearOutput);
 
         mutable std::recursive_mutex m_mutex;
@@ -71,7 +71,7 @@ namespace kai
         uint64_t m_lastMSOP = 0;
         uint64_t m_lastDIFOP = 0;
         uint64_t m_lastIMU = 0;
-        uint64_t m_lastIMUstamp = 0;
+        uint64_t m_lastIMUStamp = 0;
         uint64_t m_lastPacketNs = 0;
         uint32_t m_lastSequence = 0;
         bool m_haveSequence = false;
@@ -79,11 +79,11 @@ namespace kai
         airy::Calibration m_calibration;
         airy::Imu m_latestIMU;
         // Viewer-only fusion, independent of raw d_IMUStream and cloud transforms.
-        bool m_bIMUpreview = false;
+        bool m_bIMUPreview = false;
         IMUPreview m_imuPreview;
         Quaterniond m_imuLeveling = Quaterniond::Identity();
         uint64_t m_previewStamp = 0;
-        bool m_haveIMUleveling = false;
+        bool m_haveIMULeveling = false;
         uint64_t m_pointPackets = 0;
         uint64_t m_difopPackets = 0;
         uint64_t m_imuPackets = 0;

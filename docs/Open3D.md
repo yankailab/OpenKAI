@@ -1,7 +1,7 @@
 # Open3D
 
 Enable Open3D for point-cloud processing and registration in `WITH_UNIVERSE`.
-The [browser viewer](3D/WebViewer3D.md) and [ImGui viewer](3D/ImGUIviewer.md)
+The [browser viewer](3D/WebViewer3D.md) and [ImGui viewer](3D/ImGuiViewer.md)
 can run without it.
 
 ## Prerequisites
