@@ -11,7 +11,7 @@
 		"thread": {
 			"fps": 10
 		},
-		"vBASE": [
+		"vBase": [
 			"/serialAP",
 			"/mavAP",
 			"apBase",
@@ -45,7 +45,7 @@
 		"threadR": {
 			"fps": 1
 		},
-		"vBASE": [
+		"vBase": [
 			"geoFence"
 		],
 		"msgFinishSend": "",

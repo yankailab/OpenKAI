@@ -137,7 +137,7 @@
         "thread": {
             "fps": 10
         },
-        "vBASE": [
+        "vBase": [
             "apRover"
         ]
     },
@@ -594,7 +594,7 @@
         "threadR": {
             "fps": 30
         },
-        "vBASE": [
+        "vBase": [
             "apRover",
             "geoFence",
             "scepter",

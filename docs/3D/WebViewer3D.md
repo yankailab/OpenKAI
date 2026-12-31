@@ -89,7 +89,7 @@ application configuration when adding commands to another viewer.
 The configuration defines `w_WebSocketServer` on port 7890 in text mode
 (`wsMode: 2`) and `w_JSONCmd` linked through two `d_BytePacketStream` data objects.
 The server's `d_BytePacketStreamOut` connects to `w_JSONCmd`'s `d_BytePacketStreamIn`;
-replies use the reverse connection. Extend `jsonCmd.vBASE` with the names of
+replies use the reverse connection. Extend `jsonCmd.vBase` with the names of
 modules that should receive commands. `w_JSONCmd` dispatches using the JSON
 `module` field and calls that module's `jsonCmd(const json &, void *)` method.
 The module implements its own commands and can reply through `w_JSONBase::sendJson()`.
@@ -210,7 +210,7 @@ metres and angles in degrees; the command sends angles in radians. Apply only
 changes the running pose. Save persists its current translation and quaternion
 in the original launch JSON without applying or replacing draft form values.
 Replies are matched by `cmd`, `module`, and `requestId`, and failures are shown
-in the panel. The target instance must appear in the command module's `vBASE`.
+in the panel. The target instance must appear in the command module's `vBase`.
 
 ### Grid drawing mode
 

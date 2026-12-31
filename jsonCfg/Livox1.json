@@ -126,7 +126,7 @@
 		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
-		"vBASE": [
+		"vBase": [
 			"Lvx1"
 		]
 	},

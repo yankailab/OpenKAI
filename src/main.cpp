@@ -80,7 +80,7 @@ int main(int argc, char *argv[])
 		sleep(1);
 	}
 
-exit:
+	exit:
 	if (pMgr)
 	{
 		pMgr->stopAll();

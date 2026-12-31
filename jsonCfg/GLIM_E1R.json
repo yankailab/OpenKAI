@@ -68,7 +68,7 @@
 		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
-		"vBASE": [
+		"vBase": [
 			"GLIM",
 			"E1R"
 		]
@@ -91,7 +91,7 @@
 		"thread": {
 			"fps": 10
 		},
-		"vBASE": [
+		"vBase": [
 			"GLIM",
 			"E1R"
 		]

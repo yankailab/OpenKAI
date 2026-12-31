@@ -3,7 +3,7 @@
   "title": "OpenKAI editor class catalog",
   "description": "Source-derived editor metadata; not a JSON Schema validator. See SCHEMA.md.",
   "generator": "tools/generate-schema.py",
-  "sourceDigest": "2a833a13c026753c49ef07801198cc745d1d9176bbeb894ad93342af163d3ebd",
+  "sourceDigest": "12354f4db2ef4f6ad0827719cd17562494a2c7c00a5bc5b0a28c6409b1b796ad",
   "categories": [
     "Actuator",
     "Actuator/Articulated",
@@ -17494,7 +17494,7 @@
         },
         {
           "path": [
-            "vBASE"
+            "vBase"
           ],
           "type": "array",
           "declaredIn": "w_JSONCmd",
@@ -17530,7 +17530,7 @@
         },
         {
           "path": [
-            "vBASE"
+            "vBase"
           ],
           "targetClass": "Base",
           "targetKind": "module",
@@ -23991,7 +23991,7 @@
         },
         {
           "path": [
-            "vBASE"
+            "vBase"
           ],
           "type": "array",
           "declaredIn": "w_Console",
@@ -24005,7 +24005,7 @@
       "dependencies": [
         {
           "path": [
-            "vBASE"
+            "vBase"
           ],
           "targetClass": "Base",
           "targetKind": "module",

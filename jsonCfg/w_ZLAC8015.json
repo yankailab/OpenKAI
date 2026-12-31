@@ -11,7 +11,7 @@
 		"thread": {
 			"fps": 30
 		},
-		"vBASE": [
+		"vBase": [
 			"zlac8015_LF",
 			"zlac8015_LB",
 			"zlac8015_RF",

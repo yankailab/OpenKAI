@@ -22,7 +22,7 @@ Keep application commands out of the stream transport. Add UI controls that call
 `wsSendCmd({ cmd: 'test', module: 'tester', v: 0 })` and handle their replies in
 `handleCmd(jCmd)`. This preserves `w_JSONCmd`'s `JSON + EOJ` request scheme.
 The command server and stream wiring are included in `jsonCfg/WebViewer3D.json`;
-the grid instance must appear in the command module's `vBASE` list.
+the grid instance must appear in the command module's `vBase` list.
 
 Use `"class": "w_SelectableOctGridPCL"` for grids displayed by this viewer.
 This optional editor derives directly from `w_ModuleBase`, links a backend through
@@ -86,7 +86,7 @@ do not change the configured `nMaxLevel` or saved JSON.
 
 The **Transform** panel targets a `w_TransformRigid` instance by its backend name;
 the default `scepterTransform` matches `samples/APRoverLiDAR/APRoverLiDAR.json`.
-The target must be listed in the command module's `vBASE`, as it is in that sample.
+The target must be listed in the command module's `vBase`, as it is in that sample.
 Connecting the command socket or changing the target loads its local translation
 and roll/pitch/yaw. Translation is in metres and rotation is displayed in degrees;
 commands send angles in radians. **Load** reloads the current backend values.

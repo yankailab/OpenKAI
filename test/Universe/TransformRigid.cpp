@@ -396,13 +396,13 @@ namespace
 		cfg.setJson({
 		    {"aChild", {{"class", "w_TransformRigid"}, {"vT", {1, 0, 0}}}},
 		    {"zParent",
-		              {{"class", "w_TransformRigid"},
-		               {"vT", {10, 0, 0}},
-		               {"vR", {0, 0, std::sqrt(0.5), std::sqrt(0.5)}}}},
+		        {{"class", "w_TransformRigid"},
+		         {"vT", {10, 0, 0}},
+		         {"vR", {0, 0, std::sqrt(0.5), std::sqrt(0.5)}}}},
 		    {"bLeaf",
-		              {{"class", "w_TransformRigid"},
-		               {"vT", {0, 2, 0}},
-		               {"w_TransformRigidParent", "aChild"}}}
+		        {{"class", "w_TransformRigid"},
+		         {"vT", {0, 2, 0}},
+		         {"w_TransformRigidParent", "aChild"}}}
 		});
 		json &config = *cfg.getJson();
 		if (childrenFirst)
@@ -519,16 +519,16 @@ namespace
 		cfg.setJson({
 		    {"parent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}}}},
 		    {"mount",
-		              {{"class", "w_TransformRigid"},
-		               {"vT", {0, 2, 0}},
-		               {"w_TransformRigidParent", "parent"}}},
+		        {{"class", "w_TransformRigid"},
+		         {"vT", {0, 2, 0}},
+		         {"w_TransformRigidParent", "parent"}}},
 		    {"in", {{"class", "d_PCLFrame"}}},
 		    {"out", {{"class", "d_PCLFrame"}}},
 		    {"merge",
-		              {{"class", "w_PCMerge"},
-		               {"w_TransformRigid", "mount"},
-		               {"d_PCLFrameVectorIn", {"in"}},
-		               {"d_PCLFrameOut", "out"}}}
+		        {{"class", "w_PCMerge"},
+		         {"w_TransformRigid", "mount"},
+		         {"d_PCLFrameVectorIn", {"in"}},
+		         {"d_PCLFrameOut", "out"}}}
 		});
 		json &config = *cfg.getJson();
 		InstanceMgr instances;

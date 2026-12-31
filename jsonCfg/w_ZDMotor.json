@@ -11,7 +11,7 @@
 		"thread": {
 			"fps": 30
 		},
-		"vBASE": [
+		"vBase": [
 			"ZDmotor_LF",
 			"ZDmotor_LB",
 			"ZDmotor_RF",

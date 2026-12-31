@@ -11,7 +11,7 @@
 		"thread": {
 			"fps": 30
 		},
-		"vBASE": [
+		"vBase": [
 			"cam",
 			"YOLO26detectONNX"
 		]

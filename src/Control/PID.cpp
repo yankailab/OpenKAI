@@ -1,4 +1,4 @@
-// PIDctrl.cpp
+// PID.cpp
 // Created on: May 18, 2018
 // Author: yankai
 

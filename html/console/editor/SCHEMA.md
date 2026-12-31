@@ -113,7 +113,7 @@ Absence of a default does not mean a field is required. Avoid filling every unkn
 
 A dependency means the owning instance looks up a module or DataObject by name. It is stored as the ordinary instance-name string in the exported config. The graph draws an arrow from the provider to the dependent instance that retains its pointer (provider port to dependency socket). Compatible providers include `targetClass` and derived classes according to the catalog's inheritance tree. `targetKind` records which runtime lookup is used: `module` for `findModule`, `dataObject` for `findDataObject`. Providers must also select the correct factory through their `type` setting (omitted means `module`). A generic `Base` module dependency cannot use a DataObject, even though both share that C++ base. Older catalogs without kind metadata retain class-only compatibility.
 
-`multiple: true` means the value at `path` is an array of instance-name strings, such as `w_Console.vBASE`. A path containing a wildcard represents repeated fields; `multiple` still describes **each terminal value**, not the container:
+`multiple: true` means the value at `path` is an array of instance-name strings, such as `w_Console.vBase`. A path containing a wildcard represents repeated fields; `multiple` still describes **each terminal value**, not the container:
 
 ```json
 {

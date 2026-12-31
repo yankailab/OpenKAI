@@ -1,4 +1,4 @@
-// RGBbase.h
+// w_RGBBase.h
 // Created on: Aug 22, 2015
 // Author: yankai
 

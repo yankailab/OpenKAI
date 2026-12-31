@@ -11,7 +11,7 @@
 		"thread": {
 			"fps": 30
 		},
-		"vBASE": [
+		"vBase": [
 			"XD"
 		]
 	},
@@ -23,7 +23,7 @@
 		},
 		"bFullScreen": false,
 		"d_RGBFrameIn": "XDRGB",
-		"/vBASE": [
+		"/vBase": [
 			"XD",
 			"d2g"
 		]

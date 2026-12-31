@@ -63,7 +63,7 @@ The viewer reads an independent submap DataObject:
 `w_WebGLIM` is built when `WITH_SLAM`, `USE_GLIM` and `WITH_UNIVERSE` are enabled.
 It shares the HTTP server and camera configuration with other viewers and owns
 its submap protocol. It reads `d_PCLMapIn` rather than the flat `d_PCLFrameOut` output or
-point/line geometry streams. Add the GLIM module name to `w_JSONCmd.vBASE` and
+point/line geometry streams. Add the GLIM module name to `w_JSONCmd.vBase` and
 enter that same module name in the viewer's command panel.
 
 For another sensor, connect its camera `d_PCLFrameOut` or LiDAR `d_PCLStreamOut` to a

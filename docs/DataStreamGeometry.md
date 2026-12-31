@@ -159,7 +159,7 @@ Both web and ImGui geometry viewers retain `vGeometry`. Each entry names `d_PCLF
 Replace detection canvas storage with a `d_BBoxStream` DataObject and remove its
 worker-thread and drawing settings. Detectors and trackers resolve the stream
 named by `d_BBoxStreamOut`; `w_APMavFollow` and `w_APMavLand` resolve detections
-through `d_BBoxStreamIn`. DataObjects do not belong in a console's `vBASE` module
+through `d_BBoxStreamIn`. DataObjects do not belong in a console's `vBase` module
 list. Each detector or tracker appends timestamped elements; existing history is
 retained until the configured `nBuf` capacity evicts older elements.
 

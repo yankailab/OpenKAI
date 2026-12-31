@@ -11,7 +11,7 @@
 	"OpenKAI": {
 		"class": "w_Console",
 		"bON": true,
-		"vBASE": [
+		"vBase": [
 			"xArm"
 		]
 	},

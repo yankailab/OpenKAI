@@ -215,7 +215,7 @@ def main():
         command_port = HELPERS.free_port()
     config["scepterViewer"].update(host="127.0.0.1", port=port)
     config["wsServer"].update(host="127.0.0.1", port=command_port)
-    config["jsonCmd"]["vBASE"] = ["scepter"]
+    config["jsonCmd"]["vBase"] = ["scepter"]
     with tempfile.TemporaryDirectory(prefix="openkai-scepter-live-") as temp:
         launch = Path(temp) / "Scepter.json"
         launch.write_text(json.dumps(config, indent=2))

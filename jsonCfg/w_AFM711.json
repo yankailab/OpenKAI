@@ -87,7 +87,7 @@
 		"d_BytePacketStreamOut": "ws_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
-		"vBASE": [
+		"vBase": [
 			"radar"
 		]
 	},

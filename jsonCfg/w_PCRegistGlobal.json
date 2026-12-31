@@ -11,7 +11,7 @@
 	"OK_Console": {
 		"class": "w_Console",
 		"bON": true,
-		"vBASE": [
+		"vBase": [
 			"camera",
 			"pcf",
 			"pcDS",

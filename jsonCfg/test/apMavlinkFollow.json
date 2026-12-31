@@ -11,7 +11,7 @@
 		"thread": {
 			"fps": 10
 		},
-		"vBASE": [
+		"vBase": [
 			"/udpAP",
 			"/serialAP",
 			"/mavAP",
@@ -30,7 +30,7 @@
 		},
 		"d_RGBFrameIn": "camRGB",
 		"d_BBoxStreamIn": "detections",
-		"/vBASE": [
+		"/vBase": [
 			"cam",
 			"/arUco",
 			"/YOLO",

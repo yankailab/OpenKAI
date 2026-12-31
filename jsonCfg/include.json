@@ -14,7 +14,7 @@
 		"thread": {
 			"fps": 10
 		},
-		"vBASE": [
+		"vBase": [
 			"cam"
 		]
 	},

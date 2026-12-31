@@ -11,7 +11,7 @@
 		"thread": {
 			"fps": 10
 		},
-		"vBASE": [
+		"vBase": [
 			"Orbbec"
 		]
 	},
@@ -47,7 +47,7 @@
 		"d_BytePacketStreamOut": "wsServer_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
-		"vBASE": [
+		"vBase": [
 			"Orbbec"
 		]
 	},

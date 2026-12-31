@@ -11,7 +11,7 @@
 		"thread": {
 			"fps": 10
 		},
-		"vBASE": [
+		"vBase": [
 			"tcpNtrip",
 			"RTCMcast",
 			"udpRTCMsvr",

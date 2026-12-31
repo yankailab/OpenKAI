@@ -11,7 +11,7 @@
 		"thread": {
 			"fps": 10
 		},
-		"vBASE": [
+		"vBase": [
 			"serial",
 			"DDSM"
 		]
@@ -121,7 +121,7 @@
 		"d_BytePacketStreamOut": "ws_tx",
 		"msgFinishSend": "",
 		"msgFinishRecv": "EOJ",
-		"vBASE": [
+		"vBase": [
 			"DDSM"
 		]
 	},

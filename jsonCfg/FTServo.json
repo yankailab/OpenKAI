@@ -9,7 +9,7 @@
 		"class": "w_Console",
 		"bON": true,
 		"thread": { "fps": 10 },
-		"vBASE": [ "FTservo" ]
+		"vBase": [ "FTservo" ]
 	},
 	"FTservo": {
 		"class": "w_FTServo",

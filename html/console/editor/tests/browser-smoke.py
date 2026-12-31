@@ -397,13 +397,13 @@ def run_ui(browser, editor):
     browser.evaluate(r"""(() => {
         smokeChange('#class-search', 'w_Console', 'input');
         document.querySelector('[aria-label="Add w_Console"]').click();
-        smokeChange('[aria-label="Provider for vBASE"]', '/camera');
-        document.querySelector('[aria-label="Add connection for vBASE"]').click();
-        smokeChange('[aria-label="Provider for vBASE"]', '/crop');
-        document.querySelector('[aria-label="Add connection for vBASE"]').click();
-        smokeAssert(JSON.stringify(OpenKAIEditor.model.getValue('/console',['vBASE'])) === '["camera","crop"]', 'List dependency must append providers');
+        smokeChange('[aria-label="Provider for vBase"]', '/camera');
+        document.querySelector('[aria-label="Add connection for vBase"]').click();
+        smokeChange('[aria-label="Provider for vBase"]', '/crop');
+        document.querySelector('[aria-label="Add connection for vBase"]').click();
+        smokeAssert(JSON.stringify(OpenKAIEditor.model.getValue('/console',['vBase'])) === '["camera","crop"]', 'List dependency must append providers');
         document.querySelector('[aria-label="Disconnect camera"]').click();
-        smokeAssert(JSON.stringify(OpenKAIEditor.model.getValue('/console',['vBASE'])) === '["crop"]', 'Disconnect must remove exactly one list reference');
+        smokeAssert(JSON.stringify(OpenKAIEditor.model.getValue('/console',['vBase'])) === '["crop"]', 'Disconnect must remove exactly one list reference');
         smokeChange('#class-search', '', 'input');
     })()""")
     checks.append("multiple dependency append and single-reference removal")

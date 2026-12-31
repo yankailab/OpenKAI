@@ -145,7 +145,7 @@ def main():
         command_port = LIVE.HELPERS.free_port()
     config["viewer"].update(host="127.0.0.1", port=port)
     config["wsServer"].update(host="127.0.0.1", port=command_port)
-    config["jsonCmd"]["vBASE"] = ["scepter", "scepterTransform", "octGrid", "viewer"]
+    config["jsonCmd"]["vBase"] = ["scepter", "scepterTransform", "octGrid", "viewer"]
     with tempfile.TemporaryDirectory(prefix="openkai-grid-live-") as temp:
         launch = Path(temp) / "SelectableGrid.json"
         launch.write_text(json.dumps(config, indent=2))

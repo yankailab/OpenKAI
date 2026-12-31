@@ -1,4 +1,4 @@
-// PIDctrl.h
+// PID.h
 // Created on: May 18, 2018
 // Author: yankai
 

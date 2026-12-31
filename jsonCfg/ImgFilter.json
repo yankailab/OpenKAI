@@ -11,7 +11,7 @@
 		"thread": {
 			"fps": 10
 		},
-		"vBASE": [
+		"vBase": [
 			"cam"
 		]
 	},
@@ -22,7 +22,7 @@
 			"fps": 30
 		},
 		"d_RGBFrameIn": "camRGB",
-		"/vBASE": [
+		"/vBase": [
 			"cam",
 			"/RSdepth",
 			"/d2g",

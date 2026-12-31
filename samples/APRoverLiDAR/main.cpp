@@ -96,7 +96,7 @@ int main(int argc, char *argv[])
 		sleep(1);
 	}
 
-exit:
+	exit:
 	// Queue neutral drive and cutter-off while the MAVLink/IO workers are still alive.
 	if (pAPL)
 	{

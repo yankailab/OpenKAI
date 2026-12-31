@@ -39,6 +39,17 @@ For optional features, add package groups to the install command, for example
 sudo and `--help` to see all groups. Select the corresponding
 [build options](./docs/1-setup.md#build-options) separately in CMake.
 
+## Updating clients and launch files
+
+Rebuild C++ clients and plugins with the matching headers and library. Use the
+[ver.2 class names](./docs/OpenKAI_CPP_Coding_Standard.md#class-names) in source
+code and launch files. Update configuration keys in included files and command
+payloads too. Keep instance names and link values unchanged.
+
+In [the Orbbec example](./jsonCfg/GLIM_orbbec.json), `w_Orbbec` writes to two
+`d_RGBFrame` instances. The `d_RGBFrameOut` key points to `OrbbecRGB` and
+`d_RGBFrameDepthOut` points to `OrbbecDepth`.
+
 ## Interfaces
 * UART
 * USB

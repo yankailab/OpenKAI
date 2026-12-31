@@ -219,7 +219,7 @@ def main():
     config["viewer"].update(host="127.0.0.1", port=port, vGeometry=[],
                             webRoot=str(ROOT / "html/viewer/w_SelectableOctGrid"))
     config["wsServer"].update(host="127.0.0.1", port=command_port)
-    config["jsonCmd"]["vBASE"] = ["octGrid", "scepterTransform", "viewer"]
+    config["jsonCmd"]["vBase"] = ["octGrid", "scepterTransform", "viewer"]
     updated = dict(vPorigin=[-1.25, 2.5, 4], vRootCellSize=[4, 6, 8],
                    dTexpireCell=18446744073709551615, dTexpirePCL=9007199254740993,
                    nMaxCells=321, nMaxLevel=3, nPminBuild=7, nWfilMed=5, nWfilAvr=7)

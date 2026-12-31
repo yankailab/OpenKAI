@@ -302,7 +302,7 @@ class StreamReferenceSchemaTest(unittest.TestCase):
             for dependency in record["dependencies"]:
                 with self.subTest(class_name=record["name"], path=dependency["path"]):
                     self.assertIn(dependency["targetKind"], ("module", "dataObject"))
-        self.assertEqual(self.dependencies("w_Console")[("vBASE",)]["targetKind"], "module")
+        self.assertEqual(self.dependencies("w_Console")[("vBase",)]["targetKind"], "module")
         for name, path in (("w_Camera", ("d_RGBFrameOut",)), ("w_GLIM", ("d_PCLMapOut",)),
                            ("w_PCMerge", ("d_PCLFrameVectorIn",)), ("w_WebGeometry", ("vGeometry", "*", "d_PCLFrameIn"))):
             self.assertEqual(self.dependencies(name)[path]["targetKind"], "dataObject")

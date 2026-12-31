@@ -1,4 +1,4 @@
-// _Gstreamer.cpp
+// w_GStreamer.cpp
 // Created on: Dec 21, 2017
 // Author: yankai
 

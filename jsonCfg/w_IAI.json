@@ -12,7 +12,7 @@
 		"thread": {
 			"fps": 10
 		},
-		"vBASE": [
+		"vBase": [
 			"modbus",
 			"IAI"
 		]

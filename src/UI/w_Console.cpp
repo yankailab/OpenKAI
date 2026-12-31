@@ -49,7 +49,7 @@ namespace kai
 		const json &config = *m_pJ;
 
 		vector<string> vB;
-		jKv(config, "vBASE", vB);
+		jKv(config, "vBase", vB);
 		m_vpB.clear();
 		for (string n : vB)
 		{
