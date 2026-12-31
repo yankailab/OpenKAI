@@ -1,4 +1,5 @@
 #include "../../src/Universe/Grid/w_OctreeGridBase.h"
+
 #include <cassert>
 #include <limits>
 
@@ -7,32 +8,45 @@
 namespace
 {
     using namespace kai;
+
 // A grid with no PCL dependency, occupancy counts, colors or timestamps.
-class w_ScalarGrid : public w_OctreeGridBase
-{
-public:
-    using w_OctreeGridBase::visitCells;
-    OCTGRID_CELL<double> m_root;
-    ~w_ScalarGrid() override { m_root.release(); }
-
-    OCTGRID_CELL<double> *addCell(const Vector3f &position, int depth = -1)
+    class w_ScalarGrid : public w_OctreeGridBase
     {
-        return visitCells(&m_root, position, depth, true, [](OCTGRID_CELL<double> *) { return true; });
-    }
-};
+    public:
+        using w_OctreeGridBase::visitCells;
+        OCTGRID_CELL<double> m_root;
 
-UUID128 pathID(const vector<unsigned> &path)
-{
-    UUID128 id(path.size());
-    for (size_t level = 0; level < path.size(); ++level)
-        for (unsigned bit = 0; bit < 3; ++bit)
-            if (path[level] & (1u << bit))
+        ~w_ScalarGrid() override
+        {
+            m_root.release();
+        }
+
+        OCTGRID_CELL<double> *addCell(const Vector3f &position, int depth = -1)
+        {
+            return visitCells(&m_root, position, depth, true,
+                              [](OCTGRID_CELL<double> *)
+                              {
+                                  return true;
+                              });
+        }
+    };
+
+    UUID128 pathID(const vector<unsigned> &path)
+    {
+        UUID128 id(path.size());
+        for (size_t level = 0; level < path.size(); ++level)
+        {
+            for (unsigned bit = 0; bit < 3; ++bit)
             {
-                const unsigned offset = 123 - 3 * level + bit;
-                id.m_uint64[offset / 64] |= uint64_t(1) << (offset % 64);
+                if (path[level] & (1u << bit))
+                {
+                    const unsigned offset = 123 - 3 * level + bit;
+                    id.m_uint64[offset / 64] |= uint64_t(1) << (offset % 64);
+                }
             }
-    return id;
-}
+        }
+        return id;
+    }
 }
 
 void testOctreeGridBase()
@@ -54,22 +68,30 @@ void testOctreeGridBase()
     const double sample = 2.5;
     unsigned visits = 0;
     auto *visited = grid.visitCells(&grid.m_root, Vector3f(4, 4, 4), 2, true,
-        [&](OCTGRID_CELL<double> *cell)
-        {
-            *cell->addT() += sample;
-            ++visits;
-            return true;
-        });
+                                    [&](OCTGRID_CELL<double> *cell)
+                                    {
+                                        *cell->addT() += sample;
+                                        ++visits;
+                                        return true;
+                                    });
     assert(visited && visited->getLevel() == 2 && visits == 3);
     assert(grid.getCell(&grid.m_root, pathID({7, 7})) == visited);
     assert(*grid.m_root.getT() == sample && *grid.m_root.getChild(7)->getT() == sample);
     visits = 0;
     assert(!grid.visitCells(&grid.m_root, Vector3f(-4, -4, -4), 3, true,
-        [&](OCTGRID_CELL<double> *cell) { ++visits; return cell->getLevel() < 1; }));
+                            [&](OCTGRID_CELL<double> *cell)
+                            {
+                                ++visits;
+                                return cell->getLevel() < 1;
+                            }));
     assert(visits == 2 && grid.m_root.getChild(0) && !grid.m_root.getChild(0)->getChild(0));
     assert(grid.getCell(&grid.m_root, UUID128(1)) == grid.m_root.getChild(0));
     assert(!grid.visitCells(&grid.m_root, Vector3f(6, 0, 0), 3, true,
-        [&](OCTGRID_CELL<double> *) { ++visits; return true; }));
+                            [&](OCTGRID_CELL<double> *)
+                            {
+                                ++visits;
+                                return true;
+                            }));
     assert(visits == 2); // An invalid point must never invoke the visitor.
     grid.m_root.release();
 

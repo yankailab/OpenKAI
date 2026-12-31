@@ -3,6 +3,7 @@
 
 #include "w_ProtocolBase.h"
 #include "../UI/w_Console.h"
+
 #include <openssl/md5.h>
 
 namespace kai
@@ -34,6 +35,7 @@ namespace kai
 
 	private:
 		void updateW(void);
+
 		static void *getUpdateW(void *pInstance)
 		{
 			(static_cast<w_JSONBase *>(pInstance))->updateW();
@@ -41,6 +43,7 @@ namespace kai
 		}
 
 		void updateR(void);
+
 		static void *getUpdateR(void *pInstance)
 		{
 			(static_cast<w_JSONBase *>(pInstance))->updateR();

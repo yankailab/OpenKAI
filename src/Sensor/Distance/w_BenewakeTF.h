@@ -1,9 +1,6 @@
-/*
- * w_BenewakeTF.h
- *
- *  Created on: July 24, 2021
- *      Author: yankai
- */
+// w_BenewakeTF.h
+// Created on: July 24, 2021
+// Author: yankai
 
 #ifndef OPENKAI_SENSOR_DISTANCE_W_BENEWAKE_TF_H
 #define OPENKAI_SENSOR_DISTANCE_W_BENEWAKE_TF_H
@@ -29,7 +26,9 @@ namespace kai
 			reset();
 
 			if (nB <= 0)
+			{
 				nB = 256;
+			}
 			m_pB = new uint8_t[nB];
 		}
 
@@ -59,6 +58,7 @@ namespace kai
 		bool readCMD(void);
 		void handleCMD(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_BenewakeTF *>(pInstance))->update();

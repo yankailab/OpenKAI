@@ -1,4 +1,5 @@
 #include "../../src/SLAM/w_GLIM.h"
+
 #include <glim/preprocess/callbacks.hpp>
 
 #include <cassert>
@@ -15,7 +16,12 @@ namespace
 	public:
 		using w_GLIM::updateSLAM;
 		using w_SLAMBase::readIMU;
-		void allowPointRead() { m_tPointRead = 0; }
+
+		void allowPointRead()
+		{
+			m_tPointRead = 0;
+		}
+
 		void inputs(d_PCLFrame &points, d_IMUStream &imu)
 		{
 			m_pPCLin = &points;
@@ -27,9 +33,21 @@ namespace
 	{
 	public:
 		using w_SLAMBase::readPointCloud;
-		void input(d_PCLFrame &points) { m_pPCLin = &points; }
-		void allowPointRead() { m_tPointRead = 0; }
-		void scanDuration(uint64_t duration) { m_scanDurationMs = duration; }
+
+		void input(d_PCLFrame &points)
+		{
+			m_pPCLin = &points;
+		}
+
+		void allowPointRead()
+		{
+			m_tPointRead = 0;
+		}
+
+		void scanDuration(uint64_t duration)
+		{
+			m_scanDurationMs = duration;
+		}
 	};
 
 	void pointWindowTest()
@@ -39,7 +57,8 @@ namespace
 		w_PointHarness reader;
 		reader.input(stream);
 		reader.scanDuration(100);
-		auto point = [](uint64_t stamp) {
+		auto point = [](uint64_t stamp)
+		{
 			GEOMETRY_POINT value;
 			value.m_vP = Vector3f(1, 2, 3);
 			value.m_tStamp = stamp;
@@ -56,7 +75,7 @@ namespace
 
 		// The ring still retains the first batch, but each capture is consumed once.
 		stream.add({point(begin + 60 * kNsPerMs), point(begin + 110 * kNsPerMs),
-			point(begin + 120 * kNsPerMs)}, 2000);
+		            point(begin + 120 * kNsPerMs)}, 2000);
 		assert(!reader.readPointCloud(points, stamp)); // consumer scan cadence
 		reader.allowPointRead();
 		assert(reader.readPointCloud(points, stamp));
@@ -65,7 +84,9 @@ namespace
 		// A slow consumer takes the latest retained scan window, in timestamp order.
 		vector<GEOMETRY_POINT> batch;
 		for (uint64_t offset = 200; offset < 400; offset += 10)
+		{
 			batch.push_back(point(begin + offset * kNsPerMs));
+		}
 		stream.add(batch, 3000);
 		reader.allowPointRead();
 		assert(reader.readPointCloud(points, stamp));
@@ -83,8 +104,14 @@ namespace
 		stream.add({point(kNsPerSec), point(kNsPerSec + 10 * kNsPerMs)}, 5000);
 		reader.allowPointRead();
 		bool rejected = false;
-		try { reader.readPointCloud(points, stamp); }
-		catch (const std::runtime_error &) { rejected = true; }
+		try
+		{
+			reader.readPointCloud(points, stamp);
+		}
+		catch (const std::runtime_error &)
+		{
+			rejected = true;
+		}
 		assert(rejected);
 		reader.reset();
 		assert(reader.readPointCloud(points, stamp));
@@ -104,7 +131,8 @@ namespace
 		frame[0].m_vP = frame[1].m_vP = Vector3f(1, 2, 3);
 		vector<GEOMETRY_POINT> output;
 		uint64_t stamp = 0;
-		for (uint64_t capture = kNsPerSec; capture < kNsPerSec + 100 * kNsPerMs; capture += 33 * kNsPerMs)
+		for (uint64_t capture = kNsPerSec; capture < kNsPerSec + 100 * kNsPerMs;
+		     capture += 33 * kNsPerMs)
 		{
 			frame[0].m_tStamp = frame[1].m_tStamp = capture;
 			stream.set(frame, capture + 10 * kNsPerSec);
@@ -153,10 +181,20 @@ int main(int argc, char **argv)
 	cameraFrameTest();
 	const bool globalShutter = string(argv[2]) == "global";
 	JsonCfg config;
-	config.setJson({{"GLIM", {{"class", "w_GLIM"}, {"configPath", argv[1]},
-		{"thread", {{"fps", 0}}}, {"bAutoStart", false}, {"bMapping", false}, {"scanDurationMs", 100},
-		{"parameters", {{"preprocess", {{"distanceNear", .5}, {"distanceFar", 100},
-			{"voxelResolution", .02}, {"targetPoints", 1000}, {"threads", 1}}}}}}}});
+	config.setJson({{"GLIM",
+	                 {{"class", "w_GLIM"},
+	                  {"configPath", argv[1]},
+	                  {"thread", {{"fps", 0}}},
+	                  {"bAutoStart", false},
+	                  {"bMapping", false},
+	                  {"scanDurationMs", 100},
+	                  {"parameters",
+	                   {{"preprocess",
+	                     {{"distanceNear", .5},
+	                      {"distanceFar", 100},
+	                      {"voxelResolution", .02},
+	                      {"targetPoints", 1000},
+	                      {"threads", 1}}}}}}}});
 	d_PCLFrame points;
 	assert(points.clear(1024));
 	d_IMUStream imu;
@@ -170,13 +208,18 @@ int main(int argc, char **argv)
 	glim::RawPoints::ConstPtr raw;
 	int arrivals = 0;
 	const int rawCallback = glim::PreprocessCallbacks::on_raw_points_received.add(
-		[&](const glim::RawPoints::ConstPtr &value) { raw = value; ++arrivals; });
+	    [&](const glim::RawPoints::ConstPtr &value)
+	    {
+		    raw = value;
+		    ++arrivals;
+	    });
 	double filteredEnd = -1;
 	const int filteredCallback = glim::PreprocessCallbacks::on_filtering_finished.add(
-		[&](gtsam_points::PointCloudCPU::Ptr &value) {
-			assert(value->size() >= 100);
-			filteredEnd = value->times[value->size() - 1];
-		});
+	    [&](gtsam_points::PointCloudCPU::Ptr &value)
+	    {
+		    assert(value->size() >= 100);
+		    filteredEnd = value->times[value->size() - 1];
+	    });
 
 	// An epoch-sized stamp catches precision loss from subtracting floating
 	// point seconds instead of the original integer nanoseconds.
@@ -184,7 +227,9 @@ int main(int argc, char **argv)
 	const uint64_t end = begin + 399 * 250000;
 	points.add(cloud(begin), begin);
 	for (uint64_t t = begin - 20000000; t <= begin + 50000000; t += 5000000)
+	{
 		sample(imu, t);
+	}
 	slam.updateSLAM();
 	assert(arrivals == (globalShutter ? 1 : 0));
 	if (!globalShutter)
@@ -213,7 +258,9 @@ int main(int argc, char **argv)
 	// rolling-scan offsets even when it precedes the publication by a large amount.
 	points.add(cloud(begin + kNsPerSec), begin + 30 * kNsPerSec);
 	for (uint64_t t = end + 1; t <= begin + kNsPerSec + 110 * kNsPerMs; t += 5 * kNsPerMs)
+	{
 		sample(imu, t);
+	}
 	// The old cloud remains in the ring during packet streaming. None of those
 	// captures may be inserted again into the estimator.
 	slam.allowPointRead();
@@ -227,19 +274,21 @@ int main(int argc, char **argv)
 	// A reboot restarts the sensor clock. Flushing both producer histories
 	// lets a newly started SLAM session consume the new epoch immediately.
 	imu.clear();
-	std::deque<d_IMUStream::IMU_DATA> remainingGyro, remainingAcc;
+	std::deque<d_IMUStream::IMU_DATA> remainingGyro;
+	std::deque<d_IMUStream::IMU_DATA> remainingAcc;
 	imu.get(remainingGyro, remainingAcc);
 	assert(remainingGyro.empty() && remainingAcc.empty());
 	const uint64_t rebootStamp = 10 * kNsPerSec;
 	sample(imu, rebootStamp);
 	sample(imu, rebootStamp + 5000000);
 	assert(slam.startTracking());
-	Vector3d acc, gyro;
+	Vector3d acc;
+	Vector3d gyro;
 	uint64_t stamp = 0;
 	assert(slam.readIMU(acc, gyro, stamp) && stamp == rebootStamp);
 	assert(slam.readIMU(acc, gyro, stamp) && stamp == rebootStamp + 5000000);
 	assert(!slam.readIMU(acc, gyro, stamp));
 	slam.stopTracking();
 	std::cout << "GLIM " << (globalShutter ? "global-shutter" : "rolling-scan")
-		<< " timing, IMU coverage, and clock restart passed\n";
+	          << " timing, IMU coverage, and clock restart passed\n";
 }

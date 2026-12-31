@@ -1,9 +1,6 @@
-/*
- * w_LCAlign.cpp
- *
- *  Created on: Mar 6, 2026
- *      Author: yankai
- */
+// w_LCAlign.cpp
+// Created on: Mar 6, 2026
+// Author: yankai
 
 #include "w_LCAlign.h"
 #include "../Universe/Geometry/PointCloud/w_PCLFile.h"
@@ -52,7 +49,8 @@ namespace kai
 
 		string tfName;
 		jKv(*m_pJ, "w_TransformRigid", tfName);
-		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf =
+		    dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
 
 		const json &j = *m_pJ;
@@ -135,7 +133,7 @@ namespace kai
 		Mat mIn;
 		m_pRGBin->get(mIn);
 		IF_(mIn.empty());
-		IF_(mIn.channels() != 3)
+		IF_(mIn.channels() != 3);
 
 		m_vCsize = Vector2i(mIn.cols, mIn.rows);
 		vector<GEOMETRY_POINT> input;
@@ -218,7 +216,7 @@ namespace kai
 		// Rotation matrix (row-major)
 		m_mRot = (Mat_<float>(3, 3) << m_aCr[0], m_aCr[1], m_aCr[2],
 				  m_aCr[3], m_aCr[4], m_aCr[5],
-				  m_aCr[6], m_aCr[7], m_aCr[8]);
+		          m_aCr[6], m_aCr[7], m_aCr[8]);
 
 		// Convert rotation matrix to Rodrigues vector
 		Rodrigues(m_mRot, m_mvR);

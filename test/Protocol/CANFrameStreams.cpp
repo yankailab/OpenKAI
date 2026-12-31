@@ -2,6 +2,7 @@
 
 #include "../../src/Protocol/w_SocketCAN.h"
 #include "../../src/Protocol/w_USRCANET.h"
+
 #include <atomic>
 #include <cassert>
 #include <cerrno>
@@ -117,7 +118,8 @@ namespace
 			m_pBpStreamout = pStreamout;
 		}
 
-		void attachStreams(d_CANFrameStream &in, d_CANFrameStream &out, d_BytePacketStream &bytesIn, d_BytePacketStream &bytesOut)
+		void attachStreams(d_CANFrameStream &in, d_CANFrameStream &out, d_BytePacketStream &bytesIn,
+		                   d_BytePacketStream &bytesOut)
 		{
 			setStreams(&in, &out);
 			setBytes(&bytesIn, &bytesOut);
@@ -133,7 +135,8 @@ namespace
 			m_bOpened = true;
 		}
 
-		void attachStreams(d_CANFrameStream &in, d_CANFrameStream &out, d_BytePacketStream &bytesIn, d_BytePacketStream &bytesOut)
+		void attachStreams(d_CANFrameStream &in, d_CANFrameStream &out, d_BytePacketStream &bytesIn,
+		                   d_BytePacketStream &bytesOut)
 		{
 			setStreams(&in, &out);
 		}
@@ -162,7 +165,8 @@ namespace
 		assert((*cfg.getJson())["codec"]["threadR"]["fps"] == 500);
 	}
 
-	CAN_FRAME frame(uint32_t id, uint8_t length, uint64_t tStamp, bool bExtended = false, bool bRTR = false)
+	CAN_FRAME frame(uint32_t id, uint8_t length, uint64_t tStamp, bool bExtended = false,
+	                bool bRTR = false)
 	{
 		CAN_FRAME result;
 		result.m_id = id;
@@ -215,7 +219,8 @@ namespace
 		bytesOut.get(packets);
 		assert(packets.size() == expected.size());
 		assert(packets[0].m_vB == vector<uint8_t>({2, 0, 0, 1, 0x23, 10, 11, 0, 0, 0, 0, 0, 0}));
-		assert(packets[1].m_vB == vector<uint8_t>({0x88, 0, 0x1a, 0xbc, 0xde, 10, 11, 12, 13, 14, 15, 16, 17}));
+		assert(packets[1].m_vB ==
+		       vector<uint8_t>({0x88, 0, 0x1a, 0xbc, 0xde, 10, 11, 12, 13, 14, 15, 16, 17}));
 		assert(packets[2].m_vB == vector<uint8_t>({0x40, 0, 0, 4, 0x56, 0, 0, 0, 0, 0, 0, 0, 0}));
 
 		const vector<uint8_t> &first = packets[0].m_vB;
@@ -261,7 +266,8 @@ namespace
 		assert(!codec.sendFrame());
 		bytesOut.get(packets);
 		assert(packets.size() == 4);
-		assert(packets.back().m_vB[0] == 1 && packets.back().m_vB[3] == 3 && packets.back().m_vB[4] == 0x21);
+		assert(packets.back().m_vB[0] == 1 && packets.back().m_vB[3] == 3 &&
+		       packets.back().m_vB[4] == 0x21);
 	}
 
 	void socketPair(int (&fd)[2])
@@ -311,7 +317,8 @@ namespace
 					assertFrame(decoded[2], frame(0x1abcde, 8, 1, true));
 
 					// Equal generations retain the new session's fragmented record.
-					bytesIn.add({{vector<uint8_t>(newRecord.begin() + partial, newRecord.end()), 3, generation[1]}});
+					bytesIn.add({{vector<uint8_t>(newRecord.begin() + partial, newRecord.end()), 3,
+					              generation[1]}});
 					assert(codec.readFrame());
 					assert(!codec.readFrame());
 					framesOut.get(decoded);
@@ -341,7 +348,8 @@ namespace
 		{
 			can_frame wire{};
 			assert(::read(fd[1], &wire, sizeof(wire)) == sizeof(wire));
-			const uint32_t flags = (item.m_bExtended ? CAN_EFF_FLAG : 0) | (item.m_bRTR ? CAN_RTR_FLAG : 0);
+			const uint32_t flags =
+			    (item.m_bExtended ? CAN_EFF_FLAG : 0) | (item.m_bRTR ? CAN_RTR_FLAG : 0);
 			assert(wire.can_id == (item.m_id | flags));
 			assert(wire.len == item.m_nData);
 			assert(memcmp(wire.data, item.m_pData, item.m_nData) == 0);
@@ -381,7 +389,8 @@ namespace
 		can_frame wire{};
 		assert(::read(fd[1], &wire, sizeof(wire)) == sizeof(wire));
 		assert(wire.can_id == 0x321 && wire.len == 1 && wire.data[0] == 10);
-		assert(::read(fd[1], &wire, sizeof(wire)) == -1 && (errno == EAGAIN || errno == EWOULDBLOCK));
+		assert(::read(fd[1], &wire, sizeof(wire)) == -1 &&
+		       (errno == EAGAIN || errno == EWOULDBLOCK));
 		::close(fd[1]);
 	}
 
@@ -425,7 +434,8 @@ namespace
 			assert(::read(fd[1], &wire, sizeof(wire)) == sizeof(wire));
 			assert(wire.can_id == id && wire.len == 1 && wire.data[0] == 10);
 		}
-		assert(::read(fd[1], &filler, sizeof(filler)) == -1 && (errno == EAGAIN || errno == EWOULDBLOCK));
+		assert(::read(fd[1], &filler, sizeof(filler)) == -1 &&
+		       (errno == EAGAIN || errno == EWOULDBLOCK));
 		::close(fd[1]);
 	}
 
@@ -434,10 +444,10 @@ namespace
 		JsonCfg cfg;
 		cfg.setJson({
 			{"framesIn", {{"class", "d_CANFrameStream"}}},
-			{"framesOut", {{"class", "d_CANFrameStream"}}},
-			{"bytesIn", {{"class", "d_BytePacketStream"}}},
-			{"bytesOut", {{"class", "d_BytePacketStream"}}},
-			{"codec", json::object()}
+		             {"framesOut", {{"class", "d_CANFrameStream"}}},
+		             {"bytesIn", {{"class", "d_BytePacketStream"}}},
+		             {"bytesOut", {{"class", "d_BytePacketStream"}}},
+		             {"codec", json::object()}
 		});
 		InstanceMgr instances;
 		json &config = *cfg.getJson();
@@ -446,8 +456,12 @@ namespace
 			assert(instances.addDataObject(name, &cfg, &config[name]));
 		}
 		assert(instances.initAll());
-		const json send{{"class", "w_USRCANET"}, {"d_CANFrameStreamIn", "framesIn"}, {"d_BytePacketStreamOut", "bytesOut"}};
-		const json receive{{"class", "w_USRCANET"}, {"d_CANFrameStreamOut", "framesOut"}, {"d_BytePacketStreamIn", "bytesIn"}};
+		const json send{{"class", "w_USRCANET"},
+		                {"d_CANFrameStreamIn", "framesIn"},
+		                {"d_BytePacketStreamOut", "bytesOut"}};
+		const json receive{{"class", "w_USRCANET"},
+		                   {"d_CANFrameStreamOut", "framesOut"},
+		                   {"d_BytePacketStreamIn", "bytesIn"}};
 		for (const json &links : {send, receive})
 		{
 			config["codec"] = links;

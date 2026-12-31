@@ -1,9 +1,6 @@
-/*
- * w_PCRemove.h
- *
- *  Created on: Sept 3, 2020
- *      Author: yankai
- */
+// w_PCRemove.h
+// Created on: Sept 3, 2020
+// Author: yankai
 
 #ifndef OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_REMOVE_H
 #define OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_REMOVE_H
@@ -28,6 +25,7 @@ namespace kai
 	private:
 		virtual void update(void) override;
 		void updateFilter(void);
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_PCRemove *>(pInstance))->update();

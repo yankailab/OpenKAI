@@ -89,7 +89,8 @@ namespace kai
         size_t nSrc = fread(pSrc, 1, kClSourceBytes, fp);
         fclose(fp);
 
-        m_clProgram = clCreateProgramWithSource(m_clContext, 1, const_cast<const char **>(&pSrc), static_cast<const size_t *>(&nSrc), &r);
+        m_clProgram = clCreateProgramWithSource(m_clContext, 1, const_cast<const char **>(&pSrc),
+                                                static_cast<const size_t *>(&nSrc), &r);
         free(pSrc);
         IF_F(r != CL_SUCCESS);
 
@@ -183,23 +184,29 @@ namespace kai
                     LOG_I(str);
                 }
 
-                clGetDeviceInfo(device, CL_DEVICE_MAX_COMPUTE_UNITS, sizeof(cl_uint), &value, nullptr);
+                clGetDeviceInfo(device, CL_DEVICE_MAX_COMPUTE_UNITS, sizeof(cl_uint), &value,
+                                nullptr);
                 sprintf(str, "	device max compute units : %d\n", value);
                 LOG_I(str);
 
-                clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_ITEM_SIZES, sizeof(size_t) * 3, sizes, nullptr);
-                sprintf(str, "	device max work item sizes : [%d][%d][%d]\n", sizes[0], sizes[1], sizes[2]);
+                clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_ITEM_SIZES, sizeof(size_t) * 3, sizes,
+                                nullptr);
+                sprintf(str, "	device max work item sizes : [%d][%d][%d]\n", sizes[0], sizes[1],
+                        sizes[2]);
                 LOG_I(str);
 
-                clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_GROUP_SIZE, sizeof(cl_uint), &value, nullptr);
+                clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_GROUP_SIZE, sizeof(cl_uint), &value,
+                                nullptr);
                 sprintf(str, "	device max work group size : %d\n", value);
                 LOG_I(str);
 
-                clGetDeviceInfo(device, CL_DEVICE_MAX_MEM_ALLOC_SIZE, sizeof(cl_ulong), &ulvalue, nullptr);
+                clGetDeviceInfo(device, CL_DEVICE_MAX_MEM_ALLOC_SIZE, sizeof(cl_ulong), &ulvalue,
+                                nullptr);
                 sprintf(str, "	device max mem alloc size : %d\n", ulvalue);
                 LOG_I(str);
 
-                clGetDeviceInfo(device, CL_DEVICE_MAX_CONSTANT_BUFFER_SIZE, sizeof(cl_ulong), &ulvalue, nullptr);
+                clGetDeviceInfo(device, CL_DEVICE_MAX_CONSTANT_BUFFER_SIZE, sizeof(cl_ulong),
+                                &ulvalue, nullptr);
                 sprintf(str, "	device max constant buffer size : %d\n", ulvalue);
                 LOG_I(str);
             }

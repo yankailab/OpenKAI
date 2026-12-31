@@ -1,9 +1,6 @@
-/*
- * MavAttitude.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavAttitude.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavAttitude.h"
 
@@ -15,7 +12,8 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_ATTITUDE;
 	}
 
-	const MAV_MSG_TSTAMP& MavAttitude::add(mavlink_attitude_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavAttitude::add(mavlink_attitude_t &msg, uint8_t mySysID,
+	                                       uint8_t myComID)
 	{
 		mavlink_msg_attitude_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

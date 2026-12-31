@@ -1,6 +1,7 @@
 #include "../../src/UI/Viewer/Web/w_WebGeometry.h"
 #include "../../src/UI/Viewer/Web/w_WebSelectableOctGrid.h"
 #include "../../src/Instance/InstanceMgr.h"
+
 #include <cassert>
 #include <cstring>
 #include <iostream>
@@ -13,9 +14,13 @@ namespace
 	uint32_t readU32(const std::vector<uint8_t> &bytes, size_t at)
 	{
 		uint32_t value = 0;
-		for (unsigned i = 0; i < 4; ++i) value |= uint32_t(bytes.at(at + i)) << (i * 8);
+		for (unsigned i = 0; i < 4; ++i)
+		{
+			value |= uint32_t(bytes.at(at + i)) << (i * 8);
+		}
 		return value;
 	}
+
 	float readFloat(const std::vector<uint8_t> &bytes, size_t at)
 	{
 		const uint32_t value = readU32(bytes, at);
@@ -24,7 +29,7 @@ namespace
 		return result;
 	}
 
-	template<class Viewer>
+	template <class Viewer>
 	void linkTest(JsonCfg &cfg, json &config, InstanceMgr &instances)
 	{
 		Viewer viewer;
@@ -44,7 +49,9 @@ namespace
 		json &config = *cfg.getJson();
 		InstanceMgr instances;
 		for (const char *name : {"pcFilePoints", "scPC"})
+		{
 			assert(instances.addDataObject(name, &cfg, &config[name]));
+		}
 		assert(instances.addModule("octGridPCL", &cfg, &config["octGridPCL"]));
 		assert(instances.addModule("octGrid", &cfg, &config["octGrid"]));
 		assert(instances.initAll() && instances.linkAll());
@@ -52,16 +59,24 @@ namespace
 		const json original = config["viewer"];
 		SelectableOctGridSources sources;
 		std::string error;
-		const int nP = original.at("nPbuf"), nL = original.at("nLbuf");
+		const int nP = original.at("nPbuf");
+		const int nL = original.at("nLbuf");
 		assert(sources.link(original, &instances, nP, nL, 18333, error));
 		assert(sources.m_vGeometry.size() == 2);
 		assert(sources.m_vGeometry[0].m_name == "scPC" && sources.m_vGeometry[0].m_nP == 400000);
-		assert(sources.m_vGeometry[1].m_name == "pcFilePoints" && sources.m_vGeometry[1].m_nP == 9000000);
+		assert(sources.m_vGeometry[1].m_name == "pcFilePoints" &&
+		       sources.m_vGeometry[1].m_nP == 9000000);
 
 		assert(sources.link(original, &instances, 123, nL, 18333, error));
-		for (const auto &source : sources.m_vGeometry) assert(source.m_nP == 123);
+		for (const auto &source : sources.m_vGeometry)
+		{
+			assert(source.m_nP == 123);
+		}
 		assert(sources.link(original, &instances, 0, nL, 18333, error));
-		for (const auto &source : sources.m_vGeometry) assert(source.m_nP == 0);
+		for (const auto &source : sources.m_vGeometry)
+		{
+			assert(source.m_nP == 0);
+		}
 		json disabled = original;
 		disabled["vGeometry"][1]["nP"] = 0;
 		assert(sources.link(disabled, &instances, nP, nL, 18333, error));
@@ -116,13 +131,15 @@ namespace
 		source.m_pPCLframein = &points;
 		source.m_nP = 4;
 		WebGeometryCache cache;
-		auto point = [](float position, uint64_t stamp) {
+		auto point = [](float position, uint64_t stamp)
+		{
 			GEOMETRY_POINT value;
 			value.m_vP = Vector3f(position, 0, 0);
 			value.m_tStamp = stamp;
 			return value;
 		};
-		auto snapshot = [&]() {
+		auto snapshot = [&]()
+		{
 			vector<uint8_t> frame;
 			wire::begin(frame, wire::Type::Points, 1, 0);
 			cache.appendTo(frame);
@@ -142,7 +159,7 @@ namespace
 		const size_t payload = wire::kHeaderBytes + wire::kObjectBytes;
 		// Whole-frame reads retain physical ring order after the buffer wraps.
 		assert(readFloat(frame, payload) == 4 && readFloat(frame, payload + 12) == 2 &&
-			readFloat(frame, payload + 24) == 3);
+		       readFloat(frame, payload + 24) == 3);
 		assert(cache.refresh(source, wire::Type::Points, 1, 31));
 		frame = snapshot();
 		assert(readU32(frame, wire::kHeaderBytes + 4) == 1);
@@ -156,12 +173,19 @@ namespace
 		const auto before = frame;
 		const size_t capacity = frame.capacity();
 		const float bounds[6] = {};
-		const size_t largestPayload = wire::kMaxFrameBytes - wire::kHeaderBytes - wire::kObjectBytes;
+		const size_t largestPayload =
+		    wire::kMaxFrameBytes - wire::kHeaderBytes - wire::kObjectBytes;
 		for (size_t payload : {largestPayload + 1, wire::kMaxFrameBytes + 1})
 		{
 			bool rejected = false;
-			try { wire::objectHeader(frame, wire::Type::Points, 0, 1, 2, 1, bounds, payload); }
-			catch (const std::length_error &) { rejected = true; }
+			try
+			{
+				wire::objectHeader(frame, wire::Type::Points, 0, 1, 2, 1, bounds, payload);
+			}
+			catch (const std::length_error &)
+			{
+				rejected = true;
+			}
 			assert(rejected && frame == before && frame.capacity() == capacity);
 		}
 	}
@@ -173,17 +197,21 @@ namespace
 		const UUID128 id(0x6af37bc048d159e8, 0x0048d159e26af362);
 		SELECTABLE_OCTGRID_CELL cell;
 		cell.setID(id);
-		cell.m_vC[0] = 11; cell.m_vC[1] = 22; cell.m_vC[2] = 33; cell.m_vC[3] = 44;
+		cell.m_vC[0] = 11;
+		cell.m_vC[1] = 22;
+		cell.m_vC[2] = 33;
+		cell.m_vC[3] = 44;
 		grid.m_vCell.push_back(cell);
 		const uint8_t expectedID[] = {0xe8, 0x59, 0xd1, 0x48, 0xc0, 0x7b, 0xf3, 0x6a,
-			0x62, 0xf3, 0x6a, 0xe2, 0x59, 0xd1, 0x48, 0x00};
+		                              0x62, 0xf3, 0x6a, 0xe2, 0x59, 0xd1, 0x48, 0x00};
 		const float bounds[6] = {-3, -10, -13, 5, 6, 19};
 		std::vector<uint8_t> frame;
 		wire::begin(frame, wire::Type::Cells, 8, grid.m_header.m_tStamp);
 		wire::cells(frame, 3, .5f, bounds, grid);
 		wire::finish(frame, 1);
 		assert(readU32(frame, 0) == 0x38443357 && readU32(frame, 4) == 8);
-		assert(frame.size() == wire::kHeaderBytes + wire::kObjectBytes + wire::kGridHeaderBytes + 20);
+		assert(frame.size() ==
+		       wire::kHeaderBytes + wire::kObjectBytes + wire::kGridHeaderBytes + 20);
 		const size_t header = wire::kHeaderBytes + wire::kObjectBytes;
 		assert(readU32(frame, header + 24) == 40 && readU32(frame, header + 32) == 123456789);
 		const size_t payload = header + wire::kGridHeaderBytes;
@@ -193,7 +221,10 @@ namespace
 		std::memcpy(&decoded, frame.data() + payload, sizeof(decoded));
 		const UUID128 decodedID = decoded.id();
 		assert(decodedID.m_uint64[0] == id.m_uint64[0] && decodedID.m_uint64[1] == id.m_uint64[1]);
-		std::array<float, 3> originalCenter, originalSize, decodedCenter, decodedSize;
+		std::array<float, 3> originalCenter;
+		std::array<float, 3> originalSize;
+		std::array<float, 3> decodedCenter;
+		std::array<float, 3> decodedSize;
 		assert(octgridCellBox(grid.m_header, id, originalCenter, originalSize));
 		assert(octgridCellBox(grid.m_header, decodedID, decodedCenter, decodedSize));
 		assert(decodedCenter == originalCenter && decodedSize == originalSize);
@@ -207,5 +238,6 @@ int main()
 	retainedPointFrameTest();
 	oversizedFrameTest();
 	cellIDWireTest();
-	std::cout << "Web geometry configured caps, large point frames, frame limits and cell IDs passed\n";
+	std::cout
+	    << "Web geometry configured caps, large point frames, frame limits and cell IDs passed\n";
 }

@@ -1,9 +1,6 @@
-/*
- * d_DataObjStream.h
- *
- *  Created on: Oct 9, 2026
- *      Author: yankai
- */
+// d_DataObjStream.h
+// Created on: Oct 9, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_D_DATA_OBJ_STREAM_H
 #define OPENKAI_DATA_OBJECT_D_DATA_OBJ_STREAM_H

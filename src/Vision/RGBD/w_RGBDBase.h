@@ -1,9 +1,6 @@
-/*
- * w_RGBDBase.h
- *
- *  Created on: Jan 2, 2024
- *      Author: yankai
- */
+// w_RGBDBase.h
+// Created on: Jan 2, 2024
+// Author: yankai
 
 #ifndef OPENKAI_VISION_RGBD_W_RGBD_BASE_H
 #define OPENKAI_VISION_RGBD_W_RGBD_BASE_H
@@ -41,10 +38,10 @@ namespace kai
 
 		// Output frames own their pixels; depth channels are calibrated CV_32FC1.
 		d_RGBDFrame *m_pRGBDout = nullptr;
-		d_RGBDFrame *m_pRGBDtRGBout = nullptr;	// RGBD transformed to RGB
-		d_RGBDFrame *m_pRGBDtDout = nullptr;		// RGBD transformed to D
+		d_RGBDFrame *m_pRGBDtRGBout = nullptr; // RGBD transformed to RGB
+		d_RGBDFrame *m_pRGBDtDout = nullptr; // RGBD transformed to D
 
-		d_RGBFrame *m_pDout = nullptr;			// real distance unit float mat
+		d_RGBFrame *m_pDout = nullptr; // real distance unit float mat
 		d_RGBFrame *m_pIRout = nullptr;
 
 		d_PCLFrame *m_pPCLout = nullptr;
@@ -58,7 +55,7 @@ namespace kai
 		Vector2i m_vSizeD = Vector2i(1280, 720);
 		Vector2f m_vRangeD = Vector2f(0, FLT_MAX);
 		float m_dScale = 1.0; // scaling calibration
-		float m_dOfs = 0.0;	  // offset calibration
+		float m_dOfs = 0.0; // offset calibration
 
 		// switches
 		bool m_bDepth = true;
@@ -69,7 +66,7 @@ namespace kai
 		float m_fConfidenceThr = 0.0;
 
 		bool m_bIMU = false;
-		bool m_bPCL = false;	// Depth point cloud
+		bool m_bPCL = false; // Depth point cloud
 		bool m_bPCLrgb = false; // RGB point cloud
 	};
 

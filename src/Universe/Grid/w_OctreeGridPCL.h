@@ -2,6 +2,7 @@
 #define OPENKAI_UNIVERSE_GRID_W_OCTREE_GRID_PCL_H
 
 #include <mutex>
+
 #include "../../DataObject/d_PCLFrame.h"
 #include "../../Filter/Median.h"
 #include "../../Filter/Average.h"
@@ -16,7 +17,7 @@ namespace kai
 		Median<int> m_filMed;
 		Average<int64_t> m_filAvr; // Sum counts without overflowing int.
 		Vector4f m_vC = {1, 1, 1, 1}; // default color
-		uint64_t m_tStamp = 0;		  // last updated time stamp
+		uint64_t m_tStamp = 0; // last updated time stamp
 
 		void clear(void)
 		{
@@ -49,7 +50,8 @@ namespace kai
 
 		// Return the spatial cell; point data is accessed through getT().
 		using w_OctreeGridBase::getCell;
-		virtual OCTGRID_CELL<OCTGRID_CELL_PCL> *addCellPoint(const GEOMETRY_POINT &gP, const uint64_t &tNow, int nMaxLevTo = -1, bool bAdd = true);
+		virtual OCTGRID_CELL<OCTGRID_CELL_PCL> *addCellPoint(
+		    const GEOMETRY_POINT &gP, const uint64_t &tNow, int nMaxLevTo = -1, bool bAdd = true);
 		virtual OCTGRID_CELL<OCTGRID_CELL_PCL> *getCell(const Vector3f &vP, int nMaxLevTo = -1);
 		virtual OCTGRID_CELL<OCTGRID_CELL_PCL> *getCell(const UUID128 &id);
 
@@ -70,6 +72,7 @@ namespace kai
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_OctreeGridPCL *>(pInstance))->update();
@@ -79,7 +82,7 @@ namespace kai
 	protected:
 		// data
 		OCTGRID_CELL<OCTGRID_CELL_PCL> *m_pCell = nullptr; // root cell
-		uint64_t m_dTexpireCell = 0;					  // remove cell if no point is coming by this duration
+		uint64_t m_dTexpireCell = 0; // remove cell if no point is coming by this duration
 		int m_nWfilMed = 1; // median window in grid updates, 1 passes input through
 		int m_nWfilAvr = 1; // average window in grid updates, 1 passes input through
 

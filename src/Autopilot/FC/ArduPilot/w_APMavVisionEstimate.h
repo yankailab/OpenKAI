@@ -29,6 +29,7 @@ namespace kai
 		void updateResetCounter(void);
 		bool bNaN(void);
 		bool updateVisionEstimate(void);
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_APMavVisionEstimate *>(pInstance))->update();

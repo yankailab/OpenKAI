@@ -1,9 +1,6 @@
-/*
- * w_PCRegistICP.cpp
- *
- *  Created on: Sept 6, 2020
- *      Author: yankai
- */
+// w_PCRegistICP.cpp
+// Created on: Sept 6, 2020
+// Author: yankai
 
 #ifdef USE_OPEN3D
 #include "w_PCRegistICP.h"
@@ -110,7 +107,7 @@ namespace kai
                 pcTgt,
                 m_thr,
                 //                Eigen::Matrix4d::Identity(),
-                m_rr.transformation_,
+                                   m_rr.transformation_,
                 TransformationEstimationPointToPoint());
         }
         else if (m_est == icp_p2plane)
@@ -121,7 +118,7 @@ namespace kai
                 pcTgt,
                 m_thr,
                 //                Eigen::Matrix4d::Identity(),
-                m_rr.transformation_,
+                                   m_rr.transformation_,
                 TransformationEstimationPointToPlane());
         }
         else
@@ -139,7 +136,9 @@ namespace kai
     {
         NULL_(pConsole);
         this->w_ModuleBase::console(pConsole);
-        (static_cast<w_Console *>(pConsole))->addMsg("Fitness = " + f2str(static_cast<float>(m_rr.fitness_)) + ", Inliner_rmse = " + f2str(static_cast<float>(m_rr.inlier_rmse_)));
+        (static_cast<w_Console *>(pConsole))
+            ->addMsg("Fitness = " + f2str(static_cast<float>(m_rr.fitness_)) +
+                     ", Inliner_rmse = " + f2str(static_cast<float>(m_rr.inlier_rmse_)));
     }
 
 }

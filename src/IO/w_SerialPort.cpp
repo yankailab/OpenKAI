@@ -1,4 +1,5 @@
 #include "w_SerialPort.h"
+
 #include <chrono>
 #include <thread>
 
@@ -150,7 +151,7 @@ namespace kai
 	{
 		while (m_iWrite < m_bpWrite.m_vB.size())
 		{
-			IF_F(m_pT && !m_pT->bRun())
+			IF_F(m_pT && !m_pT->bRun());
 
 			ssize_t nW;
 			int error;
@@ -160,7 +161,7 @@ namespace kai
 
 				nW = ::write(m_fd,
 								m_bpWrite.m_vB.data() + m_iWrite,
-								m_bpWrite.m_vB.size() - m_iWrite);
+				             m_bpWrite.m_vB.size() - m_iWrite);
 				error = errno;
 			}
 
@@ -172,7 +173,7 @@ namespace kai
 				closeConnection(m_writeConnectionGeneration);
 				return false;
 			}
-			
+
 			IF_F(nW <= 0);
 
 			m_iWrite += static_cast<size_t>(nW);
@@ -258,8 +259,8 @@ namespace kai
 		// no input parity check, don't strip high bit off,
 		// no XON/XOFF software flow control
 		config.c_iflag &= ~(IGNBRK | BRKINT | ICRNL | INLCR | PARMRK | INPCK | ISTRIP | IXON);
-		//	config.c_iflag &= ~(IXON | IXOFF | IXANY); // | BRKINT | ICRNL | INPCK | ISTRIP | IXON | IUCLC | INLCR| IXANY); // turn off s/w flow ctrl
-		//	config.c_iflag |= IGNPAR;
+		// config.c_iflag &= ~(IXON | IXOFF | IXANY); // | BRKINT | ICRNL | INPCK | ISTRIP | IXON | IUCLC | INLCR| IXANY); // turn off s/w flow ctrl
+		// config.c_iflag |= IGNPAR;
 
 		// Output flags - Turn off output processing
 		// no CR to NL translation, no NL to CR-NL translation,
@@ -267,7 +268,7 @@ namespace kai
 		// no Ctrl-D suppression, no fill characters, no case mapping,
 		// no local output processing
 		config.c_oflag &= ~(OCRNL | ONLCR | ONLRET | ONOCR | OFILL | OPOST);
-		//	toptions.c_oflag = 0;
+		// toptions.c_oflag = 0;
 		//  toptions.c_oflag &= ~(OPOST|OLCUC|ONLCR|OCRNL|ONLRET|OFDEL); // make raw
 
 #ifdef OLCUC
@@ -282,8 +283,8 @@ namespace kai
 		// echo off, echo newline off, canonical mode off,
 		// extended input processing off, signal chars off
 		config.c_lflag &= ~(ECHO | ECHONL | ICANON | IEXTEN | ISIG);
-		//	config.c_lflag = 0;
-		//	toptions.c_lflag = 0;
+		// config.c_lflag = 0;
+		// toptions.c_lflag = 0;
 		//  toptions.c_lflag &= ~(ICANON | ECHO | ECHOE | ISIG | IEXTEN); // make raw
 
 		// Turn off character processing
@@ -293,20 +294,19 @@ namespace kai
 		config.c_cflag |= CS8;
 
 		// 8N1
-		/*	config.c_cflag &= ~CSTOPB;
-	 // no flow control
-		config.c_cflag &= ~CRTSCTS;
-	 //    toptions.c_cflag |= CRTSCTS;
-	 */
-		//	config.c_cflag |= CREAD | CLOCAL;  // turn on READ & ignore ctrl lines
+		// config.c_cflag &= ~CSTOPB;
+		// no flow control
+		// config.c_cflag &= ~CRTSCTS;
+		// toptions.c_cflag |= CRTSCTS;
+		// config.c_cflag |= CREAD | CLOCAL;  // turn on READ & ignore ctrl lines
 
 		// One input byte is enough to return from read()
 		// Inter-character timer off
 		config.c_cc[VMIN] = 0;
 		config.c_cc[VTIME] = 0;
 		// see: http://unixwiz.net/techtips/termios-vmin-vtime.html
-		//	toptions.c_cc[VMIN] = 0;
-		//	toptions.c_cc[VTIME] = 10;
+		// toptions.c_cc[VMIN] = 0;
+		// toptions.c_cc[VTIME] = 10;
 
 		// Apply baudrate
 		switch (m_baud)

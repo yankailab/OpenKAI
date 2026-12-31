@@ -110,7 +110,9 @@ namespace kai
             m_pT->autoFPS();
 
             if (m_nSpd < 0.0)
+            {
                 m_nStr *= -1.0;
+            }
 
             for (DRIVE_MOTOR &m : m_vM)
             {
@@ -162,7 +164,8 @@ namespace kai
         this->w_AutopilotBase::console(pConsole);
 
         w_Console *pC = static_cast<w_Console *>(pConsole);
-        pC->addMsg("nSpd = " + f2str(m_nSpd) + ", nDir = " + f2str(m_nDir) + ", nStr = " + f2str(m_nStr));
+        pC->addMsg("nSpd = " + f2str(m_nSpd) + ", nDir = " + f2str(m_nDir) +
+                   ", nStr = " + f2str(m_nStr));
         for (size_t i = 0; i < m_vM.size(); i++)
         {
             DRIVE_MOTOR *pM = &m_vM[i];

@@ -2,6 +2,7 @@
 #define OPENKAI_IO_WEB_SOCKET_STREAM_H
 
 #include "../Net/HttpServer.h"
+
 #include <cstdint>
 #include <vector>
 
@@ -14,13 +15,17 @@ namespace kai
 	class WebSocketStream
 	{
 	public:
-		enum class Mode { BinaryAcknowledged, TextPush };
+		enum class Mode
+		{
+			BinaryAcknowledged, TextPush
+		};
 		using Frame = std::shared_ptr<const std::vector<uint8_t>>;
 		WebSocketStream(boost::asio::io_context &io, std::string hello, size_t maxClients = 8,
-			Mode mode = Mode::BinaryAcknowledged);
+		                Mode mode = Mode::BinaryAcknowledged);
 		~WebSocketStream();
 		HttpServer::Upgrade upgradeHandler();
-		static HttpServer::Upgrade routes(const std::vector<std::pair<std::string, WebSocketStream *>> &streams);
+		static HttpServer::Upgrade
+		routes(const std::vector<std::pair<std::string, WebSocketStream *>> &streams);
 		void publish(Frame frame);
 		size_t nClient() const;
 		// Call after HttpServer::stop(), with the producer joined.

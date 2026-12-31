@@ -61,15 +61,16 @@ namespace kai
 
 		// status
 		virtual float getRelativeAlt(void);
-		virtual const Vector4d& getPosGlobal(void);
-		virtual const Vector3f& getVelocity(void);
-		virtual const Vector4d& getPosHome(void);
+		virtual const Vector4d &getPosGlobal(void);
+		virtual const Vector3f &getVelocity(void);
+		virtual const Vector4d &getPosHome(void);
 
 		virtual float getBattery(void);
 
 	private:
 		void updateAutopilot(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_AutopilotBase *>(pInstance))->update();
@@ -86,10 +87,10 @@ namespace kai
 
 		// read only
 		float m_rAlt;
-		Vector4d m_vPosGlobal = Vector4d::Zero();	// lat, lon, alt, hdg
+		Vector4d m_vPosGlobal = Vector4d::Zero(); // lat, lon, alt, hdg
 		Vector3f m_vVelocity = Vector3f::Zero();
-		Vector4d m_vPosHome = Vector4d::Zero();		// lat, lon, alt, hdg (optional)
-		int8_t m_battery = -1;	// remaining percentage in integer, -1:unknown
+		Vector4d m_vPosHome = Vector4d::Zero(); // lat, lon, alt, hdg (optional)
+		int8_t m_battery = -1; // remaining percentage in integer, -1:unknown
 
 	};
 

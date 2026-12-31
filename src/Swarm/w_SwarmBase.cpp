@@ -1,9 +1,6 @@
-/*
- * w_SwarmBase.cpp
- *
- *  Created on: April 3, 2023
- *      Author: yankai
- */
+// w_SwarmBase.cpp
+// Created on: April 3, 2023
+// Author: yankai
 
 #include "w_SwarmBase.h"
 
@@ -22,7 +19,7 @@ namespace kai
 	{
 		IF_F(!this->w_ModuleBase::loadConfig());
 
-//		jKv(j, "tExpire", m_tExpire);
+// jKv(j, "tExpire", m_tExpire);
 
 		return true;
 	}
@@ -47,13 +44,11 @@ namespace kai
 		return this->w_ModuleBase::check();
 	}
 
-
 	void w_SwarmBase::console(void *pConsole)
 	{
 		NULL_(pConsole);
 		IF_(!check());
 		this->w_ModuleBase::console(pConsole);
-		
 	}
 
 }

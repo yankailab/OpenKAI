@@ -1,19 +1,43 @@
-/*
- * w_YOLO26DetectONNX.cpp
- *
- *  Created on: Jun 3, 2026
- *      Author: yankai
- */
+// w_YOLO26DetectONNX.cpp
+// Created on: Jun 3, 2026
+// Author: yankai
 #include "w_YOLO26DetectONNX.h"
 
 namespace kai
 {
 
-	w_YOLO26DetectONNX::w_YOLO26DetectONNX() : m_env(ORT_LOGGING_LEVEL_WARNING, "OpenKAI_YOLO26detectONNX"),
-						 m_memoryInfo(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault))
+	w_YOLO26DetectONNX::w_YOLO26DetectONNX()
+	    : m_env(ORT_LOGGING_LEVEL_WARNING, "OpenKAI_YOLO26detectONNX"),
+	      m_memoryInfo(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault))
 	{
 		m_vModelInputSize = Vector2i(640, 640);
-		m_vClass = vector<string>{"person", "bicycle", "car", "motorcycle", "airplane", "bus", "train", "truck", "boat", "traffic light", "fire hydrant", "stop sign", "parking meter", "bench", "bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe", "backpack", "umbrella", "handbag", "tie", "suitcase", "frisbee", "skis", "snowboard", "sports ball", "kite", "baseball bat", "baseball glove", "skateboard", "surfboard", "tennis racket", "bottle", "wine glass", "cup", "fork", "knife", "spoon", "bowl", "banana", "apple", "sandwich", "orange", "broccoli", "carrot", "hot dog", "pizza", "donut", "cake", "chair", "couch", "potted plant", "bed", "dining table", "toilet", "tv", "laptop", "mouse", "remote", "keyboard", "cell phone", "microwave", "oven", "toaster", "sink", "refrigerator", "book", "clock", "vase", "scissors", "teddy bear", "hair drier", "toothbrush"};
+		m_vClass = vector<string>{"person", "bicycle", "car",
+		                          "motorcycle", "airplane", "bus",
+		                          "train", "truck", "boat",
+		                          "traffic light", "fire hydrant", "stop sign",
+		                          "parking meter", "bench", "bird",
+		                          "cat", "dog", "horse",
+		                          "sheep", "cow", "elephant",
+		                          "bear", "zebra", "giraffe",
+		                          "backpack", "umbrella", "handbag",
+		                          "tie", "suitcase", "frisbee",
+		                          "skis", "snowboard", "sports ball",
+		                          "kite", "baseball bat", "baseball glove",
+		                          "skateboard", "surfboard", "tennis racket",
+		                          "bottle", "wine glass", "cup",
+		                          "fork", "knife", "spoon",
+		                          "bowl", "banana", "apple",
+		                          "sandwich", "orange", "broccoli",
+		                          "carrot", "hot dog", "pizza",
+		                          "donut", "cake", "chair",
+		                          "couch", "potted plant", "bed",
+		                          "dining table", "toilet", "tv",
+		                          "laptop", "mouse", "remote",
+		                          "keyboard", "cell phone", "microwave",
+		                          "oven", "toaster", "sink",
+		                          "refrigerator", "book", "clock",
+		                          "vase", "scissors", "teddy bear",
+		                          "hair drier", "toothbrush"};
 	}
 
 	w_YOLO26DetectONNX::~w_YOLO26DetectONNX()
@@ -117,7 +141,7 @@ namespace kai
 		IF_(input.empty());
 		m_pBBout->setContainerDim(Vector3f(input.cols, input.rows, 0));
 		const Mat mIn = m_bLetterBoxForSquare && m_vModelInputSize.x() == m_vModelInputSize.y()
-			? formatToSquare(input) : input;
+		                    ? formatToSquare(input) : input;
 
 		Mat mResized;
 		cv::resize(mIn, mResized, cv::Size(m_vModelInputSize.x(), m_vModelInputSize.y()));
@@ -127,7 +151,7 @@ namespace kai
 
 		vector<int64_t> vInputShape = {1, 3, m_vModelInputSize.y(), m_vModelInputSize.x()};
 		Ort::Value inputTensor = Ort::Value::CreateTensor<float>(
-			m_memoryInfo,
+		    m_memoryInfo,
 			vTensor.data(),
 			vTensor.size(),
 			vInputShape.data(),
@@ -139,18 +163,16 @@ namespace kai
 
 		try
 		{
-			vector<Ort::Value> vOutput = m_pSession->Run(Ort::RunOptions{nullptr},
-														 pInputName,
-														 &inputTensor,
-														 1,
-														 pOutputName,
-														 1);
+			vector<Ort::Value> vOutput = m_pSession->Run(
+			    Ort::RunOptions{nullptr}, pInputName, &inputTensor, 1, pOutputName, 1);
 
 			float *pData = vOutput[0].GetTensorMutableData<float>();
 			vector<int64_t> vShape = vOutput[0].GetTensorTypeAndShapeInfo().GetShape();
 
 			if (!parseEnd2End(pData, vShape, mIn, vBB))
+			{
 				parseOneToMany(pData, vShape, mIn, vBB);
+			}
 		}
 		catch (const Ort::Exception &e)
 		{
@@ -159,19 +181,24 @@ namespace kai
 		}
 
 		// Letterboxing pads the bottom/right; publish only boxes within the source image.
-		vBB.erase(std::remove_if(vBB.begin(), vBB.end(), [&input](BBOX_OBJ &bb)
-		{
-			float left = std::max(0.0f, bb.m_vPos.x());
-			float top = std::max(0.0f, bb.m_vPos.y());
-			float right = std::min(static_cast<float>(input.cols), bb.m_vPos.x() + bb.m_vDim.x());
-			float bottom = std::min(static_cast<float>(input.rows), bb.m_vPos.y() + bb.m_vDim.y());
-			if (right <= left || bottom <= top)
-				return true;
+		vBB.erase(std::remove_if(vBB.begin(), vBB.end(),
+		                         [&input](BBOX_OBJ &bb)
+		                         {
+			                         float left = std::max(0.0f, bb.m_vPos.x());
+			                         float top = std::max(0.0f, bb.m_vPos.y());
+			                         float right = std::min(static_cast<float>(input.cols),
+			                             bb.m_vPos.x() + bb.m_vDim.x());
+			                         float bottom = std::min(static_cast<float>(input.rows),
+			                             bb.m_vPos.y() + bb.m_vDim.y());
+			                         if (right <= left || bottom <= top)
+			                         {
+				                         return true;
+			                         }
 
-			bb.setPos(Vector3f(left, top, 0));
-			bb.setDim(Vector3f(right - left, bottom - top, 0));
-			return false;
-		}), vBB.end());
+			                         bb.setPos(Vector3f(left, top, 0));
+			                         bb.setDim(Vector3f(right - left, bottom - top, 0));
+			                         return false;
+		                         }), vBB.end());
 
 		m_pBBout->add(vBB, tStamp);
 	}
@@ -184,7 +211,9 @@ namespace kai
 		mSrc.convertTo(mFloat, CV_32FC3, m_scale);
 
 		if (m_bSwapRB)
+		{
 			cv::cvtColor(mFloat, mFloat, cv::COLOR_BGR2RGB);
+		}
 
 		vector<Mat> vCHW;
 		cv::split(mFloat, vCHW);
@@ -192,10 +221,13 @@ namespace kai
 		pvTensor->resize(3 * m_vModelInputSize.x() * m_vModelInputSize.y());
 		size_t nChannel = m_vModelInputSize.x() * m_vModelInputSize.y();
 		for (int i = 0; i < 3; i++)
+		{
 			memcpy(pvTensor->data() + i * nChannel, vCHW[i].data, nChannel * sizeof(float));
+		}
 	}
 
-	bool w_YOLO26DetectONNX::parseEnd2End(float *pData, const vector<int64_t> &vShape, const Mat &mIn, vector<BBOX_OBJ> &vBB)
+	bool w_YOLO26DetectONNX::parseEnd2End(float *pData, const vector<int64_t> &vShape,
+	                                      const Mat &mIn, vector<BBOX_OBJ> &vBB)
 	{
 		NULL_F(pData);
 		IF_F(vShape.size() != 3);
@@ -229,7 +261,9 @@ namespace kai
 			bb.setType(obj_bbox);
 			bb.setPos(Vector3f(left, top, 0));
 			bb.setDim(Vector3f(right - left, bottom - top, 0));
-			bb.addClass(iClass, m_vClass[iClass], static_cast<int8_t>(std::max(0.0f, std::min(1.0f, confidence)) * 100.0f + 0.5f));
+			bb.addClass(
+			    iClass, m_vClass[iClass],
+			    static_cast<int8_t>(std::max(0.0f, std::min(1.0f, confidence)) * 100.0f + 0.5f));
 
 			vBB.push_back(bb);
 			LOG_I("Class: " + i2str(bb.getTopClassID()));
@@ -238,7 +272,8 @@ namespace kai
 		return true;
 	}
 
-	bool w_YOLO26DetectONNX::parseOneToMany(float *pData, const vector<int64_t> &vShape, const Mat &mIn, vector<BBOX_OBJ> &vBB)
+	bool w_YOLO26DetectONNX::parseOneToMany(float *pData, const vector<int64_t> &vShape,
+	                                        const Mat &mIn, vector<BBOX_OBJ> &vBB)
 	{
 		NULL_F(pData);
 		IF_F(vShape.size() != 3);
@@ -280,7 +315,8 @@ namespace kai
 			float maxClassScore = 0.0;
 			for (int j = 0; j < nClass; j++)
 			{
-				float score = bChannelFirst ? pData[(j + 4) * nPrediction + i] : pData[i * nDimension + 4 + j];
+				float score = bChannelFirst ? pData[(j + 4) * nPrediction + i]
+				                            : pData[i * nDimension + 4 + j];
 				if (score > maxClassScore)
 				{
 					maxClassScore = score;
@@ -288,7 +324,8 @@ namespace kai
 				}
 			}
 
-			if (maxClassScore > m_score && iClass >= 0 && iClass < static_cast<int>(m_vClass.size()))
+			if (maxClassScore > m_score && iClass >= 0 &&
+			    iClass < static_cast<int>(m_vClass.size()))
 			{
 				int left = int((x - 0.5 * w) * kx);
 				int top = int((y - 0.5 * h) * ky);
@@ -313,7 +350,9 @@ namespace kai
 			bb.setType(obj_bbox);
 			bb.setPos(Vector3f(r.x, r.y, 0));
 			bb.setDim(Vector3f(r.width, r.height, 0));
-			bb.addClass(vClassID[idx], m_vClass[vClassID[idx]], static_cast<int8_t>(std::max(0.0f, std::min(1.0f, vConfidence[idx])) * 100.0f + 0.5f));
+			bb.addClass(vClassID[idx], m_vClass[vClassID[idx]],
+			            static_cast<int8_t>(
+			                std::max(0.0f, std::min(1.0f, vConfidence[idx])) * 100.0f + 0.5f));
 
 			vBB.push_back(bb);
 			LOG_I("Class: " + i2str(bb.getTopClassID()));

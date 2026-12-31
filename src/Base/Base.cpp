@@ -1,9 +1,6 @@
-/*
- * Base.cpp
- *
- *  Created on: Sep 15, 2016
- *      Author: Kai Yan
- */
+// Base.cpp
+// Created on: Sep 15, 2016
+// Author: Kai Yan
 
 #include "Base.h"
 #include "../UI/w_Console.h"
@@ -81,7 +78,8 @@ namespace kai
 		NULL_(pConsole);
 
 		w_Console *pC = static_cast<w_Console *>(pConsole);
-		pC->addMsg("____________________________________", COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
+		pC->addMsg("____________________________________", COLOR_PAIR(kConsoleColName) | A_BOLD,
+		           kConsoleXName, 1);
 		pC->addMsg(this->getName(), COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
 	}
 

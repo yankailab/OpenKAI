@@ -1,9 +1,6 @@
-/*
- * w_RGBBase.cpp
- *
- *  Created on: Aug 22, 2015
- *      Author: yankai
- */
+// w_RGBBase.cpp
+// Created on: Aug 22, 2015
+// Author: yankai
 
 #include "w_RGBBase.h"
 

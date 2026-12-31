@@ -34,20 +34,25 @@ namespace kai
 	bool w_DDSM::loadConfig(void)
 	{
 		IF_F(!w_ActuatorBase::loadConfig());
-		IF_Le_F(!validID(m_id) || m_mode < ddsm_current || m_mode > ddsm_pos, "Invalid DDSM ID or mode");
+		IF_Le_F(!validID(m_id) || m_mode < ddsm_current || m_mode > ddsm_pos,
+		        "Invalid DDSM ID or mode");
 
 		// Only an explicit launch request can own a move without a command client.
 		const json &j = *m_pJ;
 		m_standalone = j.contains("standaloneNoFeedback") && j["standaloneNoFeedback"] == true &&
-					   m_bfSet.b(actuator_power) && m_bfSet.b(actuator_move);
+		               m_bfSet.b(actuator_power) && m_bfSet.b(actuator_move);
 		if (m_standalone)
 		{
-			IF_Le_F(m_mode == ddsm_pos || m_bfSet.b(actuator_setID), "Standalone output requires speed or current mode and a fixed ID");
+			IF_Le_F(m_mode == ddsm_pos || m_bfSet.b(actuator_setID),
+			        "Standalone output requires speed or current mode and a fixed ID");
 			const ACTUATOR_V &axis = m_mode == ddsm_speed ? m_s : m_c;
 			const float limit = m_mode == ddsm_speed ? 330.f : 32767.f;
 			const float target = axis.m_vTarget;
-			IF_Le_F(!std::isfinite(target) || std::trunc(target) != target || std::abs(target) > limit ||
-					target < axis.m_vRange.x() || target > axis.m_vRange.y(), "Invalid standalone target");
+			IF_Le_F(!std::isfinite(target) || std::trunc(target) != target ||
+			            std::abs(target) > limit ||
+					target < axis.m_vRange.x() ||
+			            target > axis.m_vRange.y(),
+			        "Invalid standalone target");
 		}
 		m_allowNoFeedback = m_standalone;
 		m_txGeneration = 0;
@@ -75,20 +80,23 @@ namespace kai
 
 		string n;
 		jKv(j, "d_BytePacketStreamOut", n);
-		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamout =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
 
 #ifdef WITH_IO
 		if (jKv(j, "w_SerialPort", n))
 		{
-			m_pSerial = dynamic_cast<w_SerialPort *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
+			m_pSerial =
+			    dynamic_cast<w_SerialPort *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
 			IF_Le_F(!m_pSerial, "Serial port not found: " + n);
 		}
 #endif
 		IF_Le_F(m_standalone && !m_pSerial, "Standalone output requires a linked w_SerialPort");
 		if (jKv(j, "d_BytePacketStreamIn", n))
 		{
-			m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+			m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(
+			    static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 			IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 		}
 		return true;
@@ -170,10 +178,13 @@ namespace kai
 	{
 		const bool speed = m_mode == ddsm_speed;
 		// If a current-mode switch is lost, limit acceleration in the default speed loop.
-		const bool unconfirmedCurrent = m_mode == ddsm_current && value && m_allowNoFeedback && !connected();
-		const uint8_t ramp = speed ? std::clamp(m_a.getTarget(), 0.f, 255.f) : (unconfirmedCurrent ? 255 : 0);
+		const bool unconfirmedCurrent =
+		    m_mode == ddsm_current && value && m_allowNoFeedback && !connected();
+		const uint8_t ramp =
+		    speed ? std::clamp(m_a.getTarget(), 0.f, 255.f) : (unconfirmedCurrent ? 255 : 0);
 		const uint8_t hold = speed && brake ? 0xFF : 0;
-		sendFrame({uint8_t(m_id), 0x64, uint8_t(value >> 8), uint8_t(value), 0, 0, ramp, hold, 0, 0});
+		sendFrame(
+		    {uint8_t(m_id), 0x64, uint8_t(value >> 8), uint8_t(value), 0, 0, ramp, hold, 0, 0});
 	}
 
 	void w_DDSM::stopOutput(bool brake)
@@ -255,8 +266,8 @@ namespace kai
 			if (m_pBpStreamin || m_pSerial)
 			{
 				if (!m_bfSet.b(actuator_power) || !m_bfSet.b(actuator_move) ||
-					!outputReady(m_allowNoFeedback) || (!m_standalone && bCmdTimeout()) ||
-					(m_pSerial && m_txGeneration != serialGeneration()))
+				    !outputReady(m_allowNoFeedback) || (!m_standalone && bCmdTimeout()) ||
+				    (m_pSerial && m_txGeneration != serialGeneration()))
 				{
 					if (m_driving || m_bfSet.b(actuator_move))
 					{
@@ -334,7 +345,7 @@ namespace kai
 			{
 				uint8_t *data = m_rx.data() + offset;
 				if ((!m_tFindID && data[0] != m_id) || !validID(data[0]) ||
-					data[1] < ddsm_current || data[1] > ddsm_pos || crc8Maxim(data, 9) != data[9])
+				    data[1] < ddsm_current || data[1] > ddsm_pos || crc8Maxim(data, 9) != data[9])
 				{
 					++offset;
 					continue;
@@ -382,23 +393,28 @@ namespace kai
 		{
 			return "Expected config";
 		}
+
 		struct Limit
 		{
 			string m_key;
 			int m_min;
 			int m_max;
 		};
-		static const Limit limits[] = {{"s", -330, 330}, {"c", -32767, 32767}, {"p", 0, 32767},
+
+		static const Limit limits[] = {
+		    {"s", -330, 330}, {"c", -32767, 32767}, {"p", 0, 32767},
 									   {"a", 0, 255}, {"b", 0, 1}};
 		for (const auto &limit : limits)
 		{
 			const json *target = jK(config, limit.m_key + "Target");
 			const json *range = jK(config, limit.m_key + "Range");
-			if (target && (!target->is_number_integer() || *target < limit.m_min || *target > limit.m_max))
+			if (target &&
+			    (!target->is_number_integer() || *target < limit.m_min || *target > limit.m_max))
 			{
 				return "Invalid DDSM target: " + limit.m_key;
 			}
-			if (range && (!range->is_array() || range->size() != 2 || (*range)[0] < limit.m_min || (*range)[1] > limit.m_max))
+			if (range && (!range->is_array() || range->size() != 2 || (*range)[0] < limit.m_min ||
+			              (*range)[1] > limit.m_max))
 			{
 				return "Range exceeds DDSM limits: " + limit.m_key;
 			}
@@ -465,7 +481,8 @@ namespace kai
 			// Install the selected target and start in the same critical section.
 			ACTUATOR_V *values[] = {nullptr, &m_c, &m_s, &m_p};
 			ACTUATOR_V *value = values[m_mode];
-			if (!target->is_number_integer() || *target < value->m_vRange.x() || *target > value->m_vRange.y())
+			if (!target->is_number_integer() || *target < value->m_vRange.x() ||
+			    *target > value->m_vRange.y())
 			{
 				return "Target outside the configured limits";
 			}
@@ -491,7 +508,8 @@ namespace kai
 			return "DDSM control requires a managed output stream";
 		}
 		const bool allowNoFeedback = j.contains("allowNoFeedback") && j["allowNoFeedback"] == true;
-		if (cmd == "stop" || ((cmd == "move" || cmd == "power") && j.contains("on") && j["on"] == false))
+		if (cmd == "stop" ||
+		    ((cmd == "move" || cmd == "power") && j.contains("on") && j["on"] == false))
 		{
 			stopOutput();
 			return actuatorCommand(cmd, j);
@@ -578,7 +596,8 @@ namespace kai
 			}
 			if (cmd == "gotoOrigin")
 			{
-				if (m_mode != ddsm_pos || m_origin < m_p.m_vRange.x() || m_origin > m_p.m_vRange.y())
+				if (m_mode != ddsm_pos || m_origin < m_p.m_vRange.x() ||
+				    m_origin > m_p.m_vRange.y())
 				{
 					return "Select position mode and an origin within its limits";
 				}
@@ -643,10 +662,13 @@ namespace kai
 			auto *pC = static_cast<w_Console *>(pConsole);
 			if (m_standalone)
 			{
-				pC->addMsg(m_driving ? "Standalone output active" : "Standalone waiting for serial", 1);
+				pC->addMsg(m_driving ? "Standalone output active" : "Standalone waiting for serial",
+				           1);
 			}
-			pC->addMsg(connected() ? "Mode: " + i2str(m_feedbackMode) + " Error: " + i2str(m_errorCode)
-								   : "Waiting for motor feedback", 1);
+			pC->addMsg(connected()
+			               ? "Mode: " + i2str(m_feedbackMode) + " Error: " + i2str(m_errorCode)
+			               : "Waiting for motor feedback",
+			           1);
 		}
 	}
 }

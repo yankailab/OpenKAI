@@ -1,9 +1,6 @@
-/*
- * w_PCDownSample.h
- *
- *  Created on: Feb 7, 2021
- *      Author: yankai
- */
+// w_PCDownSample.h
+// Created on: Feb 7, 2021
+// Author: yankai
 
 #ifndef OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_DOWN_SAMPLE_H
 #define OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_DOWN_SAMPLE_H
@@ -28,6 +25,7 @@ namespace kai
     private:
         virtual void update(void) override;
         void updateFilter(void);
+
         static void *getUpdate(void *pInstance)
         {
             (static_cast<w_PCDownSample *>(pInstance))->update();

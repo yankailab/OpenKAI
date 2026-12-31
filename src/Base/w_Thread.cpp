@@ -1,9 +1,6 @@
-/*
- * ThreadBase.cpp
- *
- *  Created on: Feb 3, 2021
- *      Author: yankai
- */
+// ThreadBase.cpp
+// Created on: Feb 3, 2021
+// Author: yankai
 
 #include "w_Thread.h"
 #include "../UI/w_Console.h"
@@ -16,7 +13,9 @@ namespace kai
 
 		int r = pthread_condattr_init(&attr);
 		if (r != 0)
+		{
 			return r;
+		}
 
 		r = pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
 		if (r == 0)
@@ -175,14 +174,18 @@ namespace kai
 
 			pthread_mutex_lock(&m_wakeupMutex);
 			if (m_setState != thread_stop)
+			{
 				pthread_cond_timedwait(&m_wakeupSignal, &m_wakeupMutex, &ts);
+			}
 			pthread_mutex_unlock(&m_wakeupMutex);
 		}
 		else
 		{
 			pthread_mutex_lock(&m_wakeupMutex);
 			if (m_setState != thread_stop)
+			{
 				pthread_cond_wait(&m_wakeupSignal, &m_wakeupMutex);
+			}
 			pthread_mutex_unlock(&m_wakeupMutex);
 		}
 

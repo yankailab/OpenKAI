@@ -1,9 +1,6 @@
-/*
- * w_Resize.cpp
- *
- *  Created on: April 23, 2019
- *      Author: yankai
- */
+// w_Resize.cpp
+// Created on: April 23, 2019
+// Author: yankai
 
 #include "w_Resize.h"
 

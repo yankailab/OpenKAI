@@ -1,7 +1,5 @@
-/*
- * w_YOLO26DepthEstONNX.h
- * Monocular metric depth and RGB point clouds from YOLO26 ONNX models.
- */
+// w_YOLO26DepthEstONNX.h
+// Monocular metric depth and RGB point clouds from YOLO26 ONNX models.
 
 #ifndef OPENKAI_DETECTOR_W_YOLO26_DEPTH_EST_ONNX_H
 #define OPENKAI_DETECTOR_W_YOLO26_DEPTH_EST_ONNX_H
@@ -9,6 +7,7 @@
 #include "w_DetectorBase.h"
 #include "../DataObject/d_RGBDFrame.h"
 #include "../DataObject/d_PCLFrame.h"
+
 #include <onnxruntime_cxx_api.h>
 #include <memory>
 #include <condition_variable>
@@ -34,7 +33,7 @@ namespace kai
     protected:
         bool estimateDepth(const Mat &input, Mat &depth);
         virtual void makePointCloud(const Mat &rgb, const Mat &depth, uint64_t stamp,
-                            vector<GEOMETRY_POINT> &cloud) const;
+                                    vector<GEOMETRY_POINT> &cloud) const;
         void detect(void);
         void queuePointCloud(const Mat &rgb, const Mat &depth, uint64_t stamp);
         void updatePCL(void);
@@ -42,6 +41,7 @@ namespace kai
 
     private:
         void update(void) override;
+
         static void *getUpdate(void *pInstance)
         {
             static_cast<w_YOLO26DepthEstONNX *>(pInstance)->update();
@@ -56,6 +56,7 @@ namespace kai
         uint64_t m_pendingStamp = 0;
 
         void updateTPP(void);
+
         static void *getTPP(void *pInstance)
         {
             static_cast<w_YOLO26DepthEstONNX *>(pInstance)->updateTPP();
@@ -91,7 +92,6 @@ namespace kai
         Vector2f m_vPrincipal = Vector2f::Zero();
         Vector2i m_vSizeCalib = Vector2i::Zero();
         int m_nPCLstep = 1;
-
     };
 }
 #endif

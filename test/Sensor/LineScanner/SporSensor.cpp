@@ -20,7 +20,10 @@ namespace
 		using w_SporSensor::controlSchema;
 		using w_SporSensor::publishFrame;
 
-		void output(d_PCLFrame *pFrameout) { m_pPCLout = pFrameout; }
+		void output(d_PCLFrame *pFrameout)
+		{
+			m_pPCLout = pFrameout;
+		}
 
 		void configure(const json &values)
 		{
@@ -37,6 +40,7 @@ namespace
 	{
 	public:
 		vector<json> m_replies;
+
 		bool sendJson(const json &reply) override
 		{
 			m_replies.push_back(reply);
@@ -72,11 +76,11 @@ namespace
 		frame.encoder = 0x123456789abcdef0ULL;
 		spor::ProfileLine top;
 		top.points = {
-			{1000, 250, true}, {-500, -125, true}, {42, 12, false},
-			{std::numeric_limits<double>::quiet_NaN(), 1, true},
-			{1, std::numeric_limits<double>::infinity(), true},
-			{spor::invalid_coordinate, 1, true},
-			{1, spor::invalid_coordinate, true}, {0, 0, true},
+		    {1000, 250, true}, {-500, -125, true}, {42, 12, false},
+		    {std::numeric_limits<double>::quiet_NaN(), 1, true},
+		    {1, std::numeric_limits<double>::infinity(), true},
+		    {spor::invalid_coordinate, 1, true},
+		    {1, spor::invalid_coordinate, true}, {0, 0, true},
 		};
 		top.has_brightness = true;
 		top.brightness = {0, 255, 12, 13, 14, 15, 16, 128};
@@ -141,37 +145,37 @@ namespace
 	{
 		w_SporHarness sensor;
 		sensor.configure({
-			{"address", "192.168.80.8"}, {"sensorId", "10000845"},
-			{"controlPort", 11061}, {"dataPort", 11062}, {"notificationPort", 11063},
+		    {"address", "192.168.80.8"}, {"sensorId", "10000845"},
+		    {"controlPort", 11061}, {"dataPort", 11062}, {"notificationPort", 11063},
 			{"publishPort", 11059}, {"timeoutMs", 5000}, {"uiTimeoutMs", 9000},
-			{"reconnectMs", 1500}, {"pointStride", 2}, {"yOffsetM", -0.1},
+		    {"reconnectMs", 1500}, {"pointStride", 2}, {"yOffsetM", -0.1},
 			{"allowUnverifiedCompression", false}, {"autoStart", false},
 			{"laserPower", 80}, {"exposureUs", 500}, {"brightnessEnabled", true},
-			{"frameRateHz", 100}, {"scanRateHz", nullptr}, {"laserTimingMode", 0},
+		    {"frameRateHz", 100}, {"scanRateHz", nullptr}, {"laserTimingMode", 0},
 			{"triggerMode", 0}, {"externalTrigger", false},
 			{"areaXRangeMm", 100}, {"areaZRangeMm", 100},
 			{"areaXStartMm", -50}, {"areaZStartMm", -50},
 			{"transformXmm", 1}, {"transformYmm", 2}, {"transformZmm", 3},
-			{"transformXdeg", 4}, {"transformYdeg", 5}, {"transformZdeg", 6},
+		    {"transformXdeg", 4}, {"transformYdeg", 5}, {"transformZdeg", 6},
 			{"filterGapXEnabled", false}, {"filterGapXAmount", 1},
 		});
 		const auto previous = sensor.configValues();
 		const vector<json> invalid = {
-			{{"laserPower", -1}}, {{"laserPower", 101}}, {{"laserPower", "80"}},
-			{{"exposureUs", 0}}, {{"exposureUs", -1}}, {{"exposureUs", 1.5}},
-			{{"exposureUs", uint64_t(UINT32_MAX) + 1}},
-			{{"pointStride", 0}}, {{"pointStride", 1.5}},
-			{{"profileSide", "left"}}, {{"colorMode", "unknown"}},
-			{{"fallbackColor", {0.1, 0.2}}}, {{"fallbackColor", {1.1, 0, 0}}},
-			{{"controlPort", 0}}, {{"dataPort", 65536}},
-			{{"timeoutMs", 0}}, {{"maxPointsPerMessage", 0}},
-			{{"laserState", 3}}, {{"triggerMode", 4}}, {{"laserTimingMode", 2}},
-			{{"brightnessEnabled", 1}}, {{"areaXRangeMm", -1}},
-			{{"frameRateHz", 0}}, {{"yOffsetM", std::numeric_limits<double>::infinity()}},
-			{{"pointStride", 4}, {"laserPower", -1}},
-			{{"pointStride", 4}, {"unknownOption", 1}},
-			{{"frameRateHz", 100}, {"scanRateHz", 100}},
-			{{"areaXRangeMm", nullptr}},
+		    {{"laserPower", -1}}, {{"laserPower", 101}}, {{"laserPower", "80"}},
+		    {{"exposureUs", 0}}, {{"exposureUs", -1}}, {{"exposureUs", 1.5}},
+		    {{"exposureUs", uint64_t(UINT32_MAX) + 1}},
+		    {{"pointStride", 0}}, {{"pointStride", 1.5}},
+		    {{"profileSide", "left"}}, {{"colorMode", "unknown"}},
+		    {{"fallbackColor", {0.1, 0.2}}}, {{"fallbackColor", {1.1, 0, 0}}},
+		    {{"controlPort", 0}}, {{"dataPort", 65536}},
+		    {{"timeoutMs", 0}}, {{"maxPointsPerMessage", 0}},
+		    {{"laserState", 3}}, {{"triggerMode", 4}}, {{"laserTimingMode", 2}},
+		    {{"brightnessEnabled", 1}}, {{"areaXRangeMm", -1}},
+		    {{"frameRateHz", 0}}, {{"yOffsetM", std::numeric_limits<double>::infinity()}},
+		    {{"pointStride", 4}, {"laserPower", -1}},
+		    {{"pointStride", 4}, {"unknownOption", 1}},
+		    {{"frameRateHz", 100}, {"scanRateHz", 100}},
+		    {{"areaXRangeMm", nullptr}},
 		};
 		for (const auto &values : invalid)
 		{
@@ -185,8 +189,8 @@ namespace
 			assert(sensor.configValues() == previous); // Whole request rejected.
 		}
 		sensor.configure({{"laserPower", nullptr}, {"exposureUs", nullptr},
-			{"brightnessEnabled", nullptr}, {"filterGapXEnabled", nullptr},
-			{"filterGapXAmount", nullptr}});
+		                  {"brightnessEnabled", nullptr}, {"filterGapXEnabled", nullptr},
+		                  {"filterGapXAmount", nullptr}});
 		assert(sensor.configValues()["laserPower"].is_null());
 		assert(sensor.configValues()["exposureUs"].is_null());
 	}
@@ -210,27 +214,27 @@ namespace
 			assert(stored[it.key()] == it.value());
 		}
 		json changed = {
-			{"address", "192.168.80.9"}, {"localAddress", "192.168.80.20"},
-			{"sensorId", "test_sensor"}, {"controlPort", 12061},
-			{"notificationPort", 12063}, {"dataPort", 12062}, {"publishPort", 12059},
-			{"protocolVersion", "2.6.0.3"}, {"timeoutMs", 6000}, {"uiTimeoutMs", 10000},
-			{"streamTimeoutMs", 12000},
-			{"reconnectMs", 2000}, {"maxNotificationBytes", 2097152},
-			{"maxMessageBytes", 33554432}, {"maxFramesPerMessage", 2048},
-			{"maxLinesPerGroup", 32}, {"maxPointsPerLine", 524288},
-			{"maxPointsPerMessage", 2097152}, {"allowUnverifiedCompression", true},
-			{"ensureSdkServerEnabled", false}, {"useDiscoveredPorts", false},
-			{"autoStart", false}, {"profileSide", "top"}, {"pointStride", 3},
-			{"colorMode", "solid"}, {"fallbackColor", {0.1, 0.3, 0.7}},
-			{"yOffsetM", 0.2}, {"scanMode", 2}, {"scanRateHz", 50},
-			{"exposureUs", 750}, {"laserState", 2}, {"triggerMode", 3},
-			{"externalTrigger", true}, {"laserTimingMode", 1}, {"laserPower", 37.5},
-			{"brightnessEnabled", false}, {"frameRateHz", nullptr},
-			{"measurementOutputEnabled", false},
-			{"areaXRangeMm", 80}, {"areaZRangeMm", 90},
-			{"areaXStartMm", -40}, {"areaZStartMm", -45},
-			{"transformXmm", 1}, {"transformYmm", 2}, {"transformZmm", 3},
-			{"transformXdeg", 4}, {"transformYdeg", 5}, {"transformZdeg", 6},
+		    {"address", "192.168.80.9"}, {"localAddress", "192.168.80.20"},
+		    {"sensorId", "test_sensor"}, {"controlPort", 12061},
+		    {"notificationPort", 12063}, {"dataPort", 12062}, {"publishPort", 12059},
+		    {"protocolVersion", "2.6.0.3"}, {"timeoutMs", 6000}, {"uiTimeoutMs", 10000},
+		    {"streamTimeoutMs", 12000},
+		    {"reconnectMs", 2000}, {"maxNotificationBytes", 2097152},
+		    {"maxMessageBytes", 33554432}, {"maxFramesPerMessage", 2048},
+		    {"maxLinesPerGroup", 32}, {"maxPointsPerLine", 524288},
+		    {"maxPointsPerMessage", 2097152}, {"allowUnverifiedCompression", true},
+		    {"ensureSdkServerEnabled", false}, {"useDiscoveredPorts", false},
+		    {"autoStart", false}, {"profileSide", "top"}, {"pointStride", 3},
+		    {"colorMode", "solid"}, {"fallbackColor", {0.1, 0.3, 0.7}},
+		    {"yOffsetM", 0.2}, {"scanMode", 2}, {"scanRateHz", 50},
+		    {"exposureUs", 750}, {"laserState", 2}, {"triggerMode", 3},
+		    {"externalTrigger", true}, {"laserTimingMode", 1}, {"laserPower", 37.5},
+		    {"brightnessEnabled", false}, {"frameRateHz", nullptr},
+		    {"measurementOutputEnabled", false},
+		    {"areaXRangeMm", 80}, {"areaZRangeMm", 90},
+		    {"areaXStartMm", -40}, {"areaZStartMm", -45},
+		    {"transformXmm", 1}, {"transformYmm", 2}, {"transformZmm", 3},
+		    {"transformXdeg", 4}, {"transformYdeg", 5}, {"transformZdeg", 6},
 		};
 		for (const string kind : {"Gap", "Median", "Smoothing", "Decimation"})
 		{
@@ -253,17 +257,24 @@ namespace
 
 		json preserve = json::object();
 		for (auto it = defaults.begin(); it != defaults.end(); ++it)
+		{
 			if (it.value().is_null())
+			{
 				preserve[it.key()] = nullptr;
+			}
+		}
 		restored.configure(preserve);
 		assert(restored.saveConfig(false));
 		for (auto it = preserve.begin(); it != preserve.end(); ++it)
+		{
 			assert(stored[it.key()].is_null());
+		}
 	}
 
 	void testCapturedProfiles(const string &directory)
 	{
-		auto decode = [&](const string &filename) {
+		auto decode = [&](const string &filename)
+		{
 			std::ifstream input(directory + "/" + filename, std::ios::binary);
 			assert(input);
 			vector<uint8_t> bytes((std::istreambuf_iterator<char>(input)), {});
@@ -282,7 +293,7 @@ namespace
 		// not the adapter's output or another conversion of the decoded points.
 		const double xs[] = {-64.418, -50.648, -47.894, -14.744, 23.71, 23.812, 35.44};
 		const double zs[] = {242.9333333333, 243.05, 243.075, 242.8083333333,
-			241.825, 241.8166666667, 241.3166666667};
+		                     241.825, 241.8166666667, 241.3166666667};
 		const unsigned brightness[] = {18, 19, 19, 19, 20, 22, 20};
 		for (size_t i = 0; i < points.size(); ++i)
 		{
@@ -304,7 +315,8 @@ namespace
 		w_SporHarness sensor;
 		sensor.setName("scanner");
 		w_ReplyTransport transport;
-		auto command = [&](const json &request) {
+		auto command = [&](const json &request)
+		{
 			const auto count = transport.m_replies.size();
 			sensor.jsonCmd(request, &transport);
 			assert(transport.m_replies.size() == count + 1);
@@ -312,7 +324,9 @@ namespace
 			assert(reply["cmd"] == request["cmd"]);
 			assert(reply["module"] == "scanner");
 			if (request.contains("requestId"))
+			{
 				assert(reply["requestId"] == request["requestId"]);
+			}
 			return reply;
 		};
 		auto reply = command({{"cmd", "getConfig"}, {"requestId", "request-1"}});
@@ -323,7 +337,7 @@ namespace
 
 		const auto previous = reply["config"];
 		reply = command({{"cmd", "setConfig"}, {"requestId", 2},
-			{"config", {{"pointStride", 4}, {"laserPower", -1}}}});
+		                 {"config", {{"pointStride", 4}, {"laserPower", -1}}}});
 		assert(reply["bSuccess"] == false && reply["errors"].contains("laserPower"));
 		assert(reply["config"] == previous);
 		reply = command({{"cmd", "setConfig"}, {"config", json::array()}});
@@ -355,5 +369,5 @@ int main(int argc, char **argv)
 	testCapturedProfiles(argv[1]);
 	testJSONCmdProtocol();
 	std::cout << "SporSensor configuration, profile geometry, timestamp, intensity, "
-		"side selection, stride, real capture, and JSON command protocol regressions passed\n";
+	       "side selection, stride, real capture, and JSON command protocol regressions passed\n";
 }

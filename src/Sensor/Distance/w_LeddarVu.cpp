@@ -1,7 +1,5 @@
-/*
- *  Created on: Nov 4, 2016
- *      Author: yankai
- */
+// Created on: Nov 4, 2016
+// Author: yankai
 #include "w_LeddarVu.h"
 #include "DistancePoint.h"
 #include "../../UI/w_Console.h"
@@ -207,7 +205,9 @@ namespace kai
 		{
 			string str = "";
 			for (int i = 0; i < nReceived; i++)
+			{
 				str += (buf[i] >= 32) ? buf[i] : ' ';
+			}
 
 			string::size_type iSensor = str.find("Sensor");
 			if (iSensor != string::npos)
@@ -226,17 +226,29 @@ namespace kai
 
 		uint16_t acOpt = 0;
 		if (m_bAutoLightSrcPwr)
+		{
 			acOpt |= 1;
+		}
 		if (m_bDemergeObj)
+		{
 			acOpt |= 1 << 1;
+		}
 		if (m_bStaticNoiseRemoval)
+		{
 			acOpt |= 1 << 2;
+		}
 		if (m_bPrecision)
+		{
 			acOpt |= 1 << 3;
+		}
 		if (m_bSaturationCompensation)
+		{
 			acOpt |= 1 << 4;
+		}
 		if (m_bOvershootManagement)
+		{
 			acOpt |= 1 << 5;
+		}
 		modbus_write_register(m_pMb, 6, acOpt);
 
 		return true;
@@ -279,7 +291,7 @@ namespace kai
 			{static_cast<uint8_t>(m_slaveAddr), 0x41};
 		uint8_t rsp[MODBUS_TCP_MAX_ADU_LENGTH];
 
-		//	if (modbus_send_raw_request(m_pMb, rawReq, ARRAYSIZE(rawReq)) < 0)
+		// if (modbus_send_raw_request(m_pMb, rawReq, ARRAYSIZE(rawReq)) < 0)
 		if (modbus_send_raw_request(m_pMb, rawReq, 2) < 0)
 		{
 			LOG_E("Error sending command 0x41, errno = " + i2str(errno));
@@ -290,7 +302,8 @@ namespace kai
 		int iResponseLength = modbus_receive_confirmation(m_pMb, rsp);
 		if (iResponseLength < 3)
 		{
-			LOG_E("Error receiving response for command 0x41, length = " + i2str(iResponseLength) + "; errno = " + i2str(errno));
+			LOG_E("Error receiving response for command 0x41, length = " + i2str(iResponseLength) +
+			      "; errno = " + i2str(errno));
 			return false;
 		}
 

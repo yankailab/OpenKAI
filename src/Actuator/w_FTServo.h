@@ -2,6 +2,7 @@
 #define OPENKAI_ACTUATOR_W_FT_SERVO_H
 
 #include "w_ActuatorBase.h"
+
 #include <SMS_STS.h>
 
 namespace kai
@@ -29,6 +30,7 @@ namespace kai
 		bool updateMove(void);
 		bool stopMove(void);
 		void update(void) override;
+
 		static void *getUpdate(void *pThis)
 		{
 			static_cast<w_FTServo *>(pThis)->update();

@@ -1,9 +1,6 @@
-/*
- * w_LCAlign.h
- *
- *  Created on: Mar 6, 2026
- *      Author: yankai
- */
+// w_LCAlign.h
+// Created on: Mar 6, 2026
+// Author: yankai
 
 #ifndef OPENKAI_TOOLS_W_LC_ALIGN_H
 #define OPENKAI_TOOLS_W_LC_ALIGN_H
@@ -51,6 +48,7 @@ namespace kai
 	private:
 		virtual void updateCalib(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_LCAlign *>(pInstance))->update();
@@ -66,8 +64,8 @@ namespace kai
 		// Camera
 		// intrinsics
 		Vector2i m_vCsize = Vector2i::Zero();
-		Vector2d m_vCf = Vector2d::Zero();										   // focal
-		Vector2d m_vCc = Vector2d::Zero();										   // center
+		Vector2d m_vCf = Vector2d::Zero(); // focal
+		Vector2d m_vCc = Vector2d::Zero(); // center
 		std::array<double, 5> m_aCdist = {0.0, 0.0, 0.0, 0.0, 0.0}; // k1,k2,p1,p2,k3
 
 		// extrinsics, Camera <- LiDAR: pCam = m_aCr * pLidar + m_aCt

@@ -1,9 +1,6 @@
-/*
- * w_SwarmBase.h
- *
- *  Created on: April 3, 2023
- *      Author: yankai
- */
+// w_SwarmBase.h
+// Created on: April 3, 2023
+// Author: yankai
 
 #ifndef OPENKAI_SWARM_W_SWARM_BASE_H
 #define OPENKAI_SWARM_W_SWARM_BASE_H
@@ -24,7 +21,6 @@ namespace kai
 		virtual bool link(InstanceMgr *pM) override;
 		virtual bool check(void) override;
 		virtual void console(void *pConsole) override;
-
 
 	protected:
 	};

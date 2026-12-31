@@ -36,7 +36,9 @@ namespace kai
 		m_pRCchan[18] = &m_rcOverride.chan18_raw;
 
 		for (int i = 1; i < kAPMavRCChannels; i++)
+		{
 			*m_pRCchan[i] = UINT16_MAX;
+		}
 
 		return true;
 	}
@@ -99,7 +101,8 @@ namespace kai
 		spt.yaw = 0.0;
 		spt.yaw_rate = 0.0;
 		spt.type_mask = 0b0000010111000111;
-		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(spt, m_pAP->getMySysID(), m_pAP->getMyComID());
+		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(
+		    spt, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
 	void w_APMavMove::setHdg(float y, float r, bool bYaw, bool bYawRate, uint8_t frame)
@@ -118,11 +121,16 @@ namespace kai
 		spt.yaw_rate = r;
 		spt.type_mask = 0b0000000111000111; // AVP
 		if (!bYaw)
+		{
 			spt.type_mask |= kIgnoreYaw;
+		}
 		if (!bYawRate)
+		{
 			spt.type_mask |= kIgnoreYawRate;
+		}
 
-		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(spt, m_pAP->getMySysID(), m_pAP->getMyComID());
+		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(
+		    spt, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
 	void w_APMavMove::setVlocal(const Vector4f &vSpd, bool bYaw, bool bYawRate, uint8_t frame)
@@ -138,11 +146,16 @@ namespace kai
 		spt.yaw_rate = vSpd.w();
 		spt.type_mask = 0b0000000111000111; // AVP
 		if (!bYaw)
+		{
 			spt.type_mask |= kIgnoreYaw;
+		}
 		if (!bYawRate)
+		{
 			spt.type_mask |= kIgnoreYawRate;
+		}
 
-		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(spt, m_pAP->getMySysID(), m_pAP->getMyComID());
+		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(
+		    spt, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
 	void w_APMavMove::setPlocal(const Vector4f &vP, bool bYaw, bool bYawRate, uint8_t frame)
@@ -158,11 +171,16 @@ namespace kai
 		spt.yaw_rate = vP.w();
 		spt.type_mask = 0b0000000111111000; // AVP
 		if (!bYaw)
+		{
 			spt.type_mask |= kIgnoreYaw;
+		}
 		if (!bYawRate)
+		{
 			spt.type_mask |= kIgnoreYawRate;
+		}
 
-		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(spt, m_pAP->getMySysID(), m_pAP->getMyComID());
+		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(
+		    spt, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
 	void w_APMavMove::setPglobal(const Vector4d &vP, bool bYaw, bool bYawRate, uint8_t frame)
@@ -180,11 +198,16 @@ namespace kai
 		spt.yaw = vP.w();
 		spt.type_mask = 0b0000000111111000; // AVP
 		if (!bYaw)
+		{
 			spt.type_mask |= kIgnoreYaw;
+		}
 		if (!bYawRate)
+		{
 			spt.type_mask |= kIgnoreYawRate;
+		}
 
-		m_pAP->getMavlinkStream()->add<MavSetPositionTargetGlobalINT>(spt, m_pAP->getMySysID(), m_pAP->getMyComID());
+		m_pAP->getMavlinkStream()->add<MavSetPositionTargetGlobalINT>(
+		    spt, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
 	void w_APMavMove::doReposition(const Vector4d &vP,
@@ -205,7 +228,8 @@ namespace kai
 		message.y = static_cast<int32_t>(vP.y() * 1e7);
 		message.z = vP.z();
 
-		m_pAP->getMavlinkStream()->add<MavCommandInt>(message, m_pAP->getMySysID(), m_pAP->getMyComID());
+		m_pAP->getMavlinkStream()->add<MavCommandInt>(
+		    message, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
 	void w_APMavMove::setYawSpeed(float steer, float speed, float yawMode)
@@ -213,10 +237,7 @@ namespace kai
 		IF_(!check());
 
 		m_pAP->getMavlinkStream()->clNavSetYawSpeed(steer,
-											  speed,
-											  yawMode,
-											  m_pAP->getMySysID(),
-											  m_pAP->getMyComID());
+			speed, yawMode, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
 	void w_APMavMove::setRCchan(uint8_t iChan, uint16_t v, bool bSendCmd)
@@ -229,7 +250,8 @@ namespace kai
 
 		IF_(!bSendCmd);
 		NULL_(m_pAP);
-		m_pAP->getMavlinkStream()->add<MavRcChannelsOverride>(m_rcOverride, m_pAP->getMySysID(), m_pAP->getMyComID());
+		m_pAP->getMavlinkStream()->add<MavRcChannelsOverride>(
+		    m_rcOverride, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
 	void w_APMavMove::releaseRCoverride(void)
@@ -241,7 +263,8 @@ namespace kai
 		}
 
 		NULL_(m_pAP);
-		m_pAP->getMavlinkStream()->add<MavRcChannelsOverride>(m_rcOverride, m_pAP->getMySysID(), m_pAP->getMyComID());
+		m_pAP->getMavlinkStream()->add<MavRcChannelsOverride>(
+		    m_rcOverride, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
 	void w_APMavMove::console(void *pConsole)
@@ -256,7 +279,9 @@ namespace kai
 		{
 			int rc = 0;
 			if (pC)
+			{
 				rc = *pC;
+			}
 
 			strRC += i2str(rc) + " | ";
 		}

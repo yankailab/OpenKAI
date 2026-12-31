@@ -1,9 +1,6 @@
-/*
- * w_Uploader.h
- *
- *  Created on: May 30, 2022
- *      Author: yankai
- */
+// w_Uploader.h
+// Created on: May 30, 2022
+// Author: yankai
 
 #ifndef OPENKAI_NET_W_UPLOADER_H
 #define OPENKAI_NET_W_UPLOADER_H
@@ -39,13 +36,14 @@ namespace kai
 		bool addFile(const string &fName);
 
 	protected:
-		bool uploadByCurl(const string& fName);
-		bool uploadByHttp(const string& url, const string& fName);
+		bool uploadByCurl(const string &fName);
+		bool uploadByHttp(const string &url, const string &fName);
 
 		bool bFileInList(const string &fName);
 		void updateFileList(void);
 		void updateUpload(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_Uploader *>(pInstance))->update();
@@ -68,7 +66,6 @@ namespace kai
 
 		// Http
 		HttpClient m_httpC;
-
 	};
 
 }

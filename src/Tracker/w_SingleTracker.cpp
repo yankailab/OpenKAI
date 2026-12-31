@@ -1,9 +1,6 @@
-/*
- * w_SingleTracker.cpp
- *
- *  Created on: Aug 21, 2015
- *      Author: yankai
- */
+// w_SingleTracker.cpp
+// Created on: Aug 21, 2015
+// Author: yankai
 
 #include "w_SingleTracker.h"
 
@@ -17,7 +14,9 @@ namespace kai
 	w_SingleTracker::~w_SingleTracker()
 	{
 		if (!m_pTracker.empty())
+		{
 			m_pTracker.release();
+		}
 	}
 
 	bool w_SingleTracker::loadConfig(void)
@@ -37,13 +36,13 @@ namespace kai
 
 	void w_SingleTracker::createTracker(void)
 	{
-		//	if (m_trackerType == "mil")
-		//		m_pTracker = TrackerMIL::create();
-		//	else if (m_trackerType == "goturn")
-		//		m_pTracker = TrackerGOTURN::create();
-		//	else if (m_trackerType == "csrt")
-		//		m_pTracker = TrackerCSRT::create();
-		//	else
+		// if (m_trackerType == "mil")
+		// m_pTracker = TrackerMIL::create();
+		// else if (m_trackerType == "goturn")
+		// m_pTracker = TrackerGOTURN::create();
+		// else if (m_trackerType == "csrt")
+		// m_pTracker = TrackerCSRT::create();
+		// else
 		m_pTracker = TrackerKCF::create();
 	}
 
@@ -87,7 +86,9 @@ namespace kai
 			if (bInit)
 			{
 				if (!m_pTracker.empty())
+				{
 					m_pTracker.release();
+				}
 
 				createTracker();
 				m_rBB = m_newBB & Rect(0, 0, m.cols, m.rows);
@@ -102,7 +103,6 @@ namespace kai
 			{
 				bTracked = m_pTracker->update(m, m_rBB);
 			}
-
 		}
 		catch (const cv::Exception &)
 		{

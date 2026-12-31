@@ -3,7 +3,9 @@
 #define OPENKAI_VISION_RGBD_REAL_SENSE_OPTIONS_H
 
 #include <librealsense2/rs.hpp>
+
 #include "../../Dependencies/json.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -143,19 +145,29 @@ namespace kai::realsense
     inline rs2_option optionId(const std::string &name)
     {
         for (int i = 0; i < RS2_OPTION_COUNT; ++i)
-            if (name == kOptionNames[i]) return static_cast<rs2_option>(i);
+        {
+            if (name == kOptionNames[i])
+            {
+                return static_cast<rs2_option>(i);
+            }
+        }
         return RS2_OPTION_COUNT;
     }
 
     inline void requireOption(rs2::options &options, rs2_option id)
     {
         if (optionName(id).empty() || !options.supports(id))
+        {
             throw std::invalid_argument("Unsupported RealSense option: " + optionName(id));
+        }
     }
 
     inline Json optionValueJSON(const rs2::option_value &value)
     {
-        if (!value->is_valid) return nullptr;
+        if (!value->is_valid)
+        {
+            return nullptr;
+        }
         switch (value->type)
         {
         case RS2_OPTION_TYPE_FLOAT:
@@ -198,24 +210,34 @@ namespace kai::realsense
     {
         if (!value.is_number_integer() ||
             (value.is_number_unsigned() && value.get<uint64_t>() > uint64_t(INT64_MAX)))
+        {
             throw std::invalid_argument("Expected a signed 64-bit integer");
+        }
         return value.get<int64_t>();
     }
 
-    inline void validateOption(rs2::options &options, rs2_option id, const Json &value, bool checkWritable = true)
+    inline void validateOption(rs2::options &options, rs2_option id, const Json &value,
+                               bool checkWritable = true)
     {
         requireOption(options, id);
         if (checkWritable && options.is_option_read_only(id))
+        {
             throw std::invalid_argument(optionName(id) + " is read-only");
+        }
         const auto type = options.get_option_value(id)->type;
         double number = 0;
         switch (type)
         {
         case RS2_OPTION_TYPE_FLOAT:
-            if (!value.is_number()) throw std::invalid_argument("Expected a number");
+            if (!value.is_number())
+            {
+                throw std::invalid_argument("Expected a number");
+            }
             number = value.get<double>();
             if (!std::isfinite(number) || std::abs(number) > std::numeric_limits<float>::max())
+            {
                 throw std::invalid_argument("Expected a finite float");
+            }
             // Compare the SDK float representation, so a decimal boundary such
             // as 0.1 is accepted when the range contains its float equivalent.
             number = static_cast<float>(number);
@@ -224,26 +246,41 @@ namespace kai::realsense
             number = static_cast<double>(optionInteger(value));
             break;
         case RS2_OPTION_TYPE_BOOLEAN:
-            if (!value.is_boolean()) throw std::invalid_argument("Expected a boolean");
+            if (!value.is_boolean())
+            {
+                throw std::invalid_argument("Expected a boolean");
+            }
             number = value.get<bool>() ? 1 : 0;
             break;
         case RS2_OPTION_TYPE_STRING:
-            if (!value.is_string()) throw std::invalid_argument("Expected a string");
+            if (!value.is_string())
+            {
+                throw std::invalid_argument("Expected a string");
+            }
             if (value.get_ref<const std::string &>().find('\0') != std::string::npos)
+            {
                 throw std::invalid_argument("Option strings cannot contain NUL bytes");
+            }
             return;
         case RS2_OPTION_TYPE_RECT:
         {
             if (!value.is_array() || value.size() != 4)
+            {
                 throw std::invalid_argument("Expected rectangle [x1,y1,x2,y2]");
+            }
             for (const auto &coordinate : value)
             {
                 const auto n = optionInteger(coordinate);
                 if (n < 0 || n > INT16_MAX)
+                {
                     throw std::invalid_argument("Rectangle coordinates must be in [0,32767]");
+                }
             }
-            if (value[0].get<int>() > value[2].get<int>() || value[1].get<int>() > value[3].get<int>())
+            if (value[0].get<int>() > value[2].get<int>() ||
+                value[1].get<int>() > value[3].get<int>())
+            {
                 throw std::invalid_argument("Rectangle minimum must not exceed maximum");
+            }
             return;
         }
         default: throw std::runtime_error("Unknown RealSense option value type");
@@ -251,13 +288,18 @@ namespace kai::realsense
 
         const auto range = options.get_option_range(id);
         if (number < range.min || number > range.max)
+        {
             throw std::invalid_argument(optionName(id) + " is outside the device range");
+        }
         if (std::isfinite(range.step) && range.step > 0)
         {
             const double steps = (number - range.min) / range.step;
-            const double tolerance = std::max(1e-4, std::abs(steps) * 4 * std::numeric_limits<float>::epsilon());
+            const double tolerance =
+                std::max(1e-4, std::abs(steps) * 4 * std::numeric_limits<float>::epsilon());
             if (std::abs(steps - std::round(steps)) > tolerance)
+            {
                 throw std::invalid_argument(optionName(id) + " does not match the device step");
+            }
         }
     }
 
@@ -275,10 +317,14 @@ namespace kai::realsense
         const std::string stringValue = value.is_string() ? value.get<std::string>() : "";
         switch (type)
         {
-        case RS2_OPTION_TYPE_FLOAT: raw->as_float = value.get<float>(); break;
-        case RS2_OPTION_TYPE_INTEGER: raw->as_integer = optionInteger(value); break;
-        case RS2_OPTION_TYPE_BOOLEAN: raw->as_integer = value.get<bool>() ? 1 : 0; break;
-        case RS2_OPTION_TYPE_STRING: raw->as_string = stringValue.c_str(); break;
+        case RS2_OPTION_TYPE_FLOAT: raw->as_float = value.get<float>();
+            break;
+        case RS2_OPTION_TYPE_INTEGER: raw->as_integer = optionInteger(value);
+            break;
+        case RS2_OPTION_TYPE_BOOLEAN: raw->as_integer = value.get<bool>() ? 1 : 0;
+            break;
+        case RS2_OPTION_TYPE_STRING: raw->as_string = stringValue.c_str();
+            break;
         case RS2_OPTION_TYPE_RECT:
             raw->as_rect = {value[0].get<int16_t>(), value[1].get<int16_t>(),
                             value[2].get<int16_t>(), value[3].get<int16_t>()};
@@ -301,10 +347,22 @@ namespace kai::realsense
         const auto range = options.get_option_range(id);
         if (value->type != RS2_OPTION_TYPE_RECT && value->type != RS2_OPTION_TYPE_STRING)
         {
-            if (std::isfinite(range.min)) schema["min"] = range.min;
-            if (std::isfinite(range.max)) schema["max"] = range.max;
-            if (std::isfinite(range.step)) schema["step"] = range.step;
-            if (std::isfinite(range.def)) schema["default"] = range.def;
+            if (std::isfinite(range.min))
+            {
+                schema["min"] = range.min;
+            }
+            if (std::isfinite(range.max))
+            {
+                schema["max"] = range.max;
+            }
+            if (std::isfinite(range.step))
+            {
+                schema["step"] = range.step;
+            }
+            if (std::isfinite(range.def))
+            {
+                schema["default"] = range.def;
+            }
         }
 
         // Enum descriptions are optional; only emit a select when every value
@@ -320,17 +378,37 @@ namespace kai::realsense
                 {
                     const float number = range.min + i * range.step;
                     const char *label = nullptr;
-                    try { label = options.get_option_value_description(id, number); }
-                    catch (const rs2::error &) { break; }
-                    if (!label || !*label) break;
+                    try
+                    {
+                        label = options.get_option_value_description(id, number);
+                    }
+                    catch (const rs2::error &)
+                    {
+                        break;
+                    }
+                    if (!label || !*label)
+                    {
+                        break;
+                    }
                     Json choice = number;
-                    if (value->type == RS2_OPTION_TYPE_STRING) choice = label;
-                    else if (value->type == RS2_OPTION_TYPE_BOOLEAN) choice = number != 0;
-                    else if (value->type == RS2_OPTION_TYPE_INTEGER) choice = int64_t(number);
+                    if (value->type == RS2_OPTION_TYPE_STRING)
+                    {
+                        choice = label;
+                    }
+                    else if (value->type == RS2_OPTION_TYPE_BOOLEAN)
+                    {
+                        choice = number != 0;
+                    }
+                    else if (value->type == RS2_OPTION_TYPE_INTEGER)
+                    {
+                        choice = int64_t(number);
+                    }
                     choices.push_back({{"value", choice}, {"label", label}});
                 }
                 if (!choices.empty() && choices.size() == size_t(std::round(steps)) + 1)
+                {
                     schema["choices"] = std::move(choices);
+                }
             }
         }
         return schema;

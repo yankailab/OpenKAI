@@ -1,13 +1,11 @@
-/*
- * ImGuiGLRenderer.cpp
- *
- *  Created on: Sep 7, 2026
- *      Author: Codex
- */
+// ImGuiGLRenderer.cpp
+// Created on: Sep 7, 2026
+// Author: Codex
 
 #include "ImGuiGLRenderer.h"
 
 #include "imgui.h"
+
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
@@ -39,9 +37,11 @@ namespace kai
 	bool ImGuiGLRenderer::prepareSnapshot(const vector<IMGUI_VIEWER_OBJ> &vGO,
 												size_t nP,
 												size_t nL,
-												unsigned long long version)
+	                                      unsigned long long version)
 	{
-		OPENKAI_RETURN_IF(version == m_uploadedVersion || (m_bPendingUpload && version == m_pendingVersion), true);
+		OPENKAI_RETURN_IF(version == m_uploadedVersion ||
+		                      (m_bPendingUpload && version == m_pendingVersion),
+		                  true);
 
 		m_vPointUpload.clear();
 		m_vLineUpload.clear();
@@ -52,7 +52,10 @@ namespace kai
 		m_vDrawCmd.clear();
 		m_vPointUpload.reserve(nP);
 		size_t cellEdges = 0;
-		for (const auto &g : vGO) cellEdges += g.m_vBox.size() * 12;
+		for (const auto &g : vGO)
+		{
+			cellEdges += g.m_vBox.size() * 12;
+		}
 		m_vLineUpload.reserve((nL > cellEdges ? nL - cellEdges : 0) * 2);
 		m_vCellUpload.reserve(cellEdges * 2);
 
@@ -83,7 +86,8 @@ namespace kai
 
 			if (!g.m_vBox.empty())
 			{
-				const float alpha = std::clamp(std::isfinite(g.m_matCol.w()) ? g.m_matCol.w() : 1.f, 0.f, 1.f);
+				const float alpha =
+				    std::clamp(std::isfinite(g.m_matCol.w()) ? g.m_matCol.w() : 1.f, 0.f, 1.f);
 				DRAW_BATCH batch;
 				batch.m_first = static_cast<int>(m_vCellUpload.size());
 				batch.m_renderPx = std::max(1.0f, g.m_matLineWidth);
@@ -94,11 +98,17 @@ namespace kai
 				cmd.m_iBatch = static_cast<int>(m_vCellBatch.size()) - 1;
 				m_vDrawCmd.push_back(cmd);
 				for (const auto &box : g.m_vBox)
-					box.forEachEdge([&](const Vector3f &a, const Vector3f &b) {
-						m_vCellUpload.push_back({a.x(), a.y(), a.z(), box.m_vC.x(), box.m_vC.y(), box.m_vC.z(), alpha * box.m_vC.w()});
-						m_vCellUpload.push_back({b.x(), b.y(), b.z(), box.m_vC.x(), box.m_vC.y(), box.m_vC.z(), alpha * box.m_vC.w()});
-						m_vCellBatch.back().m_count += 2;
-					});
+				{
+					box.forEachEdge(
+					    [&](const Vector3f &a, const Vector3f &b)
+					    {
+						    m_vCellUpload.push_back({a.x(), a.y(), a.z(), box.m_vC.x(),
+						        box.m_vC.y(), box.m_vC.z(), alpha * box.m_vC.w()});
+						    m_vCellUpload.push_back({b.x(), b.y(), b.z(), box.m_vC.x(),
+						        box.m_vC.y(), box.m_vC.z(), alpha * box.m_vC.w()});
+						    m_vCellBatch.back().m_count += 2;
+					    });
+				}
 			}
 
 			if (!g.points().empty())
@@ -160,9 +170,13 @@ namespace kai
 			yTop = 0;
 		}
 		if (x + w > fbW)
+		{
 			w = fbW - x;
+		}
 		if (yTop + h > fbH)
+		{
 			h = fbH - yTop;
+		}
 		OPENKAI_RETURN_IF(w <= 0 || h <= 0, true);
 
 		int y = fbH - yTop - h;
@@ -202,7 +216,10 @@ namespace kai
 					boundVAO = vao;
 				}
 				// Generic attributes are context state and may change after drawing cells.
-				if (!cmd.m_bCell && m_attrAlpha >= 0) glVertexAttrib1f(static_cast<GLuint>(m_attrAlpha), 1.0f);
+				if (!cmd.m_bCell && m_attrAlpha >= 0)
+				{
+					glVertexAttrib1f(static_cast<GLuint>(m_attrAlpha), 1.0f);
+				}
 
 				glUniform1i(m_locRoundPoints, 0);
 				glUniform1f(m_locPointScale, 1.0f);
@@ -222,10 +239,14 @@ namespace kai
 					glBindVertexArray(m_vaoP);
 					boundVAO = m_vaoP;
 				}
-				if (m_attrAlpha >= 0) glVertexAttrib1f(static_cast<GLuint>(m_attrAlpha), 1.0f);
+				if (m_attrAlpha >= 0)
+				{
+					glVertexAttrib1f(static_cast<GLuint>(m_attrAlpha), 1.0f);
+				}
 
 				glUniform1i(m_locRoundPoints, 1);
-				glUniform1f(m_locPointScale, std::max(1.0f, b.m_renderPx * frame.m_pointScale * fbPointScale));
+				glUniform1f(m_locPointScale,
+				            std::max(1.0f, b.m_renderPx * frame.m_pointScale * fbPointScale));
 				glDrawArrays(GL_POINTS, b.m_first, b.m_count);
 			}
 		}
@@ -277,17 +298,29 @@ namespace kai
 	void ImGuiGLRenderer::release(void)
 	{
 		if (m_vboP != 0)
+		{
 			glDeleteBuffers(1, &m_vboP);
+		}
 		if (m_vaoP != 0)
+		{
 			glDeleteVertexArrays(1, &m_vaoP);
+		}
 		if (m_vboL != 0)
+		{
 			glDeleteBuffers(1, &m_vboL);
+		}
 		if (m_vaoL != 0)
+		{
 			glDeleteVertexArrays(1, &m_vaoL);
+		}
 		if (m_vboC != 0)
+		{
 			glDeleteBuffers(1, &m_vboC);
+		}
 		if (m_vaoC != 0)
+		{
 			glDeleteVertexArrays(1, &m_vaoC);
+		}
 
 		m_vaoP = 0;
 		m_vboP = 0;
@@ -326,21 +359,21 @@ namespace kai
 		glBindBuffer(GL_ARRAY_BUFFER, m_vboP);
 		glBufferData(GL_ARRAY_BUFFER,
 					 (GLsizeiptr)(m_vPointUpload.size() * sizeof(VERTEX)),
-					 m_vPointUpload.empty() ? nullptr : m_vPointUpload.data(),
+		             m_vPointUpload.empty() ? nullptr : m_vPointUpload.data(),
 					 GL_DYNAMIC_DRAW);
 		m_nPoints = static_cast<int>(m_vPointUpload.size());
 
 		glBindBuffer(GL_ARRAY_BUFFER, m_vboL);
 		glBufferData(GL_ARRAY_BUFFER,
 					 (GLsizeiptr)(m_vLineUpload.size() * sizeof(VERTEX)),
-					 m_vLineUpload.empty() ? nullptr : m_vLineUpload.data(),
+		             m_vLineUpload.empty() ? nullptr : m_vLineUpload.data(),
 					 GL_DYNAMIC_DRAW);
 		m_nLines = static_cast<int>(m_vLineUpload.size());
 
 		glBindBuffer(GL_ARRAY_BUFFER, m_vboC);
 		glBufferData(GL_ARRAY_BUFFER,
 					 (GLsizeiptr)(m_vCellUpload.size() * sizeof(CELL_VERTEX)),
-					 m_vCellUpload.empty() ? nullptr : m_vCellUpload.data(),
+		             m_vCellUpload.empty() ? nullptr : m_vCellUpload.data(),
 					 GL_DYNAMIC_DRAW);
 		m_nCellVertices = static_cast<int>(m_vCellUpload.size());
 
@@ -358,7 +391,7 @@ namespace kai
 			glEnableVertexAttribArray(static_cast<GLuint>(m_attrPos));
 			glVertexAttribPointer(static_cast<GLuint>(m_attrPos), 3, GL_FLOAT, GL_FALSE,
 								  stride,
-								  reinterpret_cast<void *>(offsetof(VERTEX, m_x)));
+			                      reinterpret_cast<void *>(offsetof(VERTEX, m_x)));
 		}
 
 		if (m_attrCol >= 0)
@@ -366,7 +399,7 @@ namespace kai
 			glEnableVertexAttribArray(static_cast<GLuint>(m_attrCol));
 			glVertexAttribPointer(static_cast<GLuint>(m_attrCol), 3, GL_FLOAT, GL_FALSE,
 								  stride,
-								  reinterpret_cast<void *>(offsetof(VERTEX, m_r)));
+			                      reinterpret_cast<void *>(offsetof(VERTEX, m_r)));
 		}
 
 		if (m_attrAlpha >= 0 && cells)
@@ -374,121 +407,122 @@ namespace kai
 			glEnableVertexAttribArray(static_cast<GLuint>(m_attrAlpha));
 			glVertexAttribPointer(static_cast<GLuint>(m_attrAlpha), 1, GL_FLOAT, GL_FALSE,
 								  stride,
-								  reinterpret_cast<void *>(offsetof(CELL_VERTEX, m_a)));
+			                      reinterpret_cast<void *>(offsetof(CELL_VERTEX, m_a)));
 		}
 		else if (m_attrAlpha >= 0)
+		{
 			glDisableVertexAttribArray(static_cast<GLuint>(m_attrAlpha));
-
+		}
 	}
 
 	bool ImGuiGLRenderer::compileProgram(void)
 	{
 #if defined(OKAI_IMGUI_RENDERER_OPENGLES)
 		const char *pVs =
-			"#version 300 es\n"
-			"precision highp float;\n"
-			"in vec3 aPos;\n"
-			"in vec3 aColor;\n"
-			"in float aAlpha;\n"
-			"uniform vec3 uEye;\n"
-			"uniform vec3 uRight;\n"
-			"uniform vec3 uUp;\n"
-			"uniform vec3 uForward;\n"
-			"uniform vec2 uCanvasSize;\n"
-			"uniform int uProjType;\n"
-			"uniform float uFovRad;\n"
-			"uniform float uNear;\n"
-			"uniform float uFar;\n"
-			"uniform vec4 uOrtho;\n"
-			"uniform float uPointScale;\n"
-			"out vec4 vColor;\n"
-			"void main() {\n"
-			"  vec3 d = aPos - uEye;\n"
-			"  float x = dot(d, uRight);\n"
-			"  float y = dot(d, uUp);\n"
-			"  float z = dot(d, uForward);\n"
-			"  if (z < uNear || z > uFar) { gl_Position = vec4(4.0, 4.0, 2.0, 1.0); vColor = vec4(aColor, aAlpha); gl_PointSize = 1.0; return; }\n"
-			"  float nx = 0.0;\n"
-			"  float ny = 0.0;\n"
-			"  if (uProjType == 1) {\n"
-			"    nx = ((x - uOrtho.x) / (uOrtho.y - uOrtho.x)) * 2.0 - 1.0;\n"
-			"    ny = ((y - uOrtho.z) / (uOrtho.w - uOrtho.z)) * 2.0 - 1.0;\n"
-			"  } else {\n"
-			"    float sy = 1.0 / tan(uFovRad * 0.5);\n"
-			"    float sx = sy * uCanvasSize.y / max(1.0, uCanvasSize.x);\n"
-			"    nx = (x * sx) / z;\n"
-			"    ny = (y * sy) / z;\n"
-			"  }\n"
-			"  gl_Position = vec4(nx, ny, 0.0, 1.0);\n"
-			"  gl_PointSize = max(1.0, uPointScale);\n"
-			"  vColor = vec4(aColor, aAlpha);\n"
-			"}\n";
+		    "#version 300 es\n"
+		    "precision highp float;\n"
+		    "in vec3 aPos;\n"
+		    "in vec3 aColor;\n"
+		    "in float aAlpha;\n"
+		    "uniform vec3 uEye;\n"
+		    "uniform vec3 uRight;\n"
+		    "uniform vec3 uUp;\n"
+		    "uniform vec3 uForward;\n"
+		    "uniform vec2 uCanvasSize;\n"
+		    "uniform int uProjType;\n"
+		    "uniform float uFovRad;\n"
+		    "uniform float uNear;\n"
+		    "uniform float uFar;\n"
+		    "uniform vec4 uOrtho;\n"
+		    "uniform float uPointScale;\n"
+		    "out vec4 vColor;\n"
+		    "void main() {\n"
+		    "  vec3 d = aPos - uEye;\n"
+		    "  float x = dot(d, uRight);\n"
+		    "  float y = dot(d, uUp);\n"
+		    "  float z = dot(d, uForward);\n"
+		    "  if (z < uNear || z > uFar) { gl_Position = vec4(4.0, 4.0, 2.0, 1.0); vColor = vec4(aColor, aAlpha); gl_PointSize = 1.0; return; }\n"
+		    "  float nx = 0.0;\n"
+		    "  float ny = 0.0;\n"
+		    "  if (uProjType == 1) {\n"
+		    "    nx = ((x - uOrtho.x) / (uOrtho.y - uOrtho.x)) * 2.0 - 1.0;\n"
+		    "    ny = ((y - uOrtho.z) / (uOrtho.w - uOrtho.z)) * 2.0 - 1.0;\n"
+		    "  } else {\n"
+		    "    float sy = 1.0 / tan(uFovRad * 0.5);\n"
+		    "    float sx = sy * uCanvasSize.y / max(1.0, uCanvasSize.x);\n"
+		    "    nx = (x * sx) / z;\n"
+		    "    ny = (y * sy) / z;\n"
+		    "  }\n"
+		    "  gl_Position = vec4(nx, ny, 0.0, 1.0);\n"
+		    "  gl_PointSize = max(1.0, uPointScale);\n"
+		    "  vColor = vec4(aColor, aAlpha);\n"
+		    "}\n";
 
 		const char *pFs =
 			"#version 300 es\n"
-			"precision mediump float;\n"
-			"in vec4 vColor;\n"
-			"uniform int uRoundPoints;\n"
-			"out vec4 fragColor;\n"
-			"void main() {\n"
-			"  if (uRoundPoints != 0) {\n"
-			"    vec2 p = gl_PointCoord * 2.0 - 1.0;\n"
-			"    if (dot(p, p) > 1.0) discard;\n"
-			"  }\n"
-			"  fragColor = vColor;\n"
-			"}\n";
+		                  "precision mediump float;\n"
+		                  "in vec4 vColor;\n"
+		                  "uniform int uRoundPoints;\n"
+		                  "out vec4 fragColor;\n"
+		                  "void main() {\n"
+		                  "  if (uRoundPoints != 0) {\n"
+		                  "    vec2 p = gl_PointCoord * 2.0 - 1.0;\n"
+		                  "    if (dot(p, p) > 1.0) discard;\n"
+		                  "  }\n"
+		                  "  fragColor = vColor;\n"
+		                  "}\n";
 #else
 		const char *pVs =
-			"#version 130\n"
-			"in vec3 aPos;\n"
-			"in vec3 aColor;\n"
-			"in float aAlpha;\n"
-			"uniform vec3 uEye;\n"
-			"uniform vec3 uRight;\n"
-			"uniform vec3 uUp;\n"
-			"uniform vec3 uForward;\n"
-			"uniform vec2 uCanvasSize;\n"
-			"uniform int uProjType;\n"
-			"uniform float uFovRad;\n"
-			"uniform float uNear;\n"
-			"uniform float uFar;\n"
-			"uniform vec4 uOrtho;\n"
-			"uniform float uPointScale;\n"
-			"out vec4 vColor;\n"
-			"void main() {\n"
-			"  vec3 d = aPos - uEye;\n"
-			"  float x = dot(d, uRight);\n"
-			"  float y = dot(d, uUp);\n"
-			"  float z = dot(d, uForward);\n"
-			"  if (z < uNear || z > uFar) { gl_Position = vec4(4.0, 4.0, 2.0, 1.0); vColor = vec4(aColor, aAlpha); gl_PointSize = 1.0; return; }\n"
-			"  float nx = 0.0;\n"
-			"  float ny = 0.0;\n"
-			"  if (uProjType == 1) {\n"
-			"    nx = ((x - uOrtho.x) / (uOrtho.y - uOrtho.x)) * 2.0 - 1.0;\n"
-			"    ny = ((y - uOrtho.z) / (uOrtho.w - uOrtho.z)) * 2.0 - 1.0;\n"
-			"  } else {\n"
-			"    float sy = 1.0 / tan(uFovRad * 0.5);\n"
-			"    float sx = sy * uCanvasSize.y / max(1.0, uCanvasSize.x);\n"
-			"    nx = (x * sx) / z;\n"
-			"    ny = (y * sy) / z;\n"
-			"  }\n"
-			"  gl_Position = vec4(nx, ny, 0.0, 1.0);\n"
-			"  gl_PointSize = max(1.0, uPointScale);\n"
-			"  vColor = vec4(aColor, aAlpha);\n"
-			"}\n";
+		    "#version 130\n"
+		    "in vec3 aPos;\n"
+		    "in vec3 aColor;\n"
+		    "in float aAlpha;\n"
+		    "uniform vec3 uEye;\n"
+		    "uniform vec3 uRight;\n"
+		    "uniform vec3 uUp;\n"
+		    "uniform vec3 uForward;\n"
+		    "uniform vec2 uCanvasSize;\n"
+		    "uniform int uProjType;\n"
+		    "uniform float uFovRad;\n"
+		    "uniform float uNear;\n"
+		    "uniform float uFar;\n"
+		    "uniform vec4 uOrtho;\n"
+		    "uniform float uPointScale;\n"
+		    "out vec4 vColor;\n"
+		    "void main() {\n"
+		    "  vec3 d = aPos - uEye;\n"
+		    "  float x = dot(d, uRight);\n"
+		    "  float y = dot(d, uUp);\n"
+		    "  float z = dot(d, uForward);\n"
+		    "  if (z < uNear || z > uFar) { gl_Position = vec4(4.0, 4.0, 2.0, 1.0); vColor = vec4(aColor, aAlpha); gl_PointSize = 1.0; return; }\n"
+		    "  float nx = 0.0;\n"
+		    "  float ny = 0.0;\n"
+		    "  if (uProjType == 1) {\n"
+		    "    nx = ((x - uOrtho.x) / (uOrtho.y - uOrtho.x)) * 2.0 - 1.0;\n"
+		    "    ny = ((y - uOrtho.z) / (uOrtho.w - uOrtho.z)) * 2.0 - 1.0;\n"
+		    "  } else {\n"
+		    "    float sy = 1.0 / tan(uFovRad * 0.5);\n"
+		    "    float sx = sy * uCanvasSize.y / max(1.0, uCanvasSize.x);\n"
+		    "    nx = (x * sx) / z;\n"
+		    "    ny = (y * sy) / z;\n"
+		    "  }\n"
+		    "  gl_Position = vec4(nx, ny, 0.0, 1.0);\n"
+		    "  gl_PointSize = max(1.0, uPointScale);\n"
+		    "  vColor = vec4(aColor, aAlpha);\n"
+		    "}\n";
 
 		const char *pFs =
 			"#version 130\n"
-			"in vec4 vColor;\n"
-			"uniform int uRoundPoints;\n"
-			"out vec4 fragColor;\n"
-			"void main() {\n"
-			"  if (uRoundPoints != 0) {\n"
-			"    vec2 p = gl_PointCoord * 2.0 - 1.0;\n"
-			"    if (dot(p, p) > 1.0) discard;\n"
-			"  }\n"
-			"  fragColor = vColor;\n"
-			"}\n";
+		                  "in vec4 vColor;\n"
+		                  "uniform int uRoundPoints;\n"
+		                  "out vec4 fragColor;\n"
+		                  "void main() {\n"
+		                  "  if (uRoundPoints != 0) {\n"
+		                  "    vec2 p = gl_PointCoord * 2.0 - 1.0;\n"
+		                  "    if (dot(p, p) > 1.0) discard;\n"
+		                  "  }\n"
+		                  "  fragColor = vColor;\n"
+		                  "}\n";
 #endif
 
 		unsigned int vs = 0;
@@ -572,7 +606,9 @@ namespace kai
 		float zNear = std::max(0.0001f, frame.m_camProj.m_vNF.x());
 		float zFar = frame.m_camProj.m_vNF.y();
 		if (!std::isfinite(zFar) || zFar <= zNear || zFar > 1.0e20f)
+		{
 			zFar = 1.0e20f;
+		}
 
 		float fov = std::clamp(frame.m_camProj.m_fov, 10.0f, 140.0f) * kPI / 180.0f;
 		float l = frame.m_camProj.m_vLR.x();
@@ -580,15 +616,21 @@ namespace kai
 		float b = frame.m_camProj.m_vBT.x();
 		float t = frame.m_camProj.m_vBT.y();
 		if (std::fabs(r - l) <= 1e-6)
+		{
 			r = l + 1.0f;
+		}
 		if (std::fabs(t - b) <= 1e-6)
+		{
 			t = b + 1.0f;
+		}
 
-		glUniform3f(m_locEye, frame.m_camPose.m_vEye.x(), frame.m_camPose.m_vEye.y(), frame.m_camPose.m_vEye.z());
+		glUniform3f(m_locEye, frame.m_camPose.m_vEye.x(), frame.m_camPose.m_vEye.y(),
+		            frame.m_camPose.m_vEye.z());
 		glUniform3f(m_locRight, frame.m_vRight.x(), frame.m_vRight.y(), frame.m_vRight.z());
 		glUniform3f(m_locUp, frame.m_vUp.x(), frame.m_vUp.y(), frame.m_vUp.z());
 		glUniform3f(m_locForward, frame.m_vForward.x(), frame.m_vForward.y(), frame.m_vForward.z());
-		glUniform2f(m_locCanvasSize, std::max(1.0f, frame.m_vCanvasSize.x()), std::max(1.0f, frame.m_vCanvasSize.y()));
+		glUniform2f(m_locCanvasSize, std::max(1.0f, frame.m_vCanvasSize.x()),
+		            std::max(1.0f, frame.m_vCanvasSize.y()));
 		glUniform1i(m_locProjType, frame.m_camProj.m_type);
 		glUniform1f(m_locFovRad, fov);
 		glUniform1f(m_locNear, zNear);

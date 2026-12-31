@@ -1,9 +1,6 @@
-/*
- * Modules.h
- *
- *  Created on: Nov 22, 2016
- *      Author: root
- */
+// Modules.h
+// Created on: Nov 22, 2016
+// Author: root
 
 #ifndef OPENKAI_INSTANCE_MODULES_H
 #define OPENKAI_INSTANCE_MODULES_H

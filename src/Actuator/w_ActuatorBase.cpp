@@ -1,7 +1,5 @@
-/*
- *  Created on: May 16, 2019
- *      Author: yankai
- */
+// Created on: May 16, 2019
+// Author: yankai
 #include "w_ActuatorBase.h"
 #ifdef WITH_PROTOCOL
 #include "../Protocol/w_JSONBase.h"
@@ -74,32 +72,44 @@ namespace kai
 		bf = 0;
 		jKv(j, "bfSetPower", bf);
 		if (bf)
+		{
 			m_bfSet.set(actuator_power);
+		}
 
 		bf = 0;
 		jKv(j, "bfSetID", bf);
 		if (bf)
+		{
 			m_bfSet.set(actuator_setID);
+		}
 
 		bf = 0;
 		jKv(j, "bfSetMode", bf);
 		if (bf)
+		{
 			m_bfSet.set(actuator_setMode);
+		}
 
 		bf = 0;
 		jKv(j, "bfGotoOrigin", bf);
 		if (bf)
+		{
 			m_bfSet.set(actuator_gotoOrigin);
+		}
 
 		bf = 0;
 		jKv(j, "bfClearAlarm", bf);
 		if (bf)
+		{
 			m_bfSet.set(actuator_clearAlarm);
+		}
 
 		bf = 0;
 		jKv(j, "bfMove", bf);
 		if (bf)
+		{
 			m_bfSet.set(actuator_move);
+		}
 
 		return true;
 	}
@@ -111,9 +121,13 @@ namespace kai
 
 	json w_ActuatorBase::actuatorConfig(void)
 	{
-		json config = {{"id", m_id}, {"mode", m_mode}, {"pOrigin", m_origin},
-					   {"tCmdTimeoutNs", m_tCmdTimeoutNs}, {"tIntCheckAlarm", m_ieCheckAlarm.m_tInterval},
-					   {"tIntReadStatus", m_ieReadStatus.m_tInterval}, {"tIntSendCMD", m_ieSendCMD.m_tInterval}};
+		json config = {{"id", m_id},
+		               {"mode", m_mode},
+		               {"pOrigin", m_origin},
+		               {"tCmdTimeoutNs", m_tCmdTimeoutNs},
+		               {"tIntCheckAlarm", m_ieCheckAlarm.m_tInterval},
+		               {"tIntReadStatus", m_ieReadStatus.m_tInterval},
+		               {"tIntSendCMD", m_ieSendCMD.m_tInterval}};
 		for (const auto &[key, pValue] : actuatorValues())
 		{
 			config[key + "Target"] = pValue->m_vTarget;
@@ -146,7 +160,7 @@ namespace kai
 			if (next[key].is_array())
 			{
 				if (!value.is_array() || value.size() != 2 || !validFloat(value[0]) ||
-					!validFloat(value[1]) || value[0] > value[1])
+				    !validFloat(value[1]) || value[0] > value[1])
 				{
 					return "Invalid range: " + key;
 				}
@@ -278,11 +292,20 @@ namespace kai
 		{
 			reply["config"] = actuatorConfig();
 		}
-		reply["status"] = {{"id", m_id}, {"mode", m_mode}, {"power", m_bfSet.b(actuator_power)},
-						   {"move", m_bfSet.b(actuator_move)}, {"alarm", bAlarm()}, {"complete", bComplete()},
-						   {"ready", m_bfStatus.b(actuator_ready)}, {"powered", m_bfStatus.b(actuator_powered)},
-						   {"moving", m_bfStatus.b(actuator_moving)},
-						   {"p", m_p.get()}, {"s", m_s.get()}, {"c", m_c.get()}, {"a", m_a.get()}, {"b", m_b.get()}};
+		reply["status"] = {{"id", m_id},
+		                   {"mode", m_mode},
+		                   {"power", m_bfSet.b(actuator_power)},
+		                   {"move", m_bfSet.b(actuator_move)},
+		                   {"alarm", bAlarm()},
+		                   {"complete", bComplete()},
+		                   {"ready", m_bfStatus.b(actuator_ready)},
+		                   {"powered", m_bfStatus.b(actuator_powered)},
+		                   {"moving", m_bfStatus.b(actuator_moving)},
+		                   {"p", m_p.get()},
+		                   {"s", m_s.get()},
+		                   {"c", m_c.get()},
+		                   {"a", m_a.get()},
+		                   {"b", m_b.get()}};
 		return reply;
 	}
 
@@ -359,9 +382,13 @@ namespace kai
 	void w_ActuatorBase::power(bool bON)
 	{
 		if (bON)
+		{
 			m_bfSet.set(actuator_power);
+		}
 		else
+		{
 			m_bfSet.clear(actuator_power);
+		}
 	}
 
 	void w_ActuatorBase::move(bool bMove)
@@ -465,38 +492,43 @@ namespace kai
 		pV = pos();
 		pC->addMsg("p=" + f2str(pV->m_v) +
 					   ", pT=" + f2str(pV->m_vTarget) +
-					   ", pRange=[" + f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
-					   ", pOrigin=" + f2str(m_origin) +
+					   ", pRange=[" +
+		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", pOrigin=" + f2str(m_origin) +
 					   ", pE=" + f2str(pV->m_vErr),
-				   1);
+		           1);
 
 		pV = speed();
 		pC->addMsg("s=" + f2str(pV->m_v) +
 					   ", sT=" + f2str(pV->m_vTarget) +
-					   ", sRange=[" + f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
-					   ", sE=" + f2str(pV->m_vErr),
-				   1);
+					   ", sRange=[" +
+		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", sE=" + f2str(pV->m_vErr),
+		           1);
 
 		pV = accel();
 		pC->addMsg("a=" + f2str(pV->m_v) +
 					   ", aT=" + f2str(pV->m_vTarget) +
-					   ", aRange=[" + f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
-					   ", aE=" + f2str(pV->m_vErr),
-				   1);
+					   ", aRange=[" +
+		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", aE=" + f2str(pV->m_vErr),
+		           1);
 
 		pV = brake();
 		pC->addMsg("b=" + f2str(pV->m_v) +
 					   ", bT=" + f2str(pV->m_vTarget) +
-					   ", bRange=[" + f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
-					   ", bE=" + f2str(pV->m_vErr),
-				   1);
+					   ", bRange=[" +
+		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", bE=" + f2str(pV->m_vErr),
+		           1);
 
 		pV = current();
 		pC->addMsg("c=" + f2str(pV->m_v) +
 					   ", cT=" + f2str(pV->m_vTarget) +
-					   ", cRange=[" + f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
-					   ", cE=" + f2str(pV->m_vErr),
-				   1);
+					   ", cRange=[" +
+		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", cE=" + f2str(pV->m_vErr),
+		           1);
 	}
 
 }

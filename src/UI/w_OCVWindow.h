@@ -1,9 +1,6 @@
-/*
- * w_OCVWindow.h
- *
- *  Created on: Dec 7, 2016
- *      Author: Kai Yan
- */
+// w_OCVWindow.h
+// Created on: Dec 7, 2016
+// Author: Kai Yan
 
 #ifndef OPENKAI_UI_W_OCV_WINDOW_H
 #define OPENKAI_UI_W_OCV_WINDOW_H
@@ -14,6 +11,7 @@
 #include "../Base/w_ModuleBase.h"
 
 #include "../Base/cv.h"
+
 #include <opencv2/highgui.hpp>
 
 namespace kai
@@ -33,6 +31,7 @@ namespace kai
 	protected:
 		void updateWindow(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_OCVWindow *>(pInstance))->update();

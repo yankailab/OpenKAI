@@ -1,9 +1,6 @@
-/*
- * d_BBoxStream.h
- *
- *  Created on: June 21, 2019
- *      Author: yankai
- */
+// d_BBoxStream.h
+// Created on: June 21, 2019
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_D_B_BOX_STREAM_H
 #define OPENKAI_DATA_OBJECT_D_B_BOX_STREAM_H
@@ -75,7 +72,7 @@ namespace kai
 			objClass.m_prob = prob;
 		}
 
-		const OBJ_CLASS* getTopClass(void) const
+		const OBJ_CLASS *getTopClass(void) const
 		{
 			IF_N(m_vClass.empty());
 
@@ -83,7 +80,9 @@ namespace kai
 			for (const OBJ_CLASS &objClass : m_vClass)
 			{
 				if (objClass.m_prob > pTop->m_prob)
+				{
 					pTop = &objClass;
+				}
 			}
 
 			return pTop;
@@ -91,17 +90,19 @@ namespace kai
 
 		int getTopClassID(void) const
 		{
-			const OBJ_CLASS* pC = getTopClass();
+			const OBJ_CLASS *pC = getTopClass();
 			OPENKAI_RETURN_IF_NULL(pC, -1);
 
 			return pC->m_iClass;
 		}
 
-		const string& getTopClassName(void) const
+		const string &getTopClassName(void) const
 		{
-			const OBJ_CLASS* pC = getTopClass();
+			const OBJ_CLASS *pC = getTopClass();
 			if (pC)
+			{
 				return pC->m_name;
+			}
 
 			static const string emptyName;
 			return emptyName;
@@ -111,7 +112,9 @@ namespace kai
 		{
 			int prob = 0;
 			for (const OBJ_CLASS &objClass : m_vClass)
+			{
 				prob = std::max(prob, static_cast<int>(objClass.m_prob));
+			}
 
 			return prob;
 		}
@@ -133,7 +136,9 @@ namespace kai
 			for (const OBJ_CLASS &objClass : m_vClass)
 			{
 				if (objClass.m_iClass == iClass)
+				{
 					return true;
+				}
 			}
 
 			return false;

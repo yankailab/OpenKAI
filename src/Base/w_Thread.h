@@ -1,14 +1,12 @@
-/*
- * w_Thread.h
- *
- *  Created on: Feb 3, 2021
- *      Author: yankai
- */
+// w_Thread.h
+// Created on: Feb 3, 2021
+// Author: yankai
 
 #ifndef OPENKAI_BASE_W_THREAD_H
 #define OPENKAI_BASE_W_THREAD_H
 
 #include "Base.h"
+
 #include <atomic>
 
 namespace kai
@@ -47,7 +45,8 @@ namespace kai
 
 		void sleepT(int64_t nsec);
 		void skipSleep(void);
-		void updateCounter(void);	// increment update counter to skip sleep if not catched up with new dependent data
+		// Increment the counter to skip sleep while dependent data is pending.
+		void updateCounter(void);
 		void autoFPS(void);
 
 		uint64_t getFPS(void);
@@ -73,8 +72,8 @@ namespace kai
 		uint64_t m_fps = 0;
 		bool m_bSkipSleep = false;
 
-		uint64_t m_iUpdate = 0;	// update counter, incremented when dependent data is updated
-		uint64_t m_iCatchUp = 0;// catch up counter, if iCatchUp < iUpdate, skipSleep
+		uint64_t m_iUpdate = 0; // update counter, incremented when dependent data is updated
+		uint64_t m_iCatchUp = 0; // catch up counter, if iCatchUp < iUpdate, skipSleep
 	};
 
 }

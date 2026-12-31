@@ -1,9 +1,6 @@
-/*
- * w_PCRecv.cpp
- *
- *  Created on: Oct 8, 2020
- *      Author: yankai
- */
+// w_PCRecv.cpp
+// Created on: Oct 8, 2020
+// Author: yankai
 
 #include "w_PCRecv.h"
 
@@ -40,17 +37,20 @@ namespace kai
 
 		string tfName;
 		jKv(*m_pJ, "w_TransformRigid", tfName);
-		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf =
+		    dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
 
 		string name;
 		jKv(*m_pJ, "d_PCLFrameOut", name);
-		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		m_pPCLout =
+		    dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
 		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + name);
 
 		name.clear();
 		jKv(*m_pJ, "d_BytePacketStreamIn", name);
-		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(name)));
 		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + name);
 		m_tLastBpStreamIn = 0;
 		return true;
@@ -119,8 +119,9 @@ namespace kai
 		if (m_vPacket.size() == 8)
 		{
 			m_nPacketBytes = pcstream::unpackUint(m_vPacket.data() + 4, 4);
-			if (m_nPacketBytes < pcstream::kHeaderBytes || m_nPacketBytes > pcstream::kMaxPacketBytes ||
-				(m_nPacketBytes - pcstream::kHeaderBytes) % pcstream::kPointBytes != 0)
+			if (m_nPacketBytes < pcstream::kHeaderBytes ||
+			    m_nPacketBytes > pcstream::kMaxPacketBytes ||
+			    (m_nPacketBytes - pcstream::kHeaderBytes) % pcstream::kPointBytes != 0)
 			{
 				m_vPacket.clear();
 				m_vPendingPoints.clear();
@@ -143,7 +144,7 @@ namespace kai
 		const uint32_t first = pcstream::unpackUint(pBytes + 20, 4);
 		const size_t count = (m_vPacket.size() - pcstream::kHeaderBytes) / pcstream::kPointBytes;
 		if (stamp == 0 || total > m_nPmax || first > total || count > total - first ||
-			(count == 0 && total != 0))
+		    (count == 0 && total != 0))
 		{
 			m_vPendingPoints.clear();
 			m_tPendingStamp = 0;

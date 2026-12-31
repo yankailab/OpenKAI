@@ -27,7 +27,6 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
 		OPENKAI_RETURN_IF(!bExport, true);
@@ -41,12 +40,14 @@ namespace kai
 
 		string n;
 		jKv(j, "d_BytePacketStreamIn", n);
-		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamin =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 
 		n.clear();
 		jKv(j, "d_BytePacketStreamOut", n);
-		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamout =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
 		IF_F(!m_pBpStreamin && !m_pBpStreamout);
 
@@ -158,7 +159,9 @@ namespace kai
 		this->w_ModuleBase::console(pConsole);
 
 		if (m_pTr)
+		{
 			m_pTr->console(pConsole);
+		}
 
 		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("nCMD = " + i2str(m_nCMDrecv), 1);

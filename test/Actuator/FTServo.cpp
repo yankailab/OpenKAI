@@ -1,5 +1,6 @@
 #include "../../src/Actuator/w_FTServo.h"
 #include "../../src/Instance/Modules.h"
+
 #include <atomic>
 #include <cassert>
 #include <chrono>
@@ -89,7 +90,7 @@ namespace
 				return;
 			}
 			std::vector<uint8_t> response = {255, 255, 7, static_cast<uint8_t>(data.size() + 2),
-				static_cast<uint8_t>(m_status.load())};
+			                                 static_cast<uint8_t>(m_status.load())};
 			response.insert(response.end(), data.begin(), data.end());
 			sum = 0;
 			for (size_t i = 2; i < response.size(); ++i)
@@ -111,7 +112,8 @@ namespace
 			}
 			else
 			{
-				assert(::write(m_fd, response.data(), response.size()) == static_cast<ssize_t>(response.size()));
+				assert(::write(m_fd, response.data(), response.size()) ==
+				       static_cast<ssize_t>(response.size()));
 			}
 		}
 
@@ -164,15 +166,26 @@ namespace
 		using w_FTServo::readStatus;
 		using w_FTServo::updateMove;
 
-		bool alarm() { return m_bfStatus.b(actuator_alarm); }
-		bool originPending() { return m_bfSet.b(actuator_gotoOrigin); }
-		bool stopped() { return m_pT->bStopped(); }
+		bool alarm()
+		{
+			return m_bfStatus.b(actuator_alarm);
+		}
+
+		bool originPending()
+		{
+			return m_bfSet.b(actuator_gotoOrigin);
+		}
+
+		bool stopped()
+		{
+			return m_pT->bStopped();
+		}
 	};
 
 	int fdCount()
 	{
 		return std::distance(std::filesystem::directory_iterator("/proc/self/fd"),
-			std::filesystem::directory_iterator());
+		                     std::filesystem::directory_iterator());
 	}
 
 	void load(w_Driver &driver, JsonCfg &config)
@@ -194,7 +207,8 @@ namespace
 		const int descriptorsBefore = fdCount();
 		assert(driver.open());
 		assert(driver.readStatus());
-		assert(driver.pos()->get() == 1234 && driver.speed()->get() == -1 && driver.current()->get() == -25);
+		assert(driver.pos()->get() == 1234 && driver.speed()->get() == -1 &&
+		       driver.current()->get() == -25);
 		assert(driver.updateMove());
 		assert((simulator.writes() == std::vector<std::vector<uint8_t>>{{40, 0}, {33, 0}}));
 
@@ -296,13 +310,16 @@ namespace
 		std::this_thread::sleep_for(std::chrono::milliseconds(150));
 		driver.stop();
 		assert(driver.stopped());
-		std::cout << "PASS: protocol, motion, feedback errors, reconnect cleanup, and worker shutdown\n";
+		std::cout
+		    << "PASS: protocol, motion, feedback errors, reconnect cleanup, and worker shutdown\n";
 	}
 
 	void configTests(const json &configJson)
 	{
-		for (const json &invalid : {json{{"id", 254}}, json{{"id", -1}}, json{{"mode", 3}},
-			json{{"baud", 12345}}, json{{"port", ""}}, json{{"pRange", {4, 1}}}, json{{"bfSetID", true}}})
+		for (const json &invalid :
+		     {json{{"id", 254}}, json{{"id", -1}}, json{{"mode", 3}},
+			json{{"baud", 12345}},
+		      json{{"port", ""}}, json{{"pRange", {4, 1}}}, json{{"bfSetID", true}}})
 		{
 			json modified = configJson;
 			modified["FTservo"].update(invalid);

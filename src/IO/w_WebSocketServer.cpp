@@ -1,9 +1,6 @@
-/*
- * w_WebSocketServer.cpp
- *
- *  Created on: August 8, 2016
- *      Author: yankai
- */
+// w_WebSocketServer.cpp
+// Created on: August 8, 2016
+// Author: yankai
 
 #include <boost/asio/io_context.hpp>
 #include <boost/asio/ip/tcp.hpp>
@@ -11,7 +8,9 @@
 #include <boost/asio/steady_timer.hpp>
 #include <boost/beast/core.hpp>
 #include <boost/beast/websocket.hpp>
+
 #include "w_WebSocketServer.h"
+
 #include <future>
 #include <unordered_map>
 
@@ -34,7 +33,9 @@ namespace kai
 		std::unordered_map<uint64_t, std::shared_ptr<Session>> m_sessions;
 		uint64_t m_nextClient = 0;
 
-		explicit Backend(w_WebSocketServer &server) : m_owner(server) {}
+		explicit Backend(w_WebSocketServer &server) : m_owner(server)
+		{
+		}
 
 		struct Session : std::enable_shared_from_this<Session>
 		{
@@ -49,11 +50,17 @@ namespace kai
 			bool m_waitingRead = false;
 
 			Session(Backend &server, uint64_t client, Tcp::socket stream)
-				: m_backend(server), m_id(client), m_socket(std::move(stream)), m_writeTimeout(server.m_io) {}
+			    : m_backend(server), m_id(client), m_socket(std::move(stream)),
+			      m_writeTimeout(server.m_io)
+			{
+			}
 
 			void close(void)
 			{
-				if (m_closed) return;
+				if (m_closed)
+				{
+					return;
+				}
 				m_closed = true;
 				beast::error_code ignored;
 				m_writeTimeout.cancel();
@@ -69,32 +76,52 @@ namespace kai
 
 			void accept(void)
 			{
-				m_socket.set_option(websocket::stream_base::timeout::suggested(beast::role_type::server));
+				m_socket.set_option(
+				    websocket::stream_base::timeout::suggested(beast::role_type::server));
 				m_socket.read_message_max(64 * 1024 * 1024);
-				m_socket.async_accept([self = shared_from_this()](beast::error_code error) {
-					if (error) return self->close();
-					beast::error_code endpointError;
-					const auto endpoint = self->m_socket.next_layer().socket().remote_endpoint(endpointError);
-					if (endpointError) return self->close();
-					self->m_backend.m_owner.cbOpen(self->m_id, endpoint.address().to_string(), std::to_string(endpoint.port()));
-					self->read();
-				});
+				m_socket.async_accept(
+				    [self = shared_from_this()](beast::error_code error)
+				    {
+					    if (error)
+					    {
+						    return self->close();
+					    }
+					    beast::error_code endpointError;
+					    const auto endpoint =
+					        self->m_socket.next_layer().socket().remote_endpoint(endpointError);
+					    if (endpointError)
+					    {
+						    return self->close();
+					    }
+					    self->m_backend.m_owner.cbOpen(self->m_id, endpoint.address().to_string(),
+					        std::to_string(endpoint.port()));
+					    self->read();
+				    });
 			}
 
 			void read(void)
 			{
-				m_socket.async_read(m_input, [self = shared_from_this()](beast::error_code error, size_t) {
-					if (error) return self->close();
-					self->deliver();
-				});
+				m_socket.async_read(m_input,
+				                    [self = shared_from_this()](beast::error_code error, size_t)
+				                    {
+					                    if (error)
+					                    {
+						                    return self->close();
+					                    }
+					                    self->deliver();
+				                    });
 			}
 
 			void deliver(void)
 			{
-				if (m_closed) return;
+				if (m_closed)
+				{
+					return;
+				}
 				const auto bytes = m_input.data();
-				if (!m_backend.m_owner.cbMessage(m_id, static_cast<const unsigned char *>(bytes.data()),
-					bytes.size(), m_socket.got_text() ? 1 : 2))
+				if (!m_backend.m_owner.cbMessage(m_id,
+				        static_cast<const unsigned char *>(bytes.data()), bytes.size(),
+				        m_socket.got_text() ? 1 : 2))
 				{
 					// Keep one complete message per paused client without blocking the
 					// event loop that owns accepts, write completions and timeouts.
@@ -106,7 +133,8 @@ namespace kai
 				read();
 			}
 
-			void send(vector<uint8_t> bytes, bool binary, std::shared_ptr<std::promise<bool>> result)
+			void send(vector<uint8_t> bytes, bool binary,
+			          std::shared_ptr<std::promise<bool>> result)
 			{
 				if (m_closed || m_pending)
 				{
@@ -118,20 +146,32 @@ namespace kai
 				m_socket.binary(binary);
 				if (m_backend.m_owner.m_tOutMs > 0)
 				{
-					m_writeTimeout.expires_after(std::chrono::milliseconds(m_backend.m_owner.m_tOutMs));
-					m_writeTimeout.async_wait([self = shared_from_this(), result](beast::error_code error) {
-						if (!error && self->m_pending == result) self->close();
-					});
+					m_writeTimeout.expires_after(
+					    std::chrono::milliseconds(m_backend.m_owner.m_tOutMs));
+					m_writeTimeout.async_wait(
+					    [self = shared_from_this(), result](beast::error_code error)
+					    {
+						    if (!error && self->m_pending == result)
+						    {
+							    self->close();
+						    }
+					    });
 				}
-				m_socket.async_write(net::buffer(m_output), [self = shared_from_this(), result](beast::error_code error, size_t) {
-					self->m_writeTimeout.cancel();
-					if (self->m_pending == result)
-					{
-						result->set_value(!error);
-						self->m_pending.reset();
-					}
-					if (error) self->close();
-				});
+				m_socket.async_write(
+				    net::buffer(m_output),
+				    [self = shared_from_this(), result](beast::error_code error, size_t)
+				    {
+					    self->m_writeTimeout.cancel();
+					    if (self->m_pending == result)
+					    {
+						    result->set_value(!error);
+						    self->m_pending.reset();
+					    }
+					    if (error)
+					    {
+						    self->close();
+					    }
+				    });
 			}
 		};
 
@@ -140,15 +180,25 @@ namespace kai
 			try
 			{
 				Tcp::resolver resolver(m_io);
-				const auto endpoints = resolver.resolve(m_owner.m_host, std::to_string(m_owner.m_port), Tcp::resolver::passive);
+				const auto endpoints = resolver.resolve(
+				    m_owner.m_host, std::to_string(m_owner.m_port), Tcp::resolver::passive);
 				beast::error_code failure;
 				for (const auto &entry : endpoints)
 				{
 					const auto endpoint = entry.endpoint();
 					m_listener.open(endpoint.protocol(), failure);
-					if (!failure) m_listener.set_option(Tcp::acceptor::reuse_address(true), failure);
-					if (!failure) m_listener.bind(endpoint, failure);
-					if (!failure) m_listener.listen(net::socket_base::max_listen_connections, failure);
+					if (!failure)
+					{
+						m_listener.set_option(Tcp::acceptor::reuse_address(true), failure);
+					}
+					if (!failure)
+					{
+						m_listener.bind(endpoint, failure);
+					}
+					if (!failure)
+					{
+						m_listener.listen(net::socket_base::max_listen_connections, failure);
+					}
 					if (!failure)
 					{
 						accept();
@@ -168,24 +218,38 @@ namespace kai
 
 		void accept(void)
 		{
-			m_listener.async_accept([this](beast::error_code error, Tcp::socket socket) {
-				if (!error && (m_owner.m_nClientMax < 0 || m_sessions.size() < static_cast<size_t>(m_owner.m_nClientMax)))
-				{
-					const uint64_t id = ++m_nextClient;
-					auto session = std::make_shared<Session>(*this, id, std::move(socket));
-					m_sessions.emplace(id, session);
-					session->accept();
-				}
-				if (!m_listener.is_open()) return;
-				if (error)
-				{
-					m_acceptRetry.expires_after(std::chrono::seconds(1));
-					m_acceptRetry.async_wait([this](beast::error_code retryError) {
-						if (!retryError && m_listener.is_open()) accept();
-					});
-				}
-				else accept();
-			});
+			m_listener.async_accept(
+			    [this](beast::error_code error, Tcp::socket socket)
+			    {
+				    if (!error && (m_owner.m_nClientMax < 0 ||
+				                   m_sessions.size() < static_cast<size_t>(m_owner.m_nClientMax)))
+				    {
+					    const uint64_t id = ++m_nextClient;
+					    auto session = std::make_shared<Session>(*this, id, std::move(socket));
+					    m_sessions.emplace(id, session);
+					    session->accept();
+				    }
+				    if (!m_listener.is_open())
+				    {
+					    return;
+				    }
+				    if (error)
+				    {
+					    m_acceptRetry.expires_after(std::chrono::seconds(1));
+					    m_acceptRetry.async_wait(
+					        [this](beast::error_code retryError)
+					        {
+						        if (!retryError && m_listener.is_open())
+						        {
+							        accept();
+						        }
+					        });
+				    }
+				    else
+				    {
+					    accept();
+				    }
+			    });
 		}
 
 		void close(void)
@@ -288,12 +352,17 @@ namespace kai
 		std::lock_guard<std::mutex> lock(m_backendMutex);
 		if (m_backend)
 		{
-			net::post(m_backend->m_io, [backend = m_backend.get()] {
-				for (const auto &entry : backend->m_sessions)
-				{
-					if (entry.second->m_waitingRead) entry.second->deliver();
-				}
-			});
+			net::post(m_backend->m_io,
+			          [backend = m_backend.get()]
+			          {
+				          for (const auto &entry : backend->m_sessions)
+				          {
+					          if (entry.second->m_waitingRead)
+					          {
+						          entry.second->deliver();
+					          }
+				          }
+			          });
 		}
 	}
 
@@ -370,14 +439,25 @@ namespace kai
 			std::lock_guard<std::mutex> lock(m_backendMutex);
 			backend = m_backend;
 		}
-		if (!backend) return false;
+		if (!backend)
+		{
+			return false;
+		}
 		auto result = std::make_shared<std::promise<bool>>();
 		auto completed = result->get_future();
-		net::post(backend->m_io, [pBackend = backend.get(), client, bytes = bp.m_vB, binary, result]() mutable {
-			auto session = pBackend->m_sessions.find(client);
-			if (session == pBackend->m_sessions.end()) result->set_value(false);
-			else session->second->send(std::move(bytes), binary, result);
-		});
+		net::post(backend->m_io,
+		          [pBackend = backend.get(), client, bytes = bp.m_vB, binary, result]() mutable
+		          {
+			          auto session = pBackend->m_sessions.find(client);
+			          if (session == pBackend->m_sessions.end())
+			          {
+				          result->set_value(false);
+			          }
+			          else
+			          {
+				          session->second->send(std::move(bytes), binary, result);
+			          }
+		          });
 		while (m_pT->bRun())
 		{
 			if (completed.wait_for(std::chrono::milliseconds(20)) == std::future_status::ready)
@@ -411,7 +491,8 @@ namespace kai
 			{
 				return false;
 			}
-			if (pClient->m_pWS->bOpen() && sendClient(pClient->m_wsConn, bp, m_wsMode == wsSocket_bin_bcast))
+			if (pClient->m_pWS->bOpen() &&
+			    sendClient(pClient->m_wsConn, bp, m_wsMode == wsSocket_bin_bcast))
 			{
 				bSent = true;
 			}
@@ -522,7 +603,10 @@ namespace kai
 		{
 			return true;
 		}
-		if (m_bReadPaused) return false;
+		if (m_bReadPaused)
+		{
+			return false;
+		}
 
 		std::shared_ptr<WSClient> pClient;
 		bool bDefaultClient = false;
@@ -550,7 +634,8 @@ namespace kai
 		}
 		readLock.unlock();
 
-		LOG_I("Received message: " + string(reinterpret_cast<const char *>(msg), size) + ", size: " + i2str(size) + ", type: " + i2str(type));
+		LOG_I("Received message: " + string(reinterpret_cast<const char *>(msg), size) +
+		      ", size: " + i2str(size) + ", type: " + i2str(type));
 		return true;
 	}
 

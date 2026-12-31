@@ -39,7 +39,7 @@ namespace kai
 		inline void packFloat(uint8_t *pBytes, float value)
 		{
 			static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559,
-				"PCL2 requires IEEE 754 float32");
+			              "PCL2 requires IEEE 754 float32");
 			uint32_t bits;
 			std::memcpy(&bits, &value, sizeof(bits));
 			packUint(pBytes, bits, sizeof(bits));

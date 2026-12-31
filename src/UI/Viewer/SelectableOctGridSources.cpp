@@ -1,5 +1,6 @@
 #include "SelectableOctGridSources.h"
 #include "../../Instance/InstanceMgr.h"
+
 #include <algorithm>
 #include <cmath>
 #include <set>
@@ -15,7 +16,8 @@ namespace kai
 		}
 	}
 
-	bool SelectableOctGridSources::link(const json &j, InstanceMgr *manager, int nP, int nL, int nC, string &error)
+	bool SelectableOctGridSources::link(const json &j, InstanceMgr *manager, int nP, int nL, int nC,
+	                                    string &error)
 	{
 		if (!manager || nP < 0 || nL < 0 || nC < 0)
 		{
@@ -26,7 +28,8 @@ namespace kai
 		{
 			if (j.contains(key))
 			{
-				return sourceError(error, string("Unsupported viewer key: ") + key + "; use vGeometry DataObjects and vSelectableOctGrid");
+				return sourceError(error, string("Unsupported viewer key: ") + key +
+				                              "; use vGeometry DataObjects and vSelectableOctGrid");
 			}
 		}
 
@@ -44,9 +47,13 @@ namespace kai
 				return sourceError(error, string(key) + " must be an array");
 			}
 			const bool grid = string(key) == "vSelectableOctGrid";
-			const std::set<string> allowed = grid
-				? std::set<string>{"w_SelectableOctGridPCL", "nC", "bVisible", "matCol", "matLineWidth"}
-				: std::set<string>{"d_PCLFrameIn", "d_LineFrameIn", "name", "nP", "nL", "bVisible", "matCol", "matPointSize", "matLineWidth"};
+			const std::set<string> allowed =
+			    grid
+				? std::set<string>{"w_SelectableOctGridPCL", "nC", "bVisible", "matCol",
+			                            "matLineWidth"}
+			         : std::set<string>{"d_PCLFrameIn", "d_LineFrameIn", "name", "nP",
+			                            "nL", "bVisible", "matCol", "matPointSize",
+			                            "matLineWidth"};
 			for (const auto &entry : entries)
 			{
 				if (!entry.is_object())
@@ -73,7 +80,8 @@ namespace kai
 					jKv(entry, "d_LineFrameIn", lineName);
 					if (pointName.empty() && lineName.empty())
 					{
-						return sourceError(error, "vGeometry entry needs d_PCLFrameIn or d_LineFrameIn");
+						return sourceError(error,
+						                   "vGeometry entry needs d_PCLFrameIn or d_LineFrameIn");
 					}
 					style.m_name = pointName.empty() ? lineName : pointName;
 					jKv(entry, "name", style.m_name);
@@ -85,7 +93,8 @@ namespace kai
 				jKv(entry, "bVisible", style.m_bVisible);
 				jKv(entry, "matLineWidth", style.m_matLineWidth);
 				jKv<float>(entry, "matCol", style.m_matCol);
-				if (!style.m_matCol.allFinite() || !std::isfinite(style.m_matLineWidth) || style.m_matLineWidth <= 0)
+				if (!style.m_matCol.allFinite() || !std::isfinite(style.m_matLineWidth) ||
+				    style.m_matLineWidth <= 0)
 				{
 					return sourceError(error, "Invalid viewer material: " + style.m_name);
 				}
@@ -125,7 +134,8 @@ namespace kai
 				static_cast<VIEWER_SOURCE_STYLE &>(source) = style;
 				if (!pointName.empty())
 				{
-					source.m_pPCLframein = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(manager->findDataObject(pointName)));
+					source.m_pPCLframein = dynamic_cast<d_PCLFrame *>(
+					    static_cast<d_DataObjBase *>(manager->findDataObject(pointName)));
 					if (!source.m_pPCLframein)
 					{
 						return sourceError(error, "d_PCLFrameIn not found: " + pointName);
@@ -133,7 +143,8 @@ namespace kai
 				}
 				if (!lineName.empty())
 				{
-					source.m_pLineFramein = dynamic_cast<d_LineFrame *>(static_cast<d_DataObjBase *>(manager->findDataObject(lineName)));
+					source.m_pLineFramein = dynamic_cast<d_LineFrame *>(
+					    static_cast<d_DataObjBase *>(manager->findDataObject(lineName)));
 					if (!source.m_pLineFramein)
 					{
 						return sourceError(error, "d_LineFrameIn not found: " + lineName);
@@ -144,7 +155,8 @@ namespace kai
 				jKv(entry, "nP", source.m_nP);
 				jKv(entry, "nL", source.m_nL);
 				jKv(entry, "matPointSize", source.m_matPointSize);
-				if (source.m_nP < 0 || source.m_nL < 0 || !std::isfinite(source.m_matPointSize) || source.m_matPointSize <= 0)
+				if (source.m_nP < 0 || source.m_nL < 0 || !std::isfinite(source.m_matPointSize) ||
+				    source.m_matPointSize <= 0)
 				{
 					return sourceError(error, "Invalid geometry limits/material: " + style.m_name);
 				}

@@ -1,5 +1,6 @@
 #include "../../src/Vision/RGBD/w_Scepter.h"
 #include "../../src/Protocol/w_JSONBase.h"
+
 #include <cassert>
 #include <chrono>
 #include <condition_variable>
@@ -20,45 +21,77 @@ namespace kai
 			driver.m_bDepth = true;
 			driver.m_bPCL = driver.m_bPCLrgb = driver.m_btRGB = true;
 		}
-		static bool capture(w_Scepter &driver) { return driver.updateScRGBD(); }
+
+		static bool capture(w_Scepter &driver)
+		{
+			return driver.updateScRGBD();
+		}
+
 		static bool openForWork(w_Scepter &driver)
 		{
 			auto lock = driver.lockScForWork();
 			return driver.open();
 		}
+
 		static bool commandWaiting(w_Scepter &driver)
 		{
-			if (!driver.m_scAdmission.try_lock()) return true;
+			if (!driver.m_scAdmission.try_lock())
+			{
+				return true;
+			}
 			driver.m_scAdmission.unlock();
 			return false;
 		}
-		static void publish(w_Scepter &driver) { driver.updatePCL(); }
+
+		static void publish(w_Scepter &driver)
+		{
+			driver.updatePCL();
+		}
+
 		static bool pending(w_Scepter &driver)
 		{
 			std::lock_guard<std::mutex> lock(driver.m_mutexPCL);
 			return driver.m_bPCLframe;
 		}
+
 		static uint64_t depthStamp(w_Scepter &driver)
 		{
 			std::lock_guard<std::mutex> lock(driver.m_mutexPCL);
 			return driver.m_pclFrame.m_tStamp;
 		}
-		static void maxAge(w_Scepter &driver, int milliseconds) { driver.m_pclColorMaxAgeMs = milliseconds; }
+
+		static void maxAge(w_Scepter &driver, int milliseconds)
+		{
+			driver.m_pclColorMaxAgeMs = milliseconds;
+		}
+
 		static void expireColor(w_Scepter &driver)
 		{
 			std::lock_guard<std::mutex> lock(driver.m_mutexPCL);
 			driver.m_tColorPCL = getTns() - uint64_t(driver.m_pclColorMaxAgeMs + 1) * kNsPerMs;
 		}
+
 		static void disableColor(w_Scepter &driver, bool alignment)
 		{
-			if (alignment) driver.m_btRGB = false;
-			else driver.m_bPCLrgb = false;
+			if (alignment)
+			{
+				driver.m_btRGB = false;
+			}
+			else
+			{
+				driver.m_bPCLrgb = false;
+			}
 		}
+
 		static bool config(w_Scepter &driver, const json &patch, bool device, json &errors)
 		{
 			return driver.applyConfig(patch, device, errors);
 		}
-		static json values(w_Scepter &driver) { return driver.configValues(); }
+
+		static json values(w_Scepter &driver)
+		{
+			return driver.configValues();
+		}
 	};
 }
 
@@ -73,14 +106,15 @@ namespace
 	{
 		ScStatus m_status = SC_OK;
 		ScFrameReady m_ready{};
-		ScFrame m_depth{}, m_color{};
+		ScFrame m_depth{};
+		ScFrame m_color{};
 		std::vector<uint16_t> m_depthPixels;
 		std::vector<uint8_t> m_colorPixels;
 		unsigned m_conversions = 0;
 
 		void capture(bool depthReady, bool colorReady, uint16_t millimeters = 1000,
-			uint64_t depthTime = 1000, uint64_t colorTime = 1000,
-			ScPixelFormat format = SC_PIXEL_FORMAT_BGR_888, uint16_t colorWidth = 2)
+		             uint64_t depthTime = 1000, uint64_t colorTime = 1000,
+		             ScPixelFormat format = SC_PIXEL_FORMAT_BGR_888, uint16_t colorWidth = 2)
 		{
 			m_status = SC_OK;
 			m_ready = {};
@@ -94,10 +128,16 @@ namespace
 				m_colorPixels[i * 3 + 1] = 73;
 				m_colorPixels[i * 3 + 2] = 219;
 			}
-			m_depth = {1, SC_DEPTH_FRAME, SC_PIXEL_FORMAT_DEPTH_MM16,
-				reinterpret_cast<uint8_t *>(m_depthPixels.data()), uint32_t(m_depthPixels.size() * 2), 2, 1, depthTime};
+			m_depth = {1,
+			           SC_DEPTH_FRAME,
+			           SC_PIXEL_FORMAT_DEPTH_MM16,
+			           reinterpret_cast<uint8_t *>(m_depthPixels.data()),
+			           uint32_t(m_depthPixels.size() * 2),
+			           2,
+			           1,
+			           depthTime};
 			m_color = {1, SC_TRANSFORM_COLOR_IMG_TO_DEPTH_SENSOR_FRAME, format,
-				m_colorPixels.data(), uint32_t(m_colorPixels.size()), colorWidth, 1, colorTime};
+			    m_colorPixels.data(), uint32_t(m_colorPixels.size()), colorWidth, 1, colorTime};
 		}
 	} sdk;
 
@@ -105,14 +145,23 @@ namespace
 	{
 		std::mutex m_mutex;
 		std::condition_variable m_condition;
-		bool m_enabled = false, m_entered = false, m_released = false;
-		bool m_blockFollowing = false, m_nextEntered = false, m_nextReleased = false;
+		bool m_enabled = false;
+		bool m_entered = false;
+		bool m_released = false;
+		bool m_blockFollowing = false;
+		bool m_nextEntered = false;
+		bool m_nextReleased = false;
 	} blockedCapture;
 
 	class w_ReplyTransport : public w_JSONBase
 	{
 	public:
-		bool sendJson(const json &value) override { m_reply = value; return true; }
+		bool sendJson(const json &value) override
+		{
+			m_reply = value;
+			return true;
+		}
+
 		json m_reply;
 	};
 
@@ -120,14 +169,23 @@ namespace
 	{
 		d_PCLFrame m_cloud;
 		w_Scepter m_driver;
-		Fixture() { sdk = {}; Access::attach(m_driver, m_cloud); }
+
+		Fixture()
+		{
+			sdk = {};
+			Access::attach(m_driver, m_cloud);
+		}
+
 		std::vector<GEOMETRY_POINT> publish()
 		{
 			const uint64_t captureStamp = Access::depthStamp(m_driver);
 			Access::publish(m_driver);
 			std::vector<GEOMETRY_POINT> points;
 			assert(captureStamp != 0 && m_cloud.get(points) == captureStamp);
-			for (const auto &point : points) assert(point.m_tStamp == captureStamp);
+			for (const auto &point : points)
+			{
+				assert(point.m_tStamp == captureStamp);
+			}
 			return points;
 		}
 	};
@@ -142,6 +200,7 @@ namespace
 			assert(point.m_tStamp != 0);
 		}
 	}
+
 	const Vector3f bgrColor(219.f / 255, 73.f / 255, 11.f / 255);
 	const Vector3f white(1, 1, 1);
 
@@ -204,13 +263,19 @@ namespace
 		for (int scenario = 0; scenario < 6; ++scenario)
 		{
 			Fixture f;
-			if (scenario == 5) Access::disableColor(f.m_driver, true);
+			if (scenario == 5)
+			{
+				Access::disableColor(f.m_driver, true);
+			}
 			sdk.capture(true, scenario != 0, 1000,
 				scenario == 2 ? 2501 : 1000,
-				scenario == 3 ? 2501 : 1000,
+			            scenario == 3 ? 2501 : 1000,
 				SC_PIXEL_FORMAT_BGR_888, scenario == 4 ? 1 : 2);
 			assert(Access::capture(f.m_driver));
-			if (scenario == 1) Access::expireColor(f.m_driver);
+			if (scenario == 1)
+			{
+				Access::expireColor(f.m_driver);
+			}
 			// Missing, old, future-skewed, mismatched, or disabled color must
 			// never suppress current depth points used by obstacle avoidance.
 			expectCloud(f.publish(), 1.f, white);
@@ -240,15 +305,27 @@ namespace
 			blockedCapture.m_enabled = true;
 			blockedCapture.m_entered = blockedCapture.m_released = false;
 		}
-		auto capture = std::async(std::launch::async, [&] { return Access::capture(f.m_driver); });
+		auto capture = std::async(std::launch::async,
+		                          [&]
+		                          {
+			                          return Access::capture(f.m_driver);
+		                          });
 		bool entered;
 		{
 			std::unique_lock<std::mutex> lock(blockedCapture.m_mutex);
 			entered = blockedCapture.m_condition.wait_for(lock, std::chrono::seconds(2),
-				[] { return blockedCapture.m_entered; });
+			    []
+			    {
+				    return blockedCapture.m_entered;
+			    });
 		}
-		auto publisher = std::async(std::launch::async, [&] { Access::publish(f.m_driver); });
-		const bool publishedWhileBlocked = publisher.wait_for(std::chrono::seconds(1)) == std::future_status::ready;
+		auto publisher = std::async(std::launch::async,
+		                            [&]
+		                            {
+			                            Access::publish(f.m_driver);
+		                            });
+		const bool publishedWhileBlocked =
+		    publisher.wait_for(std::chrono::seconds(1)) == std::future_status::ready;
 		// Release and join before checking the result so regressions fail rather
 		// than hanging while the future destructors wait for a blocked worker.
 		{
@@ -262,7 +339,10 @@ namespace
 		assert(sdk.m_conversions == conversions);
 		std::vector<GEOMETRY_POINT> points;
 		assert(f.m_cloud.get(points) == stamp);
-		for (const auto &point : points) assert(point.m_tStamp == stamp);
+		for (const auto &point : points)
+		{
+			assert(point.m_tStamp == stamp);
+		}
 		expectCloud(points, 1.3f, bgrColor);
 	}
 
@@ -278,29 +358,40 @@ namespace
 			blockedCapture.m_entered = blockedCapture.m_released = false;
 			blockedCapture.m_nextEntered = blockedCapture.m_nextReleased = false;
 		}
-		auto captures = std::async(std::launch::async, [&] {
-			const bool first = Access::capture(f.m_driver);
-			const bool opened = Access::openForWork(f.m_driver);
-			return Access::capture(f.m_driver) && first && opened;
-		});
+		auto captures = std::async(std::launch::async,
+		                           [&]
+		                           {
+			                           const bool first = Access::capture(f.m_driver);
+			                           const bool opened = Access::openForWork(f.m_driver);
+			                           return Access::capture(f.m_driver) && first && opened;
+		                           });
 		bool entered;
 		{
 			std::unique_lock<std::mutex> lock(blockedCapture.m_mutex);
 			entered = blockedCapture.m_condition.wait_for(lock, std::chrono::seconds(2),
-				[] { return blockedCapture.m_entered; });
+			    []
+			    {
+				    return blockedCapture.m_entered;
+			    });
 		}
-		auto command = std::async(std::launch::async, [&] {
-			f.m_driver.jsonCmd({{"module", "scepter"}, {"cmd", "getConfig"},
-				{"requestId", "camera-admission-test"}}, &transport);
-		});
+		auto command = std::async(std::launch::async,
+		    [&]
+		    {
+			    f.m_driver.jsonCmd({{"module", "scepter"}, {"cmd", "getConfig"},
+			                           {"requestId", "camera-admission-test"}},
+			        &transport);
+		    });
 
 		// A waiting command holds admission while the first capture owns the
 		// SDK. Wait for that state before releasing capture, without relying on
 		// scheduler timing or sleeping inside the production capture loop.
 		bool queued = false;
 		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
-		while (!(queued = Access::commandWaiting(f.m_driver)) && std::chrono::steady_clock::now() < deadline)
+		while (!(queued = Access::commandWaiting(f.m_driver)) &&
+		       std::chrono::steady_clock::now() < deadline)
+		{
 			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
 		{
 			std::lock_guard<std::mutex> lock(blockedCapture.m_mutex);
 			blockedCapture.m_released = true;
@@ -310,11 +401,15 @@ namespace
 		{
 			std::unique_lock<std::mutex> lock(blockedCapture.m_mutex);
 			nextEntered = blockedCapture.m_condition.wait_for(lock, std::chrono::seconds(2),
-				[] { return blockedCapture.m_nextEntered; });
+			    []
+			    {
+				    return blockedCapture.m_nextEntered;
+			    });
 		}
 		// The command must have acquired the device between captures, so its
 		// reply can finish even while the next SDK wait remains blocked.
-		const bool repliedWhileBlocked = command.wait_for(std::chrono::seconds(1)) == std::future_status::ready;
+		const bool repliedWhileBlocked =
+		    command.wait_for(std::chrono::seconds(1)) == std::future_status::ready;
 		{
 			std::lock_guard<std::mutex> lock(blockedCapture.m_mutex);
 			blockedCapture.m_nextReleased = true;
@@ -324,8 +419,10 @@ namespace
 		command.get();
 		assert(entered && queued && nextEntered && captured && repliedWhileBlocked);
 		assert(transport.m_reply.at("requestId") == "camera-admission-test");
-		assert(transport.m_reply.at("module") == "scepter" && transport.m_reply.at("cmd") == "getConfig");
-		assert(transport.m_reply.at("bSuccess") == true && transport.m_reply.at("deviceOpen") == true);
+		assert(transport.m_reply.at("module") == "scepter" &&
+		       transport.m_reply.at("cmd") == "getConfig");
+		assert(transport.m_reply.at("bSuccess") == true &&
+		       transport.m_reply.at("deviceOpen") == true);
 		assert(!transport.m_reply.at("schema").empty());
 		assert(transport.m_reply.at("config").at("bPCLrgb") == true);
 	}
@@ -333,15 +430,17 @@ namespace
 	void pixelOrderAndZeroDeviceTimestamps()
 	{
 		for (auto format : {SC_PIXEL_FORMAT_BGR_888, SC_PIXEL_FORMAT_BGR_888_JPEG,
-			SC_PIXEL_FORMAT_RGB_888, SC_PIXEL_FORMAT_RGB_888_JPEG})
+		                    SC_PIXEL_FORMAT_RGB_888, SC_PIXEL_FORMAT_RGB_888_JPEG})
 		{
 			Fixture f;
 			sdk.capture(false, true, 1000, 0, 0, format);
 			assert(Access::capture(f.m_driver));
 			sdk.capture(true, false, 1000, 0, 0);
 			assert(Access::capture(f.m_driver));
-			const bool rgb = format == SC_PIXEL_FORMAT_RGB_888 || format == SC_PIXEL_FORMAT_RGB_888_JPEG;
-			expectCloud(f.publish(), 1.f, rgb ? Vector3f(11.f / 255, 73.f / 255, 219.f / 255) : bgrColor);
+			const bool rgb =
+			    format == SC_PIXEL_FORMAT_RGB_888 || format == SC_PIXEL_FORMAT_RGB_888_JPEG;
+			expectCloud(f.publish(), 1.f,
+			            rgb ? Vector3f(11.f / 255, 73.f / 255, 219.f / 255) : bgrColor);
 		}
 	}
 
@@ -387,7 +486,7 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({{"camera", {{"class", "w_Scepter"}, {"thread", {{"fps", 10}}},
-			{"threadPP", {{"fps", 10}}}, {"pclColorMaxAgeMs", 275}}}});
+		               {"threadPP", {{"fps", 10}}}, {"pclColorMaxAgeMs", 275}}}});
 		json &settings = (*cfg.getJson())["camera"];
 		w_Scepter driver;
 		driver.setName("camera");
@@ -397,7 +496,8 @@ namespace
 		assert(driver.saveConfig(false));
 		assert(settings.at("pclColorMaxAgeMs") == 275);
 		json errors;
-		for (const json &invalid : {json(-1), json(10001), json(0.5), json("1000"), json(uint64_t(INT_MAX) + 1)})
+		for (const json &invalid :
+		     {json(-1), json(10001), json(0.5), json("1000"), json(uint64_t(INT_MAX) + 1)})
 		{
 			assert(!Access::config(driver, {{"pclColorMaxAgeMs", invalid}}, false, errors));
 			assert(errors.contains("pclColorMaxAgeMs"));
@@ -426,14 +526,22 @@ extern "C" ScStatus __wrap_scGetFrameReady(ScDeviceHandle device, uint16_t, ScFr
 		{
 			blockedCapture.m_entered = true;
 			blockedCapture.m_condition.notify_all();
-			blockedCapture.m_condition.wait(lock, [] { return blockedCapture.m_released; });
+			blockedCapture.m_condition.wait(lock,
+			                                []
+			                                {
+				                                return blockedCapture.m_released;
+			                                });
 			blockedCapture.m_enabled = false;
 		}
 		else if (blockedCapture.m_blockFollowing)
 		{
 			blockedCapture.m_nextEntered = true;
 			blockedCapture.m_condition.notify_all();
-			blockedCapture.m_condition.wait(lock, [] { return blockedCapture.m_nextReleased; });
+			blockedCapture.m_condition.wait(lock,
+			                                []
+			                                {
+				                                return blockedCapture.m_nextReleased;
+			                                });
 			blockedCapture.m_blockFollowing = false;
 		}
 	}
@@ -443,25 +551,46 @@ extern "C" ScStatus __wrap_scGetFrameReady(ScDeviceHandle device, uint16_t, ScFr
 
 extern "C" ScStatus __wrap_scGetFrame(ScDeviceHandle, ScFrameType type, ScFrame *frame)
 {
-	if (type == SC_DEPTH_FRAME && sdk.m_ready.depth) *frame = sdk.m_depth;
-	else if (type == SC_TRANSFORM_COLOR_IMG_TO_DEPTH_SENSOR_FRAME && sdk.m_ready.transformedColor) *frame = sdk.m_color;
-	else { assert(false && "Unexpected SDK frame request"); return SC_INVALID_FRAME_TYPE; }
+	if (type == SC_DEPTH_FRAME && sdk.m_ready.depth)
+	{
+		*frame = sdk.m_depth;
+	}
+	else if (type == SC_TRANSFORM_COLOR_IMG_TO_DEPTH_SENSOR_FRAME && sdk.m_ready.transformedColor)
+	{
+		*frame = sdk.m_color;
+	}
+	else
+	{
+		assert(false && "Unexpected SDK frame request");
+		return SC_INVALID_FRAME_TYPE;
+	}
 	return SC_OK;
 }
 
-extern "C" ScStatus __wrap_scConvertDepthFrameToPointCloudVector(ScDeviceHandle, const ScFrame *frame, ScVector3f *points)
+extern "C" ScStatus __wrap_scConvertDepthFrameToPointCloudVector(
+	ScDeviceHandle, const ScFrame *frame, ScVector3f *points)
 {
 	++sdk.m_conversions;
 	assert(frame->pixelFormat == SC_PIXEL_FORMAT_DEPTH_MM16);
 	assert(frame->dataLen >= size_t(frame->width) * frame->height * sizeof(uint16_t));
 	const auto *depth = reinterpret_cast<const uint16_t *>(frame->pFrameData);
 	for (size_t i = 0; i < size_t(frame->width) * frame->height; ++i)
+	{
 		points[i] = {float(i), 0, float(depth[i])};
+	}
 	return SC_OK;
 }
 
-extern "C" ScStatus __wrap_scStopStream(ScDeviceHandle) { return SC_OK; }
-extern "C" ScStatus __wrap_scCloseDevice(ScDeviceHandle *device) { *device = nullptr; return SC_OK; }
+extern "C" ScStatus __wrap_scStopStream(ScDeviceHandle)
+{
+	return SC_OK;
+}
+
+extern "C" ScStatus __wrap_scCloseDevice(ScDeviceHandle *device)
+{
+	*device = nullptr;
+	return SC_OK;
+}
 
 int main()
 {
@@ -474,5 +603,6 @@ int main()
 	sameCaptureOnly();
 	resetRetainedFrames();
 	configuration();
-	std::cout << "Scepter asynchronous color, nonblocking publication, command admission, owned frames, fallback, reset and configuration tests passed\n";
+	std::cout
+	    << "Scepter asynchronous color, nonblocking publication, command admission, owned frames, fallback, reset and configuration tests passed\n";
 }

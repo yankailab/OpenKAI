@@ -8,6 +8,7 @@
 #include "../../../../Utility/utilNet.h"
 #include "../../../IMU/IMUPreview.h"
 #include "Livox1Protocol.h"
+
 #include <array>
 #include <map>
 #include <mutex>
@@ -17,14 +18,22 @@ namespace kai
     struct LVX1_CONFIG
     {
         uint32_t m_hostIP = 0;
-        uint16_t m_hostPortPCL = 56001, m_hostPortIMU = 56002;
-        uint8_t m_coordinate = 0, m_returnMode = 0, m_scanPattern = 0, m_workMode = 1, m_imuDataEn = 1;
-        bool m_sampling = true, m_fan = true, m_highSensitivity = true;
+        uint16_t m_hostPortPCL = 56001;
+        uint16_t m_hostPortIMU = 56002;
+        uint8_t m_coordinate = 0;
+        uint8_t m_returnMode = 0;
+        uint8_t m_scanPattern = 0;
+        uint8_t m_workMode = 1;
+        uint8_t m_imuDataEn = 1;
+        bool m_sampling = true;
+        bool m_fan = true;
+        bool m_highSensitivity = true;
     };
 
     class w_Livox1 : public w_ModuleBase
     {
         friend struct Livox1TestAccess;
+
     public:
         w_Livox1();
         ~w_Livox1() override;
@@ -41,21 +50,36 @@ namespace kai
         void setConfig(const LVX1_CONFIG &config);
 
     private:
-        enum SocketChannel { Broadcast, Command, PointCloud, Imu, SocketCount };
-        enum class State { Discovering, Handshaking, Initializing, Configuring, Connected };
+        enum SocketChannel
+        {
+            Broadcast, Command, PointCloud, Imu, SocketCount
+        };
+        enum class State
+        {
+            Discovering, Handshaking, Initializing, Configuring, Connected
+        };
+
         struct PendingCommand
         {
             vector<uint8_t> m_bytes;
             uint64_t m_sent = 0;
             unsigned m_attempts = 1;
-            bool m_setting = false, m_switching = false;
+            bool m_setting = false;
+            bool m_switching = false;
             string m_key;
         };
+
         bool openSockets(string &error);
         void closeSockets();
         bool sendDatagram(const vector<uint8_t> &bytes);
         void update() override;
-        static void *getUpdate(void *self) { static_cast<w_Livox1 *>(self)->update(); return nullptr; }
+
+        static void *getUpdate(void *self)
+        {
+            static_cast<w_Livox1 *>(self)->update();
+            return nullptr;
+        }
+
         void receive(size_t channel);
         void service(uint64_t now);
         void reconnect(const string &reason);
@@ -63,7 +87,8 @@ namespace kai
         bool recvLivoxData(const uint8_t *bytes, size_t length);
         void handleBroadcast(const uint8_t *bytes, size_t length);
         void handleCtrlCmdAck(const uint8_t *bytes, size_t length);
-        void sendCommand(uint8_t set, uint8_t id, const vector<uint8_t> &payload = {}, bool setting = false, const string &key = "");
+        void sendCommand(uint8_t set, uint8_t id, const vector<uint8_t> &payload = {},
+                         bool setting = false, const string &key = "");
         void sendHandshake();
         void configureDevice();
         void finishConfiguration();
@@ -87,13 +112,20 @@ namespace kai
         bool m_started = false;
         State m_state = State::Discovering;
         LVX1_CONFIG m_lvxCfg;
-        string m_lvxSN, m_detectedSN;
-        uint32_t m_lvxIP = 0, m_hostIP = 0;
-        uint16_t m_broadcastPort = 55000, m_lvxCmdPort = 65000, m_hostPortCmd = 56000;
+        string m_lvxSN;
+        string m_detectedSN;
+        uint32_t m_lvxIP = 0;
+        uint32_t m_hostIP = 0;
+        uint16_t m_broadcastPort = 55000;
+        uint16_t m_lvxCmdPort = 65000;
+        uint16_t m_hostPortCmd = 56000;
         int m_receiveBufferBytes = 4194304;
-        uint8_t m_lvxDevType = livox1::Unknown, m_workState = 0;
+        uint8_t m_lvxDevType = livox1::Unknown;
+        uint8_t m_workState = 0;
         std::array<uint8_t, 4> m_firmware{};
-        bool m_firmwareKnown = false, m_configFailed = false, m_samplingSent = false;
+        bool m_firmwareKnown = false;
+        bool m_configFailed = false;
+        bool m_samplingSent = false;
         uint16_t m_sequence = 0;
         std::map<uint16_t, PendingCommand> m_pending;
         uint64_t m_timeoutNs = 10 * kNsPerSec;
@@ -103,9 +135,11 @@ namespace kai
         json m_observed = json::object();
 
         Quaterniond m_mountOrientation = Quaterniond::Identity();
-        bool m_bIMUpreview = false, m_bIMUstab = false;
+        bool m_bIMUpreview = false;
+        bool m_bIMUstab = false;
         IMUPreview m_imuPreview;
-        uint64_t m_tIMU = 0, m_lastIMUrx = 0;
+        uint64_t m_tIMU = 0;
+        uint64_t m_lastIMUrx = 0;
         uint8_t m_timeType = 255;
         uint64_t m_ppsAnchorHost = 0;
         int64_t m_ppsAnchorOffset = 0;
@@ -113,9 +147,13 @@ namespace kai
         Vector2f m_vRangeD = Vector2f(0.1f, 500.0f);
         bool m_bReflectivity = true;
         uint64_t m_tLastPCL = 0;
-        uint64_t m_pointPackets = 0, m_points = 0, m_imuSamples = 0,
-            m_invalidPackets = 0, m_outOfOrderPackets = 0,
-            m_commandErrors = 0, m_commandRetries = 0;
+        uint64_t m_pointPackets = 0;
+        uint64_t m_points = 0;
+        uint64_t m_imuSamples = 0;
+        uint64_t m_invalidPackets = 0;
+        uint64_t m_outOfOrderPackets = 0;
+        uint64_t m_commandErrors = 0;
+        uint64_t m_commandRetries = 0;
     };
 }
 #endif

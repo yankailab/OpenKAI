@@ -1,9 +1,6 @@
-/*
- * w_PCSend.h
- *
- *  Created on: Oct 8, 2020
- *      Author: yankai
- */
+// w_PCSend.h
+// Created on: Oct 8, 2020
+// Author: yankai
 
 #ifndef OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_SEND_H
 #define OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_SEND_H
@@ -30,6 +27,7 @@ namespace kai
 	private:
 		void sendPC(void);
 		void update(void) override;
+
 		static void *getUpdate(void *pThis)
 		{
 			static_cast<w_PCSend *>(pThis)->update();

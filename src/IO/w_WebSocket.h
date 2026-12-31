@@ -1,9 +1,6 @@
-/*
- * _webSocket.h
- *
- *  Created on: August 8, 2016
- *      Author: yankai
- */
+// _webSocket.h
+// Created on: August 8, 2016
+// Author: yankai
 
 #ifndef OPENKAI_IO_W_WEB_SOCKET_H
 #define OPENKAI_IO_W_WEB_SOCKET_H
@@ -31,7 +28,6 @@ namespace kai
 		// Accepted clients own streams when no named DataObjects are configured.
 		d_BytePacketStream m_bpStreamIn;
 		d_BytePacketStream m_bpStreamOut;
-
 	};
 
 }

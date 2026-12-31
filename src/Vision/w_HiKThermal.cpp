@@ -1,9 +1,6 @@
-/*
- * w_HiKThermal.cpp
- *
- *  Created on: Feb 15, 2025
- *      Author: yankai
- */
+// w_HiKThermal.cpp
+// Created on: Feb 15, 2025
+// Author: yankai
 
 #include "w_HiKThermal.h"
 
@@ -91,11 +88,12 @@ namespace kai
 		LOG_I("initialized");
 
 		r = uvc_find_device(
-			m_pCtx,
+		    m_pCtx,
 			&m_pDev,
 			m_vendorID,
 			m_productID,
-			(m_sn.empty()) ? nullptr : m_sn.c_str()); // filter devices: vendor_id, product_id, "serial_num"
+		    (m_sn.empty()) ? nullptr
+		                   : m_sn.c_str()); // filter devices: vendor_id, product_id, "serial_num"
 		if (r < 0)
 		{
 			uvc_perror(r, "uvc_find_device");
@@ -173,13 +171,14 @@ namespace kai
 
 		LOG_I("width=" + i2str(m_vSizeRGB.x()) +
 			  ", height=" + i2str(m_vSizeRGB.y()) +
-			  ", size=" + i2str(m_uvcSize) +
+		      ", size=" + i2str(m_uvcSize) +
 			  ", len=" + i2str(m_uvcLen) +
-			  ", offset=" + i2str(m_uvcOffset) +
+		      ", offset=" + i2str(m_uvcOffset) +
 			  ", FPS=" + i2str(m_uvcFPS));
 
-		uvc_error r = uvc_get_stream_ctrl_format_size(m_pHandleDev, &m_ctrl, UVC_FRAME_FORMAT_YUYV, // UVC_FRAME_FORMAT_UNKNOWN
-													  m_vSizeRGB.x(), height, m_uvcFPS);
+		uvc_error r = uvc_get_stream_ctrl_format_size(
+		    m_pHandleDev, &m_ctrl, UVC_FRAME_FORMAT_YUYV, // UVC_FRAME_FORMAT_UNKNOWN
+		    m_vSizeRGB.x(), height, m_uvcFPS);
 
 		IF_F(r != UVC_SUCCESS);
 
@@ -198,7 +197,7 @@ namespace kai
 			return false;
 		}
 
-		//		r = uvc_stream_start(m_pHandleStream, sCbGetFrame, this, 0);
+		// r = uvc_stream_start(m_pHandleStream, sCbGetFrame, this, 0);
 		r = uvc_stream_start(m_pHandleStream, nullptr, this, 0);
 		if (r != UVC_SUCCESS)
 		{
@@ -268,9 +267,10 @@ namespace kai
 			//  cv::cvtColor(mYUV, mRGB, COLOR_YUV2RGB_YUY2);
 			//  int nHead = ((uint8_t *)pFrame->data)[4];
 
-			Mat mRaw = cv::Mat(m_vSizeRGB.y(), m_vSizeRGB.x(), CV_16UC1,
-								reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(pFrame->data) + 4640),
-								Mat::AUTO_STEP);
+			Mat mRaw =
+			    cv::Mat(m_vSizeRGB.y(), m_vSizeRGB.x(), CV_16UC1,
+			            reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(pFrame->data) + 4640),
+			            Mat::AUTO_STEP);
 
 			const float tScale = (1.0 / 64.0);
 			Mat mC;
@@ -284,10 +284,11 @@ namespace kai
 	}
 
 	int w_HiKThermal::usbCtrlTransfer(unsigned char bmRequestType, unsigned char bRequest,
-									 unsigned short wValue, unsigned short wIndex,
-									 unsigned char *data, uint16_t wLength, unsigned int timeout)
+	                                  unsigned short wValue, unsigned short wIndex,
+	                                  unsigned char *data, uint16_t wLength, unsigned int timeout)
 	{
-		return libusb_control_transfer(uvc_get_libusb_handle(m_pHandleDev), bmRequestType, bRequest, wValue, wIndex,
+		return libusb_control_transfer(uvc_get_libusb_handle(m_pHandleDev), bmRequestType, bRequest,
+		                               wValue, wIndex,
 									   data, wLength, timeout);
 	}
 
@@ -321,9 +322,13 @@ namespace kai
 
 		len = usbGetLen(kXUCSIDErrorCode);
 		if (len < 0)
+		{
 			return -1;
+		}
 		if (usbGetCur(kXUCSIDErrorCode, pData, 1) < 0)
+		{
 			return -1;
+		}
 
 		printf("errno = %d\n", pData[0]);
 		return static_cast<int>(pData[0]);

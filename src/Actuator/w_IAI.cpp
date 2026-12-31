@@ -1,7 +1,5 @@
-/*
- *  Created on: Nov 8, 2025
- *      Author: yankai
- */
+// Created on: Nov 8, 2025
+// Author: yankai
 #include "w_IAI.h"
 
 namespace kai
@@ -84,12 +82,16 @@ namespace kai
 				if (m_bfSet.b(actuator_move))
 				{
 					if (!iaiSetPos())
+					{
 						m_ieSendCMD.reset();
+					}
 				}
 				else
 				{
 					if (!iaiStopMove())
+					{
 						m_ieSendCMD.reset();
+					}
 				}
 			}
 		}
@@ -176,9 +178,9 @@ namespace kai
 		pB[3] = OPENKAI_LOW16(pErr);
 		pB[4] = OPENKAI_HIGH16(speed); // 9904	VCMD speed
 		pB[5] = OPENKAI_LOW16(speed);
-		pB[6] = OPENKAI_LOW16(accel);	// 9906	ACMD accel
+		pB[6] = OPENKAI_LOW16(accel); // 9906	ACMD accel
 		pB[7] = OPENKAI_LOW16(current); // 9907	PPOW power limit
-		pB[8] = 0;				// 9908	CTLF control flag
+		pB[8] = 0; // 9908	CTLF control flag
 
 		int nR = m_pMB->writeRegisters(m_id, 0x9900, 7, pB);
 		LOG_I("setPos: " + i2str(nR));

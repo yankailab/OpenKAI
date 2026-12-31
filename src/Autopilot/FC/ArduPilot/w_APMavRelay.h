@@ -36,6 +36,7 @@ namespace kai
 
 	private:
 		void updateRelay(void);
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_APMavRelay *>(pInstance))->update();

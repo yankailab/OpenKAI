@@ -3,6 +3,7 @@
 #include "../../w_Console.h"
 #include "../../../Instance/InstanceMgr.h"
 #include "../../../IO/WebSocketStream.h"
+
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -15,7 +16,11 @@ namespace kai
 		m_streams[0].m_type = webselectableoctgrid::Type::Points;
 		m_streams[1].m_type = webselectableoctgrid::Type::Lines;
 	}
-	w_WebGeometry::~w_WebGeometry() { stop(); }
+
+	w_WebGeometry::~w_WebGeometry()
+	{
+		stop();
+	}
 
 	bool w_WebGeometry::loadConfig(void)
 	{
@@ -28,7 +33,8 @@ namespace kai
 		jKv(j, "bAutoBound", m_autoBound);
 		jKv(j, "bShowGrid", m_showGrid);
 		jKv<float>(j, "vBgCol", m_background);
-		IF_Le_F(m_port < 1 || m_port > 65535 || m_maxClients < 1 || m_maxClients > 64, "Invalid viewer port/client limit");
+		IF_Le_F(m_port < 1 || m_port > 65535 || m_maxClients < 1 || m_maxClients > 64,
+		        "Invalid viewer port/client limit");
 		IF_Le_F(m_nPbuf < 0 || m_nLbuf < 0, "Invalid geometry buffer limits");
 		// Resolve relative to launch directory, then the executable's copied assets.
 		if (!std::filesystem::is_directory(m_root) && !j.contains("webRoot"))
@@ -36,10 +42,13 @@ namespace kai
 			std::error_code ec;
 			auto exe = std::filesystem::read_symlink("/proc/self/exe", ec);
 			if (!ec)
+			{
 				m_root = (exe.parent_path() / "html/viewer/w_GeometryBase").string();
+			}
 		}
-		IF_Le_F(!std::filesystem::is_regular_file(std::filesystem::path(m_root) / "vendor/three.module.min.js"),
-				"Viewer assets not found in webRoot: " + m_root);
+		IF_Le_F(!std::filesystem::is_regular_file(
+		            std::filesystem::path(m_root) / "vendor/three.module.min.js"),
+		    "Viewer assets not found in webRoot: " + m_root);
 		return true;
 	}
 
@@ -64,24 +73,39 @@ namespace kai
 	{
 		IF_F(!w_GeometryViewerBase::link(pM));
 		const json &j = *m_pJ;
-		IF_Le_F(j.contains("vSelectableOctGrid") || j.contains("nCbuf"), "WebGeometry supports only vGeometry points and lines");
+		IF_Le_F(j.contains("vSelectableOctGrid") || j.contains("nCbuf"),
+		        "WebGeometry supports only vGeometry points and lines");
 		string error;
 		IF_Le_F(!m_sources.link(j, pM, m_nPbuf, m_nLbuf, 0, error), error);
 		IF_Le_F(m_sources.m_vGeometry.size() > 1024, "Viewer source limit is 1024");
 		for (const auto &stream : m_streams)
 		{
 			uint64_t bytes = webselectableoctgrid::kHeaderBytes;
-			for (const auto &source : m_sources.m_vGeometry) if (includes(source, stream.m_type))
-				bytes += webselectableoctgrid::kObjectBytes + webselectableoctgrid::vertexBytes(
-					stream.m_type == webselectableoctgrid::Type::Points ? size_t(source.m_nP) : size_t(source.m_nL) * 2);
-			IF_Le_F(bytes > webselectableoctgrid::kMaxFrameBytes, string(webselectableoctgrid::name(stream.m_type)) + " stream exceeds 256 MiB; reduce its caps");
+			for (const auto &source : m_sources.m_vGeometry)
+			{
+				if (includes(source, stream.m_type))
+				{
+					bytes += webselectableoctgrid::kObjectBytes +
+					         webselectableoctgrid::vertexBytes(
+					             stream.m_type == webselectableoctgrid::Type::Points
+					                 ? size_t(source.m_nP)
+					                 : size_t(source.m_nL) * 2);
+				}
+			}
+			IF_Le_F(bytes > webselectableoctgrid::kMaxFrameBytes,
+			        string(webselectableoctgrid::name(stream.m_type)) +
+			            " stream exceeds 256 MiB; reduce its caps");
 		}
 		return true;
 	}
-	bool w_WebGeometry::includes(const VIEWER_GEOMETRY_SOURCE &source, webselectableoctgrid::Type type) const
+
+	bool w_WebGeometry::includes(const VIEWER_GEOMETRY_SOURCE &source,
+	                             webselectableoctgrid::Type type) const
 	{
-		return source.m_bVisible && (type == webselectableoctgrid::Type::Points ? source.m_nP > 0 : source.m_nL > 0);
+		return source.m_bVisible &&
+		       (type == webselectableoctgrid::Type::Points ? source.m_nP > 0 : source.m_nL > 0);
 	}
+
 	std::string w_WebGeometry::hello(webselectableoctgrid::Type type) const
 	{
 		json j;
@@ -92,32 +116,40 @@ namespace kai
 		j["showGrid"] = m_showGrid;
 		j["background"] = {m_background.x(), m_background.y(), m_background.z()};
 		j["camera"] = {
-			{"eye", {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()}},
-			{"target", {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(), m_camPose.m_vLookAt.z()}},
-			{"up", {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()}},
-			{"type", m_camProj.m_type},
-			{"fov", m_camProj.m_fov},
-			{"near", std::max(0.001f, m_camProj.m_vNF.x())},
-			{"far", m_camProj.m_vNF.y() == FLT_MAX ? 1000000.f : m_camProj.m_vNF.y()},
-			{"lr", {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()}},
-			{"bt", {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()}}};
+		    {"eye", {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()}},
+		    {"target", {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(), m_camPose.m_vLookAt.z()}},
+		    {"up", {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()}},
+		    {"type", m_camProj.m_type},
+		    {"fov", m_camProj.m_fov},
+		    {"near", std::max(0.001f, m_camProj.m_vNF.x())},
+		    {"far", m_camProj.m_vNF.y() == FLT_MAX ? 1000000.f : m_camProj.m_vNF.y()},
+		    {"lr", {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()}},
+		    {"bt", {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()}}};
 		j["objects"] = json::array();
 		uint32_t id = 0;
 		for (const auto &source : m_sources.m_vGeometry)
-			j["objects"].push_back({{"id", id++}, {"name", source.m_name}, {"selectableGrid", false}});
+		{
+			j["objects"].push_back(
+			    {{"id", id++}, {"name", source.m_name}, {"selectableGrid", false}});
+		}
 		return j.dump();
 	}
+
 	bool w_WebGeometry::start()
 	{
 		IF_F(m_running || !m_pT);
 		// Recreate the stopped context only after releasing its transport references.
-		for (auto &stream : m_streams) stream.m_transport.reset();
+		for (auto &stream : m_streams)
+		{
+			stream.m_transport.reset();
+		}
 		m_http = std::make_unique<HttpServer>();
 		for (auto &stream : m_streams)
 		{
 			stream.m_geometry.clear();
 			stream.m_bPublished = false;
-			stream.m_transport.reset(new WebSocketStream(m_http->context(), hello(stream.m_type), m_maxClients));
+			stream.m_transport.reset(
+			    new WebSocketStream(m_http->context(), hello(stream.m_type), m_maxClients));
 		}
 		m_paused = false;
 		m_running = true;
@@ -125,7 +157,11 @@ namespace kai
 		try
 		{
 			// An owned/joined worker avoids w_Thread's asynchronous cancellation during teardown.
-			m_worker = std::thread([this] { update(); });
+			m_worker = std::thread(
+			    [this]
+			    {
+				    update();
+			    });
 		}
 		catch (const std::exception &e)
 		{
@@ -135,35 +171,53 @@ namespace kai
 		}
 		return true;
 	}
+
 	void w_WebGeometry::update()
 	{
 		std::vector<std::pair<std::string, WebSocketStream *>> routes;
 		for (auto &stream : m_streams)
-			routes.emplace_back(string("/stream/") + webselectableoctgrid::name(stream.m_type), stream.m_transport.get());
+		{
+			routes.emplace_back(string("/stream/") + webselectableoctgrid::name(stream.m_type),
+			                    stream.m_transport.get());
+		}
 		bool listening = false;
 		while (m_running)
 		{
 			if (!listening)
 			{
 				std::string error;
-				listening = m_http->start(m_host, uint16_t(m_port), m_root, WebSocketStream::routes(routes), &error,
+				listening =
+				    m_http->start(m_host, uint16_t(m_port), m_root, WebSocketStream::routes(routes),
+				                  &error,
 					32, webviewer::commonAssets(m_root));
 				if (!listening)
 				{
 					LOG_E("HTTP initialization failed; retrying: " + error);
 					std::unique_lock<std::mutex> lock(m_waitMutex);
-					m_wakeup.wait_for(lock, std::chrono::seconds(1), [this] { return !m_running; });
+					m_wakeup.wait_for(lock, std::chrono::seconds(1),
+					                  [this]
+					                  {
+						                  return !m_running;
+					                  });
 					continue;
 				}
 				LOG_I("WebGeometry: http://" + m_host + ":" + i2str(m_port) + "/");
 			}
 			const auto deadline = std::chrono::steady_clock::now() +
-				std::chrono::microseconds(int64_t(1000000 / m_pT->getTargetFPS()));
-			if (!m_paused) updateAllGeometries();
+			    std::chrono::microseconds(int64_t(1000000 / m_pT->getTargetFPS()));
+			if (!m_paused)
+			{
+				updateAllGeometries();
+			}
 			std::unique_lock<std::mutex> lock(m_waitMutex);
-			m_wakeup.wait_until(lock, deadline, [this] { return !m_running; });
+			m_wakeup.wait_until(lock, deadline,
+			                    [this]
+			                    {
+				                    return !m_running;
+			                    });
 		}
 	}
+
 	void w_WebGeometry::stop()
 	{
 		{
@@ -172,22 +226,52 @@ namespace kai
 		}
 		m_wakeup.notify_all();
 		if (m_worker.joinable())
-			m_worker.join();
-		m_http->stop();
-		for (auto &stream : m_streams) if (stream.m_transport) stream.m_transport->stop();
-		if (m_pT)
-			m_pT->stop();
-	}
-	void w_WebGeometry::pause() { m_paused = true; }
-	void w_WebGeometry::resume() { m_paused = false; }
-	void w_WebGeometry::updateAllGeometries()
-	{
-		for (auto &stream : m_streams) if (stream.m_transport->nClient())
 		{
-			try { publish(stream); }
-			catch (const std::exception &e) { LOG_E(string(webselectableoctgrid::name(stream.m_type)) + " stream: " + e.what()); }
+			m_worker.join();
+		}
+		m_http->stop();
+		for (auto &stream : m_streams)
+		{
+			if (stream.m_transport)
+			{
+				stream.m_transport->stop();
+			}
+		}
+		if (m_pT)
+		{
+			m_pT->stop();
 		}
 	}
+
+	void w_WebGeometry::pause()
+	{
+		m_paused = true;
+	}
+
+	void w_WebGeometry::resume()
+	{
+		m_paused = false;
+	}
+
+	void w_WebGeometry::updateAllGeometries()
+	{
+		for (auto &stream : m_streams)
+		{
+			if (stream.m_transport->nClient())
+			{
+				try
+				{
+					publish(stream);
+				}
+				catch (const std::exception &e)
+				{
+					LOG_E(string(webselectableoctgrid::name(stream.m_type)) +
+					      " stream: " + e.what());
+				}
+			}
+		}
+	}
+
 	void w_WebGeometry::publish(Stream &stream)
 	{
 		const uint64_t now = getTns();
@@ -199,7 +283,9 @@ namespace kai
 			const auto &source = m_sources.m_vGeometry[i];
 			if (includes(source, stream.m_type))
 			{
-				changed = stream.m_geometry[i].refresh(source, stream.m_type, uint32_t(i), expiry) || changed;
+				changed =
+				    stream.m_geometry[i].refresh(source, stream.m_type, uint32_t(i), expiry) ||
+				    changed;
 			}
 		}
 		if (!changed)
@@ -238,11 +324,19 @@ namespace kai
 		stream.m_transport->publish(frame);
 		stream.m_bPublished = true;
 	}
+
 	void w_WebGeometry::console(void *console)
 	{
 		w_GeometryViewerBase::console(console);
-		if (console) for (const auto &stream : m_streams)
-			static_cast<w_Console *>(console)->addMsg(string(webselectableoctgrid::name(stream.m_type)) + " clients: " +
-				std::to_string(stream.m_transport ? stream.m_transport->nClient() : 0) + ", frame bytes: " + std::to_string(stream.m_bytes.load()));
+		if (console)
+		{
+			for (const auto &stream : m_streams)
+			{
+				static_cast<w_Console *>(console)->addMsg(
+				    string(webselectableoctgrid::name(stream.m_type)) + " clients: " +
+				    std::to_string(stream.m_transport ? stream.m_transport->nClient() : 0) +
+				    ", frame bytes: " + std::to_string(stream.m_bytes.load()));
+			}
+		}
 	}
 }

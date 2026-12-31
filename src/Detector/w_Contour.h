@@ -1,9 +1,6 @@
-/*
- * w_Contour.h
- *
- *  Created on: Jan 18, 2019
- *      Author: yankai
- */
+// w_Contour.h
+// Created on: Jan 18, 2019
+// Author: yankai
 
 #ifndef OPENKAI_DETECTOR_W_CONTOUR_H
 #define OPENKAI_DETECTOR_W_CONTOUR_H
@@ -27,6 +24,7 @@ namespace kai
 	private:
 		void detect(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_Contour *>(pInstance))->update();

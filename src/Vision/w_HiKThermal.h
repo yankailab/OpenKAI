@@ -1,30 +1,28 @@
-/*
- * w_HiKThermal.h
- *
- *  Created on: Feb 15, 2025
- *      Author: yankai
- */
+// w_HiKThermal.h
+// Created on: Feb 15, 2025
+// Author: yankai
 
 #ifndef OPENKAI_VISION_W_HI_K_THERMAL_H
 #define OPENKAI_VISION_W_HI_K_THERMAL_H
 
 #include "w_RGBBase.h"
+
 #include <libuvc/libuvc.h>
 #include <libusb-1.0/libusb.h>
 
 // USB control requests.
-/* bmRequestType */
+// bmRequestType
 constexpr int kReqTypeSet = 0x21;
 constexpr int kReqTypeGet = 0xa1;
 
-/* bmRequest */
+// bmRequest
 constexpr int kReqSetCur = 0x01;
 constexpr int kReqGetCur = 0x81;
 constexpr int kReqGetLen = 0x85;
 
-/* wValue: CS ID */
+// wValue: CS ID
 constexpr unsigned short kXUCSIDSystem = 0x0100;
-/* sub-function ID */
+// sub-function ID
 constexpr unsigned char kSystemDeviceInfo = 0x01;
 constexpr unsigned char kSystemReboot = 0x02;
 constexpr unsigned char kSystemReset = 0x03;
@@ -107,7 +105,7 @@ namespace kai
 		int usbSetCurData(unsigned short csID, unsigned char *pB);
 		int usbGetCurData(unsigned short csID, unsigned char *pB);
 		int usbCtrlTransfer(unsigned char bmRequestType, unsigned char bRequest,
-							unsigned short wValue, unsigned short wIndex,
+		                    unsigned short wValue, unsigned short wIndex,
 							unsigned char *pData, uint16_t wLength, unsigned int timeout);
 
 		bool getProtocolVersion(void);
@@ -122,6 +120,7 @@ namespace kai
 		void cbGetFrame(uvc_frame *pMat);
 
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_HiKThermal *>(pInstance))->update();
@@ -146,11 +145,9 @@ namespace kai
 		int m_productID = 0;
 		string m_sn = "";
 
-		/*
-		add 99-hik.rules to /etc/udev/rules.d/
-		sudo nano /etc/udev/rules.d/99-hik.rules
-		SUBSYSTEM=="usb", ATTRS{idVendor}=="2bdf", MODE:="0666"
-		*/
+		// add 99-hik.rules to /etc/udev/rules.d/
+		// sudo nano /etc/udev/rules.d/99-hik.rules
+		// SUBSYSTEM=="usb", ATTRS{idVendor}=="2bdf", MODE:="0666"
 	};
 }
 #endif

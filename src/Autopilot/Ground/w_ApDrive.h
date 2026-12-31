@@ -11,8 +11,9 @@ namespace kai
         string m_configKey;
         float m_kSpd = 1.0; // velocity +/-
         float m_kStr = 1.0;
-        float m_spd = 0.0;;
-        w_ActuatorBase* m_pActuator = nullptr;
+        float m_spd = 0.0;
+        ;
+        w_ActuatorBase *m_pActuator = nullptr;
 
         void update(float nSpd, float nStr)
         {
@@ -31,7 +32,7 @@ namespace kai
 
         virtual bool loadConfig(void) override;
         bool saveConfig(bool bExport) override;
-		virtual bool link(InstanceMgr *pM) override;
+        virtual bool link(InstanceMgr *pM) override;
         virtual bool start(void) override;
         virtual bool check(void) override;
         virtual void console(void *pConsole) override;
@@ -48,6 +49,7 @@ namespace kai
 
     private:
         virtual void update(void) override;
+
         static void *getUpdate(void *pInstance)
         {
             (static_cast<w_ApDrive *>(pInstance))->update();

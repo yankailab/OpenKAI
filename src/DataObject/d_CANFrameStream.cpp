@@ -1,9 +1,6 @@
-/*
- * d_CANFrameStream.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_CANFrameStream.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "d_CANFrameStream.h"
 

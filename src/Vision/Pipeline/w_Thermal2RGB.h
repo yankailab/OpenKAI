@@ -1,9 +1,6 @@
-/*
- * w_Thermal2RGB.h
- *
- *  Created on: April 23, 2019
- *      Author: yankai
- */
+// w_Thermal2RGB.h
+// Created on: April 23, 2019
+// Author: yankai
 
 #ifndef OPENKAI_VISION_PIPELINE_W_THERMAL2_RGB_H
 #define OPENKAI_VISION_PIPELINE_W_THERMAL2_RGB_H
@@ -28,6 +25,7 @@ namespace kai
 	private:
 		void filter(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_Thermal2RGB *>(pInstance))->update();
@@ -37,8 +35,7 @@ namespace kai
 	protected:
 		d_RGBFrame *m_pRGBin = nullptr;
 
-		Vector2f m_vTrange = Vector2f::Zero();	// temperature range to show
-
+		Vector2f m_vTrange = Vector2f::Zero(); // temperature range to show
 	};
 
 }

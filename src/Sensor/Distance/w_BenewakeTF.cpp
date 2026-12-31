@@ -1,7 +1,5 @@
-/*
- *  Created on: July 24, 2021
- *      Author: yankai
- */
+// Created on: July 24, 2021
+// Author: yankai
 #include "w_BenewakeTF.h"
 #include "DistancePoint.h"
 #include "../../UI/w_Console.h"
@@ -52,7 +50,8 @@ namespace kai
 
 		string n = "";
 		jKv(j, "d_BytePacketStreamIn", n);
-		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamin =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 
 		n.clear();

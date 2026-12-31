@@ -1,9 +1,6 @@
-/*
- * w_IOBase.cpp
- *
- *  Created on: June 16, 2016
- *      Author: yankai
- */
+// w_IOBase.cpp
+// Created on: June 16, 2016
+// Author: yankai
 
 #include "w_IOBase.h"
 
@@ -31,7 +28,7 @@ namespace kai
 			// Preserve the existing receive cadence until it is configured separately.
 			j["threadR"] = {{"fps", m_pT->getTargetFPS()}};
 		}
-		
+
 		DEL(m_pTr);
 		m_pTr = createThread(jK(j, "threadR"), "threadR");
 		return m_pTr != nullptr;
@@ -54,13 +51,15 @@ namespace kai
 		string n = "";
 
 		jKv(j, "d_BytePacketStreamIn", n);
-		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamin =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 		m_tLastBpStreamIn = 0;
 
 		n.clear();
 		jKv(j, "d_BytePacketStreamOut", n);
-		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamout =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
 
 		return true;

@@ -1,9 +1,6 @@
-/*
- * w_IsingBase.h
- *
- *  Created on: Feb 26, 2026
- *      Author: yankai
- */
+// w_IsingBase.h
+// Created on: Feb 26, 2026
+// Author: yankai
 
 #ifndef OPENKAI_SOLVER_W_ISING_BASE_H
 #define OPENKAI_SOLVER_W_ISING_BASE_H
@@ -11,6 +8,7 @@
 #include "../Base/w_ModuleBase.h"
 #include "../Primitive/VLongBit.h"
 #include "../Utility/utilFile.h"
+
 #include <set>
 
 namespace kai
@@ -59,18 +57,22 @@ namespace kai
 		void sortJw(void);
 		ISING_JW *getJw(const VLongBit &w);
 
-		bool assignSpin(const VLongBit &w, int8_t s);	// return true if added assignment into m_vSpinAssign, false if already assigned
-		void clearSpinAssign(const VLongBit &w);	// delete the element in m_vSpinAssign if existed for w
-		int8_t getSpinAssign(const VLongBit &w);	// return the assignment +1/-1 from m_vSpinAssign if existed, return 0 if not assigned in m_vSpinAssign
+		// Return false if the spin already has an assignment.
+		bool assignSpin(const VLongBit &w, int8_t s);
+		// Remove any existing assignment for this spin.
+		void clearSpinAssign(const VLongBit &w);
+		// Return +1 or -1 for an assigned spin and 0 otherwise.
+		int8_t getSpinAssign(const VLongBit &w);
 		vector<ISING_JW>::iterator findSpinAssign(const VLongBit &w);
 
 	protected:
 		string m_fName = "";
-		string m_probIsing; 			// problem input
+		string m_probIsing; // problem input
 
-		int m_nSpin;					// spin number
-		vector<ISING_JW> m_vJw; 		// Ising spin interaction terms
-		vector<ISING_JW> m_vSpinAssign;	// Ising spin assignment, m_w of single index for single spin assignment, m_j = +1/-1 as its assignment
+		int m_nSpin; // spin number
+		vector<ISING_JW> m_vJw; // Ising spin interaction terms
+		// Each spin has one index in m_w and an assignment of +1 or -1 in m_j.
+		vector<ISING_JW> m_vSpinAssign;
 	};
 
 }

@@ -1,6 +1,7 @@
 #ifdef USE_WSSERVER
 
 #include "../../src/IO/w_WebSocketServer.h"
+
 #include <cassert>
 #include <csignal>
 #include <iostream>
@@ -39,7 +40,8 @@ namespace
 		{
 			bytes.push_back(static_cast<uint8_t>(text[i]) ^ bytes[2 + i % 4]);
 		}
-		assert(::send(fd, bytes.data(), bytes.size(), MSG_NOSIGNAL) == static_cast<ssize_t>(bytes.size()));
+		assert(::send(fd, bytes.data(), bytes.size(), MSG_NOSIGNAL) ==
+		       static_cast<ssize_t>(bytes.size()));
 	}
 
 	static int connectClient(const sockaddr_in &addr)
@@ -60,8 +62,10 @@ namespace
 			usleep(1000);
 		}
 		assert(fd >= 0);
-		const string request = "GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n";
-		assert(send(fd, request.data(), request.size(), MSG_NOSIGNAL) == static_cast<ssize_t>(request.size()));
+		const string request =
+		    "GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n";
+		assert(send(fd, request.data(), request.size(), MSG_NOSIGNAL) ==
+		       static_cast<ssize_t>(request.size()));
 		string response;
 		while (response.find("\r\n\r\n") == string::npos)
 		{
@@ -83,7 +87,8 @@ namespace
 		assert(header[0] == (mode < 2 ? 0x82 : 0x81));
 		assert(header[1] == expected.size());
 		string payload(expected.size(), '\0');
-		assert(recv(fd, payload.data(), payload.size(), MSG_WAITALL) == static_cast<ssize_t>(payload.size()));
+		assert(recv(fd, payload.data(), payload.size(), MSG_WAITALL) ==
+		       static_cast<ssize_t>(payload.size()));
 		assert(payload == expected);
 	}
 
@@ -98,12 +103,23 @@ namespace
 		socklen_t addrLen = sizeof(addr);
 		assert(getsockname(portFd, reinterpret_cast<sockaddr *>(&addr), &addrLen) == 0);
 		const bool retryStartup = mode == wsSocket_bin && !readAll;
-		if (!retryStartup) close(portFd);
+		if (!retryStartup)
+		{
+			close(portFd);
+		}
 		JsonCfg cfg;
-		cfg.setJson({{"class", "w_WebSocketServer"}, {"name", "duplex-ws"},
-					 {"host", "127.0.0.1"}, {"port", ntohs(addr.sin_port)}, {"wsMode", mode}, {"tOutMs", 1500},
-					 {"thread", {{"fps", 500}}}, {"threadR", {{"fps", 500}}}});
-		if (readAll) (*cfg.getJson())["bReadAllClients"] = true;
+		cfg.setJson({{"class", "w_WebSocketServer"},
+		             {"name", "duplex-ws"},
+		             {"host", "127.0.0.1"},
+		             {"port", ntohs(addr.sin_port)},
+		             {"wsMode", mode},
+		             {"tOutMs", 1500},
+		             {"thread", {{"fps", 500}}},
+		             {"threadR", {{"fps", 500}}}});
+		if (readAll)
+		{
+			(*cfg.getJson())["bReadAllClients"] = true;
+		}
 		InstanceMgr manager;
 		d_BytePacketStream input;
 		d_BytePacketStream output;
@@ -133,7 +149,10 @@ namespace
 		assert(server.nClient() == 1);
 		const int second = connectClient(addr);
 		deadline = getTns() + kNsPerSec;
-		while (server.nClient() < 2 && getTns() < deadline) usleep(1000);
+		while (server.nClient() < 2 && getTns() < deadline)
+		{
+			usleep(1000);
+		}
 		assert(server.nClient() == 2);
 
 		// Default routing stays first-client-only in every send mode. The opt-in
@@ -142,11 +161,15 @@ namespace
 		sendText(fd, "primaryEOJ");
 		deadline = getTns() + kNsPerSec;
 		const size_t expectedCount = readAll ? 2 : 1;
-		while (packetCount(output) < expectedCount && getTns() < deadline) usleep(1000);
+		while (packetCount(output) < expectedCount && getTns() < deadline)
+		{
+			usleep(1000);
+		}
 		assert(packetCount(output) == expectedCount);
 		vector<BYTE_PACKET> packets;
 		output.get(packets);
-		bool primary = false, secondary = false;
+		bool primary = false;
+		bool secondary = false;
 		for (const auto &packet : packets)
 		{
 			const string message(packet.m_vB.begin(), packet.m_vB.end());
@@ -160,17 +183,27 @@ namespace
 		{
 			// Concurrent callbacks must preserve complete packets and increasing
 			// timestamps, because consumers advance a strict timestamp cursor.
-			auto burst = [](int socket, char prefix) {
-				for (int i = 0; i < 32; ++i) sendText(socket, string(1, prefix) + std::to_string(i) + "EOJ");
+			auto burst = [](int socket, char prefix)
+			{
+				for (int i = 0; i < 32; ++i)
+				{
+					sendText(socket, string(1, prefix) + std::to_string(i) + "EOJ");
+				}
 			};
-			std::thread firstBurst(burst, fd, 'A'), secondBurst(burst, second, 'B');
-			firstBurst.join(); secondBurst.join();
+			std::thread firstBurst(burst, fd, 'A');
+			std::thread secondBurst(burst, second, 'B');
+			firstBurst.join();
+			secondBurst.join();
 			deadline = getTns() + kNsPerSec;
-			while (packetCount(output) < 64 && getTns() < deadline) usleep(1000);
+			while (packetCount(output) < 64 && getTns() < deadline)
+			{
+				usleep(1000);
+			}
 			output.get(packets);
 			assert(packets.size() == 64);
 			uint64_t previousStamp = 0;
-			int nextA = 0, nextB = 0;
+			int nextA = 0;
+			int nextB = 0;
 			for (const auto &packet : packets)
 			{
 				assert(packet.m_tStamp > previousStamp);
@@ -186,7 +219,10 @@ namespace
 		const string reply = "{\"cmd\":\"reply\"}";
 		input.add({{vector<uint8_t>(reply.begin(), reply.end()), getTns()}});
 		receiveReply(fd, mode, reply);
-		if (mode == wsSocket_bin_bcast || mode == wsSocket_txt_bcast) receiveReply(second, mode, reply);
+		if (mode == wsSocket_bin_bcast || mode == wsSocket_txt_bcast)
+		{
+			receiveReply(second, mode, reply);
+		}
 		else
 		{
 			pollfd ready{second, POLLIN, 0};
@@ -216,7 +252,8 @@ namespace
 			usleep(1000);
 		}
 		assert(packetCount(output) == 1);
-		std::cout << "Received during blocked send after " << (getTns() - sent) / kNsPerMs << " ms\n";
+		std::cout << "Received during blocked send after " << (getTns() - sent) / kNsPerMs
+		          << " ms\n";
 		shutdown(fd, SHUT_RDWR);
 		close(fd);
 		shutdown(second, SHUT_RDWR);
@@ -254,7 +291,8 @@ namespace
 			close(restarted);
 			close(handshaking);
 		}
-		std::cout << "WebSocket duplex mode " << mode << ", read all clients " << readAll << " passed\n";
+		std::cout << "WebSocket duplex mode " << mode << ", read all clients " << readAll
+		          << " passed\n";
 	}
 }
 
@@ -264,21 +302,23 @@ namespace kai
 	{
 		// Isolate network scenarios so the watchdog also bounds blocked I/O failures.
 		for (int mode = 0; mode < 4; ++mode)
-		for (bool readAll : {false, true})
 		{
-			std::cout.flush();
-			pid_t child = fork();
-			assert(child >= 0);
-			if (child == 0)
+			for (bool readAll : {false, true})
 			{
-				alarm(8);
-				testWebSocketMode(mode, readAll);
 				std::cout.flush();
-				_exit(0);
+				pid_t child = fork();
+				assert(child >= 0);
+				if (child == 0)
+				{
+					alarm(8);
+					testWebSocketMode(mode, readAll);
+					std::cout.flush();
+					_exit(0);
+				}
+				int status = 0;
+				assert(waitpid(child, &status, 0) == child);
+				assert(WIFEXITED(status) && WEXITSTATUS(status) == 0);
 			}
-			int status = 0;
-			assert(waitpid(child, &status, 0) == child);
-			assert(WIFEXITED(status) && WEXITSTATUS(status) == 0);
 		}
 	}
 }

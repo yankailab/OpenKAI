@@ -1,9 +1,6 @@
-/*
- * _Gstreamer.cpp
- *
- *  Created on: Dec 21, 2017
- *      Author: yankai
- */
+// _Gstreamer.cpp
+// Created on: Dec 21, 2017
+// Author: yankai
 
 #include "w_GStreamer.h"
 
@@ -55,9 +52,11 @@ namespace kai
 		for (int i = 0; i < m_nInitRead; i++)
 		{
 			while (!m_gst.read(mCam))
+			{
 				;
+			}
 		}
-		
+
 		if (m_pRGBout)
 		{
 			m_pRGBout->set(mCam);
@@ -99,7 +98,9 @@ namespace kai
 
 			Mat mCam;
 			while (!m_gst.read(mCam))
+			{
 				;
+			}
 			if (m_pRGBout)
 			{
 				m_pRGBout->set(mCam);

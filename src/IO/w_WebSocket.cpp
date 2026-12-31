@@ -1,9 +1,6 @@
-/*
- * w_WebSocket.cpp
- *
- *  Created on: August 8, 2016
- *      Author: yankai
- */
+// w_WebSocket.cpp
+// Created on: August 8, 2016
+// Author: yankai
 
 #include "w_WebSocket.h"
 

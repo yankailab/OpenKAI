@@ -79,19 +79,19 @@ namespace kai
 		IF_Le_F(m_type != "RTU" && m_type != "TCP", "Modbus type must be RTU or TCP");
 		IF_Le_F(m_nErrReconnect < 0, "Modbus error threshold must be nonnegative");
 		IF_Le_F(m_tOutUSec >= 1000000 || (m_tOutSec == 0 && m_tOutUSec == 0),
-			"Invalid Modbus response timeout");
+		        "Invalid Modbus response timeout");
 		if (m_type == "RTU")
 		{
 			IF_Le_F(m_rtuPort.empty() || m_rtuBaud <= 0, "Invalid Modbus RTU port or baud rate");
 			IF_Le_F(m_rtuParity != "N" && m_rtuParity != "E" && m_rtuParity != "O",
-				"Modbus RTU parity must be N, E or O");
+			        "Modbus RTU parity must be N, E or O");
 			IF_Le_F(m_rtuDataBits < 5 || m_rtuDataBits > 8, "Invalid Modbus RTU data bits");
 			IF_Le_F(m_rtuStopBits != 1 && m_rtuStopBits != 2, "Invalid Modbus RTU stop bits");
 		}
 		else
 		{
 			IF_Le_F(m_tcpAddr.empty() || m_tcpPort < 1 || m_tcpPort > 65535,
-				"Invalid Modbus TCP address or port");
+			        "Invalid Modbus TCP address or port");
 		}
 		return true;
 	}
@@ -109,10 +109,14 @@ namespace kai
 		IF_F(!validConfigLocked());
 
 		if (m_type == "RTU")
+		{
 			m_pMb = modbus_new_rtu(m_rtuPort.c_str(), m_rtuBaud, m_rtuParity[0],
 				m_rtuDataBits, m_rtuStopBits);
+		}
 		else
+		{
 			m_pMb = modbus_new_tcp(m_tcpAddr.c_str(), m_tcpPort);
+		}
 
 		if (!m_pMb)
 		{
@@ -171,7 +175,10 @@ namespace kai
 	void w_Modbus::stop(void)
 	{
 		// Do not hold m_mutex while waiting for a worker that also needs it.
-		if (m_pT) m_pT->join();
+		if (m_pT)
+		{
+			m_pT->join();
+		}
 	}
 
 	bool w_Modbus::check(void)
@@ -200,13 +207,19 @@ namespace kai
 						retry = true;
 					}
 					else if (!m_bOpened)
+					{
 						retry = !openLocked();
+					}
 				}
 			}
 			if (retry)
+			{
 				m_pT->sleepT(kNsPerSec);
+			}
 			else
+			{
 				m_pT->autoFPS();
+			}
 		}
 	}
 

@@ -1,9 +1,6 @@
-/*
- * w_GeometryViewerBase.h
- *
- *  Created on: May 28, 2020
- *      Author: yankai
- */
+// w_GeometryViewerBase.h
+// Created on: May 28, 2020
+// Author: yankai
 
 #ifndef OPENKAI_UNIVERSE_GEOMETRY_W_GEOMETRY_VIEWER_BASE_H
 #define OPENKAI_UNIVERSE_GEOMETRY_W_GEOMETRY_VIEWER_BASE_H
@@ -49,6 +46,7 @@ namespace kai
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_GeometryViewerBase *>(pInstance))->update();

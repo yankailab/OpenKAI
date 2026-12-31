@@ -1,9 +1,6 @@
-/*
- * w_HistEqualize.cpp
- *
- *  Created on: March 12, 2019
- *      Author: yankai
- */
+// w_HistEqualize.cpp
+// Created on: March 12, 2019
+// Author: yankai
 
 #include "w_HistEqualize.h"
 
@@ -78,11 +75,14 @@ namespace kai
 		// https://opencv-srf.blogspot.jp/2013/08/histogram-equalization.html
 
 		cv::cvtColor(mRGB, mIn, COLOR_BGR2YCrCb); // change the color image from BGR to YCrCb format
-		split(mIn, vChannels);						  // split the image into channels
+		split(mIn, vChannels); // split the image into channels
 		cv::equalizeHist(vChannels[0], vChannels[0]); // equalize histogram on the 1st channel (Y)
-		merge(vChannels, mIn);						  // merge 3 channels including the modified 1st channel into one image
-		
-		cv::cvtColor(mIn, mOut, COLOR_YCrCb2BGR);  // change the color image from YCrCb to BGR format (to display image properly)
+		merge(vChannels, mIn); // merge 3 channels including the modified 1st channel into one image
+
+		// Convert YCrCb back to BGR for display.
+		cv::cvtColor(
+		    mIn, mOut,
+		    COLOR_YCrCb2BGR);
 		m_pRGBout->set(mOut, tStamp);
 	}
 

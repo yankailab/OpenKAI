@@ -1,9 +1,6 @@
-/*
- * w_Contrast.cpp
- *
- *  Created on: March 12, 2019
- *      Author: yankai
- */
+// w_Contrast.cpp
+// Created on: March 12, 2019
+// Author: yankai
 
 #include "w_Contrast.h"
 

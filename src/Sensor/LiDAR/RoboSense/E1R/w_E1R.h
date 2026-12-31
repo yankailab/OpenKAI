@@ -1,10 +1,11 @@
-/* Native RoboSense E1R UDP driver. No RoboSense SDK is required. */
+// Native RoboSense E1R UDP driver. No RoboSense SDK is required.
 #ifndef OPENKAI_SENSOR_LI_DAR_ROBO_SENSE_E1_R_W_E1_R_H
 #define OPENKAI_SENSOR_LI_DAR_ROBO_SENSE_E1_R_W_E1_R_H
 
 #include "../../../../Universe/w_TransformRigid.h"
 #include "../../../../DataObject/d_PCLStream.h"
 #include "E1RProtocol.h"
+
 #include <mutex>
 
 namespace kai
@@ -12,6 +13,7 @@ namespace kai
     class w_E1R : public w_ModuleBase
     {
         friend struct E1RTestAccess;
+
     public:
         w_E1R();
         ~w_E1R() override;
@@ -36,7 +38,13 @@ namespace kai
         bool openSockets(const json &config, string &error);
         void closeSockets();
         void update() override;
-        static void *getUpdate(void *self) { static_cast<w_E1R *>(self)->update(); return nullptr; }
+
+        static void *getUpdate(void *self)
+        {
+            static_cast<w_E1R *>(self)->update();
+            return nullptr;
+        }
+
         void receive(int socket, bool msop);
         void handleMSOP(const e1r::Msop &packet, uint64_t receivedNs);
         void handleDIFOP(const e1r::Difop &packet, uint64_t receivedNs);

@@ -1,9 +1,6 @@
-/*
- * w_Morphology.h
- *
- *  Created on: March 11, 2019
- *      Author: yankai
- */
+// w_Morphology.h
+// Created on: March 11, 2019
+// Author: yankai
 
 #ifndef OPENKAI_VISION_PIPELINE_W_MORPHOLOGY_H
 #define OPENKAI_VISION_PIPELINE_W_MORPHOLOGY_H
@@ -56,6 +53,7 @@ namespace kai
 	private:
 		void filter(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_Morphology *>(pInstance))->update();

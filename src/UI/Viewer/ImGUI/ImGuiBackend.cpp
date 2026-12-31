@@ -1,9 +1,6 @@
-/*
- * ImGuiBackend.cpp
- *
- *  Created on: Jun 4, 2026
- *      Author: Codex
- */
+// ImGuiBackend.cpp
+// Created on: Jun 4, 2026
+// Author: Codex
 
 #include "ImGuiBackend.h"
 #include "../../../Base/macro.h"
@@ -139,7 +136,9 @@ namespace kai
 		virtual void beginFrame(void)
 		{
 			if (!m_pWin)
+			{
 				return;
+			}
 
 			glfwPollEvents();
 			ImGui_ImplOpenGL3_NewFrame();
@@ -150,7 +149,9 @@ namespace kai
 		virtual void endFrame(const float clearCol[4])
 		{
 			if (!m_pWin)
+			{
 				return;
+			}
 
 			ImGui::Render();
 
@@ -167,7 +168,9 @@ namespace kai
 		virtual void getFramebufferSize(int *pW, int *pH) const
 		{
 			if (!m_pWin)
+			{
 				return;
+			}
 
 			glfwGetFramebufferSize(m_pWin, pW, pH);
 		}
@@ -248,9 +251,12 @@ namespace kai
 
 			Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
 			if (bFullScreen)
+			{
 				flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+			}
 
-			m_pWin = SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h, flags);
+			m_pWin = SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+			                          w, h, flags);
 			if (!m_pWin)
 			{
 				shutdown();
@@ -346,16 +352,22 @@ namespace kai
 		virtual void beginFrame(void)
 		{
 			if (!m_pWin)
+			{
 				return;
+			}
 
 			SDL_Event event;
 			while (SDL_PollEvent(&event))
 			{
 				ImGui_ImplSDL2_ProcessEvent(&event);
 				if (event.type == SDL_QUIT)
+				{
 					m_bClose = true;
+				}
 				if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE)
+				{
 					m_bClose = true;
+				}
 			}
 
 			ImGui_ImplOpenGL3_NewFrame();
@@ -366,7 +378,9 @@ namespace kai
 		virtual void endFrame(const float clearCol[4])
 		{
 			if (!m_pWin)
+			{
 				return;
+			}
 
 			ImGui::Render();
 
@@ -383,7 +397,9 @@ namespace kai
 		virtual void getFramebufferSize(int *pW, int *pH) const
 		{
 			if (!m_pWin)
+			{
 				return;
+			}
 
 			SDL_GL_GetDrawableSize(m_pWin, pW, pH);
 		}

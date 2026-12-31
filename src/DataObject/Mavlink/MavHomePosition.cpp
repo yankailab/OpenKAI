@@ -1,9 +1,6 @@
-/*
- * MavHomePosition.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavHomePosition.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavHomePosition.h"
 
@@ -15,7 +12,8 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_HOME_POSITION;
 	}
 
-	const MAV_MSG_TSTAMP& MavHomePosition::add(mavlink_home_position_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavHomePosition::add(mavlink_home_position_t &msg, uint8_t mySysID,
+	                                           uint8_t myComID)
 	{
 		mavlink_msg_home_position_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

@@ -3,6 +3,7 @@
 
 #include "../../Base/w_ModuleBase.h"
 #include "../../Primitive/UUID128.h"
+
 #include <array>
 #include <cmath>
 
@@ -23,22 +24,22 @@ namespace kai
 	unsigned octgridCellChild(const UUID128 &id, unsigned level);
 	bool octgridChildID(const UUID128 &parent, uint8_t child, UUID128 &id);
 	bool octgridCellBox(const std::array<float, 3> &origin, const std::array<float, 3> &rootSize,
-					   int maxLevel, const UUID128 &id, std::array<float, 3> &center, std::array<float, 3> &size);
+	                    int maxLevel, const UUID128 &id, std::array<float, 3> &center,
+	                    std::array<float, 3> &size);
 
 	template <typename T>
 	struct OCTGRID_CELL
 	{
-		/*
-		128-bit cell ID, from MSB to LSB:
-		[127:126] two reserved bits, zero
-		[125:6] forty three-bit child indices, starting at bits 125:123
-		        and ending at bits 8:6. Unused path segments are zero.
-		[5:0] six-bit depth (0 = root, 40 = deepest)
-		*/
+		// 128-bit cell ID, from MSB to LSB:
+		// [127:126] two reserved bits, zero
+		// [125:6] forty three-bit child indices, starting at bits 125:123
+		// and ending at bits 8:6. Unused path segments are zero.
+		// [5:0] six-bit depth (0 = root, 40 = deepest)
 		UUID128 m_id = 0;
 		T *m_pT = nullptr;
 		OCTGRID_CELL *m_pParent = nullptr;
 		OCTGRID_CELL *m_pChild[kOctants] = {};
+
 		// Child index: 4bX+2bY+bZ; each bit is 0 for the negative half, 1 for positive.
 
 		OCTGRID_CELL *addChild(uint8_t iC)
@@ -69,7 +70,7 @@ namespace kai
 		{
 			IF_(iC >= kOctants);
 
-			OCTGRID_CELL* pC = m_pChild[iC];
+			OCTGRID_CELL *pC = m_pChild[iC];
 			NULL_(pC);
 
 			pC->release();
@@ -85,7 +86,9 @@ namespace kai
 		T *addT(void)
 		{
 			if (m_pT == nullptr)
+			{
 				m_pT = new T();
+			}
 
 			return m_pT;
 		}
@@ -135,7 +138,8 @@ namespace kai
 		OCTGRID_CELL<T> *getCell(OCTGRID_CELL<T> *pRoot, const UUID128 &id) const;
 
 		template <typename T>
-		OCTGRID_CELL<T> *getCell(OCTGRID_CELL<T> *pRoot, const Vector3f &position, int maxLevel = -1) const;
+		OCTGRID_CELL<T> *getCell(OCTGRID_CELL<T> *pRoot, const Vector3f &position,
+		                         int maxLevel = -1) const;
 
 	protected:
 		virtual void updateOctree(void);
@@ -147,6 +151,7 @@ namespace kai
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_OctreeGridBase *>(pInstance))->update();
@@ -166,36 +171,47 @@ namespace kai
 		OCTGRID_CELL<T> *pCell = pRoot;
 		const unsigned depth = octgridCellDepth(id);
 		for (unsigned level = 0; pCell && level < depth; ++level)
+		{
 			pCell = pCell->getChild(octgridCellChild(id, level));
+		}
 		IF_N(!pCell || pCell->m_id.m_uint64[0] != id.m_uint64[0] ||
-			pCell->m_id.m_uint64[1] != id.m_uint64[1]);
+		     pCell->m_id.m_uint64[1] != id.m_uint64[1]);
 		return pCell;
 	}
 
 	template <typename T>
-	OCTGRID_CELL<T> *w_OctreeGridBase::getCell(OCTGRID_CELL<T> *pRoot, const Vector3f &position, int maxLevel) const
+	OCTGRID_CELL<T> *w_OctreeGridBase::getCell(OCTGRID_CELL<T> *pRoot, const Vector3f &position,
+	                                           int maxLevel) const
 	{
-		return visitCells(pRoot, position, maxLevel, false, [](OCTGRID_CELL<T> *) { return true; });
+		return visitCells(pRoot, position, maxLevel, false,
+		                  [](OCTGRID_CELL<T> *)
+		                  {
+			                  return true;
+		                  });
 	}
 
 	template <typename T, typename Visitor>
 	OCTGRID_CELL<T> *w_OctreeGridBase::visitCells(OCTGRID_CELL<T> *pRoot, const Vector3f &position,
-		int maxLevel, bool add, Visitor visit) const
+	    int maxLevel, bool add, Visitor visit) const
 	{
 		NULL_N(pRoot);
 		const float *point = position.data();
-		const float *origin = m_vPorigin.data(), *rootSize = m_vRootCellSize.data();
-		float center[3], size[3];
+		const float *origin = m_vPorigin.data();
+		const float *rootSize = m_vRootCellSize.data();
+		float center[3];
+		float size[3];
 		for (unsigned axis = 0; axis < 3; ++axis)
 		{
 			IF_N(!std::isfinite(point[axis]) ||
-				std::fabs(point[axis] - origin[axis]) > rootSize[axis] * 0.5f);
+			     std::fabs(point[axis] - origin[axis]) > rootSize[axis] * 0.5f);
 			center[axis] = origin[axis];
 			size[axis] = rootSize[axis];
 		}
 
 		if (maxLevel < 0 || maxLevel > m_nMaxLevel)
+		{
 			maxLevel = m_nMaxLevel;
+		}
 
 		OCTGRID_CELL<T> *cell = pRoot;
 		for (int level = 0; level <= maxLevel; ++level)
@@ -203,7 +219,7 @@ namespace kai
 			IF_N(!visit(cell));
 			OPENKAI_RETURN_IF(level == maxLevel, cell);
 			const uint8_t child = (point[0] >= center[0] ? 4 : 0) |
-				(point[1] >= center[1] ? 2 : 0) | (point[2] >= center[2] ? 1 : 0);
+			                      (point[1] >= center[1] ? 2 : 0) | (point[2] >= center[2] ? 1 : 0);
 			cell = add ? cell->addChild(child) : cell->getChild(child);
 			NULL_N(cell);
 			for (unsigned axis = 0; axis < 3; ++axis)

@@ -1,14 +1,12 @@
-/*
- * w_LeddarVu.h
- *
- *  Created on: Apr 3, 2017
- *      Author: yankai
- */
+// w_LeddarVu.h
+// Created on: Apr 3, 2017
+// Author: yankai
 
 #ifndef OPENKAI_SENSOR_DISTANCE_W_LEDDAR_VU_H
 #define OPENKAI_SENSOR_DISTANCE_W_LEDDAR_VU_H
 
 #include <modbus.h>
+
 #include "../../Base/w_ModuleBase.h"
 #include "../../DataObject/d_PCLFrame.h"
 
@@ -34,6 +32,7 @@ namespace kai
 		bool updateLidar(void);
 		bool updateLidarFast(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_LeddarVu *>(pInstance))->update();

@@ -117,9 +117,13 @@ namespace kai
 	{
 		uint8_t iModeR = m_customModeFC;
 		if (iModeR >= kAPRoverCustomModes)
+		{
 			return "?";
+		}
 		if (iModeR < 0)
+		{
 			return "?";
+		}
 
 		return kAPRoverCustomModeName[iModeR];
 	}

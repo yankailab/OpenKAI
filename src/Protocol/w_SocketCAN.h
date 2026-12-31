@@ -3,6 +3,7 @@
 
 #include "../Base/w_ModuleBase.h"
 #include "../DataObject/d_CANFrameStream.h"
+
 #include <atomic>
 #include <linux/can.h>
 #include <linux/can/raw.h>
@@ -40,6 +41,7 @@ namespace kai
 
 	private:
 		void updateW(void);
+
 		static void *getUpdateW(void *pThis)
 		{
 			static_cast<w_SocketCAN *>(pThis)->updateW();
@@ -47,6 +49,7 @@ namespace kai
 		}
 
 		void updateR(void);
+
 		static void *getUpdateR(void *pThis)
 		{
 			static_cast<w_SocketCAN *>(pThis)->updateR();

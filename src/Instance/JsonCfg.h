@@ -3,6 +3,7 @@
 
 #include "../Base/common.h"
 #include "../Dependencies/json.h"
+
 #include <optional>
 
 namespace kai
@@ -81,14 +82,16 @@ bool jKv(const nlohmann::json &j, const std::string &key, T2 &v, bool bLog = fal
 // Copy only supplied coefficients, preserving defaults for short config arrays.
 template <typename T1, typename Scalar, int rowCount, int options, int maxRows, int maxCols>
 bool jKv(const nlohmann::json &j, const std::string &key,
-		 Eigen::Matrix<Scalar, rowCount, 1, options, maxRows, maxCols> &v, bool bLog = false)
+	Eigen::Matrix<Scalar, rowCount, 1, options, maxRows, maxCols> &v, bool bLog = false)
 {
 	std::vector<T1> values;
 	IF_F(!jKv(j, key, values, bLog));
 
 	const auto n = std::min(values.size(), static_cast<size_t>(v.size()));
 	for (size_t i = 0; i < n; ++i)
+	{
 		v[static_cast<Eigen::Index>(i)] = static_cast<Scalar>(values[i]);
+	}
 
 	return true;
 }
@@ -105,7 +108,9 @@ bool jKv(const nlohmann::json &j, const std::string &key, std::optional<T> &valu
 
 	T configured{};
 	if (!::jKv(j, key, configured))
+	{
 		throw std::invalid_argument("Invalid Orbbec option: " + key);
+	}
 	value = configured;
 	return true;
 }

@@ -163,7 +163,9 @@ namespace kai
 		IF_(!check());
 
 		if (m_apMount.m_bEnable)
+		{
 			m_pAP->setMount(m_apMount);
+		}
 
 		m_bTarget = findTag();
 
@@ -186,7 +188,7 @@ namespace kai
 		// IF_(abs(m_vSpd.w()) < m_vComplete.w());
 
 		setHold();
-		//		setHdg(m_vSpd.w() * kRadPerDeg, 0, true, false);
+		// setHdg(m_vSpd.w() * kRadPerDeg, 0, true, false);
 		m_pT->sleepT(kNsPerSec);
 	}
 
@@ -206,7 +208,8 @@ namespace kai
 		int priority = INT_MAX;
 		for (const BBOX_OBJ &object : vObjects)
 		{
-			IF_CONT(object.m_type != obj_tag || !object.m_vPos.allFinite() || !bTargetFresh(object, tNow));
+			IF_CONT(object.m_type != obj_tag || !object.m_vPos.allFinite() ||
+			        !bTargetFresh(object, tNow));
 			AP_LAND_TAG *pTag = getTag(object.getTopClassID());
 			IF_CONT(!pTag || object.m_tStamp < tNewest);
 			IF_CONT(object.m_tStamp == tNewest && pTag->m_priority > priority);

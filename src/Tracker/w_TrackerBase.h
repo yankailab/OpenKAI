@@ -1,14 +1,12 @@
-/*
- * w_TrackerBase.h
- *
- *  Created on: Aug 28, 2018
- *      Author: yankai
- */
+// w_TrackerBase.h
+// Created on: Aug 28, 2018
+// Author: yankai
 
 #ifndef OPENKAI_TRACKER_W_TRACKER_BASE_H
 #define OPENKAI_TRACKER_W_TRACKER_BASE_H
 
 #include <opencv2/tracking.hpp>
+
 #include "../Base/w_ModuleBase.h"
 #include "../Utility/utilCV.h"
 #include "../DataObject/d_RGBFrame.h"

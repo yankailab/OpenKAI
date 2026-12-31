@@ -1,9 +1,6 @@
-/*
- * d_CANFrameStream.h
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_CANFrameStream.h
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_D_CAN_FRAME_STREAM_H
 #define OPENKAI_DATA_OBJECT_D_CAN_FRAME_STREAM_H

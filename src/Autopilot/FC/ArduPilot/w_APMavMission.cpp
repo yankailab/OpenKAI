@@ -57,7 +57,9 @@ namespace kai
 	void w_APMavMission::stop(void)
 	{
 		if (m_pT)
+		{
 			m_pT->join();
+		}
 
 		clearMavlinkCallbacks();
 	}
@@ -186,8 +188,8 @@ namespace kai
 
 		// reply the requested mission item
 		mavlink_mission_item_int_t d{};
-		//		d.seq = ;
-		//		d.mission_type = ;
+		// d.seq = ;
+		// d.mission_type = ;
 		m_pAP->getMavlinkStream()->add<MavMissionItemInt>(d);
 
 		// restart timeout
@@ -211,7 +213,7 @@ namespace kai
 	void w_APMavMission::sendMissionRequestList(void)
 	{
 		mavlink_mission_request_list_t d{};
-		//		d.mission_type = ;
+		// d.mission_type = ;
 		m_pAP->getMavlinkStream()->add<MavMissionRequestList>(d);
 	}
 
@@ -279,7 +281,9 @@ namespace kai
 	void w_APMavMission::checkTimeOut(void)
 	{
 		if (m_tOut.bTout(getTns()))
+		{
 			m_mState = apMission_none;
+		}
 	}
 
 	void w_APMavMission::missionCurrent(void)

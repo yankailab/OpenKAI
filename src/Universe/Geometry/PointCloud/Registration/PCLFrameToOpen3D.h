@@ -2,6 +2,7 @@
 #define OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_REGISTRATION_PCL_FRAME_TO_OPEN3_D_H
 
 #include "../../../../DataObject/d_PCLFrame.h"
+
 #include <open3d/geometry/PointCloud.h>
 
 namespace kai

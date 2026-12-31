@@ -1,9 +1,6 @@
-/*
- * w_UDP.h
- *
- *  Created on: June 16, 2016
- *      Author: yankai
- */
+// w_UDP.h
+// Created on: June 16, 2016
+// Author: yankai
 
 #ifndef OPENKAI_IO_W_UDP_H
 #define OPENKAI_IO_W_UDP_H
@@ -37,7 +34,7 @@ namespace kai
 		string m_addrRemote = "";
 		uint16_t m_portRemote = 0;
 		uint16_t m_portLocal = 0;
-		bool m_bW2R = true;	// write back to the client recevied from
+		bool m_bW2R = true; // write back to the client recevied from
 		int m_bWbroadcast = 0;
 
 		std::mutex m_remoteMutex;

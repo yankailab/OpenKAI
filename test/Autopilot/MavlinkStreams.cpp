@@ -2,6 +2,7 @@
 
 #include "../../src/Autopilot/FC/ArduPilot/w_APMavBase.h"
 #include "../../src/Autopilot/FC/ArduPilot/w_APMavRTCM.h"
+
 #include <cassert>
 #include <cmath>
 #include <array>
@@ -51,17 +52,29 @@ namespace
 				return;
 			}
 			const unsigned fragment = (part.flags >> 1) & 3;
-			if (self.m_received == 0) self.m_sequence = part.flags >> 3;
+			if (self.m_received == 0)
+			{
+				self.m_sequence = part.flags >> 3;
+			}
 			assert(self.m_sequence == unsigned(part.flags >> 3));
 			assert(!(self.m_received & (1U << fragment)));
 			self.m_fragments[fragment].assign(part.data, part.data + part.len);
 			self.m_received |= 1U << fragment;
-			if (part.len < sizeof(part.data)) self.m_fragmentCount = fragment + 1;
-			else if (self.m_received == 15) self.m_fragmentCount = 4;
+			if (part.len < sizeof(part.data))
+			{
+				self.m_fragmentCount = fragment + 1;
+			}
+			else if (self.m_received == 15)
+			{
+				self.m_fragmentCount = 4;
+			}
 			if (self.m_fragmentCount && self.m_received == (1U << self.m_fragmentCount) - 1)
 			{
 				for (unsigned i = 0; i < self.m_fragmentCount; ++i)
-					self.m_bytes.insert(self.m_bytes.end(), self.m_fragments[i].begin(), self.m_fragments[i].end());
+				{
+					self.m_bytes.insert(self.m_bytes.end(), self.m_fragments[i].begin(),
+					                    self.m_fragments[i].end());
+				}
 				self.m_received = self.m_fragmentCount = 0;
 			}
 		}
@@ -71,11 +84,11 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({
-			{"mavlink", {{"class", "d_MavlinkStream"}}},
-			{"transform", {{"class", "w_TransformRigid"}}},
-			{"autopilot", {{"class", "w_APMavBase"}, {"w_TransformRigid", "transform"},
-				{"d_MavlinkStreamIn", "mavlink"},
-				{"mavMsgInt", {{"attitude", {{"id", MAVLINK_MSG_ID_ATTITUDE}, {"tInt", 0.1}}}}}}},
+		    {"mavlink", {{"class", "d_MavlinkStream"}}},
+		    {"transform", {{"class", "w_TransformRigid"}}},
+		    {"autopilot", {{"class", "w_APMavBase"}, {"w_TransformRigid", "transform"},
+		      {"d_MavlinkStreamIn", "mavlink"},
+		      {"mavMsgInt", {{"attitude", {{"id", MAVLINK_MSG_ID_ATTITUDE}, {"tInt", 0.1}}}}}}},
 		});
 		InstanceMgr instances;
 		json &config = *cfg.getJson();
@@ -111,7 +124,9 @@ namespace
 		assert(std::abs(transform->getAngles().z() - 1.0) < 1e-6);
 
 		if (!testEncoding)
+		{
 			return;
+		}
 
 		autopilot.requestArm();
 		autopilot.setCustomMode(7);
@@ -122,7 +137,9 @@ namespace
 		for (const auto &message : queued)
 		{
 			if (message.msgid != MAVLINK_MSG_ID_COMMAND_LONG)
+			{
 				continue;
+			}
 			encoded = message;
 			mavlink_command_long_t command{};
 			mavlink_msg_command_long_decode(&encoded, &command);
@@ -149,7 +166,9 @@ namespace
 		for (const auto &message : queued)
 		{
 			if (message.msgid != MAVLINK_MSG_ID_PARAM_SET)
+			{
 				continue;
+			}
 			mavlink_param_set_t parameter{};
 			mavlink_msg_param_set_decode(&message, &parameter);
 			if (string(parameter.param_id) == "MNT_STAB_TILT")
@@ -170,16 +189,18 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({
-			{"mavlink", {{"class", "d_MavlinkStream"}}},
-			{"corrections", {{"class", "d_BytePacketStream"}}},
-			{"rtcm", {{"class", "w_APMavRTCM"},
-				{"d_BytePacketStreamIn", "corrections"},
-				{"d_MavlinkStreamOut", "mavlink"}}},
+		    {"mavlink", {{"class", "d_MavlinkStream"}}},
+		    {"corrections", {{"class", "d_BytePacketStream"}}},
+		    {"rtcm", {{"class", "w_APMavRTCM"},
+		      {"d_BytePacketStreamIn", "corrections"},
+		      {"d_MavlinkStreamOut", "mavlink"}}},
 		});
 		InstanceMgr instances;
 		json &config = *cfg.getJson();
 		for (const string name : {"mavlink", "corrections"})
+		{
 			assert(instances.addDataObject(name, &cfg, &config[name]));
+		}
 		assert(instances.initAll());
 		w_RTCMHarness rtcm;
 		rtcm.setName("rtcm");
@@ -189,7 +210,9 @@ namespace
 		assert(rtcm.check());
 		auto *pMavStreamin = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
 		if (!testEncoding)
+		{
 			return;
+		}
 
 		uint64_t cursor = 0;
 		unsigned sequence = 0;
@@ -203,7 +226,9 @@ namespace
 			correction.init();
 			correction.m_nB = length;
 			for (size_t i = 0; i < length; ++i)
+			{
 				correction.m_pB[i] = static_cast<uint8_t>(i + iteration);
+			}
 			assert(rtcm.writeMavlink(&correction));
 			Messages queued;
 			const uint64_t next = pMavStreamin->getEncodedMsgs(queued, cursor);
@@ -231,20 +256,28 @@ namespace
 			RTCMAssembly assembly;
 			receiver.get<MavGpsRTCMData>()->addCbRecv(RTCMAssembly::receive, &assembly);
 			// Fragment IDs allow caller-side assembly even when those frames arrive out of order.
-			if (fragmented) std::reverse(queued.begin(), queued.end());
-			mavlink_message_t parser{}, decoded{};
-			mavlink_status_t parserStatus{}, status{};
+			if (fragmented)
+			{
+				std::reverse(queued.begin(), queued.end());
+			}
+			mavlink_message_t parser{};
+			mavlink_message_t decoded{};
+			mavlink_status_t parserStatus{};
+			mavlink_status_t status{};
 			for (const auto &encoded : queued)
 			{
 				uint8_t bytes[MAVLINK_MAX_PACKET_LEN];
 				const size_t nBytes = mavlink_msg_to_send_buffer(bytes, &encoded);
 				unsigned complete = 0;
 				for (size_t i = 0; i < nBytes; ++i)
-					if (mavlink_frame_char_buffer(&parser, &parserStatus, bytes[i], &decoded, &status) == MAVLINK_FRAMING_OK)
+				{
+					if (mavlink_frame_char_buffer(&parser, &parserStatus, bytes[i], &decoded,
+					        &status) == MAVLINK_FRAMING_OK)
 					{
 						assert(receiver.decode(decoded));
 						++complete;
 					}
+				}
 				assert(complete == 1);
 			}
 			assert(assembly.m_callbacks == expectedPackets && assembly.m_received == 0);

@@ -1,9 +1,6 @@
-/*
- * w_ADIOEBYTE.cpp
- *
- *  Created on: Jan 7, 2024
- *      Author: yankai
- */
+// w_ADIOEBYTE.cpp
+// Created on: Jan 7, 2024
+// Author: yankai
 
 #include "w_ADIOEBYTE.h"
 
@@ -79,7 +76,10 @@ namespace kai
 	void w_ADIOEBYTE::stop(void)
 	{
 		// Join even when the Modbus connection is unavailable.
-		if (m_pT) m_pT->join();
+		if (m_pT)
+		{
+			m_pT->join();
+		}
 	}
 
 	void w_ADIOEBYTE::update(void)
@@ -87,7 +87,10 @@ namespace kai
 		while (m_pT->bRun())
 		{
 			m_pT->autoFPS();
-			if (!m_pT->bRun()) break;
+			if (!m_pT->bRun())
+			{
+				break;
+			}
 
 			updateW();
 			updateR();
@@ -109,7 +112,7 @@ namespace kai
 			}
 			else
 			{
-				//				m_pMB->writeBit(m_iID, pP->m_addr, pP->readD());
+				// m_pMB->writeBit(m_iID, pP->m_addr, pP->readD());
 			}
 		}
 	}
@@ -131,7 +134,7 @@ namespace kai
 			}
 			else
 			{
-				//				m_pMB->writeBit(m_iID, pP->m_addr, pP->readD());
+				// m_pMB->writeBit(m_iID, pP->m_addr, pP->readD());
 			}
 		}
 	}

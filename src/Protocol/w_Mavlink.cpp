@@ -59,17 +59,20 @@ namespace kai
 		string n;
 
 		jKv(j, "d_BytePacketStreamIn", n);
-		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamin =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 
 		n.clear();
 		jKv(j, "d_BytePacketStreamOut", n);
-		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamout =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
 
 		n.clear();
 		jKv(j, "d_MavlinkStreamOut", n);
-		m_pMavStreamout = dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pMavStreamout =
+		    dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!m_pMavStreamout, "d_MavlinkStream not found: " + n);
 
 		return true;
@@ -108,7 +111,9 @@ namespace kai
 
 			uint64_t tMsgLast = m_pMavStreamout->getEncodedMsgs(vMsg, m_tLastMavStreamIn);
 			if (tMsgLast > m_tLastMavStreamIn)
+			{
 				m_tLastMavStreamIn = tMsgLast;
+			}
 
 			uint8_t pB[MAVLINK_MAX_PACKET_LEN];
 			for (mavlink_message_t msg : vMsg)
@@ -116,7 +121,8 @@ namespace kai
 				int nB = mavlink_msg_to_send_buffer(pB, &msg);
 				m_pBpStreamout->add({{vector<uint8_t>(pB, pB + nB), getTns()}});
 
-				LOG_I("Packet added, MSG_ID = " + i2str(static_cast<int>(msg.msgid)) + ", seq = " + i2str(static_cast<int>(msg.seq)));
+				LOG_I("Packet added, MSG_ID = " + i2str(static_cast<int>(msg.msgid)) +
+				      ", seq = " + i2str(static_cast<int>(msg.seq)));
 			}
 		}
 	}
@@ -168,10 +174,8 @@ namespace kai
 
 			while (m_iByteIn < packet.m_vB.size())
 			{
-				uint8_t result = mavlink_frame_char(m_iMavComm,
-													packet.m_vB[m_iByteIn++],
-													pMsg,
-													&m_status);
+				uint8_t result =
+				    mavlink_frame_char(m_iMavComm, packet.m_vB[m_iByteIn++], pMsg, &m_status);
 				m_nDroppedPackets = m_status.packet_rx_drop_count;
 				OPENKAI_RETURN_IF(result == 1, true);
 
@@ -193,7 +197,9 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 		if (m_pTr)
+		{
 			m_pTr->console(pConsole);
+		}
 		IF_(!check());
 
 		w_Console *pC = static_cast<w_Console *>(pConsole);

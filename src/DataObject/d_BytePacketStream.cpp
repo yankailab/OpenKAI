@@ -1,11 +1,9 @@
-/*
- * d_BytePacketStream.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_BytePacketStream.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "d_BytePacketStream.h"
+
 #include <limits>
 
 namespace kai
@@ -50,7 +48,8 @@ namespace kai
 	{
 		std::unique_lock lock(m_sMutex);
 
-		IF_F((nPacket > std::numeric_limits<int>::max()) || (nPacketBuf > std::numeric_limits<int>::max()));
+		IF_F((nPacket > std::numeric_limits<int>::max()) ||
+		     (nPacketBuf > std::numeric_limits<int>::max()));
 
 		if (nPacket > 0)
 		{

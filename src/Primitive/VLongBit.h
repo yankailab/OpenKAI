@@ -3,6 +3,7 @@
 
 #include "../Base/platform.h"
 #include "../Base/macro.h"
+
 #include <limits>
 
 
@@ -22,7 +23,7 @@ namespace kai
             m_vP.clear();
         }
 
-        const vector<uint64_t>& getVp(void) const
+        const vector<uint64_t> &getVp(void) const
         {
             return m_vP;
         }
@@ -33,7 +34,9 @@ namespace kai
             const uint64_t b = bit;
             auto it = std::lower_bound(m_vP.begin(), m_vP.end(), b);
             if (it == m_vP.end() || *it != b)
+            {
                 m_vP.insert(it, b);
+            }
         }
 
         // clear bit = 0
@@ -42,7 +45,9 @@ namespace kai
             const uint64_t b = bit;
             auto it = std::lower_bound(m_vP.begin(), m_vP.end(), b);
             if (it != m_vP.end() && *it == b)
+            {
                 m_vP.erase(it);
+            }
         }
 
         // return 1 if set, else 0
@@ -59,7 +64,8 @@ namespace kai
             vector<uint64_t> out;
             out.reserve(m_vP.size() + v.m_vP.size());
 
-            size_t i = 0, j = 0;
+            size_t i = 0;
+            size_t j = 0;
             while (i < m_vP.size() && j < v.m_vP.size())
             {
                 if (m_vP[i] < v.m_vP[j])
@@ -78,9 +84,13 @@ namespace kai
             }
 
             while (i < m_vP.size())
+            {
                 out.push_back(m_vP[i++]);
+            }
             while (j < v.m_vP.size())
+            {
                 out.push_back(v.m_vP[j++]);
+            }
 
             m_vP.swap(out);
             return *this;
@@ -92,7 +102,8 @@ namespace kai
             vector<uint64_t> out;
             out.reserve((m_vP.size() < v.m_vP.size()) ? m_vP.size() : v.m_vP.size());
 
-            size_t i = 0, j = 0;
+            size_t i = 0;
+            size_t j = 0;
             while (i < m_vP.size() && j < v.m_vP.size())
             {
                 if (m_vP[i] < v.m_vP[j])
@@ -121,7 +132,8 @@ namespace kai
             vector<uint64_t> out;
             out.reserve(m_vP.size() + v.m_vP.size());
 
-            size_t i = 0, j = 0;
+            size_t i = 0;
+            size_t j = 0;
             while (i < m_vP.size() && j < v.m_vP.size())
             {
                 if (m_vP[i] < v.m_vP[j])
@@ -141,9 +153,13 @@ namespace kai
             }
 
             while (i < m_vP.size())
+            {
                 out.push_back(m_vP[i++]);
+            }
             while (j < v.m_vP.size())
+            {
                 out.push_back(v.m_vP[j++]);
+            }
 
             m_vP.swap(out);
             return *this;
@@ -222,7 +238,8 @@ namespace kai
         // subset test: all bits in *this are also in v
         bool bSubsetOf(const VLongBit &v) const
         {
-            size_t i = 0, j = 0;
+            size_t i = 0;
+            size_t j = 0;
 
             while (i < m_vP.size() && j < v.m_vP.size())
             {
@@ -246,16 +263,21 @@ namespace kai
 
         bool bIntersects(const VLongBit &v) const
         {
-            size_t i = 0, j = 0;
+            size_t i = 0;
+            size_t j = 0;
 
             while (i < m_vP.size() && j < v.m_vP.size())
             {
                 OPENKAI_RETURN_IF(m_vP[i] == v.m_vP[j], true);
 
                 if (m_vP[i] < v.m_vP[j])
+                {
                     ++i;
+                }
                 else
+                {
                     ++j;
+                }
             }
 
             return false;
@@ -265,14 +287,18 @@ namespace kai
         void shiftL(uint64_t k)
         {
             if (k == 0 || m_vP.empty())
+            {
                 return;
+            }
 
             const uint64_t maxP = std::numeric_limits<uint64_t>::max() - k;
             size_t w = 0;
             for (size_t r = 0; r < m_vP.size(); ++r)
             {
                 if (m_vP[r] <= maxP)
+                {
                     m_vP[w++] = m_vP[r] + k;
+                }
             }
             m_vP.resize(w);
         }
@@ -281,13 +307,17 @@ namespace kai
         void shiftR(uint64_t k)
         {
             if (k == 0 || m_vP.empty())
+            {
                 return;
+            }
 
             size_t w = 0;
             for (size_t r = 0; r < m_vP.size(); ++r)
             {
                 if (m_vP[r] >= k)
+                {
                     m_vP[w++] = m_vP[r] - k;
+                }
             }
             m_vP.resize(w);
         }

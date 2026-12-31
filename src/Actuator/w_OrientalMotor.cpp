@@ -1,7 +1,5 @@
-/*
- *  Created on: May 16, 2019
- *      Author: yankai
- */
+// Created on: May 16, 2019
+// Author: yankai
 #include "w_OrientalMotor.h"
 
 namespace kai
@@ -80,10 +78,14 @@ namespace kai
 			if (m_ieSendCMD.update(t))
 			{
 				if (!setPos())
+				{
 					m_ieSendCMD.reset();
+				}
 
 				if (!setSpeed())
+				{
 					m_ieSendCMD.reset();
+				}
 			}
 		}
 	}
@@ -165,11 +167,17 @@ namespace kai
 		int32_t speed = m_s.getTarget();
 		Vector2f vRange = m_p.getRange();
 		if (speed > 0)
+		{
 			step = vRange.y();
+		}
 		else if (speed < 0)
+		{
 			step = vRange.x();
+		}
 		else
+		{
 			dMode = 3;
+		}
 
 		int32_t accel = m_a.getTarget();
 		int32_t brake = m_b.getTarget();

@@ -1,9 +1,6 @@
-/*
- * d_LineFrame.h
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_LineFrame.h
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_D_LINE_FRAME_H
 #define OPENKAI_DATA_OBJECT_D_LINE_FRAME_H
@@ -28,21 +25,21 @@ namespace kai
         }
     };
 
-	class d_LineFrame : public d_DataObjBase
-	{
-	public:
-		d_LineFrame();
-		virtual ~d_LineFrame() override;
-		void console(void *pConsole) override;
+    class d_LineFrame : public d_DataObjBase
+    {
+    public:
+        d_LineFrame();
+        virtual ~d_LineFrame() override;
+        void console(void *pConsole) override;
 
-		void set(const vector<GEOMETRY_LINE> &src, uint64_t tStamp = 0);
-		// Copy data and return its timestamp under the same lock.
-		uint64_t get(vector<GEOMETRY_LINE> &dest);
+        void set(const vector<GEOMETRY_LINE> &src, uint64_t tStamp = 0);
+        // Copy data and return its timestamp under the same lock.
+        uint64_t get(vector<GEOMETRY_LINE> &dest);
 
-	private:
-		vector<GEOMETRY_LINE> m_vLines;
-		std::shared_mutex m_sMutex;
-	};
+    private:
+        vector<GEOMETRY_LINE> m_vLines;
+        std::shared_mutex m_sMutex;
+    };
 
 }
 #endif

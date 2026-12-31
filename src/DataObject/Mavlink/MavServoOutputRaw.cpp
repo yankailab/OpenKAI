@@ -1,9 +1,6 @@
-/*
- * MavServoOutputRaw.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavServoOutputRaw.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavServoOutputRaw.h"
 
@@ -15,7 +12,8 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_SERVO_OUTPUT_RAW;
 	}
 
-	const MAV_MSG_TSTAMP& MavServoOutputRaw::add(mavlink_servo_output_raw_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavServoOutputRaw::add(
+	    mavlink_servo_output_raw_t &msg, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_msg_servo_output_raw_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

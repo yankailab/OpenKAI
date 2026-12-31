@@ -1,4 +1,4 @@
-/* RealSense SDK 2 camera, motion streams and runtime controls. */
+// RealSense SDK 2 camera, motion streams and runtime controls.
 #ifndef OPENKAI_VISION_RGBD_W_REAL_SENSE_H
 #define OPENKAI_VISION_RGBD_W_REAL_SENSE_H
 
@@ -7,6 +7,7 @@
 #include <map>
 #include <mutex>
 #include <set>
+
 #include "w_RGBDBase.h"
 #include "../../Sensor/IMU/IMUPreview.h"
 
@@ -15,6 +16,7 @@ namespace kai
     class w_RealSense : public w_RGBDBase
     {
         friend struct RealSensePreviewTestAccess;
+
     public:
         w_RealSense();
         ~w_RealSense() override;
@@ -39,11 +41,22 @@ namespace kai
         std::map<string, rs2::options> optionTargets();
         void receiveFrame(rs2::frame frame);
         void processFrames(rs2::frameset frames);
-        void updatePC(const rs2::frame &depth, const rs2::frame &color, const Mat &rgb, uint64_t stamp);
+        void updatePC(const rs2::frame &depth, const rs2::frame &color, const Mat &rgb,
+                      uint64_t stamp);
         void update() override;
         void updateTPP();
-        static void *getUpdate(void *self) { static_cast<w_RealSense *>(self)->update(); return nullptr; }
-        static void *getTPP(void *self) { static_cast<w_RealSense *>(self)->updateTPP(); return nullptr; }
+
+        static void *getUpdate(void *self)
+        {
+            static_cast<w_RealSense *>(self)->update();
+            return nullptr;
+        }
+
+        static void *getTPP(void *self)
+        {
+            static_cast<w_RealSense *>(self)->updateTPP();
+            return nullptr;
+        }
 
         mutable std::mutex m_deviceAdmission;
         mutable std::recursive_mutex m_deviceMutex;

@@ -1,7 +1,5 @@
-/*
- *  Created on: June 21, 2019
- *      Author: yankai
- */
+// Created on: June 21, 2019
+// Author: yankai
 #include "d_BBoxStream.h"
 
 namespace kai

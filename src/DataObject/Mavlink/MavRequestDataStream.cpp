@@ -1,9 +1,6 @@
-/*
- * MavRequestDataStream.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavRequestDataStream.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavRequestDataStream.h"
 
@@ -15,7 +12,8 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_REQUEST_DATA_STREAM;
 	}
 
-	const MAV_MSG_TSTAMP& MavRequestDataStream::add(mavlink_request_data_stream_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavRequestDataStream::add(
+	    mavlink_request_data_stream_t &msg, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_msg_request_data_stream_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

@@ -1,14 +1,12 @@
-/*
- * w_XDynamics.h
- *
- *  Created on: Jan 2, 2024
- *      Author: yankai
- */
+// w_XDynamics.h
+// Created on: Jan 2, 2024
+// Author: yankai
 
 #ifndef OPENKAI_VISION_RGBD_W_X_DYNAMICS_H
 #define OPENKAI_VISION_RGBD_W_X_DYNAMICS_H
 
 #include "w_RGBDBase.h"
+
 #include <xdyn_strm/xdyn_streamer.h>
 #include <xdyn_strm/xdyn_define.h>
 #include <xdyn_strm/xdyn_utils.h>
@@ -82,7 +80,9 @@ namespace kai
 			m_bInit = false;
 
 			if (m_out.pstrRGBD)
+			{
 				free(m_out.pstrRGBD);
+			}
 		}
 	};
 
@@ -127,10 +127,12 @@ namespace kai
 			unsigned short *pD,
 			unsigned char *pRGB,
 			unsigned char *pC);
-		bool initHDL(XdynRegParams_t *pRegParams, uint16_t tofW, uint16_t tofH, uint16_t rgbW, uint16_t rgbH);
+		bool initHDL(XdynRegParams_t *pRegParams, uint16_t tofW, uint16_t tofH, uint16_t rgbW,
+		             uint16_t rgbH);
 		void releaseHDL(void);
 
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_XDynamics *>(pInstance))->update();
@@ -144,7 +146,6 @@ namespace kai
 		XDYN_Streamer *m_pXDstream = nullptr;
 		XDctrl m_xdCtrl;
 		XDhdl m_xdHDL;
-
 	};
 
 }

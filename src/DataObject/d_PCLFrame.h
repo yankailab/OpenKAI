@@ -1,9 +1,6 @@
-/*
- * d_PCLFrame.h
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_PCLFrame.h
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_D_PCL_FRAME_H
 #define OPENKAI_DATA_OBJECT_D_PCL_FRAME_H

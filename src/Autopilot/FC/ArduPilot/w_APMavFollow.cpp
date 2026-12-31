@@ -30,7 +30,9 @@ namespace kai
 
 		uint64_t tOutTargetNotFound;
 		if (jKv(j, "tOutTargetNotFound", tOutTargetNotFound))
+		{
 			m_tOutTargetNotFound.setTout(tOutTargetNotFound);
+		}
 		m_tOutTargetNotFound.reStart(0);
 
 		int nWmed = 0;
@@ -49,7 +51,9 @@ namespace kai
 
 		jKv(jm, "bEnable", m_apMount.m_bEnable);
 
-		float p = 0, r = 0, y = 0;
+		float p = 0;
+		float r = 0;
+		float y = 0;
 		jKv(jm, "pitch", p);
 		jKv(jm, "roll", r);
 		jKv(jm, "yaw", y);
@@ -130,9 +134,11 @@ namespace kai
 
 		n = "";
 		jKv(j, "d_BBoxStreamTrackIn", n);
-		m_pBBtrackin = dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBBtrackin =
+		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F((m_pTracker || !n.empty()) && !m_pBBtrackin, "d_BBoxStreamTrackIn not found: " + n);
-		IF_Le_F(m_pTracker && m_pBBtrackin == m_pBBin, "Detection and tracking BBoxStreams must be distinct");
+		IF_Le_F(m_pTracker && m_pBBtrackin == m_pBBin,
+		        "Detection and tracking BBoxStreams must be distinct");
 
 		return true;
 	}
@@ -183,7 +189,9 @@ namespace kai
 		m_tTrackWatermark = 0;
 		m_tOutTargetNotFound.reStart(0);
 		if (m_pTracker)
+		{
 			m_pTracker->stopTrack();
+		}
 	}
 
 	bool w_APMavFollow::updateTarget(void)
@@ -191,7 +199,9 @@ namespace kai
 		IF_F(!check());
 
 		if (m_apMount.m_bEnable)
+		{
 			m_pAP->setMount(m_apMount);
+		}
 
 		bool bFound = findTarget();
 
@@ -226,7 +236,8 @@ namespace kai
 				for (const BBOX_OBJ &object : vTracked)
 				{
 					IF_CONT(!bTargetFresh(object, tNow));
-					IF_CONT(object.m_tStamp <= m_tTrackStart || object.m_tStamp <= m_tTrackWatermark);
+					IF_CONT(object.m_tStamp <= m_tTrackStart ||
+					        object.m_tStamp <= m_tTrackWatermark);
 					IF_CONT(object.m_tStamp < tNewest);
 					IF_CONT(object.m_tStamp == tNewest && object.getTopClassProb() < topProb);
 					IF_CONT(!getTargetBB(object, vDim, m_vTargetBB));
@@ -253,7 +264,9 @@ namespace kai
 		if (!m_bTarget)
 		{
 			if (m_pTracker && m_tTrackStart)
+			{
 				m_pTracker->stopTrack();
+			}
 			m_tTrackStart = 0;
 			m_tTrackWatermark = 0;
 			m_fY.reset();
@@ -275,7 +288,8 @@ namespace kai
 		return true;
 	}
 
-	bool w_APMavFollow::readTargetObjects(d_BBoxStream *pStreamin, vector<BBOX_OBJ> &vObjects, Vector3f &vDim)
+	bool w_APMavFollow::readTargetObjects(d_BBoxStream *pStreamin, vector<BBOX_OBJ> &vObjects,
+	                                      Vector3f &vDim)
 	{
 		NULL_F(pStreamin);
 		pStreamin->get(vObjects);
@@ -287,7 +301,8 @@ namespace kai
 	bool w_APMavFollow::bTargetFresh(const BBOX_OBJ &object, uint64_t tNow) const
 	{
 		// Zero disables loss grace, while allowing the normal 100 ms capture latency.
-		uint64_t tMaxAge = m_tOutTargetNotFound.m_tOut ? m_tOutTargetNotFound.m_tOut : kNsPerSec / 10;
+		uint64_t tMaxAge =
+		    m_tOutTargetNotFound.m_tOut ? m_tOutTargetNotFound.m_tOut : kNsPerSec / 10;
 		IF_F(!object.m_tStamp || object.m_tStamp > tNow || tNow - object.m_tStamp > tMaxAge);
 		return true;
 	}
@@ -332,7 +347,8 @@ namespace kai
 	void w_APMavFollow::updatePID(void)
 	{
 		uint64_t tNow = getTns();
-		float dTs = (m_tLastPIDupdate == 0) ? 0 : (static_cast<float>(tNow - m_tLastPIDupdate)) * kSecPerNs;
+		float dTs =
+		    (m_tLastPIDupdate == 0) ? 0 : (static_cast<float>(tNow - m_tLastPIDupdate)) * kSecPerNs;
 		m_tLastPIDupdate = tNow;
 
 		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;
@@ -346,13 +362,21 @@ namespace kai
 		m_tLastPIDupdate = 0;
 
 		if (m_pPitch)
+		{
 			m_pPitch->reset();
+		}
 		if (m_pRoll)
+		{
 			m_pRoll->reset();
+		}
 		if (m_pAlt)
+		{
 			m_pAlt->reset();
+		}
 		if (m_pYaw)
+		{
 			m_pYaw->reset();
+		}
 	}
 
 	void w_APMavFollow::console(void *pConsole)
@@ -362,22 +386,38 @@ namespace kai
 
 		w_Console *pC = static_cast<w_Console *>(pConsole);
 
-		pC->addMsg("vPsp  = (" + f2str(m_vPsp.x()) + ", " + f2str(m_vPsp.y()) + ", " + f2str(m_vPsp.z()) + ", " + f2str(m_vPsp.w()) + ")", 1);
-		pC->addMsg("vPvar = (" + f2str(m_vPvar.x()) + ", " + f2str(m_vPvar.y()) + ", " + f2str(m_vPvar.z()) + ", " + f2str(m_vPvar.w()) + ")", 1);
-		pC->addMsg("vSpd  = (" + f2str(m_vSpd.x()) + ", " + f2str(m_vSpd.y()) + ", " + f2str(m_vSpd.z()) + ", " + f2str(m_vSpd.w()) + ")", 1);
+		pC->addMsg("vPsp  = (" + f2str(m_vPsp.x()) + ", " + f2str(m_vPsp.y()) + ", " +
+		               f2str(m_vPsp.z()) + ", " + f2str(m_vPsp.w()) + ")",
+		           1);
+		pC->addMsg("vPvar = (" + f2str(m_vPvar.x()) + ", " + f2str(m_vPvar.y()) + ", " +
+		               f2str(m_vPvar.z()) + ", " + f2str(m_vPvar.w()) + ")",
+		           1);
+		pC->addMsg("vSpd  = (" + f2str(m_vSpd.x()) + ", " + f2str(m_vSpd.y()) + ", " +
+		               f2str(m_vSpd.z()) + ", " + f2str(m_vSpd.w()) + ")",
+		           1);
 		pC->addMsg("", 1);
 
-		pC->addMsg("vTbb     = (" + f2str(m_vTargetBB.x()) + ", " + f2str(m_vTargetBB.y()) + ", " + f2str(m_vTargetBB.z()) + ", " + f2str(m_vTargetBB.w()) + ")", 1);
+		pC->addMsg("vTbb     = (" + f2str(m_vTargetBB.x()) + ", " + f2str(m_vTargetBB.y()) + ", " +
+		               f2str(m_vTargetBB.z()) + ", " + f2str(m_vTargetBB.w()) + ")",
+		           1);
 		Vector2f c = ((m_vTargetBB.head<2>() + m_vTargetBB.tail<2>()) / 2);
 		pC->addMsg("vTcenter = (" + f2str(c.x()) + ", " + f2str(c.y()) + ")", 1);
-		pC->addMsg("vTsize   = (" + f2str((m_vTargetBB.z() - m_vTargetBB.x())) + ", " + f2str((m_vTargetBB.w() - m_vTargetBB.y())) + ")", 1);
-		pC->addMsg("vTarea   = " + f2str(std::abs((m_vTargetBB.z() - m_vTargetBB.x()) * (m_vTargetBB.w() - m_vTargetBB.y()))), 1);
+		pC->addMsg("vTsize   = (" + f2str((m_vTargetBB.z() - m_vTargetBB.x())) + ", " +
+		               f2str((m_vTargetBB.w() - m_vTargetBB.y())) + ")",
+		           1);
+		pC->addMsg("vTarea   = " + f2str(std::abs((m_vTargetBB.z() - m_vTargetBB.x()) *
+		                                          (m_vTargetBB.w() - m_vTargetBB.y()))),
+		    1);
 		pC->addMsg("", 1);
 
 		if (m_bTarget)
+		{
 			pC->addMsg("Target found", 1);
+		}
 		else
+		{
 			pC->addMsg("Target not found", 1);
+		}
 	}
 
 	void w_APMavFollow::draw(void *pMat)

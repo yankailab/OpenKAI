@@ -161,6 +161,13 @@ def infer_type(cpp_type, variable, key, template=''):
     return 'json', 'unresolved'
 
 
+def expression_text(expr):
+    # Source wrapping should not change catalog expressions for
+    # string lists or nested pointer casts.
+    expr = re.sub(r'(?<=,)[ \t]*\n\s*(?=")', ' ', expr)
+    return re.sub(r'(?<=\()[ \t]*\n\s*(?=static_cast<)', '', expr)
+
+
 def declarations(text):
     result = {}
     pattern = r'(?:^|(?<=[;{}]))\s*(?:static\s+|const\s+|constexpr\s+|mutable\s+)*((?:unsigned\s+|signed\s+)?[\w:]+(?:\s*<[^;{}]+?>)?\s*\*?)\s*(\w+(?:\s*\[[^\]]*\])?\s*(?:(?:=|\{)[^;]+)?(?:,[^;]+)?);'
@@ -401,6 +408,11 @@ def generate():
                     preceding=list(re.finditer(r'(?<![\w.])'+re.escape(variable)+r'\s*=\s*([^;]+);',body[:pos]))
                     if preceding:
                         sym['expr']=preceding[-1][1]
+                    # Keep the mount defaults as one expression group in the catalog.
+                    # Only the last component has a standalone numeric default in the editor.
+                    if name == 'w_APMavFollow' and parent == ['mount'] and key in ('pitch', 'roll'):
+                        for axis in (('r', 'y') if key == 'pitch' else ('y',)):
+                            sym['expr'] += f", {axis} = {local[axis]['expr'].strip()}"
                     type_, evidence = infer_type(sym.get('cppType',''), variable, key, m[1] or '')
                     parameter = {'path':path,'type':type_,'declaredIn':name,'source':ref(pos),'typeEvidence':evidence,'cppVariable':variable}
                     if sym.get('cppType'):
@@ -411,7 +423,7 @@ def generate():
                         if default is not MISSING and type_ != 'json':
                             parameter['default'] = bool(default) if type_=='boolean' else int(default) if type_=='integer' and isinstance(default,(int,float)) else default
                         else:
-                            parameter['defaultExpression'] = sym['expr'].strip()
+                            parameter['defaultExpression'] = expression_text(sym['expr'].strip())
                     record['parameters'].append(parameter)
                     audit['resolvedReads'] += 1
                 elif kind == 'dependency':
@@ -506,7 +518,7 @@ def generate():
                     parameter['default']=bool(value) if parameter['type']=='boolean' else value
                     parameter.pop('defaultExpression',None)
                 else:
-                    parameter['defaultExpression']=expression
+                    parameter['defaultExpression'] = expression_text(expression)
         if len(variants.get(name,[]))>1:
             result['declarations']=variants[name]
         result['creatable'] = name in registered

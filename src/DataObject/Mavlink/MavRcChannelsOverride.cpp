@@ -1,9 +1,6 @@
-/*
- * MavRcChannelsOverride.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavRcChannelsOverride.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavRcChannelsOverride.h"
 
@@ -15,7 +12,8 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_RC_CHANNELS_OVERRIDE;
 	}
 
-	const MAV_MSG_TSTAMP& MavRcChannelsOverride::add(mavlink_rc_channels_override_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavRcChannelsOverride::add(
+	    mavlink_rc_channels_override_t &msg, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_msg_rc_channels_override_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

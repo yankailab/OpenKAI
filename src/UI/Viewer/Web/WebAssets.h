@@ -2,6 +2,7 @@
 #define OPENKAI_UI_VIEWER_WEB_WEB_ASSETS_H
 
 #include "../../../Net/HttpServer.h"
+
 #include <filesystem>
 
 namespace kai::webviewer
@@ -13,7 +14,9 @@ namespace kai::webviewer
 		const auto common = std::filesystem::path(webRoot) / "../../common";
 		std::error_code error;
 		if (std::filesystem::is_directory(common, error))
+		{
 			return {{"/common", common.string()}};
+		}
 		return {};
 	}
 }

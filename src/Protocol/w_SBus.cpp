@@ -92,7 +92,6 @@ namespace kai
 	void w_SBus::send(void)
 	{
 		IF_(!check());
-
 	}
 
 	void w_SBus::updateR(void)
@@ -106,9 +105,13 @@ namespace kai
 			}
 
 			if (m_bRawSbus)
+			{
 				m_frame.decodeRaw();
+			}
 			else
+			{
 				m_frame.decode();
+			}
 
 			m_frame.m_tLastRecv = getTns();
 			m_frame.clear();
@@ -159,12 +162,28 @@ namespace kai
 		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable");
 
-		pC->addMsg("Raw: " + i2str(m_frame.m_pRC[0].raw()) + "|" + i2str(m_frame.m_pRC[1].raw()) + "|" + i2str(m_frame.m_pRC[2].raw()) + "|" + i2str(m_frame.m_pRC[3].raw()) + "|" + i2str(m_frame.m_pRC[4].raw()) + "|" + i2str(m_frame.m_pRC[5].raw()) + "|" + i2str(m_frame.m_pRC[6].raw()) + "|" + i2str(m_frame.m_pRC[7].raw()) + "|" + i2str(m_frame.m_pRC[8].raw()) + "|" + i2str(m_frame.m_pRC[9].raw()) + "|" + i2str(m_frame.m_pRC[10].raw()) + "|" + i2str(m_frame.m_pRC[11].raw()) + "|" + i2str(m_frame.m_pRC[12].raw()) + "|" + i2str(m_frame.m_pRC[13].raw()) + "|" + i2str(m_frame.m_pRC[14].raw()) + "|" + i2str(m_frame.m_pRC[15].raw()));
+		pC->addMsg("Raw: " + i2str(m_frame.m_pRC[0].raw()) + "|" + i2str(m_frame.m_pRC[1].raw()) +
+		           "|" + i2str(m_frame.m_pRC[2].raw()) + "|" + i2str(m_frame.m_pRC[3].raw()) + "|" +
+		           i2str(m_frame.m_pRC[4].raw()) + "|" + i2str(m_frame.m_pRC[5].raw()) + "|" +
+		           i2str(m_frame.m_pRC[6].raw()) + "|" + i2str(m_frame.m_pRC[7].raw()) + "|" +
+		           i2str(m_frame.m_pRC[8].raw()) + "|" + i2str(m_frame.m_pRC[9].raw()) + "|" +
+		           i2str(m_frame.m_pRC[10].raw()) + "|" + i2str(m_frame.m_pRC[11].raw()) + "|" +
+		           i2str(m_frame.m_pRC[12].raw()) + "|" + i2str(m_frame.m_pRC[13].raw()) + "|" +
+		           i2str(m_frame.m_pRC[14].raw()) + "|" + i2str(m_frame.m_pRC[15].raw()));
 
-		pC->addMsg("v: " + f2str(m_frame.m_pRC[0].v(), 2) + "|" + f2str(m_frame.m_pRC[1].v(), 2) + "|" + f2str(m_frame.m_pRC[2].v(), 2) + "|" + f2str(m_frame.m_pRC[3].v(), 2) + "|" + f2str(m_frame.m_pRC[4].v(), 2) + "|" + f2str(m_frame.m_pRC[5].v(), 2) + "|" + f2str(m_frame.m_pRC[6].v(), 2) + "|" + f2str(m_frame.m_pRC[7].v(), 2) + "|" + f2str(m_frame.m_pRC[8].v(), 2) + "|" + f2str(m_frame.m_pRC[9].v(), 2) + "|" + f2str(m_frame.m_pRC[10].v(), 2) + "|" + f2str(m_frame.m_pRC[11].v(), 2) + "|" + f2str(m_frame.m_pRC[12].v(), 2) + "|" + f2str(m_frame.m_pRC[13].v(), 2) + "|" + f2str(m_frame.m_pRC[14].v(), 2) + "|" + f2str(m_frame.m_pRC[15].v(), 2));
+		pC->addMsg("v: " + f2str(m_frame.m_pRC[0].v(), 2) + "|" + f2str(m_frame.m_pRC[1].v(), 2) +
+		           "|" + f2str(m_frame.m_pRC[2].v(), 2) + "|" + f2str(m_frame.m_pRC[3].v(), 2) +
+		           "|" + f2str(m_frame.m_pRC[4].v(), 2) + "|" + f2str(m_frame.m_pRC[5].v(), 2) +
+		           "|" + f2str(m_frame.m_pRC[6].v(), 2) + "|" + f2str(m_frame.m_pRC[7].v(), 2) +
+		           "|" + f2str(m_frame.m_pRC[8].v(), 2) + "|" + f2str(m_frame.m_pRC[9].v(), 2) +
+		           "|" + f2str(m_frame.m_pRC[10].v(), 2) + "|" + f2str(m_frame.m_pRC[11].v(), 2) +
+		           "|" + f2str(m_frame.m_pRC[12].v(), 2) + "|" + f2str(m_frame.m_pRC[13].v(), 2) +
+		           "|" + f2str(m_frame.m_pRC[14].v(), 2) + "|" + f2str(m_frame.m_pRC[15].v(), 2));
 
 		if (m_frame.bFailSafe())
+		{
 			pC->addMsg("FailSafe");
+		}
 	}
 
 }

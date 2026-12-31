@@ -1,9 +1,6 @@
-/*
- * w_Mask.cpp
- *
- *  Created on: July 2, 2020
- *      Author: yankai
- */
+// w_Mask.cpp
+// Created on: July 2, 2020
+// Author: yankai
 
 #include "w_Mask.h"
 

@@ -1,9 +1,6 @@
-/*
- * w_ADIOBase.cpp
- *
- *  Created on: Jan 6, 2024
- *      Author: yankai
- */
+// w_ADIOBase.cpp
+// Created on: Jan 6, 2024
+// Author: yankai
 
 #include "w_ADIOBase.h"
 

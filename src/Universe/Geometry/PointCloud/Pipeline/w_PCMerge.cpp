@@ -1,11 +1,9 @@
-/*
- * w_PCMerge.cpp
- *
- *  Created on: May 24, 2020
- *      Author: yankai
- */
+// w_PCMerge.cpp
+// Created on: May 24, 2020
+// Author: yankai
 
 #include "w_PCMerge.h"
+
 #include <cmath>
 #include <unordered_map>
 
@@ -24,7 +22,8 @@ namespace kai
 				const Eigen::Vector3d index = (position.cast<double>() / size).array().floor();
 				// Strict bounds avoid conversion overflow at rounded INT64_MAX.
 				const double limit = static_cast<double>(INT64_MAX);
-				if (!index.allFinite() || (index.array() <= -limit).any() || (index.array() >= limit).any())
+				if (!index.allFinite() || (index.array() <= -limit).any() ||
+				    (index.array() >= limit).any())
 				{
 					return false;
 				}
@@ -87,14 +86,16 @@ namespace kai
 
 		string tfName;
 		jKv(*m_pJ, "w_TransformRigid", tfName);
-		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf =
+		    dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
 
 		const json &j = *m_pJ;
 
 		string outputName;
 		jKv(j, "d_PCLFrameOut", outputName);
-		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(outputName)));
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(outputName)));
 		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + outputName);
 
 		vector<string> names;
@@ -103,7 +104,8 @@ namespace kai
 		m_vpPCLin.clear();
 		for (const string &name : names)
 		{
-			d_PCLFrame *pFramein = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+			d_PCLFrame *pFramein =
+			    dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
 			IF_Le_F(!pFramein, "d_PCLFrameVectorIn input not found: " + name);
 			IF_Le_F(pFramein == m_pPCLout, "Merge input must differ from d_PCLFrameOut");
 			m_vpPCLin.push_back(pFramein);

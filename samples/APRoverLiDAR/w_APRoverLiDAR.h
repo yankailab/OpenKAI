@@ -54,6 +54,7 @@ namespace kai
 		void resetAvoidance(void);
 		void stopControl(bool cutterOff);
 		void updateAuto(float heading, const GeoFenceStatus &fence);
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_APRoverLiDAR *>(pInstance))->update();
@@ -70,7 +71,8 @@ namespace kai
 
 		AP_LIDAR_BTN m_btnPressed = apLiDAR_btnNone;
 		uint64_t m_tLastBtn = 0;
-		uint64_t m_tOutBtn = kNsPerSec / 10; // time out in nsec for the m_btnPressed to be set to apLiDAR_btnNone, defaults to 100ms
+		// Button reset timeout in nanoseconds. The default is 100 ms.
+		uint64_t m_tOutBtn = kNsPerSec / 10;
 
 		AP_LIDAR_MODE m_dMode = apLiDAR_modeStandby;
 		int m_apModeMove = AP_ROVER_MANUAL;
@@ -83,7 +85,11 @@ namespace kai
 		float m_hdgToleranceDeg = 5;
 		uint64_t m_tOutNav = 2 * kNsPerSec;
 
-		enum BUMPER_STATE { bumperClear, bumperReverse, bumperTurn };
+		enum BUMPER_STATE
+		{
+			bumperClear, bumperReverse, bumperTurn
+		};
+
 		BUMPER_STATE m_bumperState = bumperClear;
 		float m_bumperTargetHdg = 0;
 		bool m_bFenceTurning = false;
@@ -105,7 +111,6 @@ namespace kai
 		uint64_t m_tButtonState = 0;
 		bool m_bEmergencyBtn = false;
 		bool m_bBumper = false;
-
 	};
 
 }

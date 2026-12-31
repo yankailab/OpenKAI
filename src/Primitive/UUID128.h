@@ -75,9 +75,13 @@ namespace kai
 		UUID128 operator<<(unsigned int shift) const noexcept
 		{
 			if (shift == 0)
+			{
 				return *this;
+			}
 			if (shift >= 128)
+			{
 				return {};
+			}
 
 			// Word 0 holds the low 64 bits; word 1 holds the high 64 bits.
 			UUID128 r;

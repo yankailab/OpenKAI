@@ -1,9 +1,6 @@
-/*
- * w_PCRegistCol.cpp
- *
- *  Created on: Sept 6, 2020
- *      Author: yankai
- */
+// w_PCRegistCol.cpp
+// Created on: Sept 6, 2020
+// Author: yankai
 
 #ifdef USE_OPEN3D
 #include "w_PCRegistCol.h"
@@ -60,7 +57,8 @@ namespace kai
 
         string tfName;
         jKv(*m_pJ, "w_TransformRigid", tfName);
-        m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
+        m_pTf =
+            dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
         IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
 
         const json &j = *m_pJ;
@@ -125,7 +123,9 @@ namespace kai
         return true;
     }
 
-    double w_PCRegistCol::updateRegistration(open3d::geometry::PointCloud *pSrc, open3d::geometry::PointCloud *pTgt, Eigen::Matrix4d *pTresult)
+    double w_PCRegistCol::updateRegistration(open3d::geometry::PointCloud *pSrc,
+                                             open3d::geometry::PointCloud *pTgt,
+                                             Eigen::Matrix4d *pTresult)
     {
         OPENKAI_RETURN_IF(!check(), -1);
         OPENKAI_RETURN_IF_NULL(pSrc, -1);
@@ -135,11 +135,13 @@ namespace kai
 
         if (pSrc->normals_.empty())
         {
-            pSrc->EstimateNormals(open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNnormal));
+            pSrc->EstimateNormals(
+                open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNnormal));
         }
         if (pTgt->normals_.empty())
         {
-            pTgt->EstimateNormals(open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNnormal));
+            pTgt->EstimateNormals(
+                open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNnormal));
         }
 
         m_rr = RegistrationColoredICP(
@@ -147,8 +149,8 @@ namespace kai
             *pTgt,
             m_maxDistance,
             m_rr.transformation_,
-            TransformationEstimationForColoredICP(),
-            ICPConvergenceCriteria(m_rFitness,
+                                      TransformationEstimationForColoredICP(),
+                                      ICPConvergenceCriteria(m_rFitness,
                                    m_rRMSE,
                                    m_maxIter));
 
@@ -164,7 +166,9 @@ namespace kai
     {
         NULL_(pConsole);
         this->w_ModuleBase::console(pConsole);
-        (static_cast<w_Console *>(pConsole))->addMsg("Fitness = " + f2str(static_cast<float>(m_rr.fitness_)) + ", Inliner_rmse = " + f2str(static_cast<float>(m_rr.inlier_rmse_)));
+        (static_cast<w_Console *>(pConsole))
+            ->addMsg("Fitness = " + f2str(static_cast<float>(m_rr.fitness_)) +
+                     ", Inliner_rmse = " + f2str(static_cast<float>(m_rr.inlier_rmse_)));
     }
 
 }

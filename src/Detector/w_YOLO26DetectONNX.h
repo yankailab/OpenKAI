@@ -1,14 +1,12 @@
-/*
- * w_YOLO26DetectONNX.h
- *
- *  Created on: Jun 3, 2026
- *      Author: yankai
- */
+// w_YOLO26DetectONNX.h
+// Created on: Jun 3, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DETECTOR_W_YOLO26_DETECT_ONNX_H
 #define OPENKAI_DETECTOR_W_YOLO26_DETECT_ONNX_H
 
 #include "w_DetectorBase.h"
+
 #include <onnxruntime_cxx_api.h>
 #include <algorithm>
 #include <cstring>
@@ -34,9 +32,12 @@ namespace kai
 		Mat formatToSquare(const Mat &mSrc);
 		void detect(void);
 		void matToTensor(const Mat &mSrc, vector<float> *pvTensor);
-		bool parseEnd2End(float *pData, const vector<int64_t> &vShape, const Mat &mIn, vector<BBOX_OBJ> &vBB);
-		bool parseOneToMany(float *pData, const vector<int64_t> &vShape, const Mat &mIn, vector<BBOX_OBJ> &vBB);
+		bool parseEnd2End(float *pData, const vector<int64_t> &vShape, const Mat &mIn,
+		                  vector<BBOX_OBJ> &vBB);
+		bool parseOneToMany(float *pData, const vector<int64_t> &vShape, const Mat &mIn,
+		                    vector<BBOX_OBJ> &vBB);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_YOLO26DetectONNX *>(pInstance))->update();

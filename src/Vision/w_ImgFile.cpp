@@ -1,9 +1,6 @@
-/*
- * w_ImgFile.cpp
- *
- *  Created on: Aug 5, 2018
- *      Author: yankai
- */
+// w_ImgFile.cpp
+// Created on: Aug 5, 2018
+// Author: yankai
 
 #include "w_ImgFile.h"
 

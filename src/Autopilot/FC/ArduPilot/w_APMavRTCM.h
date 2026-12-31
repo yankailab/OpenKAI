@@ -29,6 +29,7 @@ namespace kai
 
 	protected:
 		void updateW(void);
+
 		static void *getUpdateW(void *pInstance)
 		{
 			(static_cast<w_APMavRTCM *>(pInstance))->updateW();
@@ -36,6 +37,7 @@ namespace kai
 		}
 
 		void updateR(void);
+
 		static void *getUpdateR(void *pInstance)
 		{
 			(static_cast<w_APMavRTCM *>(pInstance))->updateR();

@@ -63,10 +63,12 @@ namespace kai
 
 		bool bChecksum(void)
 		{
-			//	uint8_t cs = checksum(&m_pB[1], 33);
+			// uint8_t cs = checksum(&m_pB[1], 33);
 			uint8_t cs = 0;
 			for (int i = 1; i < 33; i++)
+			{
 				cs ^= m_pB[i];
+			}
 
 			return (m_pB[m_nBframe - 1] == cs);
 		}
@@ -96,12 +98,12 @@ namespace kai
 			m_pRC[7].set(static_cast<uint16_t>(((m_pB[10] >> 5) | (m_pB[11] << 3)) & 0x07FF));
 			m_pRC[8].set(static_cast<uint16_t>((m_pB[12] | (m_pB[13] << 8)) & 0x07FF));
 			m_pRC[9].set(static_cast<uint16_t>(((m_pB[13] >> 3) | (m_pB[14] << 5)) & 0x07FF));
-			m_pRC[10].set(static_cast<uint16_t>(((m_pB[14] >> 6) | (m_pB[15] << 2) |
-												 (m_pB[16] << 10)) & 0x07FF));
+			m_pRC[10].set(static_cast<uint16_t>(
+			    ((m_pB[14] >> 6) | (m_pB[15] << 2) | (m_pB[16] << 10)) & 0x07FF));
 			m_pRC[11].set(static_cast<uint16_t>(((m_pB[16] >> 1) | (m_pB[17] << 7)) & 0x07FF));
 			m_pRC[12].set(static_cast<uint16_t>(((m_pB[17] >> 4) | (m_pB[18] << 4)) & 0x07FF));
-			m_pRC[13].set(static_cast<uint16_t>(((m_pB[18] >> 7) | (m_pB[19] << 1) |
-												 (m_pB[20] << 9)) & 0x07FF));
+			m_pRC[13].set(static_cast<uint16_t>(
+			    ((m_pB[18] >> 7) | (m_pB[19] << 1) | (m_pB[20] << 9)) & 0x07FF));
 			m_pRC[14].set(static_cast<uint16_t>(((m_pB[20] >> 2) | (m_pB[21] << 6)) & 0x07FF));
 			m_pRC[15].set(static_cast<uint16_t>(((m_pB[21] >> 5) | (m_pB[22] << 3)) & 0x07FF));
 
@@ -125,42 +127,42 @@ namespace kai
 			m_pB[0] = kSBusHeader;
 			m_pB[1] = static_cast<uint8_t>((m_pRC[0].raw() & 0x07FF));
 			m_pB[2] = static_cast<uint8_t>((m_pRC[0].raw() & 0x07FF) >> 8 |
-										   (m_pRC[1].raw() & 0x07FF) << 3);
+			                               (m_pRC[1].raw() & 0x07FF) << 3);
 			m_pB[3] = static_cast<uint8_t>((m_pRC[1].raw() & 0x07FF) >> 5 |
-										   (m_pRC[2].raw() & 0x07FF) << 6);
+			                               (m_pRC[2].raw() & 0x07FF) << 6);
 			m_pB[4] = static_cast<uint8_t>((m_pRC[2].raw() & 0x07FF) >> 2);
 			m_pB[5] = static_cast<uint8_t>((m_pRC[2].raw() & 0x07FF) >> 10 |
-										   (m_pRC[3].raw() & 0x07FF) << 1);
+			                               (m_pRC[3].raw() & 0x07FF) << 1);
 			m_pB[6] = static_cast<uint8_t>((m_pRC[3].raw() & 0x07FF) >> 7 |
-										   (m_pRC[4].raw() & 0x07FF) << 4);
+			                               (m_pRC[4].raw() & 0x07FF) << 4);
 			m_pB[7] = static_cast<uint8_t>((m_pRC[4].raw() & 0x07FF) >> 4 |
-										   (m_pRC[5].raw() & 0x07FF) << 7);
+			                               (m_pRC[5].raw() & 0x07FF) << 7);
 			m_pB[8] = static_cast<uint8_t>((m_pRC[5].raw() & 0x07FF) >> 1);
 			m_pB[9] = static_cast<uint8_t>((m_pRC[5].raw() & 0x07FF) >> 9 |
-										   (m_pRC[6].raw() & 0x07FF) << 2);
+			                               (m_pRC[6].raw() & 0x07FF) << 2);
 			m_pB[10] = static_cast<uint8_t>((m_pRC[6].raw() & 0x07FF) >> 6 |
-											(m_pRC[7].raw() & 0x07FF) << 5);
+			                                (m_pRC[7].raw() & 0x07FF) << 5);
 			m_pB[11] = static_cast<uint8_t>((m_pRC[7].raw() & 0x07FF) >> 3);
 			m_pB[12] = static_cast<uint8_t>((m_pRC[8].raw() & 0x07FF));
 			m_pB[13] = static_cast<uint8_t>((m_pRC[8].raw() & 0x07FF) >> 8 |
-											(m_pRC[9].raw() & 0x07FF) << 3);
+			                                (m_pRC[9].raw() & 0x07FF) << 3);
 			m_pB[14] = static_cast<uint8_t>((m_pRC[9].raw() & 0x07FF) >> 5 |
-											(m_pRC[10].raw() & 0x07FF) << 6);
+			                                (m_pRC[10].raw() & 0x07FF) << 6);
 			m_pB[15] = static_cast<uint8_t>((m_pRC[10].raw() & 0x07FF) >> 2);
 			m_pB[16] = static_cast<uint8_t>((m_pRC[10].raw() & 0x07FF) >> 10 |
-											(m_pRC[11].raw() & 0x07FF) << 1);
+			                                (m_pRC[11].raw() & 0x07FF) << 1);
 			m_pB[17] = static_cast<uint8_t>((m_pRC[11].raw() & 0x07FF) >> 7 |
-											(m_pRC[12].raw() & 0x07FF) << 4);
+			                                (m_pRC[12].raw() & 0x07FF) << 4);
 			m_pB[18] = static_cast<uint8_t>((m_pRC[12].raw() & 0x07FF) >> 4 |
-											(m_pRC[13].raw() & 0x07FF) << 7);
+			                                (m_pRC[13].raw() & 0x07FF) << 7);
 			m_pB[19] = static_cast<uint8_t>((m_pRC[13].raw() & 0x07FF) >> 1);
 			m_pB[20] = static_cast<uint8_t>((m_pRC[13].raw() & 0x07FF) >> 9 |
-											(m_pRC[14].raw() & 0x07FF) << 2);
+			                                (m_pRC[14].raw() & 0x07FF) << 2);
 			m_pB[21] = static_cast<uint8_t>((m_pRC[14].raw() & 0x07FF) >> 6 |
-											(m_pRC[15].raw() & 0x07FF) << 5);
+			                                (m_pRC[15].raw() & 0x07FF) << 5);
 			m_pB[22] = static_cast<uint8_t>((m_pRC[15].raw() & 0x07FF) >> 3);
 			m_pB[23] = 0x00 | (m_bCh17 * kSBusCh17) | (m_bCh18 * kSBusCh18) |
-					   (m_bFailSafe * kSBusFailsafe) | (m_bLostFrame * kSBusLostFrame);
+			           (m_bFailSafe * kSBusFailsafe) | (m_bLostFrame * kSBusLostFrame);
 			m_pB[24] = kSBusFooter;
 		}
 
@@ -199,6 +201,7 @@ namespace kai
 
 	private:
 		void updateW(void);
+
 		static void *getUpdateW(void *pInstance)
 		{
 			(static_cast<w_SBus *>(pInstance))->updateW();
@@ -206,6 +209,7 @@ namespace kai
 		}
 
 		void updateR(void);
+
 		static void *getUpdateR(void *pInstance)
 		{
 			(static_cast<w_SBus *>(pInstance))->updateR();

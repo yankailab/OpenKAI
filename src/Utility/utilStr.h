@@ -9,7 +9,9 @@ inline std::string deleteNonASCII(const char *pStr)
 {
 	std::string asc = "";
 	if (!pStr)
+	{
 		return asc;
+	}
 
 	int i = 0;
 	while (pStr[i] != 0)
@@ -26,7 +28,9 @@ inline std::string deleteNonNumber(const char *pStr)
 {
 	std::string asc = "";
 	if (!pStr)
+	{
 		return asc;
+	}
 
 	int i = 0;
 	while (pStr[i] != 0)
@@ -52,7 +56,9 @@ inline std::string getFileDir(std::string file)
 inline std::string checkDirName(std::string &dir)
 {
 	if (dir.at(dir.length() - 1) != '/')
+	{
 		dir.push_back('/');
+	}
 
 	return dir;
 }
@@ -61,7 +67,9 @@ inline std::string getFileExt(std::string &file)
 {
 	size_t extPos = file.find_last_of(".");
 	if (extPos == std::string::npos)
+	{
 		return "";
+	}
 	return file.substr(extPos);
 }
 

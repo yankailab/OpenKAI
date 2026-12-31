@@ -1,9 +1,6 @@
-/*
- * w_GPS.h
- *
- *  Created on: Feb 23, 2019
- *      Author: yankai
- */
+// w_GPS.h
+// Created on: Feb 23, 2019
+// Author: yankai
 
 #ifndef OPENKAI_NAVIGATION_W_GPS_H
 #define OPENKAI_NAVIGATION_W_GPS_H
@@ -32,6 +29,7 @@ namespace kai
 		bool readNMEA(void);
 		void decodeNMEA(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_GPS *>(pInstance))->update();
@@ -51,7 +49,6 @@ namespace kai
 		minmea_sentence_gsv m_gsv;
 		minmea_sentence_vtg m_vtg;
 		minmea_sentence_zda m_zda;
-
 	};
 
 }

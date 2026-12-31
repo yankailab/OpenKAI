@@ -1,5 +1,6 @@
 // Include the SDK before ncurses defines its timeout macro.
 #include <xarm/wrapper/xarm_api.h>
+
 #include "w_XArm.h"
 
 namespace kai

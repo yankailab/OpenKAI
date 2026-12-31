@@ -111,9 +111,13 @@ namespace kai
 	{
 		uint8_t iModeR = m_customModeFC;
 		if (iModeR >= kAPCopterCustomModes)
+		{
 			return "?";
+		}
 		if (iModeR < 0)
+		{
 			return "?";
+		}
 
 		return kAPCopterCustomModeName[iModeR];
 	}

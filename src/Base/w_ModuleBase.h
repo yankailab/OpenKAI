@@ -1,9 +1,6 @@
-/*
- * w_ModuleBase.h
- *
- *  Created on: Feb 2, 2021
- *      Author: yankai
- */
+// w_ModuleBase.h
+// Created on: Feb 2, 2021
+// Author: yankai
 
 #ifndef OPENKAI_BASE_W_MODULE_BASE_H
 #define OPENKAI_BASE_W_MODULE_BASE_H
@@ -51,11 +48,12 @@ namespace kai
 		virtual void onPause(void);
 		virtual void onResume(void);
 
-		virtual w_Thread* createThread(json *pJ, const string &name);
-		virtual w_Thread* getThread(const string& name);
+		virtual w_Thread *createThread(json *pJ, const string &name);
+		virtual w_Thread *getThread(const string &name);
 
 	private:
 		virtual void update(void);
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_ModuleBase *>(pInstance))->update();

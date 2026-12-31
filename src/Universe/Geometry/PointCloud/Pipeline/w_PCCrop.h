@@ -1,9 +1,6 @@
-/*
- * w_PCCrop.h
- *
- *  Created on: Sept 3, 2020
- *      Author: yankai
- */
+// w_PCCrop.h
+// Created on: Sept 3, 2020
+// Author: yankai
 
 #ifndef OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_CROP_H
 #define OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_CROP_H
@@ -51,26 +48,42 @@ namespace kai
 			if (m_type == pc_vol_box)
 			{
 				if (vP.x() < m_vX.x())
+				{
 					bInside = false;
+				}
 				if (vP.x() > m_vX.y())
+				{
 					bInside = false;
+				}
 				if (vP.y() < m_vY.x())
+				{
 					bInside = false;
+				}
 				if (vP.y() > m_vY.y())
+				{
 					bInside = false;
+				}
 				if (vP.z() < m_vZ.x())
+				{
 					bInside = false;
+				}
 				if (vP.z() > m_vZ.y())
+				{
 					bInside = false;
+				}
 			}
 			else if (m_type == pc_vol_ball)
 			{
 				Vector3f vR = vP - m_vC;
 				float r = vR.norm();
 				if (r < m_vR.x())
+				{
 					bInside = false;
+				}
 				if (r > m_vR.y())
+				{
 					bInside = false;
+				}
 			}
 			else if (m_type == pc_vol_cylinder)
 			{
@@ -78,9 +91,13 @@ namespace kai
 				vR.z() = 0.0;
 				float r = vR.norm();
 				if (r < m_vR.x())
+				{
 					bInside = false;
+				}
 				if (r > m_vR.y())
+				{
 					bInside = false;
+				}
 			}
 
 			IF_F(m_bInside != bInside);
@@ -104,6 +121,7 @@ namespace kai
 		virtual void update(void) override;
 		void updateFilter(void);
 		virtual bool bFilter(Vector3d &vP);
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_PCCrop *>(pInstance))->update();

@@ -23,7 +23,7 @@ namespace kai
 	{
 		double p = 0.017453292519943295; // Math.PI / 180
 		double a = 0.5 - cos((lat2 - lat1) * p) * 0.5 +
-				   cos(lat1 * p) * cos(lat2 * p) *
+		           cos(lat1 * p) * cos(lat2 * p) *
 					   (1 - cos((lon2 - lon1) * p)) * 0.5;
 
 		return 12742000.0 * asin(sqrt(a)); // 2 * R; R = 6371000 m
@@ -65,7 +65,9 @@ namespace kai
 	inline T small(T a, T b)
 	{
 		if (a > b)
+		{
 			return b;
+		}
 		return a;
 	}
 
@@ -73,7 +75,9 @@ namespace kai
 	inline T big(T a, T b)
 	{
 		if (a > b)
+		{
 			return a;
+		}
 		return b;
 	}
 
@@ -81,10 +85,14 @@ namespace kai
 	inline T hdg(T deg)
 	{
 		while (deg >= 360)
+		{
 			deg -= 360;
+		}
 
 		while (deg < 0)
+		{
 			deg += 360;
+		}
 
 		return deg;
 	}
@@ -98,9 +106,13 @@ namespace kai
 		T d = hTo - hFrom;
 
 		if (d > 180)
+		{
 			d -= 360;
+		}
 		else if (d < -180)
+		{
 			d += 360;
+		}
 
 		return d;
 	}
@@ -174,7 +186,8 @@ namespace kai
 	template <typename T>
 	inline T constrain(T v, T a, T b)
 	{
-		T min, max;
+		T min;
+		T max;
 		if (a < b)
 		{
 			min = a;
@@ -187,9 +200,13 @@ namespace kai
 		}
 
 		if (v > max)
+		{
 			v = max;
+		}
 		else if (v < min)
+		{
 			v = min;
+		}
 
 		return v;
 	}
@@ -209,7 +226,9 @@ namespace kai
 	inline void packInt16(void *pB, int16_t v, bool bOrder = true)
 	{
 		if (bOrder)
+		{
 			v = static_cast<int16_t>(htons(static_cast<uint16_t>(v)));
+		}
 
 		memcpy(pB, &v, sizeof(int16_t));
 	}
@@ -220,7 +239,9 @@ namespace kai
 		memcpy(&v, pB, sizeof(int16_t));
 
 		if (bOrder)
+		{
 			v = static_cast<int16_t>(ntohs(static_cast<uint16_t>(v)));
+		}
 
 		return v;
 	}
@@ -228,7 +249,9 @@ namespace kai
 	inline void packUint16(void *pB, uint16_t v, bool bOrder = true)
 	{
 		if (bOrder)
+		{
 			v = htons(v);
+		}
 
 		memcpy(pB, &v, sizeof(uint16_t));
 	}
@@ -239,7 +262,9 @@ namespace kai
 		memcpy(&v, pB, sizeof(uint16_t));
 
 		if (bOrder)
+		{
 			v = ntohs(v);
+		}
 
 		return v;
 	}
@@ -247,7 +272,9 @@ namespace kai
 	inline void packInt32(void *pB, int32_t v, bool bOrder = true)
 	{
 		if (bOrder)
+		{
 			v = static_cast<int32_t>(htonl(static_cast<uint32_t>(v)));
+		}
 
 		memcpy(pB, &v, sizeof(int32_t));
 	}
@@ -258,7 +285,9 @@ namespace kai
 		memcpy(&v, pB, sizeof(int32_t));
 
 		if (bOrder)
+		{
 			v = static_cast<int32_t>(ntohl(static_cast<uint32_t>(v)));
+		}
 
 		return v;
 	}
@@ -266,7 +295,9 @@ namespace kai
 	inline void packUint32(void *pB, uint32_t v, bool bOrder = true)
 	{
 		if (bOrder)
+		{
 			v = htonl(v);
+		}
 
 		memcpy(pB, &v, sizeof(uint32_t));
 	}
@@ -277,7 +308,9 @@ namespace kai
 		memcpy(&v, pB, sizeof(uint32_t));
 
 		if (bOrder)
+		{
 			v = ntohl(v);
+		}
 
 		return v;
 	}
@@ -357,7 +390,9 @@ namespace kai
 				sum = (crc ^ extract) & 0x01;
 				crc >>= 1;
 				if (sum)
+				{
 					crc ^= 0x8C;
+				}
 				extract >>= 1;
 			}
 		}
@@ -379,29 +414,36 @@ namespace kai
 					crc = (crc >> 1) ^ 0x8c;
 				}
 				else
+				{
 					crc >>= 1;
+				}
 			}
 		}
 
 		return crc;
 	}
 
-constexpr int kPopenRead = 0;
-constexpr int kPopenWrite = 1;
+	constexpr int kPopenRead = 0;
+	constexpr int kPopenWrite = 1;
 
 	inline pid_t popen2(const char *command, int *infp, int *outfp)
 	{
-		int pStdin[2], pStdout[2];
+		int pStdin[2];
+		int pStdout[2];
 		pid_t pid;
 
 		if (pipe(pStdin) != 0 || pipe(pStdout) != 0)
+		{
 			return -1;
+		}
 
 		pid = fork();
 
 		if (pid < 0)
+		{
 			return pid;
-		else if (pid == 0)
+		}
+		if (pid == 0)
 		{
 			close(pStdin[kPopenWrite]);
 			dup2(pStdin[kPopenRead], kPopenRead);
@@ -414,24 +456,32 @@ constexpr int kPopenWrite = 1;
 		}
 
 		if (infp == nullptr)
+		{
 			close(pStdin[kPopenWrite]);
+		}
 		else
+		{
 			*infp = pStdin[kPopenWrite];
+		}
 
 		if (outfp == nullptr)
+		{
 			close(pStdout[kPopenRead]);
+		}
 		else
+		{
 			*outfp = pStdout[kPopenRead];
+		}
 
 		return pid;
 	}
 
-	inline bool bEqual(uint8_t* pA, uint8_t* pB, int n)
+	inline bool bEqual(uint8_t *pA, uint8_t *pB, int n)
 	{
 		NULL_F(pA);
 		NULL_F(pB);
 
-		for(int i=0; i<n; i++)
+		for (int i = 0; i < n; i++)
 		{
 			IF_F(pA[i] != pB[i]);
 		}

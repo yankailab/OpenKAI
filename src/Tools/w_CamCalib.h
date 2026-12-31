@@ -21,6 +21,7 @@ namespace kai
 
 	protected:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_CamCalib *>(pInstance))->update();

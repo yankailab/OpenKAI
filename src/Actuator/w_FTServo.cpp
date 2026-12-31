@@ -1,4 +1,5 @@
 #include "w_FTServo.h"
+
 #include <cerrno>
 #include <cmath>
 #include <poll.h>
@@ -101,7 +102,7 @@ namespace kai
 		for (ACTUATOR_V *pValue : {&m_p, &m_s, &m_a})
 		{
 			if (!pValue->m_vRange.allFinite() || pValue->m_vRange.x() > pValue->m_vRange.y() ||
-				!std::isfinite(pValue->m_vTarget))
+			    !std::isfinite(pValue->m_vTarget))
 			{
 				LOG_E("Invalid w_FTServo command range or target");
 				return false;
@@ -285,7 +286,8 @@ namespace kai
 		{
 			return true;
 		}
-		const bool bMove = m_bfSet.b(actuator_move) || (m_mode == 0 && m_bfSet.b(actuator_gotoOrigin));
+		const bool bMove =
+		    m_bfSet.b(actuator_move) || (m_mode == 0 && m_bfSet.b(actuator_gotoOrigin));
 		if (!bMove)
 		{
 			if (m_bMoveSent && !stopMove())
@@ -308,8 +310,8 @@ namespace kai
 		const s16 speed = static_cast<s16>(std::clamp(m_s.getTarget(), -32767.0f, 32767.0f));
 		const u8 accel = static_cast<u8>(std::clamp(m_a.getTarget(), 0.0f, 255.0f));
 		const int result = m_mode == 0
-			? m_servo.WritePosEx(m_id, position, static_cast<u16>(std::abs(speed)), accel)
-			: m_servo.WriteSpe(m_id, speed, accel);
+		        ? m_servo.WritePosEx(m_id, position, static_cast<u16>(std::abs(speed)), accel)
+		        : m_servo.WriteSpe(m_id, speed, accel);
 		if (!commandOK(result))
 		{
 			return false;
@@ -342,9 +344,10 @@ namespace kai
 			}
 			const uint64_t now = getTns();
 			if ((m_ieReadStatus.update(now) && !readStatus()) ||
-				(m_ieSendCMD.update(now) && !updateMove()))
+			    (m_ieSendCMD.update(now) && !updateMove()))
 			{
-				LOG_E("w_FTServo communication/command failed, status=" + i2str(m_status) + ", error=" + i2str(m_error));
+				LOG_E("w_FTServo communication/command failed, status=" + i2str(m_status) +
+				      ", error=" + i2str(m_error));
 				m_bfStatus.set(actuator_alarm);
 				close();
 				m_pT->sleepT(kNsPerSec);
@@ -362,8 +365,11 @@ namespace kai
 		w_ActuatorBase::console(pConsole);
 		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("w_FTServo " + m_port + " @ " + i2str(m_baud) +
-			", opened=" + i2str(m_bOpened) + ", mode=" + i2str(m_activeMode) +
-			", torque=" + i2str(m_bTorque) + ", status=" + i2str(m_status) + ", error=" + i2str(m_error), 1);
+			", opened=" + i2str(m_bOpened) +
+		               ", mode=" + i2str(m_activeMode) +
+			", torque=" + i2str(m_bTorque) +
+		               ", status=" + i2str(m_status) + ", error=" + i2str(m_error),
+		           1);
 	}
 
 }

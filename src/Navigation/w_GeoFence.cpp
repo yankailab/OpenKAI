@@ -1,4 +1,5 @@
 #include "w_GeoFence.h"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -14,7 +15,9 @@ namespace kai
 	w_GeoFence::~w_GeoFence()
 	{
 		if (m_pT)
+		{
 			m_pT->join();
+		}
 	}
 
 	bool w_GeoFence::loadConfig(void)
@@ -215,7 +218,6 @@ namespace kai
 			}
 			pJb->sendJson(jr);
 		}
-
 	}
 
 	namespace
@@ -254,13 +256,14 @@ namespace kai
 		{
 			return {kEarthRadiusM * std::cos(refGeo.x() * kDegToRad) *
 				(geo.y() - refGeo.y()) * kDegToRad,
-				kEarthRadiusM * (geo.x() - refGeo.x()) * kDegToRad};
+			        kEarthRadiusM * (geo.x() - refGeo.x()) * kDegToRad};
 		}
 
 		Vector2d localMetersToGeo(const Vector2d &local, const Vector2d &refGeo)
 		{
 			return {refGeo.x() + local.y() / kEarthRadiusM * kRadToDeg,
-				refGeo.y() + local.x() / (kEarthRadiusM * std::cos(refGeo.x() * kDegToRad)) * kRadToDeg};
+			        refGeo.y() +
+			            local.x() / (kEarthRadiusM * std::cos(refGeo.x() * kDegToRad)) * kRadToDeg};
 		}
 
 		Vector2d closestOnSegment(const Vector2d &p, const Vector2d &a, const Vector2d &b)
@@ -268,7 +271,9 @@ namespace kai
 			const Vector2d edge = b - a;
 			const double length2 = edge.squaredNorm();
 			if (length2 < kEps * kEps)
+			{
 				return a;
+			}
 			const double t = std::max(0.0, std::min(1.0, (p - a).dot(edge) / length2));
 			return a + edge * t;
 		}
@@ -277,20 +282,28 @@ namespace kai
 		bool pointInPolygonOrOnEdge(const vector<Vector2d> &poly, const Vector2d &p)
 		{
 			bool inside = false;
-			for (size_t i = 0, j = poly.size() - 1; i < poly.size(); j = i++)
 			{
-				const Vector2d &a = poly[j], &b = poly[i];
-				if ((p - closestOnSegment(p, a, b)).norm() <= kBoundaryEpsM)
-					return true;
-				if (((a.y() > p.y()) != (b.y() > p.y())) &&
-					p.x() < (b.x() - a.x()) * (p.y() - a.y()) / (b.y() - a.y()) + a.x())
-					inside = !inside;
+				size_t i = 0;
+				for (size_t j = poly.size() - 1; i < poly.size(); j = i++)
+				{
+					const Vector2d &a = poly[j];
+					const Vector2d &b = poly[i];
+					if ((p - closestOnSegment(p, a, b)).norm() <= kBoundaryEpsM)
+					{
+						return true;
+					}
+					if (((a.y() > p.y()) != (b.y() > p.y())) &&
+					    p.x() < (b.x() - a.x()) * (p.y() - a.y()) / (b.y() - a.y()) + a.x())
+					{
+						inside = !inside;
+					}
+				}
 			}
 			return inside;
 		}
 
 		double distanceToPolygon(const vector<Vector2d> &poly, const Vector2d &p,
-			Vector2d *pClosest = nullptr, size_t *pEdge = nullptr)
+		                         Vector2d *pClosest = nullptr, size_t *pEdge = nullptr)
 		{
 			double best = std::numeric_limits<double>::infinity();
 			for (size_t i = 0; i < poly.size(); ++i)
@@ -300,8 +313,14 @@ namespace kai
 				if (distance < best)
 				{
 					best = distance;
-					if (pClosest) *pClosest = q;
-					if (pEdge) *pEdge = i;
+					if (pClosest)
+					{
+						*pClosest = q;
+					}
+					if (pEdge)
+					{
+						*pEdge = i;
+					}
 				}
 			}
 			return best;
@@ -331,29 +350,43 @@ namespace kai
 		m_status = GeoFenceStatus();
 		m_vPnext = m_vP.allFinite() ? m_vP : Vector2d::Zero();
 		if (m_type != GeoFencePolygon || !validGeo(m_vP) || !std::isfinite(m_hdg) ||
-			!std::isfinite(m_estD) || m_estD < 0 || m_vPolygon.size() < 3)
+		    !std::isfinite(m_estD) || m_estD < 0 || m_vPolygon.size() < 3)
+		{
 			return;
+		}
 
 		vector<Vector2d> poly;
 		poly.reserve(m_vPolygon.size());
 		for (const auto &geo : m_vPolygon)
 		{
 			if (geo.size() != 2 || !validGeo(Vector2d(geo[0], geo[1])))
+			{
 				return;
+			}
 			const Vector2d local = geoToLocalMeters(Vector2d(geo[0], geo[1]), m_vP);
 			if (poly.empty() || (local - poly.back()).norm() > kBoundaryEpsM)
+			{
 				poly.push_back(local);
+			}
 		}
 		if (poly.size() > 1 && (poly.front() - poly.back()).norm() <= kBoundaryEpsM)
+		{
 			poly.pop_back();
+		}
 		if (poly.size() < 3)
+		{
 			return;
+		}
 
 		double twiceArea = 0;
 		for (size_t i = 0; i < poly.size(); ++i)
+		{
 			twiceArea += cross2(poly[i], poly[(i + 1) % poly.size()]);
+		}
 		if (std::abs(twiceArea) < kBoundaryEpsM * kBoundaryEpsM)
+		{
 			return;
+		}
 		const double winding = twiceArea > 0 ? 1.0 : -1.0;
 
 		const double heading = normalizeHeadingDeg(m_hdg);
@@ -376,15 +409,23 @@ namespace kai
 			const Vector2d edge = poly[(i + 1) % poly.size()] - a;
 			const double denom = cross2(p1, edge);
 			if (std::abs(denom) < kEps)
+			{
 				continue;
+			}
 			const double t = cross2(a, edge) / denom;
 			const double u = cross2(a, p1) / denom;
 			if (t < -kEps || t > 1.0 + kEps || u < -kEps || u > 1.0 + kEps)
+			{
 				continue;
+			}
 			const Vector2d outward = winding * Vector2d(edge.y(), -edge.x()).normalized();
 			hits.push_back({std::max(0.0, std::min(1.0, t)), outward});
 		}
-		std::sort(hits.begin(), hits.end(), [](const FenceHit &a, const FenceHit &b) { return a.m_t < b.m_t; });
+		std::sort(hits.begin(), hits.end(),
+		          [](const FenceHit &a, const FenceHit &b)
+		          {
+			          return a.m_t < b.m_t;
+		          });
 
 		Vector2d outward = Vector2d::Zero();
 		bool exits = false;
@@ -392,14 +433,20 @@ namespace kai
 		{
 			size_t next = i + 1;
 			while (next < hits.size() && std::abs(hits[next].m_t - hits[i].m_t) < kEps)
+			{
 				++next;
+			}
 			const double end = next < hits.size() ? hits[next].m_t : 1.0;
 			const Vector2d sample = p1 * ((hits[i].m_t + end) * 0.5);
 			if (end - hits[i].m_t > kEps && !pointInPolygonOrOnEdge(poly, sample))
 			{
 				for (size_t j = i; j < next; ++j)
+				{
 					if (direction.dot(hits[j].m_outward) > kEps)
+					{
 						outward += hits[j].m_outward;
+					}
+				}
 				if (outward.norm() > kEps)
 				{
 					exits = true;
@@ -428,7 +475,8 @@ namespace kai
 			outward = winding * Vector2d(edge.y(), -edge.x()).normalized();
 			reflected = nearest.normalized();
 			const bool approaches = direction.dot(reflected) > kEps &&
-				(!m_status.m_bPredictedBreach || distanceToPolygon(poly, p1) < distance - kBoundaryEpsM);
+			                        (!m_status.m_bPredictedBreach ||
+			                         distanceToPolygon(poly, p1) < distance - kBoundaryEpsM);
 			m_status.m_bTurnRequired = !approaches;
 		}
 		else if (m_status.m_bPredictedBreach)
@@ -444,9 +492,11 @@ namespace kai
 
 		if (outward.norm() > kEps)
 		{
-			m_status.m_attackDeg = static_cast<float>(signedAngleDeg(heading - vectorToHeadingDeg(outward)));
+			m_status.m_attackDeg =
+			    static_cast<float>(signedAngleDeg(heading - vectorToHeadingDeg(outward)));
 			m_status.m_reflectedHdgDeg = static_cast<float>(vectorToHeadingDeg(reflected));
-			m_status.m_turnDeg = static_cast<float>(signedAngleDeg(m_status.m_reflectedHdgDeg - heading));
+			m_status.m_turnDeg =
+			    static_cast<float>(signedAngleDeg(m_status.m_reflectedHdgDeg - heading));
 		}
 	}
 

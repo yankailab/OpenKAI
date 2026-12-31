@@ -1,9 +1,6 @@
-/*
- * w_IOBase.h
- *
- *  Created on: June 16, 2016
- *      Author: yankai
- */
+// w_IOBase.h
+// Created on: June 16, 2016
+// Author: yankai
 
 #ifndef OPENKAI_IO_W_IO_BASE_H
 #define OPENKAI_IO_W_IO_BASE_H
@@ -75,10 +72,13 @@ namespace kai
 		std::shared_mutex m_connectionMutex;
 		std::atomic<uint64_t> m_connectionGeneration{0};
 
-		d_BytePacketStream* m_pBpStreamin = nullptr;	// read from this and write it out to the device
-		uint64_t m_tLastBpStreamIn = 0;				// the last tStamp of the packet from m_pBpStreamin's element written to the device, not the tStamp for d_BytePacketStream itself.
+		// read from this and write it out to the device
+		d_BytePacketStream *m_pBpStreamin = nullptr;
+		// Use the last transmitted element timestamp as the cursor. Stream updates have a separate
+		// timestamp.
+		uint64_t m_tLastBpStreamIn = 0;
 
-		d_BytePacketStream* m_pBpStreamout = nullptr;	// read from device and put into this
+		d_BytePacketStream *m_pBpStreamout = nullptr; // read from device and put into this
 
 		std::atomic<IO_STATUS> m_ioStatus{io_unknown};
 	};

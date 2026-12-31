@@ -34,7 +34,11 @@ namespace kai
 		bool open(void) override;
 		void close(void) override;
 		void waitForWrite(uint64_t stamp, uint64_t generation);
-		uint64_t openGeneration(void) { return bOpen() ? m_connectionGeneration.load() : 0; }
+
+		uint64_t openGeneration(void)
+		{
+			return bOpen() ? m_connectionGeneration.load() : 0;
+		}
 
 	private:
 		void readPackets(void) override;

@@ -1,14 +1,12 @@
-/*
- * PolyFit.h
- *
- *  Created on: Sept 12, 2018
- *      Author: yankai
- */
+// PolyFit.h
+// Created on: Sept 12, 2018
+// Author: yankai
 
 #ifndef OPENKAI_ARITHMETIC_POLY_FIT_H
 #define OPENKAI_ARITHMETIC_POLY_FIT_H
 
 #include "../Base/common.h"
+
 #include <gsl/gsl_multifit.h>
 
 namespace kai
@@ -27,8 +25,10 @@ namespace kai
 
 	protected:
 		gsl_multifit_linear_workspace *m_gWS = nullptr;
-		gsl_matrix *m_gCov = nullptr, *m_gX = nullptr;
-		gsl_vector *m_gY = nullptr, *m_gC = nullptr;
+		gsl_matrix *m_gCov = nullptr;
+		gsl_matrix *m_gX = nullptr;
+		gsl_vector *m_gY = nullptr;
+		gsl_vector *m_gC = nullptr;
 
 		int m_n = 0;
 		int m_nDeg = 2;

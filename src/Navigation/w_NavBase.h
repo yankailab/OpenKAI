@@ -1,14 +1,12 @@
-/*
- * w_NavBase.h
- *
- *  Created on: May 29, 2018
- *      Author: yankai
- */
+// w_NavBase.h
+// Created on: May 29, 2018
+// Author: yankai
 
 #ifndef OPENKAI_NAVIGATION_W_NAV_BASE_H
 #define OPENKAI_NAVIGATION_W_NAV_BASE_H
 
 #include "../Universe/w_TransformRigid.h"
+
 #include <mutex>
 
 namespace kai

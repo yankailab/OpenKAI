@@ -1,11 +1,9 @@
-/*
- * w_TCPClient.cpp
- *
- *  Created on: August 8, 2016
- *      Author: yankai
- */
+// w_TCPClient.cpp
+// Created on: August 8, 2016
+// Author: yankai
 
 #include "w_TCPClient.h"
+
 #include <poll.h>
 
 namespace kai
@@ -213,12 +211,13 @@ namespace kai
 			int error;
 			{
 				std::shared_lock<std::shared_mutex> lock(m_connectionMutex);
-				if (!bOpen() || m_socket < 0 || m_writeConnectionGeneration != m_connectionGeneration)
+				if (!bOpen() || m_socket < 0 ||
+				    m_writeConnectionGeneration != m_connectionGeneration)
 				{
 					return false;
 				}
 				nW = ::send(m_socket, m_bpWrite.m_vB.data() + m_iWrite,
-							 m_bpWrite.m_vB.size() - m_iWrite, MSG_DONTWAIT | MSG_NOSIGNAL);
+				            m_bpWrite.m_vB.size() - m_iWrite, MSG_DONTWAIT | MSG_NOSIGNAL);
 				error = errno;
 			}
 			if (nW < 0 && error == EINTR)
@@ -254,7 +253,8 @@ namespace kai
 		NULL_(pConsole);
 		this->w_IOBase::console(pConsole);
 
-		string msg = "Peer IP: " + m_strAddr + ":" + i2str(m_port) + ((m_bClient) ? "; Client" : "; Server");
+		string msg =
+		    "Peer IP: " + m_strAddr + ":" + i2str(m_port) + ((m_bClient) ? "; Client" : "; Server");
 		(static_cast<w_Console *>(pConsole))->addMsg(msg);
 	}
 

@@ -1,9 +1,6 @@
-/*
- * PIDctrl.cpp
- *
- *  Created on: May 18, 2018
- *      Author: yankai
- */
+// PIDctrl.cpp
+// Created on: May 18, 2018
+// Author: yankai
 
 #include "PID.h"
 
@@ -68,7 +65,9 @@ namespace kai
 	{
 		float ovdT = 0.0;
 		if (dT != 0.0)
+		{
 			ovdT = 1.0 / dT;
+		}
 
 		m_vVar = std::clamp(v, m_vRin.x(), m_vRin.y());
 		m_vSetPoint = sp;
@@ -154,8 +153,13 @@ namespace kai
 		NULL_(pConsole);
 		this->Base::console(pConsole);
 
-		(static_cast<w_Console *>(pConsole))->addMsg("P=" + f2str(m_p) + ", I=" + f2str(m_i) + ", iMax=" + f2str(m_iMax) + ", D=" + f2str(m_d), 1);
-		(static_cast<w_Console *>(pConsole))->addMsg("v=" + f2str(m_vVar) + ", sp=" + f2str(m_vSetPoint) + ", vO=" + f2str(m_vOut), 1);
+		(static_cast<w_Console *>(pConsole))
+		    ->addMsg("P=" + f2str(m_p) + ", I=" + f2str(m_i) + ", iMax=" + f2str(m_iMax) +
+		                 ", D=" + f2str(m_d),
+		             1);
+		(static_cast<w_Console *>(pConsole))
+		    ->addMsg("v=" + f2str(m_vVar) + ", sp=" + f2str(m_vSetPoint) + ", vO=" + f2str(m_vOut),
+		             1);
 	}
 
 }

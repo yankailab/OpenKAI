@@ -1,9 +1,6 @@
-/*
- * w_PCLFile.h
- *
- *  Created on: Sept 3, 2020
- *      Author: yankai
- */
+// w_PCLFile.h
+// Created on: Sept 3, 2020
+// Author: yankai
 
 #ifndef OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_W_PCL_FILE_H
 #define OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_W_PCL_FILE_H
@@ -31,10 +28,11 @@ namespace kai
 		// color channels become white; finite channels are clamped to [0, 1].
 		// The parent directory must exist. Replace the destination only on success.
 		static bool savePLY(const string &path, const vector<GEOMETRY_POINT> &points,
-			string *error = nullptr);
+		                    string *error = nullptr);
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_PCLFile *>(pInstance))->update();

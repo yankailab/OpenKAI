@@ -1,9 +1,6 @@
-/*
- * MavGlobalVisionPositionEstimate.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavGlobalVisionPositionEstimate.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavGlobalVisionPositionEstimate.h"
 
@@ -15,7 +12,9 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_GLOBAL_VISION_POSITION_ESTIMATE;
 	}
 
-	const MAV_MSG_TSTAMP& MavGlobalVisionPositionEstimate::add(mavlink_global_vision_position_estimate_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &
+	MavGlobalVisionPositionEstimate::add(mavlink_global_vision_position_estimate_t &msg,
+	                                     uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_msg_global_vision_position_estimate_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

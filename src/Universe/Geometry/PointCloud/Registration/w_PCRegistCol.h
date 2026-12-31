@@ -1,15 +1,13 @@
-/*
- * w_PCRegistCol.h
- *
- *  Created on: Sept 6, 2020
- *      Author: yankai
- */
+// w_PCRegistCol.h
+// Created on: Sept 6, 2020
+// Author: yankai
 
 #ifndef OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_REGISTRATION_W_PC_REGIST_COL_H
 #define OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_REGISTRATION_W_PC_REGIST_COL_H
 
 #include "../../../w_TransformRigid.h"
 #include "../../../../DataObject/d_PCLFrame.h"
+
 #include <open3d/pipelines/registration/ColoredICP.h>
 namespace kai
 {
@@ -35,11 +33,14 @@ namespace kai
 
 		virtual void updatePC(void);
 
-		double updateRegistration(open3d::geometry::PointCloud* pSrc, open3d::geometry::PointCloud* pTgt, Eigen::Matrix4d* pTresult = nullptr);
+		double updateRegistration(open3d::geometry::PointCloud *pSrc,
+		                          open3d::geometry::PointCloud *pTgt,
+		                          Eigen::Matrix4d *pTresult = nullptr);
 
 	private:
 		bool updateRegistration(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_PCRegistCol *>(pInstance))->update();

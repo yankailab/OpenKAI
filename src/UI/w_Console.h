@@ -1,9 +1,6 @@
-/*
- * w_Console.h
- *
- *  Created on: Oct 13, 2019
- *      Author: Kai Yan
- */
+// w_Console.h
+// Created on: Oct 13, 2019
+// Author: Kai Yan
 
 #ifndef OPENKAI_UI_W_CONSOLE_H
 #define OPENKAI_UI_W_CONSOLE_H
@@ -31,6 +28,7 @@ namespace kai
 	protected:
 		void updateConsole(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_Console *>(pInstance))->update();

@@ -1,9 +1,6 @@
-/*
- * constant.h
- *
- *  Created on: Nov 21, 2016
- *      Author: yankai
- */
+// constant.h
+// Created on: Nov 21, 2016
+// Author: yankai
 
 #ifndef OPENKAI_BASE_CONSTANT_H
 #define OPENKAI_BASE_CONSTANT_H
@@ -25,7 +22,6 @@ constexpr int kNsPerUs = 1000;
 constexpr double kUsPerNs = 1e-3;
 constexpr double kSecPerUs = 1e-6;
 constexpr double kSecPerNs = 1e-9;
-
 
 constexpr double kDegAround = 360.0;
 constexpr double kRadAround = 6.283188;

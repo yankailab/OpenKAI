@@ -1,9 +1,6 @@
-/*
- * w_InRange.cpp
- *
- *  Created on: April 23, 2019
- *      Author: yankai
- */
+// w_InRange.cpp
+// Created on: April 23, 2019
+// Author: yankai
 
 #include "w_InRange.h"
 
@@ -83,7 +80,7 @@ namespace kai
 
 		cv::inRange(mIn,
 					cv::Scalar(m_vL.x(), m_vL.y(), m_vL.z()),
-					cv::Scalar(m_vH.x(), m_vH.y(), m_vH.z()), mOut);
+		            cv::Scalar(m_vH.x(), m_vH.y(), m_vH.z()), mOut);
 		m_pRGBout->set(mOut, tStamp);
 	}
 

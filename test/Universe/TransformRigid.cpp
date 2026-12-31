@@ -32,7 +32,10 @@ namespace kai
 {
 	struct Livox1TestAccess
 	{
-		static void transform(w_Livox1 &driver, w_TransformRigid *value) { driver.m_pTf = value; }
+		static void transform(w_Livox1 &driver, w_TransformRigid *value)
+		{
+			driver.m_pTf = value;
+		}
 	};
 }
 #endif
@@ -69,7 +72,10 @@ namespace
 	class w_MergeHarness : public w_PCMerge
 	{
 	public:
-		~w_MergeHarness() override { join(); }
+		~w_MergeHarness() override
+		{
+			join();
+		}
 
 		void join(void)
 		{
@@ -84,7 +90,10 @@ namespace
 	class w_SaveHarness : public Consumer
 	{
 	public:
-		void transform(w_TransformRigid *value) { this->m_pTf = value; }
+		void transform(w_TransformRigid *value)
+		{
+			this->m_pTf = value;
+		}
 	};
 
 #ifdef WITH_SENSOR
@@ -92,7 +101,10 @@ namespace
 	class w_SaveHarness<w_Livox1> : public w_Livox1
 	{
 	public:
-		void transform(w_TransformRigid *value) { Livox1TestAccess::transform(*this, value); }
+		void transform(w_TransformRigid *value)
+		{
+			Livox1TestAccess::transform(*this, value);
+		}
 	};
 #endif
 
@@ -108,20 +120,22 @@ namespace
 		assert(j.at("vT") == json({translation.x(), translation.y(), translation.z()}));
 		const auto &q = j.at("vR");
 		assert(q.size() == 4);
-		const Quaterniond saved(q[3].get<double>(), q[0].get<double>(), q[1].get<double>(), q[2].get<double>());
+		const Quaterniond saved(q[3].get<double>(), q[0].get<double>(), q[1].get<double>(),
+		                        q[2].get<double>());
 		assert(std::abs(saved.norm() - 1.0) < 1e-12);
 		assert(saved.coeffs().isApprox(rotation.coeffs(), 1e-12));
 	}
 
 	template <typename Consumer>
 	void testConsumerConfigIsolation(const string &className, json ownedFields,
-		const json &reloadFields = json::object())
+	                                 const json &reloadFields = json::object())
 	{
 		char directory[] = "/tmp/openkai-transform-save-XXXXXX";
 		assert(mkdtemp(directory));
 		const string consumerPath = string(directory) + "/consumer.json";
 		const string transformPath = string(directory) + "/transform.json";
-		JsonCfg consumerCfg, transformCfg;
+		JsonCfg consumerCfg;
+		JsonCfg transformCfg;
 		json settings = ownedFields;
 		settings["class"] = className;
 		settings["w_TransformRigid"] = "mount";
@@ -137,7 +151,8 @@ namespace
 		const json transformOnDisk = readConfig(transformPath);
 		json &consumerJson = (*consumerCfg.getJson())["consumer"];
 		json &transformJson = (*transformCfg.getJson())["mount"];
-		w_TransformHarness parent, transform;
+		w_TransformHarness parent;
+		w_TransformHarness transform;
 		parent.setTranslation(100, 0, 0);
 		parent.setRotation(0.5, 0, 0, 0.5);
 		transform.setName("mount");
@@ -151,7 +166,8 @@ namespace
 		const Isometry3d originalPose = transform.getPose();
 		const Isometry3d originalCombined = transform.getPoseCombined();
 		assert(!originalCombined.matrix().isApprox(originalPose.matrix()));
-		const auto assertTransformUnchanged = [&](const Isometry3d &pose, const Isometry3d &combined)
+		const auto assertTransformUnchanged =
+		    [&](const Isometry3d &pose, const Isometry3d &combined)
 		{
 			assert(transform.getPose().matrix().isApprox(pose.matrix()));
 			assert(transform.getPoseCombined().matrix().isApprox(combined.matrix()));
@@ -172,10 +188,16 @@ namespace
 			assertTransformUnchanged(originalPose, originalCombined);
 		}
 		// Only the consumer's own settings are restored in memory or exported.
-		for (const auto &field : ownedFields.items()) consumerJson.erase(field.key());
+		for (const auto &field : ownedFields.items())
+		{
+			consumerJson.erase(field.key());
+		}
 		assert(consumer.saveConfig(false));
 		assertTransformUnchanged(originalPose, originalCombined);
-		for (const auto &field : ownedFields.items()) assert(consumerJson.at(field.key()) == field.value());
+		for (const auto &field : ownedFields.items())
+		{
+			assert(consumerJson.at(field.key()) == field.value());
+		}
 		assert(!consumerJson.contains("vT") && !consumerJson.contains("vR"));
 		assert(readConfig(consumerPath) == consumerOnDisk);
 
@@ -225,12 +247,15 @@ namespace
 		transform.setTranslation(1.0, 2.0, 3.0);
 		transform.setAngles(0.2, -0.3, 0.4);
 		const Quaterniond expected = Eigen::AngleAxisd(0.4, Vector3d::UnitZ()) *
-			Eigen::AngleAxisd(-0.3, Vector3d::UnitY()) * Eigen::AngleAxisd(0.2, Vector3d::UnitX());
+		                             Eigen::AngleAxisd(-0.3, Vector3d::UnitY()) *
+		                             Eigen::AngleAxisd(0.2, Vector3d::UnitX());
 		assert(transform.getPose().linear().isApprox(expected.toRotationMatrix()));
 		assert(transform.getPose().translation().isApprox(Vector3d(1, 2, 3)));
-		transform.setRotation(expected.x() * 2, expected.y() * 2, expected.z() * 2, expected.w() * 2, true);
+		transform.setRotation(expected.x() * 2, expected.y() * 2, expected.z() * 2,
+		                      expected.w() * 2, true);
 		assert(transform.getAngles().isApprox(Vector3d(0.2, -0.3, 0.4)));
-		assert(transform.getPoseCombinedf().matrix().isApprox(transform.getPose().matrix().cast<float>()));
+		assert(transform.getPoseCombinedf().matrix().isApprox(
+		    transform.getPose().matrix().cast<float>()));
 		const Isometry3d before = transform.getPose();
 		transform.setRotation(0, 0, 0, 0);
 		transform.setTranslation(std::numeric_limits<double>::quiet_NaN(), 0, 0);
@@ -242,6 +267,7 @@ namespace
 	{
 	public:
 		vector<json> m_replies;
+
 		bool sendJson(const json &reply) override
 		{
 			m_replies.push_back(reply);
@@ -256,8 +282,9 @@ namespace
 		assert(fd >= 0);
 		close(fd);
 		JsonCfg cfg;
-		cfg.setJson({{"mount", {{"class", "w_TransformRigid"}, {"vT", {0, 0, 0}}, {"vR", {0, 0, 0, 1}}}},
-			{"unrelated", "preserve"}});
+		cfg.setJson(
+		    {{"mount", {{"class", "w_TransformRigid"}, {"vT", {0, 0, 0}}, {"vR", {0, 0, 0, 1}}}},
+		     {"unrelated", "preserve"}});
 		assert(cfg.saveToFile(path));
 		assert(cfg.readFromFile(path));
 		w_TransformRigid transform;
@@ -271,7 +298,7 @@ namespace
 		{
 			const size_t before = transport.m_replies.size();
 			module.jsonCmd({{"cmd", cmd}, {"module", "mount"}, {"requestId", "transform-test"},
-				{"config", config}}, &transport);
+			                {"config", config}}, &transport);
 			assert(transport.m_replies.size() == before + 1);
 			const json &reply = transport.m_replies.back();
 			assert(reply.at("cmd") == cmd && reply.at("module") == "mount");
@@ -286,7 +313,8 @@ namespace
 		assert(reply.at("bSuccess") == true);
 		assert(transform.getTranslation().isApprox(Vector3d(1.5, 2, -3)));
 		assert(transform.getAngles().isApprox(Vector3d(0.2, -0.3, 0.4)));
-		assert(transform.getPoseCombinedf().matrix().isApprox(transform.getPose().matrix().cast<float>()));
+		assert(transform.getPoseCombinedf().matrix().isApprox(
+		    transform.getPose().matrix().cast<float>()));
 		assert(readConfig(path).at("mount").at("vT") == json({0, 0, 0}));
 		// A translation-only edit must preserve a rotation supplied directly as a quaternion.
 		transform.setRotation(0, 0, 0.5, 0.5);
@@ -294,15 +322,16 @@ namespace
 		reply = command("setConfig", {{"vT", {1.5, 2, -3}}});
 		assert(reply.at("bSuccess") == true);
 		assert(transform.getRotation().coeffs().isApprox(directRotation.coeffs()));
-		assert(std::abs(reply.at("config").at("vAngle")[2].get<double>() - std::acos(-1.0) / 2) < 1e-12);
+		assert(std::abs(reply.at("config").at("vAngle")[2].get<double>() - std::acos(-1.0) / 2) <
+		       1e-12);
 		assert(command("setConfig", {{"vAngle", {0.2, -0.3, 0.4}}}).at("bSuccess") == true);
 		const Isometry3d applied = transform.getPose();
 		const vector<json> invalid = {json(), json::array(),
-			{{"vT", {4, 5, 6}}, {"vAngle", {0, "nan", 0}}},
-			{{"vT", {4, 5, 6}}, {"vAngle", {0, 1}}},
-			{{"vT", {4, 5, "6junk"}}}, {{"vT", {4, false, 6}}},
-			{{"vT", {4, "1e9999", 6}}}, {{"vT", {4, "inf", 6}}},
-			{{"vT", {4, 5, 6}}, {"unknown", 7}}};
+		                              {{"vT", {4, 5, 6}}, {"vAngle", {0, "nan", 0}}},
+		                              {{"vT", {4, 5, 6}}, {"vAngle", {0, 1}}},
+		                              {{"vT", {4, 5, "6junk"}}}, {{"vT", {4, false, 6}}},
+		                              {{"vT", {4, "1e9999", 6}}}, {{"vT", {4, "inf", 6}}},
+		                              {{"vT", {4, 5, 6}}, {"unknown", 7}}};
 		for (const json &config : invalid)
 		{
 			reply = command("setConfig", config);
@@ -356,9 +385,14 @@ namespace
 		JsonCfg cfg;
 		cfg.setJson({
 			{"aChild", {{"class", "w_TransformRigid"}, {"vT", {1, 0, 0}}}},
-			{"zParent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}},
-				{"vR", {0, 0, std::sqrt(0.5), std::sqrt(0.5)}}}},
-			{"bLeaf", {{"class", "w_TransformRigid"}, {"vT", {0, 2, 0}}, {"w_TransformRigidParent", "aChild"}}}
+		             {"zParent",
+		              {{"class", "w_TransformRigid"},
+		               {"vT", {10, 0, 0}},
+		               {"vR", {0, 0, std::sqrt(0.5), std::sqrt(0.5)}}}},
+		             {"bLeaf",
+		              {{"class", "w_TransformRigid"},
+		               {"vT", {0, 2, 0}},
+		               {"w_TransformRigidParent", "aChild"}}}
 		});
 		json &j = *cfg.getJson();
 		if (childrenFirst)
@@ -386,14 +420,14 @@ namespace
 	void testInvalidTrees(void)
 	{
 		const vector<json> configs = {
-			{{"a", {{"class", "w_TransformRigid"}, {"w_TransformRigidParent", "missing"}}}},
-			{{"a", {{"class", "w_TransformRigid"}, {"w_TransformRigidParent", "a"}}}},
-			{{"a", {{"class", "w_TransformRigid"}, {"w_TransformRigidChildren", {"missing"}}}}},
-			{{"a", {{"class", "w_TransformRigid"}, {"w_TransformRigidParent", "b"}}},
-			 {"b", {{"class", "w_TransformRigid"}, {"w_TransformRigidParent", "a"}}}},
-			{{"a", {{"class", "w_TransformRigid"}, {"w_TransformRigidChildren", {"c"}}}},
-			 {"b", {{"class", "w_TransformRigid"}, {"w_TransformRigidChildren", {"c"}}}},
-			 {"c", {{"class", "w_TransformRigid"}}}}
+		    {{"a", {{"class", "w_TransformRigid"}, {"w_TransformRigidParent", "missing"}}}},
+		    {{"a", {{"class", "w_TransformRigid"}, {"w_TransformRigidParent", "a"}}}},
+		    {{"a", {{"class", "w_TransformRigid"}, {"w_TransformRigidChildren", {"missing"}}}}},
+		    {{"a", {{"class", "w_TransformRigid"}, {"w_TransformRigidParent", "b"}}},
+		     {"b", {{"class", "w_TransformRigid"}, {"w_TransformRigidParent", "a"}}}},
+		    {{"a", {{"class", "w_TransformRigid"}, {"w_TransformRigidChildren", {"c"}}}},
+		     {"b", {{"class", "w_TransformRigid"}, {"w_TransformRigidChildren", {"c"}}}},
+		     {"c", {{"class", "w_TransformRigid"}}}}
 		};
 		for (const json &config : configs)
 		{
@@ -409,7 +443,7 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({{"root", {{"class", "w_TransformRigid"}}},
-			{"child", {{"class", "w_TransformRigid"}, {"thread", {{"fps", 1}}}}}});
+		             {"child", {{"class", "w_TransformRigid"}, {"thread", {{"fps", 1}}}}}});
 		w_TransformHarness parent;
 		w_TransformHarness child;
 		parent.setName("root");
@@ -422,7 +456,8 @@ namespace
 		assert(child.start());
 		parent.setTranslation(3, 4, 5);
 		assert(child.m_wakeups.load() > 0);
-		for (unsigned i = 0; i < 200 && !child.cachedPose().translation().isApprox(Vector3d(3, 4, 5)); ++i)
+		for (unsigned i = 0;
+		     i < 200 && !child.cachedPose().translation().isApprox(Vector3d(3, 4, 5)); ++i)
 		{
 			std::this_thread::sleep_for(std::chrono::milliseconds(5));
 		}
@@ -443,11 +478,11 @@ namespace
 		JsonCfg cfg;
 		cfg.setJson({
 			{"aFile", {{"class", "w_PCLFile"}, {"vfName", {path}},
-				{"w_TransformRigid", "zMount"}, {"d_PCLFrameOut", "cloud"}}},
-			{"zMount", {{"class", "w_TransformRigid"}, {"vT", {0, 2, 0}},
-				{"w_TransformRigidParent", "zParent"}}},
-			{"zParent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}}}},
-			{"cloud", {{"class", "d_PCLFrame"}}}
+		               {"w_TransformRigid", "zMount"}, {"d_PCLFrameOut", "cloud"}}},
+		             {"zMount", {{"class", "w_TransformRigid"}, {"vT", {0, 2, 0}},
+		               {"w_TransformRigidParent", "zParent"}}},
+		             {"zParent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}}}},
+		             {"cloud", {{"class", "d_PCLFrame"}}}
 		});
 		json &j = *cfg.getJson();
 		InstanceMgr instances;
@@ -473,9 +508,17 @@ namespace
 		JsonCfg cfg;
 		cfg.setJson({
 			{"parent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}}}},
-			{"mount", {{"class", "w_TransformRigid"}, {"vT", {0, 2, 0}}, {"w_TransformRigidParent", "parent"}}},
-			{"in", {{"class", "d_PCLFrame"}}}, {"out", {{"class", "d_PCLFrame"}}},
-			{"merge", {{"class", "w_PCMerge"}, {"w_TransformRigid", "mount"}, {"d_PCLFrameVectorIn", {"in"}}, {"d_PCLFrameOut", "out"}}}
+		             {"mount",
+		              {{"class", "w_TransformRigid"},
+		               {"vT", {0, 2, 0}},
+		               {"w_TransformRigidParent", "parent"}}},
+		             {"in", {{"class", "d_PCLFrame"}}},
+		             {"out", {{"class", "d_PCLFrame"}}},
+		             {"merge",
+		              {{"class", "w_PCMerge"},
+		               {"w_TransformRigid", "mount"},
+		               {"d_PCLFrameVectorIn", {"in"}},
+		               {"d_PCLFrameOut", "out"}}}
 		});
 		json &j = *cfg.getJson();
 		InstanceMgr instances;
@@ -569,7 +612,8 @@ int main()
 	testFileLinkOrder();
 	testConsumerConfigIsolation<w_PCMerge>("w_PCMerge", {{"rVoxel", 0.25}});
 #ifdef WITH_SLAM
-	testConsumerConfigIsolation<w_SLAMBase>("w_SLAMBase", {{"bAutoStart", false}, {"tConfidenceTimeoutNs", 1234}});
+	testConsumerConfigIsolation<w_SLAMBase>(
+	    "w_SLAMBase", {{"bAutoStart", false}, {"tConfidenceTimeoutNs", 1234}});
 #endif
 #ifdef WITH_SENSOR
 	testConsumerConfigIsolation<w_Airy>("w_Airy", {{"bReflectivity", false}});

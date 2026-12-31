@@ -128,7 +128,10 @@ namespace kai
 
 		for (AP_SERVO s : m_vServo)
 		{
-			(static_cast<w_Console *>(pConsole))->addMsg("Chan:" + i2str(static_cast<int>(s.m_iChan)) + ", pwm=" + i2str(static_cast<int>(s.m_pwm)), 1);
+			(static_cast<w_Console *>(pConsole))
+			    ->addMsg("Chan:" + i2str(static_cast<int>(s.m_iChan)) +
+			                 ", pwm=" + i2str(static_cast<int>(s.m_pwm)),
+			             1);
 		}
 	}
 

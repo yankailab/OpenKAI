@@ -1,9 +1,6 @@
-/*
- * w_ActuatorBase.h
- *
- *  Created on: May 16, 2019
- *      Author: yankai
- */
+// w_ActuatorBase.h
+// Created on: May 16, 2019
+// Author: yankai
 
 #ifndef OPENKAI_ACTUATOR_W_ACTUATOR_BASE_H
 #define OPENKAI_ACTUATOR_W_ACTUATOR_BASE_H
@@ -11,6 +8,7 @@
 #include "../Universe/w_TransformRigid.h"
 #include "../UI/w_Console.h"
 #include "../Utility/BitFlag.h"
+
 #include <array>
 #include <mutex>
 
@@ -19,13 +17,13 @@ namespace kai
 
 	enum ACTUATOR_BF_SET
 	{
-		actuator_power = 0,		 // set to energize
-		actuator_setID = 1,		 // set to send set ID cmd
-		actuator_setMode = 2,	 // set to send set mode cmd
+		actuator_power = 0, // set to energize
+		actuator_setID = 1, // set to send set ID cmd
+		actuator_setMode = 2, // set to send set mode cmd
 		actuator_clearAlarm = 3, // set to clear alarm
 		actuator_gotoOrigin = 4, // set to send goto origin command
-		actuator_move = 5,		 // set to activate the move, unset to stop
-		actuator_pos = 6,		 // set to send pos commands in update loop
+		actuator_move = 5, // set to activate the move, unset to stop
+		actuator_pos = 6, // set to send pos commands in update loop
 		actuator_speed = 7,
 		actuator_accel = 8,
 		actuator_brake = 9,
@@ -34,8 +32,8 @@ namespace kai
 	enum ACTUATOR_BF_STATUS
 	{
 		actuator_powered = 0,  // set when energized
-		actuator_alarm = 1,	   // set when there is an alarm
-		actuator_ready = 2,	   // set when ready to move
+		actuator_alarm = 1, // set when there is an alarm
+		actuator_ready = 2, // set when ready to move
 		actuator_moving = 3,   // set during moving to target pos
 		actuator_complete = 4, // achieved target pos within acceptable error range
 	};
@@ -152,6 +150,7 @@ namespace kai
 
 		virtual bool bCmdTimeout(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_ActuatorBase *>(pInstance))->update();

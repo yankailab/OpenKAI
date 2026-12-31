@@ -1,9 +1,6 @@
-/*
- * d_MavlinkStream.h
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_MavlinkStream.h
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_D_MAVLINK_STREAM_H
 #define OPENKAI_DATA_OBJECT_D_MAVLINK_STREAM_H
@@ -60,6 +57,7 @@
 #include "Mavlink/MavScaledIMU.h"
 #include "Mavlink/MavVisionPositionEstimate.h"
 #include "Mavlink/MavVisionSpeedEstimate.h"
+
 #include <deque>
 #include <memory>
 #include <mutex>
@@ -87,7 +85,10 @@ namespace kai
 			std::lock_guard<std::recursive_mutex> lock(m_receiveMutex);
 			T *source = get<T>();
 			timestamp = source->getTstamp();
-			if (!timestamp) return false;
+			if (!timestamp)
+			{
+				return false;
+			}
 			message = source->get();
 			return true;
 		}
@@ -98,7 +99,7 @@ namespace kai
 		void add(M msg, uint8_t mySysID = 0, uint8_t myComID = 0)
 		{
 			std::unique_lock lock(m_sMutexMq);
-			T* pT = get<T>();
+			T *pT = get<T>();
 			addMsgQueueLocked(pT->add(msg, mySysID, myComID));
 		}
 
@@ -108,12 +109,15 @@ namespace kai
 		void clDoSetMode(int mode, uint8_t mySysID = 0, uint8_t myComID = 0);
 		void clDoSetServo(int iServo, int pwm, uint8_t mySysID = 0, uint8_t myComID = 0);
 		void clDoSetRelay(int iRelay, bool bRelay, uint8_t mySysID = 0, uint8_t myComID = 0);
-		void clDoSetHome(bool bUseCurrent, float r, float p, float y, float lat, float lon, float alt, uint8_t mySysID = 0, uint8_t myComID = 0);
+		void clDoSetHome(bool bUseCurrent, float r, float p, float y, float lat, float lon,
+		                 float alt, uint8_t mySysID = 0, uint8_t myComID = 0);
 		void clGetHomePosition(uint8_t mySysID = 0, uint8_t myComID = 0);
-		void clNavSetYawSpeed(float yaw, float speed, float yawMode, uint8_t mySysID = 0, uint8_t myComID = 0);
+		void clNavSetYawSpeed(float yaw, float speed, float yawMode, uint8_t mySysID = 0,
+		                      uint8_t myComID = 0);
 		void clNavTakeoff(float alt, uint8_t mySysID = 0, uint8_t myComID = 0);
 		void clNavRTL(uint8_t mySysID = 0, uint8_t myComID = 0);
-		void clSetMessageInterval(float id, float interval, float responseTarget, uint8_t mySysID = 0, uint8_t myComID = 0);
+		void clSetMessageInterval(float id, float interval, float responseTarget,
+		                          uint8_t mySysID = 0, uint8_t myComID = 0);
 
 		// set desired update rate for message
 		void sendSetMsgInterval(void);
@@ -126,107 +130,209 @@ namespace kai
 		T *get() noexcept
 		{
 			if constexpr (std::is_same_v<T, MavAttitude>)
+			{
 				return &m_attitude;
+			}
 			else if constexpr (std::is_same_v<T, MavAttitudeQuaternion>)
+			{
 				return &m_attitudeQuaternion;
+			}
 			else if constexpr (std::is_same_v<T, MavBatteryStatus>)
+			{
 				return &m_batteryStatus;
+			}
 			else if constexpr (std::is_same_v<T, MavButtonChange>)
+			{
 				return &m_buttonChange;
+			}
 			else if constexpr (std::is_same_v<T, MavCommandAck>)
+			{
 				return &m_commandAck;
+			}
 			else if constexpr (std::is_same_v<T, MavCommandInt>)
+			{
 				return &m_cmdInt;
+			}
 			else if constexpr (std::is_same_v<T, MavCommandLong>)
+			{
 				return &m_cmdLong;
+			}
 			else if constexpr (std::is_same_v<T, MavDistanceSensor>)
+			{
 				return &m_distanceSensor;
+			}
 			else if constexpr (std::is_same_v<T, MavGlobalPositionINT>)
+			{
 				return &m_globalPositionINT;
+			}
 			else if constexpr (std::is_same_v<T, MavGlobalVisionPositionEstimate>)
+			{
 				return &m_globalVisionPositionEstimate;
+			}
 			else if constexpr (std::is_same_v<T, MavGpsInput>)
+			{
 				return &m_gpsInput;
+			}
 			else if constexpr (std::is_same_v<T, MavGpsRawINT>)
+			{
 				return &m_gpsRawINT;
+			}
 			else if constexpr (std::is_same_v<T, MavGpsRTCMData>)
+			{
 				return &m_gpsRTCMdata;
+			}
 			else if constexpr (std::is_same_v<T, MavHeartbeat>)
+			{
 				return &m_heartbeat;
+			}
 			else if constexpr (std::is_same_v<T, MavHighresIMU>)
+			{
 				return &m_highresIMU;
+			}
 			else if constexpr (std::is_same_v<T, MavHomePosition>)
+			{
 				return &m_homePosition;
+			}
 			else if constexpr (std::is_same_v<T, MavLandingTarget>)
+			{
 				return &m_landingTarget;
+			}
 			else if constexpr (std::is_same_v<T, MavLocalPositionNED>)
+			{
 				return &m_localPositionNED;
+			}
 			else if constexpr (std::is_same_v<T, MavMissionAck>)
+			{
 				return &m_missionAck;
+			}
 			else if constexpr (std::is_same_v<T, MavMissionClearAll>)
+			{
 				return &m_missionClearAll;
+			}
 			else if constexpr (std::is_same_v<T, MavMissionCount>)
+			{
 				return &m_missionCount;
+			}
 			else if constexpr (std::is_same_v<T, MavMissionCurrent>)
+			{
 				return &m_missionCurrent;
+			}
 			else if constexpr (std::is_same_v<T, MavMissionItemInt>)
+			{
 				return &m_missionItemInt;
+			}
 			else if constexpr (std::is_same_v<T, MavMissionItemReached>)
+			{
 				return &m_missionItemReached;
+			}
 			else if constexpr (std::is_same_v<T, MavMissionRequestInt>)
+			{
 				return &m_missionRequestInt;
+			}
 			else if constexpr (std::is_same_v<T, MavMissionRequestList>)
+			{
 				return &m_missionRequestList;
+			}
 			else if constexpr (std::is_same_v<T, MavMissionSetCurrent>)
+			{
 				return &m_missionSetCurrent;
+			}
 			else if constexpr (std::is_same_v<T, MavMountConfigure>)
+			{
 				return &m_mountConfigure;
+			}
 			else if constexpr (std::is_same_v<T, MavMountControl>)
+			{
 				return &m_mountControl;
+			}
 			else if constexpr (std::is_same_v<T, MavMountStatus>)
+			{
 				return &m_mountStatus;
+			}
 			else if constexpr (std::is_same_v<T, MavParamRequestRead>)
+			{
 				return &m_paramRequestRead;
+			}
 			else if constexpr (std::is_same_v<T, MavParamSet>)
+			{
 				return &m_paramSet;
+			}
 			else if constexpr (std::is_same_v<T, MavParamValue>)
+			{
 				return &m_paramValue;
+			}
 			else if constexpr (std::is_same_v<T, MavPositionTargetLocalNED>)
+			{
 				return &m_positionTargetLocalNED;
+			}
 			else if constexpr (std::is_same_v<T, MavPositionTargetGlobalINT>)
+			{
 				return &m_positionTargetGlobalINT;
+			}
 			else if constexpr (std::is_same_v<T, MavRadioStatus>)
+			{
 				return &m_radioStatus;
+			}
 			else if constexpr (std::is_same_v<T, MavRawIMU>)
+			{
 				return &m_rawIMU;
+			}
 			else if constexpr (std::is_same_v<T, MavRcChannels>)
+			{
 				return &m_rcChannels;
+			}
 			else if constexpr (std::is_same_v<T, MavRcChannelsOverride>)
+			{
 				return &m_rcChannelsOverride;
+			}
 			else if constexpr (std::is_same_v<T, MavRequestDataStream>)
+			{
 				return &m_requestDataStream;
+			}
 			else if constexpr (std::is_same_v<T, MavServoOutputRaw>)
+			{
 				return &m_servoOutputRaw;
+			}
 			else if constexpr (std::is_same_v<T, MavSetAttitudeTarget>)
+			{
 				return &m_setAttitudeTarget;
+			}
 			else if constexpr (std::is_same_v<T, MavSetMode>)
+			{
 				return &m_setMode;
+			}
 			else if constexpr (std::is_same_v<T, MavSetPositionTargetLocalNED>)
+			{
 				return &m_setPositionTargetLocalNED;
+			}
 			else if constexpr (std::is_same_v<T, MavSetPositionTargetGlobalINT>)
+			{
 				return &m_setPositionTargetGlobalINT;
+			}
 			else if constexpr (std::is_same_v<T, MavStatusText>)
+			{
 				return &m_statusText;
+			}
 			else if constexpr (std::is_same_v<T, MavSysStatus>)
+			{
 				return &m_sysStatus;
+			}
 			else if constexpr (std::is_same_v<T, MavScaledIMU>)
+			{
 				return &m_scaledIMU;
+			}
 			else if constexpr (std::is_same_v<T, MavVisionPositionEstimate>)
+			{
 				return &m_visionPositionEstimate;
+			}
 			else if constexpr (std::is_same_v<T, MavVisionSpeedEstimate>)
+			{
 				return &m_visionSpeedEstimate;
+			}
 			else
+			{
 				static_assert(!std::is_same_v<T, T>, "Unsupported MAVLink message type");
+			}
 		}
 
 	protected:
@@ -234,7 +340,8 @@ namespace kai
 		void clearMsgQueue(size_t nMb = 0);
 
 		std::shared_mutex m_sMutexMq;
-		std::vector<MAV_MSG_TSTAMP> m_vMsgQueue; // Retains the newest m_nMsgQueue messages in enqueue order.
+		// Retains the newest m_nMsgQueue messages in enqueue order.
+		std::vector<MAV_MSG_TSTAMP> m_vMsgQueue;
 		size_t m_nMsgQueue = 1024;
 		size_t m_iMqSet = 0;
 		uint64_t m_tLastQueued = 0;
@@ -297,7 +404,7 @@ namespace kai
 
 	private:
 		// Caller holds m_sMutexMq from encoding through publication.
-		void addMsgQueueLocked(const MAV_MSG_TSTAMP& mT);
+		void addMsgQueueLocked(const MAV_MSG_TSTAMP &mT);
 	};
 }
 #endif

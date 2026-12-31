@@ -3,6 +3,7 @@
 
 #include "../../../Net/HttpServer.h"
 #include "../../../DataObject/d_PCLMap.h"
+
 #include <cstdint>
 #include <memory>
 
@@ -16,6 +17,7 @@ namespace kai
 		constexpr uint32_t kHeaderBytes = 56;
 		constexpr uint32_t kMaxChunkPoints = 65536;
 		constexpr uint32_t kMaxSubmapPoints = 10000000;
+
 		// Binary chunk header, all little-endian:
 		// u32 magic,version,kind=1,headerBytes; u64 session,id,timestampNs;
 		// u32 totalPoints,offsetPoints,countPoints,reserved=0; float32 xyz[].
@@ -31,10 +33,12 @@ namespace kai
 			~Stream();
 			HttpServer::Upgrade upgradeHandler();
 			// Retain the complete copied map for reconnects and slow clients.
-			void publish(std::vector<d_PCLMap::Submap> submaps, uint64_t session, uint64_t timestamp);
+			void publish(std::vector<d_PCLMap::Submap> submaps, uint64_t session,
+			             uint64_t timestamp);
 			size_t nClient() const;
 			// Stop producer and HttpServer before calling stop().
 			void stop();
+
 		private:
 			struct State;
 			std::shared_ptr<State> m_state;

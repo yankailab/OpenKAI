@@ -1,9 +1,6 @@
-/*
- * w_SATBase.h
- *
- *  Created on: Oct 10, 2025
- *      Author: yankai
- */
+// w_SATBase.h
+// Created on: Oct 10, 2025
+// Author: yankai
 
 #ifndef OPENKAI_SOLVER_W_SAT_BASE_H
 #define OPENKAI_SOLVER_W_SAT_BASE_H

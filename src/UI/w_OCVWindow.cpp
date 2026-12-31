@@ -1,9 +1,6 @@
-/*
- * w_OCVWindow.cpp
- *
- *  Created on: Dec 7, 2016
- *      Author: Kai Yan
- */
+// w_OCVWindow.cpp
+// Created on: Dec 7, 2016
+// Author: Kai Yan
 
 #include "w_OCVWindow.h"
 
@@ -50,7 +47,7 @@ namespace kai
 							CAP_GSTREAMER,
 							0,
 							m_pT->getTargetFPS(),
-							cv::Size(m_vSize.x(), m_vSize.y()),
+			                cv::Size(m_vSize.x(), m_vSize.y()),
 							true))
 			{
 				LOG_E("Cannot open GStreamer output");
@@ -86,7 +83,8 @@ namespace kai
 		IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + n);
 
 		jKv(j, "d_BBoxStreamIn", n);
-		m_pBBoxin = dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBBoxin =
+		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 
 		return true;
 	}
@@ -132,15 +130,17 @@ namespace kai
 				const Vector4f bounds = bb.getBB2D();
 				rectangle(mShow,
 						  Point(cvRound(bounds.x()), cvRound(bounds.y())),
-						  Point(cvRound(bounds.z()), cvRound(bounds.w())),
+				          Point(cvRound(bounds.z()), cvRound(bounds.w())),
 						  Scalar(0, 255, 0), 2, LINE_8);
 
 				const string &name = bb.getTopClassName();
 				if (!name.empty())
 				{
-					const cv::Size textSize = getTextSize(name, FONT_HERSHEY_SIMPLEX, 0.5, 1, nullptr);
-					const Point textOrigin(std::max(0, cvRound(bounds.x()) + 2),
-										   std::max(textSize.height, cvRound(bounds.y()) + textSize.height + 2));
+					const cv::Size textSize =
+					    getTextSize(name, FONT_HERSHEY_SIMPLEX, 0.5, 1, nullptr);
+					const Point textOrigin(
+					    std::max(0, cvRound(bounds.x()) + 2),
+					    std::max(textSize.height, cvRound(bounds.y()) + textSize.height + 2));
 					putText(mShow, name, textOrigin, FONT_HERSHEY_SIMPLEX, 0.5,
 							Scalar(0, 255, 0), 1, LINE_8);
 				}

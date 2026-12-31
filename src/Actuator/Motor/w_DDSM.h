@@ -46,6 +46,7 @@ namespace kai
 		void stopOutput(bool brake = false);
 		void readCMD(void);
 		void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_DDSM *>(pInstance))->update();
@@ -53,6 +54,7 @@ namespace kai
 		}
 
 		void updateR(void);
+
 		static void *getUpdateR(void *pInstance)
 		{
 			(static_cast<w_DDSM *>(pInstance))->updateR();

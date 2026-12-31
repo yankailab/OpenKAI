@@ -1,9 +1,6 @@
-/*
- * w_GPS.cpp
- *
- *  Created on: Feb 23, 2019
- *      Author: yankai
- */
+// w_GPS.cpp
+// Created on: Feb 23, 2019
+// Author: yankai
 
 #include "w_GPS.h"
 #include "../UI/w_Console.h"
@@ -41,7 +38,8 @@ namespace kai
 
 		string n = "";
 		jKv(j, "d_BytePacketStreamIn", n);
-		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamin =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 
 		return true;
@@ -121,11 +119,21 @@ namespace kai
 		{
 			if (minmea_parse_rmc(&m_rmc, m_msg.c_str()))
 			{
-				LOG_I("$xxRMC: raw coordinates and speed: lat=" + i2str(m_rmc.latitude.value) + "/" + i2str(m_rmc.latitude.scale) + ", lon=" + i2str(m_rmc.longitude.value) + "/" + i2str(m_rmc.longitude.scale) + ", spd=" + i2str(m_rmc.speed.value) + "/" + i2str(m_rmc.speed.scale));
+				LOG_I("$xxRMC: raw coordinates and speed: lat=" + i2str(m_rmc.latitude.value) +
+				      "/" + i2str(m_rmc.latitude.scale) + ", lon=" + i2str(m_rmc.longitude.value) +
+				      "/" + i2str(m_rmc.longitude.scale) + ", spd=" + i2str(m_rmc.speed.value) +
+				      "/" + i2str(m_rmc.speed.scale));
 
-				LOG_I("$xxRMC fixed-point coordinates and speed scaled to three decimal places: lat=" + i2str(minmea_rescale(&m_rmc.latitude, 1000)) + ", lon=" + i2str(minmea_rescale(&m_rmc.longitude, 1000)) + ", spd=" + i2str(minmea_rescale(&m_rmc.speed, 1000)));
+				LOG_I(
+				    "$xxRMC fixed-point coordinates and speed scaled to three decimal places: lat=" +
+				    i2str(minmea_rescale(&m_rmc.latitude, 1000)) +
+				    ", lon=" + i2str(minmea_rescale(&m_rmc.longitude, 1000)) +
+				    ", spd=" + i2str(minmea_rescale(&m_rmc.speed, 1000)));
 
-				LOG_I("$xxRMC floating point degree coordinates and speed: lat=" + f2str(minmea_tocoord(&m_rmc.latitude)) + ", lon=" + f2str(minmea_tocoord(&m_rmc.longitude)) + ", spd=" + f2str(minmea_tofloat(&m_rmc.speed)));
+				LOG_I("$xxRMC floating point degree coordinates and speed: lat=" +
+				      f2str(minmea_tocoord(&m_rmc.latitude)) +
+				      ", lon=" + f2str(minmea_tocoord(&m_rmc.longitude)) +
+				      ", spd=" + f2str(minmea_tofloat(&m_rmc.speed)));
 			}
 			else
 			{
@@ -151,11 +159,25 @@ namespace kai
 		{
 			if (minmea_parse_gst(&m_gst, m_msg.c_str()))
 			{
-				LOG_I("$xxGST: raw latitude,longitude and altitude error deviation: " + i2str(m_gst.latitude_error_deviation.value) + i2str(m_gst.latitude_error_deviation.scale) + i2str(m_gst.longitude_error_deviation.value) + i2str(m_gst.longitude_error_deviation.scale) + i2str(m_gst.altitude_error_deviation.value) + i2str(m_gst.altitude_error_deviation.scale));
+				LOG_I("$xxGST: raw latitude,longitude and altitude error deviation: " +
+				      i2str(m_gst.latitude_error_deviation.value) +
+				      i2str(m_gst.latitude_error_deviation.scale) +
+				      i2str(m_gst.longitude_error_deviation.value) +
+				      i2str(m_gst.longitude_error_deviation.scale) +
+				      i2str(m_gst.altitude_error_deviation.value) +
+				      i2str(m_gst.altitude_error_deviation.scale));
 
-				LOG_I("$xxGST fixed point latitude,longitude and altitude error deviation scaled to one decimal place: " + i2str(minmea_rescale(&m_gst.latitude_error_deviation, 10)) + i2str(minmea_rescale(&m_gst.longitude_error_deviation, 10)) + i2str(minmea_rescale(&m_gst.altitude_error_deviation, 10)));
+				LOG_I(
+				    "$xxGST fixed point latitude,longitude and altitude error deviation scaled to one decimal place: " +
+				    i2str(minmea_rescale(&m_gst.latitude_error_deviation, 10)) +
+				    i2str(minmea_rescale(&m_gst.longitude_error_deviation, 10)) +
+				    i2str(minmea_rescale(&m_gst.altitude_error_deviation, 10)));
 
-				LOG_I("$xxGST floating point degree latitude, longitude and altitude error deviation: " + f2str(minmea_tofloat(&m_gst.latitude_error_deviation)) + f2str(minmea_tofloat(&m_gst.longitude_error_deviation)) + f2str(minmea_tofloat(&m_gst.altitude_error_deviation)));
+				LOG_I(
+				    "$xxGST floating point degree latitude, longitude and altitude error deviation: " +
+				    f2str(minmea_tofloat(&m_gst.latitude_error_deviation)) +
+				    f2str(minmea_tofloat(&m_gst.longitude_error_deviation)) +
+				    f2str(minmea_tofloat(&m_gst.altitude_error_deviation)));
 			}
 			else
 			{
@@ -173,7 +195,10 @@ namespace kai
 
 				for (int i = 0; i < 4; i++)
 				{
-					LOG_I("$xxGSV: sat nr " + i2str(m_gsv.sats[i].nr) + ", elevation: " + i2str(m_gsv.sats[i].elevation) + ", azimuth: " + i2str(m_gsv.sats[i].azimuth) + ", snr: " + i2str(m_gsv.sats[i].snr) + "dbm");
+					LOG_I("$xxGSV: sat nr " + i2str(m_gsv.sats[i].nr) +
+					      ", elevation: " + i2str(m_gsv.sats[i].elevation) +
+					      ", azimuth: " + i2str(m_gsv.sats[i].azimuth) +
+					      ", snr: " + i2str(m_gsv.sats[i].snr) + "dbm");
 				}
 			}
 			else
@@ -187,8 +212,10 @@ namespace kai
 		{
 			if (minmea_parse_vtg(&m_vtg, m_msg.c_str()))
 			{
-				LOG_I("$xxVTG: true track degrees = " + f2str(minmea_tofloat(&m_vtg.true_track_degrees)));
-				LOG_I("magnetic track degrees = " + f2str(minmea_tofloat(&m_vtg.magnetic_track_degrees)));
+				LOG_I("$xxVTG: true track degrees = " +
+				      f2str(minmea_tofloat(&m_vtg.true_track_degrees)));
+				LOG_I("magnetic track degrees = " +
+				      f2str(minmea_tofloat(&m_vtg.magnetic_track_degrees)));
 				LOG_I("speed knots = " + f2str(minmea_tofloat(&m_vtg.speed_knots)));
 				LOG_I("speed kph = " + f2str(minmea_tofloat(&m_vtg.speed_kph)));
 			}
@@ -203,7 +230,10 @@ namespace kai
 		{
 			if (minmea_parse_zda(&m_zda, m_msg.c_str()))
 			{
-				LOG_I("$xxZDA: " + i2str(m_zda.time.hours) + ":" + i2str(m_zda.time.minutes) + ":" + i2str(m_zda.time.seconds) + " " + i2str(m_zda.date.day) + "." + i2str(m_zda.date.month) + "." + i2str(m_zda.date.year) + " UTC%+" + i2str(m_zda.hour_offset) + ":" + i2str(m_zda.minute_offset));
+				LOG_I("$xxZDA: " + i2str(m_zda.time.hours) + ":" + i2str(m_zda.time.minutes) + ":" +
+				      i2str(m_zda.time.seconds) + " " + i2str(m_zda.date.day) + "." +
+				      i2str(m_zda.date.month) + "." + i2str(m_zda.date.year) + " UTC%+" +
+				      i2str(m_zda.hour_offset) + ":" + i2str(m_zda.minute_offset));
 			}
 			else
 			{
@@ -240,11 +270,17 @@ namespace kai
 
 		// RMC
 		pC->addMsg("RMC");
-		pC->addMsg("Raw: lat=" + i2str(m_rmc.latitude.value) + "/" + i2str(m_rmc.latitude.scale) + ", lon=" + i2str(m_rmc.longitude.value) + "/" + i2str(m_rmc.longitude.scale) + ", spd=" + i2str(m_rmc.speed.value) + "/" + i2str(m_rmc.speed.scale));
+		pC->addMsg("Raw: lat=" + i2str(m_rmc.latitude.value) + "/" + i2str(m_rmc.latitude.scale) +
+		           ", lon=" + i2str(m_rmc.longitude.value) + "/" + i2str(m_rmc.longitude.scale) +
+		           ", spd=" + i2str(m_rmc.speed.value) + "/" + i2str(m_rmc.speed.scale));
 
-		pC->addMsg("Fixed-point: lat=" + i2str(minmea_rescale(&m_rmc.latitude, 1000)) + ", lon=" + i2str(minmea_rescale(&m_rmc.longitude, 1000)) + ", spd=" + i2str(minmea_rescale(&m_rmc.speed, 1000)));
+		pC->addMsg("Fixed-point: lat=" + i2str(minmea_rescale(&m_rmc.latitude, 1000)) +
+		           ", lon=" + i2str(minmea_rescale(&m_rmc.longitude, 1000)) +
+		           ", spd=" + i2str(minmea_rescale(&m_rmc.speed, 1000)));
 
-		pC->addMsg("Floating-point: lat=" + f2str(minmea_tocoord(&m_rmc.latitude)) + ", lon=" + f2str(minmea_tocoord(&m_rmc.longitude)) + ", spd=" + f2str(minmea_tofloat(&m_rmc.speed)));
+		pC->addMsg("Floating-point: lat=" + f2str(minmea_tocoord(&m_rmc.latitude)) +
+		           ", lon=" + f2str(minmea_tocoord(&m_rmc.longitude)) +
+		           ", spd=" + f2str(minmea_tofloat(&m_rmc.speed)));
 
 		// GGA
 		pC->addMsg("GGA");
@@ -252,11 +288,22 @@ namespace kai
 
 		// GST
 		pC->addMsg("GST");
-		pC->addMsg("Raw latErr=" + i2str(m_gst.latitude_error_deviation.value) + "/" + i2str(m_gst.latitude_error_deviation.scale) + ", lonErr=" + i2str(m_gst.longitude_error_deviation.value) + "/" + i2str(m_gst.longitude_error_deviation.scale) + ", altErr=" + i2str(m_gst.altitude_error_deviation.value) + "/" + i2str(m_gst.altitude_error_deviation.scale));
+		pC->addMsg("Raw latErr=" + i2str(m_gst.latitude_error_deviation.value) + "/" +
+		           i2str(m_gst.latitude_error_deviation.scale) +
+		           ", lonErr=" + i2str(m_gst.longitude_error_deviation.value) + "/" +
+		           i2str(m_gst.longitude_error_deviation.scale) +
+		           ", altErr=" + i2str(m_gst.altitude_error_deviation.value) + "/" +
+		           i2str(m_gst.altitude_error_deviation.scale));
 
-		pC->addMsg("Fixed-point: latErr=" + i2str(minmea_rescale(&m_gst.latitude_error_deviation, 10)) + ", lonErr=" + i2str(minmea_rescale(&m_gst.longitude_error_deviation, 10)) + ", altErr=" + i2str(minmea_rescale(&m_gst.altitude_error_deviation, 10)));
+		pC->addMsg(
+		    "Fixed-point: latErr=" + i2str(minmea_rescale(&m_gst.latitude_error_deviation, 10)) +
+		    ", lonErr=" + i2str(minmea_rescale(&m_gst.longitude_error_deviation, 10)) +
+		    ", altErr=" + i2str(minmea_rescale(&m_gst.altitude_error_deviation, 10)));
 
-		pC->addMsg("Floating-point: latErr=" + f2str(minmea_tofloat(&m_gst.latitude_error_deviation)) + ", lonErr=" + f2str(minmea_tofloat(&m_gst.longitude_error_deviation)) + ", altErr=" + f2str(minmea_tofloat(&m_gst.altitude_error_deviation)));
+		pC->addMsg(
+		    "Floating-point: latErr=" + f2str(minmea_tofloat(&m_gst.latitude_error_deviation)) +
+		    ", lonErr=" + f2str(minmea_tofloat(&m_gst.longitude_error_deviation)) +
+		    ", altErr=" + f2str(minmea_tofloat(&m_gst.altitude_error_deviation)));
 
 		// GSV
 		pC->addMsg("GSV");
@@ -266,13 +313,17 @@ namespace kai
 		// VTG
 		pC->addMsg("VTG");
 		pC->addMsg("True track degrees: " + f2str(minmea_tofloat(&m_vtg.true_track_degrees)));
-		pC->addMsg("Magnetic track degrees: " + f2str(minmea_tofloat(&m_vtg.magnetic_track_degrees)));
+		pC->addMsg("Magnetic track degrees: " +
+		           f2str(minmea_tofloat(&m_vtg.magnetic_track_degrees)));
 		pC->addMsg("Speed knots: " + f2str(minmea_tofloat(&m_vtg.speed_knots)));
 		pC->addMsg("speed kph: " + f2str(minmea_tofloat(&m_vtg.speed_kph)));
 
 		// ZDA
 		pC->addMsg("ZDA");
-		pC->addMsg("" + i2str(m_zda.time.hours) + ":" + i2str(m_zda.time.minutes) + ":" + i2str(m_zda.time.seconds) + " " + i2str(m_zda.date.day) + "." + i2str(m_zda.date.month) + "." + i2str(m_zda.date.year) + " UTC%+" + i2str(m_zda.hour_offset) + ":" + i2str(m_zda.minute_offset));
+		pC->addMsg("" + i2str(m_zda.time.hours) + ":" + i2str(m_zda.time.minutes) + ":" +
+		           i2str(m_zda.time.seconds) + " " + i2str(m_zda.date.day) + "." +
+		           i2str(m_zda.date.month) + "." + i2str(m_zda.date.year) + " UTC%+" +
+		           i2str(m_zda.hour_offset) + ":" + i2str(m_zda.minute_offset));
 	}
 
 }

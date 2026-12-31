@@ -1,9 +1,6 @@
-/*
- * w_ZLAC8015.h
- *
- *  Created on: June 22, 2020
- *      Author: yankai
- */
+// w_ZLAC8015.h
+// Created on: June 22, 2020
+// Author: yankai
 
 #ifndef OPENKAI_ACTUATOR_MOTOR_W_ZLAC8015_H
 #define OPENKAI_ACTUATOR_MOTOR_W_ZLAC8015_H
@@ -27,7 +24,7 @@ namespace kai
 		virtual bool check(void) override;
 
 	private:
-//		bool setPower(bool bON);
+// bool setPower(bool bON);
 		bool setMode(void);
 		bool setSpeed(void);
 		bool setAccel(void);
@@ -43,6 +40,7 @@ namespace kai
 
 		void updateMove(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_ZLAC8015 *>(pInstance))->update();

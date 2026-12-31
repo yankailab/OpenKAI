@@ -1,9 +1,6 @@
-/*
- * DataObjects.cpp
- *
- *  Created on: Nov 22, 2016
- *      Author: yankai
- */
+// DataObjects.cpp
+// Created on: Nov 22, 2016
+// Author: yankai
 
 #include "DataObjects.h"
 

@@ -1,9 +1,6 @@
-/*
- * w_RTCMCast.cpp
- *
- *  Created on: Jun 3, 2020
- *      Author: yankai
- */
+// w_RTCMCast.cpp
+// Created on: Jun 3, 2020
+// Author: yankai
 
 #include "w_RTCMCast.h"
 
@@ -227,7 +224,9 @@ namespace kai
 		for (RTCM_MSG &m : m_vMsg)
 		{
 			RTCM_MSG *pM = &m;
-			pC->addMsg("msgID: " + i2str(pM->m_msgID) + ", nB=" + i2str(pM->m_nB) + ", nRecv=" + i2str(pM->m_nRecv) + ", tIntSec=" + f2str(pM->m_tIntSec, 2) + ", bTout=" + i2str(pM->m_tOutRecv.bTout(tNow)));
+			pC->addMsg("msgID: " + i2str(pM->m_msgID) + ", nB=" + i2str(pM->m_nB) +
+			           ", nRecv=" + i2str(pM->m_nRecv) + ", tIntSec=" + f2str(pM->m_tIntSec, 2) +
+			           ", bTout=" + i2str(pM->m_tOutRecv.bTout(tNow)));
 		}
 	}
 

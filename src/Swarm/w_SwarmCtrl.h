@@ -21,6 +21,7 @@ namespace kai
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_SwarmCtrl *>(pInstance))->update();

@@ -40,7 +40,6 @@ namespace kai
 		virtual void console(void *pConsole) override;
 		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
-
 		virtual AP_MODE getMode(void) override;
 		virtual AP_ARM getArm(void) override;
 
@@ -55,15 +54,12 @@ namespace kai
 		virtual uint8_t getTargetSysID(void);
 		virtual uint8_t getTargetComID(void);
 
-
-
 		// gimbal, payloads
 		virtual void setMount(AP_MOUNT &mount);
 
 		// status
 		int getGPSfixType(void);
 		int getGPShacc(void);
-
 
 	protected:
 		// update loop
@@ -72,6 +68,7 @@ namespace kai
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_APMavBase *>(pInstance))->update();
@@ -96,7 +93,6 @@ namespace kai
 
 		int32_t m_customMode = -1;
 		int32_t m_customModeFC = -1;
-
 
 		int8_t m_gpsFixType = -1;
 		int m_gpsHacc = INT32_MAX;

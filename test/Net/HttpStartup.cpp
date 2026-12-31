@@ -32,7 +32,10 @@ namespace
         {
             boost::system::error_code ec;
             socket.connect({net::ip::make_address("127.0.0.1"), port}, ec);
-            if (!ec) break;
+            if (!ec)
+            {
+                break;
+            }
             socket.close();
             assert(std::chrono::steady_clock::now() < deadline);
             std::this_thread::sleep_for(20ms);
@@ -46,7 +49,7 @@ namespace
         assert(response.result() == http::status::ok && response.body() == "retry test");
     }
 
-    template<class Module>
+    template <class Module>
     void retryTest(const char *name, const std::filesystem::path &root)
     {
         net::io_context io;
@@ -59,10 +62,10 @@ namespace
         JsonCfg cfg;
         cfg.setJson({
             {"map", {{"class", "d_PCLMap"}}},
-            {"vehicle", {{"class", "d_MavlinkStream"}}},
-            {"server", {{"class", name}, {"host", "127.0.0.1"}, {"port", port},
-                {"webRoot", root.string()}, {"modelsRoot", ""}, {"thread", {{"fps", 20}}},
-                {"d_PCLMapIn", "map"}, {"d_MavlinkStreamIn", "vehicle"}}}});
+                     {"vehicle", {{"class", "d_MavlinkStream"}}},
+                     {"server", {{"class", name}, {"host", "127.0.0.1"}, {"port", port},
+                       {"webRoot", root.string()}, {"modelsRoot", ""}, {"thread", {{"fps", 20}}},
+                       {"d_PCLMapIn", "map"}, {"d_MavlinkStreamIn", "vehicle"}}}});
         json &config = *cfg.getJson();
         InstanceMgr instances;
         assert(instances.addDataObject("map", &cfg, &config["map"]));
@@ -104,7 +107,7 @@ namespace
 int main()
 {
     const auto root = std::filesystem::temp_directory_path() /
-        ("openkai-http-startup-" + std::to_string(getpid()));
+                      ("openkai-http-startup-" + std::to_string(getpid()));
     std::filesystem::create_directories(root / "vendor");
     std::ofstream(root / "index.html") << "retry test";
     std::ofstream(root / "vendor/three.module.min.js") << "// test fixture";

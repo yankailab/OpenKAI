@@ -60,15 +60,19 @@ namespace kai
         for (int i = 0; i < m_vChessBoardSize.x(); i++)
         {
             for (int j = 0; j < m_vChessBoardSize.y(); j++)
+            {
                 vObj.push_back(cv::Point3f(j * m_squareSize, i * m_squareSize, 0));
+            }
         }
 
         vector<cv::String> vImgs;
         string path(pPath);
         cv::glob(path, vImgs);
 
-        Mat m, mGray;
-        vector<Point2f> vPcorner; // vector to store the pixel coordinates of detected checker board corners
+        Mat m;
+        Mat mGray;
+        // vector to store the pixel coordinates of detected checker board corners
+        vector<Point2f> vPcorner;
         bool bSuccess;
 
         for (size_t i = 0; i < vImgs.size(); i++)
@@ -78,9 +82,9 @@ namespace kai
 
             // If desired number of corners are found in the image then bSuccess = true
             bSuccess = cv::findChessboardCorners(mGray,
-                                                 cv::Size(m_vChessBoardSize.y(), m_vChessBoardSize.x()),
-                                                 vPcorner,
-                                                 cv::CALIB_CB_ADAPTIVE_THRESH | cv::CALIB_CB_FAST_CHECK | cv::CALIB_CB_NORMALIZE_IMAGE);
+                cv::Size(m_vChessBoardSize.y(), m_vChessBoardSize.x()), vPcorner,
+                cv::CALIB_CB_ADAPTIVE_THRESH | cv::CALIB_CB_FAST_CHECK |
+                    cv::CALIB_CB_NORMALIZE_IMAGE);
             if (bSuccess)
             {
                 TermCriteria criteria(TermCriteria::EPS | TermCriteria::MAX_ITER, 30, 0.001);
@@ -89,7 +93,8 @@ namespace kai
                 cornerSubPix(mGray, vPcorner, cv::Size(11, 11), cv::Size(-1, -1), criteria);
 
                 // Displaying the detected corner points on the checker board
-                drawChessboardCorners(m, cv::Size(m_vChessBoardSize.y(), m_vChessBoardSize.x()), vPcorner, bSuccess);
+                drawChessboardCorners(m, cv::Size(m_vChessBoardSize.y(), m_vChessBoardSize.x()),
+                                      vPcorner, bSuccess);
 
                 vvPobj.push_back(vObj);
                 vvPimg.push_back(vPcorner);
@@ -101,7 +106,8 @@ namespace kai
 
         IF_F(vvPobj.empty());
 
-        Mat mR, mT;
+        Mat mR;
+        Mat mT;
         calibrateCamera(vvPobj, vvPimg, cv::Size(mGray.rows, mGray.cols), m_mC, m_mD, mR, mT);
         m_mC.at<double>(0, 0) /= static_cast<double>(mGray.cols); // Fx
         m_mC.at<double>(1, 1) /= static_cast<double>(mGray.rows); // Fy

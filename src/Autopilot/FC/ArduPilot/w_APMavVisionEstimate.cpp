@@ -7,7 +7,8 @@ namespace kai
 
 	w_APMavVisionEstimate::w_APMavVisionEstimate()
 	{
-		m_mTsensor2aero = Eigen::Matrix4f{{0, 0, -1, 0},
+		m_mTsensor2aero = Eigen::Matrix4f{
+		    {0, 0, -1, 0},
 								   {1, 0, 0, 0},
 								   {0, -1, 0, 0},
 								   {0, 0, 0, 1}}; // default for T265
@@ -41,9 +42,9 @@ namespace kai
 		if (vT.size() == 16)
 		{
 			m_mTsensor2aero = Eigen::Matrix4f{{vT[0], vT[1], vT[2], vT[3]},
-									   {vT[4], vT[5], vT[6], vT[7]},
-									   {vT[8], vT[9], vT[10], vT[11]},
-									   {vT[12], vT[13], vT[14], vT[15]}};
+			                                  {vT[4], vT[5], vT[6], vT[7]},
+			                                  {vT[8], vT[9], vT[10], vT[11]},
+			                                  {vT[12], vT[13], vT[14], vT[15]}};
 			m_mTaero2sensor = m_mTsensor2aero.inverse();
 		}
 
@@ -139,7 +140,7 @@ namespace kai
 		m_bNaN = bNaN();
 		IF_F(m_bNaN);
 
-//		IF_F(m_pNav->bError());
+// IF_F(m_pNav->bError());
 
 		m_conf = m_pNav->confidence();
 		m_covPose = m_linearAccelCov * std::pow(10, 3 - int(m_conf));
@@ -147,10 +148,14 @@ namespace kai
 		updateResetCounter();
 
 		if (m_bPos)
+		{
 			sendPosEstimate();
+		}
 
 		if (m_bSpd)
+		{
 			sendSpeedEstimate();
+		}
 
 		return true;
 	}
@@ -248,13 +253,16 @@ namespace kai
 
 		w_Console *pC = static_cast<w_Console *>(pConsole);
 		string msg;
-		msg = "vPos = (" + f2str(m_dPos.x, 3) + ", " + f2str(m_dPos.y, 3) + ", " + f2str(m_dPos.z, 3) + ")";
+		msg = "vPos = (" + f2str(m_dPos.x, 3) + ", " + f2str(m_dPos.y, 3) + ", " +
+		      f2str(m_dPos.z, 3) + ")";
 		pC->addMsg(msg, 1);
 
-		msg = "vYPR = (" + f2str(m_dPos.roll, 3) + ", " + f2str(m_dPos.pitch, 3) + ", " + f2str(m_dPos.yaw, 3) + ")";
+		msg = "vYPR = (" + f2str(m_dPos.roll, 3) + ", " + f2str(m_dPos.pitch, 3) + ", " +
+		      f2str(m_dPos.yaw, 3) + ")";
 		pC->addMsg(msg, 1);
 
-		msg = "vSpd = (" + f2str(m_dSpd.x, 3) + ", " + f2str(m_dSpd.y, 3) + ", " + f2str(m_dSpd.z, 3) + ")";
+		msg = "vSpd = (" + f2str(m_dSpd.x, 3) + ", " + f2str(m_dSpd.y, 3) + ", " +
+		      f2str(m_dSpd.z, 3) + ")";
 		pC->addMsg(msg, 1);
 
 		msg = "iReset = " + i2str(m_iReset);

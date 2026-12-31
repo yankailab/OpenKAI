@@ -1,4 +1,5 @@
 #include <csignal>
+
 #include "../../src/Instance/InstanceMgr.h"
 #include "w_APRoverLiDAR.h"
 
@@ -39,11 +40,14 @@ int main(int argc, char *argv[])
 	w_APRoverLiDAR *pAPL = new w_APRoverLiDAR();
 
 	if (pMgr == nullptr)
+	{
 		goto exit;
+	}
 
 	if (pAPL == nullptr)
+	{
 		goto exit;
-
+	}
 
 	signal(SIGINT, signalHandler);
 #ifdef USE_GLOG
@@ -63,21 +67,30 @@ int main(int argc, char *argv[])
 		freopen("/dev/null", "w", stderr);
 	}
 
-
 	if (!pMgr->createAll())
+	{
 		goto exit;
+	}
 
 	if (!pMgr->addExternalModule(pAPL, "apRover"))
+	{
 		goto exit;
+	}
 
 	if (!pMgr->initAll())
+	{
 		goto exit;
+	}
 
 	if (!pMgr->linkAll())
+	{
 		goto exit;
+	}
 
 	if (!pMgr->startAll())
+	{
 		goto exit;
+	}
 
 	while (!stopRequested && !pMgr->bComplete())
 	{
@@ -87,7 +100,9 @@ int main(int argc, char *argv[])
 exit:
 	// Queue neutral drive and cutter-off while the MAVLink/IO workers are still alive.
 	if (pAPL)
+	{
 		pAPL->stop();
+	}
 	if (pMgr)
 	{
 		pMgr->stopAll();
@@ -95,7 +110,9 @@ exit:
 	}
 
 	if (stopRequested)
+	{
 		printf("\nSIGINT\n");
+	}
 
 	return 0;
 }

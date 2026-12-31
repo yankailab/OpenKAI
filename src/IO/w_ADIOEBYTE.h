@@ -1,9 +1,6 @@
-/*
- * w_ADIOEBYTE.h
- *
- *  Created on: Jan 7, 2024
- *      Author: yankai
- */
+// w_ADIOEBYTE.h
+// Created on: Jan 7, 2024
+// Author: yankai
 
 #ifndef OPENKAI_IO_W_ADIOEBYTE_H
 #define OPENKAI_IO_W_ADIOEBYTE_H
@@ -36,6 +33,7 @@ namespace kai
 		virtual void updateR(void) override;
 
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_ADIOEBYTE *>(pInstance))->update();

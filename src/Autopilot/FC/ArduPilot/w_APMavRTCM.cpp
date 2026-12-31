@@ -28,12 +28,14 @@ namespace kai
 
 	bool w_APMavRTCM::link(InstanceMgr *pM)
 	{
-		IF_F(!this->w_ProtocolBase::link(pM));	// RTCM input is byte packets; output is queued as MAVLink messages.
+		IF_F(!this->w_ProtocolBase::link(
+		    pM)); // RTCM input is byte packets; output is queued as MAVLink messages.
 		const json &j = *m_pJ;
 
 		string n = "";
 		jKv(j, "d_MavlinkStreamOut", n);
-		m_pMavStreamout = dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pMavStreamout =
+		    dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		NULL_F(m_pMavStreamout);
 		NULL_F(m_pBpStreamin);
 
@@ -100,7 +102,9 @@ namespace kai
 			mavlink_gps_rtcm_data_t message{};
 			message.flags = m_iSeq << 3;
 			if (bFragmented)
+			{
 				message.flags |= 1 | (iFrag << 1);
+			}
 			message.len = std::min<size_t>(kGPSDataFragments, pM->m_nB - iB);
 			memcpy(message.data, pM->m_pB + iB, message.len);
 			m_pMavStreamout->add<MavGpsRTCMData>(message);
@@ -109,7 +113,9 @@ namespace kai
 
 			// Payloads over 720 bytes use ordered, unfragmented chunks for the GPS byte stream.
 			if (!bFragmented)
+			{
 				m_iSeq = (m_iSeq + 1) & 0x1F;
+			}
 		}
 
 		if (bFragmented)
@@ -157,7 +163,7 @@ namespace kai
 			RTCM_MSG *pM = &m_vMsg[i];
 			IF_CONT(pM->m_msgID != msg.m_msgID);
 
-			//			IF_(*pM == msg); // TODO: some msg remains same all the time?
+			// IF_(*pM == msg); // TODO: some msg remains same all the time?
 
 			pM->updateTo(msg);
 			pM->m_nRecv++;

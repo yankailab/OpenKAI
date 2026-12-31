@@ -1,9 +1,6 @@
-/*
- * d_RGBFrame.h
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_RGBFrame.h
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_D_RGB_FRAME_H
 #define OPENKAI_DATA_OBJECT_D_RGB_FRAME_H

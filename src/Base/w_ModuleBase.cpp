@@ -1,9 +1,6 @@
-/*
- * w_ModuleBase.cpp
- *
- *  Created on: Feb 2, 2021
- *      Author: yankai
- */
+// w_ModuleBase.cpp
+// Created on: Feb 2, 2021
+// Author: yankai
 
 #include "w_ModuleBase.h"
 
@@ -42,7 +39,7 @@ namespace kai
 
     w_Thread *w_ModuleBase::createThread(json *pJ, const string &name)
     {
-        IF_N(name.empty() || !m_pJcfg || !m_pJ)
+        IF_N(name.empty() || !m_pJcfg || !m_pJ);
 
         if (!pJ)
         {

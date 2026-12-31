@@ -82,6 +82,7 @@ namespace kai
 
 	private:
 		void updateW(void);
+
 		static void *getUpdateW(void *pInstance)
 		{
 			(static_cast<w_ProtocolBase *>(pInstance))->updateW();
@@ -89,6 +90,7 @@ namespace kai
 		}
 
 		void updateR(void);
+
 		static void *getUpdateR(void *pInstance)
 		{
 			(static_cast<w_ProtocolBase *>(pInstance))->updateR();

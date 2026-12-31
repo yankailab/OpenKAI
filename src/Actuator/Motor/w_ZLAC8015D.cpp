@@ -1,7 +1,5 @@
-/*
- *  Created on: June 22, 2020
- *      Author: yankai
- */
+// Created on: June 22, 2020
+// Author: yankai
 #include "w_ZLAC8015D.h"
 
 namespace kai
@@ -88,7 +86,7 @@ namespace kai
 		IF_(!setMode());
 		IF_(!setAccel());
 		IF_(!setBrake());
-		//		IF_(!power(true));
+		// IF_(!power(true));
 	}
 
 	// bool w_ZLAC8015D::power(bool bON)
@@ -187,7 +185,7 @@ namespace kai
 		// TODO: to two channels
 		r = m_pMB->readRegisters(m_id, 0x20AB, 1, pB);
 		IF_F(r != 1);
-		//	int p = OPENKAI_MAKE32(pB[0], pB[1]);
+		// int p = OPENKAI_MAKE32(pB[0], pB[1]);
 		p = pB[0];
 		m_p.set(p);
 

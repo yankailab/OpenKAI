@@ -1,9 +1,6 @@
-/*
- * w_NavBase.cpp
- *
- *  Created on: May 29, 2018
- *      Author: yankai
- */
+// w_NavBase.cpp
+// Created on: May 29, 2018
+// Author: yankai
 
 #include "w_NavBase.h"
 
@@ -34,7 +31,8 @@ namespace kai
 
 		string tfName;
 		jKv(*m_pJ, "w_TransformRigid", tfName);
-		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf =
+		    dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
 
 		return true;

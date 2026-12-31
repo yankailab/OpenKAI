@@ -1,9 +1,6 @@
-/*
- * d_SharedMemoryFrame.cpp
- *
- *  Created on: Sept 20, 2022
- *      Author: yankai
- */
+// d_SharedMemoryFrame.cpp
+// Created on: Sept 20, 2022
+// Author: yankai
 
 #include "d_SharedMemoryFrame.h"
 
@@ -79,14 +76,14 @@ namespace kai
 
 		if (!m_bWriter)
 		{
-			//			shm_unlink(m_shmName.c_str());
+			// shm_unlink(m_shmName.c_str());
 		}
 	}
 
 	void d_SharedMemoryFrame::set(uint8_t *pB, int nB, uint64_t tStamp)
 	{
 		NULL_(pB);
-		
+
 		// TODO
 
 		updateTstamp(tStamp);

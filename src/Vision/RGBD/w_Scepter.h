@@ -1,14 +1,12 @@
-/*
- * w_Scepter.h
- *
- *  Created on: Feb 13, 2023
- *      Author: yankai
- */
+// w_Scepter.h
+// Created on: Feb 13, 2023
+// Author: yankai
 
 #ifndef OPENKAI_VISION_RGBD_W_SCEPTER_H
 #define OPENKAI_VISION_RGBD_W_SCEPTER_H
 
 #include "w_RGBDBase.h"
+
 #include <Scepter_api.h>
 #include <Scepter_Morph_api.h>
 #include <map>
@@ -144,6 +142,7 @@ namespace kai
 	private:
 		std::unique_lock<std::recursive_mutex> lockScForWork(void);
 		void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_Scepter *>(pInstance))->update();
@@ -153,6 +152,7 @@ namespace kai
 		void updatePCL(void);
 		void clearScFrames(void); // caller holds m_mutexScFrame
 		void updateTPP(void);
+
 		static void *getTPP(void *pInstance)
 		{
 			(static_cast<w_Scepter *>(pInstance))->updateTPP();
@@ -166,7 +166,8 @@ namespace kai
 		std::recursive_mutex m_mutexScFrame;
 		bool m_bScInitialized = false;
 		int m_pclStride = 1; // Sample every Nth depth pixel in both axes; 1 keeps all points.
-		int m_pclColorMaxAgeMs = 1000; // Bounded reuse of aligned color; 0 requires the same capture.
+		// Bounded reuse of aligned color; 0 requires the same capture.
+		int m_pclColorMaxAgeMs = 1000;
 		uint32_t m_nDevice = 0;
 		ScDeviceInfo *m_pScDevListInfo = nullptr;
 		ScDeviceHandle m_scDevHandle = 0;
@@ -194,7 +195,6 @@ namespace kai
 		Mat m_colorPCL;
 		uint64_t m_tColorPCL = 0;
 		uint64_t m_tColorDevice = 0;
-
 	};
 
 }

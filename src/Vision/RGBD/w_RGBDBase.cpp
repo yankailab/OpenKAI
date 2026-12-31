@@ -1,9 +1,6 @@
-/*
- * w_RGBDBase.cpp
- *
- *  Created on: Jan 2, 2024
- *      Author: yankai
- */
+// w_RGBDBase.cpp
+// Created on: Jan 2, 2024
+// Author: yankai
 
 #include "w_RGBDBase.h"
 
@@ -83,17 +80,20 @@ namespace kai
 
 		n = "";
 		jKv(j, "d_RGBDFrameOut", n);
-		m_pRGBDout = dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pRGBDout =
+		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pRGBDout, "d_RGBDFrameOut not found: " + n);
 
 		n = "";
 		jKv(j, "d_RGBDFrameAlignedToRGBOut", n);
-		m_pRGBDtRGBout = dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pRGBDtRGBout =
+		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pRGBDtRGBout, "d_RGBDFrameAlignedToRGBOut not found: " + n);
 
 		n = "";
 		jKv(j, "d_RGBDFrameAlignedToDepthOut", n);
-		m_pRGBDtDout = dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pRGBDtDout =
+		    dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pRGBDtDout, "d_RGBDFrameAlignedToDepthOut not found: " + n);
 
 		n = "";
@@ -113,7 +113,8 @@ namespace kai
 
 		n = "";
 		jKv(j, "d_IMUStreamOut", n);
-		m_pIMUout = dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pIMUout =
+		    dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pIMUout, "d_IMUStreamOut not found: " + n);
 
 		return true;
@@ -131,18 +132,26 @@ namespace kai
 		const Isometry3f pose = m_pTf->getPoseCombinedf();
 		float matrix[3][4];
 		for (unsigned row = 0; row < 3; ++row)
+		{
 			for (unsigned col = 0; col < 4; ++col)
+			{
 				matrix[row][col] = pose(row, col);
+			}
+		}
 		// Dense frames must reach consumers before their freshness deadline.
 		// Avoid constructing an Eigen transform expression for every pixel,
 		// which is expensive in unoptimized camera/debug builds.
 		for (GEOMETRY_POINT &point : points)
 		{
 			float *position = point.m_vP.data();
-			const float x = position[0], y = position[1], z = position[2];
+			const float x = position[0];
+			const float y = position[1];
+			const float z = position[2];
 			for (unsigned row = 0; row < 3; ++row)
+			{
 				position[row] = matrix[row][0] * x + matrix[row][1] * y +
 					matrix[row][2] * z + matrix[row][3];
+			}
 		}
 	}
 
@@ -167,8 +176,7 @@ namespace kai
 		this->w_RGBBase::console(pConsole);
 
 		NULL_(m_pTpp);
-        m_pTpp->console(pConsole);
+		m_pTpp->console(pConsole);
 	}
-
 
 }

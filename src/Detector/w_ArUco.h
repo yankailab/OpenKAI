@@ -1,9 +1,6 @@
-/*
- * w_ArUco.h
- *
- *  Created on: June 15, 2018
- *      Author: yankai
- */
+// w_ArUco.h
+// Created on: June 15, 2018
+// Author: yankai
 
 #ifndef OPENKAI_DETECTOR_W_AR_UCO_H
 #define OPENKAI_DETECTOR_W_AR_UCO_H
@@ -28,6 +25,7 @@ namespace kai
 	private:
 		void detect(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_ArUco *>(pInstance))->update();
@@ -39,7 +37,6 @@ namespace kai
 		cv::aruco::ArucoDetector m_detector;
 		uint8_t m_dict = aruco::DICT_4X4_50; // aruco::DICT_APRILTAG_16h5;
 		float m_realSize = 0.05;
-
 	};
 
 }

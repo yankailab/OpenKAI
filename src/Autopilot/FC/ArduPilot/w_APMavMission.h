@@ -88,6 +88,7 @@ namespace kai
 		void clearMavlinkCallbacks(void);
 		void updateMission(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_APMavMission *>(pInstance))->update();

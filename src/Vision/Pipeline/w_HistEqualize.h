@@ -1,9 +1,6 @@
-/*
- * w_HistEqualize.h
- *
- *  Created on: March 12, 2019
- *      Author: yankai
- */
+// w_HistEqualize.h
+// Created on: March 12, 2019
+// Author: yankai
 
 #ifndef OPENKAI_VISION_PIPELINE_W_HIST_EQUALIZE_H
 #define OPENKAI_VISION_PIPELINE_W_HIST_EQUALIZE_H
@@ -27,6 +24,7 @@ namespace kai
 	private:
 		void filter(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_HistEqualize *>(pInstance))->update();

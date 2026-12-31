@@ -1,9 +1,6 @@
-/*
- * w_TrackerBase.cpp
- *
- *  Created on: Aug 28, 2018
- *      Author: yankai
- */
+// w_TrackerBase.cpp
+// Created on: Aug 28, 2018
+// Author: yankai
 
 #include "w_TrackerBase.h"
 #include "../UI/w_Console.h"
@@ -55,7 +52,8 @@ namespace kai
 
 		n = "";
 		jKv(j, "d_BBoxStreamOut", n);
-		m_pBBout = dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBBout =
+		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(m_pBBout == nullptr, "d_BBoxStreamOut not found: " + n);
 
 		return true;
@@ -121,12 +119,17 @@ namespace kai
 		w_Console *pC = static_cast<w_Console *>(pConsole);
 		string msg = "Stop";
 		if (m_trackState == track_init)
+		{
 			msg = "Init";
+		}
 		else if (m_trackState == track_update)
+		{
 			msg = "Update";
+		}
 
 		pC->addMsg(msg, 1);
-		pC->addMsg("Tracking pos = (" + f2str(((m_bb.x() + m_bb.z()) / 2)) + ", " + f2str(((m_bb.y() + m_bb.w()) / 2)) + ")");
+		pC->addMsg("Tracking pos = (" + f2str(((m_bb.x() + m_bb.z()) / 2)) + ", " +
+		           f2str(((m_bb.y() + m_bb.w()) / 2)) + ")");
 	}
 
 	void w_TrackerBase::draw(void *pMat)

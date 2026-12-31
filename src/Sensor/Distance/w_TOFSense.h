@@ -1,9 +1,6 @@
-/*
- * w_TOFSense.h
- *
- *  Created on: July 15, 2020
- *      Author: yankai
- */
+// w_TOFSense.h
+// Created on: July 15, 2020
+// Author: yankai
 
 #ifndef OPENKAI_SENSOR_DISTANCE_W_TOF_SENSE_H
 #define OPENKAI_SENSOR_DISTANCE_W_TOF_SENSE_H
@@ -33,7 +30,9 @@ namespace kai
 			reset();
 
 			if (nB <= 0)
+			{
 				nB = 256;
+			}
 			m_pB = new uint8_t[nB];
 		}
 
@@ -77,6 +76,7 @@ namespace kai
 		bool readCMD(void);
 		void handleCMD(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_TOFSense *>(pInstance))->update();

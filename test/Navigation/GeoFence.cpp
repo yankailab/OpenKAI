@@ -1,4 +1,5 @@
 #include "../../src/Navigation/w_GeoFence.h"
+
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -30,7 +31,10 @@ namespace
 	class w_Fence : public w_GeoFence
 	{
 	public:
-		void prediction(float distance) { m_estD = distance; }
+		void prediction(float distance)
+		{
+			m_estD = distance;
+		}
 	};
 
 	void near(float actual, float expected)
@@ -50,7 +54,8 @@ namespace
 			fence.setPolygon(square);
 			fence.setPosHdg(geo(9, 0), 45);
 			auto status = fence.getStatus();
-			assert(status.m_bValid && !status.m_bCurrentBreach && status.m_bPredictedBreach && status.m_bTurnRequired);
+			assert(status.m_bValid && !status.m_bCurrentBreach && status.m_bPredictedBreach &&
+			       status.m_bTurnRequired);
 			assert(fence.bBreach());
 			near(status.m_attackDeg, -45);
 			near(status.m_reflectedHdgDeg, 315);
@@ -113,7 +118,8 @@ namespace
 		fence.prediction(4);
 		fence.setPosHdg(geo(1, 4), 90);
 		const auto status = fence.getStatus();
-		assert(status.m_bValid && !status.m_bCurrentBreach && status.m_bPredictedBreach && status.m_bTurnRequired);
+		assert(status.m_bValid && !status.m_bCurrentBreach && status.m_bPredictedBreach &&
+		       status.m_bTurnRequired);
 		near(status.m_reflectedHdgDeg, 270);
 	}
 
@@ -125,9 +131,9 @@ namespace
 		fence.setPosHdg(geo(10, 0), 90);
 		assert(fence.getStatus().m_bTurnRequired);
 		const vector<vector<vector<double>>> invalid = {
-			{}, {{0, 0}, {1}, {2, 2}}, {{0, 0}, {0, 0}, {0, 0}},
-			{{0, 0}, {0, 1}, {0, 2}}, {{0, 0}, {0, 1}, {100, 1}},
-			{{0, 0}, {0, 1}, {std::numeric_limits<double>::quiet_NaN(), 1}}
+		    {}, {{0, 0}, {1}, {2, 2}}, {{0, 0}, {0, 0}, {0, 0}},
+		    {{0, 0}, {0, 1}, {0, 2}}, {{0, 0}, {0, 1}, {100, 1}},
+		    {{0, 0}, {0, 1}, {std::numeric_limits<double>::quiet_NaN(), 1}}
 		};
 		for (const auto &points : invalid)
 		{
@@ -151,21 +157,31 @@ namespace
 		w_Fence fence;
 		const auto square = polygon({{-10, -10}, {10, -10}, {10, 10}, {-10, 10}});
 		fence.setPolygon(square);
-		std::thread positions([&]() {
-			for (unsigned i = 0; i < 1000; ++i)
-				fence.setPosHdg(geo(9.5, 0), i % 360);
-		});
-		std::thread polygons([&]() {
-			for (unsigned i = 0; i < 1000; ++i)
-				fence.setPolygon(i % 2 ? square : vector<vector<double>>());
-		});
+		std::thread positions(
+		    [&]()
+		    {
+			    for (unsigned i = 0; i < 1000; ++i)
+			    {
+				    fence.setPosHdg(geo(9.5, 0), i % 360);
+			    }
+		    });
+		std::thread polygons(
+		    [&]()
+		    {
+			    for (unsigned i = 0; i < 1000; ++i)
+			    {
+				    fence.setPolygon(i % 2 ? square : vector<vector<double>>());
+			    }
+		    });
 		for (unsigned i = 0; i < 1000; ++i)
 		{
 			const auto status = fence.getStatus();
 			assert(std::isfinite(status.m_reflectedHdgDeg) && std::isfinite(status.m_turnDeg));
 			assert(!status.m_bTurnRequired || status.m_bValid);
 			if (!status.m_bValid)
+			{
 				assert(!status.m_bCurrentBreach && !status.m_bPredictedBreach);
+			}
 		}
 		positions.join();
 		polygons.join();

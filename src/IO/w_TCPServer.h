@@ -1,9 +1,6 @@
-/*
- * w_TCPServer.h
- *
- *  Created on: August 8, 2016
- *      Author: yankai
- */
+// w_TCPServer.h
+// Created on: August 8, 2016
+// Author: yankai
 
 #ifndef OPENKAI_IO_W_TCP_SERVER_H
 #define OPENKAI_IO_W_TCP_SERVER_H
@@ -34,6 +31,7 @@ namespace kai
 		void cleanupClient(void);
 		bool handler(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_TCPServer *>(pInstance))->update();

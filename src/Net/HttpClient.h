@@ -35,12 +35,12 @@ namespace kai
 	};
 
 	// struct http_request_post {
-	//	struct evhttp_uri *uri;
-	//	struct event_base *base;
-	//	struct evhttp_connection *cn;
-	//	struct evhttp_request *req;
-	//	char *content_type;
-	//	char *post_data;
+	// struct evhttp_uri *uri;
+	// struct event_base *base;
+	// struct evhttp_connection *cn;
+	// struct evhttp_request *req;
+	// char *m_contentType;
+	// char *m_postData;
 	// };
 
 	class HttpClient

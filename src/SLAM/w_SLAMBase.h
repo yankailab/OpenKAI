@@ -1,9 +1,6 @@
-/*
- * w_SLAMBase.h
- *
- *  Created on: Nov 12, 2024
- *      Author: yankai
- */
+// w_SLAMBase.h
+// Created on: Nov 12, 2024
+// Author: yankai
 
 #ifndef OPENKAI_SLAM_W_SLAM_BASE_H
 #define OPENKAI_SLAM_W_SLAM_BASE_H
@@ -12,6 +9,7 @@
 #include "../DataObject/d_IMUStream.h"
 #include "../DataObject/d_PCLFrame.h"
 #include "../Protocol/w_JSONBase.h"
+
 #include <atomic>
 
 namespace kai
@@ -75,6 +73,7 @@ namespace kai
 	private:
 		void stopTrackingLocked(void);
 		void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			static_cast<w_SLAMBase *>(pInstance)->update();

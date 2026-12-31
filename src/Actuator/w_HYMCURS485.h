@@ -1,9 +1,6 @@
-/*
- * w_HYMCURS485.h
- *
- *  Created on: June 22, 2020
- *      Author: yankai
- */
+// w_HYMCURS485.h
+// Created on: June 22, 2020
+// Author: yankai
 
 #ifndef OPENKAI_ACTUATOR_W_HYMCURS485_H
 #define OPENKAI_ACTUATOR_W_HYMCURS485_H
@@ -69,6 +66,7 @@ namespace kai
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_HYMCURS485 *>(pInstance))->update();

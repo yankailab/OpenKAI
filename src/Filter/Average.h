@@ -1,9 +1,6 @@
-/*
- * Average.h
- *
- *  Created on: Nov 18, 2015
- *      Author: yankai
- */
+// Average.h
+// Created on: Nov 18, 2015
+// Author: yankai
 
 #ifndef OPENKAI_FILTER_AVERAGE_H
 #define OPENKAI_FILTER_AVERAGE_H
@@ -21,14 +18,17 @@ namespace kai
 		{
 			FilterBase<T>::m_nW = 2;
 		}
+
 		virtual ~Average()
 		{
 		}
 
 		bool init(int nW)
 		{
-			if(nW < 1)
+			if (nW < 1)
+			{
 				nW = 1;
+			}
 
 			FilterBase<T>::m_nW = nW;
 			FilterBase<T>::reset();
@@ -38,13 +38,17 @@ namespace kai
 		T update(T v)
 		{
 			if (FilterBase<T>::m_nW == 1)
+			{
 				return FilterBase<T>::update(v);
+			}
 
 			FilterBase<T>::add(v);
 
 			T tot = 0.0;
 			for (const auto &value : FilterBase<T>::m_vV)
+			{
 				tot += value;
+			}
 
 			FilterBase<T>::m_v = tot / static_cast<T>(FilterBase<T>::m_vV.size());
 			return FilterBase<T>::m_v;

@@ -1,9 +1,6 @@
-/*
- * _Gstreamer.h
- *
- *  Created on: Dec 21, 2017
- *      Author: yankai
- */
+// _Gstreamer.h
+// Created on: Dec 21, 2017
+// Author: yankai
 
 #ifndef OPENKAI_VISION_W_G_STREAMER_H
 #define OPENKAI_VISION_W_G_STREAMER_H
@@ -27,6 +24,7 @@ namespace kai
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_GStreamer *>(pInstance))->update();

@@ -1,9 +1,6 @@
-/*
- * w_SATBase.cpp
- *
- *  Created on: Jul 11, 2025
- *      Author: yankai
- */
+// w_SATBase.cpp
+// Created on: Jul 11, 2025
+// Author: yankai
 
 #include "w_SATBase.h"
 
@@ -120,7 +117,9 @@ namespace kai
 			while (vL[iL] != "0")
 			{
 				int literal = atoi(vL[iL++].c_str());
-				IF_Le_F((literal == 0) || (abs(literal) > nV), "Invalid Literal idx in line: " + i2str(i) + ", Literal: " + i2str(literal));
+				IF_Le_F((literal == 0) || (abs(literal) > nV),
+				        "Invalid Literal idx in line: " + i2str(i) +
+				            ", Literal: " + i2str(literal));
 				c.addLiteral(literal);
 			}
 			IF_CONT(iL <= 0);
@@ -148,7 +147,9 @@ namespace kai
 				nT += (literal < 0) ? 1 - v : v;
 
 				if (nT > 0)
+				{
 					break;
+				}
 			}
 
 			if (nT <= 0)
@@ -180,7 +181,7 @@ namespace kai
 
 	BOOLEAN_VAR *w_SATBase::getVar(int i)
 	{
-		IF_N(i < 1);	// var idx starts from 1
+		IF_N(i < 1); // var idx starts from 1
 		IF_N(m_vV.size() <= static_cast<size_t>(i));
 
 		return &m_vV[i];

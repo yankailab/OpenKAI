@@ -1,9 +1,6 @@
-/*
- * PIDctrl.h
- *
- *  Created on: May 18, 2018
- *      Author: yankai
- */
+// PIDctrl.h
+// Created on: May 18, 2018
+// Author: yankai
 
 #ifndef OPENKAI_CONTROL_PID_H
 #define OPENKAI_CONTROL_PID_H

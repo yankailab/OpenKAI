@@ -1,9 +1,6 @@
-/*
- * w_ZDMotor.h
- *
- *  Created on: Sept 21, 2022
- *      Author: yankai
- */
+// w_ZDMotor.h
+// Created on: Sept 21, 2022
+// Author: yankai
 
 #ifndef OPENKAI_ACTUATOR_MOTOR_W_ZD_MOTOR_H
 #define OPENKAI_ACTUATOR_MOTOR_W_ZD_MOTOR_H
@@ -44,6 +41,7 @@ namespace kai
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_ZDMotor *>(pInstance))->update();

@@ -1,9 +1,6 @@
-/*
- * ImGuiBackend.h
- *
- *  Created on: Jun 4, 2026
- *      Author: Codex
- */
+// ImGuiBackend.h
+// Created on: Jun 4, 2026
+// Author: Codex
 
 #ifndef OPENKAI_UI_VIEWER_IM_GUI_IM_GUI_BACKEND_H
 #define OPENKAI_UI_VIEWER_IM_GUI_IM_GUI_BACKEND_H
@@ -15,7 +12,9 @@ namespace kai
 	class ImGuiBackend
 	{
 	public:
-		virtual ~ImGuiBackend() {}
+		virtual ~ImGuiBackend()
+		{
+		}
 
 		virtual bool init(const std::string &title, int w, int h, bool bFullScreen) = 0;
 		virtual void shutdown(void) = 0;

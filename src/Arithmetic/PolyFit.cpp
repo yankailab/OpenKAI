@@ -1,9 +1,6 @@
-/*
- * PolyFit.cpp
- *
- *  Created on: Sept 12, 2018
- *      Author: yankai
- */
+// PolyFit.cpp
+// Created on: Sept 12, 2018
+// Author: yankai
 
 #include "PolyFit.h"
 
@@ -55,7 +52,8 @@ namespace kai
 	void PolyFit::fit(void)
 	{
 		double chisq;
-		int i, j;
+		int i;
+		int j;
 
 		for (i = 0; i < m_n; i++)
 		{

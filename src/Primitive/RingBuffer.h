@@ -38,7 +38,9 @@ namespace kai
 
             m_iT = 0;
             for (int i = 0; i < m_nT; i++)
+            {
                 m_pT[i].clear();
+            }
         }
 
         void add(const T &p)
@@ -53,7 +55,9 @@ namespace kai
         void iInc(void)
         {
             if (++m_iT >= m_nT)
+            {
                 m_iT = 0;
+            }
         }
 
         int iLastT(void)
@@ -70,7 +74,9 @@ namespace kai
         int iDec(int i)
         {
             if (--i < 0)
+            {
                 i = m_nT - 1;
+            }
 
             return i;
         }

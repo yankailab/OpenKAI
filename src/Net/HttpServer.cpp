@@ -1,4 +1,5 @@
 #include "HttpServer.h"
+
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/beast/core.hpp>
 #include <boost/beast/http.hpp>
@@ -18,18 +19,54 @@ namespace kai
 	static std::string mimeType(const fs::path &p)
 	{
 		const auto ext = p.extension().string();
-		if (ext == ".html") return "text/html; charset=utf-8";
-		if (ext == ".js" || ext == ".mjs") return "text/javascript; charset=utf-8";
-		if (ext == ".css") return "text/css; charset=utf-8";
-		if (ext == ".json") return "application/json";
-		if (ext == ".svg") return "image/svg+xml";
-		if (ext == ".png") return "image/png";
-		if (ext == ".jpg" || ext == ".jpeg") return "image/jpeg";
-		if (ext == ".webp") return "image/webp";
-		if (ext == ".glb") return "model/gltf-binary";
-		if (ext == ".gltf") return "model/gltf+json";
-		if (ext == ".wasm") return "application/wasm";
-		if (ext == ".ico") return "image/x-icon";
+		if (ext == ".html")
+		{
+			return "text/html; charset=utf-8";
+		}
+		if (ext == ".js" || ext == ".mjs")
+		{
+			return "text/javascript; charset=utf-8";
+		}
+		if (ext == ".css")
+		{
+			return "text/css; charset=utf-8";
+		}
+		if (ext == ".json")
+		{
+			return "application/json";
+		}
+		if (ext == ".svg")
+		{
+			return "image/svg+xml";
+		}
+		if (ext == ".png")
+		{
+			return "image/png";
+		}
+		if (ext == ".jpg" || ext == ".jpeg")
+		{
+			return "image/jpeg";
+		}
+		if (ext == ".webp")
+		{
+			return "image/webp";
+		}
+		if (ext == ".glb")
+		{
+			return "model/gltf-binary";
+		}
+		if (ext == ".gltf")
+		{
+			return "model/gltf+json";
+		}
+		if (ext == ".wasm")
+		{
+			return "application/wasm";
+		}
+		if (ext == ".ico")
+		{
+			return "image/x-icon";
+		}
 		return "application/octet-stream";
 	}
 
@@ -41,7 +78,8 @@ namespace kai
 		fs::path m_root;
 		std::vector<std::pair<std::string, fs::path>> m_mounts;
 		Upgrade m_upgrade;
-		size_t m_active = 0, m_limit = 32;
+		size_t m_active = 0;
+		size_t m_limit = 32;
 		uint16_t m_boundPort = 0;
 		bool m_started = false;
 
@@ -58,16 +96,27 @@ namespace kai
 				m_parser.header_limit(8192);
 				m_parser.body_limit(0);
 			}
-			~Session() { --m_server.m_active; }
+
+			~Session()
+			{
+				--m_server.m_active;
+			}
+
 			void run()
 			{
 				m_stream.expires_after(std::chrono::seconds(10));
 				http::async_read(m_stream, m_buffer, m_parser,
-					[self = shared_from_this()](beast::error_code ec, size_t) {
-						if (!ec) self->respond();
-					});
+				                 [self = shared_from_this()](beast::error_code ec, size_t)
+				                 {
+					                 if (!ec)
+					                 {
+						                 self->respond();
+					                 }
+				                 });
 			}
-			template<class Body> void send(http::response<Body> response)
+
+			template <class Body>
+			void send(http::response<Body> response)
 			{
 				response.set(http::field::server, "OpenKAI");
 				response.set("X-Content-Type-Options", "nosniff");
@@ -76,11 +125,14 @@ namespace kai
 				auto message = std::make_shared<http::response<Body>>(std::move(response));
 				m_stream.expires_after(std::chrono::seconds(15));
 				http::async_write(m_stream, *message,
-					[self = shared_from_this(), message](beast::error_code, size_t) {
-						beast::error_code ignored;
-						self->m_stream.socket().shutdown(Tcp::socket::shutdown_send, ignored);
-					});
+				                  [self = shared_from_this(), message](beast::error_code, size_t)
+				                  {
+					                  beast::error_code ignored;
+					                  self->m_stream.socket().shutdown(
+					                      Tcp::socket::shutdown_send, ignored);
+				                  });
 			}
+
 			void fail(http::status status)
 			{
 				http::response<http::string_body> r{status, 11};
@@ -89,6 +141,7 @@ namespace kai
 				r.prepare_payload();
 				send(std::move(r));
 			}
+
 			void respond()
 			{
 				auto req = m_parser.release();
@@ -99,7 +152,9 @@ namespace kai
 					return;
 				}
 				if (req.method() != http::verb::get && req.method() != http::verb::head)
+				{
 					return fail(http::status::method_not_allowed);
+				}
 				std::string target(req.target());
 				target = target.substr(0, target.find('?'));
 				// Decode before checking containment, including encoded traversal/separators.
@@ -109,44 +164,83 @@ namespace kai
 					unsigned char c = target[i];
 					if (c == '%')
 					{
-						auto hex = [](char h) -> int {
-							if (h >= '0' && h <= '9') return h - '0';
-							if (h >= 'a' && h <= 'f') return h - 'a' + 10;
-							if (h >= 'A' && h <= 'F') return h - 'A' + 10;
+						auto hex = [](char h) -> int
+						{
+							if (h >= '0' && h <= '9')
+							{
+								return h - '0';
+							}
+							if (h >= 'a' && h <= 'f')
+							{
+								return h - 'a' + 10;
+							}
+							if (h >= 'A' && h <= 'F')
+							{
+								return h - 'A' + 10;
+							}
 							return -1;
 						};
-						if (i + 2 >= target.size() || hex(target[i+1]) < 0 || hex(target[i+2]) < 0)
+						if (i + 2 >= target.size() || hex(target[i + 1]) < 0 ||
+						    hex(target[i + 2]) < 0)
+						{
 							return fail(http::status::bad_request);
-						c = hex(target[i+1]) * 16 + hex(target[i+2]);
+						}
+						c = hex(target[i + 1]) * 16 + hex(target[i + 2]);
 						i += 2;
 					}
-					if (c < 32 || c == 127 || c == '\\' || c == ':') return fail(http::status::bad_request);
+					if (c < 32 || c == 127 || c == '\\' || c == ':')
+					{
+						return fail(http::status::bad_request);
+					}
 					decoded += char(c);
 				}
-				if (decoded.empty() || decoded.front() != '/') return fail(http::status::bad_request);
-				if (decoded == "/") decoded = "/index.html";
+				if (decoded.empty() || decoded.front() != '/')
+				{
+					return fail(http::status::bad_request);
+				}
+				if (decoded == "/")
+				{
+					decoded = "/index.html";
+				}
 				const fs::path *root = &m_server.m_root;
 				std::string relative = decoded.substr(1);
 				for (const auto &mount : m_server.m_mounts)
 				{
-					if (decoded == mount.first || decoded.compare(0, mount.first.size() + 1, mount.first + "/") == 0)
+					if (decoded == mount.first ||
+					    decoded.compare(0, mount.first.size() + 1, mount.first + "/") == 0)
 					{
 						root = &mount.second;
-						relative = decoded.size() == mount.first.size() ? "" : decoded.substr(mount.first.size() + 1);
+						relative = decoded.size() == mount.first.size()
+						               ? ""
+						               : decoded.substr(mount.first.size() + 1);
 						break;
 					}
 				}
 				std::error_code ec;
 				const auto path = fs::canonical(*root / relative, ec);
-				if (ec) return fail(http::status::not_found);
+				if (ec)
+				{
+					return fail(http::status::not_found);
+				}
 				auto p = path.begin();
 				for (auto r = root->begin(); r != root->end(); ++r, ++p)
-					if (p == path.end() || *p != *r) return fail(http::status::forbidden);
-				if (!fs::is_regular_file(path, ec) || ec) return fail(http::status::not_found);
+				{
+					if (p == path.end() || *p != *r)
+					{
+						return fail(http::status::forbidden);
+					}
+				}
+				if (!fs::is_regular_file(path, ec) || ec)
+				{
+					return fail(http::status::not_found);
+				}
 				beast::error_code fileError;
 				http::file_body::value_type body;
 				body.open(path.string().c_str(), beast::file_mode::scan, fileError);
-				if (fileError) return fail(http::status::not_found);
+				if (fileError)
+				{
+					return fail(http::status::not_found);
+				}
 				if (req.method() == http::verb::head)
 				{
 					http::response<http::empty_body> r{http::status::ok, 11};
@@ -164,50 +258,97 @@ namespace kai
 
 		void accept()
 		{
-			m_acceptor.async_accept([this](beast::error_code ec, Tcp::socket socket) {
-				if (!ec && m_active < m_limit)
-				{
-					beast::error_code ignored;
-					socket.set_option(Tcp::no_delay(true), ignored);
-					std::make_shared<Session>(*this, std::move(socket))->run();
-				}
-				if (ec != net::error::operation_aborted && m_acceptor.is_open()) accept();
-			});
+			m_acceptor.async_accept(
+			    [this](beast::error_code ec, Tcp::socket socket)
+			    {
+				    if (!ec && m_active < m_limit)
+				    {
+					    beast::error_code ignored;
+					    socket.set_option(Tcp::no_delay(true), ignored);
+					    std::make_shared<Session>(*this, std::move(socket))->run();
+				    }
+				    if (ec != net::error::operation_aborted && m_acceptor.is_open())
+				    {
+					    accept();
+				    }
+			    });
 		}
 	};
 
-	HttpServer::HttpServer() : m_impl(new Impl) {}
-	HttpServer::~HttpServer() { stop(); }
-	net::io_context &HttpServer::context() { return m_impl->m_io; }
-	uint16_t HttpServer::port() const { return m_impl->m_boundPort; }
+	HttpServer::HttpServer() : m_impl(new Impl)
+	{
+	}
+
+	HttpServer::~HttpServer()
+	{
+		stop();
+	}
+
+	net::io_context &HttpServer::context()
+	{
+		return m_impl->m_io;
+	}
+
+	uint16_t HttpServer::port() const
+	{
+		return m_impl->m_boundPort;
+	}
+
 	bool HttpServer::start(const std::string &host, uint16_t port, const std::string &root,
-		Upgrade upgrade, std::string *error, size_t maxConnections, const Mounts &mounts)
+	    Upgrade upgrade, std::string *error, size_t maxConnections, const Mounts &mounts)
 	{
 		try
 		{
-			if (m_impl->m_started) throw std::runtime_error("HttpServer already started; create a new instance to restart");
+			if (m_impl->m_started)
+			{
+				throw std::runtime_error(
+				    "HttpServer already started; create a new instance to restart");
+			}
 			m_impl->m_root = fs::canonical(root);
-			if (!fs::is_directory(m_impl->m_root)) throw std::runtime_error("Invalid HTTP root");
+			if (!fs::is_directory(m_impl->m_root))
+			{
+				throw std::runtime_error("Invalid HTTP root");
+			}
 			m_impl->m_mounts.clear();
 			for (const auto &mount : mounts)
 			{
 				const auto &prefix = mount.first;
 				if (prefix.size() < 2 || prefix.front() != '/' || prefix.back() == '/' ||
-					prefix.find_first_of("%?#\\:") != std::string::npos || prefix.find("//") != std::string::npos)
+				    prefix.find_first_of("%?#\\:") != std::string::npos ||
+				    prefix.find("//") != std::string::npos)
+				{
 					throw std::runtime_error("Invalid HTTP mount prefix: " + prefix);
+				}
 				for (const auto &component : fs::path(prefix))
-					if (component == "." || component == "..") throw std::runtime_error("Invalid HTTP mount prefix: " + prefix);
+				{
+					if (component == "." || component == "..")
+					{
+						throw std::runtime_error("Invalid HTTP mount prefix: " + prefix);
+					}
+				}
 				for (const auto &existing : m_impl->m_mounts)
-					if (existing.first == prefix) throw std::runtime_error("Duplicate HTTP mount prefix: " + prefix);
+				{
+					if (existing.first == prefix)
+					{
+						throw std::runtime_error("Duplicate HTTP mount prefix: " + prefix);
+					}
+				}
 				auto directory = fs::canonical(mount.second);
-				if (!fs::is_directory(directory)) throw std::runtime_error("Invalid HTTP mount root: " + mount.second);
+				if (!fs::is_directory(directory))
+				{
+					throw std::runtime_error("Invalid HTTP mount root: " + mount.second);
+				}
 				m_impl->m_mounts.emplace_back(prefix, std::move(directory));
 			}
-			std::sort(m_impl->m_mounts.begin(), m_impl->m_mounts.end(), [](const auto &a, const auto &b) {
-				return a.first.size() > b.first.size();
-			});
+			std::sort(m_impl->m_mounts.begin(), m_impl->m_mounts.end(),
+			          [](const auto &a, const auto &b)
+			          {
+				          return a.first.size() > b.first.size();
+			          });
 			Tcp::resolver resolver(m_impl->m_io);
-			auto endpoint = resolver.resolve(host, std::to_string(port), Tcp::resolver::passive).begin()->endpoint();
+			auto endpoint = resolver.resolve(host, std::to_string(port), Tcp::resolver::passive)
+			                    .begin()
+			                    ->endpoint();
 			m_impl->m_acceptor.open(endpoint.protocol());
 			m_impl->m_acceptor.set_option(Tcp::acceptor::reuse_address(true));
 			m_impl->m_acceptor.bind(endpoint);
@@ -216,23 +357,34 @@ namespace kai
 			m_impl->m_limit = maxConnections;
 			m_impl->m_upgrade = std::move(upgrade);
 			m_impl->accept();
-			m_impl->m_worker = std::thread([this] { m_impl->m_io.run(); });
+			m_impl->m_worker = std::thread(
+			    [this]
+			    {
+				    m_impl->m_io.run();
+			    });
 			m_impl->m_started = true;
 			return true;
 		}
 		catch (const std::exception &e)
 		{
-			if (error) *error = e.what();
+			if (error)
+			{
+				*error = e.what();
+			}
 			beast::error_code ignored;
 			m_impl->m_acceptor.close(ignored);
 			m_impl->m_boundPort = 0;
 			return false;
 		}
 	}
+
 	void HttpServer::stop()
 	{
 		m_impl->m_io.stop();
-		if (m_impl->m_worker.joinable()) m_impl->m_worker.join();
+		if (m_impl->m_worker.joinable())
+		{
+			m_impl->m_worker.join();
+		}
 		beast::error_code ignored;
 		m_impl->m_acceptor.close(ignored);
 	}

@@ -1,9 +1,6 @@
-/*
- * MavMissionRequestList.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavMissionRequestList.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavMissionRequestList.h"
 
@@ -17,7 +14,8 @@ namespace kai
 		m_msg.mission_type = 0;
 	}
 
-	const MAV_MSG_TSTAMP& MavMissionRequestList::add(mavlink_mission_request_list_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavMissionRequestList::add(
+	    mavlink_mission_request_list_t &msg, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_msg_mission_request_list_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

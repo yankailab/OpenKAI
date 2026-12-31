@@ -134,6 +134,7 @@ namespace kai
 	};
 
 	typedef void (*CbXBeeReceivePacket)(void *pInst, XBFrameReceivePacket d);
+
 	struct XBCallbackReceivePacket
 	{
 		CbXBeeReceivePacket m_pCb = nullptr;
@@ -153,7 +154,9 @@ namespace kai
 		void call(XBFrameReceivePacket d)
 		{
 			if (!bValid())
+			{
 				return;
+			}
 
 			m_pCb(m_pInst, d);
 		}
@@ -185,6 +188,7 @@ namespace kai
 
 	private:
 		void updateW(void);
+
 		static void *getUpdateW(void *pInstance)
 		{
 			(static_cast<w_XBee *>(pInstance))->updateW();
@@ -192,6 +196,7 @@ namespace kai
 		}
 
 		void updateR(void);
+
 		static void *getUpdateR(void *pInstance)
 		{
 			(static_cast<w_XBee *>(pInstance))->updateR();

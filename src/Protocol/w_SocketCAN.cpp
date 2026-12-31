@@ -1,5 +1,6 @@
 #include "w_SocketCAN.h"
 #include "../UI/w_Console.h"
+
 #include <cerrno>
 
 namespace kai
@@ -56,14 +57,17 @@ namespace kai
 		string n;
 
 		jKv(j, "d_CANFrameStreamIn", n);
-		m_pCANframein = dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pCANframein =
+		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pCANframein, "d_CANFrameStreamIn not found: " + n);
 
 		n.clear();
 		jKv(j, "d_CANFrameStreamOut", n);
-		m_pCANframeout = dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pCANframeout =
+		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pCANframeout, "d_CANFrameStreamOut not found: " + n);
-		IF_Le_F(!m_pCANframein && !m_pCANframeout, "d_CANFrameStreamIn or d_CANFrameStreamOut is required");
+		IF_Le_F(!m_pCANframein && !m_pCANframeout,
+		        "d_CANFrameStreamIn or d_CANFrameStreamOut is required");
 
 		m_tLastCANframeIn = 0;
 		m_vFrameIn.clear();

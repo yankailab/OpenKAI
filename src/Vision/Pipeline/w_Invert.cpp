@@ -1,9 +1,6 @@
-/*
- * w_Invert.cpp
- *
- *  Created on: March 14, 2019
- *      Author: yankai
- */
+// w_Invert.cpp
+// Created on: March 14, 2019
+// Author: yankai
 
 #include "w_Invert.h"
 

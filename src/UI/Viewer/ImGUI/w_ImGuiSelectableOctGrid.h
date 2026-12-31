@@ -1,9 +1,6 @@
-/*
- * w_ImGuiSelectableOctGrid.h
- *
- *  Created on: Jun 4, 2026
- *      Author: Codex
- */
+// w_ImGuiSelectableOctGrid.h
+// Created on: Jun 4, 2026
+// Author: Codex
 
 #ifndef OPENKAI_UI_VIEWER_IM_GUI_W_IM_GUI_SELECTABLE_OCT_GRID_H
 #define OPENKAI_UI_VIEWER_IM_GUI_W_IM_GUI_SELECTABLE_OCT_GRID_H
@@ -35,19 +32,30 @@ namespace kai
 	struct IMGUI_VIEWER_BOX
 	{
 		UUID128 m_id = 0;
-		Vector3f m_vCenter = Vector3f::Zero(), m_vSize = Vector3f::Zero();
+		Vector3f m_vCenter = Vector3f::Zero();
+		Vector3f m_vSize = Vector3f::Zero();
 		Vector4f m_vC{0, 0, 0, 1};
 
-		template <typename F> void forEachEdge(F draw) const
+		template <typename F>
+		void forEachEdge(F draw) const
 		{
 			Vector3f vertices[8];
 			for (unsigned i = 0; i < 8; ++i)
+			{
 				vertices[i] = Vector3f(m_vCenter.x() + (i & 4 ? 0.5f : -0.5f) * m_vSize.x(),
-					m_vCenter.y() + (i & 2 ? 0.5f : -0.5f) * m_vSize.y(),
-					m_vCenter.z() + (i & 1 ? 0.5f : -0.5f) * m_vSize.z());
+				                       m_vCenter.y() + (i & 2 ? 0.5f : -0.5f) * m_vSize.y(),
+				                       m_vCenter.z() + (i & 1 ? 0.5f : -0.5f) * m_vSize.z());
+			}
 			for (unsigned i = 0; i < 8; ++i)
+			{
 				for (unsigned bit : {1u, 2u, 4u})
-					if (!(i & bit)) draw(vertices[i], vertices[i | bit]);
+				{
+					if (!(i & bit))
+					{
+						draw(vertices[i], vertices[i | bit]);
+					}
+				}
+			}
 		}
 	};
 
@@ -95,6 +103,7 @@ namespace kai
 
 	protected:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_ImGuiSelectableOctGrid *>(pInstance))->update();
@@ -106,6 +115,7 @@ namespace kai
 		virtual void updateCamPose(void) override;
 
 		virtual void updateUI(void);
+
 		static void *getUpdateUI(void *pInstance)
 		{
 			(static_cast<w_ImGuiSelectableOctGrid *>(pInstance))->updateUI();
@@ -132,13 +142,15 @@ namespace kai
 			uint64_t m_tFirstVisible = UINT64_MAX;
 		};
 
-		bool collectGeometry(const VIEWER_GEOMETRY_SOURCE &source, GeometryCache &cache, IMGUI_VIEWER_OBJ &object, uint64_t expiry);
-		void collectCells(const VIEWER_GRID_SOURCE &source, IMGUI_VIEWER_OBJ *pObj, uint64_t expiry);
+		bool collectGeometry(const VIEWER_GEOMETRY_SOURCE &source, GeometryCache &cache,
+		                     IMGUI_VIEWER_OBJ &object, uint64_t expiry);
+		void collectCells(const VIEWER_GRID_SOURCE &source, IMGUI_VIEWER_OBJ *pObj,
+		                  uint64_t expiry);
 		void copySnapshot(vector<IMGUI_VIEWER_OBJ> *pVgo);
 
 		bool projectPoint(const Vector3f &vP,
 						  const Vector2f &vCanvasPos,
-						  const Vector2f &vCanvasSize,
+		                  const Vector2f &vCanvasSize,
 						  Vector2f *pVscreen,
 						  float *pDepth);
 		void getCameraBasis(Vector3f *pForward, Vector3f *pRight, Vector3f *pUp);

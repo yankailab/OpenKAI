@@ -1,9 +1,6 @@
-/*
- * Predict.h
- *
- *  Created on: Mar 18, 2021
- *      Author: yankai
- */
+// Predict.h
+// Created on: Mar 18, 2021
+// Author: yankai
 
 #ifndef OPENKAI_FILTER_PREDICT_H
 #define OPENKAI_FILTER_PREDICT_H
@@ -21,6 +18,7 @@ namespace kai
 		{
 			FilterBase<T>::m_nW = 2;
 		}
+
 		virtual ~Predict()
 		{
 		}

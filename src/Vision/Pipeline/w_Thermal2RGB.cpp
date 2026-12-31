@@ -1,9 +1,6 @@
-/*
- * w_Thermal2RGB.cpp
- *
- *  Created on: April 23, 2019
- *      Author: yankai
- */
+// w_Thermal2RGB.cpp
+// Created on: April 23, 2019
+// Author: yankai
 
 #include "w_Thermal2RGB.h"
 

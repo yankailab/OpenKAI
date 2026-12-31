@@ -1,14 +1,12 @@
-/*
- * d_DataObjBase.h
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_DataObjBase.h
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_D_DATA_OBJ_BASE_H
 #define OPENKAI_DATA_OBJECT_D_DATA_OBJ_BASE_H
 
 #include "../Base/Base.h"
+
 #include <atomic>
 #include <mutex>
 #include <shared_mutex>
@@ -27,7 +25,6 @@ namespace kai
 	protected:
 		// m_tStamp the last time this data object is updated, not for each of its element.
 		std::atomic<uint64_t> m_tStamp{0};
-
 	};
 
 }

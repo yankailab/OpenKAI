@@ -1,9 +1,6 @@
-/*
- * w_GeometryViewerBase.cpp
- *
- *  Created on: May 28, 2020
- *      Author: yankai
- */
+// w_GeometryViewerBase.cpp
+// Created on: May 28, 2020
+// Author: yankai
 
 #include "w_GeometryViewerBase.h"
 
@@ -18,7 +15,6 @@ namespace kai
 
 	w_GeometryViewerBase::~w_GeometryViewerBase()
 	{
-
 	}
 
 	bool w_GeometryViewerBase::loadConfig(void)
@@ -63,7 +59,8 @@ namespace kai
 		j["vCamLR"] = {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()};
 		j["vCamBT"] = {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()};
 		j["vCamNF"] = {m_camProj.m_vNF.x(), m_camProj.m_vNF.y()};
-		j["vCamLookAt"] = {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(), m_camPose.m_vLookAt.z()};
+		j["vCamLookAt"] = {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(),
+		                   m_camPose.m_vLookAt.z()};
 		j["vCamEye"] = {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()};
 		j["vCamUp"] = {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()};
 		j["vCoR"] = {m_vCoR.x(), m_vCoR.y(), m_vCoR.z()};

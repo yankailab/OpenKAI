@@ -1,9 +1,6 @@
-/*
- * w_Morphology.cpp
- *
- *  Created on: March 11, 2019
- *      Author: yankai
- */
+// w_Morphology.cpp
+// Created on: March 11, 2019
+// Author: yankai
 
 #include "w_Morphology.h"
 
@@ -122,7 +119,7 @@ namespace kai
 							 pM->m_morphOp,
 							 pM->m_kernel,
 							 cv::Point(pM->m_aX, pM->m_aY),
-							 pM->m_nItr);
+			                 pM->m_nItr);
 
 			pM1 = pM2;
 			pM2 = (pM2 == &m1) ? &m2 : &m1;

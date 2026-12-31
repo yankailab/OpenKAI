@@ -1,9 +1,6 @@
-/*
- * w_TCPClient.h
- *
- *  Created on: August 8, 2016
- *      Author: yankai
- */
+// w_TCPClient.h
+// Created on: August 8, 2016
+// Author: yankai
 
 #ifndef OPENKAI_IO_W_TCP_CLIENT_H
 #define OPENKAI_IO_W_TCP_CLIENT_H

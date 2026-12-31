@@ -1,4 +1,5 @@
 #include "Instance/InstanceMgr.h"
+
 #include <csignal>
 
 using kai::InstanceMgr;
@@ -55,16 +56,24 @@ int main(int argc, char *argv[])
 	}
 
 	if (stopRequested || !pMgr->createAll())
+	{
 		goto exit;
+	}
 
 	if (stopRequested || !pMgr->initAll())
+	{
 		goto exit;
+	}
 
 	if (stopRequested || !pMgr->linkAll())
+	{
 		goto exit;
+	}
 
 	if (stopRequested || !pMgr->startAll())
+	{
 		goto exit;
+	}
 
 	while (!stopRequested && !pMgr->bComplete())
 	{
@@ -79,6 +88,8 @@ exit:
 	}
 
 	if (stopRequested)
+	{
 		printf("\n%s\n", stopRequested == SIGTERM ? "SIGTERM" : "SIGINT");
+	}
 	return 0;
 }

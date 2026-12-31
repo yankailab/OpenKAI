@@ -1,9 +1,6 @@
-/*
- * MavMountConfigure.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavMountConfigure.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavMountConfigure.h"
 
@@ -15,7 +12,8 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_MOUNT_CONFIGURE;
 	}
 
-	const MAV_MSG_TSTAMP& MavMountConfigure::add(mavlink_mount_configure_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavMountConfigure::add(
+	    mavlink_mount_configure_t &msg, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_msg_mount_configure_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

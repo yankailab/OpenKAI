@@ -2,6 +2,7 @@
 #define OPENKAI_PROTOCOL_W_MODBUS_H
 
 #include "../Base/w_ModuleBase.h"
+
 #include <modbus.h>
 #include <mutex>
 
@@ -61,8 +62,8 @@ namespace kai
 		int writeBit(int iSlave, int addr, bool bStatus);
 		int writeRegister(int iSlave, int addr, int v);
 		int writeRegisters(int iSlave, int addr, int nRegister, uint16_t *pB);
-		int sendRawRequest(uint8_t* pB, int nB);
-		int sendRawRequest(int iSlave, uint8_t* pB, int nB);
+		int sendRawRequest(uint8_t *pB, int nB);
+		int sendRawRequest(int iSlave, uint8_t *pB, int nB);
 
 	private:
 		// These helpers require m_mutex to be held by the caller.
@@ -72,6 +73,7 @@ namespace kai
 		bool checkLocked(void);
 
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_Modbus *>(pInstance))->update();

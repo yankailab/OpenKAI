@@ -1,9 +1,6 @@
-/*
- * MavSetPositionTargetGlobalINT.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavSetPositionTargetGlobalINT.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavSetPositionTargetGlobalINT.h"
 
@@ -15,7 +12,9 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_SET_POSITION_TARGET_GLOBAL_INT;
 	}
 
-	const MAV_MSG_TSTAMP& MavSetPositionTargetGlobalINT::add(mavlink_set_position_target_global_int_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &
+	MavSetPositionTargetGlobalINT::add(mavlink_set_position_target_global_int_t &msg,
+	                                   uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_msg_set_position_target_global_int_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

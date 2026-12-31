@@ -11,13 +11,16 @@ namespace kai
 	bool octgridValidCellID(const UUID128 &id, int maxLevel)
 	{
 		const unsigned depth = octgridCellDepth(id);
-		IF_F(maxLevel < 0 || maxLevel > kOctGridMaxLevel || depth > unsigned(maxLevel) || id.m_uint64[1] >> 62);
+		IF_F(maxLevel < 0 || maxLevel > kOctGridMaxLevel || depth > unsigned(maxLevel) ||
+		     id.m_uint64[1] >> 62);
 
 		// Below the path prefix only the six depth bits may be set.
 		const unsigned offset = pathOffset(depth);
 		const uint64_t mask = (uint64_t(1) << (offset % 64)) - 1;
 		if (offset >= 64)
+		{
 			return id.m_uint64[0] == depth && (id.m_uint64[1] & mask) == 0;
+		}
 		return (id.m_uint64[0] & mask) == depth;
 	}
 
@@ -25,9 +28,10 @@ namespace kai
 	{
 		OPENKAI_RETURN_IF(level >= kOctGridMaxLevel, 0);
 		const unsigned bit = pathOffset(level + 1);
-		const unsigned word = bit / 64, shift = bit % 64;
+		const unsigned word = bit / 64;
+		const unsigned shift = bit % 64;
 		return ((id.m_uint64[word] >> shift) |
-				(word == 0 && shift > 61 ? id.m_uint64[1] << (64 - shift) : 0)) & 7;
+		        (word == 0 && shift > 61 ? id.m_uint64[1] << (64 - shift) : 0)) & 7;
 	}
 
 	bool octgridChildID(const UUID128 &parent, uint8_t child, UUID128 &id)
@@ -40,7 +44,8 @@ namespace kai
 	}
 
 	bool octgridCellBox(const std::array<float, 3> &origin, const std::array<float, 3> &rootSize,
-					   int maxLevel, const UUID128 &id, std::array<float, 3> &center, std::array<float, 3> &size)
+	                    int maxLevel, const UUID128 &id, std::array<float, 3> &center,
+	                    std::array<float, 3> &size)
 	{
 		IF_F(!octgridValidCellID(id, maxLevel));
 		const unsigned depth = octgridCellDepth(id);
@@ -79,10 +84,12 @@ namespace kai
 		jKv<float>(j, "vRootCellSize", m_vRootCellSize);
 		jKv(j, "nMaxLevel", m_nMaxLevel);
 
-		IF_Le_F(m_nMaxLevel < 0 || m_nMaxLevel > kOctGridMaxLevel, "Invalid nMaxLevel: " + i2str(m_nMaxLevel));
+		IF_Le_F(m_nMaxLevel < 0 || m_nMaxLevel > kOctGridMaxLevel,
+		        "Invalid nMaxLevel: " + i2str(m_nMaxLevel));
 		IF_Le_F(!m_vPorigin.allFinite(), "Invalid vPorigin");
 		IF_Le_F(!m_vRootCellSize.allFinite() || m_vRootCellSize.x() <= 0.0f ||
-				m_vRootCellSize.y() <= 0.0f || m_vRootCellSize.z() <= 0.0f, "Invalid vRootCellSize");
+		            m_vRootCellSize.y() <= 0.0f || m_vRootCellSize.z() <= 0.0f,
+		        "Invalid vRootCellSize");
 
 		return true;
 	}

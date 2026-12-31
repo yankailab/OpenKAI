@@ -1,9 +1,6 @@
-/*
- * w_JSONCmd.cpp
- *
- *  Created on: May 6, 2026
- *      Author: yankai
- */
+// w_JSONCmd.cpp
+// Created on: May 6, 2026
+// Author: yankai
 
 #include "w_JSONCmd.h"
 
@@ -74,10 +71,22 @@ namespace kai
 	{
 		// Stop remains valid after IO closes and before link()/start() succeeds.
 		// Signal both workers before joining: the receiver can wake the sender.
-		if (m_pT) m_pT->stop();
-		if (m_pTr) m_pTr->stop();
-		if (m_pTr) m_pTr->join();
-		if (m_pT) m_pT->join();
+		if (m_pT)
+		{
+			m_pT->stop();
+		}
+		if (m_pTr)
+		{
+			m_pTr->stop();
+		}
+		if (m_pTr)
+		{
+			m_pTr->join();
+		}
+		if (m_pT)
+		{
+			m_pT->join();
+		}
 	}
 
 	bool w_JSONCmd::check(void)
@@ -90,7 +99,10 @@ namespace kai
 		while (m_pT->bRun())
 		{
 			m_pT->autoFPS();
-			if (!m_pT->bRun()) break;
+			if (!m_pT->bRun())
+			{
+				break;
+			}
 
 			send();
 		}
@@ -103,7 +115,9 @@ namespace kai
 		uint64_t t = getTns();
 
 		if (m_ieSendHB.update(t))
+		{
 			sendHeartbeat();
+		}
 	}
 
 	void w_JSONCmd::sendHeartbeat(void)
@@ -129,7 +143,10 @@ namespace kai
 		while (m_pTr->bRun())
 		{
 			m_pTr->autoFPS();
-			if (!m_pTr->bRun()) break;
+			if (!m_pTr->bRun())
+			{
+				break;
+			}
 
 			IF_CONT(!recvJson(&strR));
 
@@ -151,7 +168,7 @@ namespace kai
 		Base *pB = findModule(m);
 		NULL_(pB);
 
-		pB->jsonCmd(j, static_cast<void*>(this));
+		pB->jsonCmd(j, static_cast<void *>(this));
 	}
 
 	Base *w_JSONCmd::findModule(const string &n)
@@ -172,7 +189,9 @@ namespace kai
 		this->w_JSONBase::console(pConsole);
 
 		if (m_pTr)
+		{
 			m_pTr->console(pConsole);
+		}
 	}
 
 }

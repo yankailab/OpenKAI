@@ -1,9 +1,6 @@
-/*
- * w_ArUco.cpp
- *
- *  Created on: June 15, 2018
- *      Author: yankai
- */
+// w_ArUco.cpp
+// Created on: June 15, 2018
+// Author: yankai
 
 #include "w_ArUco.h"
 
@@ -81,7 +78,8 @@ namespace kai
 		vector<int> vID;
 		vector<vector<Point2f>> vvCorner;
 		m_detector.detectMarkers(m, vvCorner, vID);
-		vector<Vec3d> vvR, vvT;
+		vector<Vec3d> vvR;
+		vector<Vec3d> vvT;
 
 		vector<BBOX_OBJ> vBB;
 		for (size_t i = 0; i < vID.size(); i++)

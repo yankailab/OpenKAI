@@ -1,9 +1,6 @@
-/*
- * w_Threshold.cpp
- *
- *  Created on: March 12, 2019
- *      Author: yankai
- */
+// w_Threshold.cpp
+// Created on: March 12, 2019
+// Author: yankai
 
 #include "w_Threshold.h"
 
@@ -106,7 +103,7 @@ namespace kai
 	{
 		NULL_(m_pRGBout);
 		NULL_(m_pRGBin);
-		
+
 		Mat mIn;
 		const uint64_t tStamp = m_pRGBin->get(mIn);
 		IF_(mIn.empty());
@@ -133,7 +130,7 @@ namespace kai
 									  pI->m_vMax,
 									  pI->m_method,
 									  pI->m_thrType,
-									  pI->m_blockSize,
+				                      pI->m_blockSize,
 									  pI->m_c);
 			}
 			else if (pI->m_type == img_thr)

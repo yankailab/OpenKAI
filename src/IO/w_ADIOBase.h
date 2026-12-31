@@ -1,9 +1,6 @@
-/*
- * w_ADIOBase.h
- *
- *  Created on: Jan 6, 2024
- *      Author: yankai
- */
+// w_ADIOBase.h
+// Created on: Jan 6, 2024
+// Author: yankai
 
 #ifndef OPENKAI_IO_W_ADIO_BASE_H
 #define OPENKAI_IO_W_ADIO_BASE_H

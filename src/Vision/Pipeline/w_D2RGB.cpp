@@ -1,9 +1,6 @@
-/*
- * w_D2RGB.cpp
- *
- *  Created on: April 23, 2019
- *      Author: yankai
- */
+// w_D2RGB.cpp
+// Created on: April 23, 2019
+// Author: yankai
 
 #include "w_D2RGB.h"
 #include "../../Utility/utilCV.h"
@@ -128,7 +125,7 @@ namespace kai
 		Mat mHist;
 		cv::calcHist(vRoi, vChannel, Mat(),
 					 mHist, vHistLev, vRange,
-					 false // accumulate
+		             false // accumulate
 		);
 
 		int nMinHist = m_minHistD * mRoi.cols * mRoi.rows;
@@ -143,7 +140,8 @@ namespace kai
 			}
 		}
 
-		return (vRangeD.x() + ((static_cast<float>(i)) / static_cast<float>(m_nHistLev)) * (vRangeD.y() - vRangeD.x()));
+		return (vRangeD.x() + ((static_cast<float>(i)) / static_cast<float>(m_nHistLev)) *
+		                          (vRangeD.y() - vRangeD.x()));
 	}
 
 	void w_D2RGB::draw(void *pMat)

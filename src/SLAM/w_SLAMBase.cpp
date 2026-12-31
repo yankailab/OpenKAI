@@ -1,11 +1,9 @@
-/*
- * w_SLAMBase.cpp
- *
- *  Created on: Nov 12, 2024
- *      Author: yankai
- */
+// w_SLAMBase.cpp
+// Created on: Nov 12, 2024
+// Author: yankai
 
 #include "w_SLAMBase.h"
+
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
@@ -21,7 +19,9 @@ namespace kai
 	{
 		// Derived backends must also join before destroying their own resources.
 		if (m_pT)
+		{
 			m_pT->join();
+		}
 	}
 
 	bool w_SLAMBase::loadConfig(void)
@@ -31,7 +31,7 @@ namespace kai
 		jKv(j, "bAutoStart", m_bAutoStart);
 		jKv(j, "scanDurationMs", m_scanDurationMs);
 		IF_Le_F(m_scanDurationMs > std::numeric_limits<uint64_t>::max() / kNsPerMs,
-			"SLAM scanDurationMs exceeds the supported duration");
+		        "SLAM scanDurationMs exceeds the supported duration");
 		return true;
 	}
 
@@ -58,7 +58,10 @@ namespace kai
 
 		n.clear();
 		jKv(j, "d_IMUStreamIn", n);
-		m_pIMUin = n.empty() ? nullptr : dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pIMUin =
+		    n.empty()
+		        ? nullptr
+		        : dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pIMUin, "Cannot find d_IMUStreamIn: " + n);
 		return true;
 	}
@@ -83,7 +86,9 @@ namespace kai
 	void w_SLAMBase::stop(void)
 	{
 		if (m_pT)
+		{
 			m_pT->join();
+		}
 		stopTracking();
 	}
 
@@ -110,7 +115,8 @@ namespace kai
 		{
 			if (!startSLAM())
 			{
-				m_slamError = "Cannot initialize SLAM; check the backend log and sensor configuration";
+				m_slamError =
+				    "Cannot initialize SLAM; check the backend log and sensor configuration";
 				resetSLAM();
 				return false;
 			}
@@ -199,7 +205,10 @@ namespace kai
 		m_tPointInput = published;
 		m_tPointRead = now;
 		points.erase(std::remove_if(points.begin(), points.end(),
-			[this](const GEOMETRY_POINT &point) { return !validInputPoint(point); }), points.end());
+		                            [this](const GEOMETRY_POINT &point)
+		                            {
+			                            return !validInputPoint(point);
+		                            }), points.end());
 
 		// Clears and invalid samples cannot advance the estimator's capture clock.
 		if (points.empty())
@@ -227,13 +236,20 @@ namespace kai
 			}
 		}
 		points.erase(points.begin(), epoch);
-		const uint64_t latest = std::max_element(points.begin(), points.end(),
-			[](const GEOMETRY_POINT &a, const GEOMETRY_POINT &b) { return a.m_tStamp < b.m_tStamp; })->m_tStamp;
+		const uint64_t latest =
+		    std::max_element(points.begin(), points.end(),
+		                     [](const GEOMETRY_POINT &a, const GEOMETRY_POINT &b)
+		                     {
+			                     return a.m_tStamp < b.m_tStamp;
+		                     })
+		        ->m_tStamp;
 		const uint64_t from = duration && latest > duration ? latest - duration : 0;
 		points.erase(std::remove_if(points.begin(), points.end(),
-			[this, from](const GEOMETRY_POINT &point) {
-				return point.m_tStamp <= m_tPointCursor || point.m_tStamp < from;
-			}), points.end());
+		                 [this, from](const GEOMETRY_POINT &point)
+		                 {
+			                 return point.m_tStamp <= m_tPointCursor || point.m_tStamp < from;
+		                 }),
+		    points.end());
 		if (points.empty())
 		{
 			return false;
@@ -242,7 +258,10 @@ namespace kai
 		// Capture time anchors deskewing; the stream's host timestamp is only a
 		// change notification. Keep equal-time returns together in stable order.
 		std::stable_sort(points.begin(), points.end(),
-			[](const GEOMETRY_POINT &a, const GEOMETRY_POINT &b) { return a.m_tStamp < b.m_tStamp; });
+		                 [](const GEOMETRY_POINT &a, const GEOMETRY_POINT &b)
+		                 {
+			                 return a.m_tStamp < b.m_tStamp;
+		                 });
 		stamp = points.front().m_tStamp;
 		m_tPointCursor = points.back().m_tStamp;
 		m_tStampLastFrame = stamp;
@@ -267,15 +286,21 @@ namespace kai
 			// separately with equal capture times, so inspect both histories.
 			m_pIMUin->get(m_dqGyro, m_dqAcc);
 			if ((!m_dqGyro.empty() && m_dqGyro.back().m_t < m_tStampLatestGyro) ||
-				(!m_dqAcc.empty() && m_dqAcc.back().m_t < m_tStampLastAcc))
+			    (!m_dqAcc.empty() && m_dqAcc.back().m_t < m_tStampLastAcc))
 			{
 				throw std::runtime_error("IMU clock reset; restart SLAM tracking");
 			}
 
 			m_iGyro = 0;
 			m_iAcc = 0;
-			if (!m_dqAcc.empty()) m_tStampLastAcc = m_dqAcc.back().m_t;
-			if (!m_dqGyro.empty()) m_tStampLatestGyro = m_dqGyro.back().m_t;
+			if (!m_dqAcc.empty())
+			{
+				m_tStampLastAcc = m_dqAcc.back().m_t;
+			}
+			if (!m_dqGyro.empty())
+			{
+				m_tStampLatestGyro = m_dqGyro.back().m_t;
+			}
 			while (m_iGyro < m_dqGyro.size() && m_dqGyro[m_iGyro].m_t <= m_tStampLastGyro)
 			{
 				++m_iGyro;
@@ -315,7 +340,10 @@ namespace kai
 			{
 				// Wait for the next acceleration callback; never extrapolate or
 				// consume this gyro sample while its upper bracket is missing.
-				if (m_iAcc + 1 == m_dqAcc.size()) break;
+				if (m_iAcc + 1 == m_dqAcc.size())
+				{
+					break;
+				}
 				const auto &after = m_dqAcc[m_iAcc + 1];
 				const uint64_t interval = after.m_t - before.m_t;
 				if (interval > kMaxAccGapNs)
@@ -325,7 +353,8 @@ namespace kai
 					continue;
 				}
 				const double weight = double(g.m_t - before.m_t) / double(interval);
-				acc = (1.0 - weight) * before.m_v.cast<double>() + weight * after.m_v.cast<double>();
+				acc =
+				    (1.0 - weight) * before.m_v.cast<double>() + weight * after.m_v.cast<double>();
 			}
 
 			m_tStampLastGyro = g.m_t;
@@ -335,7 +364,10 @@ namespace kai
 			{
 				throw std::runtime_error("IMU clock reset; restart SLAM tracking");
 			}
-			if (stamp == m_tStampLastIMU) continue;
+			if (stamp == m_tStampLastIMU)
+			{
+				continue;
+			}
 			m_tStampLastIMU = stamp;
 			gyro = g.m_v.cast<double>();
 			return true;
@@ -348,7 +380,7 @@ namespace kai
 	bool w_SLAMBase::publishPose(const Isometry3d &pose, float confidence)
 	{
 		if (!pose.matrix().allFinite() || !pose.linear().isUnitary(1e-3) ||
-			std::abs(pose.linear().determinant() - 1.0) > 1e-3)
+		    std::abs(pose.linear().determinant() - 1.0) > 1e-3)
 		{
 			setConfidence(0.0f);
 			return false;
@@ -362,10 +394,22 @@ namespace kai
 		return true;
 	}
 
-	bool w_SLAMBase::startSLAM(void) { return false; }
-	void w_SLAMBase::stopSLAM(void) {}
-	void w_SLAMBase::resetSLAM(void) {}
-	void w_SLAMBase::updateSLAM(void) {}
+	bool w_SLAMBase::startSLAM(void)
+	{
+		return false;
+	}
+
+	void w_SLAMBase::stopSLAM(void)
+	{
+	}
+
+	void w_SLAMBase::resetSLAM(void)
+	{
+	}
+
+	void w_SLAMBase::updateSLAM(void)
+	{
+	}
 
 	std::unique_lock<std::mutex> w_SLAMBase::lockSLAM(void)
 	{
@@ -402,6 +446,7 @@ namespace kai
 	{
 		NULL_(pConsole);
 		w_NavBase::console(pConsole);
-		static_cast<w_Console *>(pConsole)->addMsg(bTracking() ? "SLAM session active" : "SLAM session stopped");
+		static_cast<w_Console *>(pConsole)->addMsg(
+		    bTracking() ? "SLAM session active" : "SLAM session stopped");
 	}
 }

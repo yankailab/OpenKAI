@@ -1,9 +1,6 @@
-/*
- * MavVisionSpeedEstimate.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavVisionSpeedEstimate.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavVisionSpeedEstimate.h"
 
@@ -15,7 +12,8 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_VISION_SPEED_ESTIMATE;
 	}
 
-	const MAV_MSG_TSTAMP& MavVisionSpeedEstimate::add(mavlink_vision_speed_estimate_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavVisionSpeedEstimate::add(
+	    mavlink_vision_speed_estimate_t &msg, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_msg_vision_speed_estimate_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

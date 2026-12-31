@@ -1,9 +1,6 @@
-/*
- * w_PCMerge.h
- *
- *  Created on: May 24, 2020
- *      Author: yankai
- */
+// w_PCMerge.h
+// Created on: May 24, 2020
+// Author: yankai
 
 #ifndef OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_MERGE_H
 #define OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_MERGE_H
@@ -30,6 +27,7 @@ namespace kai
 	private:
 		void updateMerge(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_PCMerge *>(pInstance))->update();

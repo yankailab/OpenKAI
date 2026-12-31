@@ -51,7 +51,6 @@ namespace kai
         while (m_pT->bRun())
         {
             m_pT->autoFPS();
-
         }
     }
 

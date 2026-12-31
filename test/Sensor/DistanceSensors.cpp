@@ -43,8 +43,8 @@ namespace
 		Streams(void)
 		{
 			m_cfg.setJson({
-				{"bytes", {{"class", "d_BytePacketStream"}}},
-				{"points", {{"class", "d_PCLFrame"}}},
+			    {"bytes", {{"class", "d_BytePacketStream"}}},
+			    {"points", {{"class", "d_PCLFrame"}}},
 			});
 			json &j = *m_cfg.getJson();
 			assert(m_instances.addDataObject("bytes", &m_cfg, &j["bytes"]));
@@ -73,7 +73,8 @@ namespace
 				{
 					for (size_t i = 0; i < 2; i++)
 					{
-						assert(std::abs(j["vRange"][i].get<double>() - it.value()[i].get<double>()) < 1e-6);
+						assert(std::abs(j["vRange"][i].get<double>() -
+						                it.value()[i].get<double>()) < 1e-6);
 					}
 				}
 				else if (it.key() != "thread")
@@ -122,7 +123,7 @@ namespace
 	vector<uint8_t> benewakePacket(uint16_t distance, uint16_t amplitude)
 	{
 		vector<uint8_t> bytes = {0x59, 0x59, uint8_t(distance), uint8_t(distance >> 8),
-			uint8_t(amplitude), uint8_t(amplitude >> 8), 0, 0, 0};
+		                         uint8_t(amplitude), uint8_t(amplitude >> 8), 0, 0, 0};
 		checksum(bytes);
 		return bytes;
 	}
@@ -131,8 +132,8 @@ namespace
 	{
 		uint32_t raw = static_cast<uint32_t>(distance);
 		vector<uint8_t> bytes = {0x57, 0, 0, id, 0, 0, 0, 0,
-			uint8_t(raw), uint8_t(raw >> 8), uint8_t(raw >> 16), status,
-			uint8_t(amplitude), uint8_t(amplitude >> 8), 0, 0};
+		                         uint8_t(raw), uint8_t(raw >> 8), uint8_t(raw >> 16), status,
+		                         uint8_t(amplitude), uint8_t(amplitude >> 8), 0, 0};
 		checksum(bytes);
 		return bytes;
 	}

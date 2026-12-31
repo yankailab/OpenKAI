@@ -1,9 +1,6 @@
-/*
- * w_VideoFile.h
- *
- *  Created on: Aug 5, 2018
- *      Author: yankai
- */
+// w_VideoFile.h
+// Created on: Aug 5, 2018
+// Author: yankai
 
 #ifndef OPENKAI_VISION_W_VIDEO_FILE_H
 #define OPENKAI_VISION_W_VIDEO_FILE_H
@@ -27,6 +24,7 @@ namespace kai
 	private:
 		bool open(void) override;
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_VideoFile *>(pInstance))->update();

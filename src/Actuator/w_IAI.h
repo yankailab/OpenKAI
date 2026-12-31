@@ -1,9 +1,6 @@
-/*
- * w_IAI.h
- *
- *  Created on: Nov 8, 2025
- *      Author: yankai
- */
+// w_IAI.h
+// Created on: Nov 8, 2025
+// Author: yankai
 
 #ifndef OPENKAI_ACTUATOR_W_IAI_H
 #define OPENKAI_ACTUATOR_W_IAI_H
@@ -35,6 +32,7 @@ namespace kai
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_IAI *>(pInstance))->update();

@@ -1,14 +1,12 @@
-/*
- * w_WebSocketServer.h
- *
- *  Created on: Nov. 8, 2024
- *      Author: yankai
- */
+// w_WebSocketServer.h
+// Created on: Nov. 8, 2024
+// Author: yankai
 
 #ifndef OPENKAI_IO_W_WEB_SOCKET_SERVER_H
 #define OPENKAI_IO_W_WEB_SOCKET_SERVER_H
 
 #include "w_WebSocket.h"
+
 #include <memory>
 #include <mutex>
 
@@ -26,7 +24,6 @@ namespace kai
 		{
 			delete m_pWS;
 		}
-
 	};
 
 	enum WSSOCKET_MODE
@@ -53,7 +50,7 @@ namespace kai
 		virtual void console(void *pConsole) override;
 
 		int nClient(void);
-		w_WebSocket* getClient(int i);
+		w_WebSocket *getClient(int i);
 
 	private:
 		struct Backend;
@@ -68,12 +65,13 @@ namespace kai
 		void updateR(void) override;
 
 	protected:
-		InstanceMgr* m_pM = nullptr;
+		InstanceMgr *m_pM = nullptr;
 		vector<std::shared_ptr<WSClient>> m_vClient;
 		std::mutex m_clientMutex;
 		int m_nClientMax = 128;
 		WSSOCKET_MODE m_wsMode = wsSocket_txt_bcast;
-		bool m_bReadAllClients = false; // Merge complete client messages into the server input stream.
+		// Merge complete client messages into the server input stream.
+		bool m_bReadAllClients = false;
 
 		string m_host = "localhost";
 		uint16_t m_port = 8080;

@@ -1,9 +1,6 @@
-/*
- * RGBbase.h
- *
- *  Created on: Aug 22, 2015
- *      Author: yankai
- */
+// RGBbase.h
+// Created on: Aug 22, 2015
+// Author: yankai
 
 #ifndef OPENKAI_VISION_W_RGB_BASE_H
 #define OPENKAI_VISION_W_RGB_BASE_H
@@ -48,7 +45,6 @@ namespace kai
 
 		// state
 		bool m_bOpened = false;
-
 	};
 
 }

@@ -1,5 +1,6 @@
 #include "IO/w_ADIOEBYTE.h"
 #include "Instance/InstanceMgr.h"
+
 #include <chrono>
 #include <fstream>
 #include <iostream>
@@ -20,15 +21,20 @@ namespace
 
     void require(bool condition, const string &message)
     {
-        if (!condition) throw std::runtime_error(message);
+        if (!condition)
+        {
+            throw std::runtime_error(message);
+        }
     }
 
-    template<class Predicate>
+    template <class Predicate>
     void waitFor(Predicate predicate, const string &message)
     {
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
         while (!predicate() && std::chrono::steady_clock::now() < deadline)
+        {
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
         require(predicate(), message);
     }
 
@@ -54,14 +60,19 @@ namespace
             m_port = ntohs(address.sin_port);
             m_thread = std::thread(&TcpDevice::run, this);
         }
+
         ~TcpDevice()
         {
             m_run = false;
-            if (m_thread.joinable()) m_thread.join();
+            if (m_thread.joinable())
+            {
+                m_thread.join();
+            }
             ::close(m_listener);
             modbus_mapping_free(m_mapping);
             modbus_free(m_context);
         }
+
         int m_port = 0;
         std::atomic<int> m_connections{0};
         std::atomic<int> m_requests{0};
@@ -75,11 +86,17 @@ namespace
             while (m_run)
             {
                 pollfd descriptor{client < 0 ? m_listener : client, POLLIN, 0};
-                if (poll(&descriptor, 1, 20) <= 0) continue;
+                if (poll(&descriptor, 1, 20) <= 0)
+                {
+                    continue;
+                }
                 if (client < 0)
                 {
                     client = modbus_tcp_accept(m_context, &m_listener);
-                    if (client >= 0) ++m_connections;
+                    if (client >= 0)
+                    {
+                        ++m_connections;
+                    }
                     continue;
                 }
                 const int size = modbus_receive(m_context, query);
@@ -91,11 +108,20 @@ namespace
                 }
                 ++m_requests;
                 while (m_run && m_holdReply)
+                {
                     std::this_thread::sleep_for(std::chrono::milliseconds(1));
-                if (m_run) modbus_reply(m_context, query, size, m_mapping);
+                }
+                if (m_run)
+                {
+                    modbus_reply(m_context, query, size, m_mapping);
+                }
             }
-            if (client >= 0) modbus_close(m_context);
+            if (client >= 0)
+            {
+                modbus_close(m_context);
+            }
         }
+
         modbus_t *m_context = nullptr;
         modbus_mapping_t *m_mapping = nullptr;
         int m_listener = -1;
@@ -113,24 +139,34 @@ namespace
                     "Cannot create pseudo-terminal");
             m_port = ptsname(m_fd);
         }
-        ~SerialDevice() { ::close(m_fd); }
+
+        ~SerialDevice()
+        {
+            ::close(m_fd);
+        }
+
         void expectRequest(w_Modbus &driver)
         {
             uint8_t request[] = {1, 3, 0, 0, 0, 1};
             // readRegisters waits for a reply before flushing. sendRawRequest
             // flushes immediately and may discard pending output on a PTY.
-            auto reading = std::async(std::launch::async, [&] {
-                uint16_t value = 0;
-                return driver.readRegisters(1, 0, 1, &value);
-            });
+            auto reading = std::async(std::launch::async,
+                                      [&]
+                                      {
+                                          uint16_t value = 0;
+                                          return driver.readRegisters(1, 0, 1, &value);
+                                      });
             pollfd descriptor{m_fd, POLLIN, 0};
             require(poll(&descriptor, 1, 500) == 1, "RTU request reached the wrong device");
             uint8_t received[8];
             require(::read(m_fd, received, sizeof(received)) == 8 &&
-                    std::equal(request, request + sizeof(request), received), "Invalid RTU request");
+                        std::equal(request, request + sizeof(request), received),
+                    "Invalid RTU request");
             require(reading.get() == -1, "A silent RTU peer unexpectedly replied");
         }
+
         string m_port;
+
     private:
         int m_fd = -1;
     };
@@ -145,7 +181,10 @@ namespace
     {
     public:
         w_ObservedThread(ThreadObservation &observation, bool controlledWorker)
-            : m_observation(observation), m_controlledWorker(controlledWorker) {}
+            : m_observation(observation), m_controlledWorker(controlledWorker)
+        {
+        }
+
         ~w_ObservedThread() override
         {
             m_observation.m_destroyed = true;
@@ -153,43 +192,67 @@ namespace
             // Old drivers fail the assertion, but the test still owns cleanup.
             join();
         }
-        bool joined() const { return m_threadID == 0; }
+
+        bool joined() const
+        {
+            return m_threadID == 0;
+        }
+
         bool startThread(void *(*worker)(void *), void *argument) override
         {
-            if (!m_controlledWorker) return w_Thread::startThread(worker, argument);
+            if (!m_controlledWorker)
+            {
+                return w_Thread::startThread(worker, argument);
+            }
             return w_Thread::startThread(waitForStop, this);
         }
+
     private:
         static void *waitForStop(void *argument)
         {
             auto *thread = static_cast<w_ObservedThread *>(argument);
-            while (thread->bRun()) thread->sleepT(kNsPerSec);
+            while (thread->bRun())
+            {
+                thread->sleepT(kNsPerSec);
+            }
             return nullptr;
         }
+
         ThreadObservation &m_observation;
         bool m_controlledWorker;
     };
 
-    template<class Driver>
+    template <class Driver>
     class w_DriverHarness : public Driver
     {
     public:
         w_DriverHarness(ThreadObservation &observation, bool controlledWorker = false)
-            : m_observation(observation), m_controlledWorker(controlledWorker) {}
+            : m_observation(observation), m_controlledWorker(controlledWorker)
+        {
+        }
+
         w_ObservedThread *thread()
         {
             return static_cast<w_ObservedThread *>(this->getThread("thread"));
         }
+
     protected:
         w_Thread *createThread(json *config, const string &name) override
         {
-            if (!config) config = &((*this->m_pJ)[name] = json::object());
+            if (!config)
+            {
+                config = &((*this->m_pJ)[name] = json::object());
+            }
             auto thread = std::make_unique<w_ObservedThread>(m_observation, m_controlledWorker);
             thread->setName(name);
             thread->setConfig(this->m_pJcfg, config);
-            if (!thread->loadConfig()) return nullptr;
+            if (!thread->loadConfig())
+            {
+                return nullptr;
+            }
             return thread.release();
         }
+
     private:
         ThreadObservation &m_observation;
         bool m_controlledWorker;
@@ -199,10 +262,14 @@ namespace
     {
         json config = {{"class", type}, {"thread", {{"fps", 100}}}};
         if (type == "w_Modbus")
+        {
             config.update({{"modbusType", "RTU"}, {"rtuPort", port},
                            {"rtuBaud", 115200}, {"rtuParity", "N"}});
+        }
         else
+        {
             config["ports"] = json::array();
+        }
         return config;
     }
 
@@ -223,8 +290,10 @@ namespace
 
     void reconfigure(const string &missingPort)
     {
-        TcpDevice first(111), second(222);
-        SerialDevice serialFirst, serialSecond;
+        TcpDevice first(111);
+        TcpDevice second(222);
+        SerialDevice serialFirst;
+        SerialDevice serialSecond;
         JsonCfg config;
         config.setJson({{"driver", driverConfig("w_Modbus", missingPort)}});
         w_Modbus driver;
@@ -233,7 +302,11 @@ namespace
         require(driver.loadConfig(), "Initial configuration failed");
         configureTcp(driver, first.m_port);
         require(driver.start(), "Worker did not start");
-        waitFor([&] { return driver.bOpen(); }, "Initial automatic connection failed");
+        waitFor(
+            [&]
+            {
+                return driver.bOpen();
+            }, "Initial automatic connection failed");
         expectRegister(driver, 111);
 
         driver.close();
@@ -284,8 +357,12 @@ namespace
         const int beforeReloadRetry = second.m_connections;
         uint16_t value = 0;
         require(driver.readRegisters(1, 99, 1, &value) == -1, "Expected error after reload");
-        waitFor([&] { return second.m_connections > beforeReloadRetry && driver.bOpen(); },
-                "Reload stopped the reconnect worker");
+        waitFor(
+            [&]
+            {
+                return second.m_connections > beforeReloadRetry && driver.bOpen();
+            },
+            "Reload stopped the reconnect worker");
         expectRegister(driver, 222);
         driver.stop();
     }
@@ -300,7 +377,8 @@ namespace
         w_Modbus driver;
         driver.setName("driver");
         driver.setConfig(&config, &j);
-        require(driver.loadConfig() && driver.getType() == "RTU", "Legacy transport was not loaded");
+        require(driver.loadConfig() && driver.getType() == "RTU",
+                "Legacy transport was not loaded");
         require(driver.saveConfig(false) && j["modbusType"] == "RTU" && !j.contains("type"),
                 "Save did not migrate the legacy transport key");
         driver.close();
@@ -321,17 +399,20 @@ namespace
         restored.setName("driver");
         restored.setConfig(&config, &j);
         require(restored.loadConfig(), "Cannot reload saved configuration");
-        uint32_t sec = 0, usec = 0;
+        uint32_t sec = 0;
+        uint32_t usec = 0;
         restored.getResponseTimeout(sec, usec);
         require(restored.getType() == "TCP" && restored.getTcpAddr() == "127.0.0.1" &&
-                restored.getTcpPort() == 1502 && restored.getRtuPort() == "/tmp/modbus-config-test" &&
-                restored.getRtuParity() == "O" && restored.getRtuBaud() == 38400 &&
-                restored.getRtuDataBits() == 7 && restored.getRtuStopBits() == 2 &&
-                restored.getModbusDebug() && restored.getErrReconnect() == 3 &&
-                restored.getIntervalUsec() == 2345 && sec == 2 && usec == 4567,
+                    restored.getTcpPort() == 1502 &&
+                    restored.getRtuPort() == "/tmp/modbus-config-test" &&
+                    restored.getRtuParity() == "O" && restored.getRtuBaud() == 38400 &&
+                    restored.getRtuDataBits() == 7 && restored.getRtuStopBits() == 2 &&
+                    restored.getModbusDebug() && restored.getErrReconnect() == 3 &&
+                    restored.getIntervalUsec() == 2345 && sec == 2 && usec == 4567,
                 "Connection settings did not round-trip");
         j["type"] = "RTU";
-        require(restored.loadConfig() && restored.getType() == "TCP", "Legacy key overrode modbusType");
+        require(restored.loadConfig() && restored.getType() == "TCP",
+                "Legacy key overrode modbusType");
 
         // Invalid settings must fail safely, without leaving an open context.
         restored.setType("unsupported");
@@ -370,12 +451,22 @@ namespace
         require(driver.open() && driver.start(), "Cannot start concurrent driver");
 
         peer.m_holdReply = true;
-        auto reading = std::async(std::launch::async, [&] {
-            uint16_t value = 0;
-            return driver.readRegisters(1, 0, 1, &value);
-        });
-        waitFor([&] { return peer.m_requests > 0; }, "Transaction never reached the peer");
-        auto closing = std::async(std::launch::async, [&] { driver.close(); });
+        auto reading = std::async(std::launch::async,
+                                  [&]
+                                  {
+                                      uint16_t value = 0;
+                                      return driver.readRegisters(1, 0, 1, &value);
+                                  });
+        waitFor(
+            [&]
+            {
+                return peer.m_requests > 0;
+            }, "Transaction never reached the peer");
+        auto closing = std::async(std::launch::async,
+                                  [&]
+                                  {
+                                      driver.close();
+                                  });
         require(closing.wait_for(std::chrono::milliseconds(30)) == std::future_status::timeout,
                 "close() did not wait for the active transaction");
         peer.m_holdReply = false;
@@ -385,16 +476,18 @@ namespace
 
         // Exercise I/O and status/settings reads while the caller swaps contexts.
         std::atomic<bool> run{true};
-        auto polling = std::async(std::launch::async, [&] {
-            while (run)
-            {
-                uint16_t value = 0;
-                driver.readRegisters(1, 0, 1, &value);
-                driver.bOpen();
-                driver.getTcpPort();
-                std::this_thread::sleep_for(std::chrono::milliseconds(1));
-            }
-        });
+        auto polling = std::async(std::launch::async,
+                                  [&]
+                                  {
+                                      while (run)
+                                      {
+                                          uint16_t value = 0;
+                                          driver.readRegisters(1, 0, 1, &value);
+                                          driver.bOpen();
+                                          driver.getTcpPort();
+                                          std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                                      }
+                                  });
         bool opened = true;
         for (int i = 0; i < 20; ++i)
         {
@@ -422,7 +515,11 @@ namespace
         require(driver.start(), "Cannot start disconnected driver");
         // A failed explicit open must still allow the worker to retry.
         driver.setRtuPort(serial.m_port);
-        waitFor([&] { return driver.bOpen(); }, "Worker did not retry a failed explicit open");
+        waitFor(
+            [&]
+            {
+                return driver.bOpen();
+            }, "Worker did not retry a failed explicit open");
         driver.close();
         configureTcp(driver, peer.m_port);
         require(driver.open(), "Cannot connect retry driver");
@@ -430,7 +527,12 @@ namespace
         // A Modbus exception counts as a transaction error and must trigger retry.
         uint16_t value = 0;
         require(driver.readRegisters(1, 99, 1, &value) == -1, "Expected illegal-address error");
-        waitFor([&] { return peer.m_connections >= 2 && driver.bOpen(); }, "Automatic reconnect failed");
+        waitFor(
+            [&]
+            {
+                return peer.m_connections >= 2 && driver.bOpen();
+            },
+            "Automatic reconnect failed");
         expectRegister(driver, 444);
         driver.close();
         const int connections = peer.m_connections;
@@ -440,7 +542,7 @@ namespace
         driver.stop();
     }
 
-    template<class Driver>
+    template <class Driver>
     void stoppedDriver(const string &type, const string &port)
     {
         JsonCfg config;
@@ -455,7 +557,10 @@ namespace
         for (unsigned pass = 0; pass < 3; ++pass)
         {
             require(driver.start(), type + " could not start/restart");
-            if (pass == 0) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            if (pass == 0)
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            }
             driver.stop();
             const bool stopped = !driver.thread()->bRun() && driver.thread()->joined();
             driver.thread()->join(); // Clean the old implementation before reporting failure.
@@ -465,7 +570,7 @@ namespace
         }
     }
 
-    template<class Driver>
+    template <class Driver>
     void destroyedDriver(const string &type, const string &port)
     {
         JsonCfg config;
@@ -489,15 +594,22 @@ namespace
         const string bus = busFirst ? "a_bus" : "z_bus";
         const string io = busFirst ? "z_ebyte" : "a_ebyte";
         json config = {{"APP", {{"class", "InstanceMgr"}}},
-                       {bus, driverConfig("w_Modbus", port)}, {io, driverConfig("w_ADIOEBYTE", port)}};
+                       {bus, driverConfig("w_Modbus", port)},
+                       {io, driverConfig("w_ADIOEBYTE", port)}};
         config[io]["w_Modbus"] = bus;
-        { std::ofstream output(path); output << config.dump(); }
+        {
+            std::ofstream output(path);
+            output << config.dump();
+        }
         for (unsigned pass = 0; pass < 10; ++pass)
         {
             InstanceMgr manager;
             require(manager.loadJsonFiles(path) && manager.createAll() && manager.initAll() &&
-                    manager.linkAll() && manager.startAll(), "Native manager startup failed");
-            if (pass == 0) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+                        manager.linkAll() && manager.startAll(), "Native manager startup failed");
+            if (pass == 0)
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            }
             // Remaining passes exercise start immediately followed by stop.
             manager.stopAll();
             manager.stopAll();
@@ -509,22 +621,60 @@ namespace
 
 int main(int argc, char **argv)
 {
-    if (argc != 3) { std::cerr << "Usage: modbus-lifecycle <case> <temporary-directory>\n"; return 2; }
-    const string test = argv[1], directory = argv[2];
+    if (argc != 3)
+    {
+        std::cerr << "Usage: modbus-lifecycle <case> <temporary-directory>\n";
+        return 2;
+    }
+    const string test = argv[1];
+    const string directory = argv[2];
     const string port = directory + "/nonexistent-serial-port";
     try
     {
-        if (test == "stop-modbus") stoppedDriver<kai::w_Modbus>("w_Modbus", port);
-        else if (test == "stop-ebyte") stoppedDriver<kai::w_ADIOEBYTE>("w_ADIOEBYTE", port);
-        else if (test == "destroy-modbus") destroyedDriver<kai::w_Modbus>("w_Modbus", port);
-        else if (test == "destroy-ebyte") destroyedDriver<kai::w_ADIOEBYTE>("w_ADIOEBYTE", port);
-        else if (test == "manager-bus-first") managerLifecycle(directory + "/config.json", port, true);
-        else if (test == "manager-ebyte-first") managerLifecycle(directory + "/config.json", port, false);
-        else if (test == "reconfigure") reconfigure(port);
-        else if (test == "configuration") configuration(port);
-        else if (test == "concurrent-close") concurrentClose(port);
-        else if (test == "reconnect") reconnect(port);
-        else throw std::runtime_error("Unknown test: " + test);
+        if (test == "stop-modbus")
+        {
+            stoppedDriver<kai::w_Modbus>("w_Modbus", port);
+        }
+        else if (test == "stop-ebyte")
+        {
+            stoppedDriver<kai::w_ADIOEBYTE>("w_ADIOEBYTE", port);
+        }
+        else if (test == "destroy-modbus")
+        {
+            destroyedDriver<kai::w_Modbus>("w_Modbus", port);
+        }
+        else if (test == "destroy-ebyte")
+        {
+            destroyedDriver<kai::w_ADIOEBYTE>("w_ADIOEBYTE", port);
+        }
+        else if (test == "manager-bus-first")
+        {
+            managerLifecycle(directory + "/config.json", port, true);
+        }
+        else if (test == "manager-ebyte-first")
+        {
+            managerLifecycle(directory + "/config.json", port, false);
+        }
+        else if (test == "reconfigure")
+        {
+            reconfigure(port);
+        }
+        else if (test == "configuration")
+        {
+            configuration(port);
+        }
+        else if (test == "concurrent-close")
+        {
+            concurrentClose(port);
+        }
+        else if (test == "reconnect")
+        {
+            reconnect(port);
+        }
+        else
+        {
+            throw std::runtime_error("Unknown test: " + test);
+        }
         std::cout << "PASS: " << test << '\n';
         return 0;
     }

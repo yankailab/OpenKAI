@@ -46,27 +46,31 @@ namespace kai
 
 		string n;
 		jKv(j, "d_BytePacketStreamIn", n);
-		m_pBpStreamin = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamin =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pBpStreamin, "d_BytePacketStreamIn not found: " + n);
 
 		n.clear();
 		jKv(j, "d_BytePacketStreamOut", n);
-		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBpStreamout =
+		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pBpStreamout, "d_BytePacketStreamOut not found: " + n);
 
 		n.clear();
 		jKv(j, "d_CANFrameStreamIn", n);
-		m_pCANframein = dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pCANframein =
+		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pCANframein, "d_CANFrameStreamIn not found: " + n);
 
 		n.clear();
 		jKv(j, "d_CANFrameStreamOut", n);
-		m_pCANframeout = dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pCANframeout =
+		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(!n.empty() && !m_pCANframeout, "d_CANFrameStreamOut not found: " + n);
 		IF_Le_F((m_pCANframein != nullptr) != (m_pBpStreamout != nullptr),
-			"d_CANFrameStreamIn and d_BytePacketStreamOut must be configured together");
+		        "d_CANFrameStreamIn and d_BytePacketStreamOut must be configured together");
 		IF_Le_F((m_pBpStreamin != nullptr) != (m_pCANframeout != nullptr),
-			"d_BytePacketStreamIn and d_CANFrameStreamOut must be configured together");
+		        "d_BytePacketStreamIn and d_CANFrameStreamOut must be configured together");
 		IF_Le_F(!bOpen(), "No CAN frame streams configured");
 
 		m_tLastCANframeIn = 0;
@@ -84,8 +88,8 @@ namespace kai
 	bool w_USRCANET::bOpen(void)
 	{
 		return ((m_pCANframein != nullptr) == (m_pBpStreamout != nullptr)) &&
-			((m_pBpStreamin != nullptr) == (m_pCANframeout != nullptr)) &&
-			(m_pCANframein || m_pCANframeout);
+		       ((m_pBpStreamin != nullptr) == (m_pCANframeout != nullptr)) &&
+		       (m_pCANframein || m_pCANframeout);
 	}
 
 	void w_USRCANET::close(void)
@@ -274,10 +278,10 @@ namespace kai
 				f.m_bRTR = (pB[0] & (1 << 6)) != 0;
 				f.m_nData = pB[0] & 0x0F;
 				f.m_id = (uint32_t(pB[1]) << 24) | (uint32_t(pB[2]) << 16) |
-					(uint32_t(pB[3]) << 8) | uint32_t(pB[4]);
+				         (uint32_t(pB[3]) << 8) | uint32_t(pB[4]);
 				// Every record occupies 13 bytes, even if its control byte is invalid.
 				IF_CONT((pB[0] & 0x30) || f.m_nData > 8 ||
-					f.m_id > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));
+				        f.m_id > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));
 
 				memcpy(f.m_pData, &pB[5], f.m_nData);
 				m_tLastCANframeOut = std::max(getTns(), m_tLastCANframeOut + 1);

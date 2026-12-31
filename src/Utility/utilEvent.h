@@ -47,8 +47,10 @@ namespace kai
 			OPENKAI_RETURN_IF(m_tInterval <= 0, true);
 			IF_F(tNow - m_tLastEvent < m_tInterval);
 
-			if(bUpdateT)
+			if (bUpdateT)
+			{
 				m_tLastEvent = tNow;
+			}
 
 			return true;
 		}

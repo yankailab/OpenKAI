@@ -1,9 +1,6 @@
-/*
- * w_FileBase.cpp
- *
- *  Created on: Oct 16, 2017
- *      Author: yankai
- */
+// w_FileBase.cpp
+// Created on: Oct 16, 2017
+// Author: yankai
 
 #include "w_FileBase.h"
 
@@ -77,7 +74,9 @@ namespace kai
 	{
 		DIR *pDir = opendir(baseDir.c_str());
 		if (!pDir)
+		{
 			return "";
+		}
 
 		struct dirent *dir;
 		string d = "";
@@ -95,7 +94,8 @@ namespace kai
 		return d;
 	}
 
-	bool w_FileBase::getDirFileList(const string &dir, vector<string> *pvFile, vector<string> *pvExt)
+	bool w_FileBase::getDirFileList(const string &dir, vector<string> *pvFile,
+	                                vector<string> *pvExt)
 	{
 		NULL_F(pvFile);
 		DIR *pDir = opendir(dir.c_str());
@@ -140,7 +140,9 @@ namespace kai
 	{
 		size_t extPos = fName.find_last_of('.');
 		if (extPos == std::string::npos)
+		{
 			return "";
+		}
 
 		string ext = fName.substr(extPos);
 		transform(ext.begin(), ext.end(), ext.begin(), ::tolower);

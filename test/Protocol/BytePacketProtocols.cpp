@@ -17,6 +17,7 @@ void runMavlinkConsumerTests(bool testEncoding);
 namespace kai
 {
 	void runBytePacketTransportTests();
+
 	template <class T>
 	class w_PacketTest : public T
 	{
@@ -149,7 +150,8 @@ namespace kai
 		tail.insert(tail.end(), frame.begin(), frame.end());
 		input.add({{tail, getTns()}});
 		assert(receiver.readMavlink(&received));
-		assert(received.msgid == MAVLINK_MSG_ID_HEARTBEAT && received.sysid == 1 && received.compid == 2);
+		assert(received.msgid == MAVLINK_MSG_ID_HEARTBEAT && received.sysid == 1 &&
+		       received.compid == 2);
 		assert(receiver.readMavlink(&received));
 		assert(received.msgid == MAVLINK_MSG_ID_HEARTBEAT);
 		assert(!receiver.readMavlink(&received));
@@ -167,17 +169,32 @@ namespace kai
 		void joinWorkers(void)
 		{
 			if (m_pT)
+			{
 				m_pT->stop();
+			}
 			if (m_pTr)
+			{
 				m_pTr->stop();
+			}
 			if (m_pT)
+			{
 				m_pT->join();
+			}
 			if (m_pTr)
+			{
 				m_pTr->join();
+			}
 		}
 
-		uint64_t sendCursor() const { return m_tLastMavStreamIn; }
-		uint64_t receiveCursor() const { return m_tLastBpStreamIn; }
+		uint64_t sendCursor() const
+		{
+			return m_tLastMavStreamIn;
+		}
+
+		uint64_t receiveCursor() const
+		{
+			return m_tLastBpStreamIn;
+		}
 	};
 
 	void countDecodedHeartbeat(void *, void *pContext)
@@ -189,19 +206,21 @@ namespace kai
 	{
 		JsonCfg cfg;
 		cfg.setJson({
-			{"bytesIn", {{"class", "d_BytePacketStream"}}},
-			{"bytesOut", {{"class", "d_BytePacketStream"}}},
-			{"mavlink", {{"class", "d_MavlinkStream"}}},
-			{"codec", {{"class", "w_Mavlink"},
-				{"d_BytePacketStreamIn", "bytesIn"}, {"d_BytePacketStreamOut", "bytesOut"},
-				{"d_MavlinkStreamOut", "mavlink"},
-				{"thread", {{"fps", 500}}}, {"threadR", {{"fps", 500}}},
-				{"devSystemID", 1}, {"devComponentID", 2}, {"iMavComm", MAVLINK_COMM_1}}},
+		    {"bytesIn", {{"class", "d_BytePacketStream"}}},
+		    {"bytesOut", {{"class", "d_BytePacketStream"}}},
+		    {"mavlink", {{"class", "d_MavlinkStream"}}},
+		    {"codec", {{"class", "w_Mavlink"},
+		      {"d_BytePacketStreamIn", "bytesIn"}, {"d_BytePacketStreamOut", "bytesOut"},
+		      {"d_MavlinkStreamOut", "mavlink"},
+		      {"thread", {{"fps", 500}}}, {"threadR", {{"fps", 500}}},
+		      {"devSystemID", 1}, {"devComponentID", 2}, {"iMavComm", MAVLINK_COMM_1}}},
 		});
 		InstanceMgr instances;
 		json &config = *cfg.getJson();
 		for (const string name : {"bytesIn", "bytesOut", "mavlink"})
+		{
 			assert(instances.addDataObject(name, &cfg, &config[name]));
+		}
 		assert(instances.initAll());
 		auto *pBytesout = static_cast<d_BytePacketStream *>(instances.findDataObject("bytesIn"));
 		auto *pBytesin = static_cast<d_BytePacketStream *>(instances.findDataObject("bytesOut"));
@@ -227,7 +246,7 @@ namespace kai
 		const size_t expectedPackets = testEncoding ? 1 : 0;
 		mavlink_message_t heartbeat{};
 		mavlink_msg_heartbeat_pack(1, 2, &heartbeat, MAV_TYPE_QUADROTOR,
-			MAV_AUTOPILOT_ARDUPILOTMEGA, 0, 99, MAV_STATE_ACTIVE);
+		                           MAV_AUTOPILOT_ARDUPILOTMEGA, 0, 99, MAV_STATE_ACTIVE);
 		uint8_t frame[MAVLINK_MAX_PACKET_LEN];
 		const size_t length = mavlink_msg_to_send_buffer(frame, &heartbeat);
 		pBytesout->add({{vector<uint8_t>(frame, frame + 4), getTns()}});
@@ -241,7 +260,9 @@ namespace kai
 		{
 			pBytesin->get(packets);
 			if (packets.size() == expectedPackets && heartbeats == 1)
+			{
 				break;
+			}
 			::usleep(1000);
 		} while (getTns() < deadline);
 		// Leave both workers running through idle polls to catch replay and cursor mixups.
@@ -254,11 +275,16 @@ namespace kai
 		assert((codec.sendCursor() > 0) == testEncoding);
 		for (size_t i = 0; i < packets.size(); ++i)
 		{
-			mavlink_message_t parser{}, decoded{};
-			mavlink_status_t parserStatus{}, status{};
+			mavlink_message_t parser{};
+			mavlink_message_t decoded{};
+			mavlink_status_t parserStatus{};
+			mavlink_status_t status{};
 			bool complete = false;
 			for (uint8_t byte : packets[i].m_vB)
-				complete |= mavlink_frame_char_buffer(&parser, &parserStatus, byte, &decoded, &status) == 1;
+			{
+				complete |=
+				    mavlink_frame_char_buffer(&parser, &parserStatus, byte, &decoded, &status) == 1;
+			}
 			assert(complete && decoded.msgid == MAVLINK_MSG_ID_COMMAND_LONG);
 			mavlink_command_long_t command{};
 			mavlink_msg_command_long_decode(&decoded, &command);
@@ -306,7 +332,7 @@ int main(int argc, char **argv)
 	if (receiveOnly)
 	{
 		std::cout << "MAVLink receive, configuration, and parser regressions passed; "
-			"outbound encoding and fragment retention were not tested\n";
+		             "outbound encoding and fragment retention were not tested\n";
 		return 0;
 	}
 	if (argc > 1 && std::string(argv[1]) == "--mavlink-only")
@@ -317,7 +343,7 @@ int main(int argc, char **argv)
 #else
 	const bool byteOnly = true;
 	if (argc > 1 && (std::string(argv[1]) == "--mavlink-only" ||
-		std::string(argv[1]) == "--mavlink-receive-only"))
+	                 std::string(argv[1]) == "--mavlink-receive-only"))
 	{
 		std::cerr << "MAVLink tests require a build with USE_MAVLINK=ON\n";
 		return 1;
@@ -332,7 +358,9 @@ int main(int argc, char **argv)
 	kai::testJsonPackets();
 	kai::testBinaryPackets();
 	runCANStreamTests();
-	std::cout << (byteOnly ? "d_DataObjStream, byte transport, and non-MAVLink protocol regressions passed\n"
-		: "d_DataObjStream and d_MavlinkStream storage, transport, protocol, and consumer regressions passed\n");
+	std::cout
+	    << (byteOnly
+	               ? "d_DataObjStream, byte transport, and non-MAVLink protocol regressions passed\n"
+	               : "d_DataObjStream and d_MavlinkStream storage, transport, protocol, and consumer regressions passed\n");
 	return 0;
 }

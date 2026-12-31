@@ -1,9 +1,6 @@
-/*
- * MavRcChannels.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavRcChannels.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavRcChannels.h"
 
@@ -36,7 +33,8 @@ namespace kai
 		m_msg.rssi = 255;
 	}
 
-	const MAV_MSG_TSTAMP& MavRcChannels::add(mavlink_rc_channels_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavRcChannels::add(mavlink_rc_channels_t &msg, uint8_t mySysID,
+	                                         uint8_t myComID)
 	{
 		mavlink_msg_rc_channels_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 
@@ -53,7 +51,9 @@ namespace kai
 	uint16_t MavRcChannels::getRC(int iChan)
 	{
 		if (iChan <= 0 || iChan > 18)
+		{
 			return UINT16_MAX;
+		}
 
 		return *m_pChan[iChan];
 	}

@@ -1,4 +1,4 @@
-/* Native RoboSense Airy UDP driver. No RoboSense SDK is required. */
+// Native RoboSense Airy UDP driver. No RoboSense SDK is required.
 #ifndef OPENKAI_SENSOR_LI_DAR_ROBO_SENSE_AIRY_W_AIRY_H
 #define OPENKAI_SENSOR_LI_DAR_ROBO_SENSE_AIRY_W_AIRY_H
 
@@ -7,6 +7,7 @@
 #include "../../../../DataObject/d_IMUStream.h"
 #include "../../../IMU/IMUPreview.h"
 #include "AiryProtocol.h"
+
 #include <mutex>
 
 namespace kai
@@ -14,6 +15,7 @@ namespace kai
     class w_Airy : public w_ModuleBase
     {
         friend struct AiryTestAccess;
+
     public:
         w_Airy();
         ~w_Airy() override;
@@ -38,7 +40,13 @@ namespace kai
         bool openSockets(const json &config, string &error);
         void closeSockets();
         void update() override;
-        static void *getUpdate(void *self) { static_cast<w_Airy *>(self)->update(); return nullptr; }
+
+        static void *getUpdate(void *self)
+        {
+            static_cast<w_Airy *>(self)->update();
+            return nullptr;
+        }
+
         void receive(int socket, int kind);
         void handleMSOP(const airy::Msop &packet, uint64_t receivedNs);
         void handleDIFOP(const airy::Difop &packet, uint64_t receivedNs);

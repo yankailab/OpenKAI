@@ -1,9 +1,6 @@
-/*
- * MavMissionClearAll.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavMissionClearAll.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavMissionClearAll.h"
 
@@ -15,7 +12,8 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_MISSION_CLEAR_ALL;
 	}
 
-	const MAV_MSG_TSTAMP& MavMissionClearAll::add(mavlink_mission_clear_all_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavMissionClearAll::add(
+	    mavlink_mission_clear_all_t &msg, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_msg_mission_clear_all_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

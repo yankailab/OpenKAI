@@ -2,6 +2,7 @@
 #define OPENKAI_UNIVERSE_GRID_W_SELECTABLE_OCT_GRID_PCL_H
 
 #include "w_OctreeGridPCL.h"
+
 #include <array>
 #include <cstddef>
 #include <vector>
@@ -18,21 +19,27 @@ namespace kai
 		void setID(const UUID128 &id)
 		{
 			for (unsigned i = 0; i < 16; ++i)
+			{
 				m_id[i] = uint8_t(id.m_uint64[i / 8] >> (8 * (i % 8)));
+			}
 		}
+
 		UUID128 id() const
 		{
 			UUID128 result(0);
 			for (unsigned i = 0; i < 16; ++i)
+			{
 				result.m_uint64[i / 8] |= uint64_t(m_id[i]) << (8 * (i % 8));
+			}
 			return result;
 		}
 	};
+
 	static_assert(sizeof(SELECTABLE_OCTGRID_CELL) == 20, "Grid cells must occupy exactly 20 bytes");
 
 	struct SELECTABLE_OCTGRID_HEADER
 	{
-		std::array<float, 3> m_vPorigin = {};			  // root center, not its minimum corner
+		std::array<float, 3> m_vPorigin = {}; // root center, not its minimum corner
 		std::array<float, 3> m_vRootCellSize = {1, 1, 1}; // full XYZ extents
 		uint32_t m_nMaxLevel = 0;
 		uint64_t m_tStamp = 0; // monotonic nanoseconds at publication, shared by all records
@@ -41,15 +48,17 @@ namespace kai
 	struct SELECTABLE_OCTGRID_CELLS
 	{
 		SELECTABLE_OCTGRID_HEADER m_header;
-		std::vector<SELECTABLE_OCTGRID_CELL> m_vCell; // complete snapshot, including occupied ancestors
+		// complete snapshot, including occupied ancestors
+		std::vector<SELECTABLE_OCTGRID_CELL> m_vCell;
 	};
 
 	// Decode without converting the 128-bit ID to a floating-point number.
 	// The ID uses the same path and depth fields as OCTGRID_CELL.
 	inline bool octgridCellBox(const SELECTABLE_OCTGRID_HEADER &header, const UUID128 &id,
-							   std::array<float, 3> &center, std::array<float, 3> &size)
+	                           std::array<float, 3> &center, std::array<float, 3> &size)
 	{
-		return octgridCellBox(header.m_vPorigin, header.m_vRootCellSize, header.m_nMaxLevel, id, center, size);
+		return octgridCellBox(header.m_vPorigin, header.m_vRootCellSize, header.m_nMaxLevel, id,
+		                      center, size);
 	}
 
 	// Optional editor and viewer snapshots for a separately running point-cloud grid.
@@ -70,7 +79,8 @@ namespace kai
 		bool saveConfig(bool bExport) override;
 
 		// Cell snapshots are the editor's only stream output.
-		virtual int get(SELECTABLE_OCTGRID_CELLS *pOut, uint64_t tExpire = 0, size_t nMaxCells = SIZE_MAX);
+		virtual int get(SELECTABLE_OCTGRID_CELLS *pOut, uint64_t tExpire = 0,
+		                size_t nMaxCells = SIZE_MAX);
 
 	protected:
 		// Called with the linked grid's m_gridMutex held.
@@ -86,6 +96,7 @@ namespace kai
 		json cellSelectionJSON(void);
 		SELECTABLE_OCTGRID_HEADER gridHeader(void) const;
 		void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_SelectableOctGridPCL *>(pInstance))->update();

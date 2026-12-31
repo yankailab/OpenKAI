@@ -1,9 +1,6 @@
-/*
- * w_DetectorBase.h
- *
- *  Created on: Aug 17, 2016
- *      Author: yankai
- */
+// w_DetectorBase.h
+// Created on: Aug 17, 2016
+// Author: yankai
 
 #ifndef OPENKAI_DETECTOR_W_DETECTOR_BASE_H
 #define OPENKAI_DETECTOR_W_DETECTOR_BASE_H

@@ -1,9 +1,6 @@
-/*
- * MavMsgBase.h
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavMsgBase.h
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_MAVLINK_MAV_MSG_BASE_H
 #define OPENKAI_DATA_OBJECT_MAVLINK_MAV_MSG_BASE_H
@@ -19,12 +16,14 @@
 #endif
 
 #include "../d_DataObjBase.h"
+
 #include <mutex>
 #include <shared_mutex>
 
 namespace kai
 {
 	typedef void (*CbMavMsg)(void *pMsg, void *pInst);
+
 	struct MavCallback
 	{
 		CbMavMsg m_pCbRecv = nullptr;

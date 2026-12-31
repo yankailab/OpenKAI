@@ -1,9 +1,6 @@
-/*
- * ImGuiGLRenderer.h
- *
- *  Created on: Sep 7, 2026
- *      Author: Codex
- */
+// ImGuiGLRenderer.h
+// Created on: Sep 7, 2026
+// Author: Codex
 
 #ifndef OPENKAI_UI_VIEWER_IM_GUI_IM_GUI_GL_RENDERER_H
 #define OPENKAI_UI_VIEWER_IM_GUI_IM_GUI_GL_RENDERER_H
@@ -37,20 +34,29 @@ namespace kai
 		bool prepareSnapshot(const vector<IMGUI_VIEWER_OBJ> &vGO,
 							 size_t nP,
 							 size_t nL,
-							 unsigned long long version);
+		                     unsigned long long version);
 		bool render(const IMGUI_VIEWER_GL_FRAME &frame);
 
 	private:
 		struct VERTEX
 		{
-			float m_x, m_y, m_z;
-			float m_r, m_g, m_b;
+			float m_x;
+			float m_y;
+			float m_z;
+			float m_r;
+			float m_g;
+			float m_b;
 		};
 
 		struct CELL_VERTEX
 		{
-			float m_x, m_y, m_z;
-			float m_r, m_g, m_b, m_a;
+			float m_x;
+			float m_y;
+			float m_z;
+			float m_r;
+			float m_g;
+			float m_b;
+			float m_a;
 		};
 
 		struct DRAW_BATCH

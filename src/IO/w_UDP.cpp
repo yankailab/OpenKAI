@@ -1,9 +1,6 @@
-/*
- * w_UDP.cpp
- *
- *  Created on: June 16, 2016
- *      Author: yankai
- */
+// w_UDP.cpp
+// Created on: June 16, 2016
+// Author: yankai
 
 #include "w_UDP.h"
 
@@ -65,7 +62,7 @@ namespace kai
 		m_sAddrLocal.sin_addr.s_addr = htonl(INADDR_ANY);
 		m_sAddrLocal.sin_port = htons(m_portLocal);
 		if (m_portLocal != 0 &&
-			bind(fd, reinterpret_cast<sockaddr *>(&m_sAddrLocal), sizeof(m_sAddrLocal)) < 0)
+		    bind(fd, reinterpret_cast<sockaddr *>(&m_sAddrLocal), sizeof(m_sAddrLocal)) < 0)
 		{
 			::close(fd);
 			return false;
@@ -83,7 +80,8 @@ namespace kai
 
 		m_sAddrRemote = {};
 		m_sAddrRemote.sin_family = AF_INET;
-		m_sAddrRemote.sin_addr.s_addr = m_addrRemote.empty() ? htonl(INADDR_ANY) : inet_addr(m_addrRemote.c_str());
+		m_sAddrRemote.sin_addr.s_addr =
+		    m_addrRemote.empty() ? htonl(INADDR_ANY) : inet_addr(m_addrRemote.c_str());
 		m_sAddrRemote.sin_port = htons(m_portRemote);
 		m_socket = fd;
 		++m_connectionGeneration;
@@ -132,7 +130,7 @@ namespace kai
 				}
 				generation = m_connectionGeneration.load();
 				nR = ::recvfrom(m_socket, pB, sizeof(pB), MSG_DONTWAIT,
-								reinterpret_cast<sockaddr *>(&sender), &nSaddr);
+				                reinterpret_cast<sockaddr *>(&sender), &nSaddr);
 				error = errno;
 				if (nR >= 0 && m_bW2R)
 				{
@@ -144,7 +142,9 @@ namespace kai
 			if (nR >= 0)
 			{
 				m_pBpStreamout->add({{vector<uint8_t>(pB, pB + nR), getTns()}});
-				LOG_I("Received " + i2str(nR) + " bytes from ip:" + string(inet_ntoa(sender.sin_addr)) + ", port:" + i2str(ntohs(sender.sin_port)));
+				LOG_I("Received " + i2str(nR) +
+				      " bytes from ip:" + string(inet_ntoa(sender.sin_addr)) +
+				      ", port:" + i2str(ntohs(sender.sin_port)));
 				continue;
 			}
 			if (error == EINTR)
@@ -192,7 +192,7 @@ namespace kai
 				do
 				{
 					nSend = ::sendto(m_socket, bp.m_vB.data(), bp.m_vB.size(), MSG_DONTWAIT,
-									 reinterpret_cast<sockaddr *>(&remote), sizeof(remote));
+					                 reinterpret_cast<sockaddr *>(&remote), sizeof(remote));
 				}
 				while (nSend < 0 && errno == EINTR);
 				error = errno;
@@ -208,7 +208,8 @@ namespace kai
 			}
 
 			m_tLastBpStreamIn = bp.m_tStamp;
-			LOG_I("send: " + i2str(nSend) + " bytes to " + string(inet_ntoa(remote.sin_addr)) + ", port:" + i2str(ntohs(remote.sin_port)));
+			LOG_I("send: " + i2str(nSend) + " bytes to " + string(inet_ntoa(remote.sin_addr)) +
+			      ", port:" + i2str(ntohs(remote.sin_port)));
 		}
 	}
 

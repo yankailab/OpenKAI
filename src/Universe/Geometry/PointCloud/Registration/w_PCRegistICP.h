@@ -1,9 +1,6 @@
-/*
- * w_PCRegistICP.h
- *
- *  Created on: Sept 6, 2020
- *      Author: yankai
- */
+// w_PCRegistICP.h
+// Created on: Sept 6, 2020
+// Author: yankai
 
 #ifndef OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_REGISTRATION_W_PC_REGIST_ICP_H
 #define OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_REGISTRATION_W_PC_REGIST_ICP_H
@@ -40,6 +37,7 @@ namespace kai
 	private:
 		void updateRegistration(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_PCRegistICP *>(pInstance))->update();

@@ -144,7 +144,10 @@ namespace
 	class w_UDPTransportHarness : public w_DuplexTransportHarness<w_UDP>
 	{
 	public:
-		void configurePort(uint16_t port) { m_portLocal = port; }
+		void configurePort(uint16_t port)
+		{
+			m_portLocal = port;
+		}
 
 		void attach(int fd, d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout)
 		{
@@ -163,7 +166,8 @@ namespace
 	class w_SerialTransportHarness : public w_DuplexTransportHarness<w_SerialPort>
 	{
 	public:
-		void attach(const string &port, d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout)
+		void attach(const string &port, d_BytePacketStream *pStreamin,
+		            d_BytePacketStream *pStreamout)
 		{
 			m_port = port;
 			m_pBpStreamin = pStreamin;
@@ -179,15 +183,22 @@ namespace
 	class w_TCPServerHarness : public w_TCPServer
 	{
 	public:
-		void port(uint16_t value) { m_listenPort = value; }
-		int descriptor(void) const { return m_socket; }
+		void port(uint16_t value)
+		{
+			m_listenPort = value;
+		}
+
+		int descriptor(void) const
+		{
+			return m_socket;
+		}
 	};
 
 	template <class Transport>
 	void configureWorkers(Transport &transport, JsonCfg &cfg, const string &className)
 	{
 		cfg.setJson({{"class", className}, {"name", "duplex-test"},
-					 {"thread", {{"fps", 250}}}, {"threadR", {{"fps", 500}}}});
+		             {"thread", {{"fps", 250}}}, {"threadR", {{"fps", 500}}}});
 		transport.setConfig(&cfg, cfg.getJson());
 		assert(transport.loadConfig());
 		w_Thread *pWrite = transport.getThread("thread");
@@ -293,7 +304,8 @@ namespace
 		vector<uint8_t> sent = payload(1000);
 		vector<uint8_t> received = payload(750);
 		in.add({{sent, getTns()}});
-		assert(::write(peerFd, received.data(), received.size()) == static_cast<ssize_t>(received.size()));
+		assert(::write(peerFd, received.data(), received.size()) ==
+		       static_cast<ssize_t>(received.size()));
 		waitStreamBytes(out, received);
 		assert(transport.writePasses() == pausedWrites);
 		vector<uint8_t> unexpected;
@@ -303,7 +315,8 @@ namespace
 		transport.pauseWorker(true);
 		size_t pausedReads = transport.readPasses();
 		vector<uint8_t> suffix{99, 98, 97};
-		assert(::write(peerFd, suffix.data(), suffix.size()) == static_cast<ssize_t>(suffix.size()));
+		assert(::write(peerFd, suffix.data(), suffix.size()) ==
+		       static_cast<ssize_t>(suffix.size()));
 		transport.getThread("thread")->run();
 		waitPeerBytes(peerFd, sent);
 		assert(transport.readPasses() == pausedReads);
@@ -321,7 +334,8 @@ namespace
 			assert(::poll(&descriptor, 1, 2000) == 1);
 			size_t previousWrites = transport.writePasses();
 			transport.waitPasses(false, previousWrites + 2);
-			assert(::write(peerFd, suffix.data(), suffix.size()) == static_cast<ssize_t>(suffix.size()));
+			assert(::write(peerFd, suffix.data(), suffix.size()) ==
+			       static_cast<ssize_t>(suffix.size()));
 			received.insert(received.end(), suffix.begin(), suffix.end());
 			waitStreamBytes(out, received);
 			waitPeerBytes(peerFd, sent);
@@ -356,7 +370,8 @@ namespace
 		vector<uint8_t> bytes = payload(750);
 		if (bRead)
 		{
-			assert(::write(peerFd, bytes.data(), bytes.size()) == static_cast<ssize_t>(bytes.size()));
+			assert(::write(peerFd, bytes.data(), bytes.size()) ==
+			       static_cast<ssize_t>(bytes.size()));
 			waitStreamBytes(stream, bytes);
 			assert(transport.writePasses() == 0);
 		}
@@ -401,7 +416,8 @@ namespace
 			int sockets[2];
 			assert(::socketpair(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK, 0, sockets) == 0);
 			int nSendBuf = 4096;
-			assert(::setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &nSendBuf, sizeof(nSendBuf)) == 0);
+			assert(::setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &nSendBuf, sizeof(nSendBuf)) ==
+			       0);
 			JsonCfg cfg;
 			d_BytePacketStream in;
 			d_BytePacketStream out;
@@ -493,7 +509,8 @@ namespace
 		const int peerFd = boundDatagram(peer);
 		const vector<uint8_t> bytes = payload(512);
 		assert(::sendto(peerFd, bytes.data(), bytes.size(), 0,
-			reinterpret_cast<sockaddr *>(&local), sizeof(local)) == static_cast<ssize_t>(bytes.size()));
+			reinterpret_cast<sockaddr *>(&local),
+		                sizeof(local)) == static_cast<ssize_t>(bytes.size()));
 		waitStreamBytes(out, bytes);
 		stopWorkers(transport);
 		::close(peerFd);
@@ -524,7 +541,8 @@ namespace
 		const int peerFd = ::accept(listener, nullptr, nullptr);
 		assert(peerFd >= 0);
 		const vector<uint8_t> bytes = payload(512);
-		assert(::send(peerFd, bytes.data(), bytes.size(), MSG_NOSIGNAL) == static_cast<ssize_t>(bytes.size()));
+		assert(::send(peerFd, bytes.data(), bytes.size(), MSG_NOSIGNAL) ==
+		       static_cast<ssize_t>(bytes.size()));
 		waitStreamBytes(out, bytes);
 		stopWorkers(transport);
 		::close(peerFd);
@@ -610,7 +628,8 @@ namespace
 		transport.attach(sockets[0], &in, &out);
 
 		vector<uint8_t> received = payload(1500);
-		assert(::write(sockets[1], received.data(), received.size()) == static_cast<ssize_t>(received.size()));
+		assert(::write(sockets[1], received.data(), received.size()) ==
+		       static_cast<ssize_t>(received.size()));
 		transport.readPackets();
 		assert(streamBytes(out) == received);
 
@@ -663,7 +682,8 @@ namespace
 			const int peer = ::accept(listener, nullptr, nullptr);
 			assert(peer >= 0);
 			const vector<uint8_t> bytes = payload(1500);
-			assert(::send(peer, bytes.data(), bytes.size(), MSG_NOSIGNAL) == static_cast<ssize_t>(bytes.size()));
+			assert(::send(peer, bytes.data(), bytes.size(), MSG_NOSIGNAL) ==
+			       static_cast<ssize_t>(bytes.size()));
 			vector<BYTE_PACKET> packets;
 			vector<uint8_t> received;
 			const uint64_t deadline = getTns() + kNsPerSec;
@@ -705,9 +725,11 @@ namespace
 		vector<uint8_t> first = payload(4096);
 		vector<uint8_t> second{3, 2, 1};
 		assert(::sendto(peerFd, first.data(), first.size(), 0,
-						reinterpret_cast<sockaddr *>(&local), sizeof(local)) == static_cast<ssize_t>(first.size()));
+						reinterpret_cast<sockaddr *>(&local),
+		                sizeof(local)) == static_cast<ssize_t>(first.size()));
 		assert(::sendto(peerFd, second.data(), second.size(), 0,
-						reinterpret_cast<sockaddr *>(&local), sizeof(local)) == static_cast<ssize_t>(second.size()));
+		                reinterpret_cast<sockaddr *>(&local),
+		                sizeof(local)) == static_cast<ssize_t>(second.size()));
 		transport.readPackets();
 		vector<BYTE_PACKET> packets;
 		out.get(packets);
@@ -745,7 +767,8 @@ namespace
 		assert(transport.open());
 
 		vector<uint8_t> expected = payload(1500);
-		assert(::write(master, expected.data(), expected.size()) == static_cast<ssize_t>(expected.size()));
+		assert(::write(master, expected.data(), expected.size()) ==
+		       static_cast<ssize_t>(expected.size()));
 		for (int i = 0; i < 100 && streamBytes(out).size() < expected.size(); ++i)
 		{
 			transport.readPackets();

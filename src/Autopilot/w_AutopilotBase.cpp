@@ -38,7 +38,8 @@ namespace kai
 
 		string tfName;
 		jKv(*m_pJ, "w_TransformRigid", tfName);
-		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf =
+		    dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 
 		return true;
 	}
@@ -146,18 +147,21 @@ namespace kai
 		pC->addMsg("\tapMode:" + i2str(getMode()), 1);
 
 		pC->addMsg("Global Pos-----------------------", 1);
-		pC->addMsg("\tlat=\t" + lf2str(m_vPosGlobal.x(), 7) + "\tlon=\t" + lf2str(m_vPosGlobal.y(), 7), 1);
+		pC->addMsg(
+		    "\tlat=\t" + lf2str(m_vPosGlobal.x(), 7) + "\tlon=\t" + lf2str(m_vPosGlobal.y(), 7), 1);
 		pC->addMsg("\talt=\t" + lf2str(m_vPosGlobal.z(), 2) + "\trelAlt=\t" + lf2str(m_rAlt, 2), 1);
 		pC->addMsg("\thdg=\t" + lf2str(m_vPosGlobal.w(), 2), 1);
 
 		pC->addMsg("-Home Pos-", 1);
-		pC->addMsg("\tlat=\t" + f2str(m_vPosHome.x(), 7) + "\tlon=\t" + f2str(m_vPosHome.y(), 7) + "\talt=\t" + f2str(m_vPosHome.z(), 7), 1);
+		pC->addMsg("\tlat=\t" + f2str(m_vPosHome.x(), 7) + "\tlon=\t" + f2str(m_vPosHome.y(), 7) +
+		               "\talt=\t" + f2str(m_vPosHome.z(), 7),
+		           1);
 
 		pC->addMsg("-Velocity-", 1);
 		pC->addMsg("\tvx=\t" + f2str(m_vVelocity.x()) +
 					   "\tvy=\t" + f2str(m_vVelocity.y()) +
-					   "\tvz=\t" + f2str(m_vVelocity.z()),
-				   1);
+		               "\tvz=\t" + f2str(m_vVelocity.z()),
+		           1);
 
 		pC->addMsg("-Battery-", 1);
 		pC->addMsg("\tbatt=\t" + f2str(m_battery));

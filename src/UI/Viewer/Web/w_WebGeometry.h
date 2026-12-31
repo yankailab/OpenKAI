@@ -3,6 +3,7 @@
 
 #include "../../../Universe/Geometry/w_GeometryViewerBase.h"
 #include "WebGeometryCache.h"
+
 #include <atomic>
 #include <condition_variable>
 #include <mutex>
@@ -23,9 +24,22 @@ namespace kai
 		bool saveConfig(bool bExport) override;
 		bool link(InstanceMgr *pM) override;
 		bool start() override;
-		bool bRun() override { return m_running; }
-		bool bRunning() override { return m_running && !m_paused; }
-		bool bStopped() override { return !m_running; }
+
+		bool bRun() override
+		{
+			return m_running;
+		}
+
+		bool bRunning() override
+		{
+			return m_running && !m_paused;
+		}
+
+		bool bStopped() override
+		{
+			return !m_running;
+		}
+
 		void stop() override;
 		void pause() override;
 		void resume() override;
@@ -36,6 +50,7 @@ namespace kai
 
 	private:
 		void update() override;
+
 		struct Stream
 		{
 			webselectableoctgrid::Type m_type = webselectableoctgrid::Type::Points;
@@ -51,18 +66,22 @@ namespace kai
 		void publish(Stream &stream);
 		std::string hello(webselectableoctgrid::Type type) const;
 
-		std::string m_host = "0.0.0.0", m_root = "html/viewer/w_GeometryBase";
-		int m_port = 8080, m_maxClients = 8;
+		std::string m_host = "0.0.0.0";
+		std::string m_root = "html/viewer/w_GeometryBase";
+		int m_port = 8080;
+		int m_maxClients = 8;
 
 		Vector4f m_background{0.035f, 0.045f, 0.065f, 1};
-		bool m_autoBound = true, m_showGrid = true;
+		bool m_autoBound = true;
+		bool m_showGrid = true;
 
 		SelectableOctGridSources m_sources;
 		std::unique_ptr<HttpServer> m_http;
 		std::array<Stream, 2> m_streams;
 
 		std::thread m_worker;
-		std::atomic<bool> m_running{false}, m_paused{false};
+		std::atomic<bool> m_running{false};
+		std::atomic<bool> m_paused{false};
 		std::mutex m_waitMutex;
 		std::condition_variable m_wakeup;
 	};

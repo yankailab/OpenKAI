@@ -1,5 +1,6 @@
 #include "w_YOLO26DepthEstONNX.h"
 #include "../UI/w_Console.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -20,14 +21,24 @@ namespace kai
         bool depthShape(const vector<int64_t> &shape, bool dynamic)
         {
             if (shape.size() < 2 || shape.size() > 4)
+            {
                 return false;
+            }
             for (size_t i = 0; i + 2 < shape.size(); ++i)
+            {
                 if (shape[i] != 1 && !(dynamic && shape[i] < 0))
+                {
                     return false;
+                }
+            }
             for (size_t i = shape.size() - 2; i < shape.size(); ++i)
+            {
                 if ((shape[i] <= 0 && !(dynamic && shape[i] < 0)) ||
                     shape[i] > std::numeric_limits<int>::max())
+                {
                     return false;
+                }
+            }
             return true;
         }
 
@@ -46,14 +57,17 @@ namespace kai
             for (int y = 0; y < size.height; ++y)
             {
                 const double fy = y * sy;
-                const int y0 = static_cast<int>(fy), y1 = std::min(y0 + 1, src.rows - 1);
+                const int y0 = static_cast<int>(fy);
+                const int y1 = std::min(y0 + 1, src.rows - 1);
                 const float wy = static_cast<float>(fy - y0);
-                const float *a = src.ptr<float>(y0), *b = src.ptr<float>(y1);
+                const float *a = src.ptr<float>(y0);
+                const float *b = src.ptr<float>(y1);
                 float *out = dst.ptr<float>(y);
                 for (int x = 0; x < size.width; ++x)
                 {
                     const double fx = x * sx;
-                    const int x0 = static_cast<int>(fx), x1 = std::min(x0 + 1, src.cols - 1);
+                    const int x0 = static_cast<int>(fx);
+                    const int x1 = std::min(x0 + 1, src.cols - 1);
                     const float wx = static_cast<float>(fx - x0);
                     out[x] = (a[x0] * (1 - wx) + a[x1] * wx) * (1 - wy) +
                              (b[x0] * (1 - wx) + b[x1] * wx) * wy;
@@ -99,9 +113,11 @@ namespace kai
         jKv<int>(j, "vSizeCalib", m_vSizeCalib);
         jKv(j, "nPCLstep", m_nPCLstep);
 
-        IF_Le_F(m_nThread < 0 || m_vModelInputSize.minCoeff() <= 0 ||
-                    !std::isfinite(m_scale) || m_scale <= 0,
-                "Invalid ONNX input size, scale or nThread (0 = automatic, positive = worker count)");
+        IF_Le_F(
+            m_nThread < 0 || m_vModelInputSize.minCoeff() <= 0 ||
+                    !std::isfinite(m_scale) ||
+                m_scale <= 0,
+            "Invalid ONNX input size, scale or nThread (0 = automatic, positive = worker count)");
 
         IF_Le_F(!m_vRangeD.allFinite() || m_vRangeD.x() < 0 ||
                     m_vRangeD.y() <= m_vRangeD.x() || !std::isfinite(m_dScale) ||
@@ -159,7 +175,8 @@ namespace kai
 
         n.clear();
         jKv(j, "d_RGBFrameDepthOut", n);
-        m_pDepthout = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+        m_pDepthout =
+            dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
         IF_Le_F(!n.empty() && !m_pDepthout, "d_RGBFrameDepthOut not found: " + n);
         IF_Le_F(m_pDepthout == m_pRGBin, "d_RGBFrameDepthOut must differ from d_RGBFrameIn");
 
@@ -183,13 +200,15 @@ namespace kai
             // ALL also enables CPU layout optimizations (including NCHWc).
             m_sessionOptions.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
 
-            auto session = std::make_unique<Ort::Session>(m_env, m_fModel.c_str(), m_sessionOptions);
+            auto session =
+                std::make_unique<Ort::Session>(m_env, m_fModel.c_str(), m_sessionOptions);
             IF_Le_F(session->GetInputCount() != 1 || session->GetOutputCount() != 1,
                     "Depth ONNX must have exactly one image input and one depth output");
 
             const auto inType = session->GetInputTypeInfo(0);
             const auto outType = session->GetOutputTypeInfo(0);
-            IF_Le_F(inType.GetONNXType() != ONNX_TYPE_TENSOR || outType.GetONNXType() != ONNX_TYPE_TENSOR,
+            IF_Le_F(inType.GetONNXType() != ONNX_TYPE_TENSOR ||
+                        outType.GetONNXType() != ONNX_TYPE_TENSOR,
                     "Depth ONNX input/output must be tensors");
 
             const auto inInfo = inType.GetTensorTypeAndShapeInfo();
@@ -197,7 +216,8 @@ namespace kai
             const auto inShape = inInfo.GetShape();
 
             IF_Le_F(inInfo.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
-                        inShape.size() != 4 || (inShape[0] != 1 && inShape[0] >= 0) || inShape[1] != 3,
+                        inShape.size() != 4 || (inShape[0] != 1 && inShape[0] >= 0) ||
+                        inShape[1] != 3,
                     "Depth ONNX requires float32 NCHW input with batch 1 and 3 channels");
 
             IF_Le_F(outInfo.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
@@ -209,12 +229,15 @@ namespace kai
                 IF_Le_F(inShape[i] == 0 || inShape[i] > std::numeric_limits<int>::max(),
                         "Invalid ONNX spatial input dimensions");
                 if (inShape[i] > 0)
+                {
                     m_vModelInputSize[3 - i] = static_cast<int>(inShape[i]);
+                }
             }
             IF_Le_F(m_vModelInputSize.minCoeff() <= 0, "Dynamic ONNX requires vModelInputSize");
 
             Ort::AllocatorWithDefaultOptions allocator;
-            const auto task = session->GetModelMetadata().LookupCustomMetadataMapAllocated("task", allocator);
+            const auto task =
+                session->GetModelMetadata().LookupCustomMetadataMapAllocated("task", allocator);
             IF_Le_F(task && string(task.get()) != "depth", "ONNX model task must be depth");
 
             m_inputName = session->GetInputNameAllocated(0, allocator).get();
@@ -254,17 +277,25 @@ namespace kai
     {
         // Do not use check(): partial initialization must also be stoppable.
         if (m_pT)
+        {
             m_pT->stop();
+        }
         {
             std::lock_guard<std::mutex> lock(m_mtxPCL);
             if (m_pTpp)
+            {
                 m_pTpp->stop();
+            }
         }
         m_cvPCL.notify_all();
         if (m_pT)
+        {
             m_pT->join();
+        }
         if (m_pTpp)
+        {
             m_pTpp->join();
+        }
 
         std::lock_guard<std::mutex> lock(m_mtxPCL);
         m_pendingRGB.release();
@@ -275,7 +306,9 @@ namespace kai
     w_Thread *w_YOLO26DepthEstONNX::getThread(const string &name)
     {
         if (name == "threadPP")
+        {
             return m_pTpp;
+        }
         return w_DetectorBase::getThread(name);
     }
 
@@ -310,9 +343,13 @@ namespace kai
         // Publish depth immediately; cloud generation overlaps the next inference.
         m_pDout->set(input, depth, stamp);
         if (m_pDepthout)
+        {
             m_pDepthout->set(depth, stamp);
+        }
         if (m_pPCLout && (m_bPCL || m_bPCLrgb))
+        {
             queuePointCloud(input, depth, stamp);
+        }
     }
 
     bool w_YOLO26DepthEstONNX::estimateDepth(const Mat &input, Mat &depth)
@@ -322,13 +359,16 @@ namespace kai
                 "Depth inference requires a loaded model and CV_8UC3 BGR input");
         try
         {
-            const int w = m_vModelInputSize.x(), h = m_vModelInputSize.y();
+            const int w = m_vModelInputSize.x();
+            const int h = m_vModelInputSize.y();
             const double gain = std::min(double(w) / input.cols, double(h) / input.rows);
             const int rw = std::max(1, std::min(w, roundImageSize(input.cols * gain)));
             const int rh = std::max(1, std::min(h, roundImageSize(input.rows * gain)));
-            const int left = (w - rw) / 2, top = (h - rh) / 2;
+            const int left = (w - rw) / 2;
+            const int top = (h - rh) / 2;
             const cv::Rect content(left, top, rw, rh);
-            Mat resized, padded;
+            Mat resized;
+            Mat padded;
 
             cv::resize(input, resized, cv::Size(rw, rh), 0, 0, cv::INTER_LINEAR);
             cv::copyMakeBorder(resized, padded, top, h - rh - top, left, w - rw - left,
@@ -337,36 +377,46 @@ namespace kai
             Mat floats;
             padded.convertTo(floats, CV_32FC3, m_scale);
             if (m_bSwapRB)
+            {
                 cv::cvtColor(floats, floats, cv::COLOR_BGR2RGB);
+            }
 
             vector<Mat> channels;
             cv::split(floats, channels);
             const size_t plane = static_cast<size_t>(w) * h;
             vector<float> tensor(3 * plane);
             for (int c = 0; c < 3; ++c)
-                std::memcpy(tensor.data() + c * plane, channels[c].ptr<float>(), plane * sizeof(float));
+            {
+                std::memcpy(tensor.data() + c * plane, channels[c].ptr<float>(),
+                            plane * sizeof(float));
+            }
 
             const int64_t shape[] = {1, 3, h, w};
-            auto image = Ort::Value::CreateTensor<float>(m_memoryInfo, tensor.data(), tensor.size(), shape, 4);
-            const char *inputs[] = {m_inputName.c_str()}, *outputs[] = {m_outputName.c_str()};
+            auto image = Ort::Value::CreateTensor<float>(
+                m_memoryInfo, tensor.data(), tensor.size(), shape, 4);
+            const char *inputs[] = {m_inputName.c_str()};
+            const char *outputs[] = {m_outputName.c_str()};
 
             auto result = m_pSession->Run(Ort::RunOptions{nullptr}, inputs, &image, 1, outputs, 1);
             IF_Le_F(result.empty() || !result[0].IsTensor(), "Depth ONNX did not return a tensor");
 
             const auto info = result[0].GetTensorTypeAndShapeInfo();
             const auto dims = info.GetShape();
-            IF_Le_F(info.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT || !depthShape(dims, false),
+            IF_Le_F(info.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
+                        !depthShape(dims, false),
                     "Unexpected depth ONNX output shape/type");
 
             const int dh = static_cast<int>(dims[dims.size() - 2]);
             const int dw = static_cast<int>(dims.back());
-            Mat raw(dh, dw, CV_32FC1, result[0].GetTensorMutableData<float>()), modelDepth;
+            Mat raw(dh, dw, CV_32FC1, result[0].GetTensorMutableData<float>());
+            Mat modelDepth;
             restoreModelSize(raw, modelDepth, cv::Size(w, h));
             cv::resize(modelDepth(content), depth, input.size(), 0, 0, cv::INTER_LINEAR);
 
             // The exported head already applies exp and its learned calibration.
             // Keep invalid values invalid even when a positive offset is configured.
-            const float minDepth = m_vRangeD.x(), maxDepth = m_vRangeD.y();
+            const float minDepth = m_vRangeD.x();
+            const float maxDepth = m_vRangeD.y();
             for (int y = 0; y < depth.rows; ++y)
             {
                 float *row = depth.ptr<float>(y);
@@ -416,10 +466,15 @@ namespace kai
             {
                 std::unique_lock<std::mutex> lock(m_mtxPCL);
                 // The predicate retains work even if notification precedes wait.
-                m_cvPCL.wait(lock, [this]
-                             { return m_pendingStamp != 0 || !m_pTpp->bRun(); });
+                m_cvPCL.wait(lock,
+                             [this]
+                             {
+                                 return m_pendingStamp != 0 || !m_pTpp->bRun();
+                             });
                 if (!m_pTpp->bRun())
+                {
                     break;
+                }
             }
             // Track worker FPS without adding a delay to frame-ready wakeups.
             m_pTpp->skipSleep();
@@ -430,7 +485,8 @@ namespace kai
 
     void w_YOLO26DepthEstONNX::updatePCL(void)
     {
-        Mat rgb, depth;
+        Mat rgb;
+        Mat depth;
         uint64_t stamp;
         {
             std::lock_guard<std::mutex> lock(m_mtxPCL);
@@ -445,16 +501,19 @@ namespace kai
         vector<GEOMETRY_POINT> cloud;
         makePointCloud(rgb, depth, stamp, cloud);
         if (m_pPCLout)
+        {
             m_pPCLout->set(cloud, stamp);
+        }
     }
 
     void w_YOLO26DepthEstONNX::makePointCloud(const Mat &rgb, const Mat &depth, uint64_t stamp,
-                                             vector<GEOMETRY_POINT> &cloud) const
+                                              vector<GEOMETRY_POINT> &cloud) const
     {
         cloud.clear();
         const float sx = float(depth.cols) / m_vSizeCalib.x();
         const float sy = float(depth.rows) / m_vSizeCalib.y();
-        const float fx = m_vFocal.x() * sx, fy = m_vFocal.y() * sy;
+        const float fx = m_vFocal.x() * sx;
+        const float fy = m_vFocal.y() * sy;
 
         // Pixel-centre convention matches OpenCV resizing of the calibrated image.
         const float cx = (m_vPrincipal.x() + 0.5f) * sx - 0.5f;
@@ -468,10 +527,15 @@ namespace kai
             {
                 const float z = row[x];
                 if (!std::isfinite(z) || z <= 0)
+                {
                     continue;
-                const float px = (x - cx) * z / fx, py = (y - cy) * z / fy;
+                }
+                const float px = (x - cx) * z / fx;
+                const float py = (y - cy) * z / fy;
                 if (!std::isfinite(px) || !std::isfinite(py))
+                {
                     continue;
+                }
                 const Vector3f point(px, py, z);
                 Vector3f color(1, 1, 1);
                 if (m_bPCLrgb)
@@ -489,6 +553,8 @@ namespace kai
         NULL_(pConsole);
         w_DetectorBase::console(pConsole);
         if (m_pTpp)
+        {
             m_pTpp->console(pConsole);
+        }
     }
 }

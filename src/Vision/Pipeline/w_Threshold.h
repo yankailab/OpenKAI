@@ -1,9 +1,6 @@
-/*
- * w_Threshold.h
- *
- *  Created on: March 12, 2019
- *      Author: yankai
- */
+// w_Threshold.h
+// Created on: March 12, 2019
+// Author: yankai
 
 #ifndef OPENKAI_VISION_PIPELINE_W_THRESHOLD_H
 #define OPENKAI_VISION_PIPELINE_W_THRESHOLD_H
@@ -38,7 +35,7 @@ namespace kai
 			m_bAutoThr = false;
 			m_thr = 0.0;
 			m_method = ADAPTIVE_THRESH_GAUSSIAN_C; // ADAPTIVE_THRESH_MEDIAN_C
-			m_thrType = THRESH_BINARY;			   // THRESH_BINARY_INV
+			m_thrType = THRESH_BINARY; // THRESH_BINARY_INV
 			m_blockSize = 3;
 			m_c = 0.0;
 		}
@@ -58,6 +55,7 @@ namespace kai
 	private:
 		void filter(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_Threshold *>(pInstance))->update();

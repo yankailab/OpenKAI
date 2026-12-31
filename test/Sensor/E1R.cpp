@@ -1,5 +1,6 @@
 #ifdef OPENKAI_E1R_TEST
 #include "../../src/Sensor/LiDAR/RoboSense/E1R/w_E1R.h"
+
 #include <cassert>
 #include <chrono>
 #include <cmath>
@@ -11,21 +12,48 @@ namespace kai
 {
     struct E1RTestAccess
     {
-        static void output(w_E1R &driver, d_PCLStream &cloud) { driver.m_pPCLout = &cloud; }
-        static void packet(w_E1R &driver, const e1r::Msop &packet, uint64_t received = 100000000000ULL)
-        { driver.handleMSOP(packet, received); }
-        static void info(w_E1R &driver, const e1r::Difop &packet) { driver.handleDIFOP(packet, getTns()); }
+        static void output(w_E1R &driver, d_PCLStream &cloud)
+        {
+            driver.m_pPCLout = &cloud;
+        }
+
+        static void packet(w_E1R &driver, const e1r::Msop &packet,
+                           uint64_t received = 100000000000ULL)
+        {
+            driver.handleMSOP(packet, received);
+        }
+
+        static void info(w_E1R &driver, const e1r::Difop &packet)
+        {
+            driver.handleDIFOP(packet, getTns());
+        }
+
         static bool config(w_E1R &driver, const json &patch, json &errors)
-        { return driver.applyConfig(patch, true, errors); }
-        static json config(w_E1R &driver) { return driver.configValues(); }
-        static json schema(w_E1R &driver) { return driver.controlSchema(); }
-        static json status(w_E1R &driver) { return driver.statusValues(); }
+        {
+            return driver.applyConfig(patch, true, errors);
+        }
+
+        static json config(w_E1R &driver)
+        {
+            return driver.configValues();
+        }
+
+        static json schema(w_E1R &driver)
+        {
+            return driver.controlSchema();
+        }
+
+        static json status(w_E1R &driver)
+        {
+            return driver.statusValues();
+        }
+
         static json transport(w_E1R &driver)
         {
             std::lock_guard<std::recursive_mutex> lock(driver.m_mutex);
             return {{"closed", driver.m_msopSocket < 0 && driver.m_difopSocket < 0},
-                {"ready", driver.m_msopSocket >= 0 && driver.m_difopSocket >= 0},
-                {"error", driver.m_lastError}, {"invalidPackets", driver.m_invalidPackets}};
+                    {"ready", driver.m_msopSocket >= 0 && driver.m_difopSocket >= 0},
+                    {"error", driver.m_lastError}, {"invalidPackets", driver.m_invalidPackets}};
         }
     };
 }
@@ -38,8 +66,16 @@ namespace
     class w_DriverWithTransform : public w_E1R
     {
     public:
-        w_DriverWithTransform() { m_pTf = &m_transform; }
-        ~w_DriverWithTransform() override { stop(); }
+        w_DriverWithTransform()
+        {
+            m_pTf = &m_transform;
+        }
+
+        ~w_DriverWithTransform() override
+        {
+            stop();
+        }
+
         w_TransformRigid m_transform;
     };
 
@@ -68,41 +104,66 @@ namespace
             socklen_t size = sizeof(m_address);
             assert(::getsockname(m_fd, reinterpret_cast<sockaddr *>(&m_address), &size) == 0);
         }
-        ~UdpEndpoint() { close(); }
+
+        ~UdpEndpoint()
+        {
+            close();
+        }
+
         UdpEndpoint(const UdpEndpoint &) = delete;
         UdpEndpoint &operator=(const UdpEndpoint &) = delete;
-        uint16_t port() const { return ntohs(m_address.sin_port); }
-        void close() { if (m_fd >= 0) ::close(m_fd); m_fd = -1; }
+
+        uint16_t port() const
+        {
+            return ntohs(m_address.sin_port);
+        }
+
+        void close()
+        {
+            if (m_fd >= 0)
+            {
+                ::close(m_fd);
+            }
+            m_fd = -1;
+        }
+
         void send(uint16_t port)
         {
             sockaddr_in destination = m_address;
             destination.sin_port = htons(port);
             const uint8_t invalidPacket = 0;
             assert(::sendto(m_fd, &invalidPacket, sizeof(invalidPacket), 0,
-                reinterpret_cast<sockaddr *>(&destination), sizeof(destination)) == sizeof(invalidPacket));
+                            reinterpret_cast<sockaddr *>(&destination),
+                            sizeof(destination)) == sizeof(invalidPacket));
         }
+
     private:
         int m_fd = -1;
         sockaddr_in m_address{};
     };
 
-    template <class Predicate> void await(Predicate predicate)
+    template <class Predicate>
+    void await(Predicate predicate)
     {
         const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(3);
         while (!predicate() && std::chrono::steady_clock::now() < end)
+        {
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
         assert(predicate());
     }
 
     void testSocketRetries()
     {
         // Block the second socket so a failed attempt must release the first bind.
-        UdpEndpoint msop, difop;
-        const uint16_t msopPort = msop.port(), difopPort = difop.port();
+        UdpEndpoint msop;
+        UdpEndpoint difop;
+        const uint16_t msopPort = msop.port();
+        const uint16_t difopPort = difop.port();
         JsonCfg config;
         config.setJson({{"name", "e1r-retry-test"}, {"class", "w_E1R"},
-            {"deviceIP", "127.0.0.1"}, {"bindIP", "127.0.0.1"},
-            {"msopPort", msopPort}, {"difopPort", difopPort}});
+                        {"deviceIP", "127.0.0.1"}, {"bindIP", "127.0.0.1"},
+                        {"msopPort", msopPort}, {"difopPort", difopPort}});
         d_PCLStream cloud;
         w_DriverWithTransform driver;
         driver.setConfig(&config, config.getJson());
@@ -110,33 +171,54 @@ namespace
         Access::output(driver, cloud);
         msop.close();
         assert(driver.start());
-        await([&] { return !Access::transport(driver).at("error").get<string>().empty(); });
+        await(
+            [&]
+            {
+                return !Access::transport(driver).at("error").get<string>().empty();
+            });
         assert(Access::transport(driver).at("closed") == true);
         {
             UdpEndpoint releasedMSOP(msopPort);
         }
         difop.close();
-        await([&] { return Access::transport(driver).at("ready") == true; });
+        await(
+            [&]
+            {
+                return Access::transport(driver).at("ready") == true;
+            });
         assert(Access::transport(driver).at("error") == "");
         UdpEndpoint sender;
         sender.send(msopPort);
-        await([&] { return Access::transport(driver).at("invalidPackets") == 1; });
+        await(
+            [&]
+            {
+                return Access::transport(driver).at("invalidPackets") == 1;
+            });
         driver.stop();
         assert(Access::transport(driver).at("closed") == true);
 
         {
             UdpEndpoint blockedDIFOP(difopPort);
             assert(driver.start());
-            await([&] { return !Access::transport(driver).at("error").get<string>().empty(); });
+            await(
+                [&]
+                {
+                    return !Access::transport(driver).at("error").get<string>().empty();
+                });
             const auto stopping = std::chrono::steady_clock::now();
             driver.stop();
             assert(std::chrono::steady_clock::now() - stopping < std::chrono::milliseconds(500));
             assert(Access::transport(driver).at("closed") == true);
         }
         assert(driver.start());
-        await([&] { return Access::transport(driver).at("ready") == true; });
+        await(
+            [&]
+            {
+                return Access::transport(driver).at("ready") == true;
+            });
         driver.stop();
-        UdpEndpoint releasedMSOP(msopPort), releasedDIFOP(difopPort);
+        UdpEndpoint releasedMSOP(msopPort);
+        UdpEndpoint releasedDIFOP(difopPort);
     }
 
     e1r::Msop packet(uint16_t sequence, uint64_t timestampUs, size_t count = 1)
@@ -185,11 +267,13 @@ namespace
         json status = Access::status(driver);
         assert(status.at("pointPackets") == 6 && status.at("points") == 6);
         assert(status.at("droppedPackets") == 1 && status.at("outOfOrderPackets") == 2);
-        assert(!status.contains("frames") && !status.contains("partialFrames") && !status.contains("frameOverflows"));
+        assert(!status.contains("frames") && !status.contains("partialFrames") &&
+               !status.contains("frameOverflows"));
         Access::packet(driver, packet(1, 1100100));
         Access::packet(driver, packet(0, 1200000));
         cloud.get(points, 1100000000ULL);
-        assert(points.size() == 2 && points[0].m_tStamp == 1100100000ULL && points[1].m_tStamp == 1200000000ULL);
+        assert(points.size() == 2 && points[0].m_tStamp == 1100100000ULL &&
+               points[1].m_tStamp == 1200000000ULL);
     }
 
     void testSequenceResetAndMissingPrefix()
@@ -239,11 +323,14 @@ namespace
         assert((points[0].m_vC - Vector3f::Constant(128.0f / 255)).norm() < 0.0001f);
         assert(points[0].m_tStamp == 1000001000ULL);
         assert(points[2].m_tStamp == 1000005000ULL); // Attribute 0 survives alongside normal 1.
-        configure(driver, {{"bReflectivity", false}, {"bDropNoise", false}, {"vColorDefault", {0.2, 0.4, 0.6}}});
+        configure(
+            driver,
+            {{"bReflectivity", false}, {"bDropNoise", false}, {"vColorDefault", {0.2, 0.4, 0.6}}});
         cloud.clear();
         Access::packet(driver, data);
         cloud.get(points, 0);
-        assert(points.size() == 6); // Disabling the filter also retains noise and unknown attributes.
+        assert(points.size() ==
+               6); // Disabling the filter also retains noise and unknown attributes.
         assert((points[0].m_vC - Vector3f(0.2f, 0.4f, 0.6f)).norm() < 0.0001f);
     }
 
@@ -262,14 +349,16 @@ namespace
         assert(Access::status(driver).at("points") == 192);
         Access::packet(driver, packet(0, 1100000));
         cloud.get(points, 0);
-        assert(points.size() == 96 && points.front().m_tStamp == 1000101000 && points.back().m_tStamp == 1100000000);
+        assert(points.size() == 96 && points.front().m_tStamp == 1000101000 &&
+               points.back().m_tStamp == 1100000000);
         driver.clear();
         cloud.get(points, 0);
         assert(points.empty());
         Access::packet(driver, packet(0, 100));
         cloud.get(points, 0);
         assert(points.size() == 1 && points[0].m_tStamp == 100000);
-        driver.stop(); driver.stop();
+        driver.stop();
+        driver.stop();
         assert(Access::status(driver).at("state") == "stopped");
         cloud.get(points, 0);
         assert(points.size() == 1); // Stopping a driver does not erase consumer history.
@@ -296,7 +385,8 @@ namespace
         Access::packet(driver, packet(0, UINT64_MAX, 2), 5000000000ULL);
         cloud.get(points, 0);
         // Host timestamps remain usable when converting the sensor clock would overflow.
-        assert(points.size() == 2 && points[0].m_tStamp == 5000000000ULL && points[1].m_tStamp == 5000001000ULL);
+        assert(points.size() == 2 && points[0].m_tStamp == 5000000000ULL &&
+               points[1].m_tStamp == 5000001000ULL);
         configure(driver, {{"bUseSensorTime", true}});
         cloud.clear();
         const uint64_t beforeInvalid = cloud.get(points, 0);
@@ -324,32 +414,44 @@ namespace
         Access::packet(driver, packet(0, 1000000));
         vector<GEOMETRY_POINT> points;
         const uint64_t update = cloud.get(points, 0);
-        const json poseFields = {{"vPos", {1, 2, 3}}, {"vOrt", {0, 0, 0, 1}},
+        const json poseFields = {
+            {"vPos", {1, 2, 3}}, {"vOrt", {0, 0, 0, 1}},
                                  {"vT", {1, 2, 3}}, {"vR", {0, 0, 0, 1}}};
         for (const auto &field : poseFields.items())
         {
             assert(!before.contains(field.key()) && !Access::schema(driver).contains(field.key()));
             assert(!Access::config(driver, {{field.key(), field.value()}}, errors));
-            assert(errors.at(field.key()) == "Unknown parameter" && Access::config(driver) == before);
+            assert(errors.at(field.key()) == "Unknown parameter" &&
+                   Access::config(driver) == before);
             assert(cloud.get(points, 0) == update && points.size() == 1);
         }
         const json invalid[] = {
-            json(), json::array(),
+            json(),
+            json::array(),
             {{"msopPort", 12345}, {"vRangeD", {10.0, 1.0}}},
-            {{"msopPort", 7788}}, {{"difopPort", -1}}, {{"msopPort", 1.5}},
-            {{"deviceIP", "192.168.1.999"}}, {{"bindIP", false}},
-            {{"bDropNoise", "true"}}, {{"nMaxFramePoints", 96}}, {{"frameTimeoutMs", 250}},
-            {{"vColorDefault", {0, 0, 1.1}}}, {{"vRangeD", {0, std::numeric_limits<double>::infinity()}}},
-            {{"unknown", 1}}, {{"devicePHYmode", 2}},
+            {{"msopPort", 7788}},
+            {{"difopPort", -1}},
+            {{"msopPort", 1.5}},
+            {{"deviceIP", "192.168.1.999"}},
+            {{"bindIP", false}},
+            {{"bDropNoise", "true"}},
+            {{"nMaxFramePoints", 96}},
+            {{"frameTimeoutMs", 250}},
+            {{"vColorDefault", {0, 0, 1.1}}},
+            {{"vRangeD", {0, std::numeric_limits<double>::infinity()}}},
+            {{"unknown", 1}},
+            {{"devicePHYmode", 2}},
         };
         for (const auto &patch : invalid)
         {
             assert(!Access::config(driver, patch, errors));
             assert(!errors.empty() && Access::config(driver) == before);
-            assert(cloud.get(points, 0) == update && points.size() == 1); // Failed config preserves stored points.
+            assert(cloud.get(points, 0) == update &&
+                   points.size() == 1); // Failed config preserves stored points.
         }
         configure(driver, {{"vRangeD", {0.0, 20.0}}});
-        assert(cloud.get(points, 0) == update && points.size() == 1); // Configuration does not erase consumer history.
+        assert(cloud.get(points, 0) == update &&
+               points.size() == 1); // Configuration does not erase consumer history.
         e1r::Difop info;
         info.m_sensorIp = "192.168.1.200";
         info.m_msopIp = "192.168.1.102";
@@ -361,7 +463,8 @@ namespace
         assert(values.at("deviceSensorIP") == "192.168.1.200" && values.at("devicePHYmode") == 2);
         assert(Access::status(driver).at("deviceControlSupported") == false);
         assert(Access::status(driver).at("observed").at("timestampUs") == "123456789");
-        configure(driver, values); // A complete web round-trip preserves unchanged read-only values.
+        configure(driver,
+                  values); // A complete web round-trip preserves unchanged read-only values.
         assert(!Access::config(driver, {{"devicePHYmode", 1}}, errors));
         assert(Access::config(driver).at("devicePHYmode") == 2);
     }

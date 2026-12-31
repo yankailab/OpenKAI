@@ -1,9 +1,6 @@
-/*
- * d_DataObjStream.cpp
- *
- *  Created on: Oct 9, 2026
- *      Author: yankai
- */
+// d_DataObjStream.cpp
+// Created on: Oct 9, 2026
+// Author: yankai
 
 #include "d_DataObjStream.h"
 #include "d_BBoxStream.h"
@@ -51,17 +48,20 @@ namespace kai
 		const size_t nElement = m_vElement.size();
 		vDest.reserve(nElement);
 
-		for (size_t n = 0, iElement = m_iBset; n < nElement; ++n)
 		{
-			const T &element = m_vElement[iElement];
-			if (element.m_tStamp > tStampFrom)
+			size_t n = 0;
+			for (size_t iElement = m_iBset; n < nElement; ++n)
 			{
-				vDest.push_back(element);
-			}
+				const T &element = m_vElement[iElement];
+				if (element.m_tStamp > tStampFrom)
+				{
+					vDest.push_back(element);
+				}
 
-			if (++iElement == nElement)
-			{
-				iElement = 0;
+				if (++iElement == nElement)
+				{
+					iElement = 0;
+				}
 			}
 		}
 

@@ -1,9 +1,6 @@
-/*
- * w_TCPServer.cpp
- *
- *  Created on: August 8, 2016
- *      Author: yankai
- */
+// w_TCPServer.cpp
+// Created on: August 8, 2016
+// Author: yankai
 
 #include "w_TCPServer.h"
 
@@ -80,7 +77,8 @@ namespace kai
 		struct sockaddr_in clientAddr;
 		int c = sizeof(struct sockaddr_in);
 
-		while ((socketNew = accept(m_socket, reinterpret_cast<struct sockaddr *>(&clientAddr), reinterpret_cast<socklen_t *>(&c))) >= 0)
+		while ((socketNew = accept(m_socket, reinterpret_cast<struct sockaddr *>(&clientAddr),
+		                           reinterpret_cast<socklen_t *>(&c))) >= 0)
 		{
 			cleanupClient();
 			IF_CONT(m_lClient.size() >= m_nSocket);
@@ -143,9 +141,11 @@ namespace kai
 		m_serverAddr.sin_port = htons(m_listenPort);
 
 		int yes = 1;
-		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&yes), sizeof(yes)) < 0 ||
-			bind(fd, reinterpret_cast<struct sockaddr *>(&m_serverAddr), sizeof(m_serverAddr)) < 0 ||
-			listen(fd, m_nListen) < 0)
+		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&yes),
+		               sizeof(yes)) < 0 ||
+		    bind(fd, reinterpret_cast<struct sockaddr *>(&m_serverAddr), sizeof(m_serverAddr)) <
+		        0 ||
+		    listen(fd, m_nListen) < 0)
 		{
 			close(fd);
 			return false;

@@ -1,9 +1,6 @@
-/*
- * w_Livox2.h
- *
- *  Created on: Jan 19, 2024
- *      Author: yankai
- */
+// w_Livox2.h
+// Created on: Jan 19, 2024
+// Author: yankai
 
 #ifndef OPENKAI_SENSOR_LI_DAR_LIVOX_LIVOX2_W_LIVOX2_H
 #define OPENKAI_SENSOR_LI_DAR_LIVOX_LIVOX2_W_LIVOX2_H
@@ -19,6 +16,7 @@
 #include "livox_lidar_def.h"
 #include "Livox2Protocol.h"
 #include "../../../IMU/IMUPreview.h"
+
 #include <array>
 #include <map>
 #include <mutex>
@@ -51,7 +49,7 @@ namespace kai
 	{
 		uint8_t m_version;
 		uint16_t m_length;
-		uint16_t m_timeInterval; /**< unit: 0.1 us */
+		uint16_t m_timeInterval; // Unit is 0.1 us.
 		uint16_t m_dotNum;
 		uint16_t m_udpCnt;
 		uint8_t m_frameCnt;
@@ -80,7 +78,7 @@ namespace kai
 
 		void init(uint16_t cmdID, uint8_t cmdType, uint32_t seqNum)
 		{
-            memset(this, 0, sizeof(*this));
+			memset(this, 0, sizeof(*this));
 			m_sof = kLvx2Sof;
 			m_version = 0;
 			m_length = kLvx2CommandHeaderSize;
@@ -96,12 +94,17 @@ namespace kai
 			m_crc16H = CRC::Calculate(this, 18, CRC::CRC_16_CCITTFALSE());
 			m_crc32D = 0;
 			if (m_length > kLvx2CommandHeaderSize)
+			{
 				m_crc32D = CRC::Calculate(m_data, m_length - kLvx2CommandHeaderSize, CRC::CRC_32());
+			}
 		}
 
 		void addData(const void *pD, int nD)
 		{
-            if (nD < 0 || m_iD + nD > kLvx2DataSize) throw std::length_error("Livox command payload too large");
+			if (nD < 0 || m_iD + nD > kLvx2DataSize)
+			{
+				throw std::length_error("Livox command payload too large");
+			}
 			memcpy(&m_data[m_iD], pD, nD);
 			m_iD += nD;
 			m_length += nD;
@@ -157,7 +160,8 @@ namespace kai
 
 	class w_Livox2 : public w_ModuleBase
 	{
-        friend struct Livox2TestAccess;
+		friend struct Livox2TestAccess;
+
 	public:
 		w_Livox2();
 		~w_Livox2() override;
@@ -167,98 +171,112 @@ namespace kai
 		virtual bool link(InstanceMgr *pM) override;
 		virtual bool check(void) override;
 		virtual bool start(void) override;
-        void stop(void) override;
+		void stop(void) override;
 		virtual void console(void *pConsole) override;
-        void jsonCmd(const json &j, void *pJSONbase) override;
+		void jsonCmd(const json &j, void *pJSONbase) override;
 		virtual void clear(void);
 
 		LVX2_CONFIG getConfig(void);
 		void setConfig(const LVX2_CONFIG &cfg);
 
-    private:
-        enum SocketChannel { Query, Command, Push, PointCloud, Imu, SocketCount };
-        bool openSockets(string &error);
-        void closeSockets();
-        bool sendDatagram(SocketChannel channel, uint16_t port, const LIVOX2_CMD &cmd);
-        void update() override;
-        static void *getUpdate(void *self) { static_cast<w_Livox2 *>(self)->update(); return nullptr; }
-        void receive(size_t channel);
-        void service(uint64_t now);
-        bool recvLivoxCmd(const uint8_t *bytes, size_t length, LIVOX2_CMD *cmd, bool parity = true);
-        bool recvLivoxData(const uint8_t *bytes, size_t length, LIVOX2_DATA *data, bool parity = true);
-        void sendDeviceQuery();
-        void handleDeviceQuery(const LIVOX2_CMD &cmd);
-        void sendCommand(LIVOX2_CMD cmd);
-        void setLvxByte(uint16_t key, uint8_t value);
-        void setLvxHost();
-        void configureDevice();
-        void getLvxConfig();
-        void handleCtrlCmdAck(const LIVOX2_CMD &cmd);
-        void handleInfo(const uint8_t *data, size_t length, uint16_t count);
-        void handlePushCmd(const LIVOX2_CMD &cmd);
-        void handlePointCloudData(const LIVOX2_DATA &data);
-        void handleIMUdata(const LIVOX2_DATA &data);
-        json configValues() const;
-        json controlSchema() const;
-        json imuValues() const;
-        bool applyConfig(const json &patch, bool live, json &errors);
+	private:
+		enum SocketChannel
+		{
+			Query, Command, Push, PointCloud, Imu, SocketCount
+		};
 
-    protected:
-        w_TransformRigid *m_pTf = nullptr;
-        d_PCLStream *m_pPCLout = nullptr;
-        std::array<int, SocketCount> m_sockets{{-1, -1, -1, -1, -1}};
-        bool m_started = false;
-        uint32_t m_hostIP = 0; // Actual local address, resolved from the route when lvxHostIP is zero.
-        uint16_t m_queryPort = 56000;
-        uint16_t m_hostPortCmd = 56101;
-        int m_receiveBufferBytes = 4194304;
-        uint64_t m_lastDiscovery = 0;
+		bool openSockets(string &error);
+		void closeSockets();
+		bool sendDatagram(SocketChannel channel, uint16_t port, const LIVOX2_CMD &cmd);
+		void update() override;
 
-        // All driver state is protected by m_mutex, including console snapshots.
-        mutable std::recursive_mutex m_mutex;
-        LVX2_STATE m_lvxState = lvxState_deviceQuery;
-        uint64_t m_timeoutNs = 10 * kNsPerSec;
-        uint64_t m_lastRx = 0;
-        uint64_t m_lastQuery = 0;
-        uint32_t m_sequence = 0;
-        struct PendingCommand
-        {
-            LIVOX2_CMD m_command;
-            uint64_t m_sent = 0;
-            unsigned m_attempts = 1;
-        };
-        std::map<uint32_t, PendingCommand> m_pending;
-        bool m_configFailed = false;
-        string m_lastError;
-        json m_observed = json::object();
+		static void *getUpdate(void *self)
+		{
+			static_cast<w_Livox2 *>(self)->update();
+			return nullptr;
+		}
 
-        string m_lvxSN;
-        string m_detectedSN;
-        uint32_t m_lvxIP = 0;
-        uint16_t m_lvxCmdPort = 0;
-        uint8_t m_lvxDevType = 0;
-        LVX2_CONFIG m_lvxCfg;
+		void receive(size_t channel);
+		void service(uint64_t now);
+		bool recvLivoxCmd(const uint8_t *bytes, size_t length, LIVOX2_CMD *cmd, bool parity = true);
+		bool recvLivoxData(const uint8_t *bytes, size_t length, LIVOX2_DATA *data,
+		                   bool parity = true);
+		void sendDeviceQuery();
+		void handleDeviceQuery(const LIVOX2_CMD &cmd);
+		void sendCommand(LIVOX2_CMD cmd);
+		void setLvxByte(uint16_t key, uint8_t value);
+		void setLvxHost();
+		void configureDevice();
+		void getLvxConfig();
+		void handleCtrlCmdAck(const LIVOX2_CMD &cmd);
+		void handleInfo(const uint8_t *data, size_t length, uint16_t count);
+		void handlePushCmd(const LIVOX2_CMD &cmd);
+		void handlePointCloudData(const LIVOX2_DATA &data);
+		void handleIMUdata(const LIVOX2_DATA &data);
+		json configValues() const;
+		json controlSchema() const;
+		json imuValues() const;
+		bool applyConfig(const json &patch, bool live, json &errors);
 
-        Quaterniond m_mountOrientation = Quaterniond::Identity();
-        bool m_bIMUpreview = false;
-        bool m_bIMUstab = false;
-        IMUPreview m_imuPreview;
-        uint64_t m_tIMU = 0;
-        uint64_t m_lastIMUrx = 0;
-        d_IMUStream *m_pIMUout = nullptr;
+	protected:
+		w_TransformRigid *m_pTf = nullptr;
+		d_PCLStream *m_pPCLout = nullptr;
+		std::array<int, SocketCount> m_sockets{{-1, -1, -1, -1, -1}};
+		bool m_started = false;
+		// Actual local address, resolved from the route when lvxHostIP is zero.
+		uint32_t m_hostIP = 0;
+		uint16_t m_queryPort = 56000;
+		uint16_t m_hostPortCmd = 56101;
+		int m_receiveBufferBytes = 4194304;
+		uint64_t m_lastDiscovery = 0;
 
-        Vector3f m_vColorDefault = Vector3f::Ones();
-        Vector2f m_vRangeD = Vector2f(0.1f, 200.0f);
-        bool m_bReflectivity = true;
-        uint64_t m_tLastPCL = 0;
-        uint64_t m_pointPackets = 0;
-        uint64_t m_points = 0;
-        uint64_t m_imuSamples = 0;
-        uint64_t m_invalidPackets = 0;
-        uint64_t m_outOfOrderPackets = 0;
-        uint64_t m_commandErrors = 0;
-        uint64_t m_commandRetries = 0;
-    };
+		// All driver state is protected by m_mutex, including console snapshots.
+		mutable std::recursive_mutex m_mutex;
+		LVX2_STATE m_lvxState = lvxState_deviceQuery;
+		uint64_t m_timeoutNs = 10 * kNsPerSec;
+		uint64_t m_lastRx = 0;
+		uint64_t m_lastQuery = 0;
+		uint32_t m_sequence = 0;
+
+		struct PendingCommand
+		{
+			LIVOX2_CMD m_command;
+			uint64_t m_sent = 0;
+			unsigned m_attempts = 1;
+		};
+
+		std::map<uint32_t, PendingCommand> m_pending;
+		bool m_configFailed = false;
+		string m_lastError;
+		json m_observed = json::object();
+
+		string m_lvxSN;
+		string m_detectedSN;
+		uint32_t m_lvxIP = 0;
+		uint16_t m_lvxCmdPort = 0;
+		uint8_t m_lvxDevType = 0;
+		LVX2_CONFIG m_lvxCfg;
+
+		Quaterniond m_mountOrientation = Quaterniond::Identity();
+		bool m_bIMUpreview = false;
+		bool m_bIMUstab = false;
+		IMUPreview m_imuPreview;
+		uint64_t m_tIMU = 0;
+		uint64_t m_lastIMUrx = 0;
+		d_IMUStream *m_pIMUout = nullptr;
+
+		Vector3f m_vColorDefault = Vector3f::Ones();
+		Vector2f m_vRangeD = Vector2f(0.1f, 200.0f);
+		bool m_bReflectivity = true;
+		uint64_t m_tLastPCL = 0;
+		uint64_t m_pointPackets = 0;
+		uint64_t m_points = 0;
+		uint64_t m_imuSamples = 0;
+		uint64_t m_invalidPackets = 0;
+		uint64_t m_outOfOrderPackets = 0;
+		uint64_t m_commandErrors = 0;
+		uint64_t m_commandRetries = 0;
+	};
 
 }
 #endif

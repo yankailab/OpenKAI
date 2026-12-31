@@ -1,9 +1,6 @@
-/*
- * w_ColorConvert.cpp
- *
- *  Created on: March 12, 2019
- *      Author: yankai
- */
+// w_ColorConvert.cpp
+// Created on: March 12, 2019
+// Author: yankai
 
 #include "w_ColorConvert.h"
 

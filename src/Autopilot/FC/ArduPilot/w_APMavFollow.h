@@ -67,6 +67,7 @@ namespace kai
 		bool readTargetObjects(d_BBoxStream *pStreamin, vector<BBOX_OBJ> &vObjects, Vector3f &vDim);
 		bool bTargetFresh(const BBOX_OBJ &object, uint64_t tNow) const;
 		static bool getTargetBB(const BBOX_OBJ &object, const Vector3f &vDim, Vector4f &vBB);
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_APMavFollow *>(pInstance))->update();
@@ -95,8 +96,8 @@ namespace kai
 		// PID control
 		// make sure var and sp are in the same coordinate unit
 		Vector4f m_vPvar = Vector4f::Zero(); // variable in pitch, roll, alt, yaw (NEDH)
-		Vector4f m_vPsp = Vector4f::Zero();	 // correspondent set point
-		Vector4f m_vSpd = Vector4f::Zero();	 // PID output that goes into speed ctrl
+		Vector4f m_vPsp = Vector4f::Zero(); // correspondent set point
+		Vector4f m_vSpd = Vector4f::Zero(); // PID output that goes into speed ctrl
 		uint64_t m_tLastPIDupdate = 0;
 
 		PID *m_pPitch = nullptr;

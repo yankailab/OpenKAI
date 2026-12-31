@@ -1,9 +1,6 @@
-/*
- * w_IsingBase.cpp
- *
- *  Created on: Feb 26, 2026
- *      Author: yankai
- */
+// w_IsingBase.cpp
+// Created on: Feb 26, 2026
+// Author: yankai
 
 #include "w_IsingBase.h"
 
@@ -190,7 +187,9 @@ namespace kai
 			IF_CONT(vP.size() != 1);
 
 			if (term.m_j < 0)
+			{
 				s += "-";
+			}
 
 			s += i2str(static_cast<int>(vP[0])) + " ";
 		}

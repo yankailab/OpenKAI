@@ -1,9 +1,6 @@
-/*
- * w_Crop.cpp
- *
- *  Created on: April 23, 2019
- *      Author: yankai
- */
+// w_Crop.cpp
+// Created on: April 23, 2019
+// Author: yankai
 
 #include "w_Crop.h"
 

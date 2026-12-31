@@ -1,11 +1,16 @@
 #include "w_HttpServer.h"
 #include "HttpServer.h"
+
 #include <filesystem>
 
 namespace kai
 {
 	w_HttpServer::w_HttpServer() = default;
-	w_HttpServer::~w_HttpServer() { stop(); }
+
+	w_HttpServer::~w_HttpServer()
+	{
+		stop();
+	}
 
 	bool w_HttpServer::loadConfig()
 	{
@@ -17,7 +22,7 @@ namespace kai
 		jKv(j, "webRoot", m_root);
 		jKv(j, "nClientMax", m_maxClients);
 		IF_Le_F(m_port < 1 || m_port > 65535 || m_maxClients < 1 || m_maxClients > 64,
-			"Invalid HTTP port/client limit");
+		        "Invalid HTTP port/client limit");
 		std::error_code error;
 		IF_Le_F(!std::filesystem::is_directory(m_root, error), "HTTP webRoot not found: " + m_root);
 		return true;
@@ -42,7 +47,14 @@ namespace kai
 		m_http = std::make_unique<HttpServer>();
 		m_running = true;
 		m_pT->run();
-		try { m_worker = std::thread([this] { update(); }); }
+		try
+		{
+			m_worker = std::thread(
+			    [this]
+			    {
+				    update();
+			    });
+		}
 		catch (const std::exception &e)
 		{
 			stop();
@@ -61,12 +73,20 @@ namespace kai
 			{
 				LOG_I("HttpServer: http://" + m_host + ":" + i2str(m_port) + "/");
 				std::unique_lock<std::mutex> lock(m_waitMutex);
-				m_wakeup.wait(lock, [this] { return !m_running; });
+				m_wakeup.wait(lock,
+				              [this]
+				              {
+					              return !m_running;
+				              });
 				break;
 			}
 			LOG_E("HTTP initialization failed; retrying: " + error);
 			std::unique_lock<std::mutex> lock(m_waitMutex);
-			m_wakeup.wait_for(lock, std::chrono::seconds(1), [this] { return !m_running; });
+			m_wakeup.wait_for(lock, std::chrono::seconds(1),
+			                  [this]
+			                  {
+				                  return !m_running;
+			                  });
 		}
 	}
 
@@ -77,13 +97,30 @@ namespace kai
 			m_running = false;
 		}
 		m_wakeup.notify_all();
-		if (m_worker.joinable()) m_worker.join();
-		if (m_http) m_http->stop();
+		if (m_worker.joinable())
+		{
+			m_worker.join();
+		}
+		if (m_http)
+		{
+			m_http->stop();
+		}
 		m_http.reset();
 		w_ModuleBase::stop();
 	}
 
-	bool w_HttpServer::bRun() { return m_running; }
-	bool w_HttpServer::bRunning() { return m_running; }
-	bool w_HttpServer::bStopped() { return !m_running; }
+	bool w_HttpServer::bRun()
+	{
+		return m_running;
+	}
+
+	bool w_HttpServer::bRunning()
+	{
+		return m_running;
+	}
+
+	bool w_HttpServer::bStopped()
+	{
+		return !m_running;
+	}
 }

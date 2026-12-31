@@ -23,7 +23,9 @@ namespace kai
 		for (size_t i = 0; i < vPWM.size(); i++)
 		{
 			if (i >= static_cast<size_t>(m_nCw))
+			{
 				break;
+			}
 			m_pCw[i].set(vPWM[i]);
 		}
 
@@ -71,7 +73,7 @@ namespace kai
 
 		uint8_t pB[256];
 		pB[0] = kPBBegin;  // start mark
-		pB[1] = 0;		   // cmd
+		pB[1] = 0; // cmd
 		pB[2] = m_nCr * 2; // payload len
 
 		int j = 3;
@@ -114,7 +116,9 @@ namespace kai
 			{
 				int iB = i * 2;
 				if (iB >= cmd.m_nPayload)
+				{
 					break;
+				}
 
 				uint16_t v = *(reinterpret_cast<const uint16_t *>(&cmd.m_pB[kPBHeaderSize + iB]));
 				m_pCr[i].set(v);
@@ -151,11 +155,15 @@ namespace kai
 
 		string m = "ChanR: ";
 		for (int i = 0; i < m_nCr; i++)
+		{
 			m += i2str(m_pCr[i].raw()) + " | ";
+		}
 
 		m += "ChanW: ";
 		for (int i = 0; i < m_nCw; i++)
+		{
 			m += i2str(m_pCw[i].raw()) + " | ";
+		}
 
 		m += " nCMD=" + i2str(m_nCMDrecv);
 

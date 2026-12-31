@@ -3,6 +3,7 @@
 #include "../../src/DataObject/d_CANFrameStream.h"
 #include "../../src/DataObject/d_UGLIDCellStream.h"
 #include "../../src/DataObject/d_PCLFrame.h"
+
 #include <cassert>
 #include <limits>
 #include <type_traits>
@@ -96,7 +97,8 @@ void runDataObjStreamTests(void)
 	assert(accumulated.getTstamp() == 0);
 	assert(accumulated.clear(3));
 	kai::d_PCLStream &producer = accumulated;
-	std::vector<kai::GEOMETRY_POINT> input(2), snapshot;
+	std::vector<kai::GEOMETRY_POINT> input(2);
+	std::vector<kai::GEOMETRY_POINT> snapshot;
 	input[0].m_tStamp = 7;
 	input[0].m_vP.x() = 1;
 	input[1].m_tStamp = 0;
@@ -116,7 +118,10 @@ void runDataObjStreamTests(void)
 	assert(accumulated.clear());
 	accumulated.get(snapshot);
 	assert(snapshot.size() == 3);
-	for (const auto &point : snapshot) assert(point.m_tStamp == 0);
+	for (const auto &point : snapshot)
+	{
+		assert(point.m_tStamp == 0);
+	}
 
 	// A separate frame buffer uses whole replacement only. Its storage size
 	// matches each input exactly, including invalid timestamps and empty frames.
@@ -126,10 +131,16 @@ void runDataObjStreamTests(void)
 	frame.setConfig(&frameConfig, frameConfig.getJson());
 	assert(frame.loadConfig());
 	input.resize(5);
-	for (size_t i = 0; i < input.size(); ++i) input[i].m_tStamp = i;
+	for (size_t i = 0; i < input.size(); ++i)
+	{
+		input[i].m_tStamp = i;
+	}
 	frame.set(input, 102);
 	assert(frame.get(snapshot) == 102 && snapshot.size() == 5);
-	for (size_t i = 0; i < input.size(); ++i) assert(snapshot[i].m_tStamp == i);
+	for (size_t i = 0; i < input.size(); ++i)
+	{
+		assert(snapshot[i].m_tStamp == i);
+	}
 	input.resize(1);
 	input[0].m_tStamp = 8;
 	frame.set(input, 103);

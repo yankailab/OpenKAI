@@ -34,7 +34,9 @@ namespace kai
 		{
 			bool b = m_flag & (1 << i);
 			if (bClearAfterRead)
+			{
 				clear(i);
+			}
 
 			return b;
 		}

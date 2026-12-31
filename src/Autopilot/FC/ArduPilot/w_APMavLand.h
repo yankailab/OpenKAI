@@ -41,9 +41,10 @@ namespace kai
 		virtual void onPause(void) override;
 
 		virtual void updatePID(void) override;
-		virtual AP_LAND_TAG* getTag(int id);
+		virtual AP_LAND_TAG *getTag(int id);
 		virtual bool findTag(void);
 		virtual void updateMove(void);
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_APMavLand *>(pInstance))->update();
@@ -55,7 +56,7 @@ namespace kai
 		Vector2f m_vDSrange = Vector2f::Zero();
 
 		vector<AP_LAND_TAG> m_vTags;
-		AP_LAND_TAG* m_pTag = nullptr;
+		AP_LAND_TAG *m_pTag = nullptr;
 		Vector2f m_vFov = Vector2f::Zero(); // cam FOV horiz/vert
 
 		Vector4f m_vComplete = Vector4f::Zero(); // complete condition for vPtarget

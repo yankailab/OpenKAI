@@ -1,9 +1,6 @@
-/*
- * d_MavlinkStream.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_MavlinkStream.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "d_MavlinkStream.h"
 
@@ -123,7 +120,8 @@ namespace kai
 			IF_CONT(pM->bOnTime());
 
 			// MAV_CMD_SET_MESSAGE_INTERVAL uses microseconds on the wire.
-			clSetMessageInterval(pM->getID(), (static_cast<float>(pM->getDesiredInterval())) * kUsPerNs, 0);
+			clSetMessageInterval(pM->getID(),
+			                     (static_cast<float>(pM->getDesiredInterval())) * kUsPerNs, 0);
 		}
 	}
 
@@ -166,7 +164,9 @@ namespace kai
 		m_tLastQueued = queued.m_tStamp;
 
 		if (++m_iMqSet == m_vMsgQueue.size())
+		{
 			m_iMqSet = 0;
+		}
 	}
 
 	uint64_t d_MavlinkStream::getEncodedMsgs(vector<mavlink_message_t> &vMsg, uint64_t tStampFrom)
@@ -186,7 +186,9 @@ namespace kai
 				tLatest = mT.m_tStamp;
 			}
 			if (++iMsg == m_vMsgQueue.size())
+			{
 				iMsg = 0;
+			}
 		}
 
 		return tLatest;
@@ -247,7 +249,8 @@ namespace kai
 		LOG_I("cmdLongDoSetMode: " + i2str(mode));
 	}
 
-	void d_MavlinkStream::clNavSetYawSpeed(float yaw, float speed, float yawMode, uint8_t mySysID, uint8_t myComID)
+	void d_MavlinkStream::clNavSetYawSpeed(float yaw, float speed, float yawMode, uint8_t mySysID,
+	                                       uint8_t myComID)
 	{
 		mavlink_command_long_t message{};
 		message.command = MAV_CMD_NAV_SET_YAW_SPEED;
@@ -262,7 +265,8 @@ namespace kai
 
 		add<MavCommandLong>(message, mySysID, myComID);
 
-		LOG_I("cmdLongDoSetPositionYawTrust: yaw=" + f2str(yaw) + ", speed=" + f2str(speed) + ", yawMode=" + f2str(yawMode));
+		LOG_I("cmdLongDoSetPositionYawTrust: yaw=" + f2str(yaw) + ", speed=" + f2str(speed) +
+		      ", yawMode=" + f2str(yawMode));
 	}
 
 	void d_MavlinkStream::clDoSetServo(int iServo, int pwm, uint8_t mySysID, uint8_t myComID)
@@ -300,10 +304,12 @@ namespace kai
 		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I(
-			"cmdLongDoSetRelay: relay=" + i2str(static_cast<int>(iRelay)) + " relay=" + i2str(static_cast<int>(bRelay)));
+			"cmdLongDoSetRelay: relay=" + i2str(static_cast<int>(iRelay)) +
+		      " relay=" + i2str(static_cast<int>(bRelay)));
 	}
 
-	void d_MavlinkStream::clDoSetHome(bool bUseCurrent, float r, float p, float y, float lat, float lon, float alt, uint8_t mySysID, uint8_t myComID)
+	void d_MavlinkStream::clDoSetHome(bool bUseCurrent, float r, float p, float y, float lat,
+	                                  float lon, float alt, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_command_long_t message{};
 		message.command = MAV_CMD_DO_SET_HOME;
@@ -375,7 +381,8 @@ namespace kai
 		LOG_I("cmdNavRTL");
 	}
 
-	void d_MavlinkStream::clSetMessageInterval(float id, float interval, float responseTarget, uint8_t mySysID, uint8_t myComID)
+	void d_MavlinkStream::clSetMessageInterval(float id, float interval, float responseTarget,
+	                                           uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_command_long_t message{};
 		message.command = MAV_CMD_SET_MESSAGE_INTERVAL;
@@ -390,7 +397,9 @@ namespace kai
 
 		add<MavCommandLong>(message, mySysID, myComID);
 
-		LOG_I("cmdSetMessageTarget id = " + i2str(static_cast<int>(id)) + ", interval = " + i2str(static_cast<int>(interval)) + ", responseTarget = " + i2str(static_cast<int>(responseTarget)));
+		LOG_I("cmdSetMessageTarget id = " + i2str(static_cast<int>(id)) +
+		      ", interval = " + i2str(static_cast<int>(interval)) +
+		      ", responseTarget = " + i2str(static_cast<int>(responseTarget)));
 	}
 
 	void d_MavlinkStream::console(void *pConsole)

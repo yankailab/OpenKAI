@@ -1,7 +1,5 @@
-/*
- *  Created on: Sept 28, 2016
- *      Author: yankai
- */
+// Created on: Sept 28, 2016
+// Author: yankai
 #include "w_DetectorBase.h"
 
 namespace kai
@@ -78,7 +76,8 @@ namespace kai
 
 		n = "";
 		jKv(j, "d_BBoxStreamOut", n);
-		m_pBBout = dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
+		m_pBBout =
+		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(n)));
 		IF_Le_F(m_pBBout == nullptr, "d_BBoxStreamOut not found: " + n);
 
 		return true;
@@ -102,7 +101,9 @@ namespace kai
 		for (size_t i = 0; i < m_vClass.size(); i++)
 		{
 			if (m_vClass[i] == className)
+			{
 				return static_cast<int>(i);
+			}
 		}
 
 		return -1;
@@ -111,9 +112,13 @@ namespace kai
 	string w_DetectorBase::getClassName(int iClass)
 	{
 		if (iClass < 0)
+		{
 			return "";
+		}
 		if (static_cast<size_t>(iClass) >= m_vClass.size())
+		{
 			return "";
+		}
 
 		return m_vClass[iClass];
 	}

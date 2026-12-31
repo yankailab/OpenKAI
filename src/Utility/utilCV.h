@@ -33,7 +33,6 @@ namespace kai
 		return r;
 	}
 
-
 }
 
 #endif

@@ -1,9 +1,6 @@
-/*
- * w_XDynamics.cpp
- *
- *  Created on: Jan 2, 2024
- *      Author: yankai
- */
+// w_XDynamics.cpp
+// Created on: Jan 2, 2024
+// Author: yankai
 
 #include "w_XDynamics.h"
 
@@ -65,8 +62,10 @@ namespace kai
         json &j = *m_pJ;
         j["xdDevType"] = m_xdDevType;
         j["xdProductType"] = m_xdProductType;
-        j["vPhaseInt"] = {m_xdCtrl.m_vPhaseInt.x(), m_xdCtrl.m_vPhaseInt.y(), m_xdCtrl.m_vPhaseInt.z(), m_xdCtrl.m_vPhaseInt.w()};
-        j["vSpaceInt"] = {m_xdCtrl.m_vSpaceInt.x(), m_xdCtrl.m_vSpaceInt.y(), m_xdCtrl.m_vSpaceInt.z(), m_xdCtrl.m_vSpaceInt.w()};
+        j["vPhaseInt"] = {m_xdCtrl.m_vPhaseInt.x(), m_xdCtrl.m_vPhaseInt.y(),
+                          m_xdCtrl.m_vPhaseInt.z(), m_xdCtrl.m_vPhaseInt.w()};
+        j["vSpaceInt"] = {m_xdCtrl.m_vSpaceInt.x(), m_xdCtrl.m_vSpaceInt.y(),
+                          m_xdCtrl.m_vSpaceInt.z(), m_xdCtrl.m_vSpaceInt.w()};
         j["vFreq"] = {m_xdCtrl.m_vFreq.x(), m_xdCtrl.m_vFreq.y()};
         j["binning"] = m_xdCtrl.m_binning;
         j["phaseMode"] = m_xdCtrl.m_phaseMode;
@@ -107,7 +106,8 @@ namespace kai
         // init context
         XdynContextInit();
 
-        XDYN_Streamer *pStream = CreateStreamerNet(static_cast<XDYN_PRODUCT_TYPE_e>(m_xdProductType), sCbEvent, this, m_devURI);
+        XDYN_Streamer *pStream = CreateStreamerNet(
+            static_cast<XDYN_PRODUCT_TYPE_e>(m_xdProductType), sCbEvent, this, m_devURI);
         if (pStream == nullptr)
         {
             LOG_E("CreateStreamerNet failed");
@@ -154,7 +154,8 @@ namespace kai
         pStream->SetFps(m_devFPSd);
         pStream->SetCamInt(phaseInt, spaceInt);
         pStream->SetCamFreq(m_xdCtrl.m_vFreq.x(), m_xdCtrl.m_vFreq.y());
-        pStream->SetCamBinning(static_cast<XDYN_BINNING_MODE_e>(m_xdCtrl.m_binning)); // 使用binning 2x2的方法，分辨率为320 * 240
+        pStream->SetCamBinning(static_cast<XDYN_BINNING_MODE_e>(
+            m_xdCtrl.m_binning)); // 使用binning 2x2的方法，分辨率为320 * 240
         pStream->SetPhaseMode(static_cast<XDYN_PHASE_MODE_e>(m_xdCtrl.m_phaseMode));
         pStream->SetCamMirror(static_cast<XDYN_MIRROR_MODE_e>(m_xdCtrl.m_mirrorMode));
         res = pStream->ConfigCamParams();
@@ -363,7 +364,8 @@ namespace kai
         unsigned int puiSuccFlag = 0;
         unsigned int puiAbnormalFlag = 0;
 
-        sitrpRunRGBProcess(m_xdHDL.m_pHDL, &m_xdHDL.m_in, &m_xdHDL.m_out, &puiSuccFlag, &puiAbnormalFlag, FALSE);
+        sitrpRunRGBProcess(m_xdHDL.m_pHDL, &m_xdHDL.m_in, &m_xdHDL.m_out, &puiSuccFlag,
+                           &puiAbnormalFlag, FALSE);
         IF_(puiSuccFlag != RP_ARITH_SUCCESS);
 
         LOG_I("nP:" + i2str(m_xdHDL.m_out.uiOutRGBDLen));
@@ -386,7 +388,8 @@ namespace kai
         m_pPCLout->set(vPCL, tStamp);
     }
 
-    bool w_XDynamics::initHDL(XdynRegParams_t *regParams, uint16_t tofW, uint16_t tofH, uint16_t rgbW, uint16_t rgbH)
+    bool w_XDynamics::initHDL(XdynRegParams_t *regParams, uint16_t tofW, uint16_t tofH,
+                              uint16_t rgbW, uint16_t rgbH)
     {
         releaseHDL();
 
@@ -396,11 +399,16 @@ namespace kai
         sitrpGetVersion(cDllVerion);
         LOG_I("Get rgbd hdl version: " + string(cDllVerion));
 
-        sitrpSetTofIntrinsicMat(m_xdHDL.m_rp.fTofIntrinsicMatrix, regParams->fTofIntrinsicMatrix, RP_INTRINSIC_MATRIX_LEN, &puiInitSuccFlag, FALSE);
-        sitrpSetRgbIntrinsicMat(m_xdHDL.m_rp.fRgbIntrinsicMatrix, regParams->fRgbIntrinsicMatrix, RP_INTRINSIC_MATRIX_LEN, &puiInitSuccFlag, FALSE);
-        sitrpSetTranslationMat(m_xdHDL.m_rp.fTranslationMatrix, regParams->fTranslationMatrix, RP_TRANSLATION_MATRIX_LEN, &puiInitSuccFlag, FALSE);
-        sitrpSetRotationMat(m_xdHDL.m_rp.fRotationMatrix, regParams->fRotationMatrix, RP_ROTATION_MATRIX_LEN, &puiInitSuccFlag, FALSE);
-        sitrpSetRgbPos(&(m_xdHDL.m_rp.bIsRgbCameraLeft), regParams->bIsRgbCameraLeft, &puiInitSuccFlag, FALSE);
+        sitrpSetTofIntrinsicMat(m_xdHDL.m_rp.fTofIntrinsicMatrix, regParams->fTofIntrinsicMatrix,
+                                RP_INTRINSIC_MATRIX_LEN, &puiInitSuccFlag, FALSE);
+        sitrpSetRgbIntrinsicMat(m_xdHDL.m_rp.fRgbIntrinsicMatrix, regParams->fRgbIntrinsicMatrix,
+                                RP_INTRINSIC_MATRIX_LEN, &puiInitSuccFlag, FALSE);
+        sitrpSetTranslationMat(m_xdHDL.m_rp.fTranslationMatrix, regParams->fTranslationMatrix,
+                               RP_TRANSLATION_MATRIX_LEN, &puiInitSuccFlag, FALSE);
+        sitrpSetRotationMat(m_xdHDL.m_rp.fRotationMatrix, regParams->fRotationMatrix,
+                            RP_ROTATION_MATRIX_LEN, &puiInitSuccFlag, FALSE);
+        sitrpSetRgbPos(&(m_xdHDL.m_rp.bIsRgbCameraLeft), regParams->bIsRgbCameraLeft,
+                       &puiInitSuccFlag, FALSE);
 
         m_xdHDL.m_dyn.usInDepthWidth = tofW;
         m_xdHDL.m_dyn.usInDepthHeight = tofH;
@@ -442,7 +450,8 @@ namespace kai
 
         m_xdHDL.m_out.ucEnableOutR2D = 0;
         m_xdHDL.m_out.ucEnableOutD2R = 0;
-        m_xdHDL.m_out.pstrRGBD = static_cast<RGBD_POINT_CLOUD *>(malloc(tofW * tofH * sizeof(RGBD_POINT_CLOUD)));
+        m_xdHDL.m_out.pstrRGBD =
+            static_cast<RGBD_POINT_CLOUD *>(malloc(tofW * tofH * sizeof(RGBD_POINT_CLOUD)));
         m_xdHDL.m_out.ucEnableRGBDPCL = 1;
 
         m_xdHDL.m_bInit = true;
@@ -455,14 +464,13 @@ namespace kai
         m_xdHDL.release();
     }
 
-
     void w_XDynamics::console(void *pConsole)
     {
         NULL_(pConsole);
         this->w_ModuleBase::console(pConsole);
 
         w_Console *pC = static_cast<w_Console *>(pConsole);
-        //		pC->addMsg("nState: " + i2str(m_vStates.size()), 0);
+        // pC->addMsg("nState: " + i2str(m_vStates.size()), 0);
     }
 
 }

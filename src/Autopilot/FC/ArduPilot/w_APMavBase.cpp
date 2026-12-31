@@ -26,10 +26,14 @@ namespace kai
 
 		double t;
 		if (jKv(j, "ieSendHB", t))
+		{
 			m_ieSendHB.init(t * kNsPerSec);
+		}
 
 		if (jKv(j, "ieSendMsgInt", t))
+		{
 			m_ieSendMsgInt.init(t * kNsPerSec);
+		}
 
 		return true;
 	}
@@ -58,7 +62,8 @@ namespace kai
 
 		string streamName = "";
 		jKv(j, "d_MavlinkStreamIn", streamName);
-		m_pMavStreamin = dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(streamName)));
+		m_pMavStreamin = dynamic_cast<d_MavlinkStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(streamName)));
 		NULL_F(m_pMavStreamin);
 
 		const json *pJm = jK(j, "mavMsgInt");
@@ -125,7 +130,7 @@ namespace kai
 		if (auto *pM = m_pMavStreamin->get<MavAttitude>(); pM && pM->bValid())
 		{
 			const auto &msg = pM->get();
-			if(m_pTf)
+			if (m_pTf)
 			{
 				m_pTf->setAngles(msg.roll, msg.pitch, msg.yaw);
 			}
@@ -159,7 +164,7 @@ namespace kai
 		}
 		else
 		{
-			//	m_pMavStreamin->clGetHomePosition();
+			// m_pMavStreamin->clGetHomePosition();
 		}
 
 		// Battery status
@@ -310,15 +315,24 @@ namespace kai
 		pC->addMsg("\tx=\t" + f2str(position.x) +
 					   "\ty=\t" + f2str(position.y) +
 					   "\tz=\t" + f2str(position.z),
-				   1);
+		           1);
 
 		pC->addMsg("-System-", 1);
 		pC->addMsg("\tstatus=\t" + i2str(heartbeat.system_status));
 
 		pC->addMsg("-Sensor-", 1);
-		pC->addMsg("\txAcc=\t" + i2str(static_cast<int32_t>(imu.xacc)) + "\tyAcc=\t" + i2str(static_cast<int32_t>(imu.yacc)) + "\tzAcc=\t" + i2str(static_cast<int32_t>(imu.zacc)), 1);
-		pC->addMsg("\txGyro=\t" + i2str(static_cast<int32_t>(imu.xgyro)) + "\tyGyro=\t" + i2str(static_cast<int32_t>(imu.ygyro)) + "\tzGyro=\t" + i2str(static_cast<int32_t>(imu.zgyro)), 1);
-		pC->addMsg("\txMag=\t" + i2str(static_cast<int32_t>(imu.xmag)) + "\tyMag=\t" + i2str(static_cast<int32_t>(imu.ymag)) + "\tzMag=\t" + i2str(static_cast<int32_t>(imu.zmag)), 1);
+		pC->addMsg("\txAcc=\t" + i2str(static_cast<int32_t>(imu.xacc)) + "\tyAcc=\t" +
+		               i2str(static_cast<int32_t>(imu.yacc)) + "\tzAcc=\t" +
+		               i2str(static_cast<int32_t>(imu.zacc)),
+		           1);
+		pC->addMsg("\txGyro=\t" + i2str(static_cast<int32_t>(imu.xgyro)) + "\tyGyro=\t" +
+		               i2str(static_cast<int32_t>(imu.ygyro)) + "\tzGyro=\t" +
+		               i2str(static_cast<int32_t>(imu.zgyro)),
+		           1);
+		pC->addMsg("\txMag=\t" + i2str(static_cast<int32_t>(imu.xmag)) + "\tyMag=\t" +
+		               i2str(static_cast<int32_t>(imu.ymag)) + "\tzMag=\t" +
+		               i2str(static_cast<int32_t>(imu.zmag)),
+		           1);
 	}
 
 	void w_APMavBase::jsonCmd(const json &j, void *pJSONbase)

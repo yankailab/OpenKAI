@@ -1,9 +1,6 @@
-/*
- * w_SingleTracker.h
- *
- *  Created on: Aug 21, 2015
- *      Author: yankai
- */
+// w_SingleTracker.h
+// Created on: Aug 21, 2015
+// Author: yankai
 
 #ifndef OPENKAI_TRACKER_W_SINGLE_TRACKER_H
 #define OPENKAI_TRACKER_W_SINGLE_TRACKER_H
@@ -29,6 +26,7 @@ namespace kai
 	protected:
 		void track(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_SingleTracker *>(pInstance))->update();

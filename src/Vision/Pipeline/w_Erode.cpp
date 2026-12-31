@@ -1,9 +1,6 @@
-/*
- * w_Erode.cpp
- *
- *  Created on: March 12, 2019
- *      Author: yankai
- */
+// w_Erode.cpp
+// Created on: March 12, 2019
+// Author: yankai
 
 #include "w_Erode.h"
 

@@ -1,9 +1,6 @@
-/*
- * MavMountControl.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavMountControl.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavMountControl.h"
 
@@ -15,7 +12,8 @@ namespace kai
 		m_id = MAVLINK_MSG_ID_MOUNT_CONTROL;
 	}
 
-	const MAV_MSG_TSTAMP& MavMountControl::add(mavlink_mount_control_t &msg, uint8_t mySysID, uint8_t myComID)
+	const MAV_MSG_TSTAMP &MavMountControl::add(mavlink_mount_control_t &msg, uint8_t mySysID,
+	                                           uint8_t myComID)
 	{
 		mavlink_msg_mount_control_encode(mySysID, myComID, &m_msgT.m_msgT, &msg);
 

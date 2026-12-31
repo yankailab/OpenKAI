@@ -28,8 +28,8 @@ namespace kai
 		bool bComplete(void);
 		void cleanAll(void);
 
-		bool addModule(const string& name, JsonCfg* pJc, json* pJ);
-		bool addDataObject(const string& name, JsonCfg* pJc, json* pJ);
+		bool addModule(const string &name, JsonCfg *pJc, json *pJ);
+		bool addDataObject(const string &name, JsonCfg *pJc, json *pJ);
 
 		void *findModule(const string &name);
 		void *findDataObject(const string &name);
@@ -45,7 +45,7 @@ namespace kai
 		string m_name = "InstanceMgr";
 		bool m_bLog = true;
 
-		vector<JsonCfg> m_vJcfg;		  // correspondent to each .json file
+		vector<JsonCfg> m_vJcfg; // correspondent to each .json file
 		vector<w_ModuleBase *> m_vModules; // hold flat from all the .json files
 		vector<d_DataObjBase *> m_vDataStreams;
 	};

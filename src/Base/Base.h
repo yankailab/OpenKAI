@@ -1,9 +1,6 @@
-/*
- * Base.h
- *
- *  Created on: Sep 15, 2016
- *      Author: Kai Yan
- */
+// Base.h
+// Created on: Sep 15, 2016
+// Author: Kai Yan
 
 #ifndef OPENKAI_BASE_BASE_H
 #define OPENKAI_BASE_BASE_H

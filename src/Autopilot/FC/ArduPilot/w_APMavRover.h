@@ -25,9 +25,9 @@ namespace kai
 	};
 
 	const string kAPRoverCustomModeName[28] =
-		{"MANUAL", "ACRO", "?", "STEERING", "HOLD", "LOITER", "FOLLOW", "SIMPLE", "?",
-		 "?", "AUTO", "RTL", "SMART_RTL", "?", "?", "GUIDED", "INITIALISING"};
-
+		{
+	    "MANUAL", "ACRO", "?", "STEERING", "HOLD", "LOITER", "FOLLOW", "SIMPLE", "?",
+	    "?", "AUTO", "RTL", "SMART_RTL", "?", "?", "GUIDED", "INITIALISING"};
 
 	class w_APMavRover : public w_APMavBase
 	{
@@ -52,6 +52,7 @@ namespace kai
 
 	private:
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_APMavRover *>(pInstance))->update();
@@ -59,7 +60,6 @@ namespace kai
 		}
 
 	protected:
-
 	};
 
 }

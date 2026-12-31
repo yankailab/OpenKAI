@@ -1,9 +1,6 @@
-/*
- * d_UGLIDCellStream.h
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_UGLIDCellStream.h
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_D_UGLID_CELL_STREAM_H
 #define OPENKAI_DATA_OBJECT_D_UGLID_CELL_STREAM_H
@@ -15,14 +12,12 @@ namespace kai
 {
 	struct UGLID_CELL_T
 	{
-		/*
-		cell ID format:
-		128 bit width from MSB to LSB
-		[127:126] 2 reserved bits, zero
-		[125:6] forty 3-bit child indices, from level 0 at bits 125:123
-		        to level 39 at bits 8:6. Unused path segments are zero.
-		[5:0] 6-bit cell depth (0 = root, 40 = deepest)
-		*/
+		// cell ID format:
+		// 128 bit width from MSB to LSB
+		// [127:126] 2 reserved bits, zero
+		// [125:6] forty 3-bit child indices, from level 0 at bits 125:123
+		// to level 39 at bits 8:6. Unused path segments are zero.
+		// [5:0] 6-bit cell depth (0 = root, 40 = deepest)
 		UUID128 m_uglid = 0;
 		uint64_t m_tStamp = 0;
 
@@ -36,9 +31,13 @@ namespace kai
 		{
 			m_uglid = id;
 			if (tStamp == 0)
+			{
 				m_tStamp = getTns();
+			}
 			else
+			{
 				m_tStamp = tStamp;
+			}
 		}
 	};
 

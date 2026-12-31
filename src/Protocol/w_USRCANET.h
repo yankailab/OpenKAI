@@ -4,6 +4,7 @@
 #include "../Base/w_ModuleBase.h"
 #include "../DataObject/d_BytePacketStream.h"
 #include "../DataObject/d_CANFrameStream.h"
+
 #include <atomic>
 
 constexpr int kCANETBufferSize = 13;
@@ -43,6 +44,7 @@ namespace kai
 
 	private:
 		void updateW(void);
+
 		static void *getUpdateW(void *pInstance)
 		{
 			(static_cast<w_USRCANET *>(pInstance))->updateW();
@@ -50,6 +52,7 @@ namespace kai
 		}
 
 		void updateR(void);
+
 		static void *getUpdateR(void *pInstance)
 		{
 			(static_cast<w_USRCANET *>(pInstance))->updateR();

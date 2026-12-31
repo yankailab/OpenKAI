@@ -1,9 +1,6 @@
-/*
- * _PCio.cpp
- *
- *  Created on: Oct 8, 2020
- *      Author: yankai
- */
+// _PCio.cpp
+// Created on: Oct 8, 2020
+// Author: yankai
 
 #include "w_PCSend.h"
 
@@ -23,7 +20,7 @@ namespace kai
 		jKv(*m_pJ, "tInt", m_tInt);
 		jKv(*m_pJ, "nB", m_nB);
 		IF_Le_F(m_nB < int(pcstream::kHeaderBytes + pcstream::kPointBytes) ||
-			m_nB > int(pcstream::kMaxPacketBytes), "Invalid PCL2 packet size nB");
+		            m_nB > int(pcstream::kMaxPacketBytes), "Invalid PCL2 packet size nB");
 		m_vPacket.resize(m_nB);
 		return true;
 	}
@@ -43,17 +40,20 @@ namespace kai
 
 		string tfName;
 		jKv(*m_pJ, "w_TransformRigid", tfName);
-		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
+		m_pTf =
+		    dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 		IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
 
 		string name;
 		jKv(*m_pJ, "d_BytePacketStreamOut", name);
-		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		m_pBpStreamout = dynamic_cast<d_BytePacketStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(name)));
 		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + name);
 
 		name.clear();
 		jKv(*m_pJ, "d_PCLFrameIn", name);
-		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
+		m_pPCLin =
+		    dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(name)));
 		IF_Le_F(!m_pPCLin, "d_PCLFrameIn not found: " + name);
 		m_tInput = 0;
 		return true;
@@ -97,7 +97,8 @@ namespace kai
 			return;
 		}
 
-		const size_t pointsPerPacket = (m_vPacket.size() - pcstream::kHeaderBytes) / pcstream::kPointBytes;
+		const size_t pointsPerPacket =
+		    (m_vPacket.size() - pcstream::kHeaderBytes) / pcstream::kPointBytes;
 		size_t first = 0;
 		do
 		{

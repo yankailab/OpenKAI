@@ -1,9 +1,6 @@
-/*
- * w_RTCMCast.h
- *
- *  Created on: Jun 3, 2020
- *      Author: yankai
- */
+// w_RTCMCast.h
+// Created on: Jun 3, 2020
+// Author: yankai
 
 #ifndef OPENKAI_NAVIGATION_W_RTCM_CAST_H
 #define OPENKAI_NAVIGATION_W_RTCM_CAST_H
@@ -35,7 +32,7 @@ namespace kai
 
 		// control params
 		INTERVAL_EVENT m_ieSend; // interval to send to clients
-		TIME_OUT m_tOutRecv;	 // do not send after this timeout in receiving the msg
+		TIME_OUT m_tOutRecv; // do not send after this timeout in receiving the msg
 		uint64_t m_tLastRecv;
 		uint64_t m_tLastSent;
 		float m_tIntSec;
@@ -138,6 +135,7 @@ namespace kai
 
 	private:
 		void updateW(void);
+
 		static void *getUpdateW(void *pInstance)
 		{
 			(static_cast<w_RTCMCast *>(pInstance))->updateW();
@@ -145,6 +143,7 @@ namespace kai
 		}
 
 		void updateR(void);
+
 		static void *getUpdateR(void *pInstance)
 		{
 			(static_cast<w_RTCMCast *>(pInstance))->updateR();

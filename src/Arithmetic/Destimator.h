@@ -1,9 +1,6 @@
-/*
- * Destimator.h
- *
- *  Created on: Mar 22, 2021
- *      Author: yankai
- */
+// Destimator.h
+// Created on: Mar 22, 2021
+// Author: yankai
 
 #ifndef OPENKAI_ARITHMETIC_DESTIMATOR_H
 #define OPENKAI_ARITHMETIC_DESTIMATOR_H

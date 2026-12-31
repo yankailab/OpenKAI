@@ -2,6 +2,7 @@
 #define OPENKAI_SENSOR_IMU_IMU_PREVIEW_H
 
 #include "../../Dependencies/SensorFusion/SensorFusion.h"
+
 #include <Eigen/Geometry>
 #include <cstdint>
 #include <mutex>
@@ -36,12 +37,18 @@ namespace kai
         void addAcc(const Eigen::Vector3f &acc, uint64_t captureNs)
         {
             if (!captureNs || !acc.allFinite())
+            {
                 return;
+            }
             std::lock_guard<std::mutex> lock(m_mutex);
             if (captureNs == m_snapshot.m_tAcc)
+            {
                 return;
+            }
             if (discontinuity(captureNs, m_snapshot.m_tAcc))
+            {
                 resetFusion();
+            }
             m_snapshot.m_acc = acc;
             m_snapshot.m_tAcc = captureNs;
         }
@@ -49,12 +56,18 @@ namespace kai
         void addGyro(const Eigen::Vector3f &gyro, uint64_t captureNs)
         {
             if (!captureNs || !gyro.allFinite())
+            {
                 return;
+            }
             std::lock_guard<std::mutex> lock(m_mutex);
             if (captureNs == m_snapshot.m_tGyro)
+            {
                 return;
+            }
             if (discontinuity(captureNs, m_snapshot.m_tGyro))
+            {
                 resetFusion();
+            }
             m_snapshot.m_gyro = gyro;
             m_snapshot.m_tGyro = captureNs;
 
@@ -71,7 +84,9 @@ namespace kai
             const uint64_t previous = m_snapshot.m_tFusion;
             m_snapshot.m_tFusion = captureNs;
             if (!previous)
+            {
                 return;
+            }
 
             // Gyroscope input is radians/s and acceleration is m/s^2. Capture
             // timestamps determine dt; the preview/websocket rate does not.
@@ -92,7 +107,9 @@ namespace kai
                 .canonicalEulerAngles(2, 1, 0).reverse();
             m_snapshot.m_orientationValid = m_snapshot.m_rpy.allFinite();
             if (!m_snapshot.m_orientationValid)
+            {
                 resetFusion();
+            }
         }
 
         Snapshot snapshot() const

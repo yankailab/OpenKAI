@@ -1,9 +1,6 @@
-/*
- * w_D2RGB.h
- *
- *  Created on: April 23, 2019
- *      Author: yankai
- */
+// w_D2RGB.h
+// Created on: April 23, 2019
+// Author: yankai
 
 #ifndef OPENKAI_VISION_PIPELINE_W_D2_RGB_H
 #define OPENKAI_VISION_PIPELINE_W_D2_RGB_H
@@ -30,6 +27,7 @@ namespace kai
 	private:
 		void filter(void);
 		virtual void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_D2RGB *>(pInstance))->update();
@@ -45,7 +43,6 @@ namespace kai
 		int m_iHistFrom = 0;
 		float m_minHistD = 0.25;
 		bool m_bMeasure = true;
-
 	};
 
 }

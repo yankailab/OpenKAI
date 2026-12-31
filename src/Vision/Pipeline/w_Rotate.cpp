@@ -1,9 +1,6 @@
-/*
- * w_Rotate.cpp
- *
- *  Created on: April 23, 2019
- *      Author: yankai
- */
+// w_Rotate.cpp
+// Created on: April 23, 2019
+// Author: yankai
 
 #include "w_Rotate.h"
 

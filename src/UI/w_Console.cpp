@@ -1,9 +1,6 @@
-/*
- * w_Console.cpp
- *
- *  Created on: Oct 13, 2019
- *      Author: Kai Yan
- */
+// w_Console.cpp
+// Created on: Oct 13, 2019
+// Author: Kai Yan
 
 #include "w_Console.h"
 
@@ -75,10 +72,14 @@ namespace kai
 	{
 		// A final refresh after endwin() would put the terminal back into curses mode.
 		if (m_pT)
+		{
 			m_pT->join();
+		}
 
 		if (m_bInitialized && !isendwin())
+		{
 			endwin();
+		}
 	}
 
 	void w_Console::update(void)

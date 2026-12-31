@@ -3,6 +3,7 @@
 
 #include "../SelectableOctGridSources.h"
 #include "WebSelectableOctGridProtocol.h"
+
 #include <algorithm>
 #include <cmath>
 
@@ -14,12 +15,12 @@ namespace kai
 	{
 	public:
 		bool refresh(const VIEWER_GEOMETRY_SOURCE &source, webselectableoctgrid::Type type,
-			uint32_t id, uint64_t expiry)
+		             uint32_t id, uint64_t expiry)
 		{
 			const bool points = type == webselectableoctgrid::Type::Points;
 			const uint64_t stamp = points
 				? (source.m_pPCLframein ? source.m_pPCLframein->getTstamp() : 0)
-				: (source.m_pLineFramein ? source.m_pLineFramein->getTstamp() : 0);
+			           : (source.m_pLineFramein ? source.m_pLineFramein->getTstamp() : 0);
 			const bool changed = m_bytes.empty() || stamp != m_tStamp;
 			if (!changed && expiry <= m_tFirstVisible)
 			{
@@ -67,7 +68,8 @@ namespace kai
 					{
 						break;
 					}
-					if (!line.m_tStamp || line.m_tStamp < expiry || !line.m_vPa.allFinite() || !line.m_vPb.allFinite())
+					if (!line.m_tStamp || line.m_tStamp < expiry || !line.m_vPa.allFinite() ||
+					    !line.m_vPb.allFinite())
 					{
 						continue;
 					}
@@ -84,7 +86,8 @@ namespace kai
 			webselectableoctgrid::begin(m_bytes, type, 0, 0);
 			if (points)
 			{
-				webselectableoctgrid::points(m_bytes, id, source.m_matPointSize, bounds, m_positions, m_colors);
+				webselectableoctgrid::points(m_bytes, id, source.m_matPointSize, bounds,
+				                             m_positions, m_colors);
 			}
 			else
 			{
@@ -95,7 +98,8 @@ namespace kai
 
 		void appendTo(std::vector<uint8_t> &frame) const
 		{
-			frame.insert(frame.end(), m_bytes.begin() + webselectableoctgrid::kHeaderBytes, m_bytes.end());
+			frame.insert(frame.end(), m_bytes.begin() + webselectableoctgrid::kHeaderBytes,
+			             m_bytes.end());
 		}
 
 	private:
@@ -104,14 +108,16 @@ namespace kai
 			return uint8_t(std::clamp(std::isfinite(color) ? color : 1.f, 0.f, 1.f) * 255.f + .5f);
 		}
 
-		void vertex(const Vector3f &position, Vector3f color, const Vector4f &fallback, float bounds[6])
+		void vertex(const Vector3f &position, Vector3f color, const Vector4f &fallback,
+		            float bounds[6])
 		{
 			m_positions.insert(m_positions.end(), {position.x(), position.y(), position.z()});
 			if (color.x() <= 0 && color.y() <= 0 && color.z() <= 0)
 			{
 				color = fallback.head<3>();
 			}
-			m_colors.insert(m_colors.end(), {colorByte(color.x()), colorByte(color.y()), colorByte(color.z())});
+			m_colors.insert(m_colors.end(),
+			                {colorByte(color.x()), colorByte(color.y()), colorByte(color.z())});
 			for (size_t axis = 0; axis < 3; ++axis)
 			{
 				bounds[axis] = std::min(bounds[axis], position[axis]);

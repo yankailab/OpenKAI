@@ -1,7 +1,5 @@
-/*
- *  Created on: June 22, 2020
- *      Author: yankai
- */
+// Created on: June 22, 2020
+// Author: yankai
 #include "w_HYMCURS485.h"
 
 namespace kai
@@ -117,7 +115,9 @@ namespace kai
 		//  saveData();
 
 		while (!initPos())
+		{
 			;
+		}
 
 		while (m_pT->bRun())
 		{
@@ -126,13 +126,17 @@ namespace kai
 			if (!m_bfSet.b(actuator_move, true))
 			{
 				while (!stopMove())
+				{
 					;
+				}
 				while (!readStatus())
+				{
 					;
+				}
 				pos()->setTargetCurrent();
 			}
 
-			//		m_pA->m_p.m_vTarget = -m_pA->m_p.m_vTarget;
+			// m_pA->m_p.m_vTarget = -m_pA->m_p.m_vTarget;
 
 			updateMove();
 		}
@@ -169,7 +173,7 @@ namespace kai
 
 		ACTUATOR_V *pP = pos();
 		int32_t step = pP->getDtarget();
-		//		int32_t step = m_pA->m_p.m_vTarget;
+		// int32_t step = m_pA->m_p.m_vTarget;
 		IF_F(step == 0);
 		int32_t ds = abs(step);
 
@@ -304,7 +308,9 @@ namespace kai
 			IF_F(!move());
 
 			while (!bComplete())
+			{
 				;
+			}
 
 			pB[0] = (m_dInit > 0) ? 1 : 0;
 			IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setDir, 1, pB) != 1);
@@ -313,11 +319,15 @@ namespace kai
 			IF_F(!move());
 
 			while (!bComplete())
+			{
 				;
+			}
 		}
 
 		while (!resetPos())
+		{
 			;
+		}
 
 		return true;
 	}
@@ -345,7 +355,7 @@ namespace kai
 		m_pT->sleepT(m_cmdInt);
 
 		ACTUATOR_V *pP = pos();
-		//	int p = OPENKAI_MAKE32(pB[0], pB[1]);
+		// int p = OPENKAI_MAKE32(pB[0], pB[1]);
 		int16_t p = pB[1];
 		pP->set(p);
 

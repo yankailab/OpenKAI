@@ -128,7 +128,10 @@ namespace kai
 
 		for (APRelay s : m_vRelay)
 		{
-			(static_cast<w_Console *>(pConsole))->addMsg("Chan:" + i2str(static_cast<int>(s.m_iChan)) + ", bRelay=" + i2str(static_cast<int>(s.m_bRelay)), 1);
+			(static_cast<w_Console *>(pConsole))
+			    ->addMsg("Chan:" + i2str(static_cast<int>(s.m_iChan)) +
+			                 ", bRelay=" + i2str(static_cast<int>(s.m_bRelay)),
+			             1);
 		}
 	}
 

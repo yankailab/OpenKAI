@@ -1,9 +1,6 @@
-/*
- * w_Uploader.cpp
- *
- *  Created on: May 30, 2022
- *      Author: yankai
- */
+// w_Uploader.cpp
+// Created on: May 30, 2022
+// Author: yankai
 
 #include "w_Uploader.h"
 

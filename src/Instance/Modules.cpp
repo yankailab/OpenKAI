@@ -1,9 +1,6 @@
-/*
- * Modules.cpp
- *
- *  Created on: Nov 22, 2016
- *      Author: yankai
- */
+// Modules.cpp
+// Created on: Nov 22, 2016
+// Author: yankai
 
 #include "Modules.h"
 
@@ -111,7 +108,7 @@ namespace kai
 #endif
 
 #ifdef WITH_CONTROL
-//		ADD_MODULE(PID);
+// ADD_MODULE(PID);
 #endif
 
 #ifdef WITH_FILE

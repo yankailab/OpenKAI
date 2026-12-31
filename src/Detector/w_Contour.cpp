@@ -1,9 +1,6 @@
-/*
- * w_Contour.cpp
- *
- *  Created on: Jan 18, 2019
- *      Author: yankai
- */
+// w_Contour.cpp
+// Created on: Jan 18, 2019
+// Author: yankai
 
 #include "w_Contour.h"
 
@@ -73,7 +70,7 @@ namespace kai
 
 		IF_(tStamp == m_tLastInput);
 		m_tLastInput = tStamp;
-		
+
 		IF_(mBGR.empty());
 		m_pBBout->setContainerDim(Vector3f(mBGR.cols, mBGR.rows, 0));
 		vector<vector<Point>> vvContours;

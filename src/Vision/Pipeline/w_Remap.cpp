@@ -1,9 +1,6 @@
-/*
- * w_Remap.cpp
- *
- *  Created on: May 7, 2021
- *      Author: yankai
- */
+// w_Remap.cpp
+// Created on: May 7, 2021
+// Author: yankai
 
 #include "w_Remap.h"
 #include "../../Utility/utilCV.h"

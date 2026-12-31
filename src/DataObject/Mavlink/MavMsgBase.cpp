@@ -1,9 +1,6 @@
-/*
- * MavMsgBase.cpp
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// MavMsgBase.cpp
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #include "MavMsgBase.h"
 
@@ -55,11 +52,12 @@ namespace kai
 		return false;
 	}
 
-
 	void MavMsgBase::updateTstamp(uint64_t tStamp)
 	{
 		if (tStamp == 0)
+		{
 			tStamp = getTns();
+		}
 
 		m_tActualInterval = tStamp - m_tStamp;
 		m_tStamp = tStamp;
@@ -69,7 +67,6 @@ namespace kai
 	{
 		return m_tStamp;
 	}
-
 
 	void MavMsgBase::callbackAll(void)
 	{

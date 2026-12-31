@@ -1,9 +1,6 @@
-/*
- * d_BytePacketStream.h
- *
- *  Created on: Sep 28, 2026
- *      Author: yankai
- */
+// d_BytePacketStream.h
+// Created on: Sep 28, 2026
+// Author: yankai
 
 #ifndef OPENKAI_DATA_OBJECT_D_BYTE_PACKET_STREAM_H
 #define OPENKAI_DATA_OBJECT_D_BYTE_PACKET_STREAM_H
@@ -77,7 +74,7 @@ namespace kai
 
 	protected:
 		size_t m_nPacket = 256; // maximum retained packets
-		size_t m_nPbuf = 2000;	 // initial byte capacity of each packet
+		size_t m_nPbuf = 2000; // initial byte capacity of each packet
 	};
 
 }

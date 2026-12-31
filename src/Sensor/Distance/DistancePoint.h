@@ -2,6 +2,7 @@
 #define OPENKAI_SENSOR_DISTANCE_DISTANCE_POINT_H
 
 #include "../../DataObject/d_PCLStream.h"
+
 #include <cmath>
 
 namespace kai

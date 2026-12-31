@@ -1,9 +1,6 @@
-/*
- * macro.h
- *
- *  Created on: Nov 21, 2016
- *      Author: yankai
- */
+// macro.h
+// Created on: Nov 21, 2016
+// Author: yankai
 
 #ifndef OPENKAI_BASE_MACRO_H
 #define OPENKAI_BASE_MACRO_H

@@ -1,7 +1,5 @@
-/*
- *  Created on: Sept 21, 2022
- *      Author: yankai
- */
+// Created on: Sept 21, 2022
+// Author: yankai
 #include "w_ZDMotor.h"
 
 namespace kai
@@ -76,7 +74,7 @@ namespace kai
 			}
 			else
 			{
-				//				readStatus();
+				// readStatus();
 				clearAlarm();
 				updateMove();
 			}
@@ -188,7 +186,7 @@ namespace kai
 		int r = m_pMB->readRegisters(m_id, 0x202C, 1, pB);
 		IF_F(r != 1);
 
-		//	int p = OPENKAI_MAKE32(pB[0], pB[1]);
+		// int p = OPENKAI_MAKE32(pB[0], pB[1]);
 		int16_t p = pB[0];
 		m_p.set(p);
 
@@ -198,7 +196,7 @@ namespace kai
 	bool w_ZDMotor::clearAlarm(void)
 	{
 		IF_F(!check());
-		//		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()));
+		// OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()));
 
 		IF_F(m_pMB->writeRegister(m_id, 0x2000, 0x07) != 1);
 

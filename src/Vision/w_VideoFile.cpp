@@ -1,9 +1,6 @@
-/*
- * w_VideoFile.cpp
- *
- *  Created on: Aug 5, 2018
- *      Author: yankai
- */
+// w_VideoFile.cpp
+// Created on: Aug 5, 2018
+// Author: yankai
 
 #include "w_VideoFile.h"
 
@@ -54,7 +51,9 @@ namespace kai
 
 		Mat cMat;
 		while (!m_vc.read(cMat))
+		{
 			;
+		}
 
 		m_vSizeRGB.x() = cMat.cols;
 		m_vSizeRGB.y() = cMat.rows;
@@ -92,7 +91,9 @@ namespace kai
 
 			Mat mCam;
 			while (!m_vc.read(mCam))
+			{
 				;
+			}
 			if (m_pRGBout)
 			{
 				m_pRGBout->set(mCam);

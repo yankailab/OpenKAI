@@ -36,6 +36,7 @@ namespace kai
 
 	private:
 		void updateServo(void);
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_APMavServo *>(pInstance))->update();

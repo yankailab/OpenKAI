@@ -23,6 +23,7 @@ namespace kai
 
 	private:
 		void updateRCchannel(void);
+
 		static void *getUpdate(void *pInstance)
 		{
 			(static_cast<w_APMavRcChannel *>(pInstance))->update();

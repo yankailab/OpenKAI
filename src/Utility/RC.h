@@ -43,9 +43,13 @@ namespace kai
 			else
 			{
 				if (dRaw > 0)
+				{
 					m_v = static_cast<float>(dRaw) * m_bH + 0.5;
+				}
 				else
+				{
 					m_v = 0.5 + static_cast<float>(dRaw) * m_bL;
+				}
 			}
 
 			IF_(m_vDiv.empty());
@@ -54,7 +58,9 @@ namespace kai
 			for (int d : m_vDiv)
 			{
 				if (m_raw < d)
+				{
 					break;
+				}
 				i++;
 			}
 			m_i = i;

@@ -1,11 +1,10 @@
-/*
- * Spor Ethernet laser line scanner. Coordinates published to d_PCLFrame are metres.
- */
+// Spor Ethernet laser line scanner. Coordinates published to d_PCLFrame are metres.
 #ifndef OPENKAI_SENSOR_LINE_SCANNER_W_SPOR_SENSOR_H
 #define OPENKAI_SENSOR_LINE_SCANNER_W_SPOR_SENSOR_H
 
 #include "../../Base/w_ModuleBase.h"
 #include "../../DataObject/d_PCLFrame.h"
+
 #include <spor/settings.hpp>
 #include <spor/stream.hpp>
 #include <memory>
@@ -40,11 +39,13 @@ namespace kai
 
 	private:
 		void update(void) override;
+
 		static void *getUpdate(void *pInstance)
 		{
 			static_cast<w_SporSensor *>(pInstance)->update();
 			return nullptr;
 		}
+
 		void applyDeviceSettings(void);
 		void refreshDevice(void);
 		void connectStream(void);
