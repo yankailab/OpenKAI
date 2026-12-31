@@ -1,7 +1,7 @@
 #ifdef WITH_ARDUPILOT
 
-#include "../../src/Autopilot/FC/ArduPilot/_APmav_base.h"
-#include "../../src/Autopilot/FC/ArduPilot/_APmav_RTCM.h"
+#include "../../src/Autopilot/FC/ArduPilot/w_APMavBase.h"
+#include "../../src/Autopilot/FC/ArduPilot/w_APMavRTCM.h"
 #include <cassert>
 #include <cmath>
 #include <array>
@@ -11,11 +11,11 @@ namespace
 	using namespace kai;
 	using Messages = vector<mavlink_message_t>;
 
-	class AutopilotHarness : public _APmav_base
+	class w_AutopilotHarness : public w_APMavBase
 	{
 	public:
-		using _APmav_base::updateApMavRecv;
-		using _APmav_base::updateApMavSend;
+		using w_APMavBase::updateApMavRecv;
+		using w_APMavBase::updateApMavSend;
 
 		void requestArm(void)
 		{
@@ -23,10 +23,10 @@ namespace
 		}
 	};
 
-	class RTCMHarness : public _APmav_RTCM
+	class w_RTCMHarness : public w_APMavRTCM
 	{
 	public:
-		using _APmav_RTCM::writeMavlink;
+		using w_APMavRTCM::writeMavlink;
 	};
 
 	struct RTCMAssembly
@@ -72,8 +72,8 @@ namespace
 		JsonCfg cfg;
 		cfg.setJson({
 			{"mavlink", {{"class", "d_MavlinkStream"}}},
-			{"transform", {{"class", "_TransformRigid"}}},
-			{"autopilot", {{"class", "_APmav_base"}, {"_TransformRigid", "transform"},
+			{"transform", {{"class", "w_TransformRigid"}}},
+			{"autopilot", {{"class", "w_APMavBase"}, {"w_TransformRigid", "transform"},
 				{"d_MavlinkStreamIn", "mavlink"},
 				{"mavMsgInt", {{"attitude", {{"id", MAVLINK_MSG_ID_ATTITUDE}, {"tInt", 0.1}}}}}}},
 		});
@@ -82,8 +82,8 @@ namespace
 		assert(instances.addDataObject("mavlink", &cfg, &config["mavlink"]));
 		assert(instances.addModule("transform", &cfg, &config["transform"]));
 		assert(instances.initAll());
-		auto *transform = static_cast<_TransformRigid *>(instances.findModule("transform"));
-		AutopilotHarness autopilot;
+		auto *transform = static_cast<w_TransformRigid *>(instances.findModule("transform"));
+		w_AutopilotHarness autopilot;
 		autopilot.setName("autopilot");
 		autopilot.setConfig(&cfg, &config["autopilot"]);
 		assert(autopilot.loadConfig());
@@ -172,7 +172,7 @@ namespace
 		cfg.setJson({
 			{"mavlink", {{"class", "d_MavlinkStream"}}},
 			{"corrections", {{"class", "d_BytePacketStream"}}},
-			{"rtcm", {{"class", "_APmav_RTCM"},
+			{"rtcm", {{"class", "w_APMavRTCM"},
 				{"d_BytePacketStreamIn", "corrections"},
 				{"d_MavlinkStreamOut", "mavlink"}}},
 		});
@@ -181,7 +181,7 @@ namespace
 		for (const string name : {"mavlink", "corrections"})
 			assert(instances.addDataObject(name, &cfg, &config[name]));
 		assert(instances.initAll());
-		RTCMHarness rtcm;
+		w_RTCMHarness rtcm;
 		rtcm.setName("rtcm");
 		rtcm.setConfig(&cfg, &config["rtcm"]);
 		assert(rtcm.loadConfig());

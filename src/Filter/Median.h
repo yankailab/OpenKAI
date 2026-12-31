@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src_Filter_Median_H_
-#define OpenKAI_src_Filter_Median_H_
+#ifndef OPENKAI_FILTER_MEDIAN_H
+#define OPENKAI_FILTER_MEDIAN_H
 
 #include "FilterBase.h"
 

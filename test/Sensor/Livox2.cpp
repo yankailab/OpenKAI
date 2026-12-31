@@ -1,5 +1,5 @@
 #ifdef OPENKAI_LIVOX2_TEST
-#include "../../src/Sensor/LiDAR/Livox/Livox2/_Livox2.h"
+#include "../../src/Sensor/LiDAR/Livox/Livox2/w_Livox2.h"
 #include <cassert>
 #include <chrono>
 #include <iostream>
@@ -10,45 +10,45 @@ namespace kai
 {
     struct Livox2TestAccess
     {
-        static void outputs(_Livox2 &driver, d_PCLStream &cloud, d_IMUStream &imu)
+        static void outputs(w_Livox2 &driver, d_PCLStream &cloud, d_IMUStream &imu)
         { driver.m_pPCLout = &cloud; driver.m_pIMUout = &imu; }
-        static void transform(_Livox2 &driver, _TransformRigid &transform) { driver.m_pTf = &transform; }
-        static bool command(_Livox2 &driver, const vector<uint8_t> &bytes, LIVOX2_CMD &result)
+        static void transform(w_Livox2 &driver, w_TransformRigid &transform) { driver.m_pTf = &transform; }
+        static bool command(w_Livox2 &driver, const vector<uint8_t> &bytes, LIVOX2_CMD &result)
         { return driver.recvLivoxCmd(bytes.data(), bytes.size(), &result); }
-        static bool data(_Livox2 &driver, const vector<uint8_t> &bytes, LIVOX2_DATA &result)
+        static bool data(w_Livox2 &driver, const vector<uint8_t> &bytes, LIVOX2_DATA &result)
         { return driver.recvLivoxData(bytes.data(), bytes.size(), &result); }
-        static void points(_Livox2 &driver, const LIVOX2_DATA &packet) { driver.handlePointCloudData(packet); }
-        static void imu(_Livox2 &driver, const LIVOX2_DATA &packet) { driver.handleIMUdata(packet); }
-        static json snapshot(_Livox2 &driver) { return driver.imuValues(); }
+        static void points(w_Livox2 &driver, const LIVOX2_DATA &packet) { driver.handlePointCloudData(packet); }
+        static void imu(w_Livox2 &driver, const LIVOX2_DATA &packet) { driver.handleIMUdata(packet); }
+        static json snapshot(w_Livox2 &driver) { return driver.imuValues(); }
         // Inspect dormant state directly to detect accidental updates or resets while disabled.
-        static IMUPreview::Snapshot previewState(_Livox2 &driver) { return driver.m_imuPreview.snapshot(); }
-        static json schema(_Livox2 &driver) { return driver.controlSchema(); }
-        static bool config(_Livox2 &driver, const json &patch, json &errors) { return driver.applyConfig(patch, true, errors); }
-        static json values(_Livox2 &driver) { return driver.configValues(); }
-        static void queue(_Livox2 &driver, uint16_t key, uint8_t value) { driver.setLvxByte(key, value); }
-        static size_t pending(_Livox2 &driver) { return driver.m_pending.size(); }
-        static uint32_t sequence(_Livox2 &driver) { return driver.m_sequence; }
-        static bool failed(_Livox2 &driver) { return driver.m_configFailed; }
-        static void connected(_Livox2 &driver) { driver.m_lvxState = lvxState_work; }
-        static vector<LIVOX2_CMD> pendingCommands(_Livox2 &driver)
+        static IMUPreview::Snapshot previewState(w_Livox2 &driver) { return driver.m_imuPreview.snapshot(); }
+        static json schema(w_Livox2 &driver) { return driver.controlSchema(); }
+        static bool config(w_Livox2 &driver, const json &patch, json &errors) { return driver.applyConfig(patch, true, errors); }
+        static json values(w_Livox2 &driver) { return driver.configValues(); }
+        static void queue(w_Livox2 &driver, uint16_t key, uint8_t value) { driver.setLvxByte(key, value); }
+        static size_t pending(w_Livox2 &driver) { return driver.m_pending.size(); }
+        static uint32_t sequence(w_Livox2 &driver) { return driver.m_sequence; }
+        static bool failed(w_Livox2 &driver) { return driver.m_configFailed; }
+        static void connected(w_Livox2 &driver) { driver.m_lvxState = lvxState_work; }
+        static vector<LIVOX2_CMD> pendingCommands(w_Livox2 &driver)
         {
             vector<LIVOX2_CMD> result;
             for (const auto &pending : driver.m_pending) result.push_back(pending.second.command);
             return result;
         }
-        static void ack(_Livox2 &driver, const LIVOX2_CMD &reply) { driver.handleCtrlCmdAck(reply); }
-        static void info(_Livox2 &driver, const vector<uint8_t> &tlv, uint16_t count) { driver.handleInfo(tlv.data(), tlv.size(), count); }
-        static json observed(_Livox2 &driver) { return driver.m_observed; }
-        static bool offlineConfig(_Livox2 &driver, const json &patch, json &errors)
+        static void ack(w_Livox2 &driver, const LIVOX2_CMD &reply) { driver.handleCtrlCmdAck(reply); }
+        static void info(w_Livox2 &driver, const vector<uint8_t> &tlv, uint16_t count) { driver.handleInfo(tlv.data(), tlv.size(), count); }
+        static json observed(w_Livox2 &driver) { return driver.m_observed; }
+        static bool offlineConfig(w_Livox2 &driver, const json &patch, json &errors)
         { return driver.applyConfig(patch, false, errors); }
-        static bool open(_Livox2 &driver)
+        static bool open(w_Livox2 &driver)
         { string error; return driver.openSockets(error); }
-        static void commandPort(_Livox2 &driver, uint16_t port) { driver.m_lvxCmdPort = port; }
-        static void service(_Livox2 &driver, uint64_t now) { driver.service(now); }
-        static void timers(_Livox2 &driver, uint64_t now) { driver.m_lastRx = driver.m_lastQuery = now; }
-        static uint64_t sent(_Livox2 &driver) { return driver.m_pending.begin()->second.sent; }
-        static void receiveQuery(_Livox2 &driver) { driver.receive(_Livox2::Query); }
-        static json transport(_Livox2 &driver)
+        static void commandPort(w_Livox2 &driver, uint16_t port) { driver.m_lvxCmdPort = port; }
+        static void service(w_Livox2 &driver, uint64_t now) { driver.service(now); }
+        static void timers(w_Livox2 &driver, uint64_t now) { driver.m_lastRx = driver.m_lastQuery = now; }
+        static uint64_t sent(w_Livox2 &driver) { return driver.m_pending.begin()->second.sent; }
+        static void receiveQuery(w_Livox2 &driver) { driver.receive(w_Livox2::Query); }
+        static json transport(w_Livox2 &driver)
         {
             std::lock_guard<std::recursive_mutex> lock(driver.m_mutex);
             bool socketsClosed = true;
@@ -140,7 +140,7 @@ namespace
         JsonCfg config;
         d_PCLStream cloud;
         d_IMUStream imu;
-        _Livox2 driver;
+        w_Livox2 driver;
         uint16_t commandPort, statePort, pointPort, imuPort;
 
         explicit DriverFixture(uint16_t queryPort, const char *hostIP = "0.0.0.0")
@@ -149,7 +149,7 @@ namespace
             UdpEndpoint command, state, point, inertial;
             commandPort = command.port(); statePort = state.port();
             pointPort = point.port(); imuPort = inertial.port();
-            config.setJson({{"name", "livox-local-test"}, {"class", "_Livox2"},
+            config.setJson({{"name", "livox-local-test"}, {"class", "w_Livox2"},
                 {"lvxIP", "127.0.0.2"}, {"lvxHostIP", hostIP}, {"lvxPortQuery", queryPort},
                 {"lvxHostPortCmd", commandPort}, {"lvxHostPortState", statePort},
                 {"lvxHostPortPCL", pointPort}, {"lvxHostPortIMU", imuPort}});
@@ -200,7 +200,7 @@ namespace
 
     void testProtocol()
     {
-        _Livox2 driver; LIVOX2_DATA data; LIVOX2_CMD command;
+        w_Livox2 driver; LIVOX2_DATA data; LIVOX2_CMD command;
         auto bytes = packet(1, 96, 1000000000);
         assert(Livox2TestAccess::data(driver, bytes, data));
         for (size_t size = 0; size < bytes.size(); ++size)
@@ -234,7 +234,7 @@ namespace
         assert(bounded);
     }
 
-    LIVOX2_DATA points(_Livox2 &driver, uint8_t type, uint64_t stamp)
+    LIVOX2_DATA points(w_Livox2 &driver, uint8_t type, uint64_t stamp)
     {
         auto bytes = packet(type, 3, stamp, false);
         if (type == 1)
@@ -260,10 +260,10 @@ namespace
     {
         for (uint8_t type = 1; type <= 3; ++type)
         {
-            _TransformRigid transform;
+            w_TransformRigid transform;
             transform.setTranslation(5, -3, 2);
             transform.setAngles(0, 0, M_PI / 2);
-            d_PCLStream cloud; d_IMUStream imu; _Livox2 driver;
+            d_PCLStream cloud; d_IMUStream imu; w_Livox2 driver;
             Livox2TestAccess::outputs(driver, cloud, imu);
             Livox2TestAccess::transform(driver, transform);
             const uint64_t start = 10000000000ULL;
@@ -312,7 +312,7 @@ namespace
         return bytes;
     }
 
-    LIVOX2_DATA imuPacket(_Livox2 &driver, uint64_t stamp)
+    LIVOX2_DATA imuPacket(w_Livox2 &driver, uint64_t stamp)
     {
         const auto bytes = imuBytes(stamp);
         LIVOX2_DATA data; assert(Livox2TestAccess::data(driver, bytes, data)); return data;
@@ -320,7 +320,7 @@ namespace
 
     void testIMU()
     {
-        d_PCLStream cloud; d_IMUStream imu; _Livox2 driver;
+        d_PCLStream cloud; d_IMUStream imu; w_Livox2 driver;
         Livox2TestAccess::outputs(driver, cloud, imu);
         const uint64_t stamp = 10000000000ULL;
         auto data = imuPacket(driver, stamp);
@@ -346,7 +346,7 @@ namespace
 
     void testIMUPreview()
     {
-        d_PCLStream cloud; d_IMUStream imu; _Livox2 driver;
+        d_PCLStream cloud; d_IMUStream imu; w_Livox2 driver;
         Access::outputs(driver, cloud, imu); Access::connected(driver);
         assert(Access::values(driver).at("bIMUpreview") == false);
         const auto spec = Access::schema(driver).at("bIMUpreview");
@@ -430,15 +430,15 @@ namespace
     void testIMUPreviewPersistence()
     {
         JsonCfg config;
-        config.setJson({{"name", "livox-preview-test"}, {"class", "_Livox2"}, {"lvxIP", "127.0.0.2"}});
-        _Livox2 driver;
+        config.setJson({{"name", "livox-preview-test"}, {"class", "w_Livox2"}, {"lvxIP", "127.0.0.2"}});
+        w_Livox2 driver;
         driver.Base::setConfig(&config, config.getJson());
         assert(driver.loadConfig() && driver.saveConfig(false));
         assert(config.getJson()->at("bIMUpreview") == false);
         json errors;
         assert(Access::config(driver, {{"bIMUpreview", true}}, errors));
         assert(driver.saveConfig(false) && config.getJson()->at("bIMUpreview") == true);
-        _Livox2 restored;
+        w_Livox2 restored;
         restored.Base::setConfig(&config, config.getJson());
         assert(restored.loadConfig() && Access::values(restored).at("bIMUpreview") == true);
         assert(Access::snapshot(restored).at("available") == false);
@@ -447,11 +447,11 @@ namespace
     void testConfigPreservesLinkedStreams()
     {
         JsonCfg config;
-        config.setJson({{"name", "livox-config-test"}, {"class", "_Livox2"},
+        config.setJson({{"name", "livox-config-test"}, {"class", "w_Livox2"},
             {"lvxIP", "127.0.0.2"}, {"lvxIMUdataEn", 0}});
         d_PCLStream cloud;
         d_IMUStream imu;
-        _Livox2 driver;
+        w_Livox2 driver;
         driver.Base::setConfig(&config, config.getJson());
         Access::outputs(driver, cloud, imu);
         imu.addGyro(Vector3f(1, 2, 3), 100);
@@ -490,7 +490,7 @@ namespace
     {
         UdpEndpoint sink("127.0.0.2");
         DriverFixture fixture(sink.port());
-        _Livox2 &driver = fixture.driver;
+        w_Livox2 &driver = fixture.driver;
         assert(Access::open(driver));
         Access::commandPort(driver, sink.port());
         const json before = Livox2TestAccess::values(driver); json errors;
@@ -550,7 +550,7 @@ namespace
     {
         UdpEndpoint query("127.0.0.2"), commands("127.0.0.2"), sensor("127.0.0.2"), other("127.0.0.3");
         DriverFixture fixture(query.port());
-        _Livox2 &driver = fixture.driver;
+        w_Livox2 &driver = fixture.driver;
         assert(driver.start());
         const auto discovery = query.receive();
         LIVOX2_CMD request;
@@ -656,7 +656,7 @@ namespace
     {
         UdpEndpoint query("127.0.0.2");
         DriverFixture fixture(query.port(), "127.0.0.1");
-        _Livox2 &driver = fixture.driver;
+        w_Livox2 &driver = fixture.driver;
         const json before = Access::values(driver);
         const json invalid[] = {
             {{"lvxIP", "0.0.0.0"}}, {{"lvxIP", "255.255.255.255"}}, {{"lvxIP", "239.1.2.3"}},
@@ -715,7 +715,7 @@ namespace
     {
         UdpEndpoint sensor("127.0.0.2");
         DriverFixture fixture(sensor.port());
-        _Livox2 &driver = fixture.driver;
+        w_Livox2 &driver = fixture.driver;
         assert(Access::open(driver));
         Access::commandPort(driver, sensor.port());
         Access::connected(driver);

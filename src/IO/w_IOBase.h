@@ -11,7 +11,7 @@
 #include "../DataObject/d_BytePacketStream.h"
 
 #include "../Base/w_ModuleBase.h"
-#include "../UI/_Console.h"
+#include "../UI/w_Console.h"
 
 namespace kai
 {

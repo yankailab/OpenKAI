@@ -7,14 +7,14 @@ namespace
 {
     using namespace kai;
 
-    class RGBDTransformHarness : public w_RGBDBase
+    class w_RGBDTransformHarness : public w_RGBDBase
     {
     public:
-        void transform(_TransformRigid *value) { m_pTf = value; }
+        void transform(w_TransformRigid *value) { m_pTf = value; }
         using w_RGBDBase::transformPCL;
     };
 
-    class SnapshotTransform : public _TransformRigid
+    class w_SnapshotTransform : public w_TransformRigid
     {
     public:
         Isometry3f getPoseCombinedf(void) override
@@ -27,7 +27,7 @@ namespace
         unsigned reads = 0;
     };
 
-    class DenseTransform : public _TransformRigid
+    class w_DenseTransform : public w_TransformRigid
     {
     public:
         Isometry3f getPoseCombinedf(void) override { ++reads; return pose; }
@@ -41,10 +41,10 @@ void testRGBDTransform(void)
     using namespace kai;
     JsonCfg cfg;
     cfg.setJson({
-        {"parent", {{"class", "_TransformRigid"}, {"vT", {10, 0, 0}},
+        {"parent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}},
             {"vR", {0, 0, std::sqrt(0.5), std::sqrt(0.5)}}}},
-        {"mount", {{"class", "_TransformRigid"}, {"vT", {1, 0, 0}},
-            {"_TransformRigidParent", "parent"}}},
+        {"mount", {{"class", "w_TransformRigid"}, {"vT", {1, 0, 0}},
+            {"w_TransformRigidParent", "parent"}}},
         {"cloud", {{"class", "d_PCLFrame"}}},
         {"camera", {{"class", "w_RGBDBase"}, {"d_PCLFrameOut", "cloud"}}}
     });
@@ -56,7 +56,7 @@ void testRGBDTransform(void)
     assert(instances.initAll());
     assert(instances.linkAll());
 
-    RGBDTransformHarness camera;
+    w_RGBDTransformHarness camera;
     camera.setName("camera");
     camera.setConfig(&cfg, &j["camera"]);
     assert(camera.loadConfig());
@@ -70,7 +70,7 @@ void testRGBDTransform(void)
     for (size_t i = 0; i < points.size(); ++i)
         assert(points[i].m_vP == original[i].m_vP);
 
-    j["camera"]["_TransformRigid"] = "mount";
+    j["camera"]["w_TransformRigid"] = "mount";
     assert(camera.link(&instances));
     camera.transformPCL(points);
     assert(points[0].m_vP.isApprox(Vector3f(10, 3, 3)));
@@ -81,7 +81,7 @@ void testRGBDTransform(void)
         assert(points[i].m_tStamp == original[i].m_tStamp);
     }
 
-    auto *parent = static_cast<_TransformRigid *>(instances.findModule("parent"));
+    auto *parent = static_cast<w_TransformRigid *>(instances.findModule("parent"));
     parent->setTranslation(20, 0, 0);
     points = original;
     camera.transformPCL(points);
@@ -89,11 +89,11 @@ void testRGBDTransform(void)
     assert(points[1].m_vP.isApprox(Vector3f(19, 1, 2)));
 
     // Invalid references fail during linking, while an omitted transform stays optional.
-    j["camera"]["_TransformRigid"] = "missing";
+    j["camera"]["w_TransformRigid"] = "missing";
     assert(!camera.link(&instances));
-    j["camera"]["_TransformRigid"] = "cloud";
+    j["camera"]["w_TransformRigid"] = "cloud";
     assert(!camera.link(&instances));
-    j["camera"].erase("_TransformRigid");
+    j["camera"].erase("w_TransformRigid");
     assert(camera.link(&instances));
     points = original;
     camera.transformPCL(points);
@@ -101,7 +101,7 @@ void testRGBDTransform(void)
         assert(points[i].m_vP == original[i].m_vP);
 
     // An updating transform must be sampled once for the complete frame.
-    SnapshotTransform changing;
+    w_SnapshotTransform changing;
     camera.transform(&changing);
     camera.transformPCL(points);
     assert(changing.reads == 1);
@@ -110,7 +110,7 @@ void testRGBDTransform(void)
 
     // Exercise every matrix coefficient on a complete native-resolution cloud.
     // Only positions may change, and the pose must still be read just once.
-    DenseTransform denseTransform;
+    w_DenseTransform denseTransform;
     denseTransform.pose = Translation3f(1.25f, -.5f, 2.75f) *
         AngleAxisf(.35f, Vector3f::UnitX()) * AngleAxisf(-.55f, Vector3f::UnitY()) *
         AngleAxisf(.75f, Vector3f::UnitZ());

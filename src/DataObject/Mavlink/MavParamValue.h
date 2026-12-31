@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src__DataObject__Mavlink__MavParamValue__H_
-#define OpenKAI_src__DataObject__Mavlink__MavParamValue__H_
+#ifndef OPENKAI_DATA_OBJECT_MAVLINK_MAV_PARAM_VALUE_H
+#define OPENKAI_DATA_OBJECT_MAVLINK_MAV_PARAM_VALUE_H
 
 #include "MavMsgBase.h"
 

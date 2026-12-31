@@ -164,7 +164,7 @@ source ~/.bashrc
 
 ### Modbus
 
-Use `bUse0x41=false` for `_LeddarVu` with upstream libmodbus. The optional
+Use `bUse0x41=false` for `w_LeddarVu` with upstream libmodbus. The optional
 `0x41` mode needs a custom response-length patch.
 
 ### gPhoto2
@@ -207,15 +207,15 @@ For Scepter direct connections, use host address `192.168.1.100` and netmask
 
 ### Livox
 
-The native `_Livox1` (Avia generation) and `_Livox2` (Mid-360 generation)
+The native `w_Livox1` (Avia generation) and `w_Livox2` (Mid-360 generation)
 drivers implement the Ethernet protocols directly. They need no Livox SDK.
 Enable `WITH_SENSOR` and `WITH_UNIVERSE` when building. Use
 `jsonCfg/Livox1.json` or `jsonCfg/Livox2.json`, and set `Lvx1.lvxIP` to the
 sensor's address. Configure the host Ethernet interface on the same subnet.
 `lvxHostIP: "0.0.0.0"` selects the host interface from the route to the sensor.
 
-See the [Livox1 viewer setup](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_Livox1/README.md) or
-[Livox2 viewer setup](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_Livox2/README.md) for UDP ports,
+See the [Livox1 viewer setup](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/w_Livox1/README.md) or
+[Livox2 viewer setup](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/w_Livox2/README.md) for UDP ports,
 build options, and sensor controls.
 
 ## Samples and applications

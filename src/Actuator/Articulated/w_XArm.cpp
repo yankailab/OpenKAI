@@ -1,0 +1,105 @@
+// Include the SDK before ncurses defines its timeout macro.
+#include <xarm/wrapper/xarm_api.h>
+#include "w_XArm.h"
+
+namespace kai
+{
+
+	w_XArm::w_XArm()
+	{
+	}
+
+	w_XArm::~w_XArm()
+	{
+	}
+
+	bool w_XArm::loadConfig(void)
+	{
+		IF_F(!this->w_ActuatorBase::loadConfig());
+		const json &j = *m_pJ;
+
+		jKv(j, "ip", m_ip);
+		jKv(j, "mode", m_mode);
+		jKv(j, "state", m_state);
+
+		m_pArm = new XArmAPI(m_ip, false, true);
+
+		return true;
+	}
+
+	bool w_XArm::saveConfig(bool bExport)
+	{
+		IF_F(!w_ActuatorBase::saveConfig(false));
+
+		json &j = *m_pJ;
+		j["ip"] = m_ip;
+		j["mode"] = m_mode;
+		j["state"] = m_state;
+
+		IF__(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	bool w_XArm::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
+	bool w_XArm::check(void)
+	{
+		NULL_F(m_pArm);
+
+		return this->w_ActuatorBase::check();
+	}
+
+	void w_XArm::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			if (!m_bfStatus.b(actuator_powered))
+			{
+				if (!power(true))
+				{
+					m_pT->sleepT(NSEC_SEC);
+					continue;
+				}
+			}
+
+			readState();
+		}
+	}
+
+	bool w_XArm::power(bool bON)
+	{
+		IF_F(bON == m_bfStatus.b(actuator_powered));
+
+		if (bON)
+		{
+			m_pArm->connect();
+			m_pArm->motion_enable(true);
+			m_pArm->set_mode(0);
+			m_pArm->set_state(0);
+			m_bfStatus.set(actuator_powered);
+		}
+		else
+		{
+			m_bfStatus.clear(actuator_powered);
+		}
+		return true;
+	}
+
+	void w_XArm::readState(void)
+	{
+		IF_(!check());
+
+		fp32 pose[6];
+		m_pArm->get_position(pose);
+
+		fp32 angles[7];
+		m_pArm->get_servo_angle(angles);
+	}
+
+}

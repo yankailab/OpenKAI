@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Utility_util_H_
-#define OpenKAI_src_Utility_util_H_
+#ifndef OPENKAI_UTILITY_UTIL_H
+#define OPENKAI_UTILITY_UTIL_H
 
 #include "../Base/platform.h"
 #include "../Base/macro.h"

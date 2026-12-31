@@ -6,7 +6,7 @@
     "bStdErr": true
   },
   "udpSitl": {
-    "class": "_UDP",
+    "class": "w_UDP",
     "bON": true,
     "bLog": false,
     "thread": {
@@ -21,7 +21,7 @@
     "d_BytePacketStreamOut": "sitl_rx"
   },
   "mavlinkSitl": {
-    "class": "_Mavlink",
+    "class": "w_Mavlink",
     "bON": true,
     "bLog": false,
     "thread": {
@@ -57,7 +57,7 @@
     "nPbuf": 65536
   },
   "udpMavlink": {
-    "class": "_UDP",
+    "class": "w_UDP",
     "bON": true,
     "bLog": false,
     "thread": {
@@ -71,7 +71,7 @@
     "d_BytePacketStreamOut": "mavlink_rx"
   },
   "mavlink": {
-    "class": "_Mavlink",
+    "class": "w_Mavlink",
     "bON": true,
     "bLog": false,
     "thread": {
@@ -106,7 +106,7 @@
     "nPbuf": 512
   },
   "viewer": {
-    "class": "_WebMavlinkStream",
+    "class": "w_WebMavlinkStream",
     "bON": true,
     "thread": {
       "fps": 20

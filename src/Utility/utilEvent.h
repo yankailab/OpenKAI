@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Utility_utilEvent_H_
-#define OpenKAI_src_Utility_utilEvent_H_
+#ifndef OPENKAI_UTILITY_UTIL_EVENT_H
+#define OPENKAI_UTILITY_UTIL_EVENT_H
 
 namespace kai
 {

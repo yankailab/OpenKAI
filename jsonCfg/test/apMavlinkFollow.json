@@ -6,7 +6,7 @@
 		"bStdErr": false
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -22,7 +22,7 @@
 		]
 	},
 	"CVwindow": {
-		"class": "_OCVwindow",
+		"class": "w_OCVWindow",
 		"bON": true,
 		"bFullScreen": false,
 		"thread": {
@@ -41,7 +41,7 @@
 	"udpAP": {
 		"d_BytePacketStreamIn": "udpAP_tx",
 		"d_BytePacketStreamOut": "udpAP_rx",
-		"class": "_UDP",
+		"class": "w_UDP",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -59,7 +59,7 @@
 	"serialAP": {
 		"d_BytePacketStreamIn": "serialAP_tx",
 		"d_BytePacketStreamOut": "serialAP_rx",
-		"class": "_SerialPort",
+		"class": "w_SerialPort",
 		"bON": true,
 		"thread": {
 			"fps": 100
@@ -74,7 +74,7 @@
 		"baud": 921600
 	},
 	"mavAP": {
-		"class": "_Mavlink",
+		"class": "w_Mavlink",
 		"d_MavlinkStreamOut": "mavAP_stream",
 		"bON": true,
 		"bLog": true,
@@ -87,7 +87,7 @@
 		"iMavComm": 0
 	},
 	"apBase": {
-		"class": "_APmav_base",
+		"class": "w_APMavBase",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -131,10 +131,10 @@
 		},
 		"/_StateControl": "state",
 		"/apType": 0,
-		"_TransformRigid": "apBaseTransform"
+		"w_TransformRigid": "apBaseTransform"
 	},
 	"cam": {
-		"class": "_GStreamer",
+		"class": "w_GStreamer",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -149,7 +149,7 @@
 		"d_RGBFrameOut": "camRGB"
 	},
 	"arUco": {
-		"class": "_ArUco",
+		"class": "w_ArUco",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -208,12 +208,12 @@
 		]
 	},
 	"apFollow": {
-		"class": "_APmav_follow",
+		"class": "w_APMavFollow",
 		"bON": true,
 		"thread": {
 			"fps": 10
 		},
-		"_APmav_base": "apBase",
+		"w_APMavBase": "apBase",
 		"d_BBoxStreamIn": "detections",
 		"iClass": 0,
 		"tOutTargetNotFound": 500000000,
@@ -263,7 +263,7 @@
 		"nPbuf": 512
 	},
 	"apBaseTransform": {
-		"class": "_TransformRigid",
+		"class": "w_TransformRigid",
 		"vT": [
 			0.0,
 			0.0,

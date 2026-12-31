@@ -27,7 +27,7 @@ the same UDP ports.
 This profile uses `libodometry_estimation_ct.so` for continuous-time geometric
 odometry and disables IMU factors in submapping and global mapping. The map
 starts in the initial LiDAR frame without gravity alignment. Keep the driver
-mounting transform fixed; the linked `_TransformRigid` module's `vT` and `vR` are identity in the supplied profile.
+mounting transform fixed; the linked `w_TransformRigid` module's `vT` and `vR` are identity in the supplied profile.
 
 The native driver publishes an optional `airyIMU` stream with SI angular
 velocity/acceleration and sensor timestamps. It is deliberately not connected
@@ -60,7 +60,7 @@ nominal dual-return rate of about 171,000 points per 10 Hz scan. The driver adds
 packets immediately; GLIM selects recent, previously unconsumed points using
 `scanDurationMs: 100`. The viewer reads the rolling `d_PCLFrame` snapshot. `nMapPoints`
 limits the optional flat point-cloud output to 400,000 points; the accumulated
-submaps streamed by `_WebGLIM` are not capped by that value. Map updates are
+submaps streamed by `w_WebGLIM` are not capped by that value. Map updates are
 published every 200 ms.
 
 Use an optimized build with `WITH_SENSOR`, `WITH_UNIVERSE`, `WITH_SLAM`,

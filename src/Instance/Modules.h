@@ -5,43 +5,43 @@
  *      Author: root
  */
 
-#ifndef OpenKAI_src_Instance_Modules_H_
-#define OpenKAI_src_Instance_Modules_H_
+#ifndef OPENKAI_INSTANCE_MODULES_H
+#define OPENKAI_INSTANCE_MODULES_H
 
 #include "../Base/common.h"
-#include "../UI/_Console.h"
+#include "../UI/w_Console.h"
 
 // modules
 
-#include "../Universe/_TransformRigid.h"
+#include "../Universe/w_TransformRigid.h"
 
 #ifdef WITH_UNIVERSE
 #include "../Universe/Grid/w_OctreeGridBase.h"
-#include "../Universe/Grid/_OctreeGridPCL.h"
-#include "../Universe/Grid/_SelectableOctGridPCL.h"
-#include "../Universe/Geometry/PointCloud/_PCLfile.h"
-#include "../Universe/Geometry/PointCloud/Pipeline/_PCmerge.h"
-#include "../Universe/Geometry/PointCloud/Pipeline/_PCsend.h"
-#include "../Universe/Geometry/PointCloud/Pipeline/_PCrecv.h"
+#include "../Universe/Grid/w_OctreeGridPCL.h"
+#include "../Universe/Grid/w_SelectableOctGridPCL.h"
+#include "../Universe/Geometry/PointCloud/w_PCLFile.h"
+#include "../Universe/Geometry/PointCloud/Pipeline/w_PCMerge.h"
+#include "../Universe/Geometry/PointCloud/Pipeline/w_PCSend.h"
+#include "../Universe/Geometry/PointCloud/Pipeline/w_PCRecv.h"
 #include "../Universe/Geometry/w_GeometryViewerBase.h"
-#include "../UI/Viewer/Web/_WebSelectableOctGrid.h"
-#include "../UI/Viewer/Web/_WebGeometry.h"
+#include "../UI/Viewer/Web/w_WebSelectableOctGrid.h"
+#include "../UI/Viewer/Web/w_WebGeometry.h"
 #ifdef USE_MAVLINK
-#include "../UI/Viewer/Web/_WebMavlinkStream.h"
+#include "../UI/Viewer/Web/w_WebMavlinkStream.h"
 #endif
 
 #ifdef USE_OPEN3D
-#include "../Universe/Geometry/PointCloud/Pipeline/_PCcrop.h"
-#include "../Universe/Geometry/PointCloud/Pipeline/_PCremove.h"
-#include "../Universe/Geometry/PointCloud/Pipeline/_PCdownSample.h"
-#include "../Universe/Geometry/PointCloud/Registration/_PCregistCol.h"
-#include "../Universe/Geometry/PointCloud/Registration/_PCregistICP.h"
-#include "../Universe/Geometry/PointCloud/Registration/_PCregistGlobal.h"
+#include "../Universe/Geometry/PointCloud/Pipeline/w_PCCrop.h"
+#include "../Universe/Geometry/PointCloud/Pipeline/w_PCRemove.h"
+#include "../Universe/Geometry/PointCloud/Pipeline/w_PCDownSample.h"
+#include "../Universe/Geometry/PointCloud/Registration/w_PCRegistCol.h"
+#include "../Universe/Geometry/PointCloud/Registration/w_PCRegistICP.h"
+#include "../Universe/Geometry/PointCloud/Registration/w_PCRegistGlobal.h"
 #endif
 
 #ifdef WITH_UI
 #ifdef USE_IMGUI
-#include "../UI/Viewer/ImGUI/_ImGUIselectableOctGrid.h"
+#include "../UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.h"
 #endif
 #endif
 
@@ -49,49 +49,49 @@
 
 #ifdef WITH_ACTUATOR
 #ifdef USE_LIBMODBUS
-#include "../Actuator/_IAI.h"
-#include "../Actuator/_OrientalMotor.h"
-#include "../Actuator/_HYMCU_RS485.h"
-#include "../Actuator/Motor/_ZLAC8015.h"
-#include "../Actuator/Motor/_ZLAC8015D.h"
-#include "../Actuator/Motor/_ZDmotor.h"
+#include "../Actuator/w_IAI.h"
+#include "../Actuator/w_OrientalMotor.h"
+#include "../Actuator/w_HYMCURS485.h"
+#include "../Actuator/Motor/w_ZLAC8015.h"
+#include "../Actuator/Motor/w_ZLAC8015D.h"
+#include "../Actuator/Motor/w_ZDMotor.h"
 #endif
-#include "../Actuator/Motor/_DDSM.h"
+#include "../Actuator/Motor/w_DDSM.h"
 #ifdef USE_FTSERVO
-#include "../Actuator/_FTservo.h"
+#include "../Actuator/w_FTServo.h"
 #endif
 #ifdef USE_XARM
-#include "../Actuator/Articulated/_xArm.h"
+#include "../Actuator/Articulated/w_XArm.h"
 #endif
 #endif
 
 #ifdef WITH_AUTOPILOT
 #include "../Autopilot/w_AutopilotBase.h"
-#include "../Autopilot/Ground/_ApDrive.h"
+#include "../Autopilot/Ground/w_ApDrive.h"
 #endif
 
 #if defined(WITH_ARDUPILOT) && defined(USE_MAVLINK)
-#include "../Autopilot/FC/ArduPilot/_APmav_base.h"
-#include "../Autopilot/FC/ArduPilot/_APmav_copter.h"
-#include "../Autopilot/FC/ArduPilot/_APmav_rover.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavBase.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavCopter.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavRover.h"
 
-#include "../Autopilot/FC/ArduPilot/_APmav_rcChannel.h"
-#include "../Autopilot/FC/ArduPilot/_APmav_mission.h"
-#include "../Autopilot/FC/ArduPilot/_APmav_move.h"
-#include "../Autopilot/FC/ArduPilot/_APmav_relay.h"
-#include "../Autopilot/FC/ArduPilot/_APmav_servo.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavRcChannel.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavMission.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavMove.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavRelay.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavServo.h"
 #ifdef USE_OPENCV
-#include "../Autopilot/FC/ArduPilot/_APmav_depthVision.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavDepthVision.h"
 #ifdef USE_OPENCV_CONTRIB
-#include "../Autopilot/FC/ArduPilot/_APmav_follow.h"
-#include "../Autopilot/FC/ArduPilot/_APmav_land.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavFollow.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavLand.h"
 #endif // opencv_contrib
 #endif // opencv
 #ifdef WITH_SWARM
 #endif
 #ifdef WITH_NAVIGATION
-#include "../Autopilot/FC/ArduPilot/_APmav_RTCM.h"
-#include "../Autopilot/FC/ArduPilot/_APmav_visionEstimate.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavRTCM.h"
+#include "../Autopilot/FC/ArduPilot/w_APMavVisionEstimate.h"
 #endif // nav
 #endif // WITH_ARDUPILOT
 
@@ -110,14 +110,14 @@
 
 #ifdef WITH_DETECTOR
 #ifdef USE_OPENCV
-#include "../Detector/_Contour.h"
+#include "../Detector/w_Contour.h"
 #ifdef USE_ONNXRUNTIME
-#include "../Detector/_YOLO26detectONNX.h"
-#include "../Detector/_YOLO26depthEstONNX.h"
+#include "../Detector/w_YOLO26DetectONNX.h"
+#include "../Detector/w_YOLO26DepthEstONNX.h"
 #endif
 #ifdef USE_OPENCV_CONTRIB
-#include "../Detector/_ArUco.h"
-#include "../Tracker/_SingleTracker.h"
+#include "../Detector/w_ArUco.h"
+#include "../Tracker/w_SingleTracker.h"
 #endif
 #endif
 #endif
@@ -127,133 +127,133 @@
 
 #ifdef WITH_IO
 #ifdef USE_LIBMODBUS
-#include "../IO/_ADIO_EBYTE.h"
+#include "../IO/w_ADIOEBYTE.h"
 #endif
-#include "../IO/_TCPserver.h"
-#include "../IO/_TCPclient.h"
-#include "../IO/_SerialPort.h"
-#include "../IO/_UDP.h"
+#include "../IO/w_TCPServer.h"
+#include "../IO/w_TCPClient.h"
+#include "../IO/w_SerialPort.h"
+#include "../IO/w_UDP.h"
 #ifdef USE_WSSERVER
-#include "../IO/_WebSocket.h"
-#include "../IO/_WebSocketServer.h"
+#include "../IO/w_WebSocket.h"
+#include "../IO/w_WebSocketServer.h"
 #endif
 #endif
 
 #ifdef WITH_NAVIGATION
-#include "../Navigation/_GPS.h"
-#include "../Navigation/_RTCMcast.h"
-#include "../Navigation/_GeoFence.h"
+#include "../Navigation/w_GPS.h"
+#include "../Navigation/w_RTCMCast.h"
+#include "../Navigation/w_GeoFence.h"
 #endif
 
 #if defined(WITH_SLAM)
 #include "../SLAM/w_SLAMBase.h"
 #if defined(USE_GLIM)
-#include "../SLAM/_GLIM.h"
+#include "../SLAM/w_GLIM.h"
 #if defined(WITH_UNIVERSE)
-#include "../UI/Viewer/Web/_WebGLIM.h"
+#include "../UI/Viewer/Web/w_WebGLIM.h"
 #endif
 #endif
 #endif
 
 #ifdef WITH_NET
-#include "../Net/_HttpServer.h"
-#include "../Net/_Uploader.h"
+#include "../Net/w_HttpServer.h"
+#include "../Net/w_Uploader.h"
 #endif
 
 #ifdef WITH_PROTOCOL
-#include "../Protocol/_USR_CANET.h"
-#include "../Protocol/_SocketCAN.h"
+#include "../Protocol/w_USRCANET.h"
+#include "../Protocol/w_SocketCAN.h"
 #include "../Protocol/w_JSONBase.h"
-#include "../Protocol/_JSONcmd.h"
+#include "../Protocol/w_JSONCmd.h"
 #ifdef USE_MAVLINK
-#include "../Protocol/_Mavlink.h"
+#include "../Protocol/w_Mavlink.h"
 #endif
-#include "../Protocol/_PWMio.h"
+#include "../Protocol/w_PWMIO.h"
 #include "../Protocol/w_ProtocolBase.h"
-#include "../Protocol/_SBus.h"
-#include "../Protocol/_Xbee.h"
+#include "../Protocol/w_SBus.h"
+#include "../Protocol/w_XBee.h"
 #endif
 
 #if defined(USE_LIBMODBUS) && (defined(WITH_PROTOCOL) || defined(WITH_ACTUATOR) || defined(WITH_IO))
-#include "../Protocol/_Modbus.h"
+#include "../Protocol/w_Modbus.h"
 #endif
 
 #ifdef WITH_SOLVER
-#include "../Solver/_SATbase.h"
-#include "../Solver/_IsingBase.h"
+#include "../Solver/w_SATBase.h"
+#include "../Solver/w_IsingBase.h"
 #endif
 
 #ifdef WITH_SENSOR
 #ifdef USE_LIBMODBUS
-#include "../Sensor/Distance/_LeddarVu.h"
+#include "../Sensor/Distance/w_LeddarVu.h"
 #endif
-#include "../Sensor/Distance/_TOFsense.h"
+#include "../Sensor/Distance/w_TOFSense.h"
 #include "../Sensor/Radar/Nanoradar/w_AFM711.h"
-#include "../Sensor/Distance/_BenewakeTF.h"
+#include "../Sensor/Distance/w_BenewakeTF.h"
 #ifdef USE_SPOR_SENSOR_SDK
-#include "../Sensor/LineScanner/_SporSensor.h"
+#include "../Sensor/LineScanner/w_SporSensor.h"
 #endif
 #if defined(WITH_UNIVERSE)
-#include "../Sensor/LiDAR/Livox/Livox1/_Livox1.h"
-#include "../Sensor/LiDAR/Livox/Livox2/_Livox2.h"
-#include "../Sensor/LiDAR/RoboSense/E1R/_E1R.h"
-#include "../Sensor/LiDAR/RoboSense/Airy/_Airy.h"
+#include "../Sensor/LiDAR/Livox/Livox1/w_Livox1.h"
+#include "../Sensor/LiDAR/Livox/Livox2/w_Livox2.h"
+#include "../Sensor/LiDAR/RoboSense/E1R/w_E1R.h"
+#include "../Sensor/LiDAR/RoboSense/Airy/w_Airy.h"
 #endif // 3D
 #endif // sensor
 
 #ifdef WITH_SWARM
 #include "../Swarm/w_SwarmBase.h"
-#include "../Swarm/_SwarmCtrl.h"
+#include "../Swarm/w_SwarmCtrl.h"
 #endif
 
 #ifdef WITH_TOOLS
 #ifdef USE_OPENCV
-#include "../Tools/_CamCalib.h"
+#include "../Tools/w_CamCalib.h"
 #if defined(WITH_UNIVERSE) && defined(USE_OPEN3D)
-#include "../Tools/_LCalign.h"
+#include "../Tools/w_LCAlign.h"
 #endif
 #endif // OpenCV
 #endif // tools
 
 #ifdef WITH_UI
 #ifdef USE_OPENCV
-#include "../UI/_OCVwindow.h"
+#include "../UI/w_OCVWindow.h"
 #endif
 #endif
 
 #ifdef WITH_VISION
 #ifdef USE_OPENCV
-#include "../Vision/_Camera.h"
-#include "../Vision/_HiKthermal.h"
-#include "../Vision/_VideoFile.h"
-#include "../Vision/_ImgFile.h"
-#include "../Vision/_GStreamer.h"
-#include "../Vision/Pipeline/_D2RGB.h"
-#include "../Vision/Pipeline/_ColorConvert.h"
-#include "../Vision/Pipeline/_Contrast.h"
-#include "../Vision/Pipeline/_Crop.h"
-#include "../Vision/Pipeline/_Erode.h"
-#include "../Vision/Pipeline/_HistEqualize.h"
-#include "../Vision/Pipeline/_Invert.h"
-#include "../Vision/Pipeline/_InRange.h"
-#include "../Vision/Pipeline/_Morphology.h"
-#include "../Vision/Pipeline/_Mask.h"
-#include "../Vision/Pipeline/_Resize.h"
-#include "../Vision/Pipeline/_Remap.h"
-#include "../Vision/Pipeline/_Rotate.h"
-#include "../Vision/Pipeline/_Threshold.h"
-#include "../Vision/Pipeline/_Thermal2RGB.h"
+#include "../Vision/w_Camera.h"
+#include "../Vision/w_HiKThermal.h"
+#include "../Vision/w_VideoFile.h"
+#include "../Vision/w_ImgFile.h"
+#include "../Vision/w_GStreamer.h"
+#include "../Vision/Pipeline/w_D2RGB.h"
+#include "../Vision/Pipeline/w_ColorConvert.h"
+#include "../Vision/Pipeline/w_Contrast.h"
+#include "../Vision/Pipeline/w_Crop.h"
+#include "../Vision/Pipeline/w_Erode.h"
+#include "../Vision/Pipeline/w_HistEqualize.h"
+#include "../Vision/Pipeline/w_Invert.h"
+#include "../Vision/Pipeline/w_InRange.h"
+#include "../Vision/Pipeline/w_Morphology.h"
+#include "../Vision/Pipeline/w_Mask.h"
+#include "../Vision/Pipeline/w_Resize.h"
+#include "../Vision/Pipeline/w_Remap.h"
+#include "../Vision/Pipeline/w_Rotate.h"
+#include "../Vision/Pipeline/w_Threshold.h"
+#include "../Vision/Pipeline/w_Thermal2RGB.h"
 #ifdef USE_ORBBEC
-#include "../Vision/RGBD/_Orbbec.h"
+#include "../Vision/RGBD/w_Orbbec.h"
 #endif
 #ifdef USE_REALSENSE
-#include "../Vision/RGBD/_RealSense.h"
+#include "../Vision/RGBD/w_RealSense.h"
 #endif
 #ifdef USE_SCEPTER_SDK
-#include "../Vision/RGBD/_Scepter.h"
+#include "../Vision/RGBD/w_Scepter.h"
 #endif
 #ifdef USE_XDYNAMICS
-#include "../Vision/RGBD/_XDynamics.h"
+#include "../Vision/RGBD/w_XDynamics.h"
 #endif
 
 #endif // opencv

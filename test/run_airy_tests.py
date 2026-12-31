@@ -27,7 +27,7 @@ def main():
     build = options.build_directory.resolve()
     entries = json.loads((build / "compile_commands.json").read_text())
     entry = next((item for item in entries
-                  if item["file"].endswith("/src/Sensor/LiDAR/RoboSense/Airy/_Airy.cpp")), None)
+                  if item["file"].endswith("/src/Sensor/LiDAR/RoboSense/Airy/w_Airy.cpp")), None)
     if entry is None:
         parser.error("Build OpenKAI with WITH_SENSOR=ON first")
     environment = os.environ.copy()

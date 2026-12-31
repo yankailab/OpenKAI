@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src_Filter_Predict_H_
-#define OpenKAI_src_Filter_Predict_H_
+#ifndef OPENKAI_FILTER_PREDICT_H
+#define OPENKAI_FILTER_PREDICT_H
 
 #include "FilterBase.h"
 

@@ -124,7 +124,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		_Console *pC = ((_Console *)pConsole);
+		w_Console *pC = ((w_Console *)pConsole);
 		string str;
 
 		for (size_t i = 0; i < m_vPort.size(); i++)

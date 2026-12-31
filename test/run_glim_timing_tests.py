@@ -26,7 +26,7 @@ def main():
     options = parser.parse_args()
     build = options.build_directory.resolve()
     entries = json.loads((build / "compile_commands.json").read_text())
-    entry = next((item for item in entries if item["file"].endswith("/src/SLAM/_GLIM.cpp")), None)
+    entry = next((item for item in entries if item["file"].endswith("/src/SLAM/w_GLIM.cpp")), None)
     if entry is None:
         parser.error("Build OpenKAI with WITH_SLAM=ON and USE_GLIM=ON first")
     environment = os.environ.copy()

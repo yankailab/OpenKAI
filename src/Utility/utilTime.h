@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Utility_utilTime_H_
-#define OpenKAI_src_Utility_utilTime_H_
+#ifndef OPENKAI_UTILITY_UTIL_TIME_H
+#define OPENKAI_UTILITY_UTIL_TIME_H
 
 #include "../Base/platform.h"
 #include "../Base/macro.h"

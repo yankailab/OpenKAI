@@ -38,11 +38,11 @@ For the Orbbec or Scepter examples, replace `-DUSE_REALSENSE=ON` with
 
 ## Configure the input streams
 
-Include `jsonCfg/_GLIM.json` using the application's `APP.vInclude`, or copy its SLAM module and DataObject declarations into your camera configuration. Connect the camera's `d_PCLFrameOut` (or LiDAR's `d_PCLStreamOut`) output to the `d_PCLFrame` object `slamPoints` and its IMU output to `slamIMU` (`d_IMUStreamOut` for RGBD cameras and Livox). SLAM reads them through `d_PCLFrameIn` and `d_IMUStreamIn`. The example declares input streams; it needs a sensor producer to populate them. Paths are relative to the process working directory. See [Geometry DataObjects](DataStreamGeometry.md) for the complete configuration mapping.
+Include `jsonCfg/w_GLIM.json` using the application's `APP.vInclude`, or copy its SLAM module and DataObject declarations into your camera configuration. Connect the camera's `d_PCLFrameOut` (or LiDAR's `d_PCLStreamOut`) output to the `d_PCLFrame` object `slamPoints` and its IMU output to `slamIMU` (`d_IMUStreamOut` for RGBD cameras and Livox). SLAM reads them through `d_PCLFrameIn` and `d_IMUStreamIn`. The example declares input streams; it needs a sensor producer to populate them. Paths are relative to the process working directory. See [Geometry DataObjects](DataStreamGeometry.md) for the complete configuration mapping.
 
-`jsonCfg/glim_orbbec` contains CPU configuration templates adapted from GLIM 1.2.2, with its MIT license. You can also point `configPath` at a copy of `3rdparty/glim/config`. In that copy, select the CPU odometry, sub-mapping and global-mapping JSON files in `config.json`; the upstream configuration selects GPU modules by default. Every `_GLIM` instance in one process must use the same configuration directory because GLIM configuration is global. Restart the process after editing those profile files. The supported web controls use per-instance constructor parameters and apply on the next session without replacing global configuration.
+`jsonCfg/glim_orbbec` contains CPU configuration templates adapted from GLIM 1.2.2, with its MIT license. You can also point `configPath` at a copy of `3rdparty/glim/config`. In that copy, select the CPU odometry, sub-mapping and global-mapping JSON files in `config.json`; the upstream configuration selects GPU modules by default. Every `w_GLIM` instance in one process must use the same configuration directory because GLIM configuration is global. Restart the process after editing those profile files. The supported web controls use per-instance constructor parameters and apply on the next session without replacing global configuration.
 
-Before using a real sensor, set `T_lidar_imu` in `config_sensors.json` to its calibrated IMU-to-point-cloud transform. The `glim_orbbec` profile now contains the attached Gemini 335's factory IMU-to-native-depth transform: translation `[0.000246, 0.000065, -0.016948]` meters and identity rotation. This is device/frame-specific; RGB-aligned clouds require IMU-to-color calibration instead. Point coordinates must be in meters; acceleration in m/s² (including gravity); angular velocity in rad/s. Point-cloud and IMU timestamps must increase in nanoseconds and share one capture clock. `_Orbbec` uses device timestamps and separate 200 Hz IMU callbacks, avoiding sample loss and USB-arrival jitter from video framesets. Keep the input point cloud in a fixed sensor frame, and calibrate extrinsics against that frame. Do not feed the estimated pose back into the producer of its input `d_PCLFrame`.
+Before using a real sensor, set `T_lidar_imu` in `config_sensors.json` to its calibrated IMU-to-point-cloud transform. The `glim_orbbec` profile now contains the attached Gemini 335's factory IMU-to-native-depth transform: translation `[0.000246, 0.000065, -0.016948]` meters and identity rotation. This is device/frame-specific; RGB-aligned clouds require IMU-to-color calibration instead. Point coordinates must be in meters; acceleration in m/s² (including gravity); angular velocity in rad/s. Point-cloud and IMU timestamps must increase in nanoseconds and share one capture clock. `w_Orbbec` uses device timestamps and separate 200 Hz IMU callbacks, avoiding sample loss and USB-arrival jitter from video framesets. Keep the input point cloud in a fixed sensor frame, and calibrate extrinsics against that frame. Do not feed the estimated pose back into the producer of its input `d_PCLFrame`.
 
 The independent `jsonCfg/glim_realSense` profile uses the same CPU odometry and IMU-enabled mapping modules as Orbbec. Open `http://localhost:8080/` and press Start; keep the camera stationary during initialization. Parameter saves update the `GLIM.parameters` object in the launch JSON; PLY exports go to `data/glim_realSense`.
 
@@ -78,11 +78,11 @@ An unmatched gyro sample waits for a later acceleration sample; SLAM does not
 extrapolate or bridge acceleration outages longer than 100 ms.
 
 
-The Orbbec CPU odometry example requires an IMU. Run `build/OpenKAI jsonCfg/GLIM_scepter.json` for Scepter cameras without an IMU. Its isolated [glim_scepter profile](https://github.com/yankailab/OpenKAI/blob/master/jsonCfg/glim_scepter/README.md) selects CT odometry, disables `enable_imu` in both mapping configs, and uses identity sensor extrinsics. The map starts in the first camera's optical frame, without gravity alignment. No IMU module or synthetic inertial samples are needed. The shared frontend, `_JSONcmd` controls, submap stream and PLY export work with both profiles. The adapter checks the selected estimator's IMU requirement at startup.
+The Orbbec CPU odometry example requires an IMU. Run `build/OpenKAI jsonCfg/GLIM_scepter.json` for Scepter cameras without an IMU. Its isolated [glim_scepter profile](https://github.com/yankailab/OpenKAI/blob/master/jsonCfg/glim_scepter/README.md) selects CT odometry, disables `enable_imu` in both mapping configs, and uses identity sensor extrinsics. The map starts in the first camera's optical frame, without gravity alignment. No IMU module or synthetic inertial samples are needed. The shared frontend, `w_JSONCmd` controls, submap stream and PLY export work with both profiles. The adapter checks the selected estimator's IMU requirement at startup.
 
 Scepter and Orbbec SDKs can be enabled in the same build. GLIM's spdlog must precede the Scepter SDK in the link order because the SDK exports an incompatible bundled spdlog; CMake declares the explicit dependency to preserve that order. Camera/SLAM saved controls for Scepter live under `jsonCfg/glim_scepter`, and its PLY output defaults to `data/glim_scepter`. The Orbbec settings remain separate. Sensor rates and preprocessing parameters still need tuning for the scene and camera.
 
-`w_SLAMBase` owns DataObject linking, timestamp tracking, the worker, pose publication and the session lifecycle. `_GLIM` owns preprocessing, odometry, submaps and global mapping. Processing is sequential on the OpenKAI worker; if processing falls behind, it takes the latest retained point window. Reading a new cloud copies its points into the consumer. SLAM rejects empty clouds and non-increasing capture timestamps without advancing the estimator clock. IMU-required odometry waits for a paired IMU sample later than the cloud timestamp.
+`w_SLAMBase` owns DataObject linking, timestamp tracking, the worker, pose publication and the session lifecycle. `w_GLIM` owns preprocessing, odometry, submaps and global mapping. Processing is sequential on the OpenKAI worker; if processing falls behind, it takes the latest retained point window. Reading a new cloud copies its points into the consumer. SLAM rejects empty clouds and non-increasing capture timestamps without advancing the estimator clock. IMU-required odometry waits for a paired IMU sample later than the cloud timestamp.
 
 - `start()` starts the worker and, by default, a session. Set `bAutoStart: false` to start tracking explicitly.
 - `startTracking()` creates a new session, or returns success if one is already active. Initialization may need several seconds of IMU and point-cloud data.
@@ -109,9 +109,9 @@ trajectory accuracy; those require a GLIM-enabled integration or hardware run.
 
 `jsonCfg/GLIM_orbbec.json`, `jsonCfg/GLIM_realSense.json`, and
 `jsonCfg/GLIM_scepter.json` connect camera →
-`d_PCLFrame` → `_GLIM` → `d_PCLMap` → `_WebGLIM`. GLIM publishes submaps to its
+`d_PCLFrame` → `w_GLIM` → `d_PCLMap` → `w_WebGLIM`. GLIM publishes submaps to its
 `d_PCLMapOut` stream; the viewer names that same stream with `d_PCLMapIn`. The viewer
-uses the shared `HttpServer` with its own `/stream/glim` protocol. `_JSONcmd`
+uses the shared `HttpServer` with its own `/stream/glim` protocol. `w_JSONCmd`
 carries controls, parameters and pose/status independently. The viewer reads
 only the DataObject and does not depend on the GLIM estimator class or SDK.
 
@@ -131,20 +131,20 @@ credit; each client has its own cursor. Reconnection replays all completed
 submaps, slow clients catch up, and a new session resets both complete and partial
 geometry. New map timestamps may update poses without changing IDs or point arrays.
 The dedicated layout and routes are separate from geometry point/line streams;
-see the [wire contract](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_GLIM/README.md#dedicated-submap-protocol).
+see the [wire contract](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/w_GLIM/README.md#dedicated-submap-protocol).
 
 `d_PCLFrameOut` names an optional flat point-cloud output for other modules. With
 `bPublishLiveMap: false` (default), only completed-submap changes and finalization
 refresh this output, subject to `tMapUpdateNs`. `nMapPoints` caps this output cloud
 and does not limit the dedicated viewer's accumulated submaps. Set
 `bPublishLiveMap: true` to include the continuous recent-frame preview for other
-consumers. `nLiveFrames` bounds retained unfinished history; `_WebGLIM` never
+consumers. `nLiveFrames` bounds retained unfinished history; `w_WebGLIM` never
 streams those individual frames. The flat output must differ from `d_PCLFrameIn`.
 
 The browser trajectory is a bounded history of fresh status poses, not GLIM's
 optimized historical trajectory. Completed-submap pose corrections update the
 map and latest sensor marker; they do not retrospectively solve the browser's
-old trajectory samples. See [the viewer guide](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_GLIM/README.md)
+old trajectory samples. See [the viewer guide](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/w_GLIM/README.md)
 for controls, distance coloring, sensor setup and launch instructions.
 
 ## Parameters and PLY export
@@ -167,7 +167,7 @@ Unknown fields, wrong types, invalid ranges and inconsistent point-count limits
 are rejected. The Save parameters button applies edits with `setConfig` before
 sending the no-argument `saveConfig` command.
 
-Commands use the usual `_JSONcmd` envelope and trailing `EOJ`:
+Commands use the usual `w_JSONCmd` envelope and trailing `EOJ`:
 
 ```json
 {"module":"GLIM","cmd":"getConfig","requestId":"1"}
@@ -181,7 +181,7 @@ Replies echo the command/module/request ID, report `bSuccess` and optional
 `configFile`; point-cloud saves add `path` and `points`. `session` identifies the estimator lifecycle. `mapTimestampNs` and
 `submapTimestampNs` are decimal timestamps for the flat cloud and submap outputs.
 
-`savePointCloud` uses `_PCLfile::savePLY` to write binary little-endian XYZ float32
+`savePointCloud` uses `w_PCLFile::savePLY` to write binary little-endian XYZ float32
 and RGB uint8. It snapshots all completed submaps at their latest optimized
 poses plus retained unfinished frames, up to `nLiveFrames` of recent history.
 It bypasses `nMapPoints` and the optional display cloud; it still exports GLIM's
@@ -232,7 +232,7 @@ in one 52,196-byte binary chunk with no stream errors. This stationary run check
 throughput and finalization; the synthetic motion and transport tests exercise
 multiple submaps, corrections, slow clients and resets during a transfer.
 
-Historical measurements of the preceding `_WebGeometry` display pipeline
+Historical measurements of the preceding `w_WebGeometry` display pipeline
 on the attached Gemini 335 and Intel Core i9-14900KF, with 10 seconds of warmup
 followed by 30 seconds of sampling and an active geometry stream:
 

@@ -1,0 +1,65 @@
+{
+	"APP": {
+		"class": "InstanceMgr",
+		"appName": "RawFrameTest",
+		"bLog": true,
+		"bStdErr": true
+	},
+	"console": {
+		"class": "w_Console",
+		"bON": false,
+		"thread": {
+			"fps": 10
+		},
+		"vBASE": [
+			"cam",
+			"hik"
+		]
+	},
+	"view": {
+		"class": "w_OCVWindow",
+		"bON": true,
+		"thread": {
+			"fps": 30
+		},
+		"bFullScreen": false,
+		"d_RGBFrameIn": "thermalRGBRGB"
+	},
+	"hik": {
+		"class": "w_HiKThermal",
+		"bON": true,
+		"thread": {
+			"fps": 30
+		},
+		"deviceID": 0,
+		"streamType": 2,
+		"vSizeRGB": [
+			640,
+			480
+		],
+		"vendorID": 11231,
+		"productID": 258,
+		"d_RGBFrameOut": "hikRGB"
+	},
+	"thermalRGB": {
+		"class": "w_Thermal2RGB",
+		"bON": true,
+		"thread": {
+			"fps": 30
+		},
+		"vTrange": [
+			23,
+			39
+		],
+		"d_RGBFrameOut": "thermalRGBRGB",
+		"d_RGBFrameIn": "hikRGB"
+	},
+	"hikRGB": {
+		"type": "dataObject",
+		"class": "d_RGBFrame"
+	},
+	"thermalRGBRGB": {
+		"type": "dataObject",
+		"class": "d_RGBFrame"
+	}
+}

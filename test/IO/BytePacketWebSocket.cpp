@@ -1,6 +1,6 @@
 #ifdef USE_WSSERVER
 
-#include "../../src/IO/_WebSocketServer.h"
+#include "../../src/IO/w_WebSocketServer.h"
 #include <cassert>
 #include <csignal>
 #include <iostream>
@@ -14,7 +14,7 @@ namespace
 {
 	using namespace kai;
 
-	class WebSocketHarness : public _WebSocketServer
+	class w_WebSocketHarness : public w_WebSocketServer
 	{
 	public:
 		void attach(d_BytePacketStream &input, d_BytePacketStream &output)
@@ -100,14 +100,14 @@ namespace
 		const bool retryStartup = mode == wsSocket_bin && !readAll;
 		if (!retryStartup) close(portFd);
 		JsonCfg cfg;
-		cfg.setJson({{"class", "_WebSocketServer"}, {"name", "duplex-ws"},
+		cfg.setJson({{"class", "w_WebSocketServer"}, {"name", "duplex-ws"},
 					 {"host", "127.0.0.1"}, {"port", ntohs(addr.sin_port)}, {"wsMode", mode}, {"tOutMs", 1500},
 					 {"thread", {{"fps", 500}}}, {"threadR", {{"fps", 500}}}});
 		if (readAll) (*cfg.getJson())["bReadAllClients"] = true;
 		InstanceMgr manager;
 		d_BytePacketStream input;
 		d_BytePacketStream output;
-		WebSocketHarness server;
+		w_WebSocketHarness server;
 		server.setConfig(&cfg, cfg.getJson());
 		assert(server.loadConfig());
 		assert(server.saveConfig(false));

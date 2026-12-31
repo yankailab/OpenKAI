@@ -1,4 +1,4 @@
-#include "../../../src/Sensor/LineScanner/_SporSensor.h"
+#include "../../../src/Sensor/LineScanner/w_SporSensor.h"
 #include "../../../src/Protocol/w_JSONBase.h"
 
 #include <cassert>
@@ -12,13 +12,13 @@ namespace
 {
 	using namespace kai;
 
-	class SporHarness : public _SporSensor
+	class w_SporHarness : public w_SporSensor
 	{
 	public:
-		using _SporSensor::applyConfig;
-		using _SporSensor::configValues;
-		using _SporSensor::controlSchema;
-		using _SporSensor::publishFrame;
+		using w_SporSensor::applyConfig;
+		using w_SporSensor::configValues;
+		using w_SporSensor::controlSchema;
+		using w_SporSensor::publishFrame;
 
 		void output(d_PCLFrame *frame) { m_pPCLout = frame; }
 
@@ -33,7 +33,7 @@ namespace
 		}
 	};
 
-	class ReplyTransport : public w_JSONBase
+	class w_ReplyTransport : public w_JSONBase
 	{
 	public:
 		vector<json> replies;
@@ -91,7 +91,7 @@ namespace
 	void testPointConversion()
 	{
 		d_PCLFrame output;
-		SporHarness sensor;
+		w_SporHarness sensor;
 		sensor.output(&output);
 		sensor.configure({{"fallbackColor", {0.2, 0.4, 0.6}}, {"yOffsetM", 0.125}});
 		const auto frame = synthetic();
@@ -139,7 +139,7 @@ namespace
 
 	void testConfigurationValidation()
 	{
-		SporHarness sensor;
+		w_SporHarness sensor;
 		sensor.configure({
 			{"address", "192.168.80.8"}, {"sensorId", "10000845"},
 			{"controlPort", 11061}, {"dataPort", 11062}, {"notificationPort", 11063},
@@ -194,10 +194,10 @@ namespace
 	void testConfigurationRoundTrip()
 	{
 		JsonCfg config;
-		config.setJson({{"scanner", {{"class", "_SporSensor"},
+		config.setJson({{"scanner", {{"class", "w_SporSensor"},
 			{"d_PCLFrameOut", "points"}, {"thread", {{"fps", 0}}}}}});
 		json &stored = (*config.getJson())["scanner"];
-		SporHarness sensor;
+		w_SporHarness sensor;
 		sensor.setConfig(&config, &stored);
 		sensor.setName("scanner");
 		assert(sensor.loadConfig());
@@ -244,7 +244,7 @@ namespace
 		assert(changed.size() == defaults.size());
 		sensor.configure(changed);
 		assert(sensor.saveConfig(false));
-		SporHarness restored;
+		w_SporHarness restored;
 		restored.setConfig(&config, &stored);
 		restored.setName("restored");
 		assert(restored.loadConfig());
@@ -270,7 +270,7 @@ namespace
 			return spor::ProfileDecoder({}, "2.6.0.2").decode(bytes);
 		};
 		d_PCLFrame output;
-		SporHarness sensor;
+		w_SporHarness sensor;
 		sensor.output(&output);
 		const auto frames = decode("profile-brightness-v2.6.0.2.bin");
 		assert(frames.size() == 1 && frames[0].lines[0].points.size() == 4286);
@@ -301,9 +301,9 @@ namespace
 
 	void testJSONCmdProtocol()
 	{
-		SporHarness sensor;
+		w_SporHarness sensor;
 		sensor.setName("scanner");
-		ReplyTransport transport;
+		w_ReplyTransport transport;
 		auto command = [&](const json &request) {
 			const auto count = transport.replies.size();
 			sensor.jsonCmd(request, &transport);

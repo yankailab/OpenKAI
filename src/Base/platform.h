@@ -1,3 +1,6 @@
+#ifndef OPENKAI_BASE_PLATFORM_H
+#define OPENKAI_BASE_PLATFORM_H
+
 #include <arpa/inet.h>
 #include <algorithm>
 #include <bitset>
@@ -54,3 +57,5 @@
 using namespace std;
 using std::string;
 
+
+#endif

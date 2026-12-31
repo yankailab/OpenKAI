@@ -1,0 +1,212 @@
+{
+	"APP": {
+		"class": "InstanceMgr",
+		"appName": "apDrive",
+		"bLog": true,
+		"bStdErr": true
+	},
+
+
+	"console": {
+		"class": "w_Console",
+		"bON": true,
+		"thread": {
+			"fps": 10
+		},
+		"vBASE": [
+			"/serialAP",
+			"/apMavlink",
+			"apBase"
+		]
+	},
+
+	"wsServer": {
+		"d_BytePacketStreamIn": "wsServer_tx",
+		"d_BytePacketStreamOut": "wsServer_rx",
+		"class": "w_WebSocketServer",
+		"bON": true,
+		"thread": {
+			"fps": 30
+		},
+		"threadR": {
+			"fps": 1
+		},
+		"host": "0.0.0.0",
+		"port": 7890,
+		"wsMode": 2,
+		"nClientMax": 1,
+		"tOutMs": 10000
+	},
+	"jsonCmd": {
+		"class": "w_JSONCmd",
+		"bON": true,
+		"thread": {
+			"fps": 10
+		},
+		"threadR": {
+			"fps": 30
+		},
+		"d_BytePacketStreamIn": "wsServer_rx",
+		"d_BytePacketStreamOut": "wsServer_tx",
+		"msgFinishSend": "",
+		"msgFinishRecv": "EOJ",
+		"vBASE": [
+			"apBase"
+		]
+	},
+
+
+	"serialAP": {
+		"d_BytePacketStreamIn": "serialAP_tx",
+		"d_BytePacketStreamOut": "serialAP_rx",
+		"class": "w_SerialPort",
+		"bON": false,
+		"thread": {
+			"fps": 10
+		},
+		"threadR": {
+			"fps": 10
+		},
+		"port": "/dev/ttyACM0",
+		"/port": "/dev/ttyAMA0",
+		"//port": "/dev/ttyS0",
+		"baud": 115200
+	},
+	"udpAP": {
+		"d_BytePacketStreamIn": "udpAP_tx",
+		"d_BytePacketStreamOut": "udpAP_rx",
+		"class": "w_UDP",
+		"bON": true,
+		"thread": {
+			"fps": 30
+		},
+		"threadR": {
+			"fps": 30
+		},
+		"addrRemote": "192.168.8.250",
+		"portRemote": 24602,
+		"/portLocal": 24600,
+		"bW2R": false,
+		"bWbroadcast": false
+	},
+
+	"apMavlink": {
+		"class": "w_Mavlink",
+		"d_MavlinkStreamOut": "apMavlink_stream",
+		"bON": true,
+		"thread": {
+			"fps": 10
+		},
+		"bLog": false,
+		"/d_BytePacketStreamIn": "serialAP_rx",
+		"/d_BytePacketStreamOut": "serialAP_tx",
+		"d_BytePacketStreamIn": "udpAP_rx",
+		"d_BytePacketStreamOut": "udpAP_tx",
+		"/devSystemID": 0,
+		"mySystemID": 255,
+		"iMavComm": 0
+	},
+
+	"apBase": {
+		"class": "w_APMavCopter",
+		"bON": true,
+		"thread": {
+			"fps": 10
+		},
+		"_StateControl": "state",
+		"d_MavlinkStreamIn": "apMavlink_stream",
+		"apType": 1,
+		"ieSendHB": 1,
+		"ieSendMsgInt": 1,
+		"mavMsgInt": {
+			"heartbeat": {
+				"id": 0,
+				"tInt": 0.3
+			},
+			"attitude": {
+				"id": 30,
+				"tInt": 0.1
+			},
+			"gpsRawINT": {
+				"id": 24,
+				"tInt": 1
+			},
+			"localPosition": {
+				"id": 32,
+				"tInt": 0.6
+			},
+			"globalPosition": {
+				"id": 33,
+				"tInt": 0.2
+			},
+			"homePosition": {
+				"id": 242,
+				"tInt": 10
+			},
+			"batteryStatus": {
+				"id": 147,
+				"tInt": 10
+			},
+			"missionCurrent": {
+				"id": 42,
+				"tInt": 1
+			}
+		},
+		"w_TransformRigid": "apBaseTransform"
+	},
+	"apMavlink_stream": {
+		"type": "dataObject",
+		"class": "d_MavlinkStream",
+		"nMsgQueue": 1024
+	},
+	"wsServer_tx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"wsServer_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"serialAP_tx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 1024,
+		"nPbuf": 512
+	},
+	"serialAP_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 1024,
+		"nPbuf": 512
+	},
+	"udpAP_tx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"udpAP_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"apBaseTransform": {
+		"class": "w_TransformRigid",
+		"vT": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"vR": [
+			0.0,
+			0.0,
+			0.0,
+			1.0
+		]
+	}
+}

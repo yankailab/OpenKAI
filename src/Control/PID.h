@@ -5,11 +5,11 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src_Control_PID_H_
-#define OpenKAI_src_Control_PID_H_
+#ifndef OPENKAI_CONTROL_PID_H
+#define OPENKAI_CONTROL_PID_H
 
 #include "../Base/Base.h"
-#include "../UI/_Console.h"
+#include "../UI/w_Console.h"
 
 namespace kai
 {

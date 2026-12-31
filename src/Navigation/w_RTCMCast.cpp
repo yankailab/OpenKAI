@@ -1,0 +1,234 @@
+/*
+ * w_RTCMCast.cpp
+ *
+ *  Created on: Jun 3, 2020
+ *      Author: yankai
+ */
+
+#include "w_RTCMCast.h"
+
+namespace kai
+{
+
+	w_RTCMCast::w_RTCMCast()
+	{
+	}
+
+	w_RTCMCast::~w_RTCMCast()
+	{
+	}
+
+	bool w_RTCMCast::loadConfig(void)
+	{
+		IF_F(!this->w_ProtocolBase::loadConfig());
+		const json &j = *m_pJ;
+
+		m_vMsg.clear();
+		const json *pJM = jK(j, "rtcmMsg");
+		IF__(!pJM || !pJM->is_object(), true);
+		const json &jM = *pJM;
+
+		for (auto it = jM.begin(); it != jM.end(); it++)
+		{
+			const json &Ji = it.value();
+			IF_CONT(!Ji.is_object());
+
+			double ieSendSec = 1.0;
+			jKv(Ji, "ieSendSec", ieSendSec);
+			double tOutSec = 10.0;
+			jKv(Ji, "tOutSec", tOutSec);
+
+			RTCM_MSG m;
+			m.m_configKey = it.key();
+			m.init(sec2nsec(ieSendSec), sec2nsec(tOutSec));
+			jKv(Ji, "id", m.m_msgID);
+			jKv(Ji, "bSendOnceOnly", m.m_bSendOnceOnly);
+
+			m_vMsg.push_back(m);
+		}
+
+		return true;
+	}
+
+	bool w_RTCMCast::saveConfig(bool bExport)
+	{
+		IF_F(!w_ProtocolBase::saveConfig(false));
+
+		json &j = *m_pJ;
+		json &rtcmMsg = j["rtcmMsg"];
+		if (!rtcmMsg.is_object())
+		{
+			rtcmMsg = json::object();
+		}
+		for (size_t i = 0; i < m_vMsg.size(); ++i)
+		{
+			RTCM_MSG &entry = m_vMsg[i];
+			if (entry.m_configKey.empty())
+			{
+				entry.m_configKey = std::to_string(i);
+				while (rtcmMsg.contains(entry.m_configKey))
+				{
+					entry.m_configKey += "_";
+				}
+			}
+			json &value = rtcmMsg[entry.m_configKey];
+			if (!value.is_object())
+			{
+				value = json::object();
+			}
+			value["ieSendSec"] = static_cast<double>(entry.m_ieSend.m_tInterval) / NSEC_SEC;
+			value["tOutSec"] = static_cast<double>(entry.m_tOutRecv.m_tOut) / NSEC_SEC;
+			value["id"] = entry.m_msgID;
+			value["bSendOnceOnly"] = entry.m_bSendOnceOnly;
+		}
+
+		IF__(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	bool w_RTCMCast::link(InstanceMgr *pM)
+	{
+		IF_F(!this->w_ProtocolBase::link(pM));
+		NULL_F(m_pBpStreamin);
+		NULL_F(m_pBpStreamout);
+
+		return true;
+	}
+
+	bool w_RTCMCast::start(void)
+	{
+		NULL_F(m_pT);
+		NULL_F(m_pTr);
+		IF_F(!m_pT->startThread(getUpdateW, this));
+		return m_pTr->startThread(getUpdateR, this);
+	}
+
+	bool w_RTCMCast::check(void)
+	{
+		NULL_F(m_pBpStreamin);
+		NULL_F(m_pBpStreamout);
+
+		return this->w_ProtocolBase::check();
+	}
+
+	void w_RTCMCast::updateW(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+
+			sendMsg();
+		}
+	}
+
+	void w_RTCMCast::sendMsg(void)
+	{
+		IF_(!check());
+
+		uint64_t tNow = getTns();
+
+		for (size_t i = 0; i < m_vMsg.size(); i++)
+		{
+			RTCM_MSG *pM = &m_vMsg[i];
+			uint64_t tLr = pM->m_tLastRecv;
+
+			IF_CONT(pM->m_tLastRecv == 0);
+
+			if (pM->m_tLastSent != tLr)
+			{
+				m_pBpStreamout->add({{vector<uint8_t>(pM->m_pB, pM->m_pB + pM->m_nB), getTns()}});
+
+				pM->m_tLastSent = tLr;
+				pM->m_ieSend.reset(tNow);
+				continue;
+			}
+
+			IF_CONT(pM->m_bSendOnceOnly);
+
+			IF_CONT(pM->m_tOutRecv.bTout(tNow));
+			IF_CONT(!pM->m_ieSend.update(tNow, false));
+			m_pBpStreamout->add({{vector<uint8_t>(pM->m_pB, pM->m_pB + pM->m_nB), getTns()}});
+
+			pM->m_tLastSent = tLr;
+			pM->m_ieSend.reset(tNow);
+		}
+	}
+
+	void w_RTCMCast::updateR(void)
+	{
+		RTCM_MSG rtcmMsg;
+		rtcmMsg.init();
+
+		while (m_pTr->bRun())
+		{
+			if (readMsg(&rtcmMsg))
+			{
+				handleMsg(rtcmMsg);
+				m_pT->run();
+				rtcmMsg.init();
+				m_nCMDrecv++;
+
+				continue;
+			}
+
+			m_pTr->autoFPS();
+		}
+	}
+
+	bool w_RTCMCast::readMsg(RTCM_MSG *pMsg)
+	{
+		IF_F(!check());
+		NULL_F(pMsg);
+
+		uint8_t b;
+		while (readByte(&b))
+		{
+			IF__(pMsg->input(b), true);
+		}
+
+		return false;
+	}
+
+	void w_RTCMCast::handleMsg(const RTCM_MSG &msg)
+	{
+		uint64_t tNow = getTns();
+
+		for (size_t i = 0; i < m_vMsg.size(); i++)
+		{
+			RTCM_MSG *pM = &m_vMsg[i];
+			IF_CONT(pM->m_msgID != msg.m_msgID);
+
+			pM->updateTo(msg);
+			pM->m_nRecv++;
+			pM->m_tIntSec = ((float)(tNow - pM->m_tLastRecv)) * SEC_NSEC;
+			pM->m_tLastRecv = tNow;
+			pM->m_tOutRecv.reStart(tNow);
+			return;
+		}
+
+		RTCM_MSG m;
+		m.init();
+		m.m_msgID = msg.m_msgID;
+		m.updateTo(msg);
+		m.m_nRecv++;
+		m.m_tLastRecv = tNow;
+		m.m_tOutRecv.reStart(tNow);
+		m_vMsg.push_back(m);
+	}
+
+	void w_RTCMCast::console(void *pConsole)
+	{
+		NULL_(pConsole);
+		this->w_ProtocolBase::console(pConsole);
+
+		uint64_t tNow = getTns();
+
+		w_Console *pC = (w_Console *)pConsole;
+		for (RTCM_MSG &m : m_vMsg)
+		{
+			RTCM_MSG *pM = &m;
+			pC->addMsg("msgID: " + i2str(pM->m_msgID) + ", nB=" + i2str(pM->m_nB) + ", nRecv=" + i2str(pM->m_nRecv) + ", tIntSec=" + f2str(pM->m_tIntSec, 2) + ", bTout=" + i2str(pM->m_tOutRecv.bTout(tNow)));
+		}
+	}
+
+}

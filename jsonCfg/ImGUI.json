@@ -6,7 +6,7 @@
 		"bStdErr": true
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -17,7 +17,7 @@
 		]
 	},
 	"pcFile": {
-		"class": "_PCLfile",
+		"class": "w_PCLFile",
 		"bON": true,
 		"bLog": true,
 		"thread": {
@@ -29,7 +29,7 @@
 		"d_PCLFrameOut": "pcFilePoints"
 	},
 	"octGridPCL": {
-		"class": "_OctreeGridPCL",
+		"class": "w_OctreeGridPCL",
 		"nWfilMed": 1,
 		"nWfilAvr": 1,
 		"bON": true,
@@ -51,9 +51,9 @@
 		"vSelectedCells": []
 	},
 	"octGrid": {
-		"class": "_SelectableOctGridPCL",
+		"class": "w_SelectableOctGridPCL",
 		"bON": true,
-		"_OctreeGridPCL": "octGridPCL",
+		"w_OctreeGridPCL": "octGridPCL",
 		"bLog": true,
 		"thread": {
 			"fps": 5
@@ -67,7 +67,7 @@
 		"nPminBuild": 1
 	},
 	"viewer": {
-		"class": "_ImGUIselectableOctGrid",
+		"class": "w_ImGuiSelectableOctGrid",
 		"thread": {
 			"fps": 30
 		},
@@ -107,7 +107,7 @@
 		],
 		"vSelectableOctGrid": [
 			{
-				"_SelectableOctGridPCL": "octGrid"
+				"w_SelectableOctGridPCL": "octGrid"
 			}
 		]
 	},

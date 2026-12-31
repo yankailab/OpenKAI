@@ -1,5 +1,5 @@
 #ifdef OPENKAI_LIVOX1_TEST
-#include "../../src/Sensor/LiDAR/Livox/Livox1/_Livox1.h"
+#include "../../src/Sensor/LiDAR/Livox/Livox1/w_Livox1.h"
 #include <cassert>
 #include <chrono>
 #include <iostream>
@@ -10,54 +10,54 @@ namespace kai
 {
     struct Livox1TestAccess
     {
-        static void outputs(_Livox1 &driver, d_PCLStream &cloud, d_IMUStream &imu)
+        static void outputs(w_Livox1 &driver, d_PCLStream &cloud, d_IMUStream &imu)
         { driver.m_pPCLout = &cloud; driver.m_pIMUout = &imu; }
-        static void transform(_Livox1 &driver, _TransformRigid &transform) { driver.m_pTf = &transform; }
-        static bool config(_Livox1 &driver, const json &patch, json &errors, bool live = true)
+        static void transform(w_Livox1 &driver, w_TransformRigid &transform) { driver.m_pTf = &transform; }
+        static bool config(w_Livox1 &driver, const json &patch, json &errors, bool live = true)
         { return driver.applyConfig(patch, live, errors); }
-        static json values(_Livox1 &driver) { return driver.configValues(); }
-        static json schema(_Livox1 &driver) { return driver.controlSchema(); }
-        static json preview(_Livox1 &driver) { return driver.imuValues(); }
-        static void model(_Livox1 &driver, uint8_t type = livox1::Avia)
+        static json values(w_Livox1 &driver) { return driver.configValues(); }
+        static json schema(w_Livox1 &driver) { return driver.controlSchema(); }
+        static json preview(w_Livox1 &driver) { return driver.imuValues(); }
+        static void model(w_Livox1 &driver, uint8_t type = livox1::Avia)
         {
             driver.m_lvxDevType = type; driver.m_firmwareKnown = true;
             driver.m_firmware = {{11, 6, 0, 0}};
         }
-        static void connected(_Livox1 &driver) { driver.m_state = _Livox1::State::Connected; }
-        static bool open(_Livox1 &driver) { string error; return driver.openSockets(error); }
-        static void queue(_Livox1 &driver, const string &key) { driver.setLvxValue(key); }
-        static void ack(_Livox1 &driver, const vector<uint8_t> &bytes)
+        static void connected(w_Livox1 &driver) { driver.m_state = w_Livox1::State::Connected; }
+        static bool open(w_Livox1 &driver) { string error; return driver.openSockets(error); }
+        static void queue(w_Livox1 &driver, const string &key) { driver.setLvxValue(key); }
+        static void ack(w_Livox1 &driver, const vector<uint8_t> &bytes)
         { assert(driver.recvLivoxCmd(bytes.data(), bytes.size())); driver.handleCtrlCmdAck(bytes.data(), bytes.size()); }
-        static void points(_Livox1 &driver, const vector<uint8_t> &bytes)
+        static void points(w_Livox1 &driver, const vector<uint8_t> &bytes)
         { assert(driver.recvLivoxData(bytes.data(), bytes.size())); driver.handlePointCloudData(bytes.data(), bytes.size()); }
-        static void imu(_Livox1 &driver, const vector<uint8_t> &bytes)
+        static void imu(w_Livox1 &driver, const vector<uint8_t> &bytes)
         { assert(driver.recvLivoxData(bytes.data(), bytes.size())); driver.handleIMUdata(bytes.data(), bytes.size()); }
-        static uint64_t timestamp(_Livox1 &driver, const vector<uint8_t> &bytes)
+        static uint64_t timestamp(w_Livox1 &driver, const vector<uint8_t> &bytes)
         { return driver.dataTimestamp(bytes.data()); }
-        static void ppsElapsed(_Livox1 &driver, uint64_t elapsed) { driver.m_ppsAnchorHost -= elapsed; }
-        static void receiveBroadcast(_Livox1 &driver) { driver.receive(_Livox1::Broadcast); }
-        static void receiveCommand(_Livox1 &driver) { driver.receive(_Livox1::Command); }
-        static void receivePoints(_Livox1 &driver) { driver.receive(_Livox1::PointCloud); }
-        static void receiveImu(_Livox1 &driver) { driver.receive(_Livox1::Imu); }
-        static void service(_Livox1 &driver, uint64_t now) { driver.service(now); }
-        static void timers(_Livox1 &driver, uint64_t now)
+        static void ppsElapsed(w_Livox1 &driver, uint64_t elapsed) { driver.m_ppsAnchorHost -= elapsed; }
+        static void receiveBroadcast(w_Livox1 &driver) { driver.receive(w_Livox1::Broadcast); }
+        static void receiveCommand(w_Livox1 &driver) { driver.receive(w_Livox1::Command); }
+        static void receivePoints(w_Livox1 &driver) { driver.receive(w_Livox1::PointCloud); }
+        static void receiveImu(w_Livox1 &driver) { driver.receive(w_Livox1::Imu); }
+        static void service(w_Livox1 &driver, uint64_t now) { driver.service(now); }
+        static void timers(w_Livox1 &driver, uint64_t now)
         { driver.m_lastRx = driver.m_lastHeartbeat = now; }
-        static vector<vector<uint8_t>> pending(_Livox1 &driver)
+        static vector<vector<uint8_t>> pending(w_Livox1 &driver)
         {
             vector<vector<uint8_t>> result;
             for (const auto &entry : driver.m_pending) result.push_back(entry.second.bytes);
             return result;
         }
-        static uint64_t sent(_Livox1 &driver) { return driver.m_pending.begin()->second.sent; }
-        static json transport(_Livox1 &driver)
+        static uint64_t sent(w_Livox1 &driver) { return driver.m_pending.begin()->second.sent; }
+        static json transport(w_Livox1 &driver)
         {
             std::lock_guard<std::recursive_mutex> lock(driver.m_mutex);
             bool closed = true;
             for (int fd : driver.m_sockets) closed &= fd < 0;
-            return {{"closed", closed}, {"connected", driver.m_state == _Livox1::State::Connected},
+            return {{"closed", closed}, {"connected", driver.m_state == w_Livox1::State::Connected},
                 {"error", driver.m_lastError},
-                {"initializing", driver.m_state == _Livox1::State::Initializing},
-                {"discovering", driver.m_state == _Livox1::State::Discovering},
+                {"initializing", driver.m_state == w_Livox1::State::Initializing},
+                {"discovering", driver.m_state == w_Livox1::State::Discovering},
                 {"failed", driver.m_configFailed}, {"pending", driver.m_pending.size()},
                 {"pointPackets", driver.m_pointPackets}, {"imuSamples", driver.m_imuSamples},
                 {"invalidPackets", driver.m_invalidPackets},
@@ -126,14 +126,14 @@ namespace
         JsonCfg config;
         d_PCLStream cloud;
         d_IMUStream imu;
-        _Livox1 driver;
+        w_Livox1 driver;
         uint16_t broadcastPort, commandPort, pointPort, imuPort;
         explicit DriverFixture(uint16_t sensorPort)
         {
             UdpEndpoint broadcast, command, point, inertial;
             broadcastPort = broadcast.port(); commandPort = command.port();
             pointPort = point.port(); imuPort = inertial.port();
-            config.setJson({{"name", "livox1-local-test"}, {"class", "_Livox1"},
+            config.setJson({{"name", "livox1-local-test"}, {"class", "w_Livox1"},
                 {"lvxIP", "127.0.0.2"}, {"lvxHostIP", "127.0.0.1"},
                 {"lvxPortBroadcast", broadcastPort}, {"lvxPortCmd", sensorPort},
                 {"lvxHostPortCmd", commandPort}, {"lvxHostPortPCL", pointPort}, {"lvxHostPortIMU", imuPort}});
@@ -356,7 +356,7 @@ namespace
 
     void testOutputAdapters()
     {
-        d_PCLStream cloud; d_IMUStream imu; _Livox1 driver; _TransformRigid transform;
+        d_PCLStream cloud; d_IMUStream imu; w_Livox1 driver; w_TransformRigid transform;
         Access::outputs(driver, cloud, imu); Access::model(driver); Access::connected(driver);
         transform.setTranslation(5, -3, 2); Access::transform(driver, transform);
         const uint64_t stamp = 10000000000ULL;
@@ -435,7 +435,7 @@ namespace
             {"bReflectivity", false}, {"bIMUpreview", true}}, errors));
         assert(Access::values(driver).at("lvxReturnMode") == 3);
         assert(driver.saveConfig(false));
-        _Livox1 restored; restored.Base::setConfig(&fixture.config, fixture.config.getJson());
+        w_Livox1 restored; restored.Base::setConfig(&fixture.config, fixture.config.getJson());
         assert(restored.loadConfig());
         assert(Access::values(restored).at("lvxReturnMode") == 3);
         assert(Access::values(restored).at("bIMUpreview") == true);
@@ -474,7 +474,7 @@ namespace
 
     void testSharedPpsClock()
     {
-        _Livox1 driver;
+        w_Livox1 driver;
         auto point = singlePoint(999000000);
         point[8] = 4;
         assert(Access::timestamp(driver, point) == 1999000000);
@@ -490,7 +490,7 @@ namespace
 
     void testPpsLossAndArithmeticLimits()
     {
-        _Livox1 driver;
+        w_Livox1 driver;
         auto point = singlePoint(1200000000); point[8] = 4;
         assert(livox1::validData(point.data(), point.size()));
         assert(Access::timestamp(driver, point) == 2200000000);
@@ -502,7 +502,7 @@ namespace
         auto inertial = imuPacket(2199000000); inertial[8] = 4;
         assert(Access::timestamp(driver, inertial) == 3199000000);
 
-        _Livox1 extreme;
+        w_Livox1 extreme;
         put(point, 10, uint64_t(INT64_MAX), 8);
         assert(livox1::validData(point.data(), point.size()));
         assert(Access::timestamp(extreme, point) == uint64_t(INT64_MAX) + NSEC_SEC);
@@ -520,7 +520,7 @@ namespace
         Access::ppsElapsed(extreme, UINT64_MAX / 2 + 20 * NSEC_SEC);
         assert(Access::timestamp(extreme, point) == 0);
 
-        _Livox1 beforeEpoch;
+        w_Livox1 beforeEpoch;
         put(inertial, 10, uint64_t(-999999999LL), 8);
         assert(Access::timestamp(beforeEpoch, inertial) == 1);
         put(point, 10, 0, 8);

@@ -224,7 +224,7 @@ def run(args, output):
                 commands = None
                 points.close()
                 points = None
-                command = [sys.executable, str(ROOT / 'html/viewer/_Airy/tests/browser-smoke.py'),
+                command = [sys.executable, str(ROOT / 'html/viewer/w_Airy/tests/browser-smoke.py'),
                            '--live-url', f'http://localhost:{port}/?cmdPort={command_port}',
                            '--screenshot', str(output / 'viewer.png')]
                 browser = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=90)

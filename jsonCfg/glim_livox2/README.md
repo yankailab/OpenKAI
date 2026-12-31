@@ -8,12 +8,12 @@ build/OpenKAI jsonCfg/GLIM_livox2.json
 
 Open `http://localhost:8080/` for the GLIM map and SLAM controls, and
 `http://localhost:8081/` for the raw Livox point cloud, IMU, and sensor settings.
-Both use the existing `_JSONcmd` service on port 7890 (`GLIM` and `Lvx1`).
+Both use the existing `w_JSONCmd` service on port 7890 (`GLIM` and `Lvx1`).
 Keep the sensor still for initialization, then click **Start** in the GLIM viewer.
 SLAM waits for IMU samples covering the complete scan before processing it.
 Stop SLAM before changing the sensor format, timing, work mode, or IMU settings.
 
-This profile uses the Mid-360 at `192.168.16.120`. `_Livox2` owns its UDP sockets
+This profile uses the Mid-360 at `192.168.16.120`. `w_Livox2` owns its UDP sockets
 and selects the PC's Ethernet address from the route to `Lvx1.lvxIP`. Host ports
 are configured directly on `Lvx1`: `lvxHostPortCmd: 56101`,
 `lvxHostPortState: 56201`, `lvxHostPortPCL: 56301`, and `lvxHostPortIMU: 56401`.
@@ -23,9 +23,9 @@ settings. Run one Livox application at a time because the standalone and SLAM
 profiles use the same sensor and UDP ports.
 If a firewall is enabled, allow UDP traffic from the sensor to those host ports
 and broadcast discovery replies to the driver's automatically assigned query
-port; see the [Livox networking notes](../../html/viewer/_Livox2/README.md).
+port; see the [Livox networking notes](../../html/viewer/w_Livox2/README.md).
 
-`lvxIMUdataEn: 1` enables the built-in 200 Hz IMU. `_Livox2` converts acceleration
+`lvxIMUdataEn: 1` enables the built-in 200 Hz IMU. `w_Livox2` converts acceleration
 from g to m/s² once, using 9.80665; gyroscope values are rad/s. No additional
 acceleration scale is needed. `bIMUstab: false` keeps points in the original LiDAR
 coordinates for GLIM's inertial motion compensation. The driver appends packets
@@ -36,7 +36,7 @@ not delimit these scans.
 
 `config_sensors.json` sets `global_shutter_lidar: false`. The frame timestamp is
 the scan start and each point retains its capture time in the same nanosecond
-clock as the IMU. `_GLIM` supplies relative point times in seconds for deskewing.
+clock as the IMU. `w_GLIM` supplies relative point times in seconds for deskewing.
 After a sensor restart or clock reset, stop and restart SLAM.
 
 The nominal transform is `T_lidar_imu = [0.011, 0.02329, -0.04412, 0, 0, 0, 1]`

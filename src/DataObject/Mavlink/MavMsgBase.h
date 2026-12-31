@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src__DataObject__Mavlink__MavMsgBase__H_
-#define OpenKAI_src__DataObject__Mavlink__MavMsgBase__H_
+#ifndef OPENKAI_DATA_OBJECT_MAVLINK_MAV_MSG_BASE_H
+#define OPENKAI_DATA_OBJECT_MAVLINK_MAV_MSG_BASE_H
 
 #if defined(__GNUC__)
 #pragma GCC diagnostic push

@@ -1,0 +1,56 @@
+{
+	"APP": {
+		"class": "InstanceMgr",
+		"appName": "OpenKAI",
+		"bLog": false,
+		"bStdErr": true
+	},
+	"console": {
+		"class": "w_Console",
+		"bON": true,
+		"thread": {
+			"fps": 30
+		},
+		"vBASE": [
+			"serial",
+			"TOFsense"
+		]
+	},
+	"serial": {
+		"d_BytePacketStreamOut": "serial_rx",
+		"class": "w_SerialPort",
+		"bON": true,
+		"thread": {
+			"fps": 100
+		},
+		"threadR": {
+			"fps": 100
+		},
+		"bLog": true,
+		"port": "/dev/ttyAMA1",
+		"baud": 921600,
+		"/threadR": {
+			"fps": 30
+		}
+	},
+	"TOFsense": {
+		"class": "w_TOFSense",
+		"bON": true,
+		"thread": {
+			"fps": 30
+		},
+		"bLog": true,
+		"d_BytePacketStreamIn": "serial_rx",
+		"d_PCLFrameOut": "TOFsensePoints"
+	},
+	"serial_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"TOFsensePoints": {
+		"type": "dataObject",
+		"class": "d_PCLFrame"
+	}
+}

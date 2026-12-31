@@ -6,7 +6,7 @@
 		"bStdErr": true
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -18,7 +18,7 @@
 	"wsServer": {
 		"d_BytePacketStreamIn": "wsServer_tx",
 		"d_BytePacketStreamOut": "wsServer_rx",
-		"class": "_WebSocketServer",
+		"class": "w_WebSocketServer",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -33,7 +33,7 @@
 		"tOutMs": 10000
 	},
 	"jsonCmd": {
-		"class": "_JSONcmd",
+		"class": "w_JSONCmd",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -50,7 +50,7 @@
 		]
 	},
 	"sporSensor": {
-		"class": "_SporSensor",
+		"class": "w_SporSensor",
 		"bON": true,
 		"bLog": true,
 		"thread": {
@@ -131,8 +131,8 @@
 		"class": "d_PCLFrame"
 	},
 	"viewer": {
-		"class": "_WebGeometry",
-		"webRoot": "html/viewer/_SporSensor",
+		"class": "w_WebGeometry",
+		"webRoot": "html/viewer/w_SporSensor",
 		"bON": true,
 		"thread": {
 			"fps": 30

@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Base_common_H_
-#define OpenKAI_src_Base_common_H_
+#ifndef OPENKAI_BASE_COMMON_H
+#define OPENKAI_BASE_COMMON_H
 
 #ifdef USE_OPEN3D
 #include "open3d.h"

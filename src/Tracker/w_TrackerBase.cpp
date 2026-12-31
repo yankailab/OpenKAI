@@ -6,7 +6,7 @@
  */
 
 #include "w_TrackerBase.h"
-#include "../UI/_Console.h"
+#include "../UI/w_Console.h"
 
 namespace kai
 {
@@ -118,7 +118,7 @@ namespace kai
 		this->w_ModuleBase::console(pConsole);
 
 		std::lock_guard lock(m_mutex);
-		_Console *pC = (_Console *)pConsole;
+		w_Console *pC = (w_Console *)pConsole;
 		string msg = "Stop";
 		if (m_trackState == track_init)
 			msg = "Init";

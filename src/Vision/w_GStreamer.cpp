@@ -1,0 +1,110 @@
+/*
+ * _Gstreamer.cpp
+ *
+ *  Created on: Dec 21, 2017
+ *      Author: yankai
+ */
+
+#include "w_GStreamer.h"
+
+namespace kai
+{
+
+	w_GStreamer::w_GStreamer()
+	{
+	}
+
+	w_GStreamer::~w_GStreamer()
+	{
+		close();
+	}
+
+	bool w_GStreamer::loadConfig(void)
+	{
+		IF_F(!w_RGBBase::loadConfig());
+		const json &j = *m_pJ;
+
+		jKv(j, "pipeline", m_pipeline);
+		jKv(j, "nInitRead", m_nInitRead);
+
+		return true;
+	}
+
+	bool w_GStreamer::saveConfig(bool bExport)
+	{
+		IF_F(!w_RGBBase::saveConfig(false));
+
+		json &j = *m_pJ;
+		j["pipeline"] = m_pipeline;
+		j["nInitRead"] = m_nInitRead;
+
+		IF__(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	bool w_GStreamer::open(void)
+	{
+		m_gst.open(m_pipeline, CAP_GSTREAMER);
+		if (!m_gst.isOpened())
+		{
+			LOG_E("Cannot open gst pipeline: " + m_pipeline);
+			return false;
+		}
+
+		Mat mCam;
+		for (int i = 0; i < m_nInitRead; i++)
+		{
+			while (!m_gst.read(mCam))
+				;
+		}
+		
+		if (m_pRGBout)
+		{
+			m_pRGBout->set(mCam);
+		}
+
+		m_vSizeRGB.x() = mCam.cols;
+		m_vSizeRGB.y() = mCam.rows;
+
+		m_bOpened = true;
+		return true;
+	}
+
+	void w_GStreamer::close(void)
+	{
+		this->w_RGBBase::close();
+		m_gst.release();
+	}
+
+	bool w_GStreamer::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
+	void w_GStreamer::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			if (!m_bOpened)
+			{
+				if (!open())
+				{
+					m_pT->sleepT(NSEC_SEC);
+					continue;
+				}
+			}
+
+			m_pT->autoFPS();
+
+			Mat mCam;
+			while (!m_gst.read(mCam))
+				;
+			if (m_pRGBout)
+			{
+				m_pRGBout->set(mCam);
+			}
+		}
+	}
+
+}

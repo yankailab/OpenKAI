@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Primitive_RingBuffer_H_
-#define OpenKAI_src_Primitive_RingBuffer_H_
+#ifndef OPENKAI_PRIMITIVE_RING_BUFFER_H
+#define OPENKAI_PRIMITIVE_RING_BUFFER_H
 
 namespace kai
 {

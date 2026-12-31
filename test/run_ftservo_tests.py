@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test _FTservo using the actual FTServo_Linux library and a pseudo-terminal.
+"""Test w_FTServo using the actual FTServo_Linux library and a pseudo-terminal.
 
 Usage: python3 test/run_ftservo_tests.py [build-directory]
 Requires USE_FTSERVO=ON, BUILD_EXECUTABLE=ON, CMAKE_EXPORT_COMPILE_COMMANDS=ON.
@@ -19,12 +19,12 @@ def main():
     repo = Path(__file__).resolve().parents[1]
     build = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo / "build-ftservo"
     entries = json.loads((build / "compile_commands.json").read_text())
-    entry = next(item for item in entries if item["file"].endswith("/src/Actuator/_FTservo.cpp"))
+    entry = next(item for item in entries if item["file"].endswith("/src/Actuator/w_FTServo.cpp"))
     with tempfile.TemporaryDirectory(prefix="openkai-ftservo-tests-") as temp:
         obj = str(Path(temp) / "ftservo-tests.o")
         args = list(entry.get("arguments") or shlex.split(entry["command"]))
         args[args.index("-o") + 1] = obj
-        args[args.index("-c") + 1] = str(repo / "test/Actuator/FTservo.cpp")
+        args[args.index("-c") + 1] = str(repo / "test/Actuator/FTServo.cpp")
         if "-MF" in args:
             args[args.index("-MF") + 1] = obj + ".d"
         args.append("-UNDEBUG")
@@ -35,7 +35,7 @@ def main():
         executable = str(Path(temp) / "ftservo-tests")
         args[args.index("-o") + 1] = executable
         subprocess.run(args, cwd=build, check=True)
-        subprocess.run([executable, str(repo / "jsonCfg/FTservo.json")], cwd=repo, check=True, timeout=20)
+        subprocess.run([executable, str(repo / "jsonCfg/FTServo.json")], cwd=repo, check=True, timeout=20)
 
 
 if __name__ == "__main__":

@@ -1,29 +1,29 @@
 # Browser selectable octree grid viewer
 
-`_WebSelectableOctGrid` derives from `w_GeometryViewerBase` and reads points and lines from
-the same copying `d_PCLFrame` and `d_LineFrame` DataObjects as `_ImGUIselectableOctGrid`, plus compact
-`_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS*)` snapshots. The C++ process
+`w_WebSelectableOctGrid` derives from `w_GeometryViewerBase` and reads points and lines from
+the same copying `d_PCLFrame` and `d_LineFrame` DataObjects as `w_ImGuiSelectableOctGrid`, plus compact
+`w_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS*)` snapshots. The C++ process
 serves the browser application and three independent binary WebSockets on one port. A separate
-WebSocket connects JSON application commands to `_JSONcmd`. Viewer-specific
-assets, including a pinned three.js release, are in `html/viewer/_SelectableOctGrid/`;
+WebSocket connects JSON application commands to `w_JSONCmd`. Viewer-specific
+assets, including a pinned three.js release, are in `html/viewer/w_SelectableOctGrid/`;
 shared styles, scripts and the logo are in `html/common/`.
 There is no browser-side installation, npm build, CDN, or separate web server.
 
 The viewer and its `WebSelectableOctGridProtocol.h` header live in
-`src/UI/Viewer/Web/`. The native viewer is `_ImGUIselectableOctGrid` in
+`src/UI/Viewer/Web/`. The native viewer is `w_ImGuiSelectableOctGrid` in
 `src/UI/Viewer/ImGUI/`.
 
-`_SelectableOctGridPCL` is an optional editor derived directly from `w_ModuleBase`.
-Its `_OctreeGridPCL` configuration key links a separately running grid instance.
+`w_SelectableOctGridPCL` is an optional editor derived directly from `w_ModuleBase`.
+Its `w_OctreeGridPCL` configuration key links a separately running grid instance.
 The editor owns viewer snapshots, drawing settings and interaction commands.
-`_OctreeGridPCL` inherits geometry and cell lookup from `w_OctreeGridBase` and owns
+`w_OctreeGridPCL` inherits geometry and cell lookup from `w_OctreeGridBase` and owns
 point ingestion, occupancy, color averaging, expiry and `vSelectedCells`.
 Applications call `getSelectedCells()` and `bSelectedOccupied()` on that backend.
 The selection getter returns a copy protected by the grid mutex.
 
 Launch with the editor, viewer and command transport enabled (`bON: true`) to
 configure selections. After **Apply** and **Save**, set those optional instances
-to `bON: false` in the launch JSON and restart. Keep `_OctreeGridPCL` and its
+to `bON: false` in the launch JSON and restart. Keep `w_OctreeGridPCL` and its
 point-cloud inputs enabled. Counting and selected-cell occupancy then run without
 allocating editor snapshots or starting viewer threads and servers. For the sample,
 keep `octGridPCL` enabled and disable `octGrid`, `viewer`, `jsonCmd` and `wsServer`
@@ -46,12 +46,12 @@ cmake --build build-web -j4
 or later in addition to OpenKAI's normal build dependencies. Beast and Asio are
 compiled from headers;
 no Boost runtime library, wsServer, Open3D, ImGui, or desktop GL backend is needed
-for streaming. The current sample uses `_Scepter` camera geometry and octree
+for streaming. The current sample uses `w_Scepter` camera geometry and octree
 cells; enable its camera build dependencies when running that configuration.
-The optional `_PCLfile` source can load `data/PointCloud/StanfordBunny/bun000.ply`.
+The optional `w_PCLFile` source can load `data/PointCloud/StanfordBunny/bun000.ply`.
 Run from the repository root so relative data paths resolve.
 
-Open `html/viewer/_SelectableOctGrid/index.html` directly in the browser, enter the backend IP
+Open `html/viewer/w_SelectableOctGrid/index.html` directly in the browser, enter the backend IP
 and port (default `8080`), and click **Start**. The local launcher navigates to
 the C++ server and automatically connects. Alternatively, visit
 `http://BACKEND_IP:8080/` and click **Start** there. **Start** opens the three geometry sockets
@@ -63,8 +63,8 @@ The launcher redirects because browsers restrict ES modules loaded from
 `file://`; the renderer and all imports run from the backend's HTTP origin.
 See the [three.js installation guide](https://threejs.org/manual/en/installation.html).
 
-CMake copies the frontend next to the executable as `html/viewer/_SelectableOctGrid/` after
-building and installs it under `bin/html/viewer/_SelectableOctGrid/`, with `html/common/`
+CMake copies the frontend next to the executable as `html/viewer/w_SelectableOctGrid/` after
+building and installs it under `bin/html/viewer/w_SelectableOctGrid/`, with `html/common/`
 alongside the viewer tree in both cases. The backend mounts shared assets at `/common/`.
 By default the viewer
 looks in the working directory and then beside the executable on Linux. Set
@@ -80,24 +80,24 @@ used in a hosted page URL. Command Connect/Disconnect affects only that socket.
 After an unexpected command disconnect, use Connect to reconnect; commands are
 never queued or replayed automatically.
 
-For the `_JSONcmd` backend, enable `WITH_IO`, `USE_WSSERVER`,
+For the `w_JSONCmd` backend, enable `WITH_IO`, `USE_WSSERVER`,
 and `WITH_PROTOCOL` in addition to your application's build options.
 `jsonCfg/WebViewer3D.json` includes the `wsCmdServer`, `jsonCmd`,
 `wsCmdServer_tx` and `wsCmdServer_rx` blocks; copy those blocks into your own
 application configuration when adding commands to another viewer.
 
-The configuration defines `_WebSocketServer` on port 7890 in text mode
-(`wsMode: 2`) and `_JSONcmd` linked through two `d_BytePacketStream` data objects.
-The server's `d_BytePacketStreamOut` connects to `_JSONcmd`'s `d_BytePacketStreamIn`;
+The configuration defines `w_WebSocketServer` on port 7890 in text mode
+(`wsMode: 2`) and `w_JSONCmd` linked through two `d_BytePacketStream` data objects.
+The server's `d_BytePacketStreamOut` connects to `w_JSONCmd`'s `d_BytePacketStreamIn`;
 replies use the reverse connection. Extend `jsonCmd.vBASE` with the names of
-modules that should receive commands. `_JSONcmd` dispatches using the JSON
+modules that should receive commands. `w_JSONCmd` dispatches using the JSON
 `module` field and calls that module's `jsonCmd(const json &, void *)` method.
 The module implements its own commands and can reply through `w_JSONBase::sendJson()`.
 The command configuration allows one command client because the existing server's
 configured byte streams target client 0; geometry streaming retains its own
 independent multi-client support.
 
-The `jsonCmd` method and `_JSONcmd` class names do not change the command
+The `jsonCmd` method and `w_JSONCmd` class names do not change the command
 envelope, `EOJ` framing, or independent geometry streaming protocol.
 
 The classic-script API is intentionally small and reusable:
@@ -126,7 +126,7 @@ All content is displayed as text, including malformed replies.
 The **Grid config** form below **Point scale** sets the root center and full
 root cell size in metres. **Grid levels config** and **Occupancy smoothing** edit
 the following parameters. `dTexpireCell`, `dTexpirePCL`, `nMaxLevel`, `nWfilMed`
-and `nWfilAvr` belong to the linked `_OctreeGridPCL`; `nMaxCells` and `nPminBuild`
+and `nWfilAvr` belong to the linked `w_OctreeGridPCL`; `nMaxCells` and `nPminBuild`
 belong to the editor:
 
 | Parameter | Meaning and accepted range |
@@ -203,7 +203,7 @@ module so persisted selections always match their root and depth.
 
 ### Transform
 
-The **Transform** panel uses the existing `_TransformRigid` commands:
+The **Transform** panel uses the existing `w_TransformRigid` commands:
 **Load** calls `getConfig`, **Apply** calls `setConfig` with the complete `vT`
 and `vAngle` arrays, and **Save** calls `saveConfig`. Translation is shown in
 metres and angles in degrees; the command sends angles in radians. Apply only
@@ -264,7 +264,7 @@ remaining boundary cells cover the volume at a coarser depth.
 **Apply** is enabled when grid sources and the independent command socket are
 connected, including when the local selection is empty. It calls `wsSendCmd()` once per grid source,
 so grids with different root headers never share an ambiguous ID list. The JSON
-command received by `_SelectableOctGridPCL::jsonCmd()` through `_JSONcmd` is:
+command received by `w_SelectableOctGridPCL::jsonCmd()` through `w_JSONCmd` is:
 
 ```json
 {
@@ -286,7 +286,7 @@ in metres, using locale-independent formatting. There are no color fields.
 `wsSendCmd()` adds the normal `EOJ` terminator. A successful send means the command
 was submitted to the socket. The backend replies with the same `cmd`, `module`,
 and `requestId`, `bSuccess: true`, and the current selection after replacing
-`_OctreeGridPCL::m_vSelectedCells`. Apply leaves the bound JSON and launch file untouched.
+`w_OctreeGridPCL::m_vSelectedCells`. Apply leaves the bound JSON and launch file untouched.
 It decodes the decimal header strings back to float32 and requires the root
 origin, size and numeric `nMaxLevel` to match the current grid; a missing, malformed or different
 header returns `bSuccess: false`, leaving the previous selection intact. Invalid
@@ -335,14 +335,14 @@ Removed command names are rejected; there are no aliases or protocol fallbacks.
 
 The picker's **Save** sends `saveConfig` once per connected grid source and waits
 for correlated acknowledgements. It saves only the running selections; local
-picks and Clear remain unapplied until **Apply**. `_SelectableOctGridPCL::saveConfig(true)`
-writes grid settings and selected IDs into the linked `_OctreeGridPCL` instance,
+picks and Clear remain unapplied until **Apply**. `w_SelectableOctGridPCL::saveConfig(true)`
+writes grid settings and selected IDs into the linked `w_OctreeGridPCL` instance,
 and drawing settings into the editor instance:
 
 ```json
 {
   "octGridPCL": {
-    "class": "_OctreeGridPCL",
+    "class": "w_OctreeGridPCL",
     "bON": true,
     "vPorigin": [0, 0, 0],
     "vRootCellSize": [2, 2, 2],
@@ -351,9 +351,9 @@ and drawing settings into the editor instance:
     "vSelectedCells": ["00000000000000000000000000000000"]
   },
   "octGrid": {
-    "class": "_SelectableOctGridPCL",
+    "class": "w_SelectableOctGridPCL",
     "bON": true,
-    "_OctreeGridPCL": "octGridPCL",
+    "w_OctreeGridPCL": "octGridPCL",
     "nMaxCells": 8333,
     "nPminBuild": 1
   }
@@ -363,7 +363,7 @@ and drawing settings into the editor instance:
 The module uses numeric coordinate arrays and the same exact hexadecimal ID byte
 order as picker commands. `saveConfig(true)` updates `vPorigin`, `vRootCellSize` and
 `vSelectedCells` directly in the bound backend object, preserving its other fields
-and unrelated modules in the original launch JSON file. `_OctreeGridPCL::loadConfig()` reads
+and unrelated modules in the original launch JSON file. `w_OctreeGridPCL::loadConfig()` reads
 those values on the next launch.
 
 Saved IDs use the [version 8 cell layout](#binary-protocol-version-8).
@@ -384,13 +384,13 @@ array starts with an empty selection. File write failures return false.
 ### Viewer sources
 
 Configure two separate source arrays. `vGeometry` entries retain independent
-`d_PCLFrame*` and/or `d_LineFrame*` data streams; `vSelectableOctGrid` entries retain `_SelectableOctGridPCL*`
+`d_PCLFrame*` and/or `d_LineFrame*` data streams; `vSelectableOctGrid` entries retain `w_SelectableOctGridPCL*`
 for cell snapshots. Both viewers use the same source parser and settings:
 
 ```json
 {
   "viewer": {
-    "class": "_WebSelectableOctGrid",
+    "class": "w_WebSelectableOctGrid",
     "thread": { "fps": 30 },
     "host": "0.0.0.0",
     "port": 8080,
@@ -405,7 +405,7 @@ for cell snapshots. Both viewers use the same source parser and settings:
       { "d_LineFrameIn": "lines", "nP": 0, "nL": 100000, "matCol": [0.3, 0.8, 1] }
     ],
     "vSelectableOctGrid": [
-      { "_SelectableOctGridPCL": "octGrid", "nC": 100000, "matCol": [1, 1, 1, 0.5] }
+      { "w_SelectableOctGridPCL": "octGrid", "nC": 100000, "matCol": [1, 1, 1, 0.5] }
     ]
   }
 }
@@ -430,14 +430,14 @@ The removed `vReferenceFrame`, viewer `vGeometryBase`, `geometry`, and
 `_TransformBase` entry aliases are rejected. Per-source caps use `nP`, `nL`,
 and `nC`, with no `nPbuf`/`nLbuf`/`nCbuf` entry aliases.
 
-An `_OctreeGridPCL` does not publish viewer snapshots; link an optional
-`_SelectableOctGridPCL` editor to it. The backend's `d_PCLFrameVectorIn` input list names
+An `w_OctreeGridPCL` does not publish viewer snapshots; link an optional
+`w_SelectableOctGridPCL` editor to it. The backend's `d_PCLFrameVectorIn` input list names
 the point-cloud DataObjects it consumes.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `host`, `port` | `0.0.0.0`, `8080` | HTTP and WebSocket bind address and shared port |
-| `webRoot` | `html/viewer/_SelectableOctGrid` | Directory of browser resources |
+| `webRoot` | `html/viewer/w_SelectableOctGrid` | Directory of browser resources |
 | `nClientMax` | `8` | Maximum clients per geometry endpoint, configurable from 1 to 64 |
 | `thread.FPS` | framework default | Maximum geometry collection/publication rate |
 | `nCbuf` | `100000` | Maximum occupied cells collected per grid source |
@@ -484,19 +484,19 @@ shared wire/solid geometry and one GPU instance per cell.
 | `src/IO/WebSocketStream.*` | Asynchronous WebSocket sessions, shared snapshots, bounded delivery, lifecycle |
 | `src/UI/Viewer/Web/WebSelectableOctGridProtocol.h` | Versioned little-endian binary encoding |
 | `src/UI/Viewer/SelectableOctGridSources.*` | Shared source configuration and separate typed geometry/grid lists |
-| `src/UI/Viewer/Web/_WebSelectableOctGrid.*` | Framework configuration, collection, filtering and snapshot publication |
+| `src/UI/Viewer/Web/w_WebSelectableOctGrid.*` | Framework configuration, collection, filtering and snapshot publication |
 | `html/common/js/viewerLauncher.js` | Local-file launcher and endpoint validation |
 | `html/common/js/geometryConnection.js` | Geometry connection, protocol greeting, automatic reconnect and stream acknowledgements |
 | `html/common/js/wsCmdBase.js` | Independent JSON command socket, sending and console status |
-| `html/viewer/_SelectableOctGrid/js/wsCmdHandler.js` | Reply buffering and page-specific JSON command handlers |
-| `html/viewer/_SelectableOctGrid/js/gridConfigControls.js` | Grid source selection, exact config values, separate Load/Apply/Save requests |
-| `html/viewer/_SelectableOctGrid/js/gridPickerControls.js` | Selection Load/Clear/Apply/Save, correlated acknowledgements and failure handling |
-| `html/viewer/_SelectableOctGrid/js/transformControls.js` | Transform form, degree/radian conversion and separate Load/Apply/Save requests |
-| `html/viewer/_SelectableOctGrid/js/protocol.js` | Frame validation and typed-array views |
-| `html/viewer/_SelectableOctGrid/js/viewer3D.js` | Three.js scene, GPU buffers, camera and rendering |
-| `html/viewer/_SelectableOctGrid/js/gridCellPicker.js` | Click picking, persistent red selections and command payloads |
-| `html/viewer/_SelectableOctGrid/js/gridSelection.js` | Exact ID encoding and volume remapping between root headers |
-| `html/viewer/_SelectableOctGrid/js/main.js` | UI, animation loop and render acknowledgements |
+| `html/viewer/w_SelectableOctGrid/js/wsCmdHandler.js` | Reply buffering and page-specific JSON command handlers |
+| `html/viewer/w_SelectableOctGrid/js/gridConfigControls.js` | Grid source selection, exact config values, separate Load/Apply/Save requests |
+| `html/viewer/w_SelectableOctGrid/js/gridPickerControls.js` | Selection Load/Clear/Apply/Save, correlated acknowledgements and failure handling |
+| `html/viewer/w_SelectableOctGrid/js/transformControls.js` | Transform form, degree/radian conversion and separate Load/Apply/Save requests |
+| `html/viewer/w_SelectableOctGrid/js/protocol.js` | Frame validation and typed-array views |
+| `html/viewer/w_SelectableOctGrid/js/viewer3D.js` | Three.js scene, GPU buffers, camera and rendering |
+| `html/viewer/w_SelectableOctGrid/js/gridCellPicker.js` | Click picking, persistent red selections and command payloads |
+| `html/viewer/w_SelectableOctGrid/js/gridSelection.js` | Exact ID encoding and volume remapping between root headers |
+| `html/viewer/w_SelectableOctGrid/js/main.js` | UI, animation loop and render acknowledgements |
 
 HTTP and WebSocket IO run on one asynchronous worker. Geometry collection runs
 on a separate owned thread, stopped and joined before its resources are released.
@@ -526,7 +526,7 @@ status is shown separately when their connection states differ.
 Each connection receives a JSON `hello` with `version: 8`, its `stream` name
 (`points`, `lines`, or `cells`), all object names and camera settings. Any type's
 hello can initialize the page; later greetings do not reset the scene or camera.
-Each object also has a `selectableGrid` boolean, true for `_SelectableOctGridPCL`
+Each object also has a `selectableGrid` boolean, true for `w_SelectableOctGridPCL`
 sources. The browser enables picking and routes grid commands only to those sources.
 The client sends `start` to subscribe. One complete snapshot of that type is then
 sent; the browser sends `next` on that same socket after uploading and rendering
@@ -556,7 +556,7 @@ For a cells-only viewer, set `nPbuf` and `nLbuf` to zero and include the grid so
 "nPbuf": 0,
 "nLbuf": 0,
 "nCbuf": 100000,
-"vSelectableOctGrid": [{ "_SelectableOctGridPCL": "octGrid", "nC": 100000 }]
+"vSelectableOctGrid": [{ "w_SelectableOctGridPCL": "octGrid", "nC": 100000 }]
 ```
 
 The point/line endpoints then send empty snapshots. The grid can still consume
@@ -649,21 +649,21 @@ removal behavior. Picker commands send 16-byte IDs as hexadecimal strings.
 
 ## Occupied cell interface
 
-`_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS*, tExpire, nMaxCells)` copies one coherent header
+`w_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS*, tExpire, nMaxCells)` copies one coherent header
 and its occupied cell records. It includes occupied ancestors, as the previous
 wireframe did, in root-first traversal order. `nMaxCells` in the editor config sets
 the publication cap (default 8333). The old `nMaxLines` setting is rejected. The viewers have independent `nCbuf` and per-object `nC` caps.
 `w_OctreeGridBase` inherits from `w_ModuleBase` and owns `vPorigin`, `vRootCellSize`
 and `nMaxLevel`, including their validation and load/save behavior. Input point
 positions must already be in the grid's local coordinate system.
-`_OctreeGridPCL` consumes
-point-cloud DataObjects through its `d_PCLFrameVectorIn` input list; `_SelectableOctGridPCL` publishes
+`w_OctreeGridPCL` consumes
+point-cloud DataObjects through its `d_PCLFrameVectorIn` input list; `w_SelectableOctGridPCL` publishes
 only cell IDs, colors, and the root header. Viewers construct the boxes.
 
 `OCTGRID_CELL<T>` directly owns its UUID, `getLevel()`, typed parent/child
 hierarchy and optional payload. Child IDs are assigned when nodes are created.
 Base-class lookup accepts and returns `OCTGRID_CELL<T>*`, including cells without
-payloads. `_OctreeGridPCL::getCell(...)` and `addCellPoint(...)` return
+payloads. `w_OctreeGridPCL::getCell(...)` and `addCellPoint(...)` return
 `OCTGRID_CELL<OCTGRID_CELL_PCL>*`; callers read point count, color and timestamp
 through `getT()`. Check that payload before testing occupancy. Clearing payloads
 preserves cell identity; expiry can prune empty descendants while retaining the root.

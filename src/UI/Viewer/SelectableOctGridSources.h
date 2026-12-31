@@ -1,9 +1,9 @@
-#ifndef OpenKAI_src_UI_Viewer_SelectableOctGridSources_H_
-#define OpenKAI_src_UI_Viewer_SelectableOctGridSources_H_
+#ifndef OPENKAI_UI_VIEWER_SELECTABLE_OCT_GRID_SOURCES_H
+#define OPENKAI_UI_VIEWER_SELECTABLE_OCT_GRID_SOURCES_H
 
 #include "../../DataObject/d_PCLFrame.h"
 #include "../../DataObject/d_LineFrame.h"
-#include "../../Universe/Grid/_SelectableOctGridPCL.h"
+#include "../../Universe/Grid/w_SelectableOctGridPCL.h"
 
 namespace kai
 {
@@ -26,7 +26,7 @@ namespace kai
 
 	struct VIEWER_GRID_SOURCE : VIEWER_SOURCE_STYLE
 	{
-		_SelectableOctGridPCL *m_pGrid = nullptr;
+		w_SelectableOctGridPCL *m_pGrid = nullptr;
 		int m_nC = 0;
 	};
 

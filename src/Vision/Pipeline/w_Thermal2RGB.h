@@ -1,0 +1,45 @@
+/*
+ * w_Thermal2RGB.h
+ *
+ *  Created on: April 23, 2019
+ *      Author: yankai
+ */
+
+#ifndef OPENKAI_VISION_PIPELINE_W_THERMAL2_RGB_H
+#define OPENKAI_VISION_PIPELINE_W_THERMAL2_RGB_H
+
+#include "../w_RGBBase.h"
+
+namespace kai
+{
+
+	class w_Thermal2RGB : public w_RGBBase
+	{
+	public:
+		w_Thermal2RGB();
+		virtual ~w_Thermal2RGB();
+
+		virtual bool loadConfig(void) override;
+		bool saveConfig(bool bExport) override;
+		virtual bool link(InstanceMgr *pM) override;
+		virtual bool start(void);
+		virtual void jsonCmd(const json &j, void *pJSONbase);
+
+	private:
+		void filter(void);
+		virtual void update(void);
+		static void *getUpdate(void *This)
+		{
+			((w_Thermal2RGB *)This)->update();
+			return NULL;
+		}
+
+	protected:
+		d_RGBFrame *m_pRGBin = nullptr;
+
+		Vector2f m_vTrange = Vector2f::Zero();	// temperature range to show
+
+	};
+
+}
+#endif

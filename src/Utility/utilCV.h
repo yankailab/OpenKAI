@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Utility_utilCV_H_
-#define OpenKAI_src_Utility_utilCV_H_
+#ifndef OPENKAI_UTILITY_UTIL_CV_H
+#define OPENKAI_UTILITY_UTIL_CV_H
 
 #include "../Base/cv.h"
 #include "../Base/platform.h"

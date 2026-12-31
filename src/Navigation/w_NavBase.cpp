@@ -33,9 +33,9 @@ namespace kai
 		IF_F(!w_ModuleBase::link(pM));
 
 		string tfName;
-		jKv(*m_pJ, "_TransformRigid", tfName);
-		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
-		IF_Le_F(!tfName.empty() && !m_pTf, "_TransformRigid not found: " + tfName);
+		jKv(*m_pJ, "w_TransformRigid", tfName);
+		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
+		IF_Le_F(!tfName.empty() && !m_pTf, "w_TransformRigid not found: " + tfName);
 
 		return true;
 	}
@@ -74,7 +74,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		_Console *pC = (_Console *)pConsole;
+		w_Console *pC = (w_Console *)pConsole;
 		pC->addMsg("confidence=" + f2str(confidence()));
 	}
 

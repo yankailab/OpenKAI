@@ -11,7 +11,7 @@
 #include "../../DataObject/d_RGBDFrame.h"
 #include "../../DataObject/d_PCLFrame.h"
 #include "../../DataObject/d_IMUStream.h"
-#include "../../Universe/_TransformRigid.h"
+#include "../../Universe/w_TransformRigid.h"
 
 #include "../w_RGBBase.h"
 
@@ -37,7 +37,7 @@ namespace kai
 	protected:
 		void transformPCL(vector<GEOMETRY_POINT> &points);
 
-		_TransformRigid *m_pTf = nullptr;
+		w_TransformRigid *m_pTf = nullptr;
 
 		// Output frames own their pixels; depth channels are calibrated CV_32FC1.
 		d_RGBDFrame *m_pRGBDout = nullptr;

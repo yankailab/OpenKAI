@@ -90,7 +90,7 @@ def run(binary, mode, enabled=True, shutdown=signal.SIGINT):
     master, slave = os.openpty()
     with os.fdopen(master, "r+b", buffering=0) as tty, os.fdopen(slave, "rb"):
         port = os.ttyname(slave)
-        assert port.startswith("/dev/pts/") and config["serial"]["class"] == "_SerialPort"
+        assert port.startswith("/dev/pts/") and config["serial"]["class"] == "w_SerialPort"
         config["serial"]["port"] = port
         with tempfile.TemporaryDirectory(prefix="ddsm-standalone-") as temp:
             launch = Path(temp) / "launch.json"

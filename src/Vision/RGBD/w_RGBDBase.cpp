@@ -77,9 +77,9 @@ namespace kai
 
 		string n;
 
-		jKv(j, "_TransformRigid", n);
-		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
-		IF_Le_F(!n.empty() && !m_pTf, "_TransformRigid not found: " + n);
+		jKv(j, "w_TransformRigid", n);
+		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
+		IF_Le_F(!n.empty() && !m_pTf, "w_TransformRigid not found: " + n);
 
 		n = "";
 		jKv(j, "d_RGBDFrameOut", n);

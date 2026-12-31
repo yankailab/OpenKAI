@@ -334,8 +334,8 @@ namespace kai
 		m_pParent = (w_ActuatorBase *)(pM->findModule(n));
 
 		n = "";
-		jKv(*m_pJ, "_TransformRigid", n);
-		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
+		jKv(*m_pJ, "w_TransformRigid", n);
+		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(n)));
 
 		return true;
 	}
@@ -455,7 +455,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		_Console *pC = (_Console *)pConsole;
+		w_Console *pC = (w_Console *)pConsole;
 		const int nD = 5;
 
 		pC->addMsg("ID: " + i2str(m_ID), 1);

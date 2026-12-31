@@ -31,7 +31,7 @@ GeometryBase needs only shared stylesheets.
   map resolves Three.js and OrbitControls to its local `vendor/` assets.
 - `img/OK.png`: the shared OpenKAI logo.
 
-Viewer commands use the `_JSONcmd` module, which dispatches requests to each
+Viewer commands use the `w_JSONCmd` module, which dispatches requests to each
 target module's `jsonCmd(const json &, void *)` handler. The command WebSocket
 continues to use JSON objects followed by `EOJ`; the separate viewer streaming
 protocols are unchanged.
@@ -49,13 +49,13 @@ For a standalone static server, serve the complete `html` tree, for example:
 python3 -m http.server 8000 --directory html
 ```
 
-Then open `/viewer/_GeometryBase/`, `/AProver/aprover.html`, or
+Then open `/viewer/w_GeometryBase/`, `/AProver/aprover.html`, or
 `/console/editor/` as appropriate. Directly opening a viewer's `index.html`
 still launches its backend connection, and the editor still works offline.
 
 [AProver](../AProver/aprover.html) is the companion UI for
-[`samples/AProver_LiDAR`](../../samples/AProver_LiDAR/). Serve the `html` tree
+[`samples/APRoverLiDAR`](../../samples/APRoverLiDAR/). Serve the `html` tree
 on the sample's host and open `http://<sample-host>:8000/AProver/aprover.html`.
 It connects to that host's WebSocket port `7890`, using the `apRover` controller
 and `geoFence` modules configured in
-[`AProver_LiDAR.json`](../../samples/AProver_LiDAR/AProver_LiDAR.json).
+[`APRoverLiDAR.json`](../../samples/APRoverLiDAR/APRoverLiDAR.json).

@@ -13,7 +13,7 @@ def main():
     repo = pathlib.Path(__file__).resolve().parents[1]
     build = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo / "build"
     entry = next(item for item in json.loads((build / "compile_commands.json").read_text())
-                 if item["file"].endswith("/src/Universe/_TransformRigid.cpp"))
+                 if item["file"].endswith("/src/Universe/w_TransformRigid.cpp"))
     sources = ["test/Universe/TransformRigid.cpp"]
     flags = shlex.split(entry["command"])
     if "-DWITH_VISION" in flags and "-DUSE_OPENCV" in flags:

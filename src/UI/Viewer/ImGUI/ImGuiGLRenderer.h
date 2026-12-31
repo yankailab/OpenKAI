@@ -8,7 +8,7 @@
 #ifndef OPENKAI_UI_VIEWER_IM_GUI_IM_GUI_GL_RENDERER_H
 #define OPENKAI_UI_VIEWER_IM_GUI_IM_GUI_GL_RENDERER_H
 
-#include "_ImGUIselectableOctGrid.h"
+#include "w_ImGuiSelectableOctGrid.h"
 
 namespace kai
 {

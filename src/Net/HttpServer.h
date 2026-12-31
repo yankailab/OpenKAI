@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Net_HttpServer_H_
-#define OpenKAI_src_Net_HttpServer_H_
+#ifndef OPENKAI_NET_HTTP_SERVER_H
+#define OPENKAI_NET_HTTP_SERVER_H
 
 // Framework consumers include ncurses, whose timeout() macro collides with Asio.
 #pragma push_macro("timeout")

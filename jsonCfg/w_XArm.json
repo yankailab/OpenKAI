@@ -1,0 +1,36 @@
+{
+	"APP": {
+		"class": "InstanceMgr",
+		"appName": "OpenKAI",
+		"bLog": true,
+		"bStdErr": false,
+		"/bWindow": 0,
+		"/bDraw": 1,
+		"/waitKey": 30
+	},
+	"OpenKAI": {
+		"class": "w_Console",
+		"bON": true,
+		"vBASE": [
+			"xArm"
+		]
+	},
+	"OKview": {
+		"class": "Window",
+		"bON": false,
+		"bFullScreen": 0
+	},
+	"xArm": {
+		"class": "w_XArm",
+		"bON": true,
+		"bLog": true,
+		"ip": "192.168.1.222",
+		"mode": 3,
+		"thread": {
+			"fps": 30
+		},
+		"/Window": "OKview",
+		"/w_Console": "OpenKAI"
+	},
+	"/migration": "Format-only modules without a current implementation: Window. Their original class names and settings are preserved."
+}

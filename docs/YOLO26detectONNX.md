@@ -1,6 +1,6 @@
 # YOLO26detectONNX Setup
 
-`_YOLO26detectONNX` runs Ultralytics YOLO26 detection ONNX models with ONNX Runtime for inference and OpenCV for image preprocessing and NMS fallback. It supports the default YOLO26 end-to-end output `(N, 300, 6)` and the traditional one-to-many export output `(N, nc + 4, predictions)`.
+`w_YOLO26DetectONNX` runs Ultralytics YOLO26 detection ONNX models with ONNX Runtime for inference and OpenCV for image preprocessing and NMS fallback. It supports the default YOLO26 end-to-end output `(N, 300, 6)` and the traditional one-to-many export output `(N, nc + 4, predictions)`.
 
 ## Dependencies
 
@@ -69,13 +69,13 @@ PY
 
 Ubuntu 24.04 and newer protect the system Python environment. If `pip install` shows `externally-managed-environment`, use the virtual environment commands above instead of `--break-system-packages`.
 
-The default YOLO26 export uses end-to-end detection, so `_YOLO26detectONNX` filters detections by `confidence` and does not run external NMS. If you export with `end2end=False`, `_YOLO26detectONNX` will parse the traditional output and apply OpenCV NMS using `score` and `nms`.
+The default YOLO26 export uses end-to-end detection, so `w_YOLO26DetectONNX` filters detections by `confidence` and does not run external NMS. If you export with `end2end=False`, `w_YOLO26DetectONNX` will parse the traditional output and apply OpenCV NMS using `score` and `nms`.
 
 ## Config Example
 
 Declare `camRGB` as `{ "type": "dataObject", "class": "d_RGBFrame" }` and set the
 camera's `d_RGBFrameOut` output to `camRGB`. Declare a `d_BBoxStream` DataObject for
-`d_BBoxStreamOut`; consumers such as `_APmav_follow` read it through `d_BBoxStreamIn`.
+`d_BBoxStreamOut`; consumers such as `w_APMavFollow` read it through `d_BBoxStreamIn`.
 The detector keeps a local image copy while inference runs and appends detected
 objects to the stream's bounded history. Empty results preserve existing history;
 consumers filter each object's timestamp to discard stale targets. Boxes use
@@ -88,7 +88,7 @@ see [DataObject interfaces](DataStreamGeometry.md#bounding-box-and-target-stream
   "camRGB": { "type": "dataObject", "class": "d_RGBFrame" },
   "detections": { "type": "dataObject", "class": "d_BBoxStream" },
   "YOLO26detectONNX": {
-    "class": "_YOLO26detectONNX",
+    "class": "w_YOLO26DetectONNX",
     "bON": true,
     "thread": { "fps": 30 },
     "bLog": true,

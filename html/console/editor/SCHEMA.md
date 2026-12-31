@@ -35,9 +35,9 @@ The catalog scans repository C++ headers and sources, excluding `src/Dependencie
 
 ```json
 {
-  "name": "_Crop",
+  "name": "w_Crop",
   "category": "Vision/Pipeline",
-  "source": "src/Vision/Pipeline/_Crop.h:16",
+  "source": "src/Vision/Pipeline/w_Crop.h:16",
   "baseClasses": ["w_RGBBase"],
   "creatable": true,
   "instanceKind": "module",
@@ -105,15 +105,15 @@ Absence of a default does not mean a field is required. Avoid filling every unkn
   "targetKind": "dataObject",
   "multiple": false,
   "required": true,
-  "declaredIn": "_Crop",
-  "source": "src/Vision/Pipeline/_Crop.cpp:58",
+  "declaredIn": "w_Crop",
+  "source": "src/Vision/Pipeline/w_Crop.cpp:58",
   "containers": []
 }
 ```
 
 A dependency means the owning instance looks up a module or DataObject by name. It is stored as the ordinary instance-name string in the exported config. The graph draws an arrow from the provider to the dependent instance that retains its pointer (provider port to dependency socket). Compatible providers include `targetClass` and derived classes according to the catalog's inheritance tree. `targetKind` records which runtime lookup is used: `module` for `findModule`, `dataObject` for `findDataObject`. Providers must also select the correct factory through their `type` setting (omitted means `module`). A generic `Base` module dependency cannot use a DataObject, even though both share that C++ base. Older catalogs without kind metadata retain class-only compatibility.
 
-`multiple: true` means the value at `path` is an array of instance-name strings, such as `_Console.vBASE`. A path containing a wildcard represents repeated fields; `multiple` still describes **each terminal value**, not the container:
+`multiple: true` means the value at `path` is an array of instance-name strings, such as `w_Console.vBASE`. A path containing a wildcard represents repeated fields; `multiple` still describes **each terminal value**, not the container:
 
 ```json
 {
@@ -124,7 +124,7 @@ A dependency means the owning instance looks up a module or DataObject by name. 
 }
 ```
 
-The resulting launch value is `"vGeometry": [{"d_PCLFrameIn": "cloud"}]`. `_ApDrive.motors` uses an object map instead, for example `"motors": {"left": {"w_ActuatorBase": "motor"}}`.
+The resulting launch value is `"vGeometry": [{"d_PCLFrameIn": "cloud"}]`. `w_ApDrive.motors` uses an object map instead, for example `"motors": {"left": {"w_ActuatorBase": "motor"}}`.
 
 `required: true` is emitted only for a clear, immediate unconditional scalar-link failure check. A guard that fails only when a supplied name cannot be resolved does not make an omitted connection required. Its absence does not guarantee an optional link; conditional validation and hardware state remain in C++. Thread scheduling references describe the source as written; the editor cannot make an embedded `w_Thread` factory-creatable.
 
@@ -147,14 +147,14 @@ A project-specific override file can also be applied without changing the scanne
 ```json
 {
   "classes": {
-    "_Camera": {
+    "w_Camera": {
       "parameters": [
         {
           "path": ["deviceID"],
           "type": "integer",
           "default": 0,
           "description": "Local camera index",
-          "source": "src/Vision/_Camera.cpp:28"
+          "source": "src/Vision/w_Camera.cpp:28"
         }
       ]
     }

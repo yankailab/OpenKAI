@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src__DataObject__Mavlink__MavDistanceSensor__H_
-#define OpenKAI_src__DataObject__Mavlink__MavDistanceSensor__H_
+#ifndef OPENKAI_DATA_OBJECT_MAVLINK_MAV_DISTANCE_SENSOR_H
+#define OPENKAI_DATA_OBJECT_MAVLINK_MAV_DISTANCE_SENSOR_H
 
 #include "MavMsgBase.h"
 

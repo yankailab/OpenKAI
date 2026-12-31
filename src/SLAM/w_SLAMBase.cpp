@@ -402,6 +402,6 @@ namespace kai
 	{
 		NULL_(pConsole);
 		w_NavBase::console(pConsole);
-		static_cast<_Console *>(pConsole)->addMsg(bTracking() ? "SLAM session active" : "SLAM session stopped");
+		static_cast<w_Console *>(pConsole)->addMsg(bTracking() ? "SLAM session active" : "SLAM session stopped");
 	}
 }

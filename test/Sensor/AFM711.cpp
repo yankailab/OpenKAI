@@ -134,10 +134,10 @@ namespace
         // No extra region write follows the two unacknowledgeable disables.
         const auto frames=h.sent(); assert(std::count_if(frames.begin(),frames.end(),[](const auto &f){return f.m_ID==0x403;})==3);
     }
-    struct Reply : w_JSONBase { json last; bool sendJson(const json &j) override {last=j;return true;} };
+    struct w_Reply : w_JSONBase { json last; bool sendJson(const json &j) override {last=j;return true;} };
     void commandsAndLifecycle()
     {
-        Harness h; h.state(); Reply reply;
+        Harness h; h.state(); w_Reply reply;
         for(const string cmd:{"getRadar","getConfig"})
         { h.driver.jsonCmd({{"cmd",cmd},{"protocol",1}},&reply); assert(reply.last["ok"]==true && h.sent().empty()); }
         h.driver.jsonCmd({{"cmd","saveSensor"},{"protocol",0},{"requestId","old"},{"config",{{"sensorId",1}}}},&reply);

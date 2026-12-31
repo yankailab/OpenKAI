@@ -119,7 +119,7 @@ namespace kai
 		void sendSetMsgInterval(void);
 		bool setMsgInterval(int id, int64_t tInt);
 
-		// _Mavlink instance call this to get encoded message queue and send to IO
+		// w_Mavlink instance call this to get encoded message queue and send to IO
 		uint64_t getEncodedMsgs(vector<mavlink_message_t> &vMsg, uint64_t tStampFrom = 0);
 
 		template <typename T>

@@ -2,7 +2,7 @@
 
 #include "../../src/Protocol/w_JSONBase.h"
 #ifdef USE_MAVLINK
-#include "../../src/Protocol/_Mavlink.h"
+#include "../../src/Protocol/w_Mavlink.h"
 #endif
 #include <atomic>
 #include <cassert>
@@ -18,10 +18,10 @@ namespace kai
 {
 	void runBytePacketTransportTests();
 	template <class T>
-	class _PacketTest : public T
+	class w_PacketTest : public T
 	{
 	public:
-		_PacketTest(d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout = nullptr)
+		w_PacketTest(d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout = nullptr)
 		{
 			this->m_pBpStreamin = pStreamin;
 			this->m_pBpStreamout = pStreamout;
@@ -60,8 +60,8 @@ namespace kai
 	{
 		d_BytePacketStream input;
 		d_BytePacketStream output;
-		_PacketTest<w_JSONBase> reader(&input, &output);
-		_PacketTest<w_JSONBase> observer(&input);
+		w_PacketTest<w_JSONBase> reader(&input, &output);
+		w_PacketTest<w_JSONBase> observer(&input);
 		string text;
 		addText(input, "{\"n\":1}E");
 		assert(!reader.readJson(&text));
@@ -106,7 +106,7 @@ namespace kai
 	void testBinaryPackets(void)
 	{
 		d_BytePacketStream input;
-		_PacketTest<w_ProtocolBase> reader(&input);
+		w_PacketTest<w_ProtocolBase> reader(&input);
 		PROTOCOL_CMD cmd;
 		cmd.clear();
 		input.add({{{PB_BEGIN, 7, 2}, getTns()}});
@@ -135,7 +135,7 @@ namespace kai
 	void testMavlinkPackets(void)
 	{
 		d_BytePacketStream input;
-		_PacketTest<_Mavlink> receiver(&input);
+		w_PacketTest<w_Mavlink> receiver(&input);
 		mavlink_message_t sent;
 		mavlink_msg_heartbeat_pack(1, 2, &sent, MAV_TYPE_QUADROTOR,
 			MAV_AUTOPILOT_ARDUPILOTMEGA, 0, 1234, MAV_STATE_ACTIVE);
@@ -156,10 +156,10 @@ namespace kai
 		assert(!receiver.readMavlink(&received));
 	}
 
-	class MavlinkWorkerHarness : public _Mavlink
+	class w_MavlinkWorkerHarness : public w_Mavlink
 	{
 	public:
-		~MavlinkWorkerHarness()
+		~w_MavlinkWorkerHarness()
 		{
 			joinWorkers();
 		}
@@ -192,7 +192,7 @@ namespace kai
 			{"bytesIn", {{"class", "d_BytePacketStream"}}},
 			{"bytesOut", {{"class", "d_BytePacketStream"}}},
 			{"mavlink", {{"class", "d_MavlinkStream"}}},
-			{"codec", {{"class", "_Mavlink"},
+			{"codec", {{"class", "w_Mavlink"},
 				{"d_BytePacketStreamIn", "bytesIn"}, {"d_BytePacketStreamOut", "bytesOut"},
 				{"d_MavlinkStreamOut", "mavlink"},
 				{"thread", {{"fps", 500}}}, {"threadR", {{"fps", 500}}},
@@ -208,7 +208,7 @@ namespace kai
 		auto *stream = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
 		std::atomic<int> heartbeats{0};
 		stream->get<MavHeartbeat>()->addCbRecv(countDecodedHeartbeat, &heartbeats);
-		MavlinkWorkerHarness codec;
+		w_MavlinkWorkerHarness codec;
 		codec.setName("codec");
 		codec.setConfig(&cfg, &config["codec"]);
 		assert(codec.loadConfig());

@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Instance_InstanceMgr_H_
-#define OpenKAI_src_Instance_InstanceMgr_H_
+#ifndef OPENKAI_INSTANCE_INSTANCE_MGR_H
+#define OPENKAI_INSTANCE_INSTANCE_MGR_H
 
 #include "../DataObject/d_DataObjBase.h"
 #include "JsonCfg.h"

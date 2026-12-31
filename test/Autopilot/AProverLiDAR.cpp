@@ -1,10 +1,10 @@
-#include "../../samples/AProver_LiDAR/_AProver_LiDAR.h"
-#include "../../src/Universe/Grid/_SelectableOctGridPCL.h"
+#include "../../samples/APRoverLiDAR/w_APRoverLiDAR.h"
+#include "../../src/Universe/Grid/w_SelectableOctGridPCL.h"
 #include <cassert>
 #include <cmath>
 #include <iostream>
 #if defined(USE_SCEPTER_SDK) && defined(USE_WSSERVER) && defined(WITH_NET)
-#include "../../src/Vision/RGBD/_Scepter.h"
+#include "../../src/Vision/RGBD/w_Scepter.h"
 #endif
 
 namespace
@@ -12,7 +12,7 @@ namespace
 
 using namespace kai;
 
-class GridHarness : public _OctreeGridPCL
+class w_GridHarness : public w_OctreeGridPCL
 {
 public:
     void add(unsigned count, uint64_t stamp = getTns())
@@ -38,7 +38,7 @@ public:
     }
 };
 
-class AutopilotHarness : public _APmav_rover
+class w_AutopilotHarness : public w_APMavRover
 {
 public:
     void attach(d_MavlinkStream &stream)
@@ -53,14 +53,14 @@ public:
     AP_ARM requestedArm() const { return m_arm; }
 };
 
-class RoverHarness : public _AProver_LiDAR
+class w_RoverHarness : public w_APRoverLiDAR
 {
 public:
-    using _AProver_LiDAR::updateCtrl;
-    using _AProver_LiDAR::updateDrive;
-    using _AProver_LiDAR::onPause;
+    using w_APRoverLiDAR::updateCtrl;
+    using w_APRoverLiDAR::updateDrive;
+    using w_APRoverLiDAR::onPause;
 
-    void attach(AutopilotHarness &autopilot, GridHarness &grid, _GeoFence &fence)
+    void attach(w_AutopilotHarness &autopilot, w_GridHarness &grid, w_GeoFence &fence)
     {
         m_pAP = &autopilot;
         m_pOctGrid = &grid;
@@ -79,21 +79,21 @@ struct Fixture
 {
     JsonCfg cfg;
     d_MavlinkStream stream;
-    AutopilotHarness autopilot;
-    GridHarness grid;
-    _GeoFence fence;
-    RoverHarness rover;
+    w_AutopilotHarness autopilot;
+    w_GridHarness grid;
+    w_GeoFence fence;
+    w_RoverHarness rover;
 
     explicit Fixture(double turn = 60, bool emergencyActiveLow = false, bool bumperActiveLow = false)
     {
         cfg.setJson({
             {"stream", {{"class", "d_MavlinkStream"}}},
-            {"autopilot", {{"class", "_APmav_rover"}}},
-            {"grid", {{"class", "_OctreeGridPCL"}, {"nMaxLevel", 1}, {"dTexpireCell", NSEC_SEC},
+            {"autopilot", {{"class", "w_APMavRover"}}},
+            {"grid", {{"class", "w_OctreeGridPCL"}, {"nMaxLevel", 1}, {"dTexpireCell", NSEC_SEC},
                 {"vSelectedCells", {"00000000000000000000000000000000"}}}},
-            {"fence", {{"class", "_GeoFence"}, {"type", GeoFencePolygon}, {"estD", 2},
+            {"fence", {{"class", "w_GeoFence"}, {"type", GeoFencePolygon}, {"estD", 2},
                 {"vPolygon", {{-0.001, -0.001}, {-0.001, 0.001}, {0.001, 0.001}, {0.001, -0.001}}}}},
-            {"rover", {{"class", "_AProver_LiDAR"}, {"bumperTurnDeg", turn}, {"hdgToleranceDeg", 5}, {"tOutBtn", NSEC_SEC},
+            {"rover", {{"class", "w_APRoverLiDAR"}, {"bumperTurnDeg", turn}, {"hdgToleranceDeg", 5}, {"tOutBtn", NSEC_SEC},
                 {"speedGo", 0.3}, {"steerTurn", 0.4}, {"octGridOccu", 2},
                 {"bEmergencyActiveLow", emergencyActiveLow}, {"bBumperActiveLow", bumperActiveLow}}},
         });
@@ -505,7 +505,7 @@ void testSampleConfigPersistence(const string &path)
 {
 #if defined(USE_SCEPTER_SDK) && defined(USE_WSSERVER) && defined(WITH_NET)
     JsonCfg source;
-    assert(source.readFromFile("samples/AProver_LiDAR/AProver_LiDAR.json"));
+    assert(source.readFromFile("samples/APRoverLiDAR/APRoverLiDAR.json"));
     // Console initialization alone enters curses; all application modules remain enabled.
     (*source.getJson())["console"]["bON"] = false;
     assert(source.saveToFile(path));
@@ -513,7 +513,7 @@ void testSampleConfigPersistence(const string &path)
     {
         assert(instances.loadJsonFiles(path));
         assert(instances.createAll());
-        assert(instances.addExternalModule(new _AProver_LiDAR(), "apRover"));
+        assert(instances.addExternalModule(new w_APRoverLiDAR(), "apRover"));
         assert(instances.initAll());
         assert(instances.linkAll());
         for (const char *name : {"apRover", "scepter", "octGridPCL", "octGrid", "geoFence", "viewer", "scepterViewer", "jsonCmd"})
@@ -525,9 +525,9 @@ void testSampleConfigPersistence(const string &path)
     {
         InstanceMgr instances;
         load(instances);
-        auto *grid = static_cast<_SelectableOctGridPCL *>(instances.findModule("octGrid"));
-        auto *backend = static_cast<_OctreeGridPCL *>(instances.findModule("octGridPCL"));
-        auto *scepter = static_cast<_Scepter *>(instances.findModule("scepter"));
+        auto *grid = static_cast<w_SelectableOctGridPCL *>(instances.findModule("octGrid"));
+        auto *backend = static_cast<w_OctreeGridPCL *>(instances.findModule("octGridPCL"));
+        auto *scepter = static_cast<w_Scepter *>(instances.findModule("scepter"));
         const json before = *instances.findJsonCfg("apRover")->getJson();
         json selection = {{"cmd", "setCellSelection"}, {"cellIDs", {rootID}},
                           {"nMaxLevel", before["octGridPCL"]["nMaxLevel"]}};
@@ -562,8 +562,8 @@ void testSampleConfigPersistence(const string &path)
     {
         InstanceMgr reloaded;
         load(reloaded);
-        auto *backend = static_cast<_OctreeGridPCL *>(reloaded.findModule("octGridPCL"));
-        auto *scepter = static_cast<_Scepter *>(reloaded.findModule("scepter"));
+        auto *backend = static_cast<w_OctreeGridPCL *>(reloaded.findModule("octGridPCL"));
+        auto *scepter = static_cast<w_Scepter *>(reloaded.findModule("scepter"));
         assert(backend->getSelectedCells().size() == 1);
         assert(scepter->getCamCtrl().m_confidenceFilter.threshold == 17);
     }

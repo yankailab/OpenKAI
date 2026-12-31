@@ -1,0 +1,65 @@
+#ifndef OPENKAI_AUTOPILOT_FC_ARDU_PILOT_W_AP_MAV_LAND_H
+#define OPENKAI_AUTOPILOT_FC_ARDU_PILOT_W_AP_MAV_LAND_H
+
+#include "w_APMavFollow.h"
+#include "../../../Utility/utilEvent.h"
+#include "../../../DataObject/d_PCLFrame.h"
+
+namespace kai
+{
+	struct AP_LAND_TAG
+	{
+		string m_configKey;
+		int m_id = -1;
+		int m_priority = 0;
+		Vector2f m_vSize = {0, FLT_MAX}; // effective size range
+		Vector2f m_vKdist = Vector2f::Zero(); // translate size into distance
+
+		float getDist(float s)
+		{
+			float c = std::clamp(s, m_vSize.x(), m_vSize.y());
+			return ((m_vSize.y() - c) / m_vSize.norm()) * m_vKdist.norm() + m_vKdist.x();
+		}
+	};
+
+	class w_APMavLand : public w_APMavFollow
+	{
+	public:
+		w_APMavLand();
+		~w_APMavLand();
+
+		virtual bool loadConfig(void) override;
+		bool saveConfig(bool bExport) override;
+		virtual bool link(InstanceMgr *pM) override;
+		virtual bool start(void);
+		virtual bool check(void);
+		virtual void update(void);
+
+		bool bComplete(void);
+
+	protected:
+		virtual void onPause(void);
+
+		virtual void updatePID(void);
+		virtual AP_LAND_TAG* getTag(int id);
+		virtual bool findTag(void);
+		virtual void updateMove(void);
+		static void *getUpdate(void *This)
+		{
+			((w_APMavLand *)This)->update();
+			return NULL;
+		}
+
+	protected:
+		d_PCLFrame *m_pPCLin = nullptr;
+		Vector2f m_vDSrange = Vector2f::Zero();
+
+		vector<AP_LAND_TAG> m_vTags;
+		AP_LAND_TAG* m_pTag = nullptr;
+		Vector2f m_vFov = Vector2f::Zero(); // cam FOV horiz/vert
+
+		Vector4f m_vComplete = Vector4f::Zero(); // complete condition for vPtarget
+		float m_zrK = 1.0;
+	};
+}
+#endif

@@ -2,11 +2,11 @@
 
 // Keep single-pass checks alongside tests that start both transport workers.
 #define private public
-#include "../../src/IO/_TCPclient.h"
-#include "../../src/IO/_UDP.h"
-#include "../../src/IO/_SerialPort.h"
+#include "../../src/IO/w_TCPClient.h"
+#include "../../src/IO/w_UDP.h"
+#include "../../src/IO/w_SerialPort.h"
 #undef private
-#include "../../src/IO/_TCPserver.h"
+#include "../../src/IO/w_TCPServer.h"
 
 #include <atomic>
 #include <cassert>
@@ -16,7 +16,7 @@ namespace
 {
 	using namespace kai;
 
-	class FailingThread : public w_Thread
+	class w_FailingThread : public w_Thread
 	{
 	public:
 		bool startThread(void *(*pStart)(void *), void *pArg) override
@@ -27,7 +27,7 @@ namespace
 		}
 	};
 
-	class LifecycleHarness : public w_IOBase
+	class w_LifecycleHarness : public w_IOBase
 	{
 	public:
 		using w_IOBase::getThread;
@@ -36,16 +36,16 @@ namespace
 		{
 			w_Thread *&pThread = bRead ? m_pTr : m_pT;
 			delete pThread;
-			pThread = new FailingThread();
+			pThread = new w_FailingThread();
 			pThread->setName(bRead ? "threadR" : "thread");
 		}
 	};
 
 	template <class Transport>
-	class DuplexTransportHarness : public Transport
+	class w_DuplexTransportHarness : public Transport
 	{
 	public:
-		~DuplexTransportHarness()
+		~w_DuplexTransportHarness()
 		{
 			this->stop();
 		}
@@ -118,7 +118,7 @@ namespace
 		std::atomic<size_t> m_nWrites{0};
 	};
 
-	class TCPTransportHarness : public DuplexTransportHarness<_TCPclient>
+	class w_TCPTransportHarness : public w_DuplexTransportHarness<w_TCPClient>
 	{
 	public:
 		void configurePeer(uint16_t port)
@@ -141,7 +141,7 @@ namespace
 		}
 	};
 
-	class UDPTransportHarness : public DuplexTransportHarness<_UDP>
+	class w_UDPTransportHarness : public w_DuplexTransportHarness<w_UDP>
 	{
 	public:
 		void configurePort(uint16_t port) { m_portLocal = port; }
@@ -160,7 +160,7 @@ namespace
 		}
 	};
 
-	class SerialTransportHarness : public DuplexTransportHarness<_SerialPort>
+	class w_SerialTransportHarness : public w_DuplexTransportHarness<w_SerialPort>
 	{
 	public:
 		void attach(const string &port, d_BytePacketStream *pStreamin, d_BytePacketStream *pStreamout)
@@ -176,7 +176,7 @@ namespace
 		}
 	};
 
-	class TCPServerHarness : public _TCPserver
+	class w_TCPServerHarness : public w_TCPServer
 	{
 	public:
 		void port(uint16_t value) { m_listenPort = value; }
@@ -374,7 +374,7 @@ namespace
 		JsonCfg cfg;
 		cfg.setJson({{"class", "w_IOBase"}, {"name", "legacy-thread-test"},
 					 {"thread", {{"fps", 77}}}});
-		LifecycleHarness transport;
+		w_LifecycleHarness transport;
 		transport.setConfig(&cfg, cfg.getJson());
 		assert(transport.loadConfig());
 		assert(transport.getThread("thread")->getTargetFPS() == 77);
@@ -405,8 +405,8 @@ namespace
 			JsonCfg cfg;
 			d_BytePacketStream in;
 			d_BytePacketStream out;
-			TCPTransportHarness transport;
-			configureWorkers(transport, cfg, "_TCPclient");
+			w_TCPTransportHarness transport;
+			configureWorkers(transport, cfg, "w_TCPClient");
 			transport.attach(sockets[0], mode == 2 ? nullptr : &in, mode == 1 ? nullptr : &out);
 			if (mode == 0)
 			{
@@ -432,8 +432,8 @@ namespace
 			JsonCfg cfg;
 			d_BytePacketStream in;
 			d_BytePacketStream out;
-			UDPTransportHarness transport;
-			configureWorkers(transport, cfg, "_UDP");
+			w_UDPTransportHarness transport;
+			configureWorkers(transport, cfg, "w_UDP");
 			transport.attach(fd, mode == 2 ? nullptr : &in, mode == 1 ? nullptr : &out);
 			transport.setPeer(peer);
 			if (mode == 0)
@@ -479,8 +479,8 @@ namespace
 		int occupied = boundDatagram(local);
 		JsonCfg cfg;
 		d_BytePacketStream out;
-		UDPTransportHarness transport;
-		configureWorkers(transport, cfg, "_UDP");
+		w_UDPTransportHarness transport;
+		configureWorkers(transport, cfg, "w_UDP");
 		transport.attach(-1, nullptr, &out);
 		transport.setIOstatus(io_closed);
 		transport.configurePort(ntohs(local.sin_port));
@@ -512,8 +512,8 @@ namespace
 
 		JsonCfg cfg;
 		d_BytePacketStream out;
-		TCPTransportHarness transport;
-		configureWorkers(transport, cfg, "_TCPclient");
+		w_TCPTransportHarness transport;
+		configureWorkers(transport, cfg, "w_TCPClient");
 		transport.attach(-1, nullptr, &out);
 		transport.setIOstatus(io_closed);
 		transport.configurePeer(ntohs(address.sin_port));
@@ -543,7 +543,7 @@ namespace
 		assert(::getsockname(occupied, reinterpret_cast<sockaddr *>(&address), &size) == 0);
 		int unrelated = -1;
 		{
-			TCPServerHarness server;
+			w_TCPServerHarness server;
 			server.port(ntohs(address.sin_port));
 			for (int i = 0; i < 3; ++i)
 			{
@@ -558,7 +558,7 @@ namespace
 		::close(unrelated);
 		::close(occupied);
 
-		TCPServerHarness recovered;
+		w_TCPServerHarness recovered;
 		recovered.port(ntohs(address.sin_port));
 		assert(recovered.setup());
 		const int fd = recovered.descriptor();
@@ -582,8 +582,8 @@ namespace
 			JsonCfg cfg;
 			d_BytePacketStream in;
 			d_BytePacketStream out;
-			SerialTransportHarness transport;
-			configureWorkers(transport, cfg, "_SerialPort");
+			w_SerialTransportHarness transport;
+			configureWorkers(transport, cfg, "w_SerialPort");
 			transport.attach(pSlave, mode == 2 ? nullptr : &in, mode == 1 ? nullptr : &out);
 			assert(transport.open());
 			if (mode == 0)
@@ -606,7 +606,7 @@ namespace
 		assert(::setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &nSendBuf, sizeof(nSendBuf)) == 0);
 		d_BytePacketStream in;
 		d_BytePacketStream out;
-		TCPTransportHarness transport;
+		w_TCPTransportHarness transport;
 		transport.attach(sockets[0], &in, &out);
 
 		vector<uint8_t> received = payload(1500);
@@ -652,7 +652,7 @@ namespace
 		assert(::listen(listener, 1) == 0);
 
 		d_BytePacketStream out;
-		TCPTransportHarness transport;
+		w_TCPTransportHarness transport;
 		transport.attach(-1, nullptr, &out);
 		transport.setIOstatus(io_closed);
 		transport.configurePeer(ntohs(address.sin_port));
@@ -699,7 +699,7 @@ namespace
 		int peerFd = boundDatagram(peer);
 		d_BytePacketStream in;
 		d_BytePacketStream out;
-		UDPTransportHarness transport;
+		w_UDPTransportHarness transport;
 		transport.attach(fd, &in, &out);
 
 		vector<uint8_t> first = payload(4096);
@@ -740,7 +740,7 @@ namespace
 		assert(pSlave);
 		d_BytePacketStream in;
 		d_BytePacketStream out;
-		SerialTransportHarness transport;
+		w_SerialTransportHarness transport;
 		transport.attach(pSlave, &in, &out);
 		assert(transport.open());
 

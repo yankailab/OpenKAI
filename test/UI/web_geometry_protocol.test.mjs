@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const sources = [
-  ['_SelectableOctGrid', '../../html/viewer/_SelectableOctGrid/js/protocol.js'],
+  ['_SelectableOctGrid', '../../html/viewer/w_SelectableOctGrid/js/protocol.js'],
   ['shared geometry viewers', '../../html/common/js/geometryProtocol.js'],
 ];
 const protocols = await Promise.all(sources.map(async ([name, path]) => ({

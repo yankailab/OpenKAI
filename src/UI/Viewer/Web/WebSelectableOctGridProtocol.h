@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_UI_Viewer_Web_WebSelectableOctGridProtocol_H_
-#define OpenKAI_src_UI_Viewer_Web_WebSelectableOctGridProtocol_H_
+#ifndef OPENKAI_UI_VIEWER_WEB_WEB_SELECTABLE_OCT_GRID_PROTOCOL_H
+#define OPENKAI_UI_VIEWER_WEB_WEB_SELECTABLE_OCT_GRID_PROTOCOL_H
 
 #include <array>
 #include <cstdint>
@@ -7,7 +7,7 @@
 #include <limits>
 #include <stdexcept>
 #include <vector>
-#include "../../../Universe/Grid/_SelectableOctGridPCL.h"
+#include "../../../Universe/Grid/w_SelectableOctGridPCL.h"
 
 namespace kai::webselectableoctgrid
 {

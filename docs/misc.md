@@ -26,7 +26,7 @@ outside the OpenKAI build.
 ## xArm and Dynamixel
 
 Select the SDKs you need when configuring OpenKAI. For example, to build
-the `_xArm` actuator and link the Dynamixel C++ SDK, run
+the `w_XArm` actuator and link the Dynamixel C++ SDK, run
 
 ```bash
 cmake .. -DWITH_ACTUATOR=ON -DUSE_XARM=ON -DUSE_DYNAMIXEL=ON

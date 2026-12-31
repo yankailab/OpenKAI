@@ -24,7 +24,7 @@ def main():
     args = parser.parse_args()
     build = args.build_directory.resolve()
     entries = json.loads((build / "compile_commands.json").read_text())
-    entry = next(item for item in entries if item["file"].endswith("/_WebGeometry.cpp"))
+    entry = next(item for item in entries if item["file"].endswith("/w_WebGeometry.cpp"))
     with tempfile.TemporaryDirectory(prefix="openkai-web-geometry-tests-") as temp:
         obj = str(pathlib.Path(temp) / "tests.o")
         command = shlex.split(entry["command"])

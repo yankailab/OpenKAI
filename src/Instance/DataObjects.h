@@ -5,8 +5,8 @@
  *      Author: root
  */
 
-#ifndef OpenKAI_src_Instance_DataStreams_H_
-#define OpenKAI_src_Instance_DataStreams_H_
+#ifndef OPENKAI_INSTANCE_DATA_OBJECTS_H
+#define OPENKAI_INSTANCE_DATA_OBJECTS_H
 
 // Data streams
 #include "../DataObject/d_BBoxStream.h"

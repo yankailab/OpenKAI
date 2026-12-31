@@ -1,3 +1,6 @@
+#ifndef OPENKAI_BASE_OPEN3D_H
+#define OPENKAI_BASE_OPEN3D_H
+
 
 #define GLEW_STATIC
 #include <open3d/Open3D.h>
@@ -53,3 +56,5 @@
 #include <open3d/visualization/visualizer/O3DVisualizer.h>
 #include <open3d/visualization/visualizer/O3DVisualizerSelections.h>
 
+
+#endif

@@ -11,7 +11,7 @@
 		"nBuf": 50000
 	},
 	"E1R": {
-		"class": "_E1R",
+		"class": "w_E1R",
 		"bON": true,
 		"thread": {
 			"fps": 200
@@ -35,11 +35,11 @@
 			1.0,
 			1.0
 		],
-		"_TransformRigid": "E1RTransform",
+		"w_TransformRigid": "E1RTransform",
 		"d_PCLStreamOut": "e1rPoints"
 	},
 	"viewer": {
-		"class": "_WebGeometry",
+		"class": "w_WebGeometry",
 		"thread": {
 			"fps": 30
 		},
@@ -54,7 +54,7 @@
 				"matPointSize": 2
 			}
 		],
-		"webRoot": "html/viewer/_E1R",
+		"webRoot": "html/viewer/w_E1R",
 		"bON": true,
 		"nClientMax": 8,
 		"dTexpire": 0,
@@ -84,7 +84,7 @@
 	"wsServer": {
 		"d_BytePacketStreamIn": "wsServer_tx",
 		"d_BytePacketStreamOut": "wsServer_rx",
-		"class": "_WebSocketServer",
+		"class": "w_WebSocketServer",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -99,7 +99,7 @@
 		"tOutMs": 10000
 	},
 	"jsonCmd": {
-		"class": "_JSONcmd",
+		"class": "w_JSONCmd",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -128,7 +128,7 @@
 		"nPbuf": 2000
 	},
 	"E1RTransform": {
-		"class": "_TransformRigid",
+		"class": "w_TransformRigid",
 		"vT": [
 			0,
 			0,

@@ -2,9 +2,9 @@
 
 ## CAN transport streams
 
-See [jsonCfg/_CAN.json](https://github.com/yankailab/OpenKAI/blob/master/jsonCfg/_CAN.json) for `_USR_CANET` and `_SocketCAN` examples. Both modules inherit `w_ModuleBase` and use `d_CANFrameStreamIn` for outgoing frames and `d_CANFrameStreamOut` for received frames. Declare each stream with `"type": "dataObject"` and `"class": "d_CANFrameStream"`.
+See [jsonCfg/CAN.json](https://github.com/yankailab/OpenKAI/blob/master/jsonCfg/CAN.json) for `w_USRCANET` and `w_SocketCAN` examples. Both modules inherit `w_ModuleBase` and use `d_CANFrameStreamIn` for outgoing frames and `d_CANFrameStreamOut` for received frames. Declare each stream with `"type": "dataObject"` and `"class": "d_CANFrameStream"`.
 
-`thread.FPS` controls sending; `threadR.FPS` controls receiving and defaults to the send rate when omitted. `_USR_CANET` encodes frames into `d_BytePacketStreamOut` and decodes `d_BytePacketStreamIn`. Configure both links for each enabled direction: `d_CANFrameStreamIn` with `d_BytePacketStreamOut`, or `d_BytePacketStreamIn` with `d_CANFrameStreamOut`. `_SocketCAN` uses `ifName` (default `can0`) and supports either or both frame streams.
+`thread.FPS` controls sending; `threadR.FPS` controls receiving and defaults to the send rate when omitted. `w_USRCANET` encodes frames into `d_BytePacketStreamOut` and decodes `d_BytePacketStreamIn`. Configure both links for each enabled direction: `d_CANFrameStreamIn` with `d_BytePacketStreamOut`, or `d_BytePacketStreamIn` with `d_CANFrameStreamOut`. `w_SocketCAN` uses `ifName` (default `can0`) and supports either or both frame streams.
 
 Producers append `CAN_FRAME` values with `d_CANFrameStream::add()`, supplying an increasing, nonzero `m_tStamp` on each frame. Transport workers call the parameterless `sendFrame()` and `readFrame()` methods; received frames get timestamps from the transport. These transports support classical CAN payloads of up to eight bytes, including extended IDs and RTR flags.
 

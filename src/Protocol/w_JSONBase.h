@@ -2,7 +2,7 @@
 #define OPENKAI_PROTOCOL_W_JSON_BASE_H
 
 #include "w_ProtocolBase.h"
-#include "../UI/_Console.h"
+#include "../UI/w_Console.h"
 #include <openssl/md5.h>
 
 namespace kai

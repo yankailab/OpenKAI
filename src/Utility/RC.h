@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Utility_RC_H_
-#define OpenKAI_src_Utility_RC_H_
+#ifndef OPENKAI_UTILITY_RC_H
+#define OPENKAI_UTILITY_RC_H
 
 #include "../Base/common.h"
 

@@ -6,7 +6,7 @@ Use `nsec2sec<T>()` and `sec2nsec()` at interfaces that use seconds.
 
 Point-cloud and IMU capture timestamps also use nanoseconds. Sensor clock origins
 are preserved: Orbbec timestamps are multiplied by `NSEC_USEC` on input, while
-Livox nanosecond timestamps are retained. `_Livox1` also converts the legacy
+Livox nanosecond timestamps are retained. `w_Livox1` also converts the legacy
 GPS date/hour and microsecond offset into Unix nanoseconds. Pair sensor streams
 only when they share a capture clock. Geometry expiry against `getTns()` requires timestamps
 on the host monotonic clock; set expiry to zero for unaligned device clocks.
@@ -23,7 +23,7 @@ Configuration migrated from microseconds must multiply the previous value by
 
 The existing keys `dTexpire`, `dTexpireCell`, `dTexpirePCL`, `tOutBtn`,
 `tOutTargetNotFound`, `tIntCheckAlarm`, `tIntReadStatus`, and `tIntSendCMD` now
-contain nanoseconds. `_PCsend.tInt` and `w_JSONBase.ieSendHB` also use nanoseconds.
+contain nanoseconds. `w_PCSend.tInt` and `w_JSONBase.ieSendHB` also use nanoseconds.
 ArduPilot heartbeat/message configuration intervals, `ieSendSec`, and `tOutSec`
 continue to use seconds. SDK exposure settings, Modbus timeouts, and MAVLink
 wire fields keep the units required by their external APIs.

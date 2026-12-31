@@ -1,8 +1,8 @@
 # Scepter depth-only GLIM profile
 
 Run `build/OpenKAI jsonCfg/GLIM_scepter.json` and open
-`http://localhost:8080/`. The application uses the shared `html/viewer/_GLIM`
-frontend, `_JSONcmd` controls, incremental submap stream, trajectory, and PLY export.
+`http://localhost:8080/`. The application uses the shared `html/viewer/w_GLIM`
+frontend, `w_JSONCmd` controls, incremental submap stream, trajectory, and PLY export.
 
 Scepter cameras have no IMU. This profile loads GLIM's
 `libodometry_estimation_ct.so` for geometric odometry and disables IMU factors in

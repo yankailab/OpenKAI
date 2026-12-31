@@ -37,7 +37,7 @@ def main():
     compile_database = build / 'compile_commands.json'
     if compile_database.is_file():
         entry = next(item for item in json.loads(compile_database.read_text())
-                     if item['file'].endswith('/src/Protocol/_Modbus.cpp'))
+                     if item['file'].endswith('/src/Protocol/w_Modbus.cpp'))
         compile_args = list(entry.get('arguments') or shlex.split(entry['command']))
         compile_cwd = Path(entry['directory'])
     else:

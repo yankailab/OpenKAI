@@ -1,0 +1,286 @@
+#include "w_WebSelectableOctGrid.h"
+#include "WebAssets.h"
+#include "../../w_Console.h"
+#include "../../../Instance/InstanceMgr.h"
+#include "../../../IO/WebSocketStream.h"
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+
+namespace kai
+{
+	w_WebSelectableOctGrid::w_WebSelectableOctGrid() : m_http(new HttpServer)
+	{ for (size_t i = 0; i < m_streams.size(); ++i) m_streams[i].type = webselectableoctgrid::Types[i]; }
+	w_WebSelectableOctGrid::~w_WebSelectableOctGrid() { stop(); }
+
+	bool w_WebSelectableOctGrid::loadConfig(void)
+	{
+		IF_F(!w_GeometryViewerBase::loadConfig());
+		const json &j = *m_pJ;
+		jKv(j, "host", m_host);
+		jKv(j, "port", m_port);
+		jKv(j, "webRoot", m_root);
+		jKv(j, "nClientMax", m_maxClients);
+		jKv(j, "nCbuf", m_nCbuf);
+		jKv(j, "bAutoBound", m_autoBound);
+		jKv(j, "bShowGrid", m_showGrid);
+		jKv<float>(j, "vBgCol", m_background);
+		IF_Le_F(m_port < 1 || m_port > 65535 || m_maxClients < 1 || m_maxClients > 64, "Invalid viewer port/client limit");
+		IF_Le_F(m_nPbuf < 0 || m_nLbuf < 0 || m_nCbuf < 0, "Invalid geometry buffer limits");
+		// Resolve relative to launch directory, then the executable's copied assets.
+		if (!std::filesystem::is_directory(m_root) && !j.contains("webRoot"))
+		{
+			std::error_code ec;
+			auto exe = std::filesystem::read_symlink("/proc/self/exe", ec);
+			if (!ec)
+				m_root = (exe.parent_path() / "html/viewer/w_SelectableOctGrid").string();
+		}
+		IF_Le_F(!std::filesystem::is_regular_file(std::filesystem::path(m_root) / "vendor/three.module.min.js"),
+				"Viewer assets not found in webRoot: " + m_root);
+		return true;
+	}
+
+	bool w_WebSelectableOctGrid::saveConfig(bool bExport)
+	{
+		IF_F(!w_GeometryViewerBase::saveConfig(false));
+
+		json &j = *m_pJ;
+		j["host"] = m_host;
+		j["port"] = m_port;
+		j["webRoot"] = m_root;
+		j["nClientMax"] = m_maxClients;
+		j["nCbuf"] = m_nCbuf;
+		j["bAutoBound"] = m_autoBound;
+		j["bShowGrid"] = m_showGrid;
+		j["vBgCol"] = {m_background.x(), m_background.y(), m_background.z(), m_background.w()};
+
+		IF__(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	bool w_WebSelectableOctGrid::link(InstanceMgr *pM)
+	{
+		IF_F(!w_GeometryViewerBase::link(pM));
+		const json &j = *m_pJ;
+		string error;
+		IF_Le_F(!m_sources.link(j, pM, m_nPbuf, m_nLbuf, m_nCbuf, error), error);
+		IF_Le_F(m_sources.m_vGeometry.size() + m_sources.m_vGrid.size() > 1024, "Viewer source limit is 1024");
+		for (auto type : webselectableoctgrid::Types)
+		{
+			uint64_t bytes = webselectableoctgrid::HeaderBytes;
+			if (type == webselectableoctgrid::Type::Cells)
+			{
+				for (const auto &source : m_sources.m_vGrid) if (source.m_bVisible)
+					bytes += webselectableoctgrid::ObjectBytes + webselectableoctgrid::GridHeaderBytes +
+						uint64_t(source.m_nC) * webselectableoctgrid::CellBytes;
+			}
+			else
+			{
+				for (const auto &source : m_sources.m_vGeometry) if (includes(source, type))
+					bytes += webselectableoctgrid::ObjectBytes + webselectableoctgrid::vertexBytes(
+						type == webselectableoctgrid::Type::Points ? size_t(source.m_nP) : size_t(source.m_nL) * 2);
+			}
+			IF_Le_F(bytes > webselectableoctgrid::MaxFrameBytes, string(webselectableoctgrid::name(type)) + " stream exceeds 256 MiB; reduce its caps");
+		}
+		return true;
+	}
+	bool w_WebSelectableOctGrid::includes(const VIEWER_GEOMETRY_SOURCE &source, webselectableoctgrid::Type type) const
+	{
+		return source.m_bVisible && (type == webselectableoctgrid::Type::Points ? source.m_nP > 0 : source.m_nL > 0);
+	}
+	std::string w_WebSelectableOctGrid::hello(webselectableoctgrid::Type type) const
+	{
+		json j;
+		j["type"] = "hello";
+		j["version"] = webselectableoctgrid::Version;
+		j["stream"] = webselectableoctgrid::name(type);
+		j["autoBound"] = m_autoBound;
+		j["showGrid"] = m_showGrid;
+		j["background"] = {m_background.x(), m_background.y(), m_background.z()};
+		j["camera"] = {
+			{"eye", {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()}},
+			{"target", {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(), m_camPose.m_vLookAt.z()}},
+			{"up", {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()}},
+			{"type", m_camProj.m_type},
+			{"fov", m_camProj.m_fov},
+			{"near", std::max(0.001f, m_camProj.m_vNF.x())},
+			{"far", m_camProj.m_vNF.y() == FLT_MAX ? 1000000.f : m_camProj.m_vNF.y()},
+			{"lr", {m_camProj.m_vLR.x(), m_camProj.m_vLR.y()}},
+			{"bt", {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()}}};
+		j["objects"] = json::array();
+		uint32_t id = 0;
+		for (const auto &source : m_sources.m_vGeometry)
+			j["objects"].push_back({{"id", id++}, {"name", source.m_name}, {"selectableGrid", false}});
+		for (const auto &source : m_sources.m_vGrid)
+			j["objects"].push_back({{"id", id++}, {"name", source.m_name}, {"selectableGrid", true}});
+		return j.dump();
+	}
+	bool w_WebSelectableOctGrid::start()
+	{
+		IF_F(m_running || !m_pT);
+		// Recreate the stopped context only after releasing its transport references.
+		for (auto &stream : m_streams) stream.transport.reset();
+		m_http = std::make_unique<HttpServer>();
+		for (auto &stream : m_streams)
+		{
+			stream.m_geometry.clear();
+			stream.m_bPublished = false;
+			stream.transport.reset(new WebSocketStream(m_http->context(), hello(stream.type), m_maxClients));
+		}
+		m_paused = false;
+		m_running = true;
+		m_pT->run();
+		try
+		{
+			// An owned/joined worker avoids w_Thread's asynchronous cancellation during teardown.
+			m_worker = std::thread([this] { update(); });
+		}
+		catch (const std::exception &e)
+		{
+			stop();
+			LOG_E(e.what());
+			return false;
+		}
+		return true;
+	}
+	void w_WebSelectableOctGrid::update()
+	{
+		std::vector<std::pair<std::string, WebSocketStream *>> routes;
+		for (auto &stream : m_streams)
+			routes.emplace_back(string("/stream/") + webselectableoctgrid::name(stream.type), stream.transport.get());
+		bool listening = false;
+		while (m_running)
+		{
+			if (!listening)
+			{
+				std::string error;
+				listening = m_http->start(m_host, uint16_t(m_port), m_root, WebSocketStream::routes(routes), &error,
+					32, webviewer::commonAssets(m_root));
+				if (!listening)
+				{
+					LOG_E("HTTP initialization failed; retrying: " + error);
+					std::unique_lock<std::mutex> lock(m_waitMutex);
+					m_wakeup.wait_for(lock, std::chrono::seconds(1), [this] { return !m_running; });
+					continue;
+				}
+				LOG_I("WebSelectableOctGrid: http://" + m_host + ":" + i2str(m_port) + "/");
+			}
+			const auto deadline = std::chrono::steady_clock::now() +
+				std::chrono::microseconds(int64_t(1000000 / m_pT->getTargetFPS()));
+			if (!m_paused) updateAllGeometries();
+			std::unique_lock<std::mutex> lock(m_waitMutex);
+			m_wakeup.wait_until(lock, deadline, [this] { return !m_running; });
+		}
+	}
+	void w_WebSelectableOctGrid::stop()
+	{
+		{
+			std::lock_guard<std::mutex> lock(m_waitMutex);
+			m_running = false;
+		}
+		m_wakeup.notify_all();
+		if (m_worker.joinable())
+			m_worker.join();
+		m_http->stop();
+		for (auto &stream : m_streams) if (stream.transport) stream.transport->stop();
+		if (m_pT)
+			m_pT->stop();
+	}
+	void w_WebSelectableOctGrid::pause() { m_paused = true; }
+	void w_WebSelectableOctGrid::resume() { m_paused = false; }
+	void w_WebSelectableOctGrid::updateAllGeometries()
+	{
+		for (auto &stream : m_streams) if (stream.transport->nClient())
+		{
+			try { publish(stream); }
+			catch (const std::exception &e) { LOG_E(string(webselectableoctgrid::name(stream.type)) + " stream: " + e.what()); }
+		}
+	}
+	void w_WebSelectableOctGrid::publish(Stream &stream)
+	{
+		const uint64_t now = getTns();
+		const uint64_t expiry = m_dTexpire && now > m_dTexpire ? now - m_dTexpire : 0;
+		bool changed = !stream.m_bPublished;
+		stream.m_geometry.resize(m_sources.m_vGeometry.size());
+		if (stream.type != webselectableoctgrid::Type::Cells)
+		{
+			for (size_t i = 0; i < m_sources.m_vGeometry.size(); ++i)
+			{
+				const auto &source = m_sources.m_vGeometry[i];
+				if (includes(source, stream.type))
+				{
+					changed = stream.m_geometry[i].refresh(source, stream.type, uint32_t(i), expiry) || changed;
+				}
+			}
+			if (!changed)
+			{
+				return;
+			}
+		}
+
+		std::shared_ptr<std::vector<uint8_t>> frame;
+		for (auto &buffer : stream.buffers)
+		{
+			if (buffer.use_count() == 1)
+			{
+				frame = buffer;
+				break;
+			}
+		}
+		if (!frame)
+		{
+			frame = std::make_shared<std::vector<uint8_t>>();
+			stream.buffers.push_back(frame);
+		}
+		webselectableoctgrid::begin(*frame, stream.type, ++stream.sequence, now);
+		uint32_t count = 0;
+		if (stream.type == webselectableoctgrid::Type::Cells)
+		{
+			for (size_t i = 0; i < m_sources.m_vGrid.size(); ++i)
+			{
+				const auto &source = m_sources.m_vGrid[i];
+				if (!source.m_bVisible)
+				{
+					continue;
+				}
+				collectCells(source, *frame, uint32_t(m_sources.m_vGeometry.size() + i), expiry);
+				++count;
+			}
+		}
+		else
+		{
+			for (size_t i = 0; i < m_sources.m_vGeometry.size(); ++i)
+			{
+				if (!includes(m_sources.m_vGeometry[i], stream.type))
+				{
+					continue;
+				}
+				stream.m_geometry[i].appendTo(*frame);
+				++count;
+			}
+		}
+		webselectableoctgrid::finish(*frame, count);
+		stream.bytes = frame->size();
+		stream.transport->publish(frame);
+		stream.m_bPublished = true;
+	}
+	void w_WebSelectableOctGrid::collectCells(const VIEWER_GRID_SOURCE &source, std::vector<uint8_t> &frame, uint32_t id, uint64_t expiry)
+	{
+		source.m_pGrid->get(&m_cells, expiry, size_t(source.m_nC));
+		float bounds[6];
+		for (size_t axis = 0; axis < 3; ++axis)
+		{
+			const float center = m_cells.m_header.m_vPorigin[axis], half = m_cells.m_header.m_vRootCellSize[axis] * .5f;
+			bounds[axis] = center - half; bounds[axis + 3] = center + half;
+		}
+		const float opacity = std::clamp(source.m_matCol.w(), 0.f, 1.f);
+		webselectableoctgrid::cells(frame, id, opacity, bounds, m_cells);
+	}
+	void w_WebSelectableOctGrid::console(void *console)
+	{
+		w_GeometryViewerBase::console(console);
+		if (console) for (const auto &stream : m_streams)
+			static_cast<w_Console *>(console)->addMsg(string(webselectableoctgrid::name(stream.type)) + " clients: " +
+				std::to_string(stream.transport ? stream.transport->nClient() : 0) + ", frame bytes: " + std::to_string(stream.bytes.load()));
+	}
+}

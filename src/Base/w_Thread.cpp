@@ -6,7 +6,7 @@
  */
 
 #include "w_Thread.h"
-#include "../UI/_Console.h"
+#include "../UI/w_Console.h"
 
 namespace kai
 {
@@ -282,7 +282,7 @@ namespace kai
 		string msg = "FPS: " + i2str(m_FPS);
 		string t = " " + this->getName();
 
-		_Console *pC = (_Console *)pConsole;
+		w_Console *pC = (w_Console *)pConsole;
 		pC->addMsg(t, COLOR_PAIR(_Console_COL_NAME) | A_BOLD, _Console_X_NAME, 1);
 		pC->addMsg(msg, COLOR_PAIR(_Console_COL_FPS) | A_BOLD, _Console_X_FPS);
 	}

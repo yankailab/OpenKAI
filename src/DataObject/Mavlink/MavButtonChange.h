@@ -4,8 +4,8 @@
  *  Created on: Oct 27, 2026
  */
 
-#ifndef OpenKAI_src__DataObject__Mavlink__MavButtonChange__H_
-#define OpenKAI_src__DataObject__Mavlink__MavButtonChange__H_
+#ifndef OPENKAI_DATA_OBJECT_MAVLINK_MAV_BUTTON_CHANGE_H
+#define OPENKAI_DATA_OBJECT_MAVLINK_MAV_BUTTON_CHANGE_H
 
 #include "MavMsgBase.h"
 

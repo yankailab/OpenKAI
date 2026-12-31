@@ -1,5 +1,5 @@
 #ifdef OPENKAI_REALSENSE_PREVIEW_TEST
-#include "../../src/Vision/RGBD/_RealSense.h"
+#include "../../src/Vision/RGBD/w_RealSense.h"
 #include <librealsense2/hpp/rs_internal.hpp>
 #include <cassert>
 #include <iostream>
@@ -9,20 +9,20 @@ namespace kai
 {
     struct RealSensePreviewTestAccess
     {
-        static void output(_RealSense &driver, d_IMUStream &imu) { driver.m_pIMUout = &imu; }
-        static void opened(_RealSense &driver, bool value) { driver.m_bOpened = value; }
-        static void frame(_RealSense &driver, rs2::frame frame) { driver.receiveFrame(std::move(frame)); }
-        static bool config(_RealSense &driver, const json &patch, json &errors)
+        static void output(w_RealSense &driver, d_IMUStream &imu) { driver.m_pIMUout = &imu; }
+        static void opened(w_RealSense &driver, bool value) { driver.m_bOpened = value; }
+        static void frame(w_RealSense &driver, rs2::frame frame) { driver.receiveFrame(std::move(frame)); }
+        static bool config(w_RealSense &driver, const json &patch, json &errors)
         { return driver.applyConfig(patch, true, errors); }
-        static json config(_RealSense &driver) { return driver.configValues(); }
-        static json schema(_RealSense &driver) { return driver.controlSchema(); }
-        static json values(_RealSense &driver)
+        static json config(w_RealSense &driver) { return driver.configValues(); }
+        static json schema(w_RealSense &driver) { return driver.controlSchema(); }
+        static json values(w_RealSense &driver)
         {
             std::lock_guard<std::recursive_mutex> lock(driver.m_deviceMutex);
             return driver.imuValues();
         }
         // Inspect retained state to detect accidental reset/add calls while off.
-        static IMUPreview::Snapshot retained(_RealSense &driver)
+        static IMUPreview::Snapshot retained(w_RealSense &driver)
         {
             std::lock_guard<std::mutex> lock(driver.m_imuPreviewMutex);
             return driver.m_imuPreview.snapshot();
@@ -35,7 +35,7 @@ namespace
     using namespace kai;
     using Access = RealSensePreviewTestAccess;
 
-    void configure(_RealSense &driver, const json &patch)
+    void configure(w_RealSense &driver, const json &patch)
     {
         json errors;
         const bool ok = Access::config(driver, patch, errors);
@@ -46,7 +46,7 @@ namespace
     class MotionSource
     {
     public:
-        explicit MotionSource(_RealSense &driver)
+        explicit MotionSource(w_RealSense &driver)
             : m_sensor(m_device.add_sensor("OpenKAI motion test"))
         {
             rs2_motion_stream stream{};
@@ -92,11 +92,11 @@ namespace
     void run()
     {
         JsonCfg config;
-        config.setJson({{"name", "realsense-preview-test"}, {"class", "_RealSense"},
+        config.setJson({{"name", "realsense-preview-test"}, {"class", "w_RealSense"},
             {"bRGB", false}, {"bDepth", false}, {"bIR", false}, {"bIMU", true},
             {"bPCL", false}, {"bPCLrgb", false}, {"bAlign", false}});
         d_IMUStream imu;
-        _RealSense driver;
+        w_RealSense driver;
         driver.Base::setConfig(&config, config.getJson());
         assert(driver.loadConfig());
         Access::output(driver, imu);
@@ -160,7 +160,7 @@ namespace
         assert(driver.saveConfig(false));
         assert(config.getJson()->at("bIMUpreview") == true);
         Access::opened(driver, false);
-        _RealSense restored;
+        w_RealSense restored;
         restored.Base::setConfig(&config, config.getJson());
         assert(restored.loadConfig() && Access::config(restored).at("bIMUpreview") == true);
         configure(restored, {{"bIMUpreview", false}});

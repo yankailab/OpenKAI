@@ -1,0 +1,110 @@
+{
+	"APP": {
+		"class": "InstanceMgr",
+		"appName": "OpenKAI",
+		"bLog": true,
+		"bStdErr": true
+	},
+	"console": {
+		"class": "w_Console",
+		"bON": true,
+		"thread": {
+			"fps": 10
+		},
+		"vBASE": [
+			"ebyte"
+		]
+	},
+	"modbus": {
+		"class": "w_Modbus",
+		"bON": true,
+		"bLog": true,
+		"thread": {
+			"fps": 1
+		},
+		"/modbusType": "RTU",
+		"modbusType": "TCP",
+		"rtuPort": "/dev/ttyUSB0",
+		"rtuBaud": 115200,
+		"rtuParity": "N",
+		"tcpAddr": "192.168.3.7",
+		"tcpPort": 502
+	},
+	"ebyte": {
+		"class": "w_ADIOEBYTE",
+		"bON": true,
+		"bLog": false,
+		"thread": {
+			"fps": 10
+		},
+		"w_Modbus": "modbus",
+		"/iID": 32,
+		"iID": 1,
+		"ports": [
+			{
+				"bDigital": 1,
+				"type": 2,
+				"comment": "Dout",
+				"addr": 0,
+				"vW": 1,
+				"vR": 0
+			},
+			{
+				"bDigital": 1,
+				"type": 2,
+				"comment": "Dout",
+				"addr": 1,
+				"vW": 1,
+				"vR": 0
+			},
+			{
+				"bDigital": 1,
+				"type": 2,
+				"comment": "Dout",
+				"addr": 2,
+				"vW": 1,
+				"vR": 0
+			},
+			{
+				"bDigital": 1,
+				"type": 2,
+				"comment": "Dout",
+				"addr": 3,
+				"vW": 1,
+				"vR": 0
+			},
+			{
+				"bDigital": 1,
+				"type": 0,
+				"comment": "Din",
+				"addr": 0,
+				"vW": 0,
+				"vR": 0
+			},
+			{
+				"bDigital": 1,
+				"type": 0,
+				"comment": "Din",
+				"addr": 1,
+				"vW": 0,
+				"vR": 0
+			},
+			{
+				"bDigital": 1,
+				"type": 0,
+				"comment": "Din",
+				"addr": 2,
+				"vW": 0,
+				"vR": 0
+			},
+			{
+				"bDigital": 1,
+				"type": 0,
+				"comment": "Din",
+				"addr": 3,
+				"vW": 0,
+				"vR": 0
+			}
+		]
+	}
+}

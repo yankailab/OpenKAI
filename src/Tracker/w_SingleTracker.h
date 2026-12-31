@@ -1,0 +1,43 @@
+/*
+ * w_SingleTracker.h
+ *
+ *  Created on: Aug 21, 2015
+ *      Author: yankai
+ */
+
+#ifndef OPENKAI_TRACKER_W_SINGLE_TRACKER_H
+#define OPENKAI_TRACKER_W_SINGLE_TRACKER_H
+
+#include "../DataObject/d_RGBFrame.h"
+#include "w_TrackerBase.h"
+
+namespace kai
+{
+
+	class w_SingleTracker : public w_TrackerBase
+	{
+	public:
+		w_SingleTracker();
+		virtual ~w_SingleTracker();
+
+		virtual bool loadConfig(void) override;
+		bool saveConfig(bool bExport) override;
+		virtual bool start(void);
+
+		void createTracker(void);
+
+	protected:
+		void track(void);
+		virtual void update(void);
+		static void *getUpdate(void *This)
+		{
+			((w_SingleTracker *)This)->update();
+			return NULL;
+		}
+
+	protected:
+		Ptr<Tracker> m_pTracker;
+	};
+
+}
+#endif

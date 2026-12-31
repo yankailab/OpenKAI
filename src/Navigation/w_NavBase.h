@@ -8,7 +8,7 @@
 #ifndef OPENKAI_NAVIGATION_W_NAV_BASE_H
 #define OPENKAI_NAVIGATION_W_NAV_BASE_H
 
-#include "../Universe/_TransformRigid.h"
+#include "../Universe/w_TransformRigid.h"
 #include <mutex>
 
 namespace kai
@@ -32,7 +32,7 @@ namespace kai
 		//TODO: add global positioning, etc.
 
 	protected:
-		_TransformRigid *m_pTf = nullptr;
+		w_TransformRigid *m_pTf = nullptr;
 		float m_confidence = 0.0;
 		uint64_t m_tConfidenceTimeoutNs = 0; // zero disables expiry
 		uint64_t m_tConfidenceUpdatedNs = 0;

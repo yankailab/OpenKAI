@@ -16,7 +16,7 @@
 		"nBuf": 4000
 	},
 	"Lvx1": {
-		"class": "_Livox1",
+		"class": "w_Livox1",
 		"bIMUpreview": true,
 		"bON": true,
 		"thread": {
@@ -42,7 +42,7 @@
 			1.0,
 			1.0
 		],
-		"_TransformRigid": "Lvx1Transform",
+		"w_TransformRigid": "Lvx1Transform",
 		"lvxPortBroadcast": 55000,
 		"lvxPortCmd": 65000,
 		"lvxCoordinate": 0,
@@ -54,7 +54,7 @@
 		"d_PCLStreamOut": "livoxPoints"
 	},
 	"viewer": {
-		"class": "_WebGeometry",
+		"class": "w_WebGeometry",
 		"thread": {
 			"fps": 30
 		},
@@ -69,7 +69,7 @@
 				"matPointSize": 2
 			}
 		],
-		"webRoot": "html/viewer/_Livox1",
+		"webRoot": "html/viewer/w_Livox1",
 		"bON": true,
 		"nClientMax": 8,
 		"dTexpire": 0,
@@ -99,7 +99,7 @@
 	"wsServer": {
 		"d_BytePacketStreamIn": "wsServer_tx",
 		"d_BytePacketStreamOut": "wsServer_rx",
-		"class": "_WebSocketServer",
+		"class": "w_WebSocketServer",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -114,7 +114,7 @@
 		"tOutMs": 10000
 	},
 	"jsonCmd": {
-		"class": "_JSONcmd",
+		"class": "w_JSONCmd",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -143,7 +143,7 @@
 		"nPbuf": 2000
 	},
 	"Lvx1Transform": {
-		"class": "_TransformRigid",
+		"class": "w_TransformRigid",
 		"vT": [
 			0.0,
 			0.0,

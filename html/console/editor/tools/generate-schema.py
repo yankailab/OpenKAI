@@ -149,7 +149,10 @@ def infer_type(cpp_type, variable, key, template=''):
         return 'json', 'declaration'
     if template and not re.search(r'\.(?:x|y|z|w)\(\)|\[', variable):
         return 'array', 'jKv-vector-overload'
-    if key.startswith(('w_', '_')):
+    if key.startswith('d_'):
+        # A scalar DataObject link is resolved by the lookup pass.
+        return 'json', 'unresolved'
+    if key.startswith('w_') or key == '_PCtransform':
         return 'string', 'key-convention'
     if re.match(r'b[A-Z]', key):
         return 'boolean', 'key-convention'
@@ -226,14 +229,12 @@ def field_order(key, owner):
     # Position and current were already regular lower-case actuator controls.
     if key in ('p', 'c') and owner == 'w_ActuatorBase':
         return (2, key)
-    if key == 'APmavlink_base':
-        return (0, -1)
     if key in DISPLAY_INDEX:
         return (0, DISPLAY_INDEX[key])
     if key.startswith('OB_'):
         return (0, DISPLAY_INDEX['d_PCLFrameIn'] - 0.5, key)
-    if key.startswith(('w_', '_')):
-        return (1, key.lstrip('_').removeprefix('w_'))
+    if key.startswith('w_'):
+        return (1, key)
     if key == 'd_PCLFrameVectorIn':
         return (2, 'vPCL')
     return (2, key)
@@ -241,10 +242,8 @@ def field_order(key, owner):
 
 def class_order(name):
     # The EBYTE implementation precedes the base in the I/O palette.
-    if name == '_ADIO_EBYTE':
+    if name == 'w_ADIOEBYTE':
         return (0, 'adio')
-    if name.startswith('_'):
-        return (0, name[1:].lower())
     return (0, name[2:].lower()) if name.startswith('w_') else (1, name.lower())
 
 
@@ -480,7 +479,7 @@ def generate():
                         entries[tuple(item['path'])] = copy.deepcopy(item)
             # RealSense replaces the camera readers with its validated
             # configValues catalog, but still inherits the RGBD link method.
-            if name == '_RealSense' and field == 'parameters':
+            if name == 'w_RealSense' and field == 'parameters':
                 link_paths = {tuple(d['path']) for d in flatten('w_RGBDBase')['dependencies']}
                 entries = {path:item for path,item in entries.items()
                            if item['declaredIn'] not in ('w_RGBBase','w_RGBDBase') or path in link_paths}
@@ -521,8 +520,8 @@ def generate():
     for entry in catalog:
         # Audited link override: this detector bypasses w_DetectorBase::link,
         # emits RGBD rather than boxes, and accepts an omitted depth-only alias.
-        # Source: src/Detector/_YOLO26depthEstONNX.cpp:link
-        if entry['name'] == '_YOLO26depthEstONNX':
+        # Source: src/Detector/w_YOLO26DepthEstONNX.cpp:link
+        if entry['name'] == 'w_YOLO26DepthEstONNX':
             for field in ('parameters', 'dependencies'):
                 entry[field] = [item for item in entry[field] if item['path'] != ['d_BBoxStreamOut']]
             for dependency in entry['dependencies']:
@@ -578,15 +577,15 @@ def adapters(records, files, constants, symbol):
     param('d_DataObjBase',['type'],'string','src/Instance/InstanceMgr.cpp:createAll',default='dataObject',description='Create an independent DataObject rather than a worker module.')
     # A shared helper chooses keys at runtime and is called by both viewer classes.
     helper='src/UI/Viewer/SelectableOctGridSources.cpp:link'
-    for name in ('_WebGeometry','_WebSelectableOctGrid','_ImGUIselectableOctGrid'):
-        keys = ['vGeometry'] if name == '_WebGeometry' else ['vGeometry','vSelectableOctGrid']
+    for name in ('w_WebGeometry','w_WebSelectableOctGrid','w_ImGuiSelectableOctGrid'):
+        keys = ['vGeometry'] if name == 'w_WebGeometry' else ['vGeometry','vSelectableOctGrid']
         for key in keys:
             records[name]['containers'].append({'path':[key],'type':'array'})
             param(name,[key],'array',helper)
-            targets = ['_SelectableOctGridPCL'] if key == 'vSelectableOctGrid' else ['d_PCLFrame','d_LineFrame']
+            targets = ['w_SelectableOctGridPCL'] if key == 'vSelectableOctGrid' else ['d_PCLFrame','d_LineFrame']
             for target in targets:
                 input_key = target if key == 'vSelectableOctGrid' else target+'In'
-                dep(name,[key,'*',input_key],target,helper,target_kind='module' if target=='_SelectableOctGridPCL' else 'dataObject')
+                dep(name,[key,'*',input_key],target,helper,target_kind='module' if target=='w_SelectableOctGridPCL' else 'dataObject')
                 param(name,[key,'*',input_key],'string',helper,dependency=True)
             if key == 'vGeometry':
                 param(name,[key,'*','name'],'string',helper)
@@ -596,15 +595,15 @@ def adapters(records, files, constants, symbol):
             for field in fields:
                 param(name,[key,'*',field],'number' if field=='matPointSize' else 'integer',helper,**({'default':2} if field=='matPointSize' else {}))
     # Grid input names are read in loadConfig and resolved from a member in link.
-    dep('_OctreeGridPCL',['d_PCLFrameVectorIn'],'d_PCLFrame','src/Universe/Grid/_OctreeGridPCL.cpp:link',multiple=True,target_kind='dataObject')
-    for parameter in records['_OctreeGridPCL']['parameters']:
+    dep('w_OctreeGridPCL',['d_PCLFrameVectorIn'],'d_PCLFrame','src/Universe/Grid/w_OctreeGridPCL.cpp:link',multiple=True,target_kind='dataObject')
+    for parameter in records['w_OctreeGridPCL']['parameters']:
         if parameter['path'] == ['d_PCLFrameVectorIn']:
             parameter['dependency'] = True
             parameter['extraction'] = 'audited-adapter'
     # Native RoboSense drivers validate startup patches against constructor defaults.
     # DIFOP-only device fields are intentionally not launch configuration.
     for model in ('E1R','Airy'):
-        path=f'src/Sensor/LiDAR/RoboSense/{model}/_{model}.cpp'
+        path=f'src/Sensor/LiDAR/RoboSense/{model}/w_{model}.cpp'
         defaults=re.search(r'\bm_config\s*=\s*\{(.*?)\};', files[path], re.S)
         for match in re.finditer(r'\{\s*"([^"]+)",\s*(\{[^{}]*\}|"[^"]*"|true|false|[-\d.]+)\s*\}', defaults[1]):
             key,expression=match.groups()
@@ -612,10 +611,10 @@ def adapters(records, files, constants, symbol):
             if value is MISSING:
                 raise ValueError(f'Unrecognized {model} default: '+key)
             kind='boolean' if isinstance(value,bool) else 'integer' if isinstance(value,int) else 'number' if isinstance(value,float) else 'array' if isinstance(value,list) else 'string'
-            param('_'+model,[key],kind,path+':loadConfig',default=value)
+            param('w_'+model,[key],kind,path+':loadConfig',default=value)
     # Livox startup accepts the keys returned by configValues(), including its
     # owned socket settings. Keep this list source-derived as controls evolve.
-    for model in ('_Livox1', '_Livox2'):
+    for model in ('w_Livox1', 'w_Livox2'):
         lvx = records[model]
         method = next(m for m in lvx['_methods'] if m['name']=='configValues')
         for match in re.finditer(r'\{\s*"([^"]+)",\s*',method['body']):
@@ -640,11 +639,11 @@ def adapters(records, files, constants, symbol):
                     extra['default'] = int(value) if type_=='integer' else value
             param(model,[key],type_,source_ref(method['file'],method['full'],method['offset']+match.start()),**extra)
     # Scepter startup consumes every key exposed by visitScControls, not jKv calls.
-    sc_path='src/Vision/RGBD/_Scepter.cpp'
+    sc_path='src/Vision/RGBD/w_Scepter.cpp'
     for match in re.finditer(r'\bf\("([^\"]+)",\s*([^,]+),\s*"([^\"]+)"\)', files[sc_path]):
         key,variable,group=match.groups()
         expression=variable.replace('c.', 'm_scCtrl.')
-        sym=symbol(records['_Scepter'],expression,{})
+        sym=symbol(records['w_Scepter'],expression,{})
         type_,_=infer_type(sym.get('cppType',''),expression,key)
         if any(x in key for x in ('ExposureTimes','AIModuleParams','InputFrames','PreviewFrames')):
             type_='array'
@@ -654,27 +653,27 @@ def adapters(records, files, constants, symbol):
             elif any(x in key for x in ('ExposureTimes','AIModuleParams','InputFrames','PreviewFrames')): type_='array'
             else: type_='integer'
         # Do not materialize SDK hardware overrides merely by adding a camera.
-        param('_Scepter',[key],type_,source_ref(sc_path,files[sc_path],match.start()),group=group)
-    param('_Scepter',['thread'],'object',sc_path+':loadConfig')
-    param('_Scepter',['pclStride'],'integer',sc_path+':controlSchema',default=1)
+        param('w_Scepter',[key],type_,source_ref(sc_path,files[sc_path],match.start()),group=group)
+    param('w_Scepter',['thread'],'object',sc_path+':loadConfig')
+    param('w_Scepter',['pclStride'],'integer',sc_path+':controlSchema',default=1)
     # Orbbec contains an explicit catalog for optional hardware overrides.
-    ob_path='src/Vision/RGBD/_Orbbec.cpp'
+    ob_path='src/Vision/RGBD/w_Orbbec.cpp'
     ob_text=files[ob_path]
     type_map={'bool':'boolean','int':'integer','float':'number'}
     for match in re.finditer(r'\{\{"key",\s*"([^\"]+)"\},\s*\{"type",\s*"([^\"]+)"\},\s*\{"category",\s*"([^\"]+)"\}', ob_text):
         key,type_,group=match.groups()
-        param('_Orbbec',[key],type_map.get(type_,type_),source_ref(ob_path,ob_text,match.start()),group=group,nullable=True)
-    for method in records['_Orbbec']['_methods']:
+        param('w_Orbbec',[key],type_map.get(type_,type_),source_ref(ob_path,ob_text,match.start()),group=group,nullable=True)
+    for method in records['w_Orbbec']['_methods']:
         if method['name']!='configValues': continue
         for match in re.finditer(r'\{"([^\"]+)",\s*(m_\w+)\}',method['body']):
             key,variable=match.groups()
-            sym=symbol(records['_Orbbec'],variable,{})
+            sym=symbol(records['w_Orbbec'],variable,{})
             type_,_=infer_type(sym.get('cppType',''),variable,key)
-            param('_Orbbec',[key],type_,ob_path+':configValues')
+            param('w_Orbbec',[key],type_,ob_path+':configValues')
     # RealSense loadConfig passes configValues() through the validated startup
     # reader instead of calling the RGB/RGBD base readers. Extract its current
     # keys directly, including vector pairs and inherited member defaults.
-    rs = records['_RealSense']
+    rs = records['w_RealSense']
     method = next(m for m in rs['_methods'] if m['name']=='configValues')
     for match in re.finditer(r'\{\s*"([^"]+)",\s*\{?(m_\w+)\b',method['body']):
         key,variable = match.groups()
@@ -691,7 +690,7 @@ def adapters(records, files, constants, symbol):
                 extra['default']=value
             else:
                 extra['defaultExpression']=expression
-        param('_RealSense',[key],type_,source_ref(method['file'],method['full'],method['offset']+match.start()),**extra)
+        param('w_RealSense',[key],type_,source_ref(method['file'],method['full'],method['offset']+match.start()),**extra)
     rs['containers'].append({'path':['sensorOptions'],'type':'object'})
     method = next(m for m in rs['_methods'] if m['name']=='applyConfig')
     domains = re.search(r'\bdomains\s*=\s*\{([^}]+)\}',method['body'])
@@ -699,20 +698,20 @@ def adapters(records, files, constants, symbol):
         path=['sensorOptions',domain]
         source=source_ref(method['file'],method['full'],method['offset']+domains.start())
         rs['containers'].append({'path':path,'type':'object'})
-        param('_RealSense',path,'object',source,description='SDK option names (RS2_OPTION_*) for '+domain+'. Supported options depend on the connected device.')
-        param('_RealSense',path+['*'],'json',source,nullable=True,
+        param('w_RealSense',path,'object',source,description='SDK option names (RS2_OPTION_*) for '+domain+'. Supported options depend on the connected device.')
+        param('w_RealSense',path+['*'],'json',source,nullable=True,
               description='SDK option value: number, boolean, string, rectangle array, or null to retain the device value.')
 
     # GLIM accepts a nested patch over values loaded from configPath. Read the
     # field names and types from parameterDefaults, but do not inject fallback
     # literals: external config files and the selected plugins own the defaults.
-    glim = records['_GLIM']
+    glim = records['w_GLIM']
     method = next(m for m in glim['_methods'] if m['name']=='parameterDefaults')
     source = method['file']+':loadConfig'
-    param('_GLIM',['parameters'],'object',source,description='Optional overrides of the GLIM configuration loaded from configPath.')
+    param('w_GLIM',['parameters'],'object',source,description='Optional overrides of the GLIM configuration loaded from configPath.')
     glim['containers'].append({'path':['parameters'],'type':'object'})
     for key,type_ in (('bMapping','boolean'),('nMinPoints','integer')):
-        param('_GLIM',['parameters',key],type_,source,description='Overrides the top-level '+key+' setting.')
+        param('w_GLIM',['parameters',key],type_,source,description='Overrides the top-level '+key+' setting.')
     groups = re.finditer(r'(?:\{"(preprocess)",\s*|result\["(\w+)"\]\s*=\s*)\{',method['body'])
     for group in groups:
         name=group[1] or group[2]
@@ -723,7 +722,7 @@ def adapters(records, files, constants, symbol):
             description+=' Available with the CT or CPU odometry plugin.'
         elif name in ('submap','global'):
             description+=' Available with the standard '+('sub_mapping' if name=='submap' else 'global_mapping')+' plugin.'
-        param('_GLIM',path,'object',source,description=description)
+        param('w_GLIM',path,'object',source,description=description)
         glim['containers'].append({'path':path,'type':'object'})
         start=group.end()-1
         body=method['body'][start+1:closing(method['body'],start)]
@@ -732,19 +731,19 @@ def adapters(records, files, constants, symbol):
             extra={}
             if field[1]=='keyframeStrategy':
                 extra['description']='OVERLAP or DISPLACEMENT.'
-            param('_GLIM',path+[field[1]],type_,source_ref(method['file'],method['full'],method['offset']+start+1+field.start()),**extra)
+            param('w_GLIM',path+[field[1]],type_,source_ref(method['file'],method['full'],method['offset']+start+1+field.start()),**extra)
 
     # Document nonlocal reads and dynamic helper reads without attributing them to callers.
     for name,record in records.items():
         for diagnostic in record['diagnostics']:
             if name=='SelectableOctGridSources':
                 diagnostic['resolution']='Covered by the viewer adapters in this generator.'
-            elif name=='_OctreeGridPCL' and diagnostic.get('expression')=='name' and diagnostic.get('kind')=='unresolved-module-reference':
+            elif name=='w_OctreeGridPCL' and diagnostic.get('expression')=='name' and diagnostic.get('kind')=='unresolved-module-reference':
                 diagnostic['resolution']='Covered by the d_PCLFrameVectorIn DataObject adapter; names are loaded before link.'
-            elif name=='_WebGeometry' and diagnostic.get('expression')=='*pConfig':
+            elif name=='w_WebGeometry' and diagnostic.get('expression')=='*pConfig':
                 diagnostic['resolution']='Reads bON from the referenced module, not this instance.'
     # The field below is read by UUID-specific helpers rather than jKv.
-    param('_OctreeGridPCL',['vSelectedCells'],'array','src/Universe/Grid/_OctreeGridPCL.cpp:loadConfig',description='Selected cell UUID strings; each ID must refer to the configured grid.')
+    param('w_OctreeGridPCL',['vSelectedCells'],'array','src/Universe/Grid/w_OctreeGridPCL.cpp:loadConfig',description='Selected cell UUID strings; each ID must refer to the configured grid.')
 
 
 def main():

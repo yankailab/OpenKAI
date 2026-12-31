@@ -13,7 +13,7 @@ def main():
     repo = pathlib.Path(__file__).resolve().parents[1]
     build = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo / "build"
     entry = next(item for item in json.loads((build / "compile_commands.json").read_text())
-                 if item["file"].endswith("/src/Navigation/_GeoFence.cpp"))
+                 if item["file"].endswith("/src/Navigation/w_GeoFence.cpp"))
     with tempfile.TemporaryDirectory(prefix="openkai-geofence-test-") as temp:
         obj = str(pathlib.Path(temp) / "geofence.o")
         args = shlex.split(entry["command"])

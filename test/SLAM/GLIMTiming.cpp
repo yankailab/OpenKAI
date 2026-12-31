@@ -1,4 +1,4 @@
-#include "../../src/SLAM/_GLIM.h"
+#include "../../src/SLAM/w_GLIM.h"
 #include <glim/preprocess/callbacks.hpp>
 
 #include <cassert>
@@ -10,10 +10,10 @@ namespace
 {
 	using namespace kai;
 
-	class GLIMHarness : public _GLIM
+	class w_GLIMHarness : public w_GLIM
 	{
 	public:
-		using _GLIM::updateSLAM;
+		using w_GLIM::updateSLAM;
 		using w_SLAMBase::readIMU;
 		void allowPointRead() { m_tPointRead = 0; }
 		void inputs(d_PCLFrame &points, d_IMUStream &imu)
@@ -23,7 +23,7 @@ namespace
 		}
 	};
 
-	class PointHarness : public w_SLAMBase
+	class w_PointHarness : public w_SLAMBase
 	{
 	public:
 		using w_SLAMBase::readPointCloud;
@@ -36,7 +36,7 @@ namespace
 	{
 		d_PCLFrame stream;
 		assert(stream.clear(8));
-		PointHarness reader;
+		w_PointHarness reader;
 		reader.input(stream);
 		reader.scanDuration(100);
 		auto point = [](uint64_t stamp) {
@@ -98,7 +98,7 @@ namespace
 	void cameraFrameTest()
 	{
 		d_PCLFrame stream;
-		PointHarness reader;
+		w_PointHarness reader;
 		reader.input(stream);
 		vector<GEOMETRY_POINT> frame(2);
 		frame[0].m_vP = frame[1].m_vP = Vector3f(1, 2, 3);
@@ -153,14 +153,14 @@ int main(int argc, char **argv)
 	cameraFrameTest();
 	const bool globalShutter = string(argv[2]) == "global";
 	JsonCfg config;
-	config.setJson({{"GLIM", {{"class", "_GLIM"}, {"configPath", argv[1]},
+	config.setJson({{"GLIM", {{"class", "w_GLIM"}, {"configPath", argv[1]},
 		{"thread", {{"fps", 0}}}, {"bAutoStart", false}, {"bMapping", false}, {"scanDurationMs", 100},
 		{"parameters", {{"preprocess", {{"distanceNear", .5}, {"distanceFar", 100},
 			{"voxelResolution", .02}, {"targetPoints", 1000}, {"threads", 1}}}}}}}});
 	d_PCLFrame points;
 	assert(points.clear(1024));
 	d_IMUStream imu;
-	GLIMHarness slam;
+	w_GLIMHarness slam;
 	slam.setName("GLIM");
 	slam.setConfig(&config, &(*config.getJson())["GLIM"]);
 	assert(slam.loadConfig());

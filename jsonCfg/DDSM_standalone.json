@@ -4,10 +4,10 @@
 		"appName": "OpenKAI"
 	},
 	"DDSM": {
-		"class": "_DDSM",
+		"class": "w_DDSM",
 		"thread": { "fps": 10 },
 		"threadR": { "fps": 50 },
-		"_SerialPort": "serial",
+		"w_SerialPort": "serial",
 		"d_BytePacketStreamIn": "serial_rx",
 		"d_BytePacketStreamOut": "serial_tx",
 		"id": 1,
@@ -23,7 +23,7 @@
 		"cRange": [-10000, 10000]
 	},
 	"serial": {
-		"class": "_SerialPort",
+		"class": "w_SerialPort",
 		"thread": { "fps": 30 },
 		"threadR": { "fps": 30 },
 		"d_BytePacketStreamIn": "serial_tx",

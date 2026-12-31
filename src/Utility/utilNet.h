@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Utility_utilNet_H_
-#define OpenKAI_src_Utility_utilNet_H_
+#ifndef OPENKAI_UTILITY_UTIL_NET_H
+#define OPENKAI_UTILITY_UTIL_NET_H
 
 #include "../Base/platform.h"
 #include "../Base/macro.h"

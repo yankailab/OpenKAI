@@ -172,7 +172,7 @@ namespace kai
         NULL_(pConsole);
         this->w_ProtocolBase::console(pConsole);
 
-        ((_Console *)pConsole)->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable", 1);
+        ((w_Console *)pConsole)->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable", 1);
     }
 
 }

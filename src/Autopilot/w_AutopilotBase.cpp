@@ -37,8 +37,8 @@ namespace kai
 		IF_F(!this->w_ModuleBase::link(pM));
 
 		string tfName;
-		jKv(*m_pJ, "_TransformRigid", tfName);
-		m_pTf = dynamic_cast<_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
+		jKv(*m_pJ, "w_TransformRigid", tfName);
+		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(tfName)));
 
 		return true;
 	}
@@ -126,7 +126,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		_Console *pC = (_Console *)pConsole;
+		w_Console *pC = (w_Console *)pConsole;
 		pC->addMsg("-State-", 1);
 		const char *armMsg = "\tARM: unknown";
 		switch (getArm())

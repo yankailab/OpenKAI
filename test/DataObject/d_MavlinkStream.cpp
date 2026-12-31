@@ -112,7 +112,7 @@ namespace
 		assert(attitude.param1 == MAVLINK_MSG_ID_ATTITUDE && attitude.param2 == 100000);
 	}
 
-	class QueueHarness : public d_MavlinkStream
+	class d_QueueHarness : public d_MavlinkStream
 	{
 	public:
 		using d_MavlinkStream::clearMsgQueue;
@@ -120,7 +120,7 @@ namespace
 
 	void testQueueWrap(void)
 	{
-		QueueHarness stream;
+		d_QueueHarness stream;
 		stream.clearMsgQueue(3);
 		mavlink_heartbeat_t heartbeat{};
 		Messages messages;

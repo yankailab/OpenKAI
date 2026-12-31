@@ -20,7 +20,7 @@
 		"d_RadarObjStreamOut": "radarObjects"
 	},
 	"CANET": {
-		"class": "_USR_CANET",
+		"class": "w_USRCANET",
 		"bON": true,
 		"bLog": false,
 		"thread": {
@@ -35,7 +35,7 @@
 		"d_BytePacketStreamOut": "tcp_tx"
 	},
 	"tcp": {
-		"class": "_TCPclient",
+		"class": "w_TCPClient",
 		"bON": true,
 		"bLog": false,
 		"thread": {
@@ -50,7 +50,7 @@
 		"port": 20001
 	},
 	"http": {
-		"class": "_HttpServer",
+		"class": "w_HttpServer",
 		"bON": true,
 		"host": "127.0.0.1",
 		"port": 8080,
@@ -58,7 +58,7 @@
 		"nClientMax": 16
 	},
 	"wsServer": {
-		"class": "_WebSocketServer",
+		"class": "w_WebSocketServer",
 		"bON": true,
 		"thread": {
 			"fps": 60
@@ -75,7 +75,7 @@
 		"d_BytePacketStreamOut": "ws_rx"
 	},
 	"jsonCmd": {
-		"class": "_JSONcmd",
+		"class": "w_JSONCmd",
 		"bON": true,
 		"thread": {
 			"fps": 10

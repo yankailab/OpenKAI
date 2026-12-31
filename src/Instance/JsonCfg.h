@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Instance_JsonCfg_H_
-#define OpenKAI_src_Instance_JsonCfg_H_
+#ifndef OPENKAI_INSTANCE_JSON_CFG_H
+#define OPENKAI_INSTANCE_JSON_CFG_H
 
 #include "../Base/common.h"
 #include "../Dependencies/json.h"

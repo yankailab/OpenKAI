@@ -1,0 +1,41 @@
+/*
+ * w_HistEqualize.h
+ *
+ *  Created on: March 12, 2019
+ *      Author: yankai
+ */
+
+#ifndef OPENKAI_VISION_PIPELINE_W_HIST_EQUALIZE_H
+#define OPENKAI_VISION_PIPELINE_W_HIST_EQUALIZE_H
+
+#include "../w_RGBBase.h"
+
+namespace kai
+{
+
+	class w_HistEqualize : public w_RGBBase
+	{
+	public:
+		w_HistEqualize();
+		virtual ~w_HistEqualize();
+
+		virtual bool loadConfig(void) override;
+		bool saveConfig(bool bExport) override;
+		virtual bool link(InstanceMgr *pM) override;
+		virtual bool start(void);
+
+	private:
+		void filter(void);
+		virtual void update(void);
+		static void *getUpdate(void *This)
+		{
+			((w_HistEqualize *)This)->update();
+			return NULL;
+		}
+
+	protected:
+		d_RGBFrame *m_pRGBin = nullptr;
+	};
+
+}
+#endif

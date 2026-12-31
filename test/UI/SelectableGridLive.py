@@ -4,7 +4,7 @@
 Run with the camera connected and other camera apps stopped:
   python3 test/UI/SelectableGridLive.py build/OpenKAI --ip 192.168.16.101
 
-Uses only camera, grid, viewer and command modules from AProver_LiDAR on temporary
+Uses only camera, grid, viewer and command modules from APRoverLiDAR on temporary
 localhost ports. No autopilot or rover modules run. Applying a selection changes
 runtime only; Save writes a temporary launch JSON. Requires Chrome/Chromium;
 no Python dependencies.
@@ -134,7 +134,7 @@ def main():
     parser.add_argument("--screenshot", type=Path, default=Path("/tmp/openkai-grid-live.png"))
     parser.add_argument("--log", type=Path, default=Path("/tmp/openkai-grid-live.log"))
     args = parser.parse_args()
-    source = json.loads((ROOT / "samples/AProver_LiDAR/AProver_LiDAR.json").read_text())
+    source = json.loads((ROOT / "samples/APRoverLiDAR/APRoverLiDAR.json").read_text())
     config = {key: source[key] for key in (
         "APP", "scepter", "scepterTransform", "scPC", "camRGB", "camDepth",
         "octGridPCL", "octGrid", "viewer", "jsonCmd", "wsServer", "wsServer_rx", "wsServer_tx")}

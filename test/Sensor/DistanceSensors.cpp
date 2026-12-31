@@ -1,9 +1,9 @@
 #ifdef OPENKAI_DISTANCE_SENSOR_TEST
 
-#include "../../src/Sensor/Distance/_BenewakeTF.h"
-#include "../../src/Sensor/Distance/_TOFsense.h"
+#include "../../src/Sensor/Distance/w_BenewakeTF.h"
+#include "../../src/Sensor/Distance/w_TOFSense.h"
 #ifdef USE_LIBMODBUS
-#include "../../src/Sensor/Distance/_LeddarVu.h"
+#include "../../src/Sensor/Distance/w_LeddarVu.h"
 #endif
 #include <cassert>
 #include <chrono>
@@ -20,7 +20,7 @@ namespace
 	vector<uint16_t> registerResponse;
 	vector<uint8_t> fastResponse;
 
-	class LeddarHarness : public _LeddarVu
+	class w_LeddarHarness : public w_LeddarVu
 	{
 	public:
 		void useSimulatedDevice(void)
@@ -150,8 +150,8 @@ namespace
 	void testBenewake(void)
 	{
 		Streams streams;
-		_BenewakeTF sensor;
-		streams.configure(sensor, "_BenewakeTF", {{"vRange", {0.1, 10.0}}});
+		w_BenewakeTF sensor;
+		streams.configure(sensor, "w_BenewakeTF", {{"vRange", {0.1, 10.0}}});
 		assert(sensor.start());
 		vector<uint8_t> bytes = benewakePacket(250, 1234);
 		streams.send(vector<uint8_t>(bytes.begin(), bytes.begin() + 4));
@@ -175,8 +175,8 @@ namespace
 	void testTOFsense(void)
 	{
 		Streams streams;
-		_TOFsense sensor;
-		streams.configure(sensor, "_TOFsense", {{"nDiv", 3}, {"fovH", 90}, {"vRange", {0.1, 10}}});
+		w_TOFSense sensor;
+		streams.configure(sensor, "w_TOFSense", {{"nDiv", 3}, {"fovH", 90}, {"vRange", {0.1, 10}}});
 		assert(sensor.start());
 		streams.send(tofPacket(2, 2000, 321));
 		auto points = streams.readAfter(0);
@@ -224,8 +224,8 @@ namespace
 	void testLeddarRegisters(void)
 	{
 		Streams streams;
-		LeddarHarness sensor;
-		streams.configure(sensor, "_LeddarVu", {{"nDiv", 3}, {"fovH", 90}, {"vRange", {0.1, 10}}});
+		w_LeddarHarness sensor;
+		streams.configure(sensor, "w_LeddarVu", {{"nDiv", 3}, {"fovH", 90}, {"vRange", {0.1, 10}}});
 		sensor.useSimulatedDevice();
 		assert(sensor.start());
 		vector<uint16_t> response(21, 0);
@@ -254,8 +254,8 @@ namespace
 	void testLeddarFast(void)
 	{
 		Streams streams;
-		LeddarHarness sensor;
-		streams.configure(sensor, "_LeddarVu", {{"nDiv", 3}, {"fovH", 90}, {"bUse0x41", true}});
+		w_LeddarHarness sensor;
+		streams.configure(sensor, "w_LeddarVu", {{"nDiv", 3}, {"fovH", 90}, {"bUse0x41", true}});
 		sensor.useSimulatedDevice();
 		assert(sensor.start());
 		// Two returns from channel 0 and an out-of-bounds channel.
@@ -281,8 +281,8 @@ namespace
 	void testConfiguration(void)
 	{
 		Streams streams;
-		_TOFsense sensor;
-		streams.configure(sensor, "_TOFsense");
+		w_TOFSense sensor;
+		streams.configure(sensor, "w_TOFSense");
 		json &j = (*streams.m_cfg.getJson())["sensor"];
 		j["d_PCLFrameOut"] = "bytes";
 		assert(!sensor.link(&streams.m_instances));

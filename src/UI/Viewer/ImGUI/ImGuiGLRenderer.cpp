@@ -514,7 +514,7 @@ namespace kai
 		{
 			char log[1024] = {0};
 			glGetProgramInfoLog(prog, sizeof(log) - 1, nullptr, log);
-			LOG_("_ImGUIselectableOctGrid GL program link failed: " + string(log));
+			LOG_("w_ImGuiSelectableOctGrid GL program link failed: " + string(log));
 			glDeleteProgram(prog);
 			return false;
 		}
@@ -558,7 +558,7 @@ namespace kai
 		{
 			char log[1024] = {0};
 			glGetShaderInfoLog(shader, sizeof(log) - 1, nullptr, log);
-			LOG_("_ImGUIselectableOctGrid GL shader compile failed: " + string(log));
+			LOG_("w_ImGuiSelectableOctGrid GL shader compile failed: " + string(log));
 			glDeleteShader(shader);
 			return false;
 		}

@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_IO_WebSocketStream_H_
-#define OpenKAI_src_IO_WebSocketStream_H_
+#ifndef OPENKAI_IO_WEB_SOCKET_STREAM_H
+#define OPENKAI_IO_WEB_SOCKET_STREAM_H
 
 #include "../Net/HttpServer.h"
 #include <cstdint>

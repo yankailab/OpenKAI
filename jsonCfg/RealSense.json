@@ -6,7 +6,7 @@
 		"bStdErr": true
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": false,
 		"thread": {
 			"fps": 10
@@ -18,7 +18,7 @@
 	"wsServer": {
 		"d_BytePacketStreamIn": "wsServer_tx",
 		"d_BytePacketStreamOut": "wsServer_rx",
-		"class": "_WebSocketServer",
+		"class": "w_WebSocketServer",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -33,7 +33,7 @@
 		"tOutMs": 10000
 	},
 	"jsonCmd": {
-		"class": "_JSONcmd",
+		"class": "w_JSONCmd",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -50,7 +50,7 @@
 		]
 	},
 	"view": {
-		"class": "_OCVwindow",
+		"class": "w_OCVWindow",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -59,7 +59,7 @@
 		"d_RGBFrameIn": "rsRGB"
 	},
 	"viewD": {
-		"class": "_OCVwindow",
+		"class": "w_OCVWindow",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -68,7 +68,7 @@
 		"d_RGBFrameIn": "d2rgbRGB"
 	},
 	"d2rgb": {
-		"class": "_D2RGB",
+		"class": "w_D2RGB",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -98,8 +98,8 @@
 		"class": "d_RGBFrame"
 	},
 	"viewer": {
-		"class": "_WebGeometry",
-		"webRoot": "html/viewer/_RealSense",
+		"class": "w_WebGeometry",
+		"webRoot": "html/viewer/w_RealSense",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -142,7 +142,7 @@
 		]
 	},
 	"RealSense": {
-		"class": "_RealSense",
+		"class": "w_RealSense",
 		"bIMUpreview": true,
 		"bON": true,
 		"thread": {

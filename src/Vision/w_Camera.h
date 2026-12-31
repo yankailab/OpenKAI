@@ -1,0 +1,43 @@
+/*
+ * w_Camera.h
+ *
+ *  Created on: Aug 22, 2015
+ *      Author: yankai
+ */
+
+#ifndef OPENKAI_VISION_W_CAMERA_H
+#define OPENKAI_VISION_W_CAMERA_H
+
+#include "w_RGBBase.h"
+
+namespace kai
+{
+
+	class w_Camera : public w_RGBBase
+	{
+	public:
+		w_Camera();
+		virtual ~w_Camera();
+
+		virtual bool loadConfig(void) override;
+		virtual bool saveConfig(bool bExport) override;
+		virtual bool start(void);
+
+		bool open(void);
+		void close(void);
+
+	private:
+		virtual void update(void);
+		static void *getUpdate(void *This)
+		{
+			((w_Camera *)This)->update();
+			return NULL;
+		}
+
+	protected:
+		int m_deviceID = 0;
+		VideoCapture m_camera;
+	};
+
+}
+#endif

@@ -1,8 +1,8 @@
-#include "../../src/Net/_HttpServer.h"
-#include "../../src/UI/Viewer/Web/_WebGeometry.h"
-#include "../../src/UI/Viewer/Web/_WebSelectableOctGrid.h"
-#include "../../src/UI/Viewer/Web/_WebGLIM.h"
-#include "../../src/UI/Viewer/Web/_WebMavlinkStream.h"
+#include "../../src/Net/w_HttpServer.h"
+#include "../../src/UI/Viewer/Web/w_WebGeometry.h"
+#include "../../src/UI/Viewer/Web/w_WebSelectableOctGrid.h"
+#include "../../src/UI/Viewer/Web/w_WebGLIM.h"
+#include "../../src/UI/Viewer/Web/w_WebMavlinkStream.h"
 #undef timeout
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/beast/core.hpp>
@@ -108,10 +108,10 @@ int main()
     std::filesystem::create_directories(root / "vendor");
     std::ofstream(root / "index.html") << "retry test";
     std::ofstream(root / "vendor/three.module.min.js") << "// test fixture";
-    retryTest<kai::_HttpServer>("_HttpServer", root);
-    retryTest<kai::_WebGeometry>("_WebGeometry", root);
-    retryTest<kai::_WebSelectableOctGrid>("_WebSelectableOctGrid", root);
-    retryTest<kai::_WebGLIM>("_WebGLIM", root);
-    retryTest<kai::_WebMavlinkStream>("_WebMavlinkStream", root);
+    retryTest<kai::w_HttpServer>("w_HttpServer", root);
+    retryTest<kai::w_WebGeometry>("w_WebGeometry", root);
+    retryTest<kai::w_WebSelectableOctGrid>("w_WebSelectableOctGrid", root);
+    retryTest<kai::w_WebGLIM>("w_WebGLIM", root);
+    retryTest<kai::w_WebMavlinkStream>("w_WebMavlinkStream", root);
     std::filesystem::remove_all(root);
 }

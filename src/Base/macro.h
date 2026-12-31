@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src_Base_macro_H_
-#define OpenKAI_src_Base_macro_H_
+#ifndef OPENKAI_BASE_MACRO_H
+#define OPENKAI_BASE_MACRO_H
 
 #ifdef USE_GLOG
 #define LOG_(x)         \

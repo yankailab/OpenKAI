@@ -184,8 +184,8 @@ def run(args, output):
                              bUseSensorTime=False, bDropNoise=True, vRangeD=[.1, 120])
         # Runtime transforms normalize this rotation, but saving the sensor
         # must leave the linked transform's configuration untouched.
-        config[config['E1R']['_TransformRigid']].update(vT=[1, 2, 3], vR=[0, 0, .5, .5])
-        config[config['E1R']['_TransformRigid']].setdefault('thread', {})
+        config[config['E1R']['w_TransformRigid']].update(vT=[1, 2, 3], vR=[0, 0, .5, .5])
+        config[config['E1R']['w_TransformRigid']].setdefault('thread', {})
     launch = output / 'launch.json'
     launch.write_text(json.dumps(config, indent=2))
     result = {'mode': 'live (read-only)' if args.live else 'synthetic UDP'}
@@ -290,7 +290,7 @@ def run(args, output):
                 assert saved['E1R']['bReflectivity'] is False
                 assert saved['E1R']['vColorDefault'] == [1, .5, 0]
                 assert pose_fields.isdisjoint(saved['E1R']), saved['E1R']
-                transform_name = saved['E1R']['_TransformRigid']
+                transform_name = saved['E1R']['w_TransformRigid']
                 assert saved[transform_name] == config[transform_name], saved[transform_name]
                 assert saved['viewer'] == config['viewer'] and saved['wsServer'] == config['wsServer']
                 assert saved['E1R']['d_PCLStreamOut'] == config['E1R']['d_PCLStreamOut']
@@ -321,7 +321,7 @@ def run(args, output):
                 commands = None
                 points.close()
                 points = None
-                browser_command = [sys.executable, str(ROOT / 'html/viewer/_E1R/tests/browser-smoke.py'),
+                browser_command = [sys.executable, str(ROOT / 'html/viewer/w_E1R/tests/browser-smoke.py'),
                                    '--live-url', f'http://localhost:{port}/?cmdPort={command_port}',
                                    '--screenshot', str(output / 'viewer.png')]
                 browser = subprocess.run(browser_command, cwd=ROOT, text=True, capture_output=True, timeout=90)

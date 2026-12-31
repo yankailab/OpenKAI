@@ -1,5 +1,5 @@
-#include "../../src/UI/Viewer/Web/_WebGeometry.h"
-#include "../../src/UI/Viewer/Web/_WebSelectableOctGrid.h"
+#include "../../src/UI/Viewer/Web/w_WebGeometry.h"
+#include "../../src/UI/Viewer/Web/w_WebSelectableOctGrid.h"
 #include "../../src/Instance/InstanceMgr.h"
 #include <cassert>
 #include <cstring>
@@ -67,12 +67,12 @@ namespace
 		assert(sources.link(disabled, &instances, nP, nL, 18333, error));
 		assert(sources.m_vGeometry[0].m_nP == 400000 && sources.m_vGeometry[1].m_nP == 0);
 
-		linkTest<_WebSelectableOctGrid>(cfg, config["viewer"], instances);
+		linkTest<w_WebSelectableOctGrid>(cfg, config["viewer"], instances);
 		config["viewer"] = original;
 		config["viewer"].erase("vSelectableOctGrid");
 		config["viewer"].erase("nCbuf");
-		config["viewer"]["class"] = "_WebGeometry";
-		linkTest<_WebGeometry>(cfg, config["viewer"], instances);
+		config["viewer"]["class"] = "w_WebGeometry";
+		linkTest<w_WebGeometry>(cfg, config["viewer"], instances);
 	}
 
 	void largeFrameTest()

@@ -6,7 +6,7 @@
 		"bStdErr": true
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": false,
 		"thread": {
 			"fps": 10
@@ -22,7 +22,7 @@
 	"wsServer": {
 		"d_BytePacketStreamIn": "wsServer_tx",
 		"d_BytePacketStreamOut": "wsServer_rx",
-		"class": "_WebSocketServer",
+		"class": "w_WebSocketServer",
 		"bON": true,
 		"bLog": 0,
 		"thread": {
@@ -37,7 +37,7 @@
 		"tOutMs": 10000
 	},
 	"jsonCmd": {
-		"class": "_JSONcmd",
+		"class": "w_JSONCmd",
 		"bON": true,
 		"thread": {
 			"fps": 1
@@ -58,7 +58,7 @@
 	"serialAP": {
 		"d_BytePacketStreamIn": "serialAP_tx",
 		"d_BytePacketStreamOut": "serialAP_rx",
-		"class": "_SerialPort",
+		"class": "w_SerialPort",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -72,7 +72,7 @@
 	"udpAP": {
 		"d_BytePacketStreamIn": "udpAP_tx",
 		"d_BytePacketStreamOut": "udpAP_rx",
-		"class": "_UDP",
+		"class": "w_UDP",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -87,7 +87,7 @@
 		"bWbroadcast": false
 	},
 	"mavAP": {
-		"class": "_Mavlink",
+		"class": "w_Mavlink",
 		"d_MavlinkStreamOut": "mavAP_stream",
 		"bON": true,
 		"thread": {
@@ -103,7 +103,7 @@
 	},
 
 	"apBase": {
-		"class": "_APmav_base",
+		"class": "w_APMavBase",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -147,17 +147,17 @@
 				"tInt": 1
 			}
 		},
-		"_TransformRigid": "apBaseTransform"
+		"w_TransformRigid": "apBaseTransform"
 	},
 
 	"geoFence": {
-		"class": "_GeoFence",
+		"class": "w_GeoFence",
 		"bON": true,
 		"thread": {
 			"fps": 2
 		},
 		"w_JSONBase": "",
-		"_APmav_base": "apBase",
+		"w_APMavBase": "apBase",
 		"estD":1
 	},
 	"mavAP_stream": {
@@ -202,7 +202,7 @@
 		"nPbuf": 2000
 	},
 	"apBaseTransform": {
-		"class": "_TransformRigid",
+		"class": "w_TransformRigid",
 		"vT": [
 			0.0,
 			0.0,

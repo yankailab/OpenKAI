@@ -1,0 +1,41 @@
+#ifndef OPENKAI_AUTOPILOT_FC_ARDU_PILOT_W_AP_MAV_RC_CHANNEL_H
+#define OPENKAI_AUTOPILOT_FC_ARDU_PILOT_W_AP_MAV_RC_CHANNEL_H
+
+#include "w_APMavBase.h"
+#include "../../../Utility/RC.h"
+
+namespace kai
+{
+
+	class w_APMavRcChannel : public w_ModuleBase
+	{
+	public:
+		w_APMavRcChannel();
+		~w_APMavRcChannel();
+
+		virtual bool loadConfig(void) override;
+		bool saveConfig(bool bExport) override;
+		virtual bool link(InstanceMgr *pM) override;
+		virtual bool start(void);
+		virtual bool check(void);
+		virtual void update(void);
+		virtual void console(void *pConsole);
+
+	private:
+		void updateRCchannel(void);
+		static void *getUpdate(void *This)
+		{
+			((w_APMavRcChannel *)This)->update();
+			return NULL;
+		}
+
+	protected:
+		w_APMavBase *m_pAP = nullptr;
+		RC_CHANNEL m_rcMode;
+		RC_CHANNEL m_rcStickV;
+		RC_CHANNEL m_rcStickH;
+	};
+
+}
+
+#endif

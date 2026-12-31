@@ -38,7 +38,7 @@ def main():
     link_args = link_command(build)
     sources = [
         "test/Protocol/BytePacketProtocols.cpp",
-        "test/Protocol/CANframeStreams.cpp",
+        "test/Protocol/CANFrameStreams.cpp",
         "test/DataObject/d_BytePacketStream.cpp",
         "test/DataObject/d_DataObjStream.cpp",
         "test/IO/BytePacketTransports.cpp",

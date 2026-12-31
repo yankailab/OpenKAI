@@ -1,4 +1,4 @@
-#include "../../src/Navigation/_GeoFence.h"
+#include "../../src/Navigation/w_GeoFence.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -27,7 +27,7 @@ namespace
 		return result;
 	}
 
-	class Fence : public _GeoFence
+	class w_Fence : public w_GeoFence
 	{
 	public:
 		void prediction(float distance) { m_estD = distance; }
@@ -40,7 +40,7 @@ namespace
 
 	void testBounceAndClosedRings()
 	{
-		Fence fence;
+		w_Fence fence;
 		fence.prediction(2);
 		auto square = polygon({{-10, -10}, {10, -10}, {10, 10}, {-10, 10}, {-10, -10}});
 		// Web map rings may repeat the first vertex and contain consecutive duplicates.
@@ -83,7 +83,7 @@ namespace
 
 	void testOutsideRecovery()
 	{
-		Fence fence;
+		w_Fence fence;
 		fence.setPolygon(polygon({{-10, -10}, {10, -10}, {10, 10}, {-10, 10}}));
 		fence.prediction(1);
 		fence.setPosHdg(geo(12, 0), 90);
@@ -107,7 +107,7 @@ namespace
 
 	void testConcaveCrossing()
 	{
-		Fence fence;
+		w_Fence fence;
 		// U shape: both endpoints are inside opposite arms, but the path crosses the gap.
 		fence.setPolygon(polygon({{0, 0}, {6, 0}, {6, 6}, {4, 6}, {4, 2}, {2, 2}, {2, 6}, {0, 6}}));
 		fence.prediction(4);
@@ -119,7 +119,7 @@ namespace
 
 	void testInvalidClearsState()
 	{
-		Fence fence;
+		w_Fence fence;
 		const auto square = polygon({{-10, -10}, {10, -10}, {10, 10}, {-10, 10}});
 		fence.setPolygon(square);
 		fence.setPosHdg(geo(10, 0), 90);
@@ -148,7 +148,7 @@ namespace
 
 	void testConcurrentUpdates()
 	{
-		Fence fence;
+		w_Fence fence;
 		const auto square = polygon({{-10, -10}, {10, -10}, {10, 10}, {-10, 10}});
 		fence.setPolygon(square);
 		std::thread positions([&]() {

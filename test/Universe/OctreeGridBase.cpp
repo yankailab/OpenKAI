@@ -7,12 +7,12 @@ using namespace kai;
 namespace
 {
 // A grid with no PCL dependency, occupancy counts, colors or timestamps.
-class ScalarGrid : public w_OctreeGridBase
+class w_ScalarGrid : public w_OctreeGridBase
 {
 public:
     using w_OctreeGridBase::visitCells;
     OCTGRID_CELL<double> root;
-    ~ScalarGrid() override { root.release(); }
+    ~w_ScalarGrid() override { root.release(); }
 
     OCTGRID_CELL<double> *addCell(const Vector3f &position, int depth = -1)
     {
@@ -38,7 +38,7 @@ void testOctreeGridBase()
 {
     JsonCfg config;
     config.setJson({{"grid", {{"class", "w_OctreeGridBase"}}}});
-    ScalarGrid grid;
+    w_ScalarGrid grid;
     json &settings = config.getJson()->at("grid");
     grid.setName("grid");
     grid.setConfig(&config, &settings);
@@ -75,7 +75,7 @@ void testOctreeGridBase()
     settings["vRootCellSize"] = {8, 16, 32};
     settings["nMaxLevel"] = 40;
     assert(grid.loadConfig() && grid.saveConfig(false));
-    ScalarGrid restored;
+    w_ScalarGrid restored;
     restored.setConfig(&config, &settings);
     assert(restored.loadConfig());
     const Vector3f corner(5, 6, 19);

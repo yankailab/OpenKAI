@@ -1,0 +1,636 @@
+{
+    "APP": {
+        "appName": "apRover",
+        "bLog": true,
+        "bStdErr": true,
+        "class": "InstanceMgr"
+    },
+    "apBase": {
+        "d_MavlinkStreamIn": "apMavlink_stream",
+        "_StateControl": "state",
+        "w_TransformRigid": "apBaseTransform",
+        "apType": 1,
+        "bON": true,
+        "class": "w_APMavRover",
+        "ieSendHB": 1,
+        "ieSendMsgInt": 1,
+        "mavMsgInt": {
+            "attitude": {
+                "id": 30,
+                "tInt": 0.5
+            },
+            "batteryStatus": {
+                "id": 147,
+                "tInt": 10
+            },
+            "buttonChange": {
+                "id": 257,
+                "tInt": 0.2
+            },
+            "globalPosition": {
+                "id": 33,
+                "tInt": 0.2
+            },
+            "gpsRawINT": {
+                "id": 24,
+                "tInt": 1
+            },
+            "heartbeat": {
+                "id": 0,
+                "tInt": 0.3
+            },
+            "homePosition": {
+                "id": 242,
+                "tInt": 10
+            },
+            "localPosition": {
+                "id": 32,
+                "tInt": 0.5
+            },
+            "missionCurrent": {
+                "id": 42,
+                "tInt": 1
+            }
+        },
+        "thread": {
+            "fps": 10
+        }
+    },
+    "apBaseTransform": {
+        "class": "w_TransformRigid",
+        "thread": {},
+        "vR": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+        ],
+        "vT": [
+            0.0,
+            0.0,
+            0.0
+        ]
+    },
+    "apMavlink": {
+        "/d_BytePacketStreamIn": "serialAP_rx",
+        "/d_BytePacketStreamOut": "serialAP_tx",
+        "/devSystemID": 0,
+        "d_BytePacketStreamIn": "udpAP_rx",
+        "d_BytePacketStreamOut": "udpAP_tx",
+        "d_MavlinkStreamOut": "apMavlink_stream",
+        "bLog": false,
+        "bON": true,
+        "class": "w_Mavlink",
+        "iMavComm": 0,
+        "mySystemID": 255,
+        "thread": {
+            "fps": 10
+        },
+        "threadR": {
+            "fps": 10
+        }
+    },
+    "apMavlink_stream": {
+        "class": "d_MavlinkStream",
+        "nMsgQueue": 1024,
+        "type": "dataObject"
+    },
+    "apRover": {
+        "w_APMavBase": "apBase",
+        "w_GeoFence": "geoFence",
+        "w_OctreeGridPCL": "octGridPCL",
+        "apModeMove": 0,
+        "bBumperActiveLow": true,
+        "bEmergencyActiveLow": true,
+        "bLog": true,
+        "bON": true,
+        "bumperTurnDeg": 60,
+        "class": "w_APRoverLiDAR",
+        "hdgToleranceDeg": 5,
+        "iRCservo": 6,
+        "iRCsteer": 1,
+        "iRCthrottle": 3,
+        "octGridOccu": 10,
+        "pwmD": 500,
+        "pwmM": 1500,
+        "pwmServoOFF": 1500,
+        "pwmServoON": 2000,
+        "speedGo": 0.45,
+        "steerTurn": 0.45,
+        "tOutBtn": 200000000,
+        "tOutNav": 2000000000,
+        "thread": {
+            "fps": 10
+        }
+    },
+    "camDepth": {
+        "class": "d_RGBFrame",
+        "type": "dataObject"
+    },
+    "camRGB": {
+        "class": "d_RGBFrame",
+        "type": "dataObject"
+    },
+    "console": {
+        "bON": false,
+        "class": "w_Console",
+        "thread": {
+            "fps": 10
+        },
+        "vBASE": [
+            "apRover"
+        ]
+    },
+    "geoFence": {
+        "w_JSONBase": "jsonCmd",
+        "bLog": false,
+        "bON": true,
+        "class": "w_GeoFence",
+        "estD": 1.0,
+        "name": "geoFence",
+        "thread": {
+            "fps": 5,
+            "bLog": false,
+            "class": "w_Thread",
+            "name": "thread"
+        },
+        "type": 1,
+        "vP": [
+            35.8421412,
+            139.5246955
+        ],
+        "vPolygon": [
+            [
+                35.841173,
+                139.522902
+            ],
+            [
+                35.842661,
+                139.522399
+            ],
+            [
+                35.843063,
+                139.525806
+            ],
+            [
+                35.840938,
+                139.52523
+            ],
+            [
+                35.840499,
+                139.523229
+            ]
+        ]
+    },
+    "httpServer": {
+        "bON": true,
+        "class": "w_HttpServer",
+        "host": "0.0.0.0",
+        "port": 8081,
+        "thread": {},
+        "webRoot": "html"
+    },
+    "octGridPCL": {
+        "bLog": false,
+        "bON": true,
+        "class": "w_OctreeGridPCL",
+        "nWfilMed": 1,
+        "nWfilAvr": 1,
+        "dTexpireCell": 1500000000,
+        "dTexpirePCL": 500000000,
+        "nMaxLevel": 5,
+        "name": "octGridPCL",
+        "thread": {
+            "fps": 10,
+            "bLog": false,
+            "class": "w_Thread",
+            "name": "thread"
+        },
+        "d_PCLFrameVectorIn": [
+            "scPC"
+        ],
+        "vPorigin": [
+            -0.02500000037252903,
+            0.0,
+            2.3499999046325684
+        ],
+        "vRootCellSize": [
+            3.0,
+            3.0,
+            3.0
+        ],
+        "vSelectedCells": [
+            "05000000000000000000000000001230",
+            "05000000000000000000000000001030",
+            "05000000000000000000000000000230",
+            "05000000000000000000000000000030",
+            "05000000000000000000000000009214",
+            "05000000000000000000000000009014",
+            "05000000000000000000000000008214",
+            "0500000000000000000000000000cb06",
+            "0500000000000000000000000000d906",
+            "0500000000000000000000000000db06",
+            "05000000000000000000000000004922",
+            "05000000000000000000000000004b22",
+            "05000000000000000000000000005922",
+            "05000000000000000000000000005b22",
+            "05000000000000000000000000005a22",
+            "05000000000000000000000000004a22",
+            "05000000000000000000000000004822",
+            "0500000000000000000000000000da06",
+            "0500000000000000000000000000d806",
+            "0500000000000000000000000000ca06",
+            "0500000000000000000000000000c306",
+            "0500000000000000000000000000d306",
+            "0500000000000000000000000000d106",
+            "05000000000000000000000000004122",
+            "05000000000000000000000000004322",
+            "05000000000000000000000000005122",
+            "05000000000000000000000000005322",
+            "05000000000000000000000000004022",
+            "0500000000000000000000000000d206",
+            "0500000000000000000000000000d006",
+            "0500000000000000000000000000c206",
+            "05000000000000000000000000004222",
+            "05000000000000000000000000005022",
+            "05000000000000000000000000005222",
+            "05000000000000000000000000001b22",
+            "05000000000000000000000000001922",
+            "05000000000000000000000000000b22",
+            "05000000000000000000000000000922",
+            "05000000000000000000000000009b06",
+            "05000000000000000000000000008a06",
+            "05000000000000000000000000009806",
+            "05000000000000000000000000000822",
+            "05000000000000000000000000000a22",
+            "05000000000000000000000000001822",
+            "05000000000000000000000000001a22",
+            "05000000000000000000000000008b06",
+            "05000000000000000000000000009906",
+            "05000000000000000000000000009a06"
+        ]
+    },
+    "octGrid": {
+        "class": "w_SelectableOctGridPCL",
+        "bON": true,
+        "w_OctreeGridPCL": "octGridPCL",
+        "bLog": false,
+        "nMaxCells": 18333,
+        "nPminBuild": 100,
+        "thread": {
+            "fps": 10,
+            "bLog": false,
+            "class": "w_Thread",
+            "name": "thread"
+        }
+    },
+    "pcFilePoints": {
+        "class": "d_PCLFrame",
+        "type": "dataObject"
+    },
+    "scPC": {
+        "class": "d_PCLFrame",
+        "type": "dataObject"
+    },
+    "scepter": {
+        "d_RGBFrameDepthOut": "camDepth",
+        "d_PCLFrameOut": "scPC",
+        "d_RGBFrameOut": "camRGB",
+        "w_TransformRigid": "scepterTransform",
+        "bConfidence": true,
+        "bDepth": true,
+        "bIMU": false,
+        "bIR": false,
+        "bLog": true,
+        "bON": true,
+        "bPCL": true,
+        "bPCLrgb": true,
+        "bRGB": true,
+        "btDepth": false,
+        "btRGB": true,
+        "class": "w_Scepter",
+        "dOfs": 0.0,
+        "dScale": 0.0010000000474974513,
+        "devFPS": 30,
+        "devFPSd": 30,
+        "devURI": "192.168.16.101",
+        "fConfidenceThr": 0.0,
+        "name": "scepter",
+        "pclColorMaxAgeMs": 3000,
+        "pclStride": 1,
+        "scAIModuleEnabled": false,
+        "scAIModuleInputFrames": [],
+        "scAIModuleParams": [],
+        "scAIModulePreviewFrames": [],
+        "scAIModuleWorkMode": 0,
+        "scAutoExposureRGB": true,
+        "scAutoExposureToF": true,
+        "scColorAECMaxExposureTime": 4000,
+        "scColorAECROIHeight": 480,
+        "scColorAECROIWidth": 640,
+        "scColorAECROIX": 0,
+        "scColorAECROIY": 0,
+        "scColorGain": 1.0,
+        "scColorHeight": 480,
+        "scColorWidth": 640,
+        "scConfidenceFilterEnabled": true,
+        "scConfidenceFilterThreshold": 1,
+        "scDHCPEnabled": false,
+        "scDeviceIPAddr": "",
+        "scDeviceSubnetMask": "",
+        "scExposureTimeRGB": 4000,
+        "scExposureTimeToF": 4000,
+        "scFillHoleEnabled": false,
+        "scFlyingPixelFilterEnabled": true,
+        "scFlyingPixelFilterThreshold": 5,
+        "scFrameRate": 10,
+        "scHDR": false,
+        "scHDRExposureTimes": [],
+        "scHWTriggerInterval": 0,
+        "scHWTriggerPolarity": 0,
+        "scHWTriggerWidth": 0,
+        "scIRGMMCorrectionEnabled": false,
+        "scIRGMMCorrectionThreshold": 1,
+        "scIRGMMGain": 50,
+        "scNTPServerIP": "",
+        "scParamsJsonFile": "",
+        "scPixelFormat": 4,
+        "scScanTime": 3000,
+        "scSoftwareTriggerFrameCount": 1,
+        "scSpatialFilterEnabled": true,
+        "scTimeFilterEnabled": true,
+        "scTimeFilterThreshold": 1,
+        "scTimeSyncMode": 0,
+        "scToFHeight": 480,
+        "scToFWidth": 640,
+        "scTransformColorToDepth": true,
+        "scTransformDepthToColor": false,
+        "scWDR": true,
+        "scWDRExposureTimes": [],
+        "scWorkMode": 0,
+        "thread": {
+            "fps": 10,
+            "bLog": false,
+            "class": "w_Thread",
+            "name": "thread"
+        },
+        "threadPP": {
+            "fps": 10,
+            "bLog": false,
+            "class": "w_Thread",
+            "name": "threadPP"
+        },
+        "vRangeD": [
+            0.0,
+            4.0
+        ],
+        "vSizeD": [
+            640,
+            480
+        ],
+        "vSizeRGB": [
+            640,
+            480
+        ]
+    },
+    "scepterTransform": {
+        "bLog": false,
+        "class": "w_TransformRigid",
+        "name": "scepterTransform",
+        "thread": {
+            "fps": 30,
+            "bLog": false,
+            "class": "w_Thread",
+            "name": "thread"
+        },
+        "vR": [
+            -5.336750069161485e-18,
+            -0.08715574274765815,
+            0.9961946980917455,
+            6.099933241728101e-17
+        ],
+        "vT": [
+            0.0,
+            0.0,
+            0.0
+        ]
+    },
+    "scepterViewer": {
+        "bAutoBound": true,
+        "bON": true,
+        "bShowGrid": true,
+        "camFov": 70,
+        "class": "w_WebGeometry",
+        "dTexpire": 0,
+        "host": "0.0.0.0",
+        "nClientMax": 8,
+        "nLbuf": 0,
+        "nPbuf": 400000,
+        "port": 8082,
+        "thread": {
+            "fps": 30
+        },
+        "vCamEye": [
+            0,
+            -1,
+            -4
+        ],
+        "vCamLookAt": [
+            0,
+            0,
+            0
+        ],
+        "vCamNF": [
+            0.01,
+            1000000
+        ],
+        "vCamUp": [
+            0,
+            -1,
+            0
+        ],
+        "vGeometry": [
+            {
+                "d_PCLFrameIn": "scPC",
+                "matPointSize": 2,
+                "nL": 0,
+                "nP": 400000
+            }
+        ],
+        "webRoot": "html/viewer/w_Scepter"
+    },
+    "serialAP": {
+        "//port": "/dev/ttyS0",
+        "/port": "/dev/ttyAMA0",
+        "d_BytePacketStreamIn": "serialAP_tx",
+        "d_BytePacketStreamOut": "serialAP_rx",
+        "bON": false,
+        "baud": 115200,
+        "class": "w_SerialPort",
+        "port": "/dev/ttyACM0",
+        "thread": {
+            "fps": 10
+        },
+        "threadR": {
+            "fps": 10
+        }
+    },
+    "serialAP_rx": {
+        "class": "d_BytePacketStream",
+        "nPacket": 1024,
+        "nPbuf": 512,
+        "type": "dataObject"
+    },
+    "serialAP_tx": {
+        "class": "d_BytePacketStream",
+        "nPacket": 1024,
+        "nPbuf": 512,
+        "type": "dataObject"
+    },
+    "udpAP": {
+        "/portLocal": 24600,
+        "d_BytePacketStreamIn": "udpAP_tx",
+        "d_BytePacketStreamOut": "udpAP_rx",
+        "addrRemote": "192.168.16.203",
+        "bON": true,
+        "bW2R": false,
+        "bWbroadcast": false,
+        "class": "w_UDP",
+        "portRemote": 24602,
+        "thread": {
+            "fps": 30
+        },
+        "threadR": {
+            "fps": 30
+        }
+    },
+    "udpAP_rx": {
+        "class": "d_BytePacketStream",
+        "nPacket": 256,
+        "nPbuf": 2000,
+        "type": "dataObject"
+    },
+    "udpAP_tx": {
+        "class": "d_BytePacketStream",
+        "nPacket": 256,
+        "nPbuf": 2000,
+        "type": "dataObject"
+    },
+    "viewCam": {
+        "d_RGBFrameIn": "camRGB",
+        "bFullScreen": 0,
+        "bON": false,
+        "class": "w_OCVWindow",
+        "thread": {
+            "fps": 20
+        }
+    },
+    "viewer": {
+        "bAutoBound": true,
+        "bON": true,
+        "bShowGrid": true,
+        "camFov": 70,
+        "class": "w_WebSelectableOctGrid",
+        "dTexpire": 0,
+        "host": "0.0.0.0",
+        "nClientMax": 8,
+        "nLbuf": 100000,
+        "nPbuf": 400000,
+        "port": 8080,
+        "thread": {
+            "fps": 30
+        },
+        "vCamEye": [
+            0,
+            -1,
+            -4
+        ],
+        "vCamLookAt": [
+            0,
+            0,
+            0
+        ],
+        "vCamNF": [
+            0.01,
+            1000000
+        ],
+        "vCamUp": [
+            0,
+            -1,
+            0
+        ],
+        "vGeometry": [
+            {
+                "d_PCLFrameIn": "scPC",
+                "matPointSize": 2,
+                "nL": 0,
+                "nP": 400000
+            }
+        ],
+        "vSelectableOctGrid": [
+            {
+                "w_SelectableOctGridPCL": "octGrid",
+                "matCol": [
+                    0.3,
+                    0.8,
+                    1,
+                    1
+                ],
+                "nC": 18333
+            }
+        ],
+        "webRoot": "html/viewer/w_SelectableOctGrid"
+    },
+    "jsonCmd": {
+        "d_BytePacketStreamIn": "wsServer_rx",
+        "d_BytePacketStreamOut": "wsServer_tx",
+        "bON": true,
+        "class": "w_JSONCmd",
+        "msgFinishRecv": "EOJ",
+        "msgFinishSend": "",
+        "thread": {
+            "fps": 10
+        },
+        "threadR": {
+            "fps": 30
+        },
+        "vBASE": [
+            "apRover",
+            "geoFence",
+            "scepter",
+            "scepterTransform",
+            "octGrid",
+            "viewer"
+        ]
+    },
+    "wsServer": {
+        "d_BytePacketStreamIn": "wsServer_tx",
+        "d_BytePacketStreamOut": "wsServer_rx",
+        "bON": true,
+        "bReadAllClients": true,
+        "class": "w_WebSocketServer",
+        "host": "0.0.0.0",
+        "nClientMax": 8,
+        "port": 7890,
+        "tOutMs": 10000,
+        "thread": {
+            "fps": 30
+        },
+        "threadR": {
+            "fps": 1
+        },
+        "wsMode": 3
+    },
+    "wsServer_rx": {
+        "class": "d_BytePacketStream",
+        "nPacket": 256,
+        "nPbuf": 2000,
+        "type": "dataObject"
+    },
+    "wsServer_tx": {
+        "class": "d_BytePacketStream",
+        "nPacket": 256,
+        "nPbuf": 2000,
+        "type": "dataObject"
+    }
+}

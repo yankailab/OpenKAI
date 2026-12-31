@@ -1,4 +1,4 @@
-#include "../../src/Vision/RGBD/_Scepter.h"
+#include "../../src/Vision/RGBD/w_Scepter.h"
 #include "../../src/Protocol/w_JSONBase.h"
 #include <cassert>
 #include <chrono>
@@ -11,7 +11,7 @@ namespace kai
 {
 	struct ScepterColorTestAccess
 	{
-		static void attach(_Scepter &driver, d_PCLFrame &cloud)
+		static void attach(w_Scepter &driver, d_PCLFrame &cloud)
 		{
 			driver.m_scDevHandle = reinterpret_cast<ScDeviceHandle>(1);
 			driver.m_bOpened = true;
@@ -20,45 +20,45 @@ namespace kai
 			driver.m_bDepth = true;
 			driver.m_bPCL = driver.m_bPCLrgb = driver.m_btRGB = true;
 		}
-		static bool capture(_Scepter &driver) { return driver.updateScRGBD(); }
-		static bool openForWork(_Scepter &driver)
+		static bool capture(w_Scepter &driver) { return driver.updateScRGBD(); }
+		static bool openForWork(w_Scepter &driver)
 		{
 			auto lock = driver.lockScForWork();
 			return driver.open();
 		}
-		static bool commandWaiting(_Scepter &driver)
+		static bool commandWaiting(w_Scepter &driver)
 		{
 			if (!driver.m_scAdmission.try_lock()) return true;
 			driver.m_scAdmission.unlock();
 			return false;
 		}
-		static void publish(_Scepter &driver) { driver.updatePCL(); }
-		static bool pending(_Scepter &driver)
+		static void publish(w_Scepter &driver) { driver.updatePCL(); }
+		static bool pending(w_Scepter &driver)
 		{
 			std::lock_guard<std::mutex> lock(driver.m_mutexPCL);
 			return driver.m_bPCLframe;
 		}
-		static uint64_t depthStamp(_Scepter &driver)
+		static uint64_t depthStamp(w_Scepter &driver)
 		{
 			std::lock_guard<std::mutex> lock(driver.m_mutexPCL);
 			return driver.m_pclFrame.m_tStamp;
 		}
-		static void maxAge(_Scepter &driver, int milliseconds) { driver.m_pclColorMaxAgeMs = milliseconds; }
-		static void expireColor(_Scepter &driver)
+		static void maxAge(w_Scepter &driver, int milliseconds) { driver.m_pclColorMaxAgeMs = milliseconds; }
+		static void expireColor(w_Scepter &driver)
 		{
 			std::lock_guard<std::mutex> lock(driver.m_mutexPCL);
 			driver.m_tColorPCL = getTns() - uint64_t(driver.m_pclColorMaxAgeMs + 1) * NSEC_MSEC;
 		}
-		static void disableColor(_Scepter &driver, bool alignment)
+		static void disableColor(w_Scepter &driver, bool alignment)
 		{
 			if (alignment) driver.m_btRGB = false;
 			else driver.m_bPCLrgb = false;
 		}
-		static bool config(_Scepter &driver, const json &patch, bool device, json &errors)
+		static bool config(w_Scepter &driver, const json &patch, bool device, json &errors)
 		{
 			return driver.applyConfig(patch, device, errors);
 		}
-		static json values(_Scepter &driver) { return driver.configValues(); }
+		static json values(w_Scepter &driver) { return driver.configValues(); }
 	};
 }
 
@@ -109,7 +109,7 @@ namespace
 		bool blockFollowing = false, nextEntered = false, nextReleased = false;
 	} blockedCapture;
 
-	class ReplyTransport : public w_JSONBase
+	class w_ReplyTransport : public w_JSONBase
 	{
 	public:
 		bool sendJson(const json &value) override { reply = value; return true; }
@@ -119,7 +119,7 @@ namespace
 	struct Fixture
 	{
 		d_PCLFrame cloud;
-		_Scepter driver;
+		w_Scepter driver;
 		Fixture() { sdk = {}; Access::attach(driver, cloud); }
 		std::vector<GEOMETRY_POINT> publish()
 		{
@@ -270,7 +270,7 @@ namespace
 	{
 		Fixture f;
 		f.driver.setName("scepter");
-		ReplyTransport transport;
+		w_ReplyTransport transport;
 		sdk.capture(false, false);
 		{
 			std::lock_guard<std::mutex> lock(blockedCapture.mutex);
@@ -386,10 +386,10 @@ namespace
 	void configuration()
 	{
 		JsonCfg cfg;
-		cfg.setJson({{"camera", {{"class", "_Scepter"}, {"thread", {{"fps", 10}}},
+		cfg.setJson({{"camera", {{"class", "w_Scepter"}, {"thread", {{"fps", 10}}},
 			{"threadPP", {{"fps", 10}}}, {"pclColorMaxAgeMs", 275}}}});
 		json &settings = (*cfg.getJson())["camera"];
-		_Scepter driver;
+		w_Scepter driver;
 		driver.setName("camera");
 		driver.setConfig(&cfg, &settings);
 		assert(driver.loadConfig());
@@ -412,7 +412,7 @@ namespace
 		assert(Access::values(driver).at("pclColorMaxAgeMs") == 0);
 		settings["pclColorMaxAgeMs"] = -1;
 		assert(!driver.loadConfig());
-		_Scepter defaults;
+		w_Scepter defaults;
 		assert(Access::values(defaults).at("pclColorMaxAgeMs") == 1000);
 	}
 }

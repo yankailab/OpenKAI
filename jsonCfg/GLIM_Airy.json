@@ -11,7 +11,7 @@
 		"nBuf": 200000
 	},
 	"Airy": {
-		"class": "_Airy",
+		"class": "w_Airy",
 		"bIMUpreview": false,
 		"bON": true,
 		"thread": {
@@ -38,13 +38,13 @@
 		"imuPort": 6688,
 		"bIMUoutput": true,
 		"d_IMUStreamOut": "airyIMU",
-		"_TransformRigid": "AiryTransform",
+		"w_TransformRigid": "AiryTransform",
 		"d_PCLStreamOut": "airyPoints"
 	},
 	"wsServer": {
 		"d_BytePacketStreamIn": "wsServer_tx",
 		"d_BytePacketStreamOut": "wsServer_rx",
-		"class": "_WebSocketServer",
+		"class": "w_WebSocketServer",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -59,7 +59,7 @@
 		"tOutMs": 10000
 	},
 	"jsonCmd": {
-		"class": "_JSONcmd",
+		"class": "w_JSONCmd",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -89,7 +89,7 @@
 		"nPbuf": 2000
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": false,
 		"thread": {
 			"fps": 10
@@ -100,7 +100,7 @@
 		]
 	},
 	"sensorViewer": {
-		"class": "_WebGeometry",
+		"class": "w_WebGeometry",
 		"thread": {
 			"fps": 30
 		},
@@ -115,7 +115,7 @@
 				"matPointSize": 2
 			}
 		],
-		"webRoot": "html/viewer/_Airy",
+		"webRoot": "html/viewer/w_Airy",
 		"bON": true,
 		"nClientMax": 8,
 		"dTexpire": 0,
@@ -143,8 +143,8 @@
 		]
 	},
 	"viewer": {
-		"class": "_WebGLIM",
-		"webRoot": "html/viewer/_GLIM",
+		"class": "w_WebGLIM",
+		"webRoot": "html/viewer/w_GLIM",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -178,7 +178,7 @@
 		"d_PCLMapIn": "GLIMMap"
 	},
 	"GLIM": {
-		"class": "_GLIM",
+		"class": "w_GLIM",
 		"exportPath": "data/glim_airy",
 		"bON": true,
 		"thread": {
@@ -196,7 +196,7 @@
 		"nLiveFrames": 60,
 		"tMapUpdateNs": 200000000,
 		"d_PCLMapOut": "GLIMMap",
-		"_TransformRigid": "GLIMTransform",
+		"w_TransformRigid": "GLIMTransform",
 		"scanDurationMs": 100
 	},
 	"glimPCL": {
@@ -213,7 +213,7 @@
 		"nBuf": 4000
 	},
 	"AiryTransform": {
-		"class": "_TransformRigid",
+		"class": "w_TransformRigid",
 		"vT": [
 			0,
 			0,
@@ -227,7 +227,7 @@
 		]
 	},
 	"GLIMTransform": {
-		"class": "_TransformRigid",
+		"class": "w_TransformRigid",
 		"vT": [
 			0.0,
 			0.0,

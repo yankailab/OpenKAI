@@ -6,7 +6,7 @@
  */
 
 #include "Base.h"
-#include "../UI/_Console.h"
+#include "../UI/w_Console.h"
 
 namespace kai
 {
@@ -80,7 +80,7 @@ namespace kai
 	{
 		NULL_(pConsole);
 
-		_Console *pC = (_Console *)pConsole;
+		w_Console *pC = (w_Console *)pConsole;
 		pC->addMsg("____________________________________", COLOR_PAIR(_Console_COL_NAME) | A_BOLD, _Console_X_NAME, 1);
 		pC->addMsg(this->getName(), COLOR_PAIR(_Console_COL_NAME) | A_BOLD, _Console_X_NAME, 1);
 	}

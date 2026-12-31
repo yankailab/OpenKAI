@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src_Arithmetic_PolyFit_H_
-#define OpenKAI_src_Arithmetic_PolyFit_H_
+#ifndef OPENKAI_ARITHMETIC_POLY_FIT_H
+#define OPENKAI_ARITHMETIC_POLY_FIT_H
 
 #include "../Base/common.h"
 #include <gsl/gsl_multifit.h>

@@ -1,0 +1,30 @@
+{
+	"APP": {
+		"class": "InstanceMgr",
+		"appName": "includeTest",
+		"bLog": true,
+		"bStdErr": true,
+		"vInclude": [
+			"/home/kai/dev/OpenKAI/jsonCfg/include2.json"
+		]
+	},
+	"console": {
+		"class": "w_Console",
+		"bON": false,
+		"thread": {
+			"fps": 10
+		},
+		"vBASE": [
+			"cam"
+		]
+	},
+	"view": {
+		"class": "w_OCVWindow",
+		"bON": true,
+		"thread": {
+			"fps": 30
+		},
+		"bFullScreen": 0,
+		"d_RGBFrameIn": "camRGB"
+	}
+}

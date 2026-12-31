@@ -1,11 +1,11 @@
 # Dear ImGui selectable octree grid viewer
 
-`_ImGUIselectableOctGrid` is a lightweight viewer module for OpenKAI 3D geometry streams. It derives from `w_GeometryViewerBase`, copies geometry from `d_PCLFrame` and `d_LineFrame` DataObjects and `_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS*)` cell snapshots, and renders through Dear ImGui without using Open3D viewer APIs.
+`w_ImGuiSelectableOctGrid` is a lightweight viewer module for OpenKAI 3D geometry streams. It derives from `w_GeometryViewerBase`, copies geometry from `d_PCLFrame` and `d_LineFrame` DataObjects and `w_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS*)` cell snapshots, and renders through Dear ImGui without using Open3D viewer APIs.
 
-The viewer lives in `src/UI/Viewer/ImGUI/`: `_ImGUIselectableOctGrid.*` implements
+The viewer lives in `src/UI/Viewer/ImGUI/`: `w_ImGuiSelectableOctGrid.*` implements
 the module, `ImGuiBackend.*` handles the window/input backend, and
 `ImGuiGLRenderer.*` renders its geometry with OpenGL. It reads the
-`_SelectableOctGridPCL` editor module, as does the browser viewer `_WebSelectableOctGrid`.
+`w_SelectableOctGridPCL` editor module, as does the browser viewer `w_WebSelectableOctGrid`.
 
 ## Build the viewer
 
@@ -39,12 +39,12 @@ cmake --build build --parallel 4
 
 ## Module Config
 
-Use the class name `_ImGUIselectableOctGrid` in JSON:
+Use the class name `w_ImGuiSelectableOctGrid` in JSON:
 
 ```json
 {
   "viewer": {
-    "class": "_ImGUIselectableOctGrid",
+    "class": "w_ImGuiSelectableOctGrid",
     "vWinSize": [1280, 720],
     "bShowPanel": true,
     "bShowGrid": true,
@@ -68,7 +68,7 @@ Use the class name `_ImGUIselectableOctGrid` in JSON:
     ],
     "vSelectableOctGrid": [
       {
-        "_SelectableOctGridPCL": "occupancy_grid",
+        "w_SelectableOctGridPCL": "occupancy_grid",
         "nC": 100000,
         "matLineWidth": 1,
         "matCol": [0.3, 0.8, 1.0]
@@ -79,8 +79,8 @@ Use the class name `_ImGUIselectableOctGrid` in JSON:
 ```
 
 `vGeometry` entries name `d_PCLFrame` and/or `d_LineFrame` DataObjects through `d_PCLFrameIn` and `d_LineFrameIn`.
-`vSelectableOctGrid` accepts only `_SelectableOctGridPCL` sources for cell streams.
-Each editor links a separate `_OctreeGridPCL` through its `_OctreeGridPCL` key.
+`vSelectableOctGrid` accepts only `w_SelectableOctGridPCL` sources for cell streams.
+Each editor links a separate `w_OctreeGridPCL` through its `w_OctreeGridPCL` key.
 The backend owns selections and counting; disable the editor and viewer at launch
 with `bON: false` when configuration is complete.
 The viewer stores these in separate typed lists. Render snapshots contain only
@@ -111,7 +111,7 @@ point-cloud DataObject names.
 data/PointCloud/StanfordBunny/bun000.ply
 ```
 
-This sample uses `_PCLfile` for PLY file I/O and publishes an independent
+This sample uses `w_PCLFile` for PLY file I/O and publishes an independent
 `d_PCLFrame`. The sample and runtime point/line viewers work without Open3D. The sample is `bun000.ply`, a 1.9 MB Stanford Bunny range scan mirror from the University of New Mexico public directory:
 
 ```bash

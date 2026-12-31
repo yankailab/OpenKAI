@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_UI_Viewer_Web_WebGLIMProtocol_H_
-#define OpenKAI_src_UI_Viewer_Web_WebGLIMProtocol_H_
+#ifndef OPENKAI_UI_VIEWER_WEB_WEB_GLIM_PROTOCOL_H
+#define OPENKAI_UI_VIEWER_WEB_WEB_GLIM_PROTOCOL_H
 
 #include "../../../Net/HttpServer.h"
 #include "../../../DataObject/d_PCLMap.h"

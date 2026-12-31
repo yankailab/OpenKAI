@@ -8,8 +8,8 @@
 #ifndef OPENKAI_ACTUATOR_W_ACTUATOR_BASE_H
 #define OPENKAI_ACTUATOR_W_ACTUATOR_BASE_H
 
-#include "../Universe/_TransformRigid.h"
-#include "../UI/_Console.h"
+#include "../Universe/w_TransformRigid.h"
+#include "../UI/w_Console.h"
 #include "../Utility/BitFlag.h"
 #include <array>
 #include <mutex>
@@ -179,7 +179,7 @@ namespace kai
 		BIT_FLAG m_bfSet;
 
 		w_ActuatorBase *m_pParent = nullptr;
-		_TransformRigid *m_pTf = nullptr;
+		w_TransformRigid *m_pTf = nullptr;
 	};
 
 }

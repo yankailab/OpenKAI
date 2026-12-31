@@ -6,7 +6,7 @@
     "bStdErr": true
   },
   "pcFile": {
-    "class": "_PCLfile",
+    "class": "w_PCLFile",
     "bON": true,
     "bLog": true,
     "thread": {
@@ -22,7 +22,7 @@
     "class": "d_PCLFrame"
   },
   "cam": {
-    "class": "_Scepter",
+    "class": "w_Scepter",
     "bON": false,
     "bLog": true,
     "thread": {
@@ -54,7 +54,7 @@
     "class": "d_PCLFrame"
   },
   "octGridPCL": {
-    "class": "_OctreeGridPCL",
+    "class": "w_OctreeGridPCL",
     "nWfilMed": 1,
     "nWfilAvr": 1,
     "thread": {
@@ -81,9 +81,9 @@
     "vSelectedCells": []
   },
   "octGrid": {
-    "class": "_SelectableOctGridPCL",
+    "class": "w_SelectableOctGridPCL",
     "bON": true,
-    "_OctreeGridPCL": "octGridPCL",
+    "w_OctreeGridPCL": "octGridPCL",
     "thread": {
       "fps": 5
     },
@@ -91,7 +91,7 @@
     "nPminBuild": 1
   },
   "viewer": {
-    "class": "_WebSelectableOctGrid",
+    "class": "w_WebSelectableOctGrid",
     "thread": {
       "fps": 30
     },
@@ -146,14 +146,14 @@
           1,
           1
         ],
-        "_SelectableOctGridPCL": "octGrid"
+        "w_SelectableOctGridPCL": "octGrid"
       }
     ]
   },
   "wsCmdServer": {
     "d_BytePacketStreamIn": "wsCmdServer_tx",
     "d_BytePacketStreamOut": "wsCmdServer_rx",
-    "class": "_WebSocketServer",
+    "class": "w_WebSocketServer",
     "host": "0.0.0.0",
     "port": 7890,
     "wsMode": 2,
@@ -167,7 +167,7 @@
     }
   },
   "jsonCmd": {
-    "class": "_JSONcmd",
+    "class": "w_JSONCmd",
     "d_BytePacketStreamIn": "wsCmdServer_rx",
     "d_BytePacketStreamOut": "wsCmdServer_tx",
     "msgFinishSend": "",

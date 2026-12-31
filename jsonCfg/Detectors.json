@@ -6,7 +6,7 @@
 		"bStdErr": true
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -19,7 +19,7 @@
 
 
 	"view": {
-		"class": "_OCVwindow",
+		"class": "w_OCVWindow",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -31,7 +31,7 @@
 
 
 	"cam": {
-		"class": "_Camera",
+		"class": "w_Camera",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -44,7 +44,7 @@
 		"d_RGBFrameOut": "camRGB"
 	},
 	"gst": {
-		"class": "_GStreamer",
+		"class": "w_GStreamer",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -56,7 +56,7 @@
 		"d_RGBFrameOut": "gstRGB"
 	},
 	"videoFile": {
-		"class": "_VideoFile",
+		"class": "w_VideoFile",
 		"bON": false,
 		"thread": {
 			"fps": 60
@@ -69,7 +69,7 @@
 		"d_RGBFrameOut": "videoFileRGB"
 	},
 	"imgFile": {
-		"class": "_ImgFile",
+		"class": "w_ImgFile",
 		"bON": false,
 		"thread": {
 			"fps": 60
@@ -82,7 +82,7 @@
 		"d_RGBFrameOut": "imgFileRGB"
 	},
 	"contrast": {
-		"class": "_Contrast",
+		"class": "w_Contrast",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -94,7 +94,7 @@
 	},
 
 	"inv": {
-		"class": "_Invert",
+		"class": "w_Invert",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -103,7 +103,7 @@
 		"d_RGBFrameIn": "contrastRGB"
 	},
 	"hsv": {
-		"class": "_ColorConvert",
+		"class": "w_ColorConvert",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -113,7 +113,7 @@
 		"d_RGBFrameIn": "invRGB"
 	},
 	"inRange": {
-		"class": "_InRange",
+		"class": "w_InRange",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -132,7 +132,7 @@
 		"d_RGBFrameIn": "hsvRGB"
 	},
 	"morph": {
-		"class": "_Morphology",
+		"class": "w_Morphology",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -157,7 +157,7 @@
 
 
 	"CR": {
-		"class": "_Contour",
+		"class": "w_Contour",
 		"bON": false,
 		"bLog": false,
 		"thread": {
@@ -168,7 +168,7 @@
 	},
 
 	"YOLO26detectONNX": {
-		"class": "_YOLO26detectONNX",
+		"class": "w_YOLO26DetectONNX",
 		"bON": true,
 		"bLog": false,
 		"thread": {

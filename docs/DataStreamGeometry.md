@@ -68,32 +68,32 @@ DataObject link keys end in `In` for inputs and `Out` for outputs. The suffix de
 | --- | --- | --- |
 | Camera/image producers | Device or file | `d_RGBFrameOut` |
 | Image filters | `d_RGBFrameIn` (depth filter: `d_RGBFrameDepthIn`; mask: `d_RGBFrameMaskIn`) | `d_RGBFrameOut` |
-| `_OCVwindow`, `_GstOutput` | `d_RGBFrameIn` | Window or video output |
-| `_Contour`, `_ArUco`, `_YOLO26detectONNX` | `d_RGBFrameIn` | `d_BBoxStreamOut` |
-| `_SingleTracker` | `d_RGBFrameIn`, target commands through `w_TrackerBase` | `d_BBoxStreamOut` |
-| `_APmav_follow`, `_APmav_land` | `d_BBoxStreamIn`; optional `w_TrackerBase` and `d_BBoxStreamTrackIn` | Existing autopilot controls |
-| `_PCLfile`, `_PCrecv` | File or transport as configured | `d_PCLFrameOut` |
+| `w_OCVWindow`, `_GstOutput` | `d_RGBFrameIn` | Window or video output |
+| `w_Contour`, `w_ArUco`, `w_YOLO26DetectONNX` | `d_RGBFrameIn` | `d_BBoxStreamOut` |
+| `w_SingleTracker` | `d_RGBFrameIn`, target commands through `w_TrackerBase` | `d_BBoxStreamOut` |
+| `w_APMavFollow`, `w_APMavLand` | `d_BBoxStreamIn`; optional `w_TrackerBase` and `d_BBoxStreamTrackIn` | Existing autopilot controls |
+| `w_PCLFile`, `w_PCRecv` | File or transport as configured | `d_PCLFrameOut` |
 | `_PCtransform` | `d_PCLFrameIn` | `d_PCLFrameOut` |
-| `_PCmerge` | `d_PCLFrameVectorIn` array | `d_PCLFrameOut` |
-| `_PCsend` | `d_PCLFrameIn` | Existing transport module |
-| `_PCregistCol` | `d_PCLFrameIn` | `d_PCLFrameOut` |
-| `_LCalign` | `d_PCLFrameIn`, `d_RGBFrameIn` | `d_PCLFrameOut` |
-| `_PCregistICP`, `_PCregistGlobal` | `d_PCLFrameSourceIn`, `d_PCLFrameTargetIn` | Existing registration result |
-| `_OctreeGridPCL` | `d_PCLFrameVectorIn` array | Cell counts and persistent selection |
-| `_SelectableOctGridPCL` | `_OctreeGridPCL` module link | Optional viewer cell snapshots and editing |
-| `_BenewakeTF`, `_TOFsense` | `d_BytePacketStreamIn` | `d_PCLFrameOut` |
-| `_LeddarVu` | Modbus device | `d_PCLFrameOut` |
-| `_Livox1`, `_Livox2` | Owned UDP sockets; `lvxIP` and host ports | `d_PCLStreamOut`; optional `d_IMUStreamOut` |
-| `_Airy`, `_E1R` | Owned MSOP/DIFOP UDP sockets | `d_PCLStreamOut`; Airy also supports `d_IMUStreamOut` |
-| `w_SLAMBase`, `_GLIM` | `d_PCLFrameIn`; optional `d_IMUStreamIn` | `_GLIM`: optional `d_PCLFrameOut` and `d_PCLMapOut` |
+| `w_PCMerge` | `d_PCLFrameVectorIn` array | `d_PCLFrameOut` |
+| `w_PCSend` | `d_PCLFrameIn` | Existing transport module |
+| `w_PCRegistCol` | `d_PCLFrameIn` | `d_PCLFrameOut` |
+| `w_LCAlign` | `d_PCLFrameIn`, `d_RGBFrameIn` | `d_PCLFrameOut` |
+| `w_PCRegistICP`, `w_PCRegistGlobal` | `d_PCLFrameSourceIn`, `d_PCLFrameTargetIn` | Existing registration result |
+| `w_OctreeGridPCL` | `d_PCLFrameVectorIn` array | Cell counts and persistent selection |
+| `w_SelectableOctGridPCL` | `w_OctreeGridPCL` module link | Optional viewer cell snapshots and editing |
+| `w_BenewakeTF`, `w_TOFSense` | `d_BytePacketStreamIn` | `d_PCLFrameOut` |
+| `w_LeddarVu` | Modbus device | `d_PCLFrameOut` |
+| `w_Livox1`, `w_Livox2` | Owned UDP sockets; `lvxIP` and host ports | `d_PCLStreamOut`; optional `d_IMUStreamOut` |
+| `w_Airy`, `w_E1R` | Owned MSOP/DIFOP UDP sockets | `d_PCLStreamOut`; Airy also supports `d_IMUStreamOut` |
+| `w_SLAMBase`, `w_GLIM` | `d_PCLFrameIn`; optional `d_IMUStreamIn` | `w_GLIM`: optional `d_PCLFrameOut` and `d_PCLMapOut` |
 | RGBD camera modules | Device | `d_RGBFrameOut`, `d_RGBFrameDepthOut`, `d_RGBFrameIROut`, `d_RGBDFrameOut`, `d_RGBDFrameAlignedToRGBOut`, `d_RGBDFrameAlignedToDepthOut`, `d_PCLFrameOut`, `d_IMUStreamOut` |
-| `_WebGLIM` | `d_PCLMapIn` | Browser map stream |
+| `w_WebGLIM` | `d_PCLMapIn` | Browser map stream |
 
 Point pipeline inputs and outputs must use different streams. Replace old `_PointCloud`, `_GeometryBase`, `globalMapPCL`, and `vGeometryBase` data references with the applicable keys above. A former `_PointCloud` object used only for storage becomes a `d_PCLFrame` DataObject declaration; remove its `thread` and `nP` settings.
 
 The `_PointCloud`, `_GeometryBase`, and `_Line` module classes have been removed.
 Remaining former geometry subclasses inherit directly from `w_ModuleBase` and retain an optional
-`_TransformRigid *m_pTf` link. Point-cloud transforms use the linked module's combined pose,
+`w_TransformRigid *m_pTf` link. Point-cloud transforms use the linked module's combined pose,
 including its parent chain. Without a link, the transform is identity. Point-cloud producers
 declare a `d_PCLFrame *m_pPCLout` for whole-frame replacement, or a
 `d_PCLStream *m_pPCLout` for incremental LiDAR packets, resolved from `d_PCLFrameOut`
@@ -108,12 +108,12 @@ For example, a file, grid, and viewer can share one cloud without referring to t
 {
   "filePoints": { "type": "dataObject", "class": "d_PCLFrame" },
   "pcFile": {
-    "class": "_PCLfile",
+    "class": "w_PCLFile",
     "d_PCLFrameOut": "filePoints",
     "vfName": ["data/PointCloud/StanfordBunny/bun000.ply"]
   },
   "octGridPCL": {
-    "class": "_OctreeGridPCL",
+    "class": "w_OctreeGridPCL",
     "bON": true,
     "d_PCLFrameVectorIn": ["filePoints"],
     "vSelectedCells": [],
@@ -122,25 +122,25 @@ For example, a file, grid, and viewer can share one cloud without referring to t
     "dTexpireCell": 0
   },
   "octGrid": {
-    "class": "_SelectableOctGridPCL",
+    "class": "w_SelectableOctGridPCL",
     "bON": true,
-    "_OctreeGridPCL": "octGridPCL"
+    "w_OctreeGridPCL": "octGridPCL"
   },
   "viewer": {
-    "class": "_WebSelectableOctGrid",
+    "class": "w_WebSelectableOctGrid",
     "port": 8080,
     "vGeometry": [{ "d_PCLFrameIn": "filePoints", "nP": 400000 }],
-    "vSelectableOctGrid": [{ "_SelectableOctGridPCL": "octGrid" }]
+    "vSelectableOctGrid": [{ "w_SelectableOctGridPCL": "octGrid" }]
   }
 }
 ```
 
-`_OctreeGridPCL` smooths each retained cell's cumulative point count through a
+`w_OctreeGridPCL` smooths each retained cell's cumulative point count through a
 median filter followed by an average filter. Configure `nWfilMed` and `nWfilAvr`
 in the backend's launch JSON; both default to 1 and values below 1 are clamped to
 1. A window of 1 passes the input through, so smoothing is disabled by default.
 Larger windows enable smoothing for each stage. The web viewer's **Occupancy
-smoothing** controls load and apply both windows through `_SelectableOctGridPCL`;
+smoothing** controls load and apply both windows through `w_SelectableOctGridPCL`;
 Save persists the applied values in the linked backend's configuration. Applying
 changed windows restarts both histories from each retained cell's current count.
 Windows count backend grid updates, including updates with
@@ -152,13 +152,13 @@ available so far and truncates to an integer count. Selection occupancy and
 bookkeeping, and cell expiration immediately discards the cell and its filter
 history. Clearing a payload or rebuilding the grid also resets filter history.
 
-Both web and ImGUI geometry viewers retain `vGeometry`. Each entry names `d_PCLFrameIn`, `d_LineFrameIn`, or both, with an optional display `name`. Existing `nP`, `nL`, visibility, and material settings remain viewer limits and styling. The old `_GeometryBase` entry and `bFrame` setting are removed. `vSelectableOctGrid` remains unchanged. `_WebGLIM` reads the stream named by `d_PCLMapIn`; its source `_GLIM` writes that same stream through `d_PCLMapOut`.
+Both web and ImGUI geometry viewers retain `vGeometry`. Each entry names `d_PCLFrameIn`, `d_LineFrameIn`, or both, with an optional display `name`. Existing `nP`, `nL`, visibility, and material settings remain viewer limits and styling. The old `_GeometryBase` entry and `bFrame` setting are removed. `vSelectableOctGrid` remains unchanged. `w_WebGLIM` reads the stream named by `d_PCLMapIn`; its source `w_GLIM` writes that same stream through `d_PCLMapOut`.
 
 ## Bounding box and target streams
 
 Replace detection canvas storage with a `d_BBoxStream` DataObject and remove its
 worker-thread and drawing settings. Detectors and trackers resolve the stream
-named by `d_BBoxStreamOut`; `_APmav_follow` and `_APmav_land` resolve detections
+named by `d_BBoxStreamOut`; `w_APMavFollow` and `w_APMavLand` resolve detections
 through `d_BBoxStreamIn`. DataObjects do not belong in a console's `vBASE` module
 list. Each detector or tracker appends timestamped elements; existing history is
 retained until the configured `nBuf` capacity evicts older elements.
@@ -202,13 +202,13 @@ combined result.
 
 Target control timestamps must use the host monotonic nanosecond clock returned
 by `getTns()`. Detectors and trackers preserve image capture timestamps;
-re-reading history cannot refresh an element's age. `_APmav_follow` and
-`_APmav_land` reject records with future timestamps and records older than
+re-reading history cannot refresh an element's age. `w_APMavFollow` and
+`w_APMavLand` reject records with future timestamps and records older than
 `tOutTargetNotFound` (100 ms by default). A zero timeout disables the follower's
 target-loss hold while retaining a 100 ms element freshness limit. Set this limit
 with the expected camera and inference latency in mind.
 
-Optional tracking uses a separate output stream. Configure a `_SingleTracker`
+Optional tracking uses a separate output stream. Configure a `w_SingleTracker`
 with `d_RGBFrameIn` and `d_BBoxStreamOut`, then configure the follower's
 `w_TrackerBase` with that tracker module and `d_BBoxStreamTrackIn` with the same
 output stream. The tracker stream must differ from `d_BBoxStreamIn`. Starting
@@ -280,7 +280,7 @@ updates. Their change detection uses timestamps only. Repeated timestamps are
 indistinguishable even when the payload changed. Frame producers must supply
 changed timestamps for updates that readers should observe. SLAM additionally
 requires increasing capture times. `_PCtransform` preserves the input capture timestamp and
-`_PCmerge` uses the largest input timestamp. Transform configuration or expiry
+`w_PCMerge` uses the largest input timestamp. Transform configuration or expiry
 changes with the same timestamp therefore remain invisible to timestamp-gated
 consumers until a new capture timestamp arrives. These modules do not substitute
 a host clock or synthetic update counter. Point records retain their individual
@@ -293,7 +293,7 @@ to zero for persistent occupancy from a static file. Changing the grid root
 clears occupancy and allows the current frame to be consumed once under the
 new root.
 
-Distance drivers (`_BenewakeTF`, `_TOFsense`, `_LeddarVu`) publish raw readings
+Distance drivers (`w_BenewakeTF`, `w_TOFSense`, `w_LeddarVu`) publish raw readings
 through a required `d_PCLFrameOut` DataObject. Each division occupies one
 `GEOMETRY_POINT` slot; TOFsense indexes slots by sensor ID and retains the latest
 reading of each ID. Positions are in meters in the horizontal XY plane, with +X
@@ -307,7 +307,7 @@ Unseen, out-of-range (`vRange` is lower-inclusive, upper-exclusive), and invalid
 TOFsense status readings have zero position and zero point timestamp, retaining
 their division slot. Consumers must check the point timestamp before reading
 the position. A scalar consumer reads `points.front().m_vP.norm()` after checking
-that the frame is nonempty and the first point is valid. `_APmav_land` now links
+that the frame is nonempty and the first point is valid. `w_APMavLand` now links
 its distance input using `d_PCLFrameIn` instead of a sensor module reference.
 
 Distance drivers no longer expose source type or scalar aggregation APIs. The
@@ -325,7 +325,7 @@ capture timestamps; the stream update timestamp records host publication time.
 Clearing a driver clears its destination. IMU publication remains independent.
 The supplied viewer/SLAM profiles use `d_PCLFrame` destinations so readers can
 snapshot the retained ring. LiDAR SLAM profiles set `scanDurationMs: 100` on
-`_GLIM`, which selects fresh points from the latest capture-time window and
+`w_GLIM`, which selects fresh points from the latest capture-time window and
 tracks its own cursor rather than replaying the entire retained history.
 
 `d_PCLMap::get(vector<Submap> &submaps, uint64_t &session)` copies each submap's
@@ -338,13 +338,13 @@ uses GLM3 with map timestamps. Legacy wire decoders are not supported.
 
 ## Examples and scope
 
-Updated launches include `Detectors.json`, `WebViewer3D.json`, `ImGUI.json`, `APmav_drive.json`, `Orbbec.json`, `Scepter.json`, `GLIM_orbbec.json`, `GLIM_scepter.json`, and `_GLIM.json`. `Livox1.json` is the standalone Avia-generation LiDAR example; `Livox2.json` is the Mid-360 example. Set `Lvx1.lvxIP` to the sensor address. Both Livox drivers own their UDP sockets, select the host address from the route, and accept host ports directly on the instance. They decode their respective Ethernet protocols without an external Livox SDK and append to `d_PCLStream` (or derived `d_PCLFrame`) and optional `d_IMUStream` objects. Their web viewers use the existing geometry streaming protocol. See the [Livox1 setup and controls](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/_Livox1/README.md) for model support and legacy protocol settings. Build LiDAR with `WITH_SENSOR` and `WITH_UNIVERSE`; the examples' WebSocket command service also needs `WITH_IO`. Open3D is not required. `_GLIM.json` declares input streams but needs a producer to populate them.
+Updated launches include `Detectors.json`, `WebViewer3D.json`, `ImGUI.json`, `APmav_drive.json`, `Orbbec.json`, `Scepter.json`, `GLIM_orbbec.json`, `GLIM_scepter.json`, and `w_GLIM.json`. `Livox1.json` is the standalone Avia-generation LiDAR example; `Livox2.json` is the Mid-360 example. Set `Lvx1.lvxIP` to the sensor address. Both Livox drivers own their UDP sockets, select the host address from the route, and accept host ports directly on the instance. They decode their respective Ethernet protocols without an external Livox SDK and append to `d_PCLStream` (or derived `d_PCLFrame`) and optional `d_IMUStream` objects. Their web viewers use the existing geometry streaming protocol. See the [Livox1 setup and controls](https://github.com/yankailab/OpenKAI/blob/master/html/viewer/w_Livox1/README.md) for model support and legacy protocol settings. Build LiDAR with `WITH_SENSOR` and `WITH_UNIVERSE`; the examples' WebSocket command service also needs `WITH_IO`. Open3D is not required. `w_GLIM.json` declares input streams but needs a producer to populate them.
 
-The old `_IMUbase` preview modules are absent from the migrated examples; camera and LiDAR IMU data go to `d_IMUStream`. The `_LCalign.json` launch now uses point and image DataObjects but retains legacy viewer and IMU settings. Legacy `.kiss` launches still reference older Tools/Open3D interfaces and are not migrated examples. Open3D point registration now uses the point stream keys above, while its registration and visualization algorithms still require `USE_OPEN3D`. Other `USE_OPEN3D` interfaces remain outside this migration.
+The old `_IMUbase` preview modules are absent from the migrated examples; camera and LiDAR IMU data go to `d_IMUStream`. The `w_LCAlign.json` launch now uses point and image DataObjects but retains legacy viewer and IMU settings. Legacy `.kiss` launches still reference older Tools/Open3D interfaces and are not migrated examples. Open3D point registration now uses the point stream keys above, while its registration and visualization algorithms still require `USE_OPEN3D`. Other `USE_OPEN3D` interfaces remain outside this migration.
 
 ## Point transport and validation
 
-`_PCsend` and `_PCrecv` use only PCL2. Every packet is little-endian and has a 24-byte header: four-byte `PCL2` magic, packet byte count (`u32`), frame timestamp (`u64`), total point count (`u32`), and first point index (`u32`). Each 32-byte record contains XYZRGB (`6 × float32`) and its timestamp (`u64`). There is no native-struct padding. The receiver publishes only a complete frame; an empty frame is represented by its header. Older point transport layouts are unsupported.
+`w_PCSend` and `w_PCRecv` use only PCL2. Every packet is little-endian and has a 24-byte header: four-byte `PCL2` magic, packet byte count (`u32`), frame timestamp (`u64`), total point count (`u32`), and first point index (`u32`). Each 32-byte record contains XYZRGB (`6 × float32`) and its timestamp (`u64`). There is no native-struct padding. The receiver publishes only a complete frame; an empty frame is represented by its header. Older point transport layouts are unsupported.
 
 Run the stream, viewer, geometry, grid, LiDAR, and SLAM-input checks against a
 rebuilt OpenKAI executable with the relevant modules enabled:
@@ -365,36 +365,36 @@ These checks use synthetic data and do not start hardware devices. See
 
 ### Rigid transform modules
 
-Pose configuration belongs to a `_TransformRigid` instance. Set `vT` to XYZ translation
+Pose configuration belongs to a `w_TransformRigid` instance. Set `vT` to XYZ translation
 and `vR` to an XYZW quaternion; rotations are normalized, and angles use radians in
 roll, pitch, yaw order (Rz * Ry * Rx). Modules reference their pose by name:
 
 ```json
 {
-  "robotPose": {"class": "_TransformRigid", "vT": [1, 0, 0]},
+  "robotPose": {"class": "w_TransformRigid", "vT": [1, 0, 0]},
   "lidarMount": {
-    "class": "_TransformRigid",
-    "_TransformRigidParent": "robotPose",
+    "class": "w_TransformRigid",
+    "w_TransformRigidParent": "robotPose",
     "vT": [0, 0, 0.5],
     "vR": [0, 0, 0, 1]
   },
-  "lidar": {"class": "_Livox2", "_TransformRigid": "lidarMount"}
+  "lidar": {"class": "w_Livox2", "w_TransformRigid": "lidarMount"}
 }
 ```
 
 This illustrates pose links only; keep the driver's required network and output settings.
-Alternatively, a parent can list `_TransformRigidChildren` by instance name. Either end
+Alternatively, a parent can list `w_TransformRigidChildren` by instance name. Either end
 establishes the same edge; duplicate edges are coalesced, and cycles or conflicting parents
 fail linking. Link the tree before starting workers. The combined pose is `parentCombined * local`.
 Setters and getters update the combined pose immediately, and the worker wakes child modules
 with `catchUp()` when it changes. Pose getters return synchronized value snapshots.
 
-Configure pose only through the linked `_TransformRigid` instance's `vT` and `vR`.
+Configure pose only through the linked `w_TransformRigid` instance's `vT` and `vR`.
 Sensor configuration and web controls do not expose pose aliases. Navigation, SLAM,
 and autopilot modules publish their pose through the same link. A consumer's
 `loadConfig` and `saveConfig` handle its own parameters and owned embedded objects.
 Saving a publisher from its web viewer preserves linked instances' configuration,
 including the transform's existing JSON. Save pose configuration explicitly through
-the `_TransformRigid` instance during integration.
-`_TransformRigidParent` and `_TransformRigidChildren` replace the old transform
+the `w_TransformRigid` instance during integration.
+`w_TransformRigidParent` and `w_TransformRigidChildren` replace the old transform
 base's tree keys.

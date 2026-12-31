@@ -18,7 +18,7 @@ def main():
     repo = pathlib.Path(__file__).resolve().parents[1]
     build = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo / "build"
     entries = json.loads((build / "compile_commands.json").read_text())
-    entry = next(item for item in entries if item["file"].endswith("/src/Vision/RGBD/_RealSense.cpp"))
+    entry = next(item for item in entries if item["file"].endswith("/src/Vision/RGBD/w_RealSense.cpp"))
     with tempfile.TemporaryDirectory(prefix="openkai-realsense-preview-test-") as temp:
         obj = str(pathlib.Path(temp) / "tests.o")
         args = list(entry["arguments"]) if "arguments" in entry else shlex.split(entry["command"])

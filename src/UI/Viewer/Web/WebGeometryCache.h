@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_UI_Viewer_Web_WebGeometryCache_H_
-#define OpenKAI_src_UI_Viewer_Web_WebGeometryCache_H_
+#ifndef OPENKAI_UI_VIEWER_WEB_WEB_GEOMETRY_CACHE_H
+#define OPENKAI_UI_VIEWER_WEB_WEB_GEOMETRY_CACHE_H
 
 #include "../SelectableOctGridSources.h"
 #include "WebSelectableOctGridProtocol.h"

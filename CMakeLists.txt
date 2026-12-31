@@ -53,7 +53,7 @@ option(WITH_UI "" OFF)
 option(WITH_UNIVERSE "" OFF)
 option(WITH_VISION "" OFF)
 
-# Compile-time requirements of samples/AProver_LiDAR.
+# Compile-time requirements of samples/APRoverLiDAR.
 if(BUILD_SAMPLES)
   set(WITH_ARDUPILOT ON)
   set(WITH_AUTOPILOT ON)
@@ -140,12 +140,12 @@ list(APPEND OpenKAI_cpp	${IPC_cpp})
 file(GLOB_RECURSE Primitive_cpp src/Primitive/*.cpp src/Primitive/*.cc src/Primitive/*.c)
 list(APPEND OpenKAI_cpp
 	${Primitive_cpp}
-	src/UI/_Console.cpp
+	src/UI/w_Console.cpp
 	src/File/w_FileBase.cpp
 )
 
 list(APPEND OpenKAI_cpp
-  src/Universe/_TransformRigid.cpp
+  src/Universe/w_TransformRigid.cpp
   src/DataObject/d_BBoxStream.cpp
   src/DataObject/d_BytePacketStream.cpp
   src/DataObject/d_CANFrameStream.cpp
@@ -244,22 +244,22 @@ if(WITH_UNIVERSE)
   add_definitions(-DWITH_UNIVERSE)
   list(APPEND OpenKAI_cpp
 	src/IO/WebSocketStream.cpp
-	src/UI/Viewer/Web/_WebSelectableOctGrid.cpp
+	src/UI/Viewer/Web/w_WebSelectableOctGrid.cpp
 	src/UI/Viewer/SelectableOctGridSources.cpp
-	src/UI/Viewer/Web/_WebGeometry.cpp
+	src/UI/Viewer/Web/w_WebGeometry.cpp
   src/Universe/Grid/w_OctreeGridBase.cpp
-	src/Universe/Grid/_OctreeGridPCL.cpp
-	src/Universe/Grid/_SelectableOctGridPCL.cpp
-	src/Universe/Geometry/PointCloud/_PCLfile.cpp
-	src/Universe/Geometry/PointCloud/Pipeline/_PCmerge.cpp
-	src/Universe/Geometry/PointCloud/Pipeline/_PCsend.cpp
-	src/Universe/Geometry/PointCloud/Pipeline/_PCrecv.cpp
+	src/Universe/Grid/w_OctreeGridPCL.cpp
+	src/Universe/Grid/w_SelectableOctGridPCL.cpp
+	src/Universe/Geometry/PointCloud/w_PCLFile.cpp
+	src/Universe/Geometry/PointCloud/Pipeline/w_PCMerge.cpp
+	src/Universe/Geometry/PointCloud/Pipeline/w_PCSend.cpp
+	src/Universe/Geometry/PointCloud/Pipeline/w_PCRecv.cpp
 	src/Universe/Geometry/w_GeometryViewerBase.cpp
   )
 
   if(USE_MAVLINK)
     list(APPEND OpenKAI_cpp
-      src/UI/Viewer/Web/_WebMavlinkStream.cpp
+      src/UI/Viewer/Web/w_WebMavlinkStream.cpp
       src/UI/Viewer/Web/WebMavlinkProtocol.cpp
     )
   endif()
@@ -267,7 +267,7 @@ if(WITH_UNIVERSE)
   if(WITH_UI)
     if(USE_IMGUI)
       list(APPEND OpenKAI_cpp
-			src/UI/Viewer/ImGUI/_ImGUIselectableOctGrid.cpp
+			src/UI/Viewer/ImGUI/w_ImGuiSelectableOctGrid.cpp
 			src/UI/Viewer/ImGUI/ImGuiGLRenderer.cpp
 			src/UI/Viewer/ImGUI/ImGuiBackend.cpp
       )
@@ -276,12 +276,12 @@ if(WITH_UNIVERSE)
 
   if(USE_OPEN3D)
     list(APPEND OpenKAI_cpp
-		src/Universe/Geometry/PointCloud/Pipeline/_PCcrop.cpp
-		src/Universe/Geometry/PointCloud/Pipeline/_PCremove.cpp
-		src/Universe/Geometry/PointCloud/Pipeline/_PCdownSample.cpp
-		src/Universe/Geometry/PointCloud/Registration/_PCregistCol.cpp
-		src/Universe/Geometry/PointCloud/Registration/_PCregistICP.cpp
-		src/Universe/Geometry/PointCloud/Registration/_PCregistGlobal.cpp
+		src/Universe/Geometry/PointCloud/Pipeline/w_PCCrop.cpp
+		src/Universe/Geometry/PointCloud/Pipeline/w_PCRemove.cpp
+		src/Universe/Geometry/PointCloud/Pipeline/w_PCDownSample.cpp
+		src/Universe/Geometry/PointCloud/Registration/w_PCRegistCol.cpp
+		src/Universe/Geometry/PointCloud/Registration/w_PCRegistICP.cpp
+		src/Universe/Geometry/PointCloud/Registration/w_PCRegistGlobal.cpp
       )
   endif()
 endif()
@@ -290,16 +290,16 @@ if(WITH_ACTUATOR)
   add_definitions(-DWITH_ACTUATOR)
   list(APPEND OpenKAI_cpp
 	src/Actuator/w_ActuatorBase.cpp
-	src/Actuator/Motor/_DDSM.cpp
+	src/Actuator/Motor/w_DDSM.cpp
   )
   if(USE_LIBMODBUS)
     list(APPEND OpenKAI_cpp
-		src/Actuator/_IAI.cpp
-		src/Actuator/_OrientalMotor.cpp
-		src/Actuator/_HYMCU_RS485.cpp
-		src/Actuator/Motor/_ZLAC8015.cpp
-		src/Actuator/Motor/_ZLAC8015D.cpp
-		src/Actuator/Motor/_ZDmotor.cpp
+		src/Actuator/w_IAI.cpp
+		src/Actuator/w_OrientalMotor.cpp
+		src/Actuator/w_HYMCURS485.cpp
+		src/Actuator/Motor/w_ZLAC8015.cpp
+		src/Actuator/Motor/w_ZLAC8015D.cpp
+		src/Actuator/Motor/w_ZDMotor.cpp
     )
   endif()
   if(USE_FTSERVO)
@@ -313,11 +313,11 @@ if(WITH_ACTUATOR)
       "${ftservo_src}/*.cpp" "${ftservo_src}/*.h")
     add_definitions(-DUSE_FTSERVO)
     list(APPEND OpenKAI_include "${ftservo_src}")
-    list(APPEND OpenKAI_cpp src/Actuator/_FTservo.cpp ${FTServo_sources})
+    list(APPEND OpenKAI_cpp src/Actuator/w_FTServo.cpp ${FTServo_sources})
   endif()
   if(USE_XARM)
     list(APPEND OpenKAI_cpp
-		src/Actuator/Articulated/_xArm.cpp
+		src/Actuator/Articulated/w_XArm.cpp
     )
   endif()
 endif()
@@ -328,7 +328,7 @@ if(WITH_AUTOPILOT)
   # ArduPilot sources are selected with their dependencies below.
   list(FILTER Autopilot_cpp EXCLUDE REGEX "/FC/ArduPilot/")
   list(APPEND OpenKAI_cpp ${Autopilot_cpp})
-  # _ApDrive needs the base class even without the hardware actuators.
+  # w_ApDrive needs the base class even without the hardware actuators.
   if(NOT WITH_ACTUATOR)
     list(APPEND OpenKAI_cpp src/Actuator/w_ActuatorBase.cpp)
   endif()
@@ -337,30 +337,30 @@ endif()
 if(WITH_ARDUPILOT AND USE_MAVLINK)
   add_definitions(-DWITH_ARDUPILOT)
   list(APPEND OpenKAI_cpp
-  	src/Autopilot/FC/ArduPilot/_APmav_base.cpp
-  	src/Autopilot/FC/ArduPilot/_APmav_copter.cpp
-  	src/Autopilot/FC/ArduPilot/_APmav_rover.cpp
-  	src/Autopilot/FC/ArduPilot/_APmav_mission.cpp
-  	src/Autopilot/FC/ArduPilot/_APmav_move.cpp
-  	src/Autopilot/FC/ArduPilot/_APmav_rcChannel.cpp
-  	src/Autopilot/FC/ArduPilot/_APmav_relay.cpp
-  	src/Autopilot/FC/ArduPilot/_APmav_servo.cpp
+      src/Autopilot/FC/ArduPilot/w_APMavBase.cpp
+      src/Autopilot/FC/ArduPilot/w_APMavCopter.cpp
+      src/Autopilot/FC/ArduPilot/w_APMavRover.cpp
+      src/Autopilot/FC/ArduPilot/w_APMavMission.cpp
+      src/Autopilot/FC/ArduPilot/w_APMavMove.cpp
+      src/Autopilot/FC/ArduPilot/w_APMavRcChannel.cpp
+      src/Autopilot/FC/ArduPilot/w_APMavRelay.cpp
+      src/Autopilot/FC/ArduPilot/w_APMavServo.cpp
   )
   if(USE_OPENCV)
     list(APPEND OpenKAI_cpp
-		src/Autopilot/FC/ArduPilot/_APmav_depthVision.cpp
+		src/Autopilot/FC/ArduPilot/w_APMavDepthVision.cpp
     )
     if(USE_OPENCV_CONTRIB)
       list(APPEND OpenKAI_cpp
-		src/Autopilot/FC/ArduPilot/_APmav_follow.cpp
-		src/Autopilot/FC/ArduPilot/_APmav_land.cpp
+		src/Autopilot/FC/ArduPilot/w_APMavFollow.cpp
+		src/Autopilot/FC/ArduPilot/w_APMavLand.cpp
       )
     endif() #opencv_contrib
   endif() #opencv
   if(WITH_NAVIGATION)
     list(APPEND OpenKAI_cpp
-		src/Autopilot/FC/ArduPilot/_APmav_RTCM.cpp
-		src/Autopilot/FC/ArduPilot/_APmav_visionEstimate.cpp
+		src/Autopilot/FC/ArduPilot/w_APMavRTCM.cpp
+		src/Autopilot/FC/ArduPilot/w_APMavVisionEstimate.cpp
     )
   endif()
 endif()
@@ -388,20 +388,20 @@ if(WITH_DETECTOR)
   if(USE_OPENCV)
     list(APPEND OpenKAI_cpp
       src/Detector/w_DetectorBase.cpp
-  		src/Detector/_Contour.cpp
+      src/Detector/w_Contour.cpp
     )
     if(USE_ONNXRUNTIME)
       list(APPEND OpenKAI_cpp
-		    src/Detector/_YOLO26detectONNX.cpp
-		    src/Detector/_YOLO26depthEstONNX.cpp
+		    src/Detector/w_YOLO26DetectONNX.cpp
+		    src/Detector/w_YOLO26DepthEstONNX.cpp
       )
     endif()
 
     if(USE_OPENCV_CONTRIB)
       list(APPEND OpenKAI_cpp
-    		src/Detector/_ArUco.cpp
+        src/Detector/w_ArUco.cpp
         src/Tracker/w_TrackerBase.cpp
-	    	src/Tracker/_SingleTracker.cpp
+        src/Tracker/w_SingleTracker.cpp
       )
     endif()
   endif()
@@ -424,19 +424,19 @@ if(WITH_IO)
   list(APPEND OpenKAI_cpp
 	src/IO/w_ADIOBase.cpp
 	src/IO/w_IOBase.cpp
-	src/IO/_SerialPort.cpp
-	src/IO/_TCPclient.cpp
-	src/IO/_TCPserver.cpp
-	src/IO/_UDP.cpp
+	src/IO/w_SerialPort.cpp
+	src/IO/w_TCPClient.cpp
+	src/IO/w_TCPServer.cpp
+	src/IO/w_UDP.cpp
   )
   if(USE_LIBMODBUS)
-    list(APPEND OpenKAI_cpp src/IO/_ADIO_EBYTE.cpp)
+    list(APPEND OpenKAI_cpp src/IO/w_ADIOEBYTE.cpp)
   endif()
   if(USE_WSSERVER)
     add_definitions(-DUSE_WSSERVER)
     list(APPEND OpenKAI_cpp
-		src/IO/_WebSocket.cpp
-		src/IO/_WebSocketServer.cpp
+		src/IO/w_WebSocket.cpp
+		src/IO/w_WebSocketServer.cpp
     )
   endif()
 endif()
@@ -447,9 +447,9 @@ if(WITH_NAVIGATION)
   list(APPEND OpenKAI_cpp
 	${Dependencies_nav}
 	src/Navigation/w_NavBase.cpp
-	src/Navigation/_GPS.cpp
-	src/Navigation/_RTCMcast.cpp
-	src/Navigation/_GeoFence.cpp
+	src/Navigation/w_GPS.cpp
+	src/Navigation/w_RTCMCast.cpp
+	src/Navigation/w_GeoFence.cpp
   )
 endif()
 
@@ -476,17 +476,17 @@ if(WITH_SLAM)
   endif()
   if(NOT WITH_UNIVERSE)
     list(APPEND OpenKAI_cpp
-		src/Universe/Geometry/PointCloud/_PCLfile.cpp
+		src/Universe/Geometry/PointCloud/w_PCLFile.cpp
     )
   endif()
   if(USE_GLIM)
     list(APPEND OpenKAI_cpp
-		src/SLAM/_GLIM.cpp
+		src/SLAM/w_GLIM.cpp
     )
     # WITH_UNIVERSE supplies the common HTTP server and camera configuration.
     if(WITH_UNIVERSE)
       list(APPEND OpenKAI_cpp
-		src/UI/Viewer/Web/_WebGLIM.cpp
+		src/UI/Viewer/Web/w_WebGLIM.cpp
       )
     endif()
   endif()
@@ -495,9 +495,9 @@ endif()
 if(WITH_NET)
   add_definitions(-DWITH_NET)
   list(APPEND OpenKAI_cpp
-	src/Net/_HttpServer.cpp
+	src/Net/w_HttpServer.cpp
 	src/Net/base64.cpp
-	src/Net/_Uploader.cpp
+	src/Net/w_Uploader.cpp
 	src/Net/HttpClient.cpp
   )
   set(OpenKAI_lib ${OpenKAI_lib} event event_core)
@@ -507,9 +507,9 @@ if(WITH_PROTOCOL)
   add_definitions(-DWITH_PROTOCOL)
   file(GLOB_RECURSE Protocol_cpp CONFIGURE_DEPENDS src/Protocol/*.cpp src/Protocol/*.cc src/Protocol/*.c)
   # The Modbus wrapper is added with its dependency below.
-  list(REMOVE_ITEM Protocol_cpp "${CMAKE_CURRENT_SOURCE_DIR}/src/Protocol/_Modbus.cpp")
+  list(REMOVE_ITEM Protocol_cpp "${CMAKE_CURRENT_SOURCE_DIR}/src/Protocol/w_Modbus.cpp")
   if(NOT USE_MAVLINK)
-    list(REMOVE_ITEM Protocol_cpp "${CMAKE_CURRENT_SOURCE_DIR}/src/Protocol/_Mavlink.cpp")
+    list(REMOVE_ITEM Protocol_cpp "${CMAKE_CURRENT_SOURCE_DIR}/src/Protocol/w_Mavlink.cpp")
   endif()
   list(APPEND OpenKAI_cpp
 	${Protocol_cpp}
@@ -519,8 +519,8 @@ endif()
 if(WITH_SOLVER)
   add_definitions(-DWITH_SOLVER)
   list(APPEND OpenKAI_cpp
-	src/Solver/_SATbase.cpp
-	src/Solver/_IsingBase.cpp
+	src/Solver/w_SATBase.cpp
+	src/Solver/w_IsingBase.cpp
   )
 endif()
 
@@ -533,22 +533,22 @@ endif()
 if(WITH_SENSOR)
   add_definitions(-DWITH_SENSOR)
   list(APPEND OpenKAI_cpp
-	src/Sensor/Distance/_TOFsense.cpp
+	src/Sensor/Distance/w_TOFSense.cpp
 	src/Sensor/Radar/Nanoradar/w_AFM711.cpp
-	src/Sensor/Distance/_BenewakeTF.cpp
+	src/Sensor/Distance/w_BenewakeTF.cpp
   )
   if(USE_LIBMODBUS)
-    list(APPEND OpenKAI_cpp src/Sensor/Distance/_LeddarVu.cpp)
+    list(APPEND OpenKAI_cpp src/Sensor/Distance/w_LeddarVu.cpp)
   endif()
   if(USE_SPOR_SENSOR_SDK)
-    list(APPEND OpenKAI_cpp src/Sensor/LineScanner/_SporSensor.cpp)
+    list(APPEND OpenKAI_cpp src/Sensor/LineScanner/w_SporSensor.cpp)
   endif()
   if(WITH_UNIVERSE)
     list(APPEND OpenKAI_cpp
-		src/Sensor/LiDAR/Livox/Livox1/_Livox1.cpp
-		src/Sensor/LiDAR/Livox/Livox2/_Livox2.cpp
-		src/Sensor/LiDAR/RoboSense/E1R/_E1R.cpp
-		src/Sensor/LiDAR/RoboSense/Airy/_Airy.cpp
+		src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp
+		src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp
+		src/Sensor/LiDAR/RoboSense/E1R/w_E1R.cpp
+		src/Sensor/LiDAR/RoboSense/Airy/w_Airy.cpp
     )
   endif() # 3D
 endif() # sensor
@@ -565,11 +565,11 @@ if(WITH_TOOLS)
   add_definitions(-DWITH_TOOLS)
   if(USE_OPENCV)
     list(APPEND OpenKAI_cpp
-		src/Tools/_CamCalib.cpp
+		src/Tools/w_CamCalib.cpp
     )
     if(WITH_UNIVERSE AND USE_OPEN3D)
       list(APPEND OpenKAI_cpp
-		src/Tools/_LCalign.cpp
+		src/Tools/w_LCAlign.cpp
       )
     endif()
   endif()
@@ -579,7 +579,7 @@ if(WITH_UI)
   add_definitions(-DWITH_UI)
   if(USE_OPENCV)
     list(APPEND OpenKAI_cpp
-		src/UI/_OCVwindow.cpp
+		src/UI/w_OCVWindow.cpp
     )
   endif()
 endif()
@@ -590,38 +590,38 @@ if(WITH_VISION)
     list(APPEND OpenKAI_cpp
 	  src/Vision/w_RGBBase.cpp
 	  src/Vision/RGBD/w_RGBDBase.cpp
-		src/Vision/_Camera.cpp
-		src/Vision/_HiKthermal.cpp
-		src/Vision/_VideoFile.cpp
-		src/Vision/_ImgFile.cpp
-		src/Vision/_GStreamer.cpp
-		src/Vision/Pipeline/_D2RGB.cpp
-		src/Vision/Pipeline/_Contrast.cpp
-		src/Vision/Pipeline/_ColorConvert.cpp
-		src/Vision/Pipeline/_Crop.cpp
-		src/Vision/Pipeline/_Erode.cpp
-		src/Vision/Pipeline/_HistEqualize.cpp
-		src/Vision/Pipeline/_Invert.cpp
-		src/Vision/Pipeline/_InRange.cpp
-		src/Vision/Pipeline/_Morphology.cpp
-		src/Vision/Pipeline/_Mask.cpp
-		src/Vision/Pipeline/_Resize.cpp
-		src/Vision/Pipeline/_Remap.cpp
-		src/Vision/Pipeline/_Rotate.cpp
-		src/Vision/Pipeline/_Threshold.cpp
-		src/Vision/Pipeline/_Thermal2RGB.cpp
+		src/Vision/w_Camera.cpp
+		src/Vision/w_HiKThermal.cpp
+		src/Vision/w_VideoFile.cpp
+		src/Vision/w_ImgFile.cpp
+		src/Vision/w_GStreamer.cpp
+		src/Vision/Pipeline/w_D2RGB.cpp
+		src/Vision/Pipeline/w_Contrast.cpp
+		src/Vision/Pipeline/w_ColorConvert.cpp
+		src/Vision/Pipeline/w_Crop.cpp
+		src/Vision/Pipeline/w_Erode.cpp
+		src/Vision/Pipeline/w_HistEqualize.cpp
+		src/Vision/Pipeline/w_Invert.cpp
+		src/Vision/Pipeline/w_InRange.cpp
+		src/Vision/Pipeline/w_Morphology.cpp
+		src/Vision/Pipeline/w_Mask.cpp
+		src/Vision/Pipeline/w_Resize.cpp
+		src/Vision/Pipeline/w_Remap.cpp
+		src/Vision/Pipeline/w_Rotate.cpp
+		src/Vision/Pipeline/w_Threshold.cpp
+		src/Vision/Pipeline/w_Thermal2RGB.cpp
     )
     if(USE_ORBBEC)
-     list(APPEND OpenKAI_cpp src/Vision/RGBD/_Orbbec.cpp)
+     list(APPEND OpenKAI_cpp src/Vision/RGBD/w_Orbbec.cpp)
     endif()
     if(USE_REALSENSE)
-     list(APPEND OpenKAI_cpp src/Vision/RGBD/_RealSense.cpp)
+     list(APPEND OpenKAI_cpp src/Vision/RGBD/w_RealSense.cpp)
      endif()
     if(USE_SCEPTER_SDK)
-     list(APPEND OpenKAI_cpp src/Vision/RGBD/_Scepter.cpp)
+     list(APPEND OpenKAI_cpp src/Vision/RGBD/w_Scepter.cpp)
      endif()
     if(USE_XDYNAMICS)
-     list(APPEND OpenKAI_cpp src/Vision/RGBD/_XDynamics.cpp)
+     list(APPEND OpenKAI_cpp src/Vision/RGBD/w_XDynamics.cpp)
    endif()
   endif() # opencv
 endif()
@@ -758,7 +758,7 @@ if(USE_LIBMODBUS)
   list(APPEND OpenKAI_lib "${OPENKAI_PREFIX}/lib/libmodbus.so")
   # Actuator and I/O drivers also need the wrapper without WITH_PROTOCOL.
   if(WITH_PROTOCOL OR WITH_ACTUATOR OR WITH_IO)
-    list(APPEND OpenKAI_cpp src/Protocol/_Modbus.cpp)
+    list(APPEND OpenKAI_cpp src/Protocol/w_Modbus.cpp)
   endif()
 endif()
 
@@ -933,8 +933,8 @@ endif()
 if(OpenKAI_ddsm_viewer)
   add_custom_command(TARGET OpenKAI POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_DDSM" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_DDSM")
-  install(DIRECTORY html/viewer/_DDSM DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_DDSM" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_DDSM")
+  install(DIRECTORY html/viewer/w_DDSM DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
 endif()
 
 if(WITH_SENSOR)
@@ -953,27 +953,27 @@ endif()
 if(WITH_UNIVERSE)
   add_custom_command(TARGET OpenKAI POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_SelectableOctGrid" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_SelectableOctGrid"
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_SelectableOctGrid" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_SelectableOctGrid"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_GeometryBase" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_GeometryBase"
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_GeometryBase" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_GeometryBase"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_Orbbec" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_Orbbec"
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_Orbbec" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_Orbbec"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_RealSense" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_RealSense"
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_RealSense" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_RealSense"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_Livox1" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_Livox1"
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_Livox1" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_Livox1"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_Livox2" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_Livox2"
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_Livox2" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_Livox2"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_E1R" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_E1R"
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_E1R" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_E1R"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_Airy" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_Airy"
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_Airy" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_Airy"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_GLIM" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_GLIM"
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_GLIM" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_GLIM"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_Scepter" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_Scepter"
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_Scepter" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_Scepter"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-      "${PROJECT_SOURCE_DIR}/html/viewer/_SporSensor" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/_SporSensor")
+      "${PROJECT_SOURCE_DIR}/html/viewer/w_SporSensor" "$<TARGET_FILE_DIR:OpenKAI>/html/viewer/w_SporSensor")
 endif()
 
 if(BUILD_SAMPLES)
@@ -988,17 +988,17 @@ endif()
 
 # Install
 if(WITH_UNIVERSE)
-  install(DIRECTORY html/viewer/_SelectableOctGrid DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
-  install(DIRECTORY html/viewer/_GeometryBase DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
-  install(DIRECTORY html/viewer/_Orbbec DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
-  install(DIRECTORY html/viewer/_RealSense DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
-  install(DIRECTORY html/viewer/_Livox1 DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
-  install(DIRECTORY html/viewer/_Livox2 DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
-  install(DIRECTORY html/viewer/_E1R DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
-  install(DIRECTORY html/viewer/_Airy DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
-  install(DIRECTORY html/viewer/_GLIM DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
-  install(DIRECTORY html/viewer/_Scepter DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
-  install(DIRECTORY html/viewer/_SporSensor DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_SelectableOctGrid DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_GeometryBase DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_Orbbec DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_RealSense DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_Livox1 DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_Livox2 DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_E1R DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_Airy DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_GLIM DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_Scepter DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
+  install(DIRECTORY html/viewer/w_SporSensor DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
   if(USE_MAVLINK)
     install(DIRECTORY html/viewer/mavlink DESTINATION ${CMAKE_INSTALL_BINDIR}/html/viewer)
   endif()

@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Sensor_Distance_DistancePoint_H_
-#define OpenKAI_src_Sensor_Distance_DistancePoint_H_
+#ifndef OPENKAI_SENSOR_DISTANCE_DISTANCE_POINT_H
+#define OPENKAI_SENSOR_DISTANCE_DISTANCE_POINT_H
 
 #include "../../DataObject/d_PCLStream.h"
 #include <cmath>

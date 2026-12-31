@@ -284,7 +284,7 @@
             }
             assert.ok(switches > 0);
             const model = new Model(catalog);
-            const camera = model.addNode("_Camera");
+            const camera = model.addNode("w_Camera");
             assert.equal(camera.data.bON, true);
             model.setValue(camera.id, ["bON"], false);
             assert.equal(JSON.parse(model.export())[camera.key].bON, false);

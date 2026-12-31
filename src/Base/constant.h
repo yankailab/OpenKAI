@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src_Base_constant_H_
-#define OpenKAI_src_Base_constant_H_
+#ifndef OPENKAI_BASE_CONSTANT_H
+#define OPENKAI_BASE_CONSTANT_H
 
 #define DEFAULT_FPS 30
 #define OK_PI 3.1415926535897932384626433832795

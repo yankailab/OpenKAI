@@ -1,7 +1,7 @@
 #ifndef OPENKAI_AUTOPILOT_W_AUTOPILOT_BASE_H
 #define OPENKAI_AUTOPILOT_W_AUTOPILOT_BASE_H
 
-#include "../Universe/_TransformRigid.h"
+#include "../Universe/w_TransformRigid.h"
 #include "../Protocol/w_JSONBase.h"
 #include "../Utility/utilEvent.h"
 #include "../Utility/utilVar.h"
@@ -77,7 +77,7 @@ namespace kai
 		}
 
 	protected:
-		_TransformRigid *m_pTf = nullptr;
+		w_TransformRigid *m_pTf = nullptr;
 		AP_TYPE m_type = ardupilot_unknown;
 
 		// state control

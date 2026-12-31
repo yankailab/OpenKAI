@@ -628,9 +628,9 @@
     $('new-config').onclick = () => loadDocument(initialConfig(), 'OpenKAI.json');
     $('load-example').onclick = () => loadDocument({
       APP: { class: 'InstanceMgr', appName: 'CameraCrop', bLog: true, bStdErr: true },
-      cam: { class: '_Camera', bON: true, thread: { fps: 30 }, deviceID: 0, vSizeRGB: [640, 480], d_RGBFrameOut: 'camRGB' },
-      crop: { class: '_Crop', thread: { fps: 30 }, d_RGBFrameIn: 'camRGB', d_RGBFrameOut: 'cropRGB', vRoi: [0, 0, 320, 240] },
-      view: { class: '_OCVwindow', thread: { fps: 30 }, d_RGBFrameIn: 'cropRGB' },
+      cam: { class: 'w_Camera', bON: true, thread: { fps: 30 }, deviceID: 0, vSizeRGB: [640, 480], d_RGBFrameOut: 'camRGB' },
+      crop: { class: 'w_Crop', thread: { fps: 30 }, d_RGBFrameIn: 'camRGB', d_RGBFrameOut: 'cropRGB', vRoi: [0, 0, 320, 240] },
+      view: { class: 'w_OCVWindow', thread: { fps: 30 }, d_RGBFrameIn: 'cropRGB' },
       camRGB: { type: 'dataObject', class: 'd_RGBFrame' },
       cropRGB: { type: 'dataObject', class: 'd_RGBFrame' }
     }, 'CameraCrop.json');

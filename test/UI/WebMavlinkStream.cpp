@@ -1,5 +1,5 @@
 #include "../../src/UI/Viewer/Web/WebMavlinkProtocol.h"
-#include "../../src/UI/Viewer/Web/_WebMavlinkStream.h"
+#include "../../src/UI/Viewer/Web/w_WebMavlinkStream.h"
 #include "../../src/IO/WebSocketStream.h"
 #undef timeout
 #include <boost/asio/ip/tcp.hpp>
@@ -16,7 +16,7 @@
 namespace
 {
 	using namespace kai;
-	class Stream : public d_MavlinkStream
+	class d_Stream : public d_MavlinkStream
 	{
 	public:
 		size_t pending()
@@ -27,11 +27,11 @@ namespace
 		}
 	};
 	bool near(const json &value, double expected) { return std::abs(value.get<double>() - expected) < 1e-6; }
-	json frame(Stream &stream, uint64_t now = getTns()) { return webmavlink::telemetry(stream, 7, now, 1234, 3000); }
+	json frame(d_Stream &stream, uint64_t now = getTns()) { return webmavlink::telemetry(stream, 7, now, 1234, 3000); }
 
 	void telemetryTests()
 	{
-		Stream stream;
+		d_Stream stream;
 		const auto initial = frame(stream);
 		assert(initial["protocol"] == "openkai.mavlink" && initial["version"] == 1);
 		assert(!initial["connected"].get<bool>() && initial["position"].is_null() && initial["attitude"].is_null());
@@ -118,7 +118,7 @@ namespace
 
 	void concurrentSnapshotTest()
 	{
-		Stream stream;
+		d_Stream stream;
 		std::atomic<bool> complete{false};
 		std::thread writer([&] {
 			for (int i = 1; i <= 10000; ++i)
@@ -144,14 +144,14 @@ namespace
 	void moduleConfigTest(bool network)
 	{
 		JsonCfg cfg;
-		cfg.setJson({{"vehicle", {{"class", "d_MavlinkStream"}}}, {"viewer", {{"class", "_WebMavlinkStream"},
+		cfg.setJson({{"vehicle", {{"class", "d_MavlinkStream"}}}, {"viewer", {{"class", "w_WebMavlinkStream"},
 			{"d_MavlinkStreamIn", "vehicle"}, {"webRoot", "html/viewer/mavlink"}, {"modelsRoot", "/missing/test-models"},
 			{"thread", {{"fps", 20}}}, {"scene", {{"trailMaxPoints", 500}}}}}});
 		InstanceMgr instances;
 		json &config = *cfg.getJson();
 		assert(instances.addDataObject("vehicle", &cfg, &config["vehicle"]));
 		assert(instances.initAll());
-		_WebMavlinkStream viewer;
+		w_WebMavlinkStream viewer;
 		viewer.setName("viewer"); viewer.setConfig(&cfg, &config["viewer"]);
 		assert(viewer.loadConfig() && viewer.link(&instances) && viewer.check());
 		assert(viewer.saveConfig(false));

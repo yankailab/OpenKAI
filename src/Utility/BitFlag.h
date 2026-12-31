@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Utility_BIT_FLAG_H_
-#define OpenKAI_src_Utility_BIT_FLAG_H_
+#ifndef OPENKAI_UTILITY_BIT_FLAG_H
+#define OPENKAI_UTILITY_BIT_FLAG_H
 
 #include "../Base/common.h"
 

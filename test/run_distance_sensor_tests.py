@@ -20,7 +20,7 @@ def main():
     repo = pathlib.Path(__file__).resolve().parents[1]
     build = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo / "build"
     entries = json.loads((build / "compile_commands.json").read_text())
-    entry = next(item for item in entries if item["file"].endswith("/src/Sensor/Distance/_TOFsense.cpp"))
+    entry = next(item for item in entries if item["file"].endswith("/src/Sensor/Distance/w_TOFSense.cpp"))
     with tempfile.TemporaryDirectory(prefix="openkai-distance-") as temp:
         obj = str(pathlib.Path(temp) / "distance-tests.o")
         args = shlex.split(entry["command"])

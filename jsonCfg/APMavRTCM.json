@@ -1,0 +1,287 @@
+{
+	"APP": {
+		"class": "InstanceMgr",
+		"appName": "OpenKAI",
+		"bLog": true,
+		"bStdErr": true
+	},
+	"console": {
+		"class": "w_Console",
+		"bON": true,
+		"thread": {
+			"fps": 10
+		},
+		"vBASE": [
+			"/serialAP",
+			"/mavAP",
+			"apBase",
+			"tcpNtrip",
+			"RTCMcast",
+			"/udpRTCMsvr",
+			"/udpRTCMcli",
+			"apRTCM"
+		]
+	},
+
+
+	"serialAP": {
+		"d_BytePacketStreamIn": "serialAP_tx",
+		"d_BytePacketStreamOut": "serialAP_rx",
+		"class": "w_SerialPort",
+		"bON": false,
+		"thread": {
+			"fps": 30
+		},
+		"threadR": {
+			"fps": 30
+		},
+		"port": "/dev/ttyACM0",
+		"baud": 115200
+	},
+	"udpAP": {
+		"d_BytePacketStreamIn": "udpAP_tx",
+		"d_BytePacketStreamOut": "udpAP_rx",
+		"class": "w_UDP",
+		"bON": true,
+		"thread": {
+			"fps": 30
+		},
+		"threadR": {
+			"fps": 30
+		},
+		"addrRemote": "192.168.16.203",
+		"portRemote": 24603,
+		"/portLocal": 24600,
+		"bW2R": false,
+		"bWbroadcast": false
+	},
+	"mavAP": {
+		"class": "w_Mavlink",
+		"d_MavlinkStreamOut": "mavAP_stream",
+		"bON": true,
+		"thread": {
+			"fps": 30
+		},
+		"bLog": false,
+		"d_BytePacketStreamIn": "udpAP_rx",
+		"d_BytePacketStreamOut": "udpAP_tx",
+		"/d_BytePacketStreamIn": "serialAP_rx",
+		"/d_BytePacketStreamOut": "serialAP_tx",
+		"mySystemID": 200,
+		"iMavComm": 0
+	},
+
+	"apBase": {
+		"class": "w_APMavBase",
+		"bON": false,
+		"thread": {
+			"fps": 10
+		},
+		"_StateControl": "state",
+		"d_MavlinkStreamIn": "mavAP_stream",
+		"apType": 0,
+		"ieSendHB": 1,
+		"ieSendMsgInt": 1,
+		"mavMsgInt": {
+			"heartbeat": {
+				"id": 0,
+				"tInt": 0.4
+			},
+			"attitude": {
+				"id": 30,
+				"tInt": 0.3
+			},
+			"rcChannels": {
+				"id": 65,
+				"tInt": 1.0
+			},
+			"localPosition": {
+				"id": 32,
+				"tInt": 0.3
+			},
+			"globalPosition": {
+				"id": 33,
+				"tInt": 0.3
+			},
+			"homePosition": {
+				"id": 242,
+				"tInt": 10
+			},
+			"batteryStatus": {
+				"id": 147,
+				"tInt": 10
+			},
+			"missionCurrent": {
+				"id": 42,
+				"tInt": 1
+			}
+		},
+		"w_TransformRigid": "apBaseTransform"
+	},
+
+
+	"tcpNtrip": {
+		"d_BytePacketStreamOut": "tcpNtrip_rx",
+		"class": "w_TCPClient",
+		"bON": false,
+		"thread": {
+			"fps": 30
+		},
+		"threadR": {
+			"fps": 30
+		},
+		"addr": "127.0.0.1",
+		"port": 24608
+	},
+	"serialRTCM": {
+		"d_BytePacketStreamOut": "serialRTCM_rx",
+		"class": "w_SerialPort",
+		"bON": true,
+		"thread": {
+			"fps": 10
+		},
+		"threadR": {
+			"fps": 10
+		},
+		"port": "/dev/ttyUSB0",
+		"baud": 115200
+	},
+
+	"RTCMcast": {
+		"class": "w_RTCMCast",
+		"bON": false,
+		"thread": {
+			"fps": 1
+		},
+		"threadR": {
+			"fps": 30
+		},
+		"/d_BytePacketStreamIn": "tcpNtrip_rx",
+		"d_BytePacketStreamIn": "serialRTCM_rx",
+		"d_BytePacketStreamOut": "udpRTCMsvr_tx",
+		"/rtcmMsg": [
+			{
+				"id": 1006,
+				"bSendOnceOnly": 0,
+				"ieSendSec": 1,
+				"tOutSec": 1
+			}
+		]
+	},
+	"udpRTCMsvr": {
+		"d_BytePacketStreamIn": "udpRTCMsvr_tx",
+		"class": "w_UDP",
+		"bON": false,
+		"thread": {
+			"fps": 30
+		},
+		"threadR": {
+			"fps": 30
+		},
+		"addrRemote": "127.0.0.1",
+		"portRemote": 24609,
+		"/portLocal": 24609,
+		"bW2R": false,
+		"bWbroadcast": false
+	},
+
+
+	"udpRTCMcli": {
+		"d_BytePacketStreamOut": "udpRTCMcli_rx",
+		"class": "w_UDP",
+		"bON": false,
+		"thread": {
+			"fps": 30
+		},
+		"threadR": {
+			"fps": 30
+		},
+		"/addrRemote": "127.0.0.1",
+		"/portRemote": 24609,
+		"portLocal": 24609,
+		"bW2R": false,
+		"bWbroadcast": false
+	},
+
+	"apRTCM": {
+		"class": "w_APMavRTCM",
+		"bON": true,
+		"thread": {
+			"fps": 1
+		},
+		"threadR": {
+			"fps": 30
+		},
+		"d_BytePacketStreamIn": "serialRTCM_rx",
+		"/d_BytePacketStreamIn": "udpRTCMcli_rx",
+		"//d_BytePacketStreamIn": "tcpNtrip_rx",
+		"d_MavlinkStreamOut": "mavAP_stream"
+	},
+	"mavAP_stream": {
+		"type": "dataObject",
+		"class": "d_MavlinkStream",
+		"nMsgQueue": 1024
+	},
+	"serialAP_tx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"serialAP_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"udpAP_tx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"udpAP_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"tcpNtrip_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"serialRTCM_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"udpRTCMsvr_tx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"udpRTCMcli_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 256,
+		"nPbuf": 2000
+	},
+	"apBaseTransform": {
+		"class": "w_TransformRigid",
+		"vT": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"vR": [
+			0.0,
+			0.0,
+			0.0,
+			1.0
+		]
+	}
+}

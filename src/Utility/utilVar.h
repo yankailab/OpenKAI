@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Utility_utilVar_H_
-#define OpenKAI_src_Utility_utilVar_H_
+#ifndef OPENKAI_UTILITY_UTIL_VAR_H
+#define OPENKAI_UTILITY_UTIL_VAR_H
 
 namespace kai
 {

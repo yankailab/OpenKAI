@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src__DataObject__Mavlink__MavPositionTargetGlobalINT__H_
-#define OpenKAI_src__DataObject__Mavlink__MavPositionTargetGlobalINT__H_
+#ifndef OPENKAI_DATA_OBJECT_MAVLINK_MAV_POSITION_TARGET_GLOBAL_INT_H
+#define OPENKAI_DATA_OBJECT_MAVLINK_MAV_POSITION_TARGET_GLOBAL_INT_H
 
 #include "MavMsgBase.h"
 

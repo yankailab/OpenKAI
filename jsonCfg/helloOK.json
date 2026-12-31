@@ -6,7 +6,7 @@
 		"bStdErr": true
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": false,
 		"thread": {
 			"name": "thread",
@@ -18,7 +18,7 @@
 		]
 	},
 	"view": {
-		"class": "_OCVwindow",
+		"class": "w_OCVWindow",
 		"bON": true,
 		"thread": {
 			"name": "thread",
@@ -29,7 +29,7 @@
 		"d_RGBFrameIn": "camRGB"
 	},
 	"cam": {
-		"class": "_Camera",
+		"class": "w_Camera",
 		"bON": true,
 		"thread": {
 			"name": "thread",

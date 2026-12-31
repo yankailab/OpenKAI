@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as THREE from '../../html/viewer/_SelectableOctGrid/vendor/three.module.min.js';
-import { cellBox, CELL_BYTES, validateCellIDs } from '../../html/viewer/_SelectableOctGrid/js/octreeCells.js';
-import { childID, cellIDKey, decodeSelection, remapSelection, rootBounds, selectionGrid } from '../../html/viewer/_SelectableOctGrid/js/gridSelection.js';
-import { GridBoxes } from '../../html/viewer/_SelectableOctGrid/js/gridBoxes.js';
-import { GridCellPicker } from '../../html/viewer/_SelectableOctGrid/js/gridCellPicker.js';
-import { decodeFrame } from '../../html/viewer/_SelectableOctGrid/js/protocol.js';
+import * as THREE from '../../html/viewer/w_SelectableOctGrid/vendor/three.module.min.js';
+import { cellBox, CELL_BYTES, validateCellIDs } from '../../html/viewer/w_SelectableOctGrid/js/octreeCells.js';
+import { childID, cellIDKey, decodeSelection, remapSelection, rootBounds, selectionGrid } from '../../html/viewer/w_SelectableOctGrid/js/gridSelection.js';
+import { GridBoxes } from '../../html/viewer/w_SelectableOctGrid/js/gridBoxes.js';
+import { GridCellPicker } from '../../html/viewer/w_SelectableOctGrid/js/gridCellPicker.js';
+import { decodeFrame } from '../../html/viewer/w_SelectableOctGrid/js/protocol.js';
 import { decodeFrame as decodeGeometryFrame } from '../../html/common/js/geometryProtocol.js';
 
 const header = { origin: [0, 0, 0], size: [8, 8, 8], maxLevel: 40 };

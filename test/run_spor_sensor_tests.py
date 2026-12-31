@@ -35,7 +35,7 @@ def main():
     build = options.build_directory.resolve()
     entries = json.loads((build / "compile_commands.json").read_text())
     entry = next(
-        (item for item in entries if item["file"].endswith("/src/Sensor/LineScanner/_SporSensor.cpp")),
+        (item for item in entries if item["file"].endswith("/src/Sensor/LineScanner/w_SporSensor.cpp")),
         None,
     )
     if entry is None:

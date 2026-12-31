@@ -1,5 +1,5 @@
-#ifndef OPENKAI_LIVOX1_PROTOCOL_H
-#define OPENKAI_LIVOX1_PROTOCOL_H
+#ifndef OPENKAI_SENSOR_LI_DAR_LIVOX_LIVOX1_LIVOX1_PROTOCOL_H
+#define OPENKAI_SENSOR_LI_DAR_LIVOX_LIVOX1_LIVOX1_PROTOCOL_H
 
 // Standalone implementation of the public Livox legacy Ethernet protocol (v1.3).
 // https://github.com/Livox-SDK/Livox-SDK/wiki/Livox-SDK-Communication-Protocol

@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src__DataObject__Mavlink__MavRcChannels__H_
-#define OpenKAI_src__DataObject__Mavlink__MavRcChannels__H_
+#ifndef OPENKAI_DATA_OBJECT_MAVLINK_MAV_RC_CHANNELS_H
+#define OPENKAI_DATA_OBJECT_MAVLINK_MAV_RC_CHANNELS_H
 
 #include "MavMsgBase.h"
 

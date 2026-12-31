@@ -48,49 +48,49 @@ class StreamReferenceSchemaTest(unittest.TestCase):
 
     def test_rigid_transform_composition(self):
         self.assertNotIn("_TransformBase", self.classes)
-        self.assertTrue(self.classes["_TransformRigid"]["creatable"])
-        self.assertEqual(self.classes["_TransformRigid"]["buildConditions"], [[]])
-        tree = self.dependencies("_TransformRigid")
-        self.assertEqual(tree[("_TransformRigidParent",)]["targetClass"], "_TransformRigid")
-        self.assertEqual(tree[("_TransformRigidChildren",)]["targetClass"], "_TransformRigid")
-        self.assertTrue(tree[("_TransformRigidChildren",)]["multiple"])
-        for name in ("_Livox1", "_Livox2", "_Airy", "_E1R", "_PCLfile", "_PCmerge", "_PCrecv", "_PCsend",
-                     "_PCcrop", "_PCremove", "_PCdownSample", "_PCregistCol",
-                     "w_NavBase", "w_AutopilotBase", "_LCalign"):
+        self.assertTrue(self.classes["w_TransformRigid"]["creatable"])
+        self.assertEqual(self.classes["w_TransformRigid"]["buildConditions"], [[]])
+        tree = self.dependencies("w_TransformRigid")
+        self.assertEqual(tree[("w_TransformRigidParent",)]["targetClass"], "w_TransformRigid")
+        self.assertEqual(tree[("w_TransformRigidChildren",)]["targetClass"], "w_TransformRigid")
+        self.assertTrue(tree[("w_TransformRigidChildren",)]["multiple"])
+        for name in ("w_Livox1", "w_Livox2", "w_Airy", "w_E1R", "w_PCLFile", "w_PCMerge", "w_PCRecv", "w_PCSend",
+                     "w_PCCrop", "w_PCRemove", "w_PCDownSample", "w_PCRegistCol",
+                     "w_NavBase", "w_AutopilotBase", "w_LCAlign"):
             with self.subTest(class_name=name):
                 self.assertEqual(self.classes[name]["baseClasses"], ["w_ModuleBase"])
-                self.assertEqual(self.dependencies(name)[("_TransformRigid",)]["targetClass"], "_TransformRigid")
+                self.assertEqual(self.dependencies(name)[("w_TransformRigid",)]["targetClass"], "w_TransformRigid")
                 for key in ("vT", "vR", "vPos", "vOrt"):
                     self.assertNotIn((key,), self.parameters(name))
         for key in ("vT", "vR"):
-            self.assertIn((key,), self.parameters("_TransformRigid"))
+            self.assertIn((key,), self.parameters("w_TransformRigid"))
         self.assertEqual(self.classes["w_GeometryViewerBase"]["baseClasses"], ["w_ModuleBase"])
-        self.assertNotIn(("_TransformRigid",), self.dependencies("w_GeometryViewerBase"))
+        self.assertNotIn(("w_TransformRigid",), self.dependencies("w_GeometryViewerBase"))
         self.assertNotIn(("dirSave",), self.parameters("w_GeometryViewerBase"))
 
     def test_octree_grid_inheritance_and_payload_configuration(self):
         for name, base in (("w_OctreeGridBase", "w_ModuleBase"),
-                           ("_OctreeGridPCL", "w_OctreeGridBase"),
-                           ("_SelectableOctGridPCL", "w_ModuleBase")):
+                           ("w_OctreeGridPCL", "w_OctreeGridBase"),
+                           ("w_SelectableOctGridPCL", "w_ModuleBase")):
             self.assertEqual(self.classes[name]["baseClasses"], [base])
             self.assertTrue(self.classes[name]["creatable"])
             parameters = self.parameters(name)
             for key in ("vPorigin", "vRootCellSize", "nMaxLevel"):
-                if name == "_SelectableOctGridPCL":
+                if name == "w_SelectableOctGridPCL":
                     self.assertNotIn((key,), parameters)
                 else:
                     self.assertEqual(parameters[(key,)]["declaredIn"], "w_OctreeGridBase")
-            self.assertNotIn(("_TransformRigid",), self.dependencies(name))
+            self.assertNotIn(("w_TransformRigid",), self.dependencies(name))
         self.assertNotIn("_SelectableOctGrid", self.classes)
-        self.assertEqual(self.dependencies("_SelectableOctGridPCL")[("_OctreeGridPCL",)]["targetClass"], "_OctreeGridPCL")
-        self.assertNotIn(("vSelectedCells",), self.parameters("_SelectableOctGridPCL"))
-        self.assertIn(("vSelectedCells",), self.parameters("_OctreeGridPCL"))
+        self.assertEqual(self.dependencies("w_SelectableOctGridPCL")[("w_OctreeGridPCL",)]["targetClass"], "w_OctreeGridPCL")
+        self.assertNotIn(("vSelectedCells",), self.parameters("w_SelectableOctGridPCL"))
+        self.assertIn(("vSelectedCells",), self.parameters("w_OctreeGridPCL"))
         base_parameters = self.parameters("w_OctreeGridBase")
         self.assertEqual(base_parameters[("nMaxLevel",)]["default"], 4)
         self.assertEqual(base_parameters[("vRootCellSize",)]["default"], [10, 10, 10])
         for key in ("d_PCLFrameVectorIn", "dTexpireCell", "dTexpirePCL"):
             self.assertNotIn((key,), base_parameters)
-            self.assertEqual(self.parameters("_OctreeGridPCL")[(key,)]["declaredIn"], "_OctreeGridPCL")
+            self.assertEqual(self.parameters("w_OctreeGridPCL")[(key,)]["declaredIn"], "w_OctreeGridPCL")
 
     def test_all_declared_factory_classes_are_creatable(self):
         registered = set()
@@ -146,8 +146,8 @@ class StreamReferenceSchemaTest(unittest.TestCase):
             self.assertEqual(shared[(key,)]["default"], value)
 
     def test_byte_packet_ports_replace_transport_dependencies(self):
-        classes = ("w_IOBase", "_UDP", "_TCPclient", "_SerialPort", "_WebSocketServer",
-                   "w_ProtocolBase", "w_JSONBase", "_Mavlink", "_USR_CANET", "_RTCMcast")
+        classes = ("w_IOBase", "w_UDP", "w_TCPClient", "w_SerialPort", "w_WebSocketServer",
+                   "w_ProtocolBase", "w_JSONBase", "w_Mavlink", "w_USRCANET", "w_RTCMCast")
         for name in classes:
             with self.subTest(class_name=name):
                 dependencies = self.dependencies(name)
@@ -161,18 +161,18 @@ class StreamReferenceSchemaTest(unittest.TestCase):
         self.assertEqual(parameters[("nPbuf",)]["default"], 2000)
 
     def test_mavlink_uses_a_duplex_data_object(self):
-        for name in ("_Mavlink", "_APmav_base", "_APmav_copter", "_APmav_rover", "_APmav_RTCM"):
+        for name in ("w_Mavlink", "w_APMavBase", "w_APMavCopter", "w_APMavRover", "w_APMavRTCM"):
             with self.subTest(class_name=name):
                 dependencies = self.dependencies(name)
-                direction = "Out" if name in ("_Mavlink", "_APmav_RTCM") else "In"
+                direction = "Out" if name in ("w_Mavlink", "w_APMavRTCM") else "In"
                 stream = dependencies[("d_MavlinkStream" + direction,)]
                 self.assertEqual(stream["targetKind"], "dataObject")
                 self.assertEqual(stream["targetClass"], "d_MavlinkStream")
                 self.assertTrue(stream["required"])
                 self.assertNotIn(("MavlinkStreamIn",), dependencies)
                 self.assertNotIn(("MavlinkStreamOut",), dependencies)
-                self.assertNotIn(("_Mavlink",), dependencies)
-        self.assertNotIn(("vRoutings",), self.dependencies("_Mavlink"))
+                self.assertNotIn(("w_Mavlink",), dependencies)
+        self.assertNotIn(("vRoutings",), self.dependencies("w_Mavlink"))
         queue = self.parameters("d_MavlinkStream")[("nMsgQueue",)]
         self.assertEqual(queue["type"], "integer")
         self.assertEqual(queue["cppType"], "size_t")
@@ -180,8 +180,8 @@ class StreamReferenceSchemaTest(unittest.TestCase):
         self.assertNotIn("defaultExpression", queue)
 
     def test_io_threads_are_independently_configurable(self):
-        classes = ("w_IOBase", "_UDP", "_TCPclient", "_SerialPort", "_WebSocket", "_WebSocketServer",
-                   "_SocketCAN", "_USR_CANET")
+        classes = ("w_IOBase", "w_UDP", "w_TCPClient", "w_SerialPort", "w_WebSocket", "w_WebSocketServer",
+                   "w_SocketCAN", "w_USRCANET")
         for name in classes:
             with self.subTest(class_name=name):
                 parameters = self.parameters(name)
@@ -196,7 +196,7 @@ class StreamReferenceSchemaTest(unittest.TestCase):
 
     def test_can_transports_use_frame_streams(self):
         self.assertNotIn("_CANbase", self.classes)
-        for name in ("_SocketCAN", "_USR_CANET"):
+        for name in ("w_SocketCAN", "w_USRCANET"):
             with self.subTest(class_name=name):
                 self.assertEqual(self.classes[name]["baseClasses"], ["w_ModuleBase"])
                 for key in ("d_CANFrameStreamIn", "d_CANFrameStreamOut"):
@@ -205,7 +205,7 @@ class StreamReferenceSchemaTest(unittest.TestCase):
                     self.assertEqual(dependency["targetClass"], "d_CANFrameStream")
 
     def test_realsense_validated_configuration_and_option_domains(self):
-        parameters = self.parameters("_RealSense")
+        parameters = self.parameters("w_RealSense")
         expected = {
             "sn": "string", "devFPS": "integer", "devFPSd": "integer",
             "accelFPS": "integer", "gyroFPS": "integer", "tOutMs": "integer",
@@ -223,7 +223,7 @@ class StreamReferenceSchemaTest(unittest.TestCase):
         for key, value in {"accelFPS": 0, "gyroFPS": 0, "tOutMs": 1000, "bAlign": False,
                            "vSizeRGB": [640, 480], "vSizeD": [640, 480]}.items():
             self.assertEqual(parameters[(key,)]["default"], value)
-        containers = {tuple(c["path"]): c["type"] for c in self.classes["_RealSense"]["containers"]}
+        containers = {tuple(c["path"]): c["type"] for c in self.classes["w_RealSense"]["containers"]}
         self.assertEqual(containers[("sensorOptions",)], "object")
         for domain in ("depth", "color", "motion", "decimation", "spatial", "temporal", "holeFilling", "threshold"):
             with self.subTest(domain=domain):
@@ -234,7 +234,7 @@ class StreamReferenceSchemaTest(unittest.TestCase):
                 self.assertNotIn("default", option)
 
     def test_glim_nested_parameters_preserve_external_defaults(self):
-        parameters = self.parameters("_GLIM")
+        parameters = self.parameters("w_GLIM")
         expected = {
             ("bMapping",): "boolean", ("nMinPoints",): "integer",
             ("preprocess", "distanceNear"): "number", ("preprocess", "distanceFar"): "number",
@@ -257,8 +257,8 @@ class StreamReferenceSchemaTest(unittest.TestCase):
 
     def test_imu_producers_use_stream_ports_and_embedded_threads(self):
         self.assertNotIn("_IMUbase", self.classes)
-        producers = {"_Airy": ("thread",), "_Livox1": ("thread",), "_Livox2": ("thread",),
-                     "_RealSense": ("thread", "threadPP"), "_Orbbec": ("thread", "threadPP")}
+        producers = {"w_Airy": ("thread",), "w_Livox1": ("thread",), "w_Livox2": ("thread",),
+                     "w_RealSense": ("thread", "threadPP"), "w_Orbbec": ("thread", "threadPP")}
         for name, threads in producers.items():
             with self.subTest(class_name=name):
                 parameters = self.parameters(name)
@@ -283,16 +283,16 @@ class StreamReferenceSchemaTest(unittest.TestCase):
 
     def test_optional_stream_links_do_not_block_valid_configurations(self):
         optional = {
-            "_Camera": ("d_RGBFrameOut",),
-            "_RealSense": ("d_RGBFrameOut", "d_RGBDFrameOut", "d_RGBDFrameAlignedToRGBOut", "d_RGBDFrameAlignedToDepthOut",
+            "w_Camera": ("d_RGBFrameOut",),
+            "w_RealSense": ("d_RGBFrameOut", "d_RGBDFrameOut", "d_RGBDFrameAlignedToRGBOut", "d_RGBDFrameAlignedToDepthOut",
                            "d_RGBFrameDepthOut", "d_RGBFrameIROut", "d_PCLFrameOut", "d_IMUStreamOut"),
-            "_GLIM": ("d_PCLFrameOut", "d_PCLMapOut", "d_IMUStreamIn"),
+            "w_GLIM": ("d_PCLFrameOut", "d_PCLMapOut", "d_IMUStreamIn"),
         }
         for name, keys in optional.items():
             for key in keys:
                 with self.subTest(class_name=name, key=key):
                     self.assertFalse(self.dependencies(name)[(key,)].get("required", False))
-        for name, key in (("_GLIM", "d_PCLFrameIn"), ("_Crop", "d_RGBFrameIn"), ("_WebGLIM", "d_PCLMapIn")):
+        for name, key in (("w_GLIM", "d_PCLFrameIn"), ("w_Crop", "d_RGBFrameIn"), ("w_WebGLIM", "d_PCLMapIn")):
             self.assertTrue(self.dependencies(name)[(key,)]["required"])
 
     def test_dependencies_identify_the_runtime_factory(self):
@@ -302,20 +302,20 @@ class StreamReferenceSchemaTest(unittest.TestCase):
             for dependency in record["dependencies"]:
                 with self.subTest(class_name=record["name"], path=dependency["path"]):
                     self.assertIn(dependency["targetKind"], ("module", "dataObject"))
-        self.assertEqual(self.dependencies("_Console")[("vBASE",)]["targetKind"], "module")
-        for name, path in (("_Camera", ("d_RGBFrameOut",)), ("_GLIM", ("d_PCLMapOut",)),
-                           ("_PCmerge", ("d_PCLFrameVectorIn",)), ("_WebGeometry", ("vGeometry", "*", "d_PCLFrameIn"))):
+        self.assertEqual(self.dependencies("w_Console")[("vBASE",)]["targetKind"], "module")
+        for name, path in (("w_Camera", ("d_RGBFrameOut",)), ("w_GLIM", ("d_PCLMapOut",)),
+                           ("w_PCMerge", ("d_PCLFrameVectorIn",)), ("w_WebGeometry", ("vGeometry", "*", "d_PCLFrameIn"))):
             self.assertEqual(self.dependencies(name)[path]["targetKind"], "dataObject")
 
     def test_detection_and_tracking_references_are_name_strings(self):
         classes = self.classes
         expected = {
-            "_Contour": ["d_RGBFrameIn", "d_BBoxStreamOut"],
-            "_ArUco": ["d_RGBFrameIn", "d_BBoxStreamOut"],
-            "_YOLO26detectONNX": ["d_RGBFrameIn", "d_BBoxStreamOut"],
-            "_SingleTracker": ["d_RGBFrameIn", "d_BBoxStreamOut"],
-            "_APmav_follow": ["d_BBoxStreamIn", "d_BBoxStreamTrackIn"],
-            "_APmav_land": ["d_BBoxStreamIn", "d_BBoxStreamTrackIn"],
+            "w_Contour": ["d_RGBFrameIn", "d_BBoxStreamOut"],
+            "w_ArUco": ["d_RGBFrameIn", "d_BBoxStreamOut"],
+            "w_YOLO26DetectONNX": ["d_RGBFrameIn", "d_BBoxStreamOut"],
+            "w_SingleTracker": ["d_RGBFrameIn", "d_BBoxStreamOut"],
+            "w_APMavFollow": ["d_BBoxStreamIn", "d_BBoxStreamTrackIn"],
+            "w_APMavLand": ["d_BBoxStreamIn", "d_BBoxStreamTrackIn"],
         }
         for name, keys in expected.items():
             parameters = {tuple(p["path"]): p for p in classes[name]["parameters"]}
@@ -333,23 +333,23 @@ class StreamReferenceSchemaTest(unittest.TestCase):
 
     def test_directional_data_object_references(self):
         expected = {
-            "_Camera": {"d_RGBFrameOut": "d_RGBFrame"},
-            "_YOLO26depthEstONNX": {
+            "w_Camera": {"d_RGBFrameOut": "d_RGBFrame"},
+            "w_YOLO26DepthEstONNX": {
                 "d_RGBFrameIn": "d_RGBFrame", "d_RGBDFrameOut": "d_RGBDFrame",
                 "d_RGBFrameDepthOut": "d_RGBFrame", "d_PCLFrameOut": "d_PCLFrame",
             },
-            "_Crop": {"d_RGBFrameIn": "d_RGBFrame", "d_RGBFrameOut": "d_RGBFrame"},
-            "_Mask": {"d_RGBFrameMaskIn": "d_RGBFrame"},
-            "_Orbbec": {
+            "w_Crop": {"d_RGBFrameIn": "d_RGBFrame", "d_RGBFrameOut": "d_RGBFrame"},
+            "w_Mask": {"d_RGBFrameMaskIn": "d_RGBFrame"},
+            "w_Orbbec": {
                 "d_RGBFrameOut": "d_RGBFrame", "d_RGBFrameDepthOut": "d_RGBFrame", "d_RGBFrameIROut": "d_RGBFrame",
                 "d_RGBDFrameOut": "d_RGBDFrame", "d_RGBDFrameAlignedToRGBOut": "d_RGBDFrame",
                 "d_RGBDFrameAlignedToDepthOut": "d_RGBDFrame", "d_PCLFrameOut": "d_PCLFrame", "d_IMUStreamOut": "d_IMUStream",
             },
-            "_Livox1": {"d_PCLStreamOut": "d_PCLStream", "d_IMUStreamOut": "d_IMUStream"},
-            "_Livox2": {"d_PCLStreamOut": "d_PCLStream", "d_IMUStreamOut": "d_IMUStream"},
-            "_GLIM": {"d_PCLFrameIn": "d_PCLFrame", "d_IMUStreamIn": "d_IMUStream", "d_PCLFrameOut": "d_PCLFrame", "d_PCLMapOut": "d_PCLMap"},
-            "_WebGLIM": {"d_PCLMapIn": "d_PCLMap"},
-            "_PCregistICP": {"d_PCLFrameSourceIn": "d_PCLFrame", "d_PCLFrameTargetIn": "d_PCLFrame"},
+            "w_Livox1": {"d_PCLStreamOut": "d_PCLStream", "d_IMUStreamOut": "d_IMUStream"},
+            "w_Livox2": {"d_PCLStreamOut": "d_PCLStream", "d_IMUStreamOut": "d_IMUStream"},
+            "w_GLIM": {"d_PCLFrameIn": "d_PCLFrame", "d_IMUStreamIn": "d_IMUStream", "d_PCLFrameOut": "d_PCLFrame", "d_PCLMapOut": "d_PCLMap"},
+            "w_WebGLIM": {"d_PCLMapIn": "d_PCLMap"},
+            "w_PCRegistICP": {"d_PCLFrameSourceIn": "d_PCLFrame", "d_PCLFrameTargetIn": "d_PCLFrame"},
         }
         for name, keys in expected.items():
             parameters = {tuple(p["path"]): p for p in self.classes[name]["parameters"]}
@@ -364,7 +364,7 @@ class StreamReferenceSchemaTest(unittest.TestCase):
                 self.assertNotIn((old,), dependencies, name)
 
     def test_depth_detector_link_override(self):
-        record = self.classes['_YOLO26depthEstONNX']
+        record = self.classes['w_YOLO26DepthEstONNX']
         parameters = {tuple(p['path']): p for p in record['parameters']}
         dependencies = {tuple(d['path']): d for d in record['dependencies']}
         self.assertNotIn(('d_BBoxStreamOut',), parameters)
@@ -375,13 +375,13 @@ class StreamReferenceSchemaTest(unittest.TestCase):
         self.assertFalse(dependencies[('d_PCLFrameOut',)].get('required', False))
 
     def test_directional_list_and_viewer_adapters(self):
-        for name in ("_OctreeGridPCL", "_PCmerge"):
+        for name in ("w_OctreeGridPCL", "w_PCMerge"):
             dependencies = {tuple(d["path"]): d for d in self.classes[name]["dependencies"]}
             with self.subTest(class_name=name):
                 self.assertEqual(dependencies[("d_PCLFrameVectorIn",)]["targetClass"], "d_PCLFrame")
                 self.assertTrue(dependencies[("d_PCLFrameVectorIn",)]["multiple"])
                 self.assertNotIn(("vPCLframes",), dependencies)
-        for name in ("_WebGeometry", "_WebSelectableOctGrid", "_ImGUIselectableOctGrid"):
+        for name in ("w_WebGeometry", "w_WebSelectableOctGrid", "w_ImGuiSelectableOctGrid"):
             dependencies = {tuple(d["path"]): d for d in self.classes[name]["dependencies"]}
             for target in ("d_PCLFrame", "d_LineFrame"):
                 with self.subTest(class_name=name, target=target):

@@ -123,7 +123,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		// _Console *pC = (_Console *)pConsole;
+		// w_Console *pC = (w_Console *)pConsole;
 	}
 
 }

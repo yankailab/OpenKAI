@@ -1,5 +1,5 @@
 #include "w_AFM711.h"
-#include "../../../UI/_Console.h"
+#include "../../../UI/w_Console.h"
 #ifdef WITH_PROTOCOL
 #include "../../../Protocol/w_JSONBase.h"
 #endif
@@ -410,7 +410,7 @@ namespace kai
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         w_ModuleBase::console(console);
-        if (console) static_cast<_Console *>(console)->addMsg("AFM711 ID=" + std::to_string(m_sensorId) +
+        if (console) static_cast<w_Console *>(console)->addMsg("AFM711 ID=" + std::to_string(m_sensorId) +
             " scans=" + std::to_string(m_scans) + " incomplete=" + std::to_string(m_incomplete));
     }
     void w_AFM711::jsonCmd(const json &request, void *endpoint)

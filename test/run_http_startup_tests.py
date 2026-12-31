@@ -24,7 +24,7 @@ def main():
     args = parser.parse_args()
     build = args.build_directory.resolve()
     entries = json.loads((build / "compile_commands.json").read_text())
-    entry = next(item for item in entries if item["file"].endswith("/_WebGeometry.cpp"))
+    entry = next(item for item in entries if item["file"].endswith("/w_WebGeometry.cpp"))
     with tempfile.TemporaryDirectory(prefix="openkai-http-startup-tests-") as temp:
         obj = str(pathlib.Path(temp) / "tests.o")
         command = shlex.split(entry["command"])
@@ -35,10 +35,10 @@ def main():
         subprocess.run(command + ["-UNDEBUG"], cwd=entry["directory"], check=True)
         extra_objects = []
         # The GLIM viewer transport itself has no dependency on the GLIM SDK.
-        if not any(item["file"].endswith("/_WebGLIM.cpp") for item in entries):
+        if not any(item["file"].endswith("/w_WebGLIM.cpp") for item in entries):
             extra = str(pathlib.Path(temp) / "web-glim.o")
             command[command.index("-o") + 1] = extra
-            command[command.index("-c") + 1] = str(repo / "src/UI/Viewer/Web/_WebGLIM.cpp")
+            command[command.index("-c") + 1] = str(repo / "src/UI/Viewer/Web/w_WebGLIM.cpp")
             if "-MF" in command:
                 command[command.index("-MF") + 1] = extra + ".d"
             subprocess.run(command, cwd=entry["directory"], check=True)

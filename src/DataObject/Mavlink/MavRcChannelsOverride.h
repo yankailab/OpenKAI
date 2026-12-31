@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src__DataObject__Mavlink__MavRcChannelsOverride__H_
-#define OpenKAI_src__DataObject__Mavlink__MavRcChannelsOverride__H_
+#ifndef OPENKAI_DATA_OBJECT_MAVLINK_MAV_RC_CHANNELS_OVERRIDE_H
+#define OPENKAI_DATA_OBJECT_MAVLINK_MAV_RC_CHANNELS_OVERRIDE_H
 
 #include "MavMsgBase.h"
 

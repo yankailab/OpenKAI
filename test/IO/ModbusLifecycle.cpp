@@ -1,4 +1,4 @@
-#include "IO/_ADIO_EBYTE.h"
+#include "IO/w_ADIOEBYTE.h"
 #include "Instance/InstanceMgr.h"
 #include <chrono>
 #include <fstream>
@@ -114,7 +114,7 @@ namespace
             port = ptsname(m_fd);
         }
         ~SerialDevice() { ::close(m_fd); }
-        void expectRequest(_Modbus &driver)
+        void expectRequest(w_Modbus &driver)
         {
             uint8_t request[] = {1, 3, 0, 0, 0, 1};
             // readRegisters waits for a reply before flushing. sendRawRequest
@@ -141,12 +141,12 @@ namespace
         bool joinedBeforeDestruction = false;
     };
 
-    class ObservedThread : public w_Thread
+    class w_ObservedThread : public w_Thread
     {
     public:
-        ObservedThread(ThreadObservation &observation, bool controlledWorker)
+        w_ObservedThread(ThreadObservation &observation, bool controlledWorker)
             : m_observation(observation), m_controlledWorker(controlledWorker) {}
-        ~ObservedThread() override
+        ~w_ObservedThread() override
         {
             m_observation.destroyed = true;
             m_observation.joinedBeforeDestruction = joined();
@@ -162,7 +162,7 @@ namespace
     private:
         static void *waitForStop(void *argument)
         {
-            auto *thread = static_cast<ObservedThread *>(argument);
+            auto *thread = static_cast<w_ObservedThread *>(argument);
             while (thread->bRun()) thread->sleepT(NSEC_SEC);
             return nullptr;
         }
@@ -171,20 +171,20 @@ namespace
     };
 
     template<class Driver>
-    class DriverHarness : public Driver
+    class w_DriverHarness : public Driver
     {
     public:
-        DriverHarness(ThreadObservation &observation, bool controlledWorker = false)
+        w_DriverHarness(ThreadObservation &observation, bool controlledWorker = false)
             : m_observation(observation), m_controlledWorker(controlledWorker) {}
-        ObservedThread *thread()
+        w_ObservedThread *thread()
         {
-            return static_cast<ObservedThread *>(this->getThread("thread"));
+            return static_cast<w_ObservedThread *>(this->getThread("thread"));
         }
     protected:
         w_Thread *createThread(json *config, const string &name) override
         {
             if (!config) config = &((*this->m_pJ)[name] = json::object());
-            auto thread = std::make_unique<ObservedThread>(m_observation, m_controlledWorker);
+            auto thread = std::make_unique<w_ObservedThread>(m_observation, m_controlledWorker);
             thread->setName(name);
             thread->setConfig(this->m_pJcfg, config);
             if (!thread->loadConfig()) return nullptr;
@@ -198,7 +198,7 @@ namespace
     json driverConfig(const string &type, const string &port)
     {
         json config = {{"class", type}, {"thread", {{"fps", 100}}}};
-        if (type == "_Modbus")
+        if (type == "w_Modbus")
             config.update({{"modbusType", "RTU"}, {"rtuPort", port},
                            {"rtuBaud", 115200}, {"rtuParity", "N"}});
         else
@@ -206,7 +206,7 @@ namespace
         return config;
     }
 
-    void configureTcp(_Modbus &driver, int port)
+    void configureTcp(w_Modbus &driver, int port)
     {
         driver.setType("TCP");
         driver.setTcpAddr("127.0.0.1");
@@ -214,7 +214,7 @@ namespace
         driver.setResponseTimeout(0, 250000);
     }
 
-    void expectRegister(_Modbus &driver, uint16_t expected)
+    void expectRegister(w_Modbus &driver, uint16_t expected)
     {
         uint16_t value = 0;
         require(driver.readRegisters(1, 0, 1, &value) == 1 && value == expected,
@@ -226,8 +226,8 @@ namespace
         TcpDevice first(111), second(222);
         SerialDevice serialFirst, serialSecond;
         JsonCfg config;
-        config.setJson({{"driver", driverConfig("_Modbus", missingPort)}});
-        _Modbus driver;
+        config.setJson({{"driver", driverConfig("w_Modbus", missingPort)}});
+        w_Modbus driver;
         driver.setName("driver");
         driver.setConfig(&config, &(*config.getJson())["driver"]);
         require(driver.loadConfig(), "Initial configuration failed");
@@ -293,11 +293,11 @@ namespace
     void configuration(const string &missingPort)
     {
         JsonCfg config;
-        config.setJson({{"driver", driverConfig("_Modbus", missingPort)}});
+        config.setJson({{"driver", driverConfig("w_Modbus", missingPort)}});
         auto &j = (*config.getJson())["driver"];
         j.erase("modbusType");
         j["type"] = "RTU"; // Legacy, direct class loading only.
-        _Modbus driver;
+        w_Modbus driver;
         driver.setName("driver");
         driver.setConfig(&config, &j);
         require(driver.loadConfig() && driver.getType() == "RTU", "Legacy transport was not loaded");
@@ -317,7 +317,7 @@ namespace
         j["type"] = "module";
         require(driver.saveConfig(false) && j["type"] == "module" && j["modbusType"] == "TCP",
                 "Save corrupted the module discriminator");
-        _Modbus restored;
+        w_Modbus restored;
         restored.setName("driver");
         restored.setConfig(&config, &j);
         require(restored.loadConfig(), "Cannot reload saved configuration");
@@ -361,8 +361,8 @@ namespace
     {
         TcpDevice peer(333);
         JsonCfg config;
-        config.setJson({{"driver", driverConfig("_Modbus", missingPort)}});
-        _Modbus driver;
+        config.setJson({{"driver", driverConfig("w_Modbus", missingPort)}});
+        w_Modbus driver;
         driver.setName("driver");
         driver.setConfig(&config, &(*config.getJson())["driver"]);
         require(driver.loadConfig(), "Cannot configure concurrent driver");
@@ -413,8 +413,8 @@ namespace
         TcpDevice peer(444);
         SerialDevice serial;
         JsonCfg config;
-        config.setJson({{"driver", driverConfig("_Modbus", missingPort)}});
-        _Modbus driver;
+        config.setJson({{"driver", driverConfig("w_Modbus", missingPort)}});
+        w_Modbus driver;
         driver.setName("driver");
         driver.setConfig(&config, &(*config.getJson())["driver"]);
         require(driver.loadConfig(), "Cannot configure disconnected driver");
@@ -446,7 +446,7 @@ namespace
         JsonCfg config;
         config.setJson({{"driver", driverConfig(type, port)}});
         ThreadObservation observation;
-        DriverHarness<Driver> driver(observation);
+        w_DriverHarness<Driver> driver(observation);
         driver.setName("driver");
         driver.setConfig(&config, &(*config.getJson())["driver"]);
         require(driver.loadConfig(), type + " loadConfig failed");
@@ -473,7 +473,7 @@ namespace
         ThreadObservation observation;
         // A cooperative test worker isolates destruction ordering from I/O.
         // Its late fallback join cannot race accesses to already-destroyed driver members.
-        auto driver = std::make_unique<DriverHarness<Driver>>(observation, true);
+        auto driver = std::make_unique<w_DriverHarness<Driver>>(observation, true);
         driver->setName("driver");
         driver->setConfig(&config, &(*config.getJson())["driver"]);
         require(driver->loadConfig(), type + " loadConfig failed");
@@ -489,8 +489,8 @@ namespace
         const string bus = busFirst ? "a_bus" : "z_bus";
         const string io = busFirst ? "z_ebyte" : "a_ebyte";
         json config = {{"APP", {{"class", "InstanceMgr"}}},
-                       {bus, driverConfig("_Modbus", port)}, {io, driverConfig("_ADIO_EBYTE", port)}};
-        config[io]["_Modbus"] = bus;
+                       {bus, driverConfig("w_Modbus", port)}, {io, driverConfig("w_ADIOEBYTE", port)}};
+        config[io]["w_Modbus"] = bus;
         { std::ofstream output(path); output << config.dump(); }
         for (unsigned pass = 0; pass < 10; ++pass)
         {
@@ -514,10 +514,10 @@ int main(int argc, char **argv)
     const string port = directory + "/nonexistent-serial-port";
     try
     {
-        if (test == "stop-modbus") stoppedDriver<kai::_Modbus>("_Modbus", port);
-        else if (test == "stop-ebyte") stoppedDriver<kai::_ADIO_EBYTE>("_ADIO_EBYTE", port);
-        else if (test == "destroy-modbus") destroyedDriver<kai::_Modbus>("_Modbus", port);
-        else if (test == "destroy-ebyte") destroyedDriver<kai::_ADIO_EBYTE>("_ADIO_EBYTE", port);
+        if (test == "stop-modbus") stoppedDriver<kai::w_Modbus>("w_Modbus", port);
+        else if (test == "stop-ebyte") stoppedDriver<kai::w_ADIOEBYTE>("w_ADIOEBYTE", port);
+        else if (test == "destroy-modbus") destroyedDriver<kai::w_Modbus>("w_Modbus", port);
+        else if (test == "destroy-ebyte") destroyedDriver<kai::w_ADIOEBYTE>("w_ADIOEBYTE", port);
         else if (test == "manager-bus-first") managerLifecycle(directory + "/config.json", port, true);
         else if (test == "manager-ebyte-first") managerLifecycle(directory + "/config.json", port, false);
         else if (test == "reconfigure") reconfigure(port);

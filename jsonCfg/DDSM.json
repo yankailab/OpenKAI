@@ -6,7 +6,7 @@
 		"bStdErr": true
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -19,7 +19,7 @@
 	"serial": {
 		"d_BytePacketStreamIn": "serial_tx",
 		"d_BytePacketStreamOut": "serial_rx",
-		"class": "_SerialPort",
+		"class": "w_SerialPort",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -34,7 +34,7 @@
 		"baud": 115200
 	},
 	"DDSM": {
-		"class": "_DDSM",
+		"class": "w_DDSM",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -43,7 +43,7 @@
 			"fps": 50
 		},
 		"bLog": true,
-		"_SerialPort": "serial",
+		"w_SerialPort": "serial",
 		"d_BytePacketStreamIn": "serial_rx",
 		"d_BytePacketStreamOut": "serial_tx",
 		"id": 1,
@@ -84,7 +84,7 @@
 		]
 	},
 	"httpServer": {
-		"class": "_HttpServer",
+		"class": "w_HttpServer",
 		"bON": true,
 		"host": "127.0.0.1",
 		"port": 8080,
@@ -92,7 +92,7 @@
 		"nClientMax": 16
 	},
 	"wsServer": {
-		"class": "_WebSocketServer",
+		"class": "w_WebSocketServer",
 		"bON": true,
 		"thread": {
 			"fps": 60
@@ -109,7 +109,7 @@
 		"d_BytePacketStreamOut": "ws_rx"
 	},
 	"jsonCmd": {
-		"class": "_JSONcmd",
+		"class": "w_JSONCmd",
 		"bON": true,
 		"thread": {
 			"fps": 10

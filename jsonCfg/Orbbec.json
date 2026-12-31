@@ -6,7 +6,7 @@
 		"bStdErr": true
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -20,7 +20,7 @@
 	"wsServer": {
 		"d_BytePacketStreamIn": "wsServer_tx",
 		"d_BytePacketStreamOut": "wsServer_rx",
-		"class": "_WebSocketServer",
+		"class": "w_WebSocketServer",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -35,7 +35,7 @@
 		"tOutMs": 10000
 	},
 	"jsonCmd": {
-		"class": "_JSONcmd",
+		"class": "w_JSONCmd",
 		"bON": true,
 		"thread": {
 			"fps": 10
@@ -54,7 +54,7 @@
 
 
 	"view": {
-		"class": "_OCVwindow",
+		"class": "w_OCVWindow",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -63,7 +63,7 @@
 		"d_RGBFrameIn": "OrbbecRGB"
 	},
 	"viewD": {
-		"class": "_OCVwindow",
+		"class": "w_OCVWindow",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -74,7 +74,7 @@
 
 
 	"Orbbec": {
-		"class": "_Orbbec",
+		"class": "w_Orbbec",
 		"bON": true,
 		"thread": {
 			"fps": 200
@@ -122,7 +122,7 @@
 	},
 
 	"d2rgb": {
-		"class": "_D2RGB",
+		"class": "w_D2RGB",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -153,8 +153,8 @@
 	},
 
 	"viewer": {
-		"class": "_WebGeometry",
-		"webRoot": "html/viewer/_Orbbec",
+		"class": "w_WebGeometry",
+		"webRoot": "html/viewer/w_Orbbec",
 		"bON": true,
 		"thread": {
 			"fps": 30

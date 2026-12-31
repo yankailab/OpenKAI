@@ -3,9 +3,9 @@ import test from 'node:test';
 import { webcrypto } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
-import { GridConfigControls } from '../../html/viewer/_SelectableOctGrid/js/gridConfigControls.js';
-import { TransformControls } from '../../html/viewer/_SelectableOctGrid/js/transformControls.js';
-import { GridPickerControls } from '../../html/viewer/_SelectableOctGrid/js/gridPickerControls.js';
+import { GridConfigControls } from '../../html/viewer/w_SelectableOctGrid/js/gridConfigControls.js';
+import { TransformControls } from '../../html/viewer/w_SelectableOctGrid/js/transformControls.js';
+import { GridPickerControls } from '../../html/viewer/w_SelectableOctGrid/js/gridPickerControls.js';
 
 const config = {
   vPorigin: ['1.25', '-2', '3'], vRootCellSize: ['8', '16', '32'],
@@ -214,7 +214,7 @@ test('save errors preserve drafts and apply timeouts or disconnects require a fr
   assert.equal(controls.loaded, true);
 });
 
-const commandHandler = await readFile(new URL('../../html/viewer/_SelectableOctGrid/js/wsCmdHandler.js', import.meta.url), 'utf8');
+const commandHandler = await readFile(new URL('../../html/viewer/w_SelectableOctGrid/js/wsCmdHandler.js', import.meta.url), 'utf8');
 const transform = { vT: [1, 2, 3], vAngle: [0, Math.PI / 2, -Math.PI] };
 
 function setupTransform(t) {

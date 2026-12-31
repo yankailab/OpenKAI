@@ -1,5 +1,5 @@
 #ifdef OPENKAI_E1R_TEST
-#include "../../src/Sensor/LiDAR/RoboSense/E1R/_E1R.h"
+#include "../../src/Sensor/LiDAR/RoboSense/E1R/w_E1R.h"
 #include <cassert>
 #include <chrono>
 #include <cmath>
@@ -11,16 +11,16 @@ namespace kai
 {
     struct E1RTestAccess
     {
-        static void output(_E1R &driver, d_PCLStream &cloud) { driver.m_pPCLout = &cloud; }
-        static void packet(_E1R &driver, const e1r::Msop &packet, uint64_t received = 100000000000ULL)
+        static void output(w_E1R &driver, d_PCLStream &cloud) { driver.m_pPCLout = &cloud; }
+        static void packet(w_E1R &driver, const e1r::Msop &packet, uint64_t received = 100000000000ULL)
         { driver.handleMSOP(packet, received); }
-        static void info(_E1R &driver, const e1r::Difop &packet) { driver.handleDIFOP(packet, getTns()); }
-        static bool config(_E1R &driver, const json &patch, json &errors)
+        static void info(w_E1R &driver, const e1r::Difop &packet) { driver.handleDIFOP(packet, getTns()); }
+        static bool config(w_E1R &driver, const json &patch, json &errors)
         { return driver.applyConfig(patch, true, errors); }
-        static json config(_E1R &driver) { return driver.configValues(); }
-        static json schema(_E1R &driver) { return driver.controlSchema(); }
-        static json status(_E1R &driver) { return driver.statusValues(); }
-        static json transport(_E1R &driver)
+        static json config(w_E1R &driver) { return driver.configValues(); }
+        static json schema(w_E1R &driver) { return driver.controlSchema(); }
+        static json status(w_E1R &driver) { return driver.statusValues(); }
+        static json transport(w_E1R &driver)
         {
             std::lock_guard<std::recursive_mutex> lock(driver.m_mutex);
             return {{"closed", driver.m_msopSocket < 0 && driver.m_difopSocket < 0},
@@ -35,15 +35,15 @@ namespace
     using namespace kai;
     using Access = E1RTestAccess;
 
-    class DriverWithTransform : public _E1R
+    class w_DriverWithTransform : public w_E1R
     {
     public:
-        DriverWithTransform() { m_pTf = &m_transform; }
-        ~DriverWithTransform() { stop(); }
-        _TransformRigid m_transform;
+        w_DriverWithTransform() { m_pTf = &m_transform; }
+        ~w_DriverWithTransform() { stop(); }
+        w_TransformRigid m_transform;
     };
 
-    class InspectableStream : public d_PCLStream
+    class d_InspectableStream : public d_PCLStream
     {
     public:
         GEOMETRY_POINT newest()
@@ -100,11 +100,11 @@ namespace
         UdpEndpoint msop, difop;
         const uint16_t msopPort = msop.port(), difopPort = difop.port();
         JsonCfg config;
-        config.setJson({{"name", "e1r-retry-test"}, {"class", "_E1R"},
+        config.setJson({{"name", "e1r-retry-test"}, {"class", "w_E1R"},
             {"deviceIP", "127.0.0.1"}, {"bindIP", "127.0.0.1"},
             {"msopPort", msopPort}, {"difopPort", difopPort}});
         d_PCLStream cloud;
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         driver.setConfig(&config, config.getJson());
         assert(driver.loadConfig());
         Access::output(driver, cloud);
@@ -156,7 +156,7 @@ namespace
         return result;
     }
 
-    void configure(_E1R &driver, const json &config)
+    void configure(w_E1R &driver, const json &config)
     {
         json errors;
         assert(Access::config(driver, config, errors));
@@ -165,7 +165,7 @@ namespace
 
     void testImmediatePacketsAndSequence()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         d_PCLStream cloud;
         Access::output(driver, cloud);
         const uint64_t before = getTns();
@@ -194,7 +194,7 @@ namespace
 
     void testSequenceResetAndMissingPrefix()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         d_PCLStream cloud;
         Access::output(driver, cloud);
         Access::packet(driver, packet(0, 1000000));
@@ -209,14 +209,14 @@ namespace
         assert(Access::status(driver).at("droppedPackets") == 4);
         cloud.get(points, 0);
         assert(points.size() == 5 && points.back().m_tStamp == 1200200000ULL);
-        _E1R lateStart;
+        w_E1R lateStart;
         Access::packet(lateStart, packet(5, 1000000));
         assert(Access::status(lateStart).at("droppedPackets") == 5);
     }
 
     void testFilteringAndTransform()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         d_PCLStream cloud;
         Access::output(driver, cloud);
         configure(driver, {{"vRangeD", {1.0, 10.0}}});
@@ -249,7 +249,7 @@ namespace
 
     void testCapacityAndClear()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         d_PCLStream cloud;
         Access::output(driver, cloud);
         assert(cloud.clear(96)); // Capacity belongs to the output stream.
@@ -277,8 +277,8 @@ namespace
 
     void testClockAndOverflow()
     {
-        DriverWithTransform driver;
-        InspectableStream cloud;
+        w_DriverWithTransform driver;
+        d_InspectableStream cloud;
         Access::output(driver, cloud);
         Access::packet(driver, packet(0, 3000000));
         Access::packet(driver, packet(1, 3000100));
@@ -316,7 +316,7 @@ namespace
 
     void testConfigAtomicityAndTelemetry()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         json errors;
         const json before = Access::config(driver);
         d_PCLStream cloud;

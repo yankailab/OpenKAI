@@ -1,0 +1,200 @@
+/*
+ *  Created on: Nov 8, 2025
+ *      Author: yankai
+ */
+#include "w_IAI.h"
+
+namespace kai
+{
+
+	w_IAI::w_IAI()
+	{
+	}
+
+	w_IAI::~w_IAI()
+	{
+	}
+
+	bool w_IAI::loadConfig(void)
+	{
+		IF_F(!this->w_ActuatorBase::loadConfig());
+
+		return true;
+	}
+
+	bool w_IAI::saveConfig(bool bExport)
+	{
+		IF_F(!w_ActuatorBase::saveConfig(false));
+
+		IF__(!bExport, true);
+		return m_pJcfg->saveToFile();
+	}
+
+	bool w_IAI::link(InstanceMgr *pM)
+	{
+		IF_F(!this->w_ActuatorBase::link(pM));
+		const json &j = *m_pJ;
+
+		string n = "";
+		jKv(j, "w_Modbus", n);
+		m_pMB = (w_Modbus *)(pM->findModule(n));
+		IF_Le_F(!m_pMB, "w_Modbus not found: " + n);
+
+		return true;
+	}
+
+	bool w_IAI::start(void)
+	{
+		NULL_F(m_pT);
+		return m_pT->startThread(getUpdate, this);
+	}
+
+	bool w_IAI::check(void)
+	{
+		NULL_F(m_pMB);
+		IF_F(!m_pMB->bOpen());
+
+		return this->w_ActuatorBase::check();
+	}
+
+	void w_IAI::update(void)
+	{
+		while (m_pT->bRun())
+		{
+			m_pT->autoFPS();
+			uint64_t t = m_pT->getTfromNs();
+
+			// if (m_ieReadStatus.update(t))
+			// {
+			// 	readStatus();
+			// }
+
+			if (m_bfSet.b(actuator_clearAlarm, true))
+			{
+				IAIclearAlarm();
+			}
+
+			if (m_bfSet.b(actuator_gotoOrigin, true))
+			{
+				IAIgotoOrigin();
+			}
+
+			if (m_ieSendCMD.update(t))
+			{
+				if (m_bfSet.b(actuator_move))
+				{
+					if (!IAIsetPos())
+						m_ieSendCMD.reset();
+				}
+				else
+				{
+					if (!IAIstopMove())
+						m_ieSendCMD.reset();
+				}
+			}
+		}
+	}
+
+	bool w_IAI::IAIclearAlarm(void)
+	{
+		IF_F(!check());
+
+		uint8_t pB[10];
+		pB[0] = m_ID;
+		pB[1] = 0x45;
+		pB[2] = 0;
+		pB[3] = 0x05;
+		pB[4] = 0;
+		pB[5] = 0;
+		pB[6] = 0;
+		pB[7] = 0;
+		// pB[8] = 0x59;
+		// pB[9] = 0x03;
+
+		int nR = m_pMB->sendRawRequest(m_ID, pB, 8);
+		LOG_I("clearAlarm: " + i2str(nR));
+
+		return (nR == 8);
+	}
+
+	bool w_IAI::IAIreadStatus(void)
+	{
+		IF_F(!check());
+
+		// uint16_t pB[18];
+		// int nR = 6;
+		// int r = m_pMB->readRegisters(m_ID, 204, nR, pB);
+		// IF_(r != 6);
+
+		// int32_t p = MAKE32(pB[0], pB[1]);
+		// int32_t s = MAKE32(pB[4], pB[5]);
+
+		// m_p.set(p);
+		// m_s.set(s);
+
+		// LOG_I("step: " + f2str(m_p.get()) + ", speed: " + f2str(m_s.get()));
+		return true;
+	}
+
+	bool w_IAI::IAIgotoOrigin(void)
+	{
+		IF_F(!check());
+
+		uint8_t pB[10];
+		pB[0] = m_ID;
+		pB[1] = 0x45;
+		pB[2] = 0;
+		pB[3] = 0x0A;
+		pB[4] = 0;
+		pB[5] = 0x07;
+		pB[6] = 0;
+		pB[7] = 0;
+		// pB[8] = 0xBC;
+		// pB[9] = 0xC3;
+
+		int nR = m_pMB->sendRawRequest(m_ID, pB, 8);
+		LOG_I("gotoOrigin: " + i2str(nR));
+
+		return (nR == 8);
+	}
+
+	bool w_IAI::IAIsetPos(void)
+	{
+		IF_F(!check());
+
+		int32_t step = m_p.getTarget();
+		int32_t pErr = m_p.getErrRange();
+		int32_t speed = m_s.getTarget();
+		int32_t accel = m_a.getTarget();
+		// int32_t brake = m_b.getTarget();
+		int32_t current = m_c.getTarget();
+
+		uint16_t pB[9];
+		pB[0] = HIGH16(step); // 9900 PCMD target position
+		pB[1] = LOW16(step);
+		pB[2] = HIGH16(pErr); // 9902	INP	position width
+		pB[3] = LOW16(pErr);
+		pB[4] = HIGH16(speed); // 9904	VCMD speed
+		pB[5] = LOW16(speed);
+		pB[6] = LOW16(accel);	// 9906	ACMD accel
+		pB[7] = LOW16(current); // 9907	PPOW power limit
+		pB[8] = 0;				// 9908	CTLF control flag
+
+		int nR = m_pMB->writeRegisters(m_ID, 0x9900, 7, pB);
+		LOG_I("setPos: " + i2str(nR));
+
+		return (nR == 7);
+	}
+
+	bool w_IAI::IAIstopMove(void)
+	{
+		IF_F(!check());
+
+		// uint16_t pB[9];
+
+		// return (m_pMB->writeRegisters(m_ID, 0x9900, 7, pB) == 7);
+
+		return true;
+	}
+
+}

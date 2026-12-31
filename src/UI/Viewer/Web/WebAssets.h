@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_UI_Viewer_Web_WebAssets_H_
-#define OpenKAI_src_UI_Viewer_Web_WebAssets_H_
+#ifndef OPENKAI_UI_VIEWER_WEB_WEB_ASSETS_H
+#define OPENKAI_UI_VIEWER_WEB_WEB_ASSETS_H
 
 #include "../../../Net/HttpServer.h"
 #include <filesystem>

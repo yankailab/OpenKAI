@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Primitive_UUID128_H_
-#define OpenKAI_src_Primitive_UUID128_H_
+#ifndef OPENKAI_PRIMITIVE_UUID128_H
+#define OPENKAI_PRIMITIVE_UUID128_H
 
 #include <stdint.h>
 

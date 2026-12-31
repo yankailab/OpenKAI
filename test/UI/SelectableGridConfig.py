@@ -199,7 +199,7 @@ def main():
     parser.add_argument("--screenshot", type=Path, default=Path("/tmp/openkai-grid-config.png"))
     parser.add_argument("--log", type=Path, default=Path("/tmp/openkai-grid-config.log"))
     args = parser.parse_args()
-    source = json.loads((ROOT / "samples/AProver_LiDAR/AProver_LiDAR.json").read_text())
+    source = json.loads((ROOT / "samples/APRoverLiDAR/APRoverLiDAR.json").read_text())
     config = {key: source[key] for key in
               ("APP", "octGridPCL", "octGrid", "scepterTransform", "viewer", "jsonCmd", "wsServer", "wsServer_rx", "wsServer_tx")}
     initial = dict(vPorigin=[1, 2, 3], vRootCellSize=[10, 10, 12],
@@ -217,7 +217,7 @@ def main():
     while command_port == port:
         command_port = LIVE.HELPERS.free_port()
     config["viewer"].update(host="127.0.0.1", port=port, vGeometry=[],
-                            webRoot=str(ROOT / "html/viewer/_SelectableOctGrid"))
+                            webRoot=str(ROOT / "html/viewer/w_SelectableOctGrid"))
     config["wsServer"].update(host="127.0.0.1", port=command_port)
     config["jsonCmd"]["vBASE"] = ["octGrid", "scepterTransform", "viewer"]
     updated = dict(vPorigin=[-1.25, 2.5, 4], vRootCellSize=[4, 6, 8],

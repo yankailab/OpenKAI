@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src_Filter_FilterBase_H_
-#define OpenKAI_src_Filter_FilterBase_H_
+#ifndef OPENKAI_FILTER_FILTER_BASE_H
+#define OPENKAI_FILTER_FILTER_BASE_H
 
 #include "../Base/common.h"
 #include <vector>

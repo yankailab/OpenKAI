@@ -96,7 +96,7 @@ corresponding module documentation for optional dependencies.
 ## Modbus runtime configuration
 
 After the usual `setConfig()` / `loadConfig()` initialization, callers can change
-the connection without replacing the `_Modbus` instance or stopping its worker:
+the connection without replacing the `w_Modbus` instance or stopping its worker:
 
 ```cpp
 modbus.close();

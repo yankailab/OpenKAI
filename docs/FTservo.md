@@ -1,6 +1,6 @@
-# `_FTservo`
+# `w_FTServo`
 
-`_FTservo` controls Feetech SMS/STS protocol servos through the external
+`w_FTServo` controls Feetech SMS/STS protocol servos through the external
 [FTServo_Linux repository](https://github.com/ftservo/FTServo_Linux).
 It uses the upstream `SMS_STS` API. SCSCL and HLSCL devices need their own
 protocol-specific driver.
@@ -19,15 +19,15 @@ cmake --build build-ftservo --parallel 4
 
 ## Test configuration
 
-[`jsonCfg/FTservo.json`](https://github.com/yankailab/OpenKAI/blob/master/jsonCfg/FTservo.json)
-follows the console/module structure of `jsonCfg/DDSM.json`. `_FTservo` owns its
-serial port, so it does not need a `_SerialPort` module or a `d_BytePacketStream`.
-Use one `_FTservo` instance per serial port.
+[`jsonCfg/FTServo.json`](https://github.com/yankailab/OpenKAI/blob/master/jsonCfg/FTServo.json)
+follows the console/module structure of `jsonCfg/DDSM.json`. `w_FTServo` owns its
+serial port, so it does not need a `w_SerialPort` module or a `d_BytePacketStream`.
+Use one `w_FTServo` instance per serial port.
 
 Set `port`, `baud`, and `id` to match the connected servo, then run:
 
 ```bash
-./build-ftservo/OpenKAI jsonCfg/FTservo.json
+./build-ftservo/OpenKAI jsonCfg/FTServo.json
 ```
 
 The example starts with torque and movement disabled and displays feedback in

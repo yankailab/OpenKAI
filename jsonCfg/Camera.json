@@ -6,7 +6,7 @@
 		"bStdErr": true
 	},
 	"console": {
-		"class": "_Console",
+		"class": "w_Console",
 		"bON": false,
 		"thread": {
 			"fps": 10
@@ -20,7 +20,7 @@
 
 
 	"view": {
-		"class": "_OCVwindow",
+		"class": "w_OCVWindow",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -31,7 +31,7 @@
 	},
 
 	"cam": {
-		"class": "_Camera",
+		"class": "w_Camera",
 		"bON": true,
 		"thread": {
 			"fps": 30
@@ -44,7 +44,7 @@
 		"d_RGBFrameOut": "camRGB"
 	},
 	"gst": {
-		"class": "_GStreamer",
+		"class": "w_GStreamer",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -62,7 +62,7 @@
 		"d_RGBFrameOut": "gstRGB"
 	},
 	"videoFile": {
-		"class": "_VideoFile",
+		"class": "w_VideoFile",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -75,7 +75,7 @@
 		"d_RGBFrameOut": "videoFileRGB"
 	},
 	"imgFile": {
-		"class": "_ImgFile",
+		"class": "w_ImgFile",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -90,7 +90,7 @@
 
 	
 	"contrast": {
-		"class": "_Contrast",
+		"class": "w_Contrast",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -101,7 +101,7 @@
 		"d_RGBFrameIn": "camRGB"
 	},
 	"crop": {
-		"class": "_Crop",
+		"class": "w_Crop",
 		"bON": false,
 		"thread": {
 			"fps": 30
@@ -116,7 +116,7 @@
 		"d_RGBFrameIn": "camRGB"
 	},
 	"resize": {
-		"class": "_Resize",
+		"class": "w_Resize",
 		"bON": false,
 		"thread": {
 			"fps": 30

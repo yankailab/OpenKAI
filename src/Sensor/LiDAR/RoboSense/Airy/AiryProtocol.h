@@ -1,5 +1,5 @@
-#ifndef OPENKAI_AIRY_PROTOCOL_H
-#define OPENKAI_AIRY_PROTOCOL_H
+#ifndef OPENKAI_SENSOR_LI_DAR_ROBO_SENSE_AIRY_AIRY_PROTOCOL_H
+#define OPENKAI_SENSOR_LI_DAR_ROBO_SENSE_AIRY_AIRY_PROTOCOL_H
 
 // Wire layouts follow the Airy User Guide v1.0 (2025). Firing schedules,
 // optical-center dimensions and fields absent from that guide were checked

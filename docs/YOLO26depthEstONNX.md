@@ -1,6 +1,6 @@
 # YOLO26 monocular depth estimation
 
-`_YOLO26depthEstONNX` runs an Ultralytics YOLO26 depth model with ONNX Runtime. It takes an `d_RGBFrame`, publishes aligned `d_RGBDFrame` depth as `CV_32FC1` in metres, and can publish a camera-space XYZ point cloud with optional RGB colors through `d_PCLFrame`.
+`w_YOLO26DepthEstONNX` runs an Ultralytics YOLO26 depth model with ONNX Runtime. It takes an `d_RGBFrame`, publishes aligned `d_RGBDFrame` depth as `CV_32FC1` in metres, and can publish a camera-space XYZ point cloud with optional RGB colors through `d_PCLFrame`.
 
 ## Models and export
 
@@ -70,10 +70,10 @@ cmake -S . -B build \
   -DUSE_OPENCV=ON -DUSE_ONNXRUNTIME=ON \
   -DWITH_DETECTOR=ON -DWITH_VISION=ON -DWITH_UI=ON
 cmake --build build -j
-./build/OpenKAI jsonCfg/YOLO26depthEst.json
+./build/OpenKAI jsonCfg/YOLO26DepthEst.json
 ```
 
-[The example configuration](https://github.com/yankailab/OpenKAI/blob/master/jsonCfg/YOLO26depthEst.json) connects a camera to the estimator and previews RGB and estimated depth in `_OCVwindow`. `_D2RGB` colorizes the depth for display; the data outputs retain metric float values. Select the camera device and replace its example intrinsics with your camera calibration before using the cloud for geometry.
+[The example configuration](https://github.com/yankailab/OpenKAI/blob/master/jsonCfg/YOLO26DepthEst.json) connects a camera to the estimator and previews RGB and estimated depth in `w_OCVWindow`. `w_D2RGB` colorizes the depth for display; the data outputs retain metric float values. Select the camera device and replace its example intrinsics with your camera calibration before using the cloud for geometry.
 
 ## Data and calibration
 
@@ -81,7 +81,7 @@ cmake --build build -j
 | --- | --- |
 | `d_RGBFrameIn` | Source d_RGBFrame containing the usual OpenCV BGR camera image. |
 | `d_RGBDFrameOut` | Required d_RGBDFrame receiving aligned RGB and float depth in metres. |
-| `d_RGBFrameDepthOut` | Optional d_RGBFrame carrying the same float depth map to `_D2RGB` for the window preview. |
+| `d_RGBFrameDepthOut` | Optional d_RGBFrame carrying the same float depth map to `w_D2RGB` for the window preview. |
 | `d_PCLFrameOut` | d_PCLFrame required when `bPCL` or `bPCLrgb` is enabled. |
 | `bPCL`, `bPCLrgb` | Enable cloud output; `bPCLrgb` uses source RGB colors, otherwise points are white. |
 | `vFocal` | Calibrated `[fx, fy]` in pixels, both positive. |
@@ -118,7 +118,7 @@ The following historical results were measured before the asynchronous point-clo
 | Updated Debug, all graph optimizations, automatic workers | 45.8 ms | 74.1 ms | 13.49 |
 | Updated RelWithDebInfo, all graph optimizations, automatic workers | 48.1 ms | 61.7 ms | 16.20 |
 
-These are local processing benchmarks, not guaranteed live-camera frame rates. The optimized graph/thread sweep changed depth values by at most about 0.00053% relative on the test tensor. Input resolution and model precision are unchanged. Scalar arithmetic also reduced Debug point-cloud generation from about 20.5 ms to 4.2 ms. `_D2RGB` now skips unchanged frames rather than repeatedly colorizing them at the preview thread rate.
+These are local processing benchmarks, not guaranteed live-camera frame rates. The optimized graph/thread sweep changed depth values by at most about 0.00053% relative on the test tensor. Input resolution and model precision are unchanged. Scalar arithmetic also reduced Debug point-cloud generation from about 20.5 ms to 4.2 ms. `w_D2RGB` now skips unchanged frames rather than repeatedly colorizing them at the preview thread rate.
 
 The standard thread console truncates FPS to an integer, so the original 507 ms cycle appeared as 1 FPS. Measure processing latency independently of loop pacing and display refresh.
 

@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_UI_Viewer_Web_WebMavlinkProtocol_H_
-#define OpenKAI_src_UI_Viewer_Web_WebMavlinkProtocol_H_
+#ifndef OPENKAI_UI_VIEWER_WEB_WEB_MAVLINK_PROTOCOL_H
+#define OPENKAI_UI_VIEWER_WEB_WEB_MAVLINK_PROTOCOL_H
 
 #include "../../../DataObject/d_MavlinkStream.h"
 

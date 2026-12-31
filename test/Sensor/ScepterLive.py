@@ -205,7 +205,7 @@ def main():
     parser.add_argument("--screenshot", type=Path, default=Path("/tmp/openkai-scepter-live.png"))
     parser.add_argument("--log", type=Path, default=Path("/tmp/openkai-scepter-live.log"))
     args = parser.parse_args()
-    source = json.loads((ROOT / "samples/AProver_LiDAR/AProver_LiDAR.json").read_text())
+    source = json.loads((ROOT / "samples/APRoverLiDAR/APRoverLiDAR.json").read_text())
     config = {key: source[key] for key in (
         "APP", "scepter", "scepterTransform", "scPC", "camRGB", "camDepth",
         "scepterViewer", "jsonCmd", "wsServer", "wsServer_rx", "wsServer_tx")}

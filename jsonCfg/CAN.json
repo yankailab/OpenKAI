@@ -1,0 +1,130 @@
+{
+	"APP": {
+		"class": "InstanceMgr",
+		"appName": "OpenKAI",
+		"bLog": true,
+		"bStdErr": true
+	},
+	"console": {
+		"class": "w_Console",
+		"bON": false,
+		"thread": {
+			"fps": 10
+		},
+		"vBASE": [
+			"udp",
+			"tcp",
+			"CANET",
+			"socketCAN"
+		]
+	},
+	"udp": {
+		"d_BytePacketStreamIn": "udp_tx",
+		"d_BytePacketStreamOut": "udp_rx",
+		"class": "w_UDP",
+		"bON": true,
+		"bLog": false,
+		"thread": {
+			"fps": 100
+		},
+		"threadR": {
+			"fps": 100
+		},
+		"addrRemote": "192.168.0.7",
+		"portRemote": 20001,
+		"portLocal": 20001,
+		"bW2R": true,
+		"bWbroadcast": 0,
+		"/bServer": 0
+	},
+	"tcp": {
+		"d_BytePacketStreamIn": "tcp_tx",
+		"d_BytePacketStreamOut": "tcp_rx",
+		"class": "w_TCPClient",
+		"bON": false,
+		"bLog": false,
+		"thread": {
+			"fps": 100
+		},
+		"threadR": {
+			"fps": 100
+		},
+		"addr": "192.168.0.7",
+		"port": 20001
+	},
+	"CANET": {
+		"class": "w_USRCANET",
+		"bON": true,
+		"bLog": true,
+		"thread": {
+			"fps": 100
+		},
+		"threadR": {
+			"fps": 100
+		},
+		"d_CANFrameStreamIn": "canet_tx",
+		"d_CANFrameStreamOut": "canet_rx",
+		"d_BytePacketStreamIn": "udp_rx",
+		"d_BytePacketStreamOut": "udp_tx",
+		"/d_BytePacketStreamIn": "tcp_rx",
+		"/d_BytePacketStreamOut": "tcp_tx"
+	},
+	"socketCAN": {
+		"class": "w_SocketCAN",
+		"bON": false,
+		"bLog": true,
+		"thread": {
+			"fps": 100
+		},
+		"threadR": {
+			"fps": 100
+		},
+		"d_CANFrameStreamIn": "socketcan_tx",
+		"d_CANFrameStreamOut": "socketcan_rx",
+		"ifName": "can0"
+	},
+	"canet_tx": {
+		"type": "dataObject",
+		"class": "d_CANFrameStream",
+		"nBuf": 1024
+	},
+	"canet_rx": {
+		"type": "dataObject",
+		"class": "d_CANFrameStream",
+		"nBuf": 1024
+	},
+	"socketcan_tx": {
+		"type": "dataObject",
+		"class": "d_CANFrameStream",
+		"nBuf": 1024
+	},
+	"socketcan_rx": {
+		"type": "dataObject",
+		"class": "d_CANFrameStream",
+		"nBuf": 1024
+	},
+	"udp_tx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 1024,
+		"nPbuf": 512
+	},
+	"udp_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 1024,
+		"nPbuf": 512
+	},
+	"tcp_tx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 1024,
+		"nPbuf": 512
+	},
+	"tcp_rx": {
+		"type": "dataObject",
+		"class": "d_BytePacketStream",
+		"nPacket": 1024,
+		"nPbuf": 512
+	}
+}

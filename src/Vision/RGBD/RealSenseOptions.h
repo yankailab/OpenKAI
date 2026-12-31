@@ -1,6 +1,6 @@
 // RealSense SDK 2.58 typed options shared by configuration and the web controls.
-#ifndef OPENKAI_REALSENSE_OPTIONS_H
-#define OPENKAI_REALSENSE_OPTIONS_H
+#ifndef OPENKAI_VISION_RGBD_REAL_SENSE_OPTIONS_H
+#define OPENKAI_VISION_RGBD_REAL_SENSE_OPTIONS_H
 
 #include <librealsense2/rs.hpp>
 #include "../../Dependencies/json.h"

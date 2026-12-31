@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the lawnmower control regressions against an AProver_LiDAR CMake build."""
+"""Run the lawnmower control regressions against an APRoverLiDAR CMake build."""
 import json
 import pathlib
 import shlex
@@ -15,10 +15,10 @@ def main():
     repo = pathlib.Path(__file__).resolve().parents[1]
     build = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo / "build"
     entries = json.loads((build / "compile_commands.json").read_text())
-    entry = next(item for item in entries if item["file"].endswith("/samples/AProver_LiDAR/_AProver_LiDAR.cpp"))
+    entry = next(item for item in entries if item["file"].endswith("/samples/APRoverLiDAR/w_APRoverLiDAR.cpp"))
     with tempfile.TemporaryDirectory(prefix="openkai-aprover-lidar-tests-") as temp:
         objects = []
-        for index, source in enumerate(["test/Autopilot/AProverLiDAR.cpp", "samples/AProver_LiDAR/_AProver_LiDAR.cpp"]):
+        for index, source in enumerate(["test/Autopilot/AProverLiDAR.cpp", "samples/APRoverLiDAR/w_APRoverLiDAR.cpp"]):
             obj = str(pathlib.Path(temp) / f"test-{index}.o")
             args = shlex.split(entry["command"])
             args[args.index("-o") + 1] = obj

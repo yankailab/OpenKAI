@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src_Filter_Average_H_
-#define OpenKAI_src_Filter_Average_H_
+#ifndef OPENKAI_FILTER_AVERAGE_H
+#define OPENKAI_FILTER_AVERAGE_H
 
 #include "FilterBase.h"
 

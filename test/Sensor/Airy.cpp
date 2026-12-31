@@ -1,5 +1,5 @@
 #ifdef OPENKAI_AIRY_TEST
-#include "../../src/Sensor/LiDAR/RoboSense/Airy/_Airy.h"
+#include "../../src/Sensor/LiDAR/RoboSense/Airy/w_Airy.h"
 #include <cassert>
 #include <chrono>
 #include <cmath>
@@ -11,25 +11,25 @@ namespace kai
 {
     struct AiryTestAccess
     {
-        static void output(_Airy &driver, d_PCLStream &cloud, d_IMUStream *imu = nullptr)
+        static void output(w_Airy &driver, d_PCLStream &cloud, d_IMUStream *imu = nullptr)
         { driver.m_pPCLout = &cloud; driver.m_pIMUout = imu; }
-        static void packet(_Airy &driver, const airy::Msop &packet, uint64_t received = 100000000000ULL)
+        static void packet(w_Airy &driver, const airy::Msop &packet, uint64_t received = 100000000000ULL)
         { driver.handleMSOP(packet, received); }
-        static void info(_Airy &driver, const airy::Difop &packet) { driver.handleDIFOP(packet, getTns()); }
-        static void imu(_Airy &driver, const airy::Imu &packet, uint64_t received = 100000000000ULL)
+        static void info(w_Airy &driver, const airy::Difop &packet) { driver.handleDIFOP(packet, getTns()); }
+        static void imu(w_Airy &driver, const airy::Imu &packet, uint64_t received = 100000000000ULL)
         { driver.handleIMU(packet, received); }
-        static bool config(_Airy &driver, const json &patch, json &errors)
+        static bool config(w_Airy &driver, const json &patch, json &errors)
         { return driver.applyConfig(patch, true, errors); }
-        static json config(_Airy &driver) { return driver.configValues(); }
-        static json schema(_Airy &driver) { return driver.controlSchema(); }
-        static json status(_Airy &driver) { return driver.statusValues(); }
-        static json imuValues(_Airy &driver) { return driver.imuValues(); }
-        static bool previewEnabled(_Airy &driver) { return driver.m_bIMUpreview; }
-        static bool levelingReady(_Airy &driver) { return driver.m_haveIMUleveling; }
-        static uint64_t previewStamp(_Airy &driver) { return driver.m_previewStamp; }
-        static void running(_Airy &driver, bool running) { driver.m_started = running; }
-        static void resetSensor(_Airy &driver) { driver.resetSensor(true); }
-        static json transport(_Airy &driver)
+        static json config(w_Airy &driver) { return driver.configValues(); }
+        static json schema(w_Airy &driver) { return driver.controlSchema(); }
+        static json status(w_Airy &driver) { return driver.statusValues(); }
+        static json imuValues(w_Airy &driver) { return driver.imuValues(); }
+        static bool previewEnabled(w_Airy &driver) { return driver.m_bIMUpreview; }
+        static bool levelingReady(w_Airy &driver) { return driver.m_haveIMUleveling; }
+        static uint64_t previewStamp(w_Airy &driver) { return driver.m_previewStamp; }
+        static void running(w_Airy &driver, bool running) { driver.m_started = running; }
+        static void resetSensor(w_Airy &driver) { driver.resetSensor(true); }
+        static json transport(w_Airy &driver)
         {
             std::lock_guard<std::recursive_mutex> lock(driver.m_mutex);
             return {{"closed", driver.m_msopSocket < 0 && driver.m_difopSocket < 0 && driver.m_imuSocket < 0},
@@ -44,15 +44,15 @@ namespace
     using namespace kai;
     using Access = AiryTestAccess;
 
-    class DriverWithTransform : public _Airy
+    class w_DriverWithTransform : public w_Airy
     {
     public:
-        DriverWithTransform() { m_pTf = &m_transform; }
-        ~DriverWithTransform() { stop(); }
-        _TransformRigid m_transform;
+        w_DriverWithTransform() { m_pTf = &m_transform; }
+        ~w_DriverWithTransform() { stop(); }
+        w_TransformRigid m_transform;
     };
 
-    class InspectableStream : public d_PCLStream
+    class d_InspectableStream : public d_PCLStream
     {
     public:
         GEOMETRY_POINT newest()
@@ -109,11 +109,11 @@ namespace
         UdpEndpoint msop, difop, imu;
         const uint16_t msopPort = msop.port(), difopPort = difop.port(), imuPort = imu.port();
         JsonCfg config;
-        config.setJson({{"name", "airy-retry-test"}, {"class", "_Airy"},
+        config.setJson({{"name", "airy-retry-test"}, {"class", "w_Airy"},
             {"deviceIP", "127.0.0.1"}, {"bindIP", "127.0.0.1"},
             {"msopPort", msopPort}, {"difopPort", difopPort}, {"imuPort", imuPort}});
         d_PCLStream cloud;
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         driver.setConfig(&config, config.getJson());
         assert(driver.loadConfig());
         Access::output(driver, cloud);
@@ -178,7 +178,7 @@ namespace
         return result;
     }
 
-    void configure(_Airy &driver, const json &config)
+    void configure(w_Airy &driver, const json &config)
     {
         json errors;
         assert(Access::config(driver, config, errors));
@@ -187,7 +187,7 @@ namespace
 
     void testCalibration()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         d_PCLStream cloud;
         Access::output(driver, cloud);
         vector<GEOMETRY_POINT> points;
@@ -220,7 +220,7 @@ namespace
 
     void testImmediatePacketsAndDualReturns()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         d_PCLStream cloud;
         Access::output(driver, cloud);
         Access::info(driver, calibration());
@@ -242,7 +242,7 @@ namespace
         assert(status.at("pointPackets") == 3 && status.at("points") == 1152);
         assert(!status.contains("frames") && !status.contains("partialFrames") && !status.contains("frameOverflows"));
 
-        _Airy dual;
+        w_Airy dual;
         cloud.clear();
         Access::output(dual, cloud);
         Access::info(dual, calibration());
@@ -256,7 +256,7 @@ namespace
 
     void testSequenceAndRecovery()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         d_PCLStream cloud;
         Access::output(driver, cloud);
         Access::info(driver, calibration());
@@ -284,8 +284,8 @@ namespace
 
     void testFilteringTransformAndCapacity()
     {
-        DriverWithTransform driver;
-        InspectableStream cloud;
+        w_DriverWithTransform driver;
+        d_InspectableStream cloud;
         Access::output(driver, cloud);
         Access::info(driver, calibration());
         configure(driver, {{"vRangeD", {1.0, 10.0}}});
@@ -336,7 +336,7 @@ namespace
 
     void testIMU()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         d_PCLStream cloud;
         d_IMUStream imu;
         Access::output(driver, cloud, &imu);
@@ -374,7 +374,7 @@ namespace
 
     void testIMUpreview()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         d_PCLStream cloud;
         d_IMUStream imu;
         Access::output(driver, cloud, &imu);
@@ -451,7 +451,7 @@ namespace
 
     void testPreviewOptIn()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         d_PCLStream cloud;
         d_IMUStream imu;
         Access::output(driver, cloud, &imu);
@@ -523,11 +523,11 @@ namespace
     void testConfigPreservesLinkedStreams()
     {
         JsonCfg config;
-        config.setJson({{"name", "airy-config-test"}, {"class", "_Airy"},
+        config.setJson({{"name", "airy-config-test"}, {"class", "w_Airy"},
             {"deviceIP", "127.0.0.2"}, {"bUseSensorTime", false}, {"bIMUoutput", false}});
         d_PCLStream cloud;
         d_IMUStream imu;
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         driver.setConfig(&config, config.getJson());
         Access::output(driver, cloud, &imu);
         imu.addGyro(Vector3f(1, 2, 3), 100);
@@ -563,7 +563,7 @@ namespace
 
     void testConfig()
     {
-        DriverWithTransform driver;
+        w_DriverWithTransform driver;
         json errors;
         const json original = Access::config(driver);
         for (const auto &field : original.items()) assert(Access::schema(driver).contains(field.key()));

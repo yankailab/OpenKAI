@@ -24,14 +24,14 @@ def main():
     parser.add_argument("build_directory", nargs="?", type=pathlib.Path, default=repo / "build")
     build = parser.parse_args().build_directory.resolve()
     entries = json.loads((build / "compile_commands.json").read_text())
-    entry = next((item for item in entries if item["file"].endswith("/src/Vision/RGBD/_Scepter.cpp")), None)
+    entry = next((item for item in entries if item["file"].endswith("/src/Vision/RGBD/w_Scepter.cpp")), None)
     if entry is None:
         parser.error("Build OpenKAI with USE_SCEPTER_SDK=ON first")
     with tempfile.TemporaryDirectory(prefix="openkai-scepter-color-") as temp:
         objects = []
         # Compile the driver directly so --wrap also intercepts SDK calls when
         # the existing build normally places the driver in libOpenKAI.so.
-        for index, source in enumerate(["test/Sensor/ScepterColor.cpp", "src/Vision/RGBD/_Scepter.cpp"]):
+        for index, source in enumerate(["test/Sensor/ScepterColor.cpp", "src/Vision/RGBD/w_Scepter.cpp"]):
             obj = str(pathlib.Path(temp) / f"scepter-{index}.o")
             command = list(entry["arguments"]) if "arguments" in entry else shlex.split(entry["command"])
             command[command.index("-o") + 1] = obj

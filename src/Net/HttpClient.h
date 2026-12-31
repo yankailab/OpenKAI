@@ -1,5 +1,5 @@
-#ifndef OpenKAI_src_Net_HttpClient_H_
-#define OpenKAI_src_Net_HttpClient_H_
+#ifndef OPENKAI_NET_HTTP_CLIENT_H
+#define OPENKAI_NET_HTTP_CLIENT_H
 
 #include "../Base/Base.h"
 

@@ -236,8 +236,8 @@ def run(binary, no_feedback):
         process = subprocess.Popen([str(binary), str(launch)], cwd=ROOT)
         try:
             base = f"http://127.0.0.1:{http_port}"
-            assert b"DDSM" in wait_http(base + "/viewer/_DDSM/index.html", process, 5)
-            for asset in ("/viewer/_DDSM/js/main.js", "/common/css/theme.css", "/common/js/wsCmdBase.js"):
+            assert b"DDSM" in wait_http(base + "/viewer/w_DDSM/index.html", process, 5)
+            for asset in ("/viewer/w_DDSM/js/main.js", "/common/css/theme.css", "/common/js/wsCmdBase.js"):
                 assert wait_http(base + asset, process, 3), asset
             with closing(WebSocket(f"ws://127.0.0.1:{ws_port}/", timeout=3)) as ws:
                 exercise(ws, master, config["DDSM"]["id"], launch, no_feedback)

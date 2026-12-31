@@ -3,7 +3,7 @@
 
 #include "../Base/w_ModuleBase.h"
 #include "../DataObject/d_BytePacketStream.h"
-#include "../UI/_Console.h"
+#include "../UI/w_Console.h"
 
 // 0 PROTOCOL_BEGIN
 // 1 COMMAND

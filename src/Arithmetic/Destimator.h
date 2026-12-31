@@ -5,8 +5,8 @@
  *      Author: yankai
  */
 
-#ifndef OpenKAI_src_Arithmetic_Destimator_H_
-#define OpenKAI_src_Arithmetic_Destimator_H_
+#ifndef OPENKAI_ARITHMETIC_DESTIMATOR_H
+#define OPENKAI_ARITHMETIC_DESTIMATOR_H
 
 #include "../Base/Base.h"
 #include "PolyFit.h"

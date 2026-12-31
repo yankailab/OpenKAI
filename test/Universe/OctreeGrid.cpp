@@ -1,4 +1,4 @@
-#include "../../src/Universe/Grid/_SelectableOctGridPCL.h"
+#include "../../src/Universe/Grid/w_SelectableOctGridPCL.h"
 #include "../../src/Protocol/w_JSONBase.h"
 #include <cassert>
 #include <cmath>
@@ -46,7 +46,7 @@ string idHex(const UUID128 &id)
     return result;
 }
 
-class BackendHarness : public _OctreeGridPCL
+class w_BackendHarness : public w_OctreeGridPCL
 {
 public:
     void attach(d_PCLFrame &frame) { m_vPointInputs.push_back({&frame, 0}); }
@@ -64,30 +64,30 @@ public:
     }
 };
 
-class GridHarness : public _SelectableOctGridPCL
+class w_GridHarness : public w_SelectableOctGridPCL
 {
 public:
-    void attach(_OctreeGridPCL &grid) { m_pOGpcl = &grid; }
+    void attach(w_OctreeGridPCL &grid) { m_pOGpcl = &grid; }
     void tick() { updateDrawAssets(); }
 };
 
 struct Fixture
 {
     JsonCfg config;
-    BackendHarness backend;
-    GridHarness grid;
+    w_BackendHarness backend;
+    w_GridHarness grid;
     d_PCLFrame input;
     string configPath;
 
     explicit Fixture(json settings, bool persist = false)
     {
-        json editor = {{"class", "_SelectableOctGridPCL"}, {"_OctreeGridPCL", "grid"}};
+        json editor = {{"class", "w_SelectableOctGridPCL"}, {"w_OctreeGridPCL", "grid"}};
         for (const char *key : {"nMaxCells", "nPminBuild", "vColCellOcc"})
         {
             if (settings.contains(key)) editor[key] = settings[key];
             settings.erase(key);
         }
-        settings["class"] = "_OctreeGridPCL";
+        settings["class"] = "w_OctreeGridPCL";
         config.setJson({{"grid", std::move(settings)}, {"editor", std::move(editor)}});
         if (persist)
         {
@@ -129,7 +129,7 @@ struct Fixture
     }
 };
 
-class GridReplyTransport : public w_JSONBase
+class w_GridReplyTransport : public w_JSONBase
 {
 public:
     vector<json> replies;
@@ -140,9 +140,9 @@ public:
     }
 };
 
-json gridCommand(GridHarness &grid, json command)
+json gridCommand(w_GridHarness &grid, json command)
 {
-    GridReplyTransport transport;
+    w_GridReplyTransport transport;
     command["module"] = "editor";
     command["requestId"] = "grid-test";
     grid.jsonCmd(command, &transport);
@@ -153,7 +153,7 @@ json gridCommand(GridHarness &grid, json command)
     return reply;
 }
 
-json gridConfig(GridHarness &grid)
+json gridConfig(w_GridHarness &grid)
 {
     json reply = gridCommand(grid, {{"cmd", "getGridConfig"}});
     assert(reply.at("bSuccess") == true);
@@ -161,13 +161,13 @@ json gridConfig(GridHarness &grid)
     return reply;
 }
 
-json setGridConfig(GridHarness &grid, json config)
+json setGridConfig(w_GridHarness &grid, json config)
 {
     config["cmd"] = "setGridConfig";
     return gridCommand(grid, std::move(config));
 }
 
-json cellSelection(GridHarness &grid)
+json cellSelection(w_GridHarness &grid)
 {
     json reply = gridCommand(grid, {{"cmd", "getCellSelection"}});
     assert(reply.at("bSuccess") == true);
@@ -176,7 +176,7 @@ json cellSelection(GridHarness &grid)
     return reply;
 }
 
-json setCellSelection(GridHarness &grid, json selection)
+json setCellSelection(w_GridHarness &grid, json selection)
 {
     selection["cmd"] = "setCellSelection";
     return gridCommand(grid, std::move(selection));
@@ -729,7 +729,7 @@ void testGridConfigRebuildsAndRemapsSelection()
     f.tick();
     assert(f.backend.getCell(UUID128(0))->getT()->m_nP == 1);
 
-    GridReplyTransport transport;
+    w_GridReplyTransport transport;
     f.grid.jsonCmd({{"cmd", "setCellSelection"}, {"vPorigin", {"0", "0", "0"}},
                     {"vRootCellSize", {"4", "4", "4"}}, {"nMaxLevel", 2}, {"cellIDs", {idHex(leaf)}}}, &transport);
     assert(transport.replies.back().at("bSuccess") == false);
@@ -859,7 +859,7 @@ void testCellSelectionApplyLoadAndSave()
     assert(gridCommand(f.grid, {{"cmd", "saveConfig"}}).at("bSuccess") == true);
     assert(storedConfig(f).at("vSelectedCells").empty());
 
-    GridReplyTransport transport;
+    w_GridReplyTransport transport;
     f.grid.jsonCmd({{"cmd", "getCellSelection"}}, &transport);
     assert(!transport.replies.back().contains("requestId") && transport.replies.back().at("bSuccess") == true);
     f.grid.jsonCmd({{"cmd", "getGridConfig"}, {"requestId", 987654321}}, &transport);
@@ -880,8 +880,8 @@ void testRuntimeWithoutEditor()
     assert(launch.readFromFile(f.configPath));
     json &config = *launch.getJson();
     config["editor"]["bON"] = false;
-    config["viewer"] = {{"class", "_WebSelectableOctGrid"}, {"bON", false}};
-    config["commands"] = {{"class", "_JSONcmd"}, {"bON", false}};
+    config["viewer"] = {{"class", "w_WebSelectableOctGrid"}, {"bON", false}};
+    config["commands"] = {{"class", "w_JSONCmd"}, {"bON", false}};
     config["points"] = {{"type", "dataObject"}, {"class", "d_PCLFrame"}};
     config["grid"]["bON"] = true;
     config["grid"]["d_PCLFrameVectorIn"] = {"points"};
@@ -892,7 +892,7 @@ void testRuntimeWithoutEditor()
     assert(instances.loadJsonFiles(f.configPath) && instances.createAll());
     assert(!instances.findModule("editor") && !instances.findModule("viewer") && !instances.findModule("commands"));
     assert(instances.initAll() && instances.linkAll());
-    auto *backend = static_cast<_OctreeGridPCL *>(instances.findModule("grid"));
+    auto *backend = static_cast<w_OctreeGridPCL *>(instances.findModule("grid"));
     auto *points = static_cast<d_PCLFrame *>(instances.findDataObject("points"));
     assert(backend && points && backend->getSelectedCells().size() == 1);
     assert(sameID(backend->getSelectedCells().front(), selected));
@@ -943,13 +943,13 @@ void testStoppingEditorLeavesBackendRunning()
 void testEditorLinkValidation()
 {
     JsonCfg config;
-    config.setJson({{"editor", {{"class", "_SelectableOctGridPCL"}, {"_OctreeGridPCL", "missing"}}}});
-    _SelectableOctGridPCL editor;
+    config.setJson({{"editor", {{"class", "w_SelectableOctGridPCL"}, {"w_OctreeGridPCL", "missing"}}}});
+    w_SelectableOctGridPCL editor;
     editor.setName("editor");
     editor.setConfig(&config, &(*config.getJson())["editor"]);
     InstanceMgr instances;
     assert(editor.loadConfig() && !editor.link(&instances) && !editor.start());
-    GridReplyTransport transport;
+    w_GridReplyTransport transport;
     editor.jsonCmd({{"cmd", "getCellSelection"}}, &transport);
     assert(transport.replies.size() == 1 && transport.replies.back().at("bSuccess") == false);
 }
