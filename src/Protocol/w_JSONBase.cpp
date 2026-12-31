@@ -130,7 +130,7 @@ namespace kai
     {
         unsigned char digest[EVP_MAX_MD_SIZE];
         unsigned int nDigest = 0;
-        int result = EVP_Digest(str.data(), str.length(), digest, &nDigest, EVP_md5(), nullptr);
+        const int result = EVP_Digest(str.data(), str.length(), digest, &nDigest, EVP_md5(), nullptr);
         IF_(!result);
 
         string strD(reinterpret_cast<char *>(digest), nDigest);

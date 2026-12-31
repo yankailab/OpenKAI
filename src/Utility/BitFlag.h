@@ -32,7 +32,7 @@ namespace kai
 
 		bool readBit(int bitIdx, bool bClearAfterRead = false)
 		{
-			bool bSet = m_flag & (1 << bitIdx);
+			const bool bSet = m_flag & (1 << bitIdx);
 			if (bClearAfterRead)
 			{
 				clear(bitIdx);

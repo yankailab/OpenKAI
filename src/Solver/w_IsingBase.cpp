@@ -126,7 +126,7 @@ namespace kai
 			int iL = 1;
 			while (static_cast<size_t>(iL) < vL.size() && vL[iL] != "0")
 			{
-				int spinIdx = atoi(vL[iL++].c_str());
+				const int spinIdx = atoi(vL[iL++].c_str());
 				IF_Le_F(spinIdx > m_nSpin, "Spin exceeds max index, line: " + i2str(lineIdx));
 				term.addSpin(spinIdx);
 			}

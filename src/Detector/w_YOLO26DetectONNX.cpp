@@ -160,7 +160,7 @@ namespace kai
 		IF_(!check());
 
 		Mat input;
-		uint64_t tStamp = m_pRGBin->get(input);
+		const uint64_t tStamp = m_pRGBin->get(input);
 		IF_(tStamp == m_tLastInput);
 		m_tLastInput = tStamp;
 		IF_(input.empty());
@@ -231,7 +231,7 @@ namespace kai
 		cv::split(mFloat, vCHW);
 
 		pvTensor->resize(3 * m_vModelInputSize.x() * m_vModelInputSize.y());
-		size_t nChannel = m_vModelInputSize.x() * m_vModelInputSize.y();
+		const size_t nChannel = m_vModelInputSize.x() * m_vModelInputSize.y();
 		for (int i = 0; i < 3; i++)
 		{
 			memcpy(pvTensor->data() + i * nChannel, vCHW[i].data, nChannel * sizeof(float));
@@ -255,7 +255,7 @@ namespace kai
 			float confidence = pD[4];
 			IF_CONT(confidence < m_confidence);
 
-			int iClass = static_cast<int>(pD[5] + 0.5);
+			const int iClass = static_cast<int>(pD[5] + 0.5);
 			IF_CONT(iClass < 0 || iClass >= static_cast<int>(m_vClass.size()));
 
 			int left = static_cast<int>(pD[0] * kx);
@@ -306,7 +306,7 @@ namespace kai
 		}
 
 		IF_F(nDimension < 5);
-		int nClass = nDimension - 4;
+		const int nClass = nDimension - 4;
 		IF_F(nClass <= 0);
 
 		const float kx = static_cast<float>(mIn.cols) / static_cast<float>(m_vModelInputSize.x());

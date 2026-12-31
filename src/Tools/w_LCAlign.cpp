@@ -236,7 +236,7 @@ namespace kai
 
 		Mat image = (Mat_<float>(3, 1) << vPi.x(), vPi.y(), vPi.z());
 		Mat mpCam = m_mRot * image + m_mvT;
-		double zCamera = mpCam.at<float>(2, 0);
+		const double zCamera = mpCam.at<float>(2, 0);
 		if (zCamera <= 1e-9)
 		{
 			pthread_mutex_unlock(&m_mtxMat);

@@ -792,9 +792,9 @@ namespace kai
 		              vP.z() - m_camPose.m_vEye.z()};
 		const float cameraX = vDot(d, right);
 		const float cameraY = vDot(d, up);
-		float cameraZ = vDot(d, forward);
+		const float cameraZ = vDot(d, forward);
 
-		float zNear = std::max(0.0001f, m_camProj.m_vNF.x());
+		const float zNear = std::max(0.0001f, m_camProj.m_vNF.x());
 		float zFar = m_camProj.m_vNF.y();
 		if (zFar <= zNear)
 		{
@@ -808,10 +808,10 @@ namespace kai
 		float ny = 0.0;
 		if (m_camProj.m_type == 1)
 		{
-			float l = m_camProj.m_vLR.x();
-			float rr = m_camProj.m_vLR.y();
-			float b = m_camProj.m_vBT.x();
-			float t = m_camProj.m_vBT.y();
+			const float l = m_camProj.m_vLR.x();
+			const float rr = m_camProj.m_vLR.y();
+			const float b = m_camProj.m_vBT.x();
+			const float t = m_camProj.m_vBT.y();
 			IF_F(std::fabs(rr - l) <= 1e-6);
 			IF_F(std::fabs(t - b) <= 1e-6);
 
@@ -820,8 +820,8 @@ namespace kai
 		}
 		else
 		{
-			float fov = std::clamp(m_camProj.m_fov, 10.0f, 140.0f) * kPI / 180.0;
-			float sy = 1.0 / tan(fov * 0.5);
+			const float fov = std::clamp(m_camProj.m_fov, 10.0f, 140.0f) * kPI / 180.0;
+			const float sy = 1.0 / tan(fov * 0.5);
 			const float sx = sy * vCanvasSize.y() / std::max(1.0f, vCanvasSize.x());
 
 			nx = (cameraX * sx) / cameraZ;
@@ -882,11 +882,11 @@ namespace kai
 	{
 		Vector3f v = m_camPose.m_vEye - m_camPose.m_vLookAt;
 		const float r = std::max(0.01f, v.norm());
-		float yaw = std::atan2(v.y(), v.x()) - dYaw;
+		const float yaw = std::atan2(v.y(), v.x()) - dYaw;
 		float pitch = std::asin(std::clamp(v.z() / r, -0.99f, 0.99f)) + dPitch;
 		pitch = std::clamp(pitch, -1.45f, 1.45f);
 
-		float cp = std::cos(pitch);
+		const float cp = std::cos(pitch);
 		m_camPose.m_vEye.x() = m_camPose.m_vLookAt.x() + r * cp * std::cos(yaw);
 		m_camPose.m_vEye.y() = m_camPose.m_vLookAt.y() + r * cp * std::sin(yaw);
 		m_camPose.m_vEye.z() = m_camPose.m_vLookAt.z() + r * std::sin(pitch);

@@ -94,8 +94,8 @@ namespace kai
 	{
 		IF_F(!check());
 
-		uint16_t speed = m_speed.getTarget();
-		int16_t direction = (speed >= 0) ? 1 : 2;
+		const uint16_t speed = m_speed.getTarget();
+		const int16_t direction = (speed >= 0) ? 1 : 2;
 		IF_F(m_pMB->writeRegister(m_id, 0x2000, direction) != 1);
 		IF_F(m_pMB->writeRegister(m_id, 0x2001, abs(speed)) != 1);
 
@@ -106,7 +106,7 @@ namespace kai
 	{
 		IF_F(!check());
 
-		uint16_t acceleration = m_acceleration.getTarget();
+		const uint16_t acceleration = m_acceleration.getTarget();
 		IF_F(m_pMB->writeRegister(m_id, 0x2037, acceleration) != 1);
 
 		return true;
@@ -116,7 +116,7 @@ namespace kai
 	{
 		IF_F(!check());
 
-		uint16_t brake = m_brake.getTarget();
+		const uint16_t brake = m_brake.getTarget();
 		IF_F(m_pMB->writeRegister(m_id, 0x2038, brake) != 1);
 
 		return true;
@@ -127,7 +127,7 @@ namespace kai
 		IF_F(!check());
 
 		uint16_t registerValue;
-		int result = m_pMB->readRegisters(m_id, 12, 1, &registerValue);
+		const int result = m_pMB->readRegisters(m_id, 12, 1, &registerValue);
 		IF_F(result != 1);
 
 		return (registerValue == 1) ? true : false;
@@ -147,11 +147,11 @@ namespace kai
 		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
 
 		uint16_t pB[2];
-		int result = m_pMB->readRegisters(m_id, 0x202C, 1, pB);
+		const int result = m_pMB->readRegisters(m_id, 0x202C, 1, pB);
 		IF_F(result != 1);
 
 		// int p = OPENKAI_MAKE32(pB[0], pB[1]);
-		int16_t position = pB[0];
+		const int16_t position = pB[0];
 		m_position.set(position);
 
 		return true;

@@ -106,7 +106,7 @@ namespace kai
 		IF_F(!check());
 
 		uint16_t registerValue;
-		int result = m_pMB->readRegisters(m_id, 12, 1, &registerValue);
+		const int result = m_pMB->readRegisters(m_id, 12, 1, &registerValue);
 		IF_F(result != 1);
 
 		return (registerValue == 1) ? true : false;
@@ -149,7 +149,7 @@ namespace kai
 		IF_F(!check());
 		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
 
-		int result = m_pMB->writeRegister(m_id, 0x2031, 0x06); // clear alarm
+		const int result = m_pMB->writeRegister(m_id, 0x2031, 0x06); // clear alarm
 		IF_F(result != 1);
 
 		return true;

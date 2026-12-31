@@ -138,7 +138,7 @@ namespace kai
 
 			while (m_iByteIn < packet.m_vB.size())
 			{
-				uint8_t result =
+				const uint8_t result =
 				    mavlink_frame_char(m_iMavComm, packet.m_vB[m_iByteIn++], pMsg, &m_status);
 				m_nDroppedPackets = m_status.packet_rx_drop_count;
 				OPENKAI_RETURN_IF(result == 1, true);
@@ -174,7 +174,7 @@ namespace kai
 			uint8_t pB[MAVLINK_MAX_PACKET_LEN];
 			for (mavlink_message_t msg : vMsg)
 			{
-				int nB = mavlink_msg_to_send_buffer(pB, &msg);
+				const int nB = mavlink_msg_to_send_buffer(pB, &msg);
 				m_pBpStreamout->add({{vector<uint8_t>(pB, pB + nB), getTns()}});
 
 				LOG_I("Packet added, MSG_ID = " + i2str(static_cast<int>(msg.msgid)) +

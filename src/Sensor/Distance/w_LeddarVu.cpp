@@ -169,7 +169,7 @@ namespace kai
 		}
 
 		memset(buf, 0, sizeof buf);
-		int nReceived = modbus_receive_confirmation(m_pMb, buf);
+		const int nReceived = modbus_receive_confirmation(m_pMb, buf);
 		if (nReceived < 0)
 		{
 			LOG_E("Error receiving data from the sensor: " + i2str(errno));
@@ -261,7 +261,7 @@ namespace kai
 
 		const int nRegisters = 15 + m_nDiv * 2;
 		vector<uint16_t> reg(nRegisters);
-		int nRead = modbus_read_input_registers(m_pMb, 1, nRegisters, reg.data());
+		const int nRead = modbus_read_input_registers(m_pMb, 1, nRegisters, reg.data());
 		IF_F(nRead != nRegisters || reg[0] == 0);
 		// The response layout must match the configured division count.
 		IF_F(reg[1] != m_nDiv);
@@ -300,7 +300,7 @@ namespace kai
 		}
 
 		// We had to add support for 0x41 in 'compute_data_length_after_meta()' in "modbus.c".
-		int iResponseLength = modbus_receive_confirmation(m_pMb, rsp);
+		const int iResponseLength = modbus_receive_confirmation(m_pMb, rsp);
 		if (iResponseLength < 3)
 		{
 			LOG_E("Error receiving response for command 0x41, length = " + i2str(iResponseLength) +

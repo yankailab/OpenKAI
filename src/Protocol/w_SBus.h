@@ -67,7 +67,7 @@ namespace kai
 		{
 			OPENKAI_RETURN_IF(m_bFailSafe, true);
 
-			uint64_t nowNs = getTns();
+			const uint64_t nowNs = getTns();
 			IF_F(nowNs <= m_tLastRecv);
 			OPENKAI_RETURN_IF(nowNs - m_tLastRecv > m_timeOutNsec, true);
 

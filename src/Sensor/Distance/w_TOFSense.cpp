@@ -171,7 +171,7 @@ namespace kai
 
 	void w_TOFSense::handleCMD(void)
 	{
-		uint8_t cs = verifyCheckSum(m_frame.m_pB, 16);
+		const uint8_t cs = verifyCheckSum(m_frame.m_pB, 16);
 		TOFSENSE_SENSOR rf;
 		memcpy(&rf, m_frame.m_pB, 16);
 		m_frame.reset();

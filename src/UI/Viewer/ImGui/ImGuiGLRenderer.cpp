@@ -208,8 +208,8 @@ namespace kai
 		OPENKAI_RETURN_IF(!pDrawData, true);
 
 		ImVec2 fbScale = pDrawData->FramebufferScale;
-		int fbW = static_cast<int>(pDrawData->DisplaySize.x * fbScale.x);
-		int fbH = static_cast<int>(pDrawData->DisplaySize.y * fbScale.y);
+		const int fbW = static_cast<int>(pDrawData->DisplaySize.x * fbScale.x);
+		const int fbH = static_cast<int>(pDrawData->DisplaySize.y * fbScale.y);
 		OPENKAI_RETURN_IF(fbW <= 0 || fbH <= 0, true);
 
 		int viewportX =
@@ -239,7 +239,7 @@ namespace kai
 		}
 		OPENKAI_RETURN_IF(width <= 0 || height <= 0, true);
 
-		int viewportY = fbH - yTop - height;
+		const int viewportY = fbH - yTop - height;
 
 		glViewport(viewportX, viewportY, width, height);
 		glScissor(viewportX, viewportY, width, height);
@@ -255,7 +255,7 @@ namespace kai
 		glUseProgram(m_program);
 		updateCameraUniforms(frame);
 
-		float fbPointScale = std::max(1.0f, std::max(fbScale.x, fbScale.y));
+		const float fbPointScale = std::max(1.0f, std::max(fbScale.x, fbScale.y));
 
 		unsigned int boundVAO = 0;
 		for (const DRAW_CMD &cmd : m_vDrawCmd)
@@ -537,7 +537,7 @@ namespace kai
 			return false;
 		}
 
-		unsigned int prog = glCreateProgram();
+		const unsigned int prog = glCreateProgram();
 		glAttachShader(prog, vs);
 		glAttachShader(prog, fs);
 		glLinkProgram(prog);
@@ -585,7 +585,7 @@ namespace kai
 		NULL_F(pSrc);
 		NULL_F(pShader);
 
-		unsigned int shader = glCreateShader(static_cast<GLenum>(type));
+		const unsigned int shader = glCreateShader(static_cast<GLenum>(type));
 		glShaderSource(shader, 1, &pSrc, nullptr);
 		glCompileShader(shader);
 
@@ -606,17 +606,17 @@ namespace kai
 
 	void ImGuiGLRenderer::updateCameraUniforms(const IMGUI_VIEWER_GL_FRAME &frame)
 	{
-		float zNear = std::max(0.0001f, frame.m_camProj.m_vNF.x());
+		const float zNear = std::max(0.0001f, frame.m_camProj.m_vNF.x());
 		float zFar = frame.m_camProj.m_vNF.y();
 		if (!std::isfinite(zFar) || zFar <= zNear || zFar > 1.0e20f)
 		{
 			zFar = 1.0e20f;
 		}
 
-		float fov = std::clamp(frame.m_camProj.m_fov, 10.0f, 140.0f) * kPI / 180.0f;
-		float left = frame.m_camProj.m_vLR.x();
+		const float fov = std::clamp(frame.m_camProj.m_fov, 10.0f, 140.0f) * kPI / 180.0f;
+		const float left = frame.m_camProj.m_vLR.x();
 		float right = frame.m_camProj.m_vLR.y();
-		float bottom = frame.m_camProj.m_vBT.x();
+		const float bottom = frame.m_camProj.m_vBT.x();
 		float top = frame.m_camProj.m_vBT.y();
 		if (std::fabs(right - left) <= 1e-6)
 		{

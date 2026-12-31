@@ -439,6 +439,32 @@ namespace kai
 				}
 			}
 		}
+
+		struct ControlApplier
+		{
+			template <class Setter>
+			void operator()(std::initializer_list<const char *> keys, bool active,
+			                Setter setter) const
+			{
+				applyControl(m_all, m_selectedKeys, m_errors, m_controls, m_before, keys,
+				             active, setter);
+			}
+
+			// Retain successful entries when the device rejects individual indices.
+			template <class Stored, class Entries, class Setter>
+			void entries(const char *key, bool active, Stored &stored, const Entries &values,
+			             Setter setter) const
+			{
+				applyIndexedControls(m_all, m_selectedKeys, m_before, m_errors, key, active,
+				                     stored, values, setter);
+			}
+
+			const bool &m_all;
+			const json &m_selectedKeys;
+			json &m_errors;
+			ScCtrl &m_controls;
+			const json &m_before;
+		};
 	}
 
 	w_Scepter::w_Scepter()
@@ -745,7 +771,7 @@ namespace kai
 		return true;
 	}
 
-	bool w_Scepter::setToFexposureControlMode(bool bAuto)
+	bool w_Scepter::setToFExposureControlMode(bool bAuto)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bAutoExposureToF = bAuto;
@@ -755,7 +781,7 @@ namespace kai
 		return (status == SC_OK) ? true : false;
 	}
 
-	bool w_Scepter::setToFexposureTime(int tExposure)
+	bool w_Scepter::setToFExposureTime(int tExposure)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_tExposureToF = tExposure;
@@ -1312,34 +1338,23 @@ namespace kai
 			all = true;
 		}
 		json selectedKeys = changed;
-		auto dependent = [&changed, &selectedKeys]
-		    (const char *trigger, std::initializer_list<const char *> keys)
-		{
-			selectDependentControls(changed, selectedKeys, trigger, keys);
-		};
-		dependent("scWorkMode", {"scSoftwareTriggerFrameCount", "scHWTriggerWidth"});
-		dependent("scAutoExposureToF", {"scExposureTimeToF"});
-		dependent("scHDR", {"scHDRExposureTimes"});
-		dependent("scWDR", {"scWDRExposureTimes"});
-		dependent("scAutoExposureRGB", {"scExposureTimeRGB", "scColorGain",
-		                                "scColorAECMaxExposureTime", "scColorAECROIX"});
-		dependent("scAIModuleEnabled", {"scAIModuleWorkMode", "scAIModuleParams",
-		                                "scAIModuleInputFrames", "scAIModulePreviewFrames"});
-		dependent("scDHCPEnabled", {"scDeviceIPAddr", "scDeviceSubnetMask"});
-		auto apply = [&all, &selectedKeys, &errors, this, &before]
-		    (std::initializer_list<const char *> keys, bool active, auto setter)
-		{
-			applyControl(all, selectedKeys, errors, m_scCtrl, before, keys, active, setter);
-		};
-		// Indexed controls can fail independently. Keep successful entries and
-		// restore only the rejected index, rather than undoing the whole cache.
-		auto applyEntries =
-		    [&all, &selectedKeys, &before, &errors]
-		        (const char *key, bool active, auto &stored, const auto &entries, auto setter)
-		{
-			applyIndexedControls(all, selectedKeys, before, errors, key, active, stored,
-			                     entries, setter);
-		};
+		selectDependentControls(changed, selectedKeys, "scWorkMode",
+		                        {"scSoftwareTriggerFrameCount", "scHWTriggerWidth"});
+		selectDependentControls(changed, selectedKeys, "scAutoExposureToF",
+		                        {"scExposureTimeToF"});
+		selectDependentControls(changed, selectedKeys, "scHDR",
+		                        {"scHDRExposureTimes"});
+		selectDependentControls(changed, selectedKeys, "scWDR",
+		                        {"scWDRExposureTimes"});
+		selectDependentControls(changed, selectedKeys, "scAutoExposureRGB",
+		                        {"scExposureTimeRGB", "scColorGain", "scColorAECMaxExposureTime",
+		                         "scColorAECROIX"});
+		selectDependentControls(changed, selectedKeys, "scAIModuleEnabled",
+		                        {"scAIModuleWorkMode", "scAIModuleParams", "scAIModuleInputFrames",
+		                         "scAIModulePreviewFrames"});
+		selectDependentControls(changed, selectedKeys, "scDHCPEnabled",
+		                        {"scDeviceIPAddr", "scDeviceSubnetMask"});
+		const ControlApplier apply{all, selectedKeys, errors, m_scCtrl, before};
 		apply({"scParamsJsonFile"}, !control.m_paramsJsonFile.empty(),
 		      [this, &control]
 		      {
@@ -1404,35 +1419,35 @@ namespace kai
 		apply({"scAutoExposureToF"}, true,
 		      [this, &control]
 		      {
-			      return setToFexposureControlMode(control.m_bAutoExposureToF);
+			      return setToFExposureControlMode(control.m_bAutoExposureToF);
 		      });
 		apply({"scExposureTimeToF"}, !m_scCtrl.m_bAutoExposureToF,
 		      [this, &control]
 		      {
-			      return setToFexposureTime(control.m_tExposureToF);
+			      return setToFExposureTime(control.m_tExposureToF);
 		      });
 		apply({"scHDR"}, control.m_bHDR,
 		      [this]
 		      {
 			      return setHDR(true);
 		      });
-		applyEntries("scHDRExposureTimes", m_scCtrl.m_bHDR, m_scCtrl.m_tExposureHDR,
-		             control.m_tExposureHDR,
-		             [this](auto index, const auto &value)
-		             {
-			             return setExposureTimeOfHDR(index, value);
-		             });
+		apply.entries("scHDRExposureTimes", m_scCtrl.m_bHDR, m_scCtrl.m_tExposureHDR,
+		              control.m_tExposureHDR,
+		              [this](auto index, const auto &value)
+		              {
+			              return setExposureTimeOfHDR(index, value);
+		              });
 		apply({"scWDR"}, true,
 		      [this, &control]
 		      {
 			      return setWDR(control.m_bWDR);
 		      });
-		applyEntries("scWDRExposureTimes", m_scCtrl.m_bWDR, m_scCtrl.m_tExposureWDR,
-		             control.m_tExposureWDR,
-		             [this](auto index, const auto &value)
-		             {
-			             return setExposureTimeOfWDR(index, value);
-		             });
+		apply.entries("scWDRExposureTimes", m_scCtrl.m_bWDR, m_scCtrl.m_tExposureWDR,
+		              control.m_tExposureWDR,
+		              [this](auto index, const auto &value)
+		              {
+			              return setExposureTimeOfWDR(index, value);
+		              });
 		apply({"scAutoExposureRGB"}, true,
 		      [this, &control]
 		      {
@@ -1509,24 +1524,24 @@ namespace kai
 		      {
 			      return setAIModuleWorkMode(control.m_aiWorkMode);
 		      });
-		applyEntries("scAIModuleParams", control.m_bAIModule, m_scCtrl.m_aiParams,
-		             control.m_aiParams,
-		             [this](auto index, const auto &value)
-		             {
-			             return setAIModuleParam(index, value);
-		             });
-		applyEntries("scAIModuleInputFrames", control.m_bAIModule, m_scCtrl.m_aiInputFrames,
-		             control.m_aiInputFrames,
-		             [this](auto index, const auto &value)
-		             {
-			             return setAIModuleInputFrameTypeEnabled(index, value);
-		             });
-		applyEntries("scAIModulePreviewFrames", control.m_bAIModule, m_scCtrl.m_aiPreviewFrames,
-		             control.m_aiPreviewFrames,
-		             [this](auto index, const auto &value)
-		             {
-			             return setAIModulePreviewFrameTypeEnabled(index, value);
-		             });
+		apply.entries("scAIModuleParams", control.m_bAIModule, m_scCtrl.m_aiParams,
+		              control.m_aiParams,
+		              [this](auto index, const auto &value)
+		              {
+			              return setAIModuleParam(index, value);
+		              });
+		apply.entries("scAIModuleInputFrames", control.m_bAIModule, m_scCtrl.m_aiInputFrames,
+		              control.m_aiInputFrames,
+		              [this](auto index, const auto &value)
+		              {
+			              return setAIModuleInputFrameTypeEnabled(index, value);
+		              });
+		apply.entries("scAIModulePreviewFrames", control.m_bAIModule, m_scCtrl.m_aiPreviewFrames,
+		              control.m_aiPreviewFrames,
+		              [this](auto index, const auto &value)
+		              {
+			              return setAIModulePreviewFrameTypeEnabled(index, value);
+		              });
 		apply({"scAIModuleEnabled"}, true,
 		      [this, &control]
 		      {

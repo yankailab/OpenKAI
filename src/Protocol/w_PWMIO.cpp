@@ -110,7 +110,7 @@ namespace kai
 		int offset = 3;
 		for (int i = 0; i < m_nCw; i++)
 		{
-			uint16_t value = m_pCw[i].raw();
+			const uint16_t value = m_pCw[i].raw();
 			pB[offset++] = (static_cast<uint8_t>(value & 0xFF));
 			pB[offset++] = (static_cast<uint8_t>((value >> 8) & 0xFF));
 		}

@@ -71,7 +71,7 @@ namespace kai
 		// pB[8] = 0x59;
 		// pB[9] = 0x03;
 
-		int nR = m_pMB->sendRawRequest(m_id, pB, 8);
+		const int nR = m_pMB->sendRawRequest(m_id, pB, 8);
 		LOG_I("clearAlarm: " + i2str(nR));
 
 		return (nR == 8);
@@ -112,7 +112,7 @@ namespace kai
 		// pB[8] = 0xBC;
 		// pB[9] = 0xC3;
 
-		int nR = m_pMB->sendRawRequest(m_id, pB, 8);
+		const int nR = m_pMB->sendRawRequest(m_id, pB, 8);
 		LOG_I("gotoOrigin: " + i2str(nR));
 
 		return (nR == 8);
@@ -122,12 +122,12 @@ namespace kai
 	{
 		IF_F(!check());
 
-		int32_t step = m_position.getTarget();
-		int32_t pErr = m_position.getErrRange();
-		int32_t speed = m_speed.getTarget();
-		int32_t accel = m_acceleration.getTarget();
+		const int32_t step = m_position.getTarget();
+		const int32_t pErr = m_position.getErrRange();
+		const int32_t speed = m_speed.getTarget();
+		const int32_t accel = m_acceleration.getTarget();
 		// int32_t brake = m_brake.getTarget();
-		int32_t current = m_current.getTarget();
+		const int32_t current = m_current.getTarget();
 
 		uint16_t pB[9];
 		pB[0] = OPENKAI_HIGH16(step); // 9900 PCMD target position
@@ -140,7 +140,7 @@ namespace kai
 		pB[7] = OPENKAI_LOW16(current); // 9907	PPOW power limit
 		pB[8] = 0; // 9908	CTLF control flag
 
-		int nR = m_pMB->writeRegisters(m_id, 0x9900, 7, pB);
+		const int nR = m_pMB->writeRegisters(m_id, 0x9900, 7, pB);
 		LOG_I("setPos: " + i2str(nR));
 
 		return (nR == 7);

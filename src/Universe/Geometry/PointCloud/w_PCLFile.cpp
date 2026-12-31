@@ -86,6 +86,21 @@ namespace
 		PLY_TYPE m_type = ply_type_invalid;
 	};
 
+	bool fail(std::string *error, const std::string &message)
+	{
+		if (error)
+		{
+			*error = message;
+		}
+		return false;
+	}
+
+	bool ioError(std::string *error, const std::string &operation)
+	{
+		const int code = errno;
+		return fail(error, operation + ": " + std::strerror(code));
+	}
+
 	std::string toLower(const std::string &text)
 	{
 		std::string result = text;
@@ -229,7 +244,7 @@ namespace
 
 	int64_t signExtend(uint64_t value, int nBit)
 	{
-		uint64_t bitSign = 1ULL << (nBit - 1);
+		const uint64_t bitSign = 1ULL << (nBit - 1);
 		if (value & bitSign)
 		{
 			return static_cast<int64_t>(value | (~0ULL << nBit));
@@ -968,7 +983,7 @@ namespace kai
 	}
 
 	bool w_PCLFile::savePLY(const string &path, const vector<GEOMETRY_POINT> &points,
-		string *error)
+	    string *error)
 	{
 		static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559,
 		              "PLY output requires IEEE 754 float32");
@@ -976,32 +991,19 @@ namespace kai
 		{
 			error->clear();
 		}
-		auto fail = [&error](const string &message)
-		{
-			if (error)
-			{
-				*error = message;
-			}
-			return false;
-		};
-		auto ioError = [&fail](const string &operation)
-		{
-			const int code = errno;
-			return fail(operation + ": " + std::strerror(code));
-		};
 		try
 		{
 			const std::filesystem::path destination(path);
 			if (path.empty() || path.find('\0') != string::npos || destination.filename().empty() ||
 			    destination.filename() == "." || destination.filename() == "..")
 			{
-				return fail("Invalid PLY destination path");
+				return fail(error, "Invalid PLY destination path");
 			}
 			for (size_t i = 0; i < points.size(); ++i)
 			{
 				if (!points[i].m_vP.allFinite())
 				{
-					return fail("Nonfinite PLY point at index " + std::to_string(i));
+					return fail(error, "Nonfinite PLY point at index " + std::to_string(i));
 				}
 			}
 
@@ -1011,13 +1013,13 @@ namespace kai
 			output.m_descriptor = mkstemp(output.m_path.data());
 			if (output.m_descriptor < 0)
 			{
-				return ioError("Cannot create temporary PLY file");
+				return ioError(error, "Cannot create temporary PLY file");
 			}
 			output.m_created = true;
 			output.m_stream = fdopen(output.m_descriptor, "wb");
 			if (!output.m_stream)
 			{
-				return ioError("Cannot open temporary PLY stream");
+				return ioError(error, "Cannot open temporary PLY stream");
 			}
 			const string header =
 			    "ply\nformat binary_little_endian 1.0\nelement vertex " +
@@ -1025,7 +1027,7 @@ namespace kai
 			    "\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n";
 			if (fwrite(header.data(), 1, header.size(), output.m_stream) != header.size())
 			{
-				return ioError("Cannot write PLY header");
+				return ioError(error, "Cannot write PLY header");
 			}
 
 			// Pack blocks without struct padding or dependence on host endianness.
@@ -1055,40 +1057,40 @@ namespace kai
 				{
 					if (fwrite(buffer.data(), 1, used, output.m_stream) != used)
 					{
-						return ioError("Cannot write PLY vertices");
+						return ioError(error, "Cannot write PLY vertices");
 					}
 					used = 0;
 				}
 			}
 			if (used && fwrite(buffer.data(), 1, used, output.m_stream) != used)
 			{
-				return ioError("Cannot write PLY vertices");
+				return ioError(error, "Cannot write PLY vertices");
 			}
 			if (fflush(output.m_stream) != 0)
 			{
-				return ioError("Cannot flush PLY file");
+				return ioError(error, "Cannot flush PLY file");
 			}
 			if (fsync(output.m_descriptor) != 0)
 			{
-				return ioError("Cannot synchronize PLY file");
+				return ioError(error, "Cannot synchronize PLY file");
 			}
 			FILE *stream = output.m_stream;
 			output.m_stream = nullptr;
 			output.m_descriptor = -1; // fclose closes the descriptor even on failure.
 			if (fclose(stream) != 0)
 			{
-				return ioError("Cannot close PLY file");
+				return ioError(error, "Cannot close PLY file");
 			}
 			if (std::rename(output.m_path.c_str(), path.c_str()) != 0)
 			{
-				return ioError("Cannot replace PLY destination");
+				return ioError(error, "Cannot replace PLY destination");
 			}
 			output.m_created = false;
 			return true;
 		}
 		catch (const std::exception &cause)
 		{
-			return fail(string("Cannot save PLY: ") + cause.what());
+			return fail(error, string("Cannot save PLY: ") + cause.what());
 		}
 	}
 

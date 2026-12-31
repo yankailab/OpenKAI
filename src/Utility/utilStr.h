@@ -22,7 +22,7 @@ inline std::string deleteNonASCII(const char *pStr)
 	int idx = 0;
 	while (pStr[idx] != 0)
 	{
-		char ch = pStr[idx++];
+		const char ch = pStr[idx++];
 		IF_CONT(ch < 0);
 		IF_CONT(ch >= 128);
 		asc += ch;
@@ -41,7 +41,7 @@ inline std::string deleteNonNumber(const char *pStr)
 	int idx = 0;
 	while (pStr[idx] != 0)
 	{
-		char ch = pStr[idx++];
+		const char ch = pStr[idx++];
 		IF_CONT(ch < 48);
 		IF_CONT(ch > 57);
 		asc += ch;

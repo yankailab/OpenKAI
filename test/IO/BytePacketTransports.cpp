@@ -246,7 +246,7 @@ namespace
 
 	int boundDatagram(sockaddr_in &addr)
 	{
-		int fd = ::socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK, IPPROTO_UDP);
+		const int fd = ::socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK, IPPROTO_UDP);
 		assert(fd >= 0);
 		addr = {};
 		addr.sin_family = AF_INET;
@@ -282,7 +282,7 @@ namespace
 	template <class Transport>
 	void stopWorkers(Transport &transport)
 	{
-		uint64_t started = getTns();
+		const uint64_t started = getTns();
 		transport.stop();
 		assert(getTns() - started < kNsPerSec);
 		assert(transport.bStopped());
@@ -443,7 +443,7 @@ namespace
 			sockaddr_in local;
 			sockaddr_in peer;
 			const int fd = boundDatagram(local);
-			int peerFd = boundDatagram(peer);
+			const int peerFd = boundDatagram(peer);
 			assert(::connect(peerFd, reinterpret_cast<sockaddr *>(&local), sizeof(local)) == 0);
 			JsonCfg cfg;
 			d_BytePacketStream in;
@@ -591,7 +591,7 @@ namespace
 	{
 		for (int mode = 0; mode < 3; ++mode)
 		{
-			int master = ::posix_openpt(O_RDWR | O_NOCTTY | O_NONBLOCK);
+			const int master = ::posix_openpt(O_RDWR | O_NOCTTY | O_NONBLOCK);
 			assert(master >= 0);
 			assert(::grantpt(master) == 0);
 			assert(::unlockpt(master) == 0);
@@ -716,7 +716,7 @@ namespace
 		sockaddr_in local;
 		sockaddr_in peer;
 		const int fd = boundDatagram(local);
-		int peerFd = boundDatagram(peer);
+		const int peerFd = boundDatagram(peer);
 		d_BytePacketStream in;
 		d_BytePacketStream out;
 		w_UDPTransportHarness transport;
@@ -754,7 +754,7 @@ namespace
 
 	void testSerial(void)
 	{
-		int master = ::posix_openpt(O_RDWR | O_NOCTTY | O_NONBLOCK);
+		const int master = ::posix_openpt(O_RDWR | O_NOCTTY | O_NONBLOCK);
 		assert(master >= 0);
 		assert(::grantpt(master) == 0);
 		assert(::unlockpt(master) == 0);

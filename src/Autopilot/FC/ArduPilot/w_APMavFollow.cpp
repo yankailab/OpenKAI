@@ -278,8 +278,8 @@ namespace kai
 
 	void w_APMavFollow::updatePID(void)
 	{
-		uint64_t tNow = getTns();
-		float dTs =
+		const uint64_t tNow = getTns();
+		const float dTs =
 		    (m_tLastPIDUpdate == 0) ? 0 : (static_cast<float>(tNow - m_tLastPIDUpdate)) * kSecPerNs;
 		m_tLastPIDUpdate = tNow;
 
@@ -312,7 +312,7 @@ namespace kai
 					m_tTrackWatermark = m_tTrackStart;
 					vector<BBOX_OBJ> vPrevious;
 					m_pBBTrackin->get(vPrevious);
-					uint64_t tNow = getTns();
+					const uint64_t tNow = getTns();
 					for (const BBOX_OBJ &object : vPrevious)
 					{
 						IF_CONT(!bTargetFresh(object, tNow));
@@ -325,7 +325,7 @@ namespace kai
 			Vector3f vDim;
 			if (m_tTrackStart && readTargetObjects(m_pBBTrackin, vTracked, vDim))
 			{
-				uint64_t tNow = getTns();
+				const uint64_t tNow = getTns();
 				uint64_t tNewest = bFound ? m_tTargetUpdate : 0;
 				int topProb = INT_MAX;
 				for (const BBOX_OBJ &object : vTracked)
@@ -391,7 +391,7 @@ namespace kai
 		Vector3f vDim;
 		IF_F(!readTargetObjects(m_pBBin, vObjects, vDim));
 
-		uint64_t tNow = getTns();
+		const uint64_t tNow = getTns();
 		uint64_t tNewest = 0;
 		int topProb = -1;
 		for (const BBOX_OBJ &object : vObjects)
@@ -422,7 +422,7 @@ namespace kai
 	bool w_APMavFollow::bTargetFresh(const BBOX_OBJ &object, uint64_t tNow) const
 	{
 		// Zero disables loss grace, while allowing the normal 100 ms capture latency.
-		uint64_t tMaxAge =
+		const uint64_t tMaxAge =
 		    m_tOutTargetNotFound.m_tOut ? m_tOutTargetNotFound.m_tOut : kNsPerSec / 10;
 		IF_F(!object.m_tStamp || object.m_tStamp > tNow || tNow - object.m_tStamp > tMaxAge);
 		return true;

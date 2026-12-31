@@ -76,12 +76,12 @@ namespace kai
 		IF_F(!check());
 
 		uint16_t pB[18];
-		int nB = 6;
-		int nR = m_pMB->readRegisters(m_id, 204, nB, pB);
+		const int nB = 6;
+		const int nR = m_pMB->readRegisters(m_id, 204, nB, pB);
 		IF_F(nR != nB);
 
-		int32_t position = OPENKAI_MAKE32(pB[0], pB[1]);
-		int32_t speed = OPENKAI_MAKE32(pB[4], pB[5]);
+		const int32_t position = OPENKAI_MAKE32(pB[0], pB[1]);
+		const int32_t speed = OPENKAI_MAKE32(pB[4], pB[5]);
 
 		m_position.set(position);
 		m_speed.set(speed);
@@ -95,11 +95,11 @@ namespace kai
 	{
 		IF_F(!check());
 
-		int32_t step = m_position.getTarget();
-		int32_t speed = m_speed.getTarget();
-		int32_t accel = m_acceleration.getTarget();
-		int32_t brake = m_brake.getTarget();
-		int32_t current = m_current.getTarget();
+		const int32_t step = m_position.getTarget();
+		const int32_t speed = m_speed.getTarget();
+		const int32_t accel = m_acceleration.getTarget();
+		const int32_t brake = m_brake.getTarget();
+		const int32_t current = m_current.getTarget();
 
 		// create the command
 		uint16_t pB[18];
@@ -135,7 +135,7 @@ namespace kai
 
 		int32_t step = 0;
 		uint8_t dMode = 1;
-		int32_t speed = m_speed.getTarget();
+		const int32_t speed = m_speed.getTarget();
 		Vector2f vRange = m_position.getRange();
 		if (speed > 0)
 		{
@@ -150,9 +150,9 @@ namespace kai
 			dMode = 3;
 		}
 
-		int32_t accel = m_acceleration.getTarget();
-		int32_t brake = m_brake.getTarget();
-		int32_t current = m_current.getTarget();
+		const int32_t accel = m_acceleration.getTarget();
+		const int32_t brake = m_brake.getTarget();
+		const int32_t current = m_current.getTarget();
 
 		// create the command
 		uint16_t pB[18];

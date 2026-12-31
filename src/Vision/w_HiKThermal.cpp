@@ -84,7 +84,7 @@ namespace kai
 	{
 		int result;
 		unsigned char pData[2];
-		int len = 2;
+		const int len = 2;
 
 		result = usbCtrlTransfer(kReqTypeGet, kReqGetLen, wValue, 0x0a00, pData, len, 0);
 		OPENKAI_RETURN_IF(result == len, *(reinterpret_cast<unsigned short *>(pData)));

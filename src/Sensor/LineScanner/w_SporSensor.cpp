@@ -259,8 +259,8 @@ namespace kai
 		                               "transformXdeg", "transformYdeg", "transformZdeg"};
 
 		template <class Operation>
-		void applySetting(json &config, json &errors, std::initializer_list<string> &keys,
-		                  Operation &operation)
+		void applySetting(json &config, json &errors, std::initializer_list<string> keys,
+		                  Operation operation)
 		{
 			bool selected = false;
 			for (const auto &key : keys)
@@ -287,17 +287,16 @@ namespace kai
 			}
 		}
 
-		template <class Present>
 		void applyTransformation(json &config,
-		                         const std::unique_ptr<spor::SettingsClient> &settings,
-		                         Present &present)
+		                         const std::unique_ptr<spor::SettingsClient> &settings)
 		{
 			auto transform = settings->transformation();
 			double *values[] = {&transform.x_mm,      &transform.y_mm,      &transform.z_mm,
 			                    &transform.x_degrees, &transform.y_degrees, &transform.z_degrees};
 			for (size_t i = 0; i < 6; ++i)
 			{
-				if (present(kTransformKeys[i]))
+				const char *key = kTransformKeys[i];
+				if (!config[key].is_null())
 				{
 					*values[i] = config[kTransformKeys[i]].get<double>();
 				}
@@ -363,20 +362,31 @@ namespace kai
 			throw std::runtime_error("Parameter index unavailable: " + std::to_string(index));
 		}
 
-		template <class Model, class Child, class Value>
-		void readTrigger(Model &model, Child &child, Value &value)
+		void recordParameter(json &device, const string &key, const json &parameter,
+		                     const char *member = "value")
 		{
-			const auto modelValues = model(spor::SettingsClient::trigger_model_guid);
-			const auto time = child(modelValues, 2);
-			value("triggerMode", child(modelValues, 0), "active_index");
-			value("frameRateHz", child(time, 0));
-			value("scanRateHz", child(time, 0));
-			value("externalTrigger", child(time, 1));
-			value("maximumFrameRateHz", child(modelValues, 1));
+			device["values"][key] = parameter.at(member);
+			if (parameter.contains("range") && parameter["range"].value("use", false))
+			{
+				device["limits"][key] = {{"min", parameter["range"].at("min")},
+				                         {"max", parameter["range"].at("max")}};
+			}
+		}
+
+		void readTrigger(json &device, const string &active)
+		{
+			const auto modelValues = findModel(
+			    device, active, spor::SettingsClient::trigger_model_guid);
+			const auto time = modelChild(modelValues, 2);
+			recordParameter(device, "triggerMode", modelChild(modelValues, 0), "active_index");
+			recordParameter(device, "frameRateHz", modelChild(time, 0));
+			recordParameter(device, "scanRateHz", modelChild(time, 0));
+			recordParameter(device, "externalTrigger", modelChild(time, 1));
+			recordParameter(device, "maximumFrameRateHz", modelChild(modelValues, 1));
 		}
 
 		template <class Read>
-		void inspectSetting(json &device, const string &name, Read &read)
+		void inspectSetting(json &device, const string &name, Read read)
 		{
 			try
 			{
@@ -1035,81 +1045,87 @@ namespace kai
 
 	void w_SporSensor::applyDeviceSettings(void)
 	{
-		auto present = [this](const char *key)
-		{
-			return !m_config[key].is_null();
-		};
-		auto apply = [this](std::initializer_list<string> keys, auto operation)
-		{
-			applySetting(m_config, m_errors, keys, operation);
-		};
-		apply({"scanMode"},
-		      [this]
-		      {
-			      m_control->set_scan_mode(m_config["scanMode"].get<int>());
-		      });
-		apply({"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"},
-		      [this]
-		      {
-			      m_control->set_sensor_area({m_config["areaXRangeMm"].get<double>(),
-			                                  m_config["areaZRangeMm"].get<double>(),
-			                                  m_config["areaXStartMm"].get<double>(),
-			                                  m_config["areaZStartMm"].get<double>()});
-		      });
+		applySetting(
+		    m_config, m_errors, {"scanMode"},
+		    [this]
+		    {
+			    m_control->set_scan_mode(m_config["scanMode"].get<int>());
+		    });
+		applySetting(
+		    m_config, m_errors,
+		    {"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"},
+		    [this]
+		    {
+			    m_control->set_sensor_area({m_config["areaXRangeMm"].get<double>(),
+			                                m_config["areaZRangeMm"].get<double>(),
+			                                m_config["areaXStartMm"].get<double>(),
+			                                m_config["areaZStartMm"].get<double>()});
+		    });
 		// Intensity can change exposure parameters and the maximum trigger rate.
-		apply({"brightnessEnabled"},
-		      [this]
-		      {
-			      m_settings->set_brightness_enabled(m_config["brightnessEnabled"].get<bool>());
-		      });
-		apply({"exposureUs"},
-		      [this]
-		      {
-			      m_control->set_exposure_us(m_config["exposureUs"].get<uint32_t>());
-		      });
-		apply({"laserTimingMode"},
-		      [this]
-		      {
-			      m_settings->set_laser_timing_mode(
-			          static_cast<spor::LaserTimingMode>(m_config["laserTimingMode"].get<int>()));
-		      });
-		apply({"laserPower"},
-		      [this]
-		      {
-			      m_settings->set_laser_power(m_config["laserPower"].get<double>());
-		      });
-		apply({"laserState"},
-		      [this]
-		      {
-			      m_control->set_laser_state(m_config["laserState"].get<int>());
-		      });
-		apply({"triggerMode"},
-		      [this]
-		      {
-			      m_settings->set_trigger_mode(
-			          static_cast<spor::TriggerMode>(m_config["triggerMode"].get<int>()));
-		      });
-		apply({"externalTrigger"},
-		      [this]
-		      {
-			      m_control->set_external_trigger(m_config["externalTrigger"].get<bool>());
-		      });
-		apply({"scanRateHz"},
-		      [this]
-		      {
-			      m_control->set_scan_rate(m_config["scanRateHz"].get<float>());
-		      });
-		apply({"frameRateHz"},
-		      [this]
-		      {
-			      m_settings->set_frame_rate(m_config["frameRateHz"].get<double>());
-		      });
-		apply({"transformXmm", "transformYmm", "transformZmm", "transformXdeg", "transformYdeg",
-		       "transformZdeg"},
-		      [this, &present]
-		      {
-			      applyTransformation(m_config, m_settings, present);
-		      });
+		applySetting(
+		    m_config, m_errors, {"brightnessEnabled"},
+		    [this]
+		    {
+			    m_settings->set_brightness_enabled(m_config["brightnessEnabled"].get<bool>());
+		    });
+		applySetting(
+		    m_config, m_errors, {"exposureUs"},
+		    [this]
+		    {
+			    m_control->set_exposure_us(m_config["exposureUs"].get<uint32_t>());
+		    });
+		applySetting(
+		    m_config, m_errors, {"laserTimingMode"},
+		    [this]
+		    {
+			    m_settings->set_laser_timing_mode(
+			        static_cast<spor::LaserTimingMode>(m_config["laserTimingMode"].get<int>()));
+		    });
+		applySetting(
+		    m_config, m_errors, {"laserPower"},
+		    [this]
+		    {
+			    m_settings->set_laser_power(m_config["laserPower"].get<double>());
+		    });
+		applySetting(
+		    m_config, m_errors, {"laserState"},
+		    [this]
+		    {
+			    m_control->set_laser_state(m_config["laserState"].get<int>());
+		    });
+		applySetting(
+		    m_config, m_errors, {"triggerMode"},
+		    [this]
+		    {
+			    m_settings->set_trigger_mode(
+			        static_cast<spor::TriggerMode>(m_config["triggerMode"].get<int>()));
+		    });
+		applySetting(
+		    m_config, m_errors, {"externalTrigger"},
+		    [this]
+		    {
+			    m_control->set_external_trigger(m_config["externalTrigger"].get<bool>());
+		    });
+		applySetting(
+		    m_config, m_errors, {"scanRateHz"},
+		    [this]
+		    {
+			    m_control->set_scan_rate(m_config["scanRateHz"].get<float>());
+		    });
+		applySetting(
+		    m_config, m_errors, {"frameRateHz"},
+		    [this]
+		    {
+			    m_settings->set_frame_rate(m_config["frameRateHz"].get<double>());
+		    });
+		applySetting(
+		    m_config, m_errors,
+		    {"transformXmm", "transformYmm", "transformZmm",
+		     "transformXdeg", "transformYdeg", "transformZdeg"},
+		    [this]
+		    {
+			    applyTransformation(m_config, m_settings);
+		    });
 		constexpr const char *kFilterNames[] = {"Gap", "Median", "Smoothing", "Decimation"};
 		const spor::FilterKind kinds[] = {spor::FilterKind::GapFilling, spor::FilterKind::Median,
 		    spor::FilterKind::Smoothing, spor::FilterKind::Decimation};
@@ -1120,11 +1136,12 @@ namespace kai
 				const string prefix = string("filter") + kFilterNames[kind] + (axis ? "Y" : "X");
 				const string enabled = prefix + "Enabled";
 				const string amount = prefix + "Amount";
-				apply({enabled, amount},
-				      [&axis, this, &kinds, &kind, &enabled, &amount]
-				      {
-					      applyFilter(m_config, m_settings, axis, kinds[kind], enabled, amount);
-				      });
+				applySetting(
+				    m_config, m_errors, {enabled, amount},
+				    [&axis, this, &kinds, &kind, &enabled, &amount]
+				    {
+					    applyFilter(m_config, m_settings, axis, kinds[kind], enabled, amount);
+				    });
 			}
 		}
 	}
@@ -1152,51 +1169,40 @@ namespace kai
 		m_device["readbackErrors"] = json::object();
 		// Read the same indexed parameter models as SettingsClient, from one
 		// consistent project snapshot. Raw models remain available for inspection.
-		auto model = [this, &active](const char *guid) -> json
-		{
-			return findModel(m_device, active, guid);
-		};
-		auto &child = modelChild;
-		auto value = [this](const string &key, const json &parameter, const char *member = "value")
-		{
-			m_device["values"][key] = parameter.at(member);
-			if (parameter.contains("range") && parameter["range"].value("use", false))
-			{
-				m_device["limits"][key] = {{"min", parameter["range"].at("min")},
-				                           {"max", parameter["range"].at("max")}};
-			}
-		};
-		auto inspect = [this](const string &name, auto read)
-		{
-			inspectSetting(m_device, name, read);
-		};
-		inspect("laser",
-		        [&model, &value, &child]
-		        {
-			        const auto modelValues = model(spor::SettingsClient::laser_model_guid);
-			        value("laserTimingMode", child(modelValues, 0));
-			        value("laserEnable", child(modelValues, 1));
-			        value("laserPower", child(modelValues, 2));
-		        });
-		inspect("brightness",
-		        [&value, &model]
-		        {
-			        value("brightnessEnabled", model(spor::SettingsClient::brightness_model_guid));
-		        });
-		inspect("trigger",
-		        [&model, &child, &value]
-		        {
-			        readTrigger(model, child, value);
-		        });
-		inspect("transformation",
-		        [&model, &value, &child]
-		        {
-			        const auto modelValues = model(spor::SettingsClient::transformation_model_guid);
-			        for (int i = 0; i < 6; ++i)
-			        {
-				        value(kTransformKeys[i], child(modelValues, i));
-			        }
-		        });
+		inspectSetting(
+		    m_device, "laser",
+		    [this, &active]
+		    {
+			    const auto modelValues = findModel(
+			        m_device, active, spor::SettingsClient::laser_model_guid);
+			    recordParameter(m_device, "laserTimingMode", modelChild(modelValues, 0));
+			    recordParameter(m_device, "laserEnable", modelChild(modelValues, 1));
+			    recordParameter(m_device, "laserPower", modelChild(modelValues, 2));
+		    });
+		inspectSetting(
+		    m_device, "brightness",
+		    [this, &active]
+		    {
+			    recordParameter(m_device, "brightnessEnabled", findModel(
+			        m_device, active, spor::SettingsClient::brightness_model_guid));
+		    });
+		inspectSetting(
+		    m_device, "trigger",
+		    [this, &active]
+		    {
+			    readTrigger(m_device, active);
+		    });
+		inspectSetting(
+		    m_device, "transformation",
+		    [this, &active]
+		    {
+			    const auto modelValues = findModel(
+			        m_device, active, spor::SettingsClient::transformation_model_guid);
+			    for (int i = 0; i < 6; ++i)
+			    {
+				    recordParameter(m_device, kTransformKeys[i], modelChild(modelValues, i));
+			    }
+		    });
 		constexpr const char *kFilterNames[] = {"Gap", "Median", "Smoothing", "Decimation"};
 		const spor::FilterKind kinds[] = {spor::FilterKind::GapFilling, spor::FilterKind::Median,
 		    spor::FilterKind::Smoothing, spor::FilterKind::Decimation};
@@ -1205,18 +1211,21 @@ namespace kai
 			for (int axis = 0; axis < 2; ++axis)
 			{
 				const string prefix = string("filter") + kFilterNames[kind] + (axis ? "Y" : "X");
-				inspect(prefix,
-				        [&model, &kinds, &kind, &axis, &value, &prefix, &child]
-				        {
-					        const auto modelValues = model(spor::SettingsClient::filter_model_guid(
+				inspectSetting(
+				    m_device, prefix,
+				    [this, &active, &kinds, &kind, &axis, &prefix]
+				    {
+					    const auto modelValues = findModel(
+					        m_device, active,
+					        spor::SettingsClient::filter_model_guid(
 					            kinds[kind], axis ? spor::FilterAxis::Y : spor::FilterAxis::X));
-					        value(prefix + "Enabled", child(modelValues, 0));
-					        value(prefix + "Amount", child(modelValues, 1));
-				        });
+					    recordParameter(m_device, prefix + "Enabled", modelChild(modelValues, 0));
+					    recordParameter(m_device, prefix + "Amount", modelChild(modelValues, 1));
+				    });
 			}
 		}
-		inspect(
-		    "measurementOutputEnabled",
+		inspectSetting(
+		    m_device, "measurementOutputEnabled",
 		    [this]
 		    {
 			    m_device["values"]["measurementOutputEnabled"] =

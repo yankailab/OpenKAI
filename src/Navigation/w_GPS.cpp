@@ -148,7 +148,7 @@ namespace kai
 		uint8_t byte;
 		while (readByte(&byte))
 		{
-			char ch = static_cast<char>(byte);
+			const char ch = static_cast<char>(byte);
 
 			if (m_msg.length() == 0)
 			{

@@ -96,8 +96,8 @@ namespace kai
 
 		ScCtrl getCamCtrl(void);
 		bool setCamCtrl(const ScCtrl &camCtrl);
-		bool setToFexposureControlMode(bool bAuto);
-		bool setToFexposureTime(int tExposure);
+		bool setToFExposureControlMode(bool bAuto);
+		bool setToFExposureTime(int tExposure);
 		bool setRGBExposureControlMode(bool bAuto);
 		bool setRGBExposureTime(int tExposure);
 		bool setTimeFilter(bool bON, int thr);

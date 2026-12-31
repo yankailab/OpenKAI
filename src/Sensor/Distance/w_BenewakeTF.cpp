@@ -144,9 +144,9 @@ namespace kai
 
 	void w_BenewakeTF::handleCMD(void)
 	{
-		bool bValid = m_frame.m_pB[1] == kBenewakeBegin && verifyCheckSum(m_frame.m_pB, 9);
-		uint16_t distanceCm = m_frame.m_pB[2] | (m_frame.m_pB[3] << 8);
-		uint16_t amplitude = m_frame.m_pB[4] | (m_frame.m_pB[5] << 8);
+		const bool bValid = m_frame.m_pB[1] == kBenewakeBegin && verifyCheckSum(m_frame.m_pB, 9);
+		const uint16_t distanceCm = m_frame.m_pB[2] | (m_frame.m_pB[3] << 8);
+		const uint16_t amplitude = m_frame.m_pB[4] | (m_frame.m_pB[5] << 8);
 		m_frame.reset();
 		IF_(!bValid || !m_pPCLout);
 

@@ -115,7 +115,7 @@ namespace kai
         uint8_t byte;
         while (readByte(&byte))
         {
-            bool bComplete = pF->input(byte);
+            const bool bComplete = pF->input(byte);
 
             OPENKAI_RETURN_IF(bComplete, true);
         }

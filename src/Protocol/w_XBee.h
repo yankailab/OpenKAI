@@ -84,7 +84,7 @@ namespace kai
 			m_nD = m_length - 12;
 			memcpy(m_pD, &pB[15], m_nD);
 
-			uint8_t expectedChecksum = checksum(&pB[3], m_length);
+			const uint8_t expectedChecksum = checksum(&pB[3], m_length);
 			IF_F(pB[m_length + 3] != expectedChecksum);
 
 			return true;

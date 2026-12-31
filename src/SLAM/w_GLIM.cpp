@@ -72,6 +72,21 @@ namespace kai
 			}
 		}
 
+		template <size_t capacity>
+		void recordStage(std::array<uint64_t, capacity> &stageTimeNs, uint64_t &checkpoint,
+		                 size_t stage)
+		{
+			const uint64_t now = getTns();
+			stageTimeNs[stage] += now - checkpoint;
+			checkpoint = now;
+		}
+
+		glim::Config config(const string &configPath, const json &root, const string &name)
+		{
+			return glim::Config(
+			    (std::filesystem::path(configPath) / root.value(name, name + ".json")).string());
+		}
+
 		glim::Config readConfig(const string &name)
 		{
 			const string path = glim::GlobalConfig::get_config_path(name);
@@ -608,12 +623,6 @@ namespace kai
 	{
 		const uint64_t started = getTns();
 		uint64_t checkpoint = started;
-		auto recordStage = [this, &checkpoint](size_t stage)
-		{
-			const uint64_t now = getTns();
-			m_stageTimeNs[stage] += now - checkpoint;
-			checkpoint = now;
-		};
 		++m_updates;
 		Vector3d acc;
 		Vector3d gyro;
@@ -638,7 +647,7 @@ namespace kai
 				m_globalMapping->insert_imu(seconds, acc, gyro);
 			}
 		}
-		recordStage(0);
+		recordStage(m_stageTimeNs, checkpoint, 0);
 
 		const uint64_t previousFrame = m_tStampLastFrame;
 		if (readPointCloud(m_vInputPoints, stamp))
@@ -673,7 +682,7 @@ namespace kai
 			m_pendingFrame = raw;
 			m_pendingFrameEndNs = scanEnd;
 		}
-		recordStage(1);
+		recordStage(m_stageTimeNs, checkpoint, 1);
 
 		IF_(!m_pendingFrame);
 		// Deskewing needs IMU coverage through the final point of a scan.
@@ -687,7 +696,7 @@ namespace kai
 			return;
 		}
 		auto frame = m_preprocessor->preprocess(raw);
-		recordStage(2);
+		recordStage(m_stageTimeNs, checkpoint, 2);
 		m_registrationPoints = frame ? frame->size() : 0;
 		if (!frame || frame->size() < m_nMinPoints)
 		{
@@ -697,7 +706,7 @@ namespace kai
 		frame->raw_points = raw;
 		vector<glim::EstimationFrame::ConstPtr> marginalized;
 		auto result = m_odometry->insert_frame(frame, marginalized);
-		recordStage(3);
+		recordStage(m_stageTimeNs, checkpoint, 3);
 		++m_processedFrames;
 		if (result)
 		{
@@ -731,9 +740,9 @@ namespace kai
 		}
 		insertMappingFrames(marginalized);
 		collectSubmaps();
-		recordStage(4);
+		recordStage(m_stageTimeNs, checkpoint, 4);
 		publishMap();
-		recordStage(5);
+		recordStage(m_stageTimeNs, checkpoint, 5);
 		m_processingMs = (getTns() - started) / static_cast<double>(kNsPerMs);
 	}
 
@@ -833,12 +842,7 @@ namespace kai
 			throw std::runtime_error("Cannot read GLIM config.json: " + m_configPath);
 		}
 		const auto root = json::parse(input, nullptr, true, true).at("global");
-		auto config = [this, &root](const string &name)
-		{
-			return glim::Config(
-			    (std::filesystem::path(m_configPath) / root.value(name, name + ".json")).string());
-		};
-		const auto preprocess = config("config_preprocess");
+		const auto preprocess = config(m_configPath, root, "config_preprocess");
 		json result = {
 		    {"bMapping", m_bMapping}, {"nMinPoints", m_nMinPoints},
 		    {"preprocess", {
@@ -849,7 +853,7 @@ namespace kai
 		      {"targetPoints", preprocess.param<int>("preprocess", "random_downsample_target", 0)},
 		      {"kNeighbors", preprocess.param<int>("preprocess", "k_correspondences", 8)},
 		      {"threads", preprocess.param<int>("preprocess", "num_threads", 2)}}}};
-		const auto odometry = config("config_odometry");
+		const auto odometry = config(m_configPath, root, "config_odometry");
 		const auto odometryLibrary = odometry.param<string>("odometry_estimation", "so_name", "");
 		if (odometryLibrary == "libodometry_estimation_ct.so")
 		{
@@ -874,7 +878,7 @@ namespace kai
 			    {"iterations", odometry.param<int>("odometry_estimation", "max_iterations", 5)},
 			    {"threads", odometry.param<int>("odometry_estimation", "num_threads", 2)}};
 		}
-		const auto submapConfig = config("config_sub_mapping");
+		const auto submapConfig = config(m_configPath, root, "config_sub_mapping");
 		if (submapConfig.param<string>("sub_mapping", "so_name", "") == "libsub_mapping.so")
 		{
 			result["submap"] = {
@@ -890,7 +894,7 @@ namespace kai
 			    {"voxelResolution",
 			     submapConfig.param<double>("sub_mapping", "submap_downsample_resolution", .25)}};
 		}
-		const auto globalConfig = config("config_global_mapping");
+		const auto globalConfig = config(m_configPath, root, "config_global_mapping");
 		if (globalConfig.param<string>("global_mapping", "so_name", "") == "libglobal_mapping.so")
 		{
 			result["global"] = {

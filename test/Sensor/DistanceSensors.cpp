@@ -174,7 +174,7 @@ namespace
 		auto points = streams.readAfter(0);
 		assert(points.size() == 1);
 		checkPoint(points[0], 2.5, 1234, 2.5, 0);
-		uint64_t stamp = streams.m_pPCLin->getTstamp();
+		const uint64_t stamp = streams.m_pPCLin->getTstamp();
 		assert(points[0].m_tStamp == stamp);
 
 		bytes.back()++;
@@ -197,7 +197,7 @@ namespace
 		assert(points.size() == 3);
 		assert(points[0].m_tStamp == 0 && points[1].m_tStamp == 0);
 		checkPoint(points[2], 2, 321, std::sqrt(3.0f), 1);
-		uint64_t previous = points[2].m_tStamp;
+		const uint64_t previous = points[2].m_tStamp;
 
 		streams.send(tofPacket(0, 4000, 654));
 		points = streams.readAfter(previous);
@@ -324,7 +324,7 @@ extern "C" int __wrap_modbus_read_input_registers(modbus_t *, int, int count, ui
 		return -1;
 	}
 	assert(static_cast<int>(registerResponse.size()) <= count);
-	int size = registerResponse.size();
+	const int size = registerResponse.size();
 	std::copy(registerResponse.begin(), registerResponse.end(), dest);
 	registerResponse.clear();
 	return size;
@@ -342,7 +342,7 @@ extern "C" int __wrap_modbus_receive_confirmation(modbus_t *, uint8_t *dest)
 	{
 		return -1;
 	}
-	int size = fastResponse.size();
+	const int size = fastResponse.size();
 	std::copy(fastResponse.begin(), fastResponse.end(), dest);
 	fastResponse.clear();
 	return size;

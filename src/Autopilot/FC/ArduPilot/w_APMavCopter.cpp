@@ -64,7 +64,7 @@ namespace kai
 
 	string w_APMavCopter::getModeName(void)
 	{
-		uint8_t iModeR = m_customModeFC;
+		const uint8_t iModeR = m_customModeFC;
 		if (iModeR >= kAPCopterCustomModes)
 		{
 			return "?";

@@ -129,7 +129,7 @@ namespace kai
 	{
 		IF_(!check());
 
-		uint64_t tNow = getTns();
+		const uint64_t tNow = getTns();
 
 		for (size_t msgIdx = 0; msgIdx < m_vMsg.size(); msgIdx++)
 		{

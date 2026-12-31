@@ -530,7 +530,7 @@ namespace kai
 
 	bool w_ActuatorBase::bCmdTimeout(void)
 	{
-		uint64_t nowNs = getTns();
+		const uint64_t nowNs = getTns();
 		IF_F(nowNs - m_tLastCmdNs < m_tCmdTimeoutNs);
 
 		return true;

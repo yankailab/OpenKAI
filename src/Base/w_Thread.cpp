@@ -79,7 +79,7 @@ namespace kai
 		m_setState = thread_run;
 		m_tFromNs = getTns();
 
-		int result = pthread_create(&m_threadID, 0, startRoutine, arg);
+		const int result = pthread_create(&m_threadID, 0, startRoutine, arg);
 		IF_F(result != 0);
 
 		m_state = thread_run;
@@ -174,7 +174,7 @@ namespace kai
 			struct timespec ts;
 			clock_gettime(CLOCK_MONOTONIC, &ts);
 
-			uint64_t dS = nsec / kNsPerSec;
+			const uint64_t dS = nsec / kNsPerSec;
 			ts.tv_sec += dS;
 			ts.tv_nsec += nsec - (dS * kNsPerSec);
 

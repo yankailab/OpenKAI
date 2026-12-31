@@ -32,6 +32,16 @@ namespace kai
                 std::chrono::steady_clock::now().time_since_epoch()).count();
         }
 
+        bool fresh(uint64_t now, uint64_t last)
+        {
+            return last && (last >= now || now - last <= kNsPerSec / 2);
+        }
+
+        bool expired(uint64_t now, uint64_t timeout, uint64_t last)
+        {
+            return now > last && now - last > timeout;
+        }
+
         uint64_t frameNs(const rs2::frame &frame)
         {
             const double ns = frame.get_timestamp() * kNsPerMs;
@@ -485,14 +495,10 @@ namespace kai
             sample = m_imuPreview.snapshot();
         }
         const uint64_t now = steadyNs();
-        const auto fresh = [now](uint64_t last)
-        {
-            return last && (last >= now || now - last <= kNsPerSec / 2);
-        };
         const bool available = m_bIMUPreview && m_bOpened && m_bIMU && sample.m_tGyro &&
                                sample.m_tAcc &&
-            fresh(m_lastGyro.load()) &&
-                               fresh(m_lastAccel.load());
+                               fresh(now, m_lastGyro.load()) &&
+                               fresh(now, m_lastAccel.load());
         return {{"enabled", m_bIMU},
                 {"previewEnabled", m_bIMUPreview},
                 {"deviceOpen", m_bOpened},
@@ -1070,12 +1076,10 @@ namespace kai
                     const uint64_t timeout = static_cast<uint64_t>(m_tOutMs) * kNsPerMs;
                     // A callback can publish a newer time after 'now' is read.
                     // Guard subtraction so that race cannot underflow into a timeout.
-                    const auto expired = [now, timeout](uint64_t last)
-                    {
-                        return now > last && now - last > timeout;
-                    };
-                    if (((m_bRGB || m_bDepth || m_bIR) && expired(m_lastVideo.load())) ||
-                        (m_bIMU && (expired(m_lastAccel.load()) || expired(m_lastGyro.load()))))
+                    if (((m_bRGB || m_bDepth || m_bIR) &&
+                         expired(now, timeout, m_lastVideo.load())) ||
+                        (m_bIMU && (expired(now, timeout, m_lastAccel.load()) ||
+                                    expired(now, timeout, m_lastGyro.load()))))
                     {
                         m_lastError = "Camera stream timed out";
                         LOG_E(m_lastError);

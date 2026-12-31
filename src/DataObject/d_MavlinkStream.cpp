@@ -343,7 +343,7 @@ namespace kai
 	bool d_MavlinkStream::setMsgInterval(int id, int64_t tIntNsec)
 	{
 		IF_F(id < 0);
-		uint32_t msgID = static_cast<uint32_t>(id);
+		const uint32_t msgID = static_cast<uint32_t>(id);
 
 		for (MavMsgBase *pM : m_vpMsgRegistry)
 		{

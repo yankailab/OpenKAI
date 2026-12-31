@@ -3,7 +3,7 @@
   "title": "OpenKAI editor class catalog",
   "description": "Source-derived editor metadata; not a JSON Schema validator. See SCHEMA.md.",
   "generator": "tools/generate-schema.py",
-  "sourceDigest": "ee8fa4c0ff7f60cbea7af78e6aca035b116ae4d83574ad589e1b627c58fdbb0a",
+  "sourceDigest": "2a833a13c026753c49ef07801198cc745d1d9176bbeb894ad93342af163d3ebd",
   "categories": [
     "Actuator",
     "Actuator/Articulated",
@@ -19358,7 +19358,7 @@
           ],
           "type": "string",
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:178",
+          "source": "src/SLAM/w_GLIM.cpp:193",
           "typeEvidence": "declaration",
           "cppVariable": "name",
           "cppType": "string",
@@ -19370,7 +19370,7 @@
           ],
           "type": "string",
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:186",
+          "source": "src/SLAM/w_GLIM.cpp:201",
           "typeEvidence": "declaration",
           "cppVariable": "name",
           "cppType": "string",
@@ -19418,7 +19418,7 @@
           ],
           "type": "boolean",
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:149",
+          "source": "src/SLAM/w_GLIM.cpp:164",
           "typeEvidence": "declaration",
           "cppVariable": "m_bMapping",
           "cppType": "bool",
@@ -19441,7 +19441,7 @@
           ],
           "type": "boolean",
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:154",
+          "source": "src/SLAM/w_GLIM.cpp:169",
           "typeEvidence": "declaration",
           "cppVariable": "m_bPublishLiveMap",
           "cppType": "bool",
@@ -19465,7 +19465,7 @@
           ],
           "type": "string",
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:148",
+          "source": "src/SLAM/w_GLIM.cpp:163",
           "typeEvidence": "declaration",
           "cppVariable": "m_configPath",
           "cppType": "string"
@@ -19476,7 +19476,7 @@
           ],
           "type": "string",
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:155",
+          "source": "src/SLAM/w_GLIM.cpp:170",
           "typeEvidence": "declaration",
           "cppVariable": "m_exportPath",
           "cppType": "string",
@@ -19488,7 +19488,7 @@
           ],
           "type": "integer",
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:152",
+          "source": "src/SLAM/w_GLIM.cpp:167",
           "typeEvidence": "declaration",
           "cppVariable": "m_nLiveFrames",
           "cppType": "int",
@@ -19500,7 +19500,7 @@
           ],
           "type": "integer",
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:151",
+          "source": "src/SLAM/w_GLIM.cpp:166",
           "typeEvidence": "declaration",
           "cppVariable": "m_nMapPoints",
           "cppType": "int",
@@ -19512,7 +19512,7 @@
           ],
           "type": "integer",
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:150",
+          "source": "src/SLAM/w_GLIM.cpp:165",
           "typeEvidence": "declaration",
           "cppVariable": "m_nMinPoints",
           "cppType": "int",
@@ -19557,7 +19557,7 @@
             "global"
           ],
           "type": "object",
-          "source": "src/SLAM/w_GLIM.cpp:896",
+          "source": "src/SLAM/w_GLIM.cpp:900",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter",
           "description": "Overrides values from the external GLIM configuration. Available with the standard global_mapping plugin."
@@ -19569,7 +19569,7 @@
             "loopDistance"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:899",
+          "source": "src/SLAM/w_GLIM.cpp:903",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19580,7 +19580,7 @@
             "loopOverlap"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:901",
+          "source": "src/SLAM/w_GLIM.cpp:905",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19591,7 +19591,7 @@
             "voxelResolution"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:897",
+          "source": "src/SLAM/w_GLIM.cpp:901",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19612,7 +19612,7 @@
             "odometry"
           ],
           "type": "object",
-          "source": "src/SLAM/w_GLIM.cpp:864",
+          "source": "src/SLAM/w_GLIM.cpp:868",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter",
           "description": "Overrides values from the external GLIM configuration. Available with the CT or CPU odometry plugin."
@@ -19624,7 +19624,7 @@
             "iterations"
           ],
           "type": "integer",
-          "source": "src/SLAM/w_GLIM.cpp:874",
+          "source": "src/SLAM/w_GLIM.cpp:878",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19635,7 +19635,7 @@
             "threads"
           ],
           "type": "integer",
-          "source": "src/SLAM/w_GLIM.cpp:875",
+          "source": "src/SLAM/w_GLIM.cpp:879",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19646,7 +19646,7 @@
             "voxelResolution"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:865",
+          "source": "src/SLAM/w_GLIM.cpp:869",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19656,7 +19656,7 @@
             "preprocess"
           ],
           "type": "object",
-          "source": "src/SLAM/w_GLIM.cpp:844",
+          "source": "src/SLAM/w_GLIM.cpp:848",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter",
           "description": "Overrides values from the external GLIM configuration."
@@ -19668,7 +19668,7 @@
             "distanceFar"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:846",
+          "source": "src/SLAM/w_GLIM.cpp:850",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19679,7 +19679,7 @@
             "distanceNear"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:845",
+          "source": "src/SLAM/w_GLIM.cpp:849",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19690,7 +19690,7 @@
             "kNeighbors"
           ],
           "type": "integer",
-          "source": "src/SLAM/w_GLIM.cpp:850",
+          "source": "src/SLAM/w_GLIM.cpp:854",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19701,7 +19701,7 @@
             "targetPoints"
           ],
           "type": "integer",
-          "source": "src/SLAM/w_GLIM.cpp:849",
+          "source": "src/SLAM/w_GLIM.cpp:853",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19712,7 +19712,7 @@
             "threads"
           ],
           "type": "integer",
-          "source": "src/SLAM/w_GLIM.cpp:851",
+          "source": "src/SLAM/w_GLIM.cpp:855",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19723,7 +19723,7 @@
             "voxelResolution"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:847",
+          "source": "src/SLAM/w_GLIM.cpp:851",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19733,7 +19733,7 @@
             "submap"
           ],
           "type": "object",
-          "source": "src/SLAM/w_GLIM.cpp:880",
+          "source": "src/SLAM/w_GLIM.cpp:884",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter",
           "description": "Overrides values from the external GLIM configuration. Available with the standard sub_mapping plugin."
@@ -19745,7 +19745,7 @@
             "keyframeRotation"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:886",
+          "source": "src/SLAM/w_GLIM.cpp:890",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19756,7 +19756,7 @@
             "keyframeStrategy"
           ],
           "type": "string",
-          "source": "src/SLAM/w_GLIM.cpp:882",
+          "source": "src/SLAM/w_GLIM.cpp:886",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter",
           "description": "OVERLAP or DISPLACEMENT."
@@ -19768,7 +19768,7 @@
             "keyframeTranslation"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:884",
+          "source": "src/SLAM/w_GLIM.cpp:888",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19779,7 +19779,7 @@
             "keyframes"
           ],
           "type": "integer",
-          "source": "src/SLAM/w_GLIM.cpp:881",
+          "source": "src/SLAM/w_GLIM.cpp:885",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19790,7 +19790,7 @@
             "maxOverlap"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:888",
+          "source": "src/SLAM/w_GLIM.cpp:892",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19801,7 +19801,7 @@
             "voxelResolution"
           ],
           "type": "number",
-          "source": "src/SLAM/w_GLIM.cpp:890",
+          "source": "src/SLAM/w_GLIM.cpp:894",
           "declaredIn": "w_GLIM",
           "extraction": "audited-adapter"
         },
@@ -19835,7 +19835,7 @@
           ],
           "type": "integer",
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:153",
+          "source": "src/SLAM/w_GLIM.cpp:168",
           "typeEvidence": "declaration",
           "cppVariable": "m_mapIntervalNs",
           "cppType": "uint64_t",
@@ -19902,7 +19902,7 @@
           "targetKind": "dataObject",
           "multiple": false,
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:181",
+          "source": "src/SLAM/w_GLIM.cpp:196",
           "containers": []
         },
         {
@@ -19913,7 +19913,7 @@
           "targetKind": "dataObject",
           "multiple": false,
           "declaredIn": "w_GLIM",
-          "source": "src/SLAM/w_GLIM.cpp:188",
+          "source": "src/SLAM/w_GLIM.cpp:203",
           "containers": []
         },
         {
@@ -20924,7 +20924,7 @@
           ],
           "type": "string",
           "declaredIn": "w_Livox1",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:132",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:145",
           "typeEvidence": "declaration",
           "cppVariable": "name",
           "cppType": "string",
@@ -20936,7 +20936,7 @@
           ],
           "type": "string",
           "declaredIn": "w_Livox1",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:127",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:140",
           "typeEvidence": "declaration",
           "cppVariable": "name",
           "cppType": "string",
@@ -20948,7 +20948,7 @@
           ],
           "type": "string",
           "declaredIn": "w_Livox1",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:120",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:133",
           "typeEvidence": "declaration",
           "cppVariable": "tfName",
           "cppType": "string",
@@ -20959,7 +20959,7 @@
             "bIMUPreview"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1358",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1360",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_bIMUPreview",
@@ -20972,7 +20972,7 @@
             "bIMUStab"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1359",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1361",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_bIMUStab",
@@ -21008,7 +21008,7 @@
             "bReflectivity"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1360",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1362",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_bReflectivity",
@@ -21033,7 +21033,7 @@
             "lvxCoordinate"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1350",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1352",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_coordinate",
@@ -21046,7 +21046,7 @@
             "lvxFan"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1356",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1358",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_fan",
@@ -21059,7 +21059,7 @@
             "lvxHighSensitivity"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1357",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1359",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_highSensitivity",
@@ -21072,7 +21072,7 @@
             "lvxHostIP"
           ],
           "type": "string",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1343",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1345",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_hostIP",
@@ -21084,7 +21084,7 @@
             "lvxHostPortCmd"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1346",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1348",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_hostPortCmd",
@@ -21097,7 +21097,7 @@
             "lvxHostPortIMU"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1348",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1350",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_hostPortIMU",
@@ -21110,7 +21110,7 @@
             "lvxHostPortPCL"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1347",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1349",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_hostPortPCL",
@@ -21123,7 +21123,7 @@
             "lvxIMUDataEn"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1354",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1356",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_imuDataEn",
@@ -21136,7 +21136,7 @@
             "lvxIP"
           ],
           "type": "string",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1342",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1344",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxIP",
@@ -21148,7 +21148,7 @@
             "lvxPortBroadcast"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1344",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1346",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_broadcastPort",
@@ -21161,7 +21161,7 @@
             "lvxPortCmd"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1345",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1347",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCmdPort",
@@ -21174,7 +21174,7 @@
             "lvxReturnMode"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1351",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1353",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_returnMode",
@@ -21187,7 +21187,7 @@
             "lvxSN"
           ],
           "type": "string",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1341",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1343",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxSN",
@@ -21199,7 +21199,7 @@
             "lvxSampling"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1355",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1357",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_sampling",
@@ -21212,7 +21212,7 @@
             "lvxScanPattern"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1352",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1354",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_scanPattern",
@@ -21225,7 +21225,7 @@
             "lvxWorkMode"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1353",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1355",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_workMode",
@@ -21250,7 +21250,7 @@
             "receiveBufferBytes"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1349",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1351",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_receiveBufferBytes",
@@ -21263,7 +21263,7 @@
             "tOutSec"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1361",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1363",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_timeoutNs",
@@ -21304,7 +21304,7 @@
             "vColorDefault"
           ],
           "type": "array",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1362",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1364",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_vColorDefault",
@@ -21316,7 +21316,7 @@
             "vRangeD"
           ],
           "type": "array",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1363",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1365",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_vRangeD",
@@ -21333,7 +21333,7 @@
           "targetKind": "dataObject",
           "multiple": false,
           "declaredIn": "w_Livox1",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:134",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:147",
           "containers": []
         },
         {
@@ -21344,7 +21344,7 @@
           "targetKind": "dataObject",
           "multiple": false,
           "declaredIn": "w_Livox1",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:129",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:142",
           "required": true,
           "containers": []
         },
@@ -21356,7 +21356,7 @@
           "targetKind": "module",
           "multiple": false,
           "declaredIn": "w_Livox1",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:122",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:135",
           "containers": []
         }
       ],
@@ -21393,7 +21393,7 @@
           ],
           "type": "string",
           "declaredIn": "w_Livox2",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:110",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:123",
           "typeEvidence": "declaration",
           "cppVariable": "name",
           "cppType": "string",
@@ -21405,7 +21405,7 @@
           ],
           "type": "string",
           "declaredIn": "w_Livox2",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:105",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:118",
           "typeEvidence": "declaration",
           "cppVariable": "name",
           "cppType": "string",
@@ -21417,7 +21417,7 @@
           ],
           "type": "string",
           "declaredIn": "w_Livox2",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:98",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:111",
           "typeEvidence": "declaration",
           "cppVariable": "tfName",
           "cppType": "string",
@@ -21428,7 +21428,7 @@
             "bIMUPreview"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1114",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1116",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_bIMUPreview",
@@ -21441,7 +21441,7 @@
             "bIMUStab"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1115",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1117",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_bIMUStab",
@@ -21477,7 +21477,7 @@
             "bReflectivity"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1116",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1118",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_bReflectivity",
@@ -21502,7 +21502,7 @@
             "lvxDetectMode"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1110",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1112",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_detectMode",
@@ -21514,7 +21514,7 @@
             "lvxFrameRate"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1109",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1111",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_frameRate",
@@ -21526,7 +21526,7 @@
             "lvxHostIP"
           ],
           "type": "string",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1100",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1102",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_hostIP",
@@ -21538,7 +21538,7 @@
             "lvxHostPortCmd"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1102",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1104",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_hostPortCmd",
@@ -21551,7 +21551,7 @@
             "lvxHostPortIMU"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1106",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1108",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_hostPortIMU",
@@ -21563,7 +21563,7 @@
             "lvxHostPortPCL"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1105",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1107",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_hostPortPCL",
@@ -21575,7 +21575,7 @@
             "lvxHostPortState"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1104",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1106",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_hostPortState",
@@ -21587,7 +21587,7 @@
             "lvxIMUDataEn"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1113",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1115",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_imuDataEn",
@@ -21599,7 +21599,7 @@
             "lvxIP"
           ],
           "type": "string",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1099",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1101",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxIP",
@@ -21611,7 +21611,7 @@
             "lvxPCLDataType"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1107",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1109",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_pclDataType",
@@ -21623,7 +21623,7 @@
             "lvxPatternMode"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1108",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1110",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_patternMode",
@@ -21635,7 +21635,7 @@
             "lvxPortQuery"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1101",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1103",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_queryPort",
@@ -21648,7 +21648,7 @@
             "lvxSN"
           ],
           "type": "string",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1098",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1100",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxSN",
@@ -21660,7 +21660,7 @@
             "lvxWorkMode"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1112",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1114",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_workMode",
@@ -21672,7 +21672,7 @@
             "lvxWorkModeAfterBoot"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1111",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1113",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_workModeAfterBoot",
@@ -21696,7 +21696,7 @@
             "receiveBufferBytes"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1103",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1105",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_receiveBufferBytes",
@@ -21709,7 +21709,7 @@
             "tOutSec"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1117",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1119",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_timeoutNs",
@@ -21750,7 +21750,7 @@
             "vColorDefault"
           ],
           "type": "array",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1118",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1120",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_vColorDefault",
@@ -21762,7 +21762,7 @@
             "vRangeD"
           ],
           "type": "array",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1119",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:1121",
           "declaredIn": "w_Livox2",
           "extraction": "audited-adapter",
           "cppVariable": "m_vRangeD",
@@ -21779,7 +21779,7 @@
           "targetKind": "dataObject",
           "multiple": false,
           "declaredIn": "w_Livox2",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:112",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:125",
           "containers": []
         },
         {
@@ -21790,7 +21790,7 @@
           "targetKind": "dataObject",
           "multiple": false,
           "declaredIn": "w_Livox2",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:107",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:120",
           "required": true,
           "containers": []
         },
@@ -21802,7 +21802,7 @@
           "targetKind": "module",
           "multiple": false,
           "declaredIn": "w_Livox2",
-          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:100",
+          "source": "src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp:113",
           "containers": []
         }
       ],
@@ -22420,7 +22420,7 @@
           ],
           "type": "string",
           "declaredIn": "w_SporSensor",
-          "source": "src/Sensor/LineScanner/w_SporSensor.cpp:444",
+          "source": "src/Sensor/LineScanner/w_SporSensor.cpp:454",
           "typeEvidence": "declaration",
           "cppVariable": "name",
           "cppType": "string",
@@ -22511,7 +22511,7 @@
           "targetKind": "dataObject",
           "multiple": false,
           "declaredIn": "w_SporSensor",
-          "source": "src/Sensor/LineScanner/w_SporSensor.cpp:446",
+          "source": "src/Sensor/LineScanner/w_SporSensor.cpp:456",
           "required": true,
           "containers": []
         }
@@ -27369,7 +27369,7 @@
           ],
           "type": "string",
           "declaredIn": "w_PCLFile",
-          "source": "src/Universe/Geometry/PointCloud/w_PCLFile.cpp:904",
+          "source": "src/Universe/Geometry/PointCloud/w_PCLFile.cpp:919",
           "typeEvidence": "declaration",
           "cppVariable": "name",
           "cppType": "string",
@@ -27381,7 +27381,7 @@
           ],
           "type": "string",
           "declaredIn": "w_PCLFile",
-          "source": "src/Universe/Geometry/PointCloud/w_PCLFile.cpp:898",
+          "source": "src/Universe/Geometry/PointCloud/w_PCLFile.cpp:913",
           "typeEvidence": "declaration",
           "cppVariable": "tfName",
           "cppType": "string",
@@ -27468,7 +27468,7 @@
           ],
           "type": "array",
           "declaredIn": "w_PCLFile",
-          "source": "src/Universe/Geometry/PointCloud/w_PCLFile.cpp:874",
+          "source": "src/Universe/Geometry/PointCloud/w_PCLFile.cpp:889",
           "typeEvidence": "declaration",
           "cppVariable": "m_vfName",
           "cppType": "vector<string>"
@@ -27483,7 +27483,7 @@
           "targetKind": "dataObject",
           "multiple": false,
           "declaredIn": "w_PCLFile",
-          "source": "src/Universe/Geometry/PointCloud/w_PCLFile.cpp:906",
+          "source": "src/Universe/Geometry/PointCloud/w_PCLFile.cpp:921",
           "required": true,
           "containers": []
         },
@@ -27495,7 +27495,7 @@
           "targetKind": "module",
           "multiple": false,
           "declaredIn": "w_PCLFile",
-          "source": "src/Universe/Geometry/PointCloud/w_PCLFile.cpp:900",
+          "source": "src/Universe/Geometry/PointCloud/w_PCLFile.cpp:915",
           "containers": []
         }
       ],
@@ -36920,7 +36920,7 @@
             "sn"
           ],
           "type": "string",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:382",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:392",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_sn",
@@ -36944,7 +36944,7 @@
             "accelFPS"
           ],
           "type": "integer",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:385",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:395",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_accelFPS",
@@ -36957,7 +36957,7 @@
             "bAlign"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:399",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:409",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bAlign",
@@ -36970,7 +36970,7 @@
             "bDecimation"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:400",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:410",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bDecimation",
@@ -36983,7 +36983,7 @@
             "bDepth"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:393",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:403",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bDepth",
@@ -36996,7 +36996,7 @@
             "bHoleFilling"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:403",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:413",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bHoleFilling",
@@ -37009,7 +37009,7 @@
             "bIMU"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:395",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:405",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bIMU",
@@ -37022,7 +37022,7 @@
             "bIMUPreview"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:396",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:406",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bIMUPreview",
@@ -37035,7 +37035,7 @@
             "bIR"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:394",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:404",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bIR",
@@ -37071,7 +37071,7 @@
             "bPCL"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:397",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:407",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bPCL",
@@ -37084,7 +37084,7 @@
             "bPCLRGB"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:398",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:408",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bPCLRGB",
@@ -37097,7 +37097,7 @@
             "bRGB"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:392",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:402",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bRGB",
@@ -37110,7 +37110,7 @@
             "bSpatial"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:401",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:411",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bSpatial",
@@ -37123,7 +37123,7 @@
             "bTemporal"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:402",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:412",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bTemporal",
@@ -37136,7 +37136,7 @@
             "bThreshold"
           ],
           "type": "boolean",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:404",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:414",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_bThreshold",
@@ -37161,7 +37161,7 @@
             "dOfs"
           ],
           "type": "number",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:391",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:401",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_dOfs",
@@ -37174,7 +37174,7 @@
             "devFPS"
           ],
           "type": "integer",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:383",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:393",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_devFPS",
@@ -37187,7 +37187,7 @@
             "devFPSD"
           ],
           "type": "integer",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:384",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:394",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_devFPSD",
@@ -37200,7 +37200,7 @@
             "gyroFPS"
           ],
           "type": "integer",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:386",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:396",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_gyroFPS",
@@ -37225,7 +37225,7 @@
             "sensorOptions"
           ],
           "type": "object",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:405",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:415",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_sensorOptions",
@@ -37239,7 +37239,7 @@
             "color"
           ],
           "type": "object",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "description": "SDK option names (RS2_OPTION_*) for color. Supported options depend on the connected device."
@@ -37251,7 +37251,7 @@
             "*"
           ],
           "type": "json",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "nullable": true,
@@ -37263,7 +37263,7 @@
             "decimation"
           ],
           "type": "object",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "description": "SDK option names (RS2_OPTION_*) for decimation. Supported options depend on the connected device."
@@ -37275,7 +37275,7 @@
             "*"
           ],
           "type": "json",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "nullable": true,
@@ -37287,7 +37287,7 @@
             "depth"
           ],
           "type": "object",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "description": "SDK option names (RS2_OPTION_*) for depth. Supported options depend on the connected device."
@@ -37299,7 +37299,7 @@
             "*"
           ],
           "type": "json",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "nullable": true,
@@ -37311,7 +37311,7 @@
             "holeFilling"
           ],
           "type": "object",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "description": "SDK option names (RS2_OPTION_*) for holeFilling. Supported options depend on the connected device."
@@ -37323,7 +37323,7 @@
             "*"
           ],
           "type": "json",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "nullable": true,
@@ -37335,7 +37335,7 @@
             "motion"
           ],
           "type": "object",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "description": "SDK option names (RS2_OPTION_*) for motion. Supported options depend on the connected device."
@@ -37347,7 +37347,7 @@
             "*"
           ],
           "type": "json",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "nullable": true,
@@ -37359,7 +37359,7 @@
             "spatial"
           ],
           "type": "object",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "description": "SDK option names (RS2_OPTION_*) for spatial. Supported options depend on the connected device."
@@ -37371,7 +37371,7 @@
             "*"
           ],
           "type": "json",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "nullable": true,
@@ -37383,7 +37383,7 @@
             "temporal"
           ],
           "type": "object",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "description": "SDK option names (RS2_OPTION_*) for temporal. Supported options depend on the connected device."
@@ -37395,7 +37395,7 @@
             "*"
           ],
           "type": "json",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "nullable": true,
@@ -37407,7 +37407,7 @@
             "threshold"
           ],
           "type": "object",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "description": "SDK option names (RS2_OPTION_*) for threshold. Supported options depend on the connected device."
@@ -37419,7 +37419,7 @@
             "*"
           ],
           "type": "json",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:534",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:540",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "nullable": true,
@@ -37430,7 +37430,7 @@
             "tOutMs"
           ],
           "type": "integer",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:387",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:397",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_tOutMs",
@@ -37499,7 +37499,7 @@
             "vRangeD"
           ],
           "type": "array",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:390",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:400",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_vRangeD",
@@ -37512,7 +37512,7 @@
             "vSizeD"
           ],
           "type": "array",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:389",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:399",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_vSizeD",
@@ -37528,7 +37528,7 @@
             "vSizeRGB"
           ],
           "type": "array",
-          "source": "src/Vision/RGBD/w_RealSense.cpp:388",
+          "source": "src/Vision/RGBD/w_RealSense.cpp:398",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
           "cppVariable": "m_vSizeRGB",
@@ -39126,7 +39126,7 @@
           ],
           "type": "integer",
           "declaredIn": "w_Scepter",
-          "source": "src/Vision/RGBD/w_Scepter.cpp:486",
+          "source": "src/Vision/RGBD/w_Scepter.cpp:512",
           "typeEvidence": "declaration",
           "cppVariable": "m_scCtrl.m_frameRate",
           "cppType": "int",

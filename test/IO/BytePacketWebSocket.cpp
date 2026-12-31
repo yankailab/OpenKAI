@@ -70,7 +70,7 @@ namespace
 		while (response.find("\r\n\r\n") == string::npos)
 		{
 			char buf[512];
-			ssize_t nBytes = recv(fd, buf, sizeof(buf), 0);
+			const ssize_t nBytes = recv(fd, buf, sizeof(buf), 0);
 			assert(nBytes > 0);
 			response.append(buf, nBytes);
 		}
@@ -95,7 +95,7 @@ namespace
 	void testWebSocketMode(int mode, bool readAll)
 	{
 		signal(SIGPIPE, SIG_IGN);
-		int portFd = socket(AF_INET, SOCK_STREAM, 0);
+		const int portFd = socket(AF_INET, SOCK_STREAM, 0);
 		sockaddr_in addr{};
 		addr.sin_family = AF_INET;
 		addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);

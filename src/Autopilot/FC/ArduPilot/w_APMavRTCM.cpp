@@ -122,7 +122,7 @@ namespace kai
 		for (size_t i = 0; i < m_vMsg.size(); i++)
 		{
 			RTCM_MSG *pM = &m_vMsg[i];
-			uint64_t tLr = pM->m_tLastRecv;
+			const uint64_t tLr = pM->m_tLastRecv;
 
 			IF_CONT(pM->m_tLastRecv == 0);
 			IF_CONT(pM->m_tLastSent == tLr);

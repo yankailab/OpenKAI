@@ -113,7 +113,7 @@ namespace kai
 		             false // accumulate
 		);
 
-		int nMinHist = m_minHistD * mRoi.cols * mRoi.rows;
+		const int nMinHist = m_minHistD * mRoi.cols * mRoi.rows;
 		int nPix = 0;
 		int i;
 		for (i = m_iHistFrom; i < m_nHistLev; i++)

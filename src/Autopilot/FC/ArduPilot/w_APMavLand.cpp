@@ -161,8 +161,8 @@ namespace kai
 
 	void w_APMavLand::updatePID(void)
 	{
-		uint64_t tNow = getTns();
-		float dTs = (!m_tLastPIDUpdate) ? 0 : (tNow - m_tLastPIDUpdate) * kSecPerNs;
+		const uint64_t tNow = getTns();
+		const float dTs = (!m_tLastPIDUpdate) ? 0 : (tNow - m_tLastPIDUpdate) * kSecPerNs;
 		m_tLastPIDUpdate = tNow;
 
 		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;
@@ -205,7 +205,7 @@ namespace kai
 		Vector3f vDim;
 		IF_F(!readTargetObjects(m_pBBin, vObjects, vDim));
 
-		uint64_t tNow = getTns();
+		const uint64_t tNow = getTns();
 		uint64_t tNewest = 0;
 		const BBOX_OBJ *pTarget = nullptr;
 		int priority = INT_MAX;
@@ -230,7 +230,7 @@ namespace kai
 		const float y = pTarget->m_vPos.y() / vDim.y();
 		const float area = (m_vTargetBB.z() - m_vTargetBB.x()) *
 			                   (m_vTargetBB.w() - m_vTargetBB.y());
-		float dTs = m_pT->getDtNs() * kSecPerNs;
+		const float dTs = m_pT->getDtNs() * kSecPerNs;
 		const float fX = m_fX.update(x, dTs);
 		const float fY = m_fY.update(y, dTs);
 		const float fA = m_fZ.update(area, dTs);

@@ -159,10 +159,10 @@ namespace kai
 		IF_F(!check());
 
 		ACTUATOR_V *pP = pos();
-		int32_t step = pP->getDtarget();
+		const int32_t step = pP->getDtarget();
 		// int32_t step = m_pA->m_position.m_vTarget;
 		IF_F(step == 0);
-		int32_t ds = abs(step);
+		const int32_t ds = abs(step);
 
 		uint16_t pB[2];
 		pB[0] = OPENKAI_HIGH16(ds);
@@ -226,7 +226,7 @@ namespace kai
 		IF_F(!check());
 
 		uint16_t registerValue;
-		int result = m_pMB->readRegisters(m_iSlave, m_addr.m_bComplete, 1, &registerValue);
+		const int result = m_pMB->readRegisters(m_iSlave, m_addr.m_bComplete, 1, &registerValue);
 		IF_F(result != 1);
 		m_pT->sleepT(m_cmdInt);
 
@@ -259,7 +259,7 @@ namespace kai
 		if (m_dInit != 0)
 		{
 			uint16_t pB[2];
-			int32_t ds = abs(m_dInit);
+			const int32_t ds = abs(m_dInit);
 			pB[0] = OPENKAI_HIGH16(ds);
 			pB[1] = OPENKAI_LOW16(ds);
 			IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setDist, 2, pB) != 2);
@@ -304,13 +304,13 @@ namespace kai
 		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
 
 		uint16_t pB[2];
-		int result = m_pMB->readRegisters(m_iSlave, m_addr.m_readStat, 2, pB);
+		const int result = m_pMB->readRegisters(m_iSlave, m_addr.m_readStat, 2, pB);
 		IF_F(result != 2);
 		m_pT->sleepT(m_cmdInt);
 
 		ACTUATOR_V *pP = pos();
 		// int p = OPENKAI_MAKE32(pB[0], pB[1]);
-		int16_t position = pB[1];
+		const int16_t position = pB[1];
 		pP->set(position);
 
 		return true;

@@ -131,8 +131,8 @@ namespace kai
 		m_pRGBin->get(image);
 		IF_F(image.empty());
 
-		float mBig = 1.0 + m_margin;
-		float mSmall = 1.0 - m_margin;
+		const float mBig = 1.0 + m_margin;
+		const float mSmall = 1.0 - m_margin;
 		Vector4f target = bb;
 		target.x() = constrain(target.x() * mSmall, 0.0f, 1.0f);
 		target.y() = constrain(target.y() * mSmall, 0.0f, 1.0f);

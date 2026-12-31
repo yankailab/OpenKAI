@@ -122,7 +122,7 @@ namespace kai
 			int iL = 0;
 			while (vL[iL] != "0")
 			{
-				int literal = atoi(vL[iL++].c_str());
+				const int literal = atoi(vL[iL++].c_str());
 				IF_Le_F((literal == 0) || (abs(literal) > nV),
 				        "Invalid Literal idx in line: " + i2str(lineIdx) +
 				            ", Literal: " + i2str(literal));

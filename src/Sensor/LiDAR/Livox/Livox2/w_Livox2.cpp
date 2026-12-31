@@ -20,6 +20,19 @@ namespace kai
             return result;
         }
 
+        template <size_t capacity>
+        bool fail(std::array<int, capacity> &opened)
+        {
+            for (const int fd : opened)
+            {
+                if (fd >= 0)
+                {
+                    close(fd);
+                }
+            }
+            return false;
+        }
+
         string ipString(uint32_t address)
         {
             const auto *pData = reinterpret_cast<const uint8_t *>(&address);
@@ -342,17 +355,6 @@ namespace kai
             close(probe);
         }
         std::array<int, SocketCount> opened{{-1, -1, -1, -1, -1}};
-        const auto fail = [&opened]()
-        {
-            for (const int fd : opened)
-            {
-                if (fd >= 0)
-                {
-                    close(fd);
-                }
-            }
-            return false;
-        };
         const uint16_t ports[] = {0, m_hostPortCmd, m_lvxCfg.m_hostPortState,
                                   m_lvxCfg.m_hostPortPCL, m_lvxCfg.m_hostPortIMU};
         // Reserve fixed ports first so discovery's ephemeral port cannot occupy one.
@@ -364,13 +366,13 @@ namespace kai
             if (fd < 0)
             {
                 error = "Livox UDP socket: " + string(strerror(errno));
-                return fail();
+                return fail(opened);
             }
             if (setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &m_receiveBufferBytes,
                            sizeof(m_receiveBufferBytes)) < 0)
             {
                 error = "Livox UDP receive buffer: " + string(strerror(errno));
-                return fail();
+                return fail(opened);
             }
             sockaddr_in address{};
             address.sin_family = AF_INET;
@@ -383,7 +385,7 @@ namespace kai
             {
                 error = "Livox bind " + ipString(address.sin_addr.s_addr) + ":" +
                         std::to_string(ports[socketIdx]) + ": " + strerror(errno);
-                return fail();
+                return fail(opened);
             }
         }
         closeSockets();
