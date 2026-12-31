@@ -179,7 +179,7 @@ namespace kai
 	{
 		return libusb_control_transfer(uvc_get_libusb_handle(m_pHandleDev), bmRequestType, bRequest,
 		                               wValue, wIndex,
-									   data, wLength, timeout);
+		                               data, wLength, timeout);
 	}
 
 	bool w_HiKThermal::getProtocolVersion(void)
@@ -242,7 +242,7 @@ namespace kai
 		char *pFW = reinterpret_cast<char *>(pB);
 		pFW = strstr(pFW, "BUILD");
 		pFW += 6;
-		unsigned int fwVer = static_cast<unsigned int>(strtol(pFW, nullptr, 10));
+		const unsigned int fwVer = static_cast<unsigned int>(strtol(pFW, nullptr, 10));
 		printf("FW ver = %u\n", fwVer);
 
 		return true;
@@ -263,9 +263,9 @@ namespace kai
 
 		result = uvc_find_device(
 		    m_pCtx,
-			&m_pDev,
-			m_vendorID,
-			m_productID,
+		    &m_pDev,
+		    m_vendorID,
+		    m_productID,
 		    (m_sn.empty()) ? nullptr
 		                   : m_sn.c_str()); // filter devices: vendor_id, product_id, "serial_num"
 		if (result < 0)
@@ -344,11 +344,11 @@ namespace kai
 		m_uvcOffset = m_uvcLen + 4640;
 
 		LOG_I("width=" + i2str(m_vSizeRGB.x()) +
-			  ", height=" + i2str(m_vSizeRGB.y()) +
+		      ", height=" + i2str(m_vSizeRGB.y()) +
 		      ", size=" + i2str(m_uvcSize) +
-			  ", len=" + i2str(m_uvcLen) +
+		      ", len=" + i2str(m_uvcLen) +
 		      ", offset=" + i2str(m_uvcOffset) +
-			  ", FPS=" + i2str(m_uvcFPS));
+		      ", FPS=" + i2str(m_uvcFPS));
 
 		uvc_error result = uvc_get_stream_ctrl_format_size(
 		    m_pHandleDev, &m_ctrl, UVC_FRAME_FORMAT_YUYV, // UVC_FRAME_FORMAT_UNKNOWN
@@ -441,9 +441,9 @@ namespace kai
 			            reinterpret_cast<uint16_t *>(static_cast<uint8_t *>(pFrame->data) + 4640),
 			            Mat::AUTO_STEP);
 
-			const float tScale = (1.0 / 64.0);
+			constexpr float kTemperatureScale = (1.0 / 64.0);
 			Mat mC;
-			mRaw.convertTo(mC, CV_32FC1, tScale, -50.0);
+			mRaw.convertTo(mC, CV_32FC1, kTemperatureScale, -50.0);
 
 			if (m_pRGBout)
 			{

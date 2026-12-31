@@ -80,8 +80,8 @@ namespace kai::webselectableoctgrid
 		}
 		const size_t at = bytes.size();
 		bytes.resize(at + values.size() * 4);
-		const uint16_t endian = 1;
-		if (*reinterpret_cast<const uint8_t *>(&endian))
+		constexpr uint16_t kEndianProbe = 1;
+		if (*reinterpret_cast<const uint8_t *>(&kEndianProbe))
 		{
 			std::memcpy(bytes.data() + at, values.data(), values.size() * 4);
 		}
@@ -150,14 +150,14 @@ namespace kai::webselectableoctgrid
 	}
 
 	inline void points(std::vector<uint8_t> &bytes, uint32_t id, float pointSize,
-		const float bounds[6],
+	                   const float bounds[6],
 	                   const std::vector<float> &positions, const std::vector<uint8_t> &colors)
 	{
 		vertices(bytes, Type::Points, id, pointSize, bounds, positions, colors);
 	}
 
 	inline void lines(std::vector<uint8_t> &bytes, uint32_t id,
-		const float bounds[6],
+	                  const float bounds[6],
 	                  const std::vector<float> &positions, const std::vector<uint8_t> &colors)
 	{
 		vertices(bytes, Type::Lines, id, 1, bounds, positions, colors);

@@ -16,7 +16,7 @@ namespace kai
 	{
 		float getDist(float s)
 		{
-			float c = std::clamp(s, m_vSize.x(), m_vSize.y());
+			const float c = std::clamp(s, m_vSize.x(), m_vSize.y());
 			return ((m_vSize.y() - c) / m_vSize.norm()) * m_vKdist.norm() + m_vKdist.x();
 		}
 

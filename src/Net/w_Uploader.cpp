@@ -116,7 +116,7 @@ namespace kai
 		FILE *fp = fopen(fName.c_str(), "r");
 		IF_F(!fp);
 
-		size_t nB = fread(m_pBuf, 1, kUploaderBytes, fp);
+		const size_t nB = fread(m_pBuf, 1, kUploaderBytes, fp);
 		fclose(fp);
 
 		string strEnc = base64_encode(m_pBuf, nB, false);

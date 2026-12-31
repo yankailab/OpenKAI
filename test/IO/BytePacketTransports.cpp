@@ -88,7 +88,7 @@ namespace
 
 		void waitPasses(bool bRead, size_t previous)
 		{
-			uint64_t deadline = getTns() + 2 * kNsPerSec;
+			const uint64_t deadline = getTns() + 2 * kNsPerSec;
 			while ((bRead ? readPasses() : writePasses()) <= previous && getTns() < deadline)
 			{
 				::usleep(1000);
@@ -99,7 +99,7 @@ namespace
 		void pauseWorker(bool bRead)
 		{
 			getThread(bRead ? "threadR" : "thread")->pause();
-			uint64_t deadline = getTns() + 2 * kNsPerSec;
+			const uint64_t deadline = getTns() + 2 * kNsPerSec;
 			while (getTns() < deadline)
 			{
 				size_t previous = bRead ? readPasses() : writePasses();
@@ -259,7 +259,7 @@ namespace
 
 	void waitStreamBytes(d_BytePacketStream &stream, const vector<uint8_t> &expected)
 	{
-		uint64_t deadline = getTns() + 2 * kNsPerSec;
+		const uint64_t deadline = getTns() + 2 * kNsPerSec;
 		while (streamBytes(stream) != expected && getTns() < deadline)
 		{
 			::usleep(1000);
@@ -270,7 +270,7 @@ namespace
 	void waitPeerBytes(int fd, const vector<uint8_t> &expected)
 	{
 		vector<uint8_t> received;
-		uint64_t deadline = getTns() + 3 * kNsPerSec;
+		const uint64_t deadline = getTns() + 3 * kNsPerSec;
 		while (received.size() < expected.size() && getTns() < deadline)
 		{
 			appendAvailable(fd, received);
@@ -293,7 +293,7 @@ namespace
 
 	template <class Transport>
 	void exerciseDuplexWorkers(Transport &transport, int peerFd,
-							   d_BytePacketStream &in, d_BytePacketStream &out, bool bBackpressure)
+	                           d_BytePacketStream &in, d_BytePacketStream &out, bool bBackpressure)
 	{
 		assert(transport.start());
 		transport.waitPasses(true, 0);
@@ -332,7 +332,7 @@ namespace
 			in.add({{sent, getTns()}});
 			pollfd descriptor{peerFd, POLLIN, 0};
 			assert(::poll(&descriptor, 1, 2000) == 1);
-			size_t previousWrites = transport.writePasses();
+			const size_t previousWrites = transport.writePasses();
 			transport.waitPasses(false, previousWrites + 2);
 			assert(::write(peerFd, suffix.data(), suffix.size()) ==
 			       static_cast<ssize_t>(suffix.size()));
@@ -362,7 +362,7 @@ namespace
 
 	template <class Transport>
 	void exerciseSingleDirection(Transport &transport, int peerFd,
-								 d_BytePacketStream &stream, bool bRead)
+	                             d_BytePacketStream &stream, bool bRead)
 	{
 		assert(transport.start());
 		assert(transport.getThread("thread")->bRun());
@@ -442,7 +442,7 @@ namespace
 		{
 			sockaddr_in local;
 			sockaddr_in peer;
-			int fd = boundDatagram(local);
+			const int fd = boundDatagram(local);
 			int peerFd = boundDatagram(peer);
 			assert(::connect(peerFd, reinterpret_cast<sockaddr *>(&local), sizeof(local)) == 0);
 			JsonCfg cfg;
@@ -492,7 +492,7 @@ namespace
 	void testUDPStartupRetry(void)
 	{
 		sockaddr_in local;
-		int occupied = boundDatagram(local);
+		const int occupied = boundDatagram(local);
 		JsonCfg cfg;
 		d_BytePacketStream out;
 		w_UDPTransportHarness transport;
@@ -509,7 +509,7 @@ namespace
 		const int peerFd = boundDatagram(peer);
 		const vector<uint8_t> bytes = payload(512);
 		assert(::sendto(peerFd, bytes.data(), bytes.size(), 0,
-			reinterpret_cast<sockaddr *>(&local),
+		                reinterpret_cast<sockaddr *>(&local),
 		                sizeof(local)) == static_cast<ssize_t>(bytes.size()));
 		waitStreamBytes(out, bytes);
 		stopWorkers(transport);
@@ -715,7 +715,7 @@ namespace
 	{
 		sockaddr_in local;
 		sockaddr_in peer;
-		int fd = boundDatagram(local);
+		const int fd = boundDatagram(local);
 		int peerFd = boundDatagram(peer);
 		d_BytePacketStream in;
 		d_BytePacketStream out;
@@ -725,7 +725,7 @@ namespace
 		vector<uint8_t> first = payload(4096);
 		vector<uint8_t> second{3, 2, 1};
 		assert(::sendto(peerFd, first.data(), first.size(), 0,
-						reinterpret_cast<sockaddr *>(&local),
+		                reinterpret_cast<sockaddr *>(&local),
 		                sizeof(local)) == static_cast<ssize_t>(first.size()));
 		assert(::sendto(peerFd, second.data(), second.size(), 0,
 		                reinterpret_cast<sockaddr *>(&local),

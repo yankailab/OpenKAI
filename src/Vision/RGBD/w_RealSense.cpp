@@ -29,7 +29,7 @@ namespace kai
         uint64_t steadyNs()
         {
             return std::chrono::duration_cast<std::chrono::nanoseconds>(
-                       std::chrono::steady_clock::now().time_since_epoch()).count();
+                std::chrono::steady_clock::now().time_since_epoch()).count();
         }
 
         uint64_t frameNs(const rs2::frame &frame)

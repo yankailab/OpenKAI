@@ -49,12 +49,12 @@ namespace kai
 		}
 
 	protected:
-		// d_MavlinkStream is duplexed so we only need one for both in and out
+		// The same stream decodes incoming messages and queues outgoing messages.
 		d_MavlinkStream *m_pMavStreamout = nullptr;
-		uint64_t m_tLastMavStreamIn = 0; // tStamp for getting encoded messages and send them to IO
-		w_Thread *m_pTr = nullptr; // Receive/decode worker; m_pT sends queued messages.
+		uint64_t m_tLastMavStreamIn = 0; // Exclusive cursor into the encoded queue.
+		w_Thread *m_pTr = nullptr; // Decodes input. The main worker sends output.
 
-		d_BytePacketStream *m_pBpStreamin = nullptr; // StreamIn: byte packets received from IO
+		d_BytePacketStream *m_pBpStreamin = nullptr; // Packets received from IO.
 		uint64_t m_tLastBpStreamIn = 0;
 		vector<BYTE_PACKET> m_vPacketIn;
 		size_t m_iPacketIn = 0;
@@ -63,7 +63,7 @@ namespace kai
 		mavlink_status_t m_status{};
 		std::atomic<uint16_t> m_nDroppedPackets{0};
 
-		d_BytePacketStream *m_pBpStreamout = nullptr; // StreamOut: byte packets to be written to IO
+		d_BytePacketStream *m_pBpStreamout = nullptr; // Encoded packets for IO.
 
 		// device filter
 		uint8_t m_devSysID = 0;

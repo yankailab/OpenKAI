@@ -30,29 +30,29 @@ namespace kai
 		virtual void setHold(void);
 
 		virtual void setHdg(float yawAngle = 0,
-							float yawRate = 0,
-							bool bYaw = false,
-							bool bYawRate = true,
+		                    float yawRate = 0,
+		                    bool bYaw = false,
+		                    bool bYawRate = true,
 		                    uint8_t frame = MAV_FRAME_BODY_OFFSET_NED);
 
 		virtual void setVlocal(const Vector4f &vSpd,
-							   bool bYaw = false,
-							   bool bYawRate = true,
+		                       bool bYaw = false,
+		                       bool bYawRate = true,
 		                       uint8_t frame = MAV_FRAME_BODY_OFFSET_NED);
 
 		virtual void setPlocal(const Vector4f &vP,
-							   bool bYaw = false,
-							   bool bYawRate = true,
+		                       bool bYaw = false,
+		                       bool bYawRate = true,
 		                       uint8_t frame = MAV_FRAME_BODY_OFFSET_NED);
 
 		virtual void setPglobal(const Vector4d &vP,
-								bool bYaw = true,
-								bool bYawRate = false,
+		                        bool bYaw = true,
+		                        bool bYawRate = false,
 		                        uint8_t frame = MAV_FRAME_GLOBAL_RELATIVE_ALT_INT);
 
 		virtual void doReposition(const Vector4d &vP, // Lat, Lon, Alt, Yaw
-								  float speed = -1,
-								  float radius = 0,
+		                          float speed = -1,
+		                          float radius = 0,
 		                          uint8_t frame = MAV_FRAME_GLOBAL);
 
 		// 1: default: relative

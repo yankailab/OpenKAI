@@ -176,11 +176,11 @@ namespace
 	bool bIntegerType(PLY_TYPE type)
 	{
 		return type == ply_type_int8 ||
-			   type == ply_type_uint8 ||
-			   type == ply_type_int16 ||
+		       type == ply_type_uint8 ||
+		       type == ply_type_int16 ||
 		       type == ply_type_uint16 ||
-			   type == ply_type_int32 ||
-			   type == ply_type_uint32;
+		       type == ply_type_int32 ||
+		       type == ply_type_uint32;
 	}
 
 	bool bSignedType(PLY_TYPE type)
@@ -196,7 +196,7 @@ namespace
 
 		char *pEnd = nullptr;
 		errno = 0;
-		double value = strtod(text.c_str(), &pEnd);
+		const double value = strtod(text.c_str(), &pEnd);
 		IF_F(pEnd == text.c_str());
 		IF_F(*pEnd != 0);
 		IF_F(errno == ERANGE);
@@ -280,7 +280,7 @@ namespace
 	{
 		NULL_F(pV);
 
-		int nB = typeSize(type);
+		const int nB = typeSize(type);
 		if (nB <= 0)
 		{
 			if (pErr)
@@ -377,7 +377,7 @@ namespace
 
 	bool skipBinaryScalars(std::istream &is, PLY_TYPE type, uint64_t nItem, std::string *pErr)
 	{
-		int nB = typeSize(type);
+		const int nB = typeSize(type);
 		if (nB <= 0)
 		{
 			if (pErr)
@@ -387,7 +387,7 @@ namespace
 			return false;
 		}
 
-		uint64_t nSkip = nItem * static_cast<uint64_t>(nB);
+		const uint64_t nSkip = nItem * static_cast<uint64_t>(nB);
 		if (nItem > 0 && nSkip / nItem != static_cast<uint64_t>(nB))
 		{
 			if (pErr)
@@ -430,7 +430,7 @@ namespace
 			return false;
 		}
 
-		uint64_t nItem = static_cast<uint64_t>(value.m_value);
+		const uint64_t nItem = static_cast<uint64_t>(value.m_value);
 		if (format == ply_format_ascii)
 		{
 			return skipAsciiListItems(is, nItem, pErr);
@@ -583,10 +583,10 @@ namespace
 	}
 
 	bool readVertexElement(std::istream &is,
-						   const PLY_ELEMENT &element,
-						   PLY_FORMAT format,
+	                       const PLY_ELEMENT &element,
+	                       PLY_FORMAT format,
 	                       std::vector<kai::GEOMETRY_POINT> *pVP,
-						   std::string *pErr)
+	                       std::string *pErr)
 	{
 		NULL_F(pVP);
 		IF_F(!validateVertexElement(element, pErr));
@@ -637,8 +637,8 @@ namespace
 	}
 
 	bool readPlyHeader(std::istream &is,
-					   PLY_FORMAT *pFormat,
-					   std::vector<PLY_ELEMENT> *pVElem,
+	                   PLY_FORMAT *pFormat,
+	                   std::vector<PLY_ELEMENT> *pVElem,
 	                   std::string *pErr)
 	{
 		NULL_F(pFormat);
@@ -763,7 +763,7 @@ namespace
 					property.m_typeCount = parseType(typeCount);
 					property.m_typeItem = parseType(typeItem);
 					if (property.m_name.empty() ||
-						property.m_typeCount == ply_type_invalid ||
+					    property.m_typeCount == ply_type_invalid ||
 					    property.m_typeItem == ply_type_invalid)
 					{
 						if (pErr)
@@ -816,7 +816,7 @@ namespace
 	}
 
 	bool readPlyFile(const std::string &fName,
-					 std::vector<kai::GEOMETRY_POINT> *pVP,
+	                 std::vector<kai::GEOMETRY_POINT> *pVP,
 	                 std::string *pErr)
 	{
 		NULL_F(pVP);

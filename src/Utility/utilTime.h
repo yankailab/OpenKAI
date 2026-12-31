@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <ctime>
+#include <cstdio>
 #include <string>
 
 namespace kai

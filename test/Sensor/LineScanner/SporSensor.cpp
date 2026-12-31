@@ -291,16 +291,16 @@ namespace
 		assert(points.size() == 7);
 		// These expectations come from independently inspected capture bytes,
 		// not the adapter's output or another conversion of the decoded points.
-		const double xs[] = {-64.418, -50.648, -47.894, -14.744, 23.71, 23.812, 35.44};
-		const double zs[] = {242.9333333333, 243.05, 243.075, 242.8083333333,
-		                     241.825, 241.8166666667, 241.3166666667};
-		const unsigned brightness[] = {18, 19, 19, 19, 20, 22, 20};
+		constexpr double kXValues[] = {-64.418, -50.648, -47.894, -14.744, 23.71, 23.812, 35.44};
+		constexpr double kZValues[] = {242.9333333333, 243.05, 243.075, 242.8083333333,
+		                               241.825, 241.8166666667, 241.3166666667};
+		constexpr unsigned kBrightness[] = {18, 19, 19, 19, 20, 22, 20};
 		for (size_t i = 0; i < points.size(); ++i)
 		{
-			near(points[i].m_vP.x(), xs[i] * 0.001);
+			near(points[i].m_vP.x(), kXValues[i] * 0.001);
 			near(points[i].m_vP.y(), 0);
-			near(points[i].m_vP.z(), zs[i] * 0.001);
-			near(points[i].m_vC.x(), brightness[i] / 255.0);
+			near(points[i].m_vP.z(), kZValues[i] * 0.001);
+			near(points[i].m_vC.x(), kBrightness[i] / 255.0);
 			assert(points[i].m_tStamp != frames[0].timestamp);
 		}
 		const auto invalid = decode("profile-invalid-v2.6.0.2.bin");
@@ -338,7 +338,7 @@ namespace
 
 		const auto previous = reply["config"];
 		reply = command(transport, sensor, {{"cmd", "setConfig"}, {"requestId", 2},
-		                 {"config", {{"pointStride", 4}, {"laserPower", -1}}}});
+		                                    {"config", {{"pointStride", 4}, {"laserPower", -1}}}});
 		assert(reply["bSuccess"] == false && reply["errors"].contains("laserPower"));
 		assert(reply["config"] == previous);
 		reply = command(transport, sensor, {{"cmd", "setConfig"}, {"config", json::array()}});

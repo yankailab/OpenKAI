@@ -62,8 +62,8 @@ namespace
         JsonCfg cfg;
         cfg.setJson({
             {"map", {{"class", "d_PCLMap"}}},
-                     {"vehicle", {{"class", "d_MavlinkStream"}}},
-                     {"server", {{"class", name}, {"host", "127.0.0.1"}, {"port", port},
+            {"vehicle", {{"class", "d_MavlinkStream"}}},
+            {"server", {{"class", name}, {"host", "127.0.0.1"}, {"port", port},
                        {"webRoot", root.string()}, {"modelsRoot", ""}, {"thread", {{"fps", 20}}},
                        {"d_PCLMapIn", "map"}, {"d_MavlinkStreamIn", "vehicle"}}}});
         json &config = *cfg.getJson();

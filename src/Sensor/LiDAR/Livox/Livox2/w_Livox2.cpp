@@ -241,15 +241,15 @@ namespace kai
                 reply["status"] = {{"state", connectionState(m_lvxState)},
                     {"serialNumber", m_detectedSN}, {"deviceType", m_lvxDevType},
                     {"commandPort", m_lvxCmdPort}, {"hostIP", ipString(m_hostIP)},
-                                   {"socketsOpen", m_started},
-                                   {"pointPackets", m_pointPackets},
-                                   {"points", m_points},
-                                   {"imuSamples", m_imuSamples},
-                                   {"invalidPackets", m_invalidPackets},
-                                   {"outOfOrderPackets", m_outOfOrderPackets},
-                                   {"commandErrors", m_commandErrors},
-                                   {"commandRetries", m_commandRetries},
-                                   {"pendingCommands", m_pending.size()},
+                    {"socketsOpen", m_started},
+                    {"pointPackets", m_pointPackets},
+                    {"points", m_points},
+                    {"imuSamples", m_imuSamples},
+                    {"invalidPackets", m_invalidPackets},
+                    {"outOfOrderPackets", m_outOfOrderPackets},
+                    {"commandErrors", m_commandErrors},
+                    {"commandRetries", m_commandRetries},
+                    {"pendingCommands", m_pending.size()},
                     {"configApplied",
                         m_lvxState != lvxState_deviceQuery && !setting && !m_configFailed},
                     {"lastError", m_lastError}, {"observed", m_observed}};
@@ -788,14 +788,14 @@ namespace kai
                                  kKeyLidarImuHostIpCfg};
         const uint16_t ports[] = {m_lvxCfg.m_hostPortState, m_lvxCfg.m_hostPortPCL,
                                   m_lvxCfg.m_hostPortIMU};
-        const uint16_t sourcePorts[] = {56200, 56300, 56400};
+        constexpr uint16_t kSourcePorts[] = {56200, 56300, 56400};
         for (int i = 0; i < 3; ++i)
         {
             cmd.addData(keys[i]);
             cmd.addData(static_cast<uint16_t>(8));
             cmd.addData(&m_hostIP, 4);
             cmd.addData(ports[i]);
-            cmd.addData(sourcePorts[i]);
+            cmd.addData(kSourcePorts[i]);
         }
         sendCommand(cmd);
     }
@@ -816,7 +816,7 @@ namespace kai
         // (notably frame rate, boot mode and point-send enable).
         const uint16_t keys[] = {kKeyPclDataType, kKeyPatternMode,
                                  kKeyStateInfoHostIpCfg,
-            kKeyLidarPointDataHostIpCfg,
+                                 kKeyLidarPointDataHostIpCfg,
                                  kKeyLidarImuHostIpCfg, kKeyDetectMode,
                                  kKeyWorkMode, kKeyImuDataEn,
                                  kKeyCurWorkState, kKeyLidarDiagStatus};
@@ -1124,7 +1124,7 @@ namespace kai
         json schema = json::object();
         schema["lvxPCLDataType"] = {{"type", "integer"}, {"label", "Point format"},
             {"choices", choices({{1, "Cartesian 32-bit (mm)"}, {2, "Cartesian 16-bit (cm)"},
-                            {3, "Spherical"}})}};
+                                 {3, "Spherical"}})}};
         schema["lvxPatternMode"] = {{"type", "integer"},
                                     {"label", "Scan pattern"},
                                     {"choices", choices({{0, "Non-repetitive (Mid-360)"}})}};

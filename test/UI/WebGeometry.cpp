@@ -103,11 +103,11 @@ namespace
 		colors[(kCount - 1) * 3] = 11;
 		colors[(kCount - 1) * 3 + 1] = 22;
 		colors[(kCount - 1) * 3 + 2] = 33;
-		const float bounds[6] = {0, -202, 0, 101, 0, 303};
+		constexpr float kBounds[6] = {0, -202, 0, 101, 0, 303};
 		std::vector<uint8_t> frame;
 		frame.reserve(wire::kHeaderBytes + wire::kObjectBytes + wire::vertexBytes(kCount));
 		wire::begin(frame, wire::Type::Points, 7, 123);
-		wire::points(frame, 1, 2, bounds, positions, colors);
+		wire::points(frame, 1, 2, kBounds, positions, colors);
 		wire::finish(frame, 1);
 		assert(frame.size() > 64 * 1024 * 1024 && frame.size() <= wire::kMaxFrameBytes);
 		assert(readU32(frame, 16) == 1 && readU32(frame, 20) == frame.size());
@@ -175,7 +175,7 @@ namespace
 		wire::begin(frame, wire::Type::Points, 0, 0);
 		const auto before = frame;
 		const size_t capacity = frame.capacity();
-		const float bounds[6] = {};
+		constexpr float kBounds[6] = {};
 		const size_t largestPayload =
 		    wire::kMaxFrameBytes - wire::kHeaderBytes - wire::kObjectBytes;
 		for (size_t payload : {largestPayload + 1, wire::kMaxFrameBytes + 1})
@@ -183,7 +183,7 @@ namespace
 			bool rejected = false;
 			try
 			{
-				wire::objectHeader(frame, wire::Type::Points, 0, 1, 2, 1, bounds, payload);
+				wire::objectHeader(frame, wire::Type::Points, 0, 1, 2, 1, kBounds, payload);
 			}
 			catch (const std::length_error &)
 			{
@@ -205,12 +205,12 @@ namespace
 		cell.m_vC[2] = 33;
 		cell.m_vC[3] = 44;
 		grid.m_vCell.push_back(cell);
-		const uint8_t expectedID[] = {0xe8, 0x59, 0xd1, 0x48, 0xc0, 0x7b, 0xf3, 0x6a,
-		                              0x62, 0xf3, 0x6a, 0xe2, 0x59, 0xd1, 0x48, 0x00};
-		const float bounds[6] = {-3, -10, -13, 5, 6, 19};
+		constexpr uint8_t kExpectedID[] = {0xe8, 0x59, 0xd1, 0x48, 0xc0, 0x7b, 0xf3, 0x6a,
+		                                   0x62, 0xf3, 0x6a, 0xe2, 0x59, 0xd1, 0x48, 0x00};
+		constexpr float kBounds[6] = {-3, -10, -13, 5, 6, 19};
 		std::vector<uint8_t> frame;
 		wire::begin(frame, wire::Type::Cells, 8, grid.m_header.m_tStamp);
-		wire::cells(frame, 3, .5f, bounds, grid);
+		wire::cells(frame, 3, .5f, kBounds, grid);
 		wire::finish(frame, 1);
 		assert(readU32(frame, 0) == 0x38443357 && readU32(frame, 4) == 8);
 		assert(frame.size() ==
@@ -218,7 +218,7 @@ namespace
 		const size_t header = wire::kHeaderBytes + wire::kObjectBytes;
 		assert(readU32(frame, header + 24) == 40 && readU32(frame, header + 32) == 123456789);
 		const size_t payload = header + wire::kGridHeaderBytes;
-		assert(std::memcmp(frame.data() + payload, expectedID, sizeof(expectedID)) == 0);
+		assert(std::memcmp(frame.data() + payload, kExpectedID, sizeof(kExpectedID)) == 0);
 		assert(std::memcmp(frame.data() + payload + 16, cell.m_vC, 4) == 0);
 		SELECTABLE_OCTGRID_CELL decoded;
 		std::memcpy(&decoded, frame.data() + payload, sizeof(decoded));

@@ -328,8 +328,8 @@ namespace
     void testEmergencyDuringManual()
     {
         for (const json &command : {
-        json{{"cmd", "ctrlBtn"}, {"btn", "F"}},
-              json{{"cmd", "setSteerSpeed"}, {"steer", -0.2}, {"speed", 0.5}}})
+            json{{"cmd", "ctrlBtn"}, {"btn", "F"}},
+            json{{"cmd", "setSteerSpeed"}, {"steer", -0.2}, {"speed", 0.5}}})
         {
             Fixture fixture;
             fixture.m_rover.command(command);
@@ -383,10 +383,10 @@ namespace
             assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
             assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
             for (const json &command : {
-            json{{"cmd", "ctrlBtn"}, {"btn", "F"}},
-                  json{{"cmd", "setSteerSpeed"}, {"steer", -0.2}, {"speed", 0.5}},
-                  json{{"cmd", "startAuto"}},
-            json{{"cmd", "setServo"}, {"bServoON", true}}})
+                json{{"cmd", "ctrlBtn"}, {"btn", "F"}},
+                json{{"cmd", "setSteerSpeed"}, {"steer", -0.2}, {"speed", 0.5}},
+                json{{"cmd", "startAuto"}},
+                json{{"cmd", "setServo"}, {"bServoON", true}}})
             {
                 fixture.m_rover.command(command);
                 assert(fixture.m_rover.updateCtrl());

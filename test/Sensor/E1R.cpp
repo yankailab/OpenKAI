@@ -131,10 +131,10 @@ namespace
         {
             sockaddr_in destination = m_address;
             destination.sin_port = htons(port);
-            const uint8_t invalidPacket = 0;
-            assert(::sendto(m_fd, &invalidPacket, sizeof(invalidPacket), 0,
+            constexpr uint8_t kInvalidPacket = 0;
+            assert(::sendto(m_fd, &kInvalidPacket, sizeof(kInvalidPacket), 0,
                             reinterpret_cast<sockaddr *>(&destination),
-                            sizeof(destination)) == sizeof(invalidPacket));
+                            sizeof(destination)) == sizeof(kInvalidPacket));
         }
 
     private:
@@ -416,7 +416,7 @@ namespace
         const uint64_t update = cloud.get(points, 0);
         const json poseFields = {
             {"vPos", {1, 2, 3}}, {"vOrt", {0, 0, 0, 1}},
-                                 {"vT", {1, 2, 3}}, {"vR", {0, 0, 0, 1}}};
+            {"vT", {1, 2, 3}}, {"vR", {0, 0, 0, 1}}};
         for (const auto &field : poseFields.items())
         {
             assert(!before.contains(field.key()) && !Access::schema(driver).contains(field.key()));

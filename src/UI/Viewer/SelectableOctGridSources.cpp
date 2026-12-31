@@ -50,8 +50,8 @@ namespace kai
 			const bool grid = string(key) == "vSelectableOctGrid";
 			const std::set<string> allowed =
 			    grid
-				? std::set<string>{"w_SelectableOctGridPCL", "nC", "bVisible", "matCol",
-			                            "matLineWidth"}
+			    ? std::set<string>{"w_SelectableOctGridPCL", "nC", "bVisible", "matCol",
+				                   "matLineWidth"}
 			         : std::set<string>{"d_PCLFrameIn", "d_LineFrameIn", "name", "nP",
 			                            "nL", "bVisible", "matCol", "matPointSize",
 			                            "matLineWidth"};

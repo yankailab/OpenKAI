@@ -332,7 +332,7 @@ namespace kai
 		uint64_t tExpire = 0;
 		if (m_dTexpireCell > 0)
 		{
-			uint64_t tNow = getTns();
+			const uint64_t tNow = getTns();
 			tExpire = (tNow > m_dTexpireCell) ? tNow - m_dTexpireCell : 0;
 		}
 
@@ -398,13 +398,13 @@ namespace kai
 
 	string w_OctreeGridPCL::writeSelectionID(const UUID128 &id)
 	{
-		static const char hex[] = "0123456789abcdef";
+		static constexpr char kHexDigits[] = "0123456789abcdef";
 		string result(32, '0');
 		for (size_t i = 0; i < 16; ++i)
 		{
 			const uint8_t byte = static_cast<uint8_t>(id.m_uint64[i / 8] >> (8 * (i % 8)));
-			result[i * 2] = hex[byte >> 4];
-			result[i * 2 + 1] = hex[byte & 15];
+			result[i * 2] = kHexDigits[byte >> 4];
+			result[i * 2 + 1] = kHexDigits[byte & 15];
 		}
 		return result;
 	}

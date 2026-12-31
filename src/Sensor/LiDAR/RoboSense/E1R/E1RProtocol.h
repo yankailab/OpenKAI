@@ -97,12 +97,12 @@ namespace kai
         inline bool decodeMsop(const uint8_t *pPacket, std::size_t size, Msop &result,
                                std::string *error = nullptr)
         {
-            static const uint8_t magic[] = {0x55, 0xaa, 0x5a, 0xa5};
+            static constexpr uint8_t kMagic[] = {0x55, 0xaa, 0x5a, 0xa5};
             if (!pPacket || size != kMsopSize)
             {
                 return fail(error, "E1R MSOP must contain 1200 bytes");
             }
-            if (std::memcmp(pPacket, magic, sizeof(magic)))
+            if (std::memcmp(pPacket, kMagic, sizeof(kMagic)))
             {
                 return fail(error, "Invalid E1R MSOP header");
             }
@@ -160,7 +160,7 @@ namespace kai
 
         inline std::string hexString(const uint8_t *pBytes, std::size_t size, bool separators)
         {
-            static const char digits[] = "0123456789ABCDEF";
+            static constexpr char kDigits[] = "0123456789ABCDEF";
             std::string result;
             result.reserve(size * (separators ? 3 : 2));
             for (std::size_t i = 0; i < size; ++i)
@@ -169,8 +169,8 @@ namespace kai
                 {
                     result += ':';
                 }
-                result += digits[pBytes[i] >> 4];
-                result += digits[pBytes[i] & 15];
+                result += kDigits[pBytes[i] >> 4];
+                result += kDigits[pBytes[i] & 15];
             }
             return result;
         }
@@ -203,12 +203,12 @@ namespace kai
             // The guide names the recognition header without listing its bytes.
             // Verified against the vendor's RSE1 decoder (reference only):
             // github.com/RoboSense-LiDAR/rs_driver/.../decoder/decoder_RSE1.hpp
-            static const uint8_t magic[] = {0xa5, 0xff, 0x00, 0x5a, 0x11, 0x11, 0x55, 0x55};
+            static constexpr uint8_t kMagic[] = {0xa5, 0xff, 0x00, 0x5a, 0x11, 0x11, 0x55, 0x55};
             if (!pPacket || size != kDifopSize)
             {
                 return fail(error, "E1R DIFOP must contain 256 bytes");
             }
-            if (std::memcmp(pPacket, magic, sizeof(magic)))
+            if (std::memcmp(pPacket, kMagic, sizeof(kMagic)))
             {
                 return fail(error, "Invalid E1R DIFOP header");
             }

@@ -173,14 +173,14 @@ namespace kai::livox1
 
     inline size_t pointSize(uint8_t type)
     {
-        const size_t sizes[] = {13, 9, 14, 10, 28, 16, 24, 42, 22};
-        return type < 9 ? sizes[type] : 0;
+        constexpr size_t kSizes[] = {13, 9, 14, 10, 28, 16, 24, 42, 22};
+        return type < 9 ? kSizes[type] : 0;
     }
 
     inline size_t pointCount(uint8_t type)
     {
-        const size_t counts[] = {100, 100, 96, 96, 48, 48, 1, 30, 30};
-        return type < 9 ? counts[type] : 0;
+        constexpr size_t kCounts[] = {100, 100, 96, 96, 48, 48, 1, 30, 30};
+        return type < 9 ? kCounts[type] : 0;
     }
 
     inline size_t returns(uint8_t type)

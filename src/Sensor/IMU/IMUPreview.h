@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <mutex>
 #include <optional>
+#include <utility>
 #include <cmath>
 
 namespace kai
@@ -94,7 +95,7 @@ namespace kai
             const float dt = static_cast<float>(captureNs - previous) * 1.0e-9f;
             const auto &acc = m_snapshot.m_acc;
             m_fusion->MahonyUpdate(gyro.x(), gyro.y(), gyro.z(),
-                                  acc.x(), acc.y(), acc.z(), dt);
+                                   acc.x(), acc.y(), acc.z(), dt);
             const float *pQuat = m_fusion->getQuat(); // SF order: w, x, y, z.
             Eigen::Quaterniond orientation(pQuat[0], pQuat[1], pQuat[2], pQuat[3]);
             if (!orientation.coeffs().allFinite() || orientation.norm() < 1.0e-12)

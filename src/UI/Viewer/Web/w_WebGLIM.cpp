@@ -326,7 +326,7 @@ namespace kai
 						{
 							const uint32_t count =
 							    static_cast<uint32_t>(std::min(
-							    total - sent.m_points, static_cast<size_t>(kMaxChunkPoints)));
+							        total - sent.m_points, static_cast<size_t>(kMaxChunkPoints)));
 							m_sending.resize(kHeaderBytes + static_cast<size_t>(count) * 12);
 							u32(0, kMagic);
 							u32(4, kVersion);
@@ -476,7 +476,7 @@ namespace kai
 			}
 		}
 		IF_Le_F(!std::filesystem::is_regular_file(
-		            std::filesystem::path(m_root) / "vendor/three.module.min.js"),
+		    std::filesystem::path(m_root) / "vendor/three.module.min.js"),
 		    "GLIM viewer assets not found: " + m_root);
 		return true;
 	}
@@ -590,9 +590,9 @@ namespace kai
 				std::string error;
 				listening =
 				    m_http->start(m_host, static_cast<uint16_t>(m_port), m_root,
-				                          m_stream->upgradeHandler(),
+				                  m_stream->upgradeHandler(),
 				                  &error,
-					32, webviewer::commonAssets(m_root));
+				                  32, webviewer::commonAssets(m_root));
 				if (!listening)
 				{
 					LOG_E("HTTP initialization failed; retrying: " + error);

@@ -192,8 +192,8 @@ namespace
 		    {"mavlink", {{"class", "d_MavlinkStream"}}},
 		    {"corrections", {{"class", "d_BytePacketStream"}}},
 		    {"rtcm", {{"class", "w_APMavRTCM"},
-		      {"d_BytePacketStreamIn", "corrections"},
-		      {"d_MavlinkStreamOut", "mavlink"}}},
+		              {"d_BytePacketStreamIn", "corrections"},
+		              {"d_MavlinkStreamOut", "mavlink"}}},
 		});
 		InstanceMgr instances;
 		json &config = *cfg.getJson();

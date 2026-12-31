@@ -387,7 +387,7 @@ namespace kai
 		OPENKAI_RETURN_IF(!checkLocked(), -1);
 		OPENKAI_RETURN_IF_NULL(pB, -1);
 
-		int result = modbus_send_raw_request(m_pMb, pB, nB);
+		const int result = modbus_send_raw_request(m_pMb, pB, nB);
 		if (result == -1)
 		{
 			m_iErr++;

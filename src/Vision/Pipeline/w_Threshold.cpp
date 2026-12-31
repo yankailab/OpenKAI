@@ -118,27 +118,27 @@ namespace kai
 			if (pI->m_type == img_thr_adaptive)
 			{
 				cv::adaptiveThreshold(*pM1, *pM2,
-									  pI->m_vMax,
-									  pI->m_method,
-									  pI->m_thrType,
+				                      pI->m_vMax,
+				                      pI->m_method,
+				                      pI->m_thrType,
 				                      pI->m_blockSize,
-									  pI->m_c);
+				                      pI->m_c);
 			}
 			else if (pI->m_type == img_thr)
 			{
 				if (pI->m_bAutoThr)
 				{
 					cv::threshold(*pM1, *pM2,
-								  0,
-								  255,
-								  pI->m_thrType | THRESH_OTSU);
+					              0,
+					              255,
+					              pI->m_thrType | THRESH_OTSU);
 				}
 				else
 				{
 					cv::threshold(*pM1, *pM2,
-								  pI->m_thr,
-								  pI->m_vMax,
-								  pI->m_thrType);
+					              pI->m_thr,
+					              pI->m_vMax,
+					              pI->m_thrType);
 				}
 			}
 

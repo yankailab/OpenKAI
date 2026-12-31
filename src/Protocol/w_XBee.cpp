@@ -127,7 +127,7 @@ namespace kai
     {
         NULL_(pF);
 
-        uint8_t fType = pF->m_pB[3];
+        const uint8_t fType = pF->m_pB[3];
 
         if (fType == 0x90)
         {

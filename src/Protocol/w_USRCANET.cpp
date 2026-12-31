@@ -48,7 +48,7 @@ namespace kai
 		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
 		    dynamic_cast<d_BytePacketStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pBpStreamin,
 		        "d_BytePacketStreamIn not found: " + instanceName);
 
@@ -56,7 +56,7 @@ namespace kai
 		jKv(config, "d_BytePacketStreamOut", instanceName);
 		m_pBpStreamout =
 		    dynamic_cast<d_BytePacketStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pBpStreamout,
 		        "d_BytePacketStreamOut not found: " + instanceName);
 
@@ -64,7 +64,7 @@ namespace kai
 		jKv(config, "d_CANFrameStreamIn", instanceName);
 		m_pCANFramein =
 		    dynamic_cast<d_CANFrameStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pCANFramein,
 		        "d_CANFrameStreamIn not found: " + instanceName);
 
@@ -72,7 +72,7 @@ namespace kai
 		jKv(config, "d_CANFrameStreamOut", instanceName);
 		m_pCANFrameout =
 		    dynamic_cast<d_CANFrameStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pCANFrameout,
 		        "d_CANFrameStreamOut not found: " + instanceName);
 		IF_Le_F((m_pCANFramein != nullptr) != (m_pBpStreamout != nullptr),

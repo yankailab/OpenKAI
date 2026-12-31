@@ -68,18 +68,18 @@ namespace
     std::vector<uint8_t> difop()
     {
         std::vector<uint8_t> bytes(256, 0xee); // Reserved fields need not be zero.
-        const uint8_t magic[] = {0xa5, 0xff, 0x00, 0x5a, 0x11, 0x11, 0x55, 0x55};
-        std::memcpy(bytes.data(), magic, sizeof(magic));
+        constexpr uint8_t kMagic[] = {0xa5, 0xff, 0x00, 0x5a, 0x11, 0x11, 0x55, 0x55};
+        std::memcpy(bytes.data(), kMagic, sizeof(kMagic));
         bytes[16] = 1;
         bytes[17] = 10;
         bytes[18] = 3;
-        const uint8_t serial[] = {0x00, 0x01, 0xab, 0xcd, 0xef, 0xff};
-        std::memcpy(bytes.data() + 20, serial, sizeof(serial));
-        const uint8_t network[] = {
+        constexpr uint8_t kSerial[] = {0x00, 0x01, 0xab, 0xcd, 0xef, 0xff};
+        std::memcpy(bytes.data() + 20, kSerial, sizeof(kSerial));
+        constexpr uint8_t kNetwork[] = {
             192, 168, 1, 200, 255, 255, 0, 0, 0x02, 0x10,0x20, 0x30, 0x40, 0xff,
             192, 168, 1, 102, 0x1a, 0x2b, 0x23, 0x45,
             239, 1, 2, 3, 0x1e, 0x6c, 0x34, 0x56};
-        std::memcpy(bytes.data() + 44, network, sizeof(network));
+        std::memcpy(bytes.data() + 44, kNetwork, sizeof(kNetwork));
         bytes[99] = 10;
         bytes[100] = 4;
         bytes[101] = 2;

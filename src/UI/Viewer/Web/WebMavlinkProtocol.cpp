@@ -161,8 +161,8 @@ namespace kai::webmavlink
 			        ? json::array({finite(quaternion.rollspeed), finite(quaternion.pitchspeed),
 			                       finite(quaternion.yawspeed)})
 			        :
-				json::array({finite(euler.rollspeed), finite(euler.pitchspeed),
-			                       finite(euler.yawspeed)});
+			    json::array({finite(euler.rollspeed), finite(euler.pitchspeed),
+				             finite(euler.yawspeed)});
 			result["attitude"] = std::move(message);
 		}
 

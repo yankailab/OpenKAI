@@ -207,14 +207,14 @@ namespace kai
 
 		// Distortion coefficients: [k1, k2, p1, p2, k3]
 		m_mDistCoeffs = (Mat_<float>(1, 5) << m_aCdist[0],
-						 m_aCdist[1],
-						 m_aCdist[2],
-						 m_aCdist[3],
-						 m_aCdist[4]);
+		                 m_aCdist[1],
+		                 m_aCdist[2],
+		                 m_aCdist[3],
+		                 m_aCdist[4]);
 
 		// Rotation matrix (row-major)
 		m_mRot = (Mat_<float>(3, 3) << m_aCr[0], m_aCr[1], m_aCr[2],
-				  m_aCr[3], m_aCr[4], m_aCr[5],
+		          m_aCr[3], m_aCr[4], m_aCr[5],
 		          m_aCr[6], m_aCr[7], m_aCr[8]);
 
 		// Convert rotation matrix to Rodrigues vector

@@ -430,8 +430,9 @@ namespace kai
             {
                 // Broadcast discovery can be shared by multiple Livox instances;
                 // each instance filters by its configured LiDAR address and serial.
-                const int reuse = 1;
-                if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) < 0)
+                constexpr int kReuseAddress = 1;
+                if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &kReuseAddress,
+                               sizeof(kReuseAddress)) < 0)
                 {
                     error = "Livox discovery socket: " + string(strerror(errno));
                     return fail();

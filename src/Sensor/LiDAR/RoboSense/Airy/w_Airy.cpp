@@ -47,7 +47,7 @@ namespace kai
 
         // Device settings are observed through DIFOP. The Airy sensor's web
         // interface is the documented configuration interface, not DIFOP input.
-        const std::pair<const char *, const char *> kDeviceFields[] = {
+        constexpr std::pair<const char *, const char *> kDeviceFields[] = {
             {"deviceSensorIP", "sensorIp"},
             {"deviceDestinationIP", "destinationIp"},
             {"deviceMAC", "mac"},

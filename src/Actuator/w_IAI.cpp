@@ -162,7 +162,7 @@ namespace kai
 		while (m_pT->bRun())
 		{
 			m_pT->autoFPS();
-			uint64_t startNs = m_pT->getTfromNs();
+			const uint64_t startNs = m_pT->getTfromNs();
 
 			// if (m_ieReadStatus.update(t))
 			// {

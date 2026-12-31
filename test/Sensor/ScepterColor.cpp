@@ -130,7 +130,7 @@ namespace
 			           1,
 			           depthTime};
 			m_color = {1, SC_TRANSFORM_COLOR_IMG_TO_DEPTH_SENSOR_FRAME, format,
-			    m_colorPixels.data(),
+			           m_colorPixels.data(),
 			           static_cast<uint32_t>(m_colorPixels.size()),
 			           colorWidth,
 			           1,
@@ -293,9 +293,9 @@ namespace
 				Access::disableColor(scenarioFixture.m_driver, true);
 			}
 			sdk.capture(true, scenario != 0, 1000,
-				scenario == 2 ? 2501 : 1000,
+			            scenario == 2 ? 2501 : 1000,
 			            scenario == 3 ? 2501 : 1000,
-				SC_PIXEL_FORMAT_BGR_888, scenario == 4 ? 1 : 2);
+			            SC_PIXEL_FORMAT_BGR_888, scenario == 4 ? 1 : 2);
 			assert(Access::capture(scenarioFixture.m_driver));
 			if (scenario == 1)
 			{
@@ -397,7 +397,7 @@ namespace
 		    [&fixture, &transport]
 		    {
 			    fixture.m_driver.jsonCmd({{"module", "scepter"}, {"cmd", "getConfig"},
-			                                         {"requestId", "camera-admission-test"}},
+			                              {"requestId", "camera-admission-test"}},
 			        &transport);
 		    });
 
@@ -502,7 +502,7 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({{"camera", {{"class", "w_Scepter"}, {"thread", {{"fps", 10}}},
-		               {"threadPP", {{"fps", 10}}}, {"pclColorMaxAgeMs", 275}}}});
+		                         {"threadPP", {{"fps", 10}}}, {"pclColorMaxAgeMs", 275}}}});
 		json &settings = (*cfg.getJson())["camera"];
 		w_Scepter driver;
 		driver.setName("camera");
@@ -514,7 +514,7 @@ namespace
 		json errors;
 		for (const json &invalid :
 		     {json(-1), json(10001), json(0.5), json("1000"),
-		                            json(static_cast<uint64_t>(INT_MAX) + 1)})
+		      json(static_cast<uint64_t>(INT_MAX) + 1)})
 		{
 			assert(!Access::config(driver, {{"pclColorMaxAgeMs", invalid}}, false, errors));
 			assert(errors.contains("pclColorMaxAgeMs"));

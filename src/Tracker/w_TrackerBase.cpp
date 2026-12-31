@@ -55,7 +55,7 @@ namespace kai
 		jKv(config, "d_BBoxStreamOut", instanceName);
 		m_pBBout =
 		    dynamic_cast<d_BBoxStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(m_pBBout == nullptr, "d_BBoxStreamOut not found: " + instanceName);
 
 		return true;

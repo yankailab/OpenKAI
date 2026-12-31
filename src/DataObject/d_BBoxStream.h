@@ -124,10 +124,10 @@ namespace kai
 			{
 				const float r = m_vDim.x();
 				return Vector4f(m_vPos.x() - r, m_vPos.y() - r,
-								m_vPos.x() + r, m_vPos.y() + r);
+				                m_vPos.x() + r, m_vPos.y() + r);
 			}
 			return Vector4f(m_vPos.x(), m_vPos.y(),
-							m_vPos.x() + m_vDim.x(), m_vPos.y() + m_vDim.y());
+			                m_vPos.x() + m_vDim.x(), m_vPos.y() + m_vDim.y());
 		}
 
 		bool bClass(int16_t iClass) const

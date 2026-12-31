@@ -8,6 +8,8 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <cmath>
+#include <cstdio>
 #include <string>
 
 namespace kai
@@ -26,10 +28,10 @@ namespace kai
 
 	inline double dEarth(double lat1, double lon1, double lat2, double lon2)
 	{
-		double p = 0.017453292519943295; // Math.PI / 180
-		double a = 0.5 - cos((lat2 - lat1) * p) * 0.5 +
-		           cos(lat1 * p) * cos(lat2 * p) *
-					   (1 - cos((lon2 - lon1) * p)) * 0.5;
+		constexpr double kEarthRadiansPerDegree = 0.017453292519943295; // Math.PI / 180
+		const double a = 0.5 - cos((lat2 - lat1) * kEarthRadiansPerDegree) * 0.5 +
+		                 cos(lat1 * kEarthRadiansPerDegree) * cos(lat2 * kEarthRadiansPerDegree) *
+		                 (1 - cos((lon2 - lon1) * kEarthRadiansPerDegree)) * 0.5;
 
 		return 12742000.0 * asin(sqrt(a)); // 2 * R; R = 6371000 m
 	}
@@ -129,9 +131,9 @@ namespace kai
 		lat2 *= kRadPerDeg;
 		lon2 *= kRadPerDeg;
 
-		double dLon = lon2 - lon1;
-		double y = sin(dLon) * cos(lat2);
-		double x = cos(lat1) * sin(lat2) - sin(lat1) * cos(lat2) * cos(dLon);
+		const double dLon = lon2 - lon1;
+		const double y = sin(dLon) * cos(lat2);
+		const double x = cos(lat1) * sin(lat2) - sin(lat1) * cos(lat2) * cos(dLon);
 
 		double bearing = atan2(y, x);
 		bearing *= RAD_2_DEG;

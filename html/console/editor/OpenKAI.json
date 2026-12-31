@@ -3,7 +3,7 @@
   "title": "OpenKAI editor class catalog",
   "description": "Source-derived editor metadata; not a JSON Schema validator. See SCHEMA.md.",
   "generator": "tools/generate-schema.py",
-  "sourceDigest": "eda51e067c92705768a06f61d6f1ae1d7cc798d1c1572cdea256115562e5ce4c",
+  "sourceDigest": "ee8fa4c0ff7f60cbea7af78e6aca035b116ae4d83574ad589e1b627c58fdbb0a",
   "categories": [
     "Actuator",
     "Actuator/Articulated",
@@ -12191,7 +12191,7 @@
     {
       "name": "MavMsgBase",
       "category": "DataObject/Mavlink",
-      "source": "src/DataObject/Mavlink/MavMsgBase.h:43",
+      "source": "src/DataObject/Mavlink/MavMsgBase.h:44",
       "baseClasses": [],
       "parameters": [],
       "dependencies": [],
@@ -20900,7 +20900,7 @@
     {
       "name": "IMUPreview",
       "category": "Sensor/IMU",
-      "source": "src/Sensor/IMU/IMUPreview.h:16",
+      "source": "src/Sensor/IMU/IMUPreview.h:17",
       "baseClasses": [],
       "parameters": [],
       "dependencies": [],
@@ -20959,7 +20959,7 @@
             "bIMUPreview"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1357",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1358",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_bIMUPreview",
@@ -20972,7 +20972,7 @@
             "bIMUStab"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1358",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1359",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_bIMUStab",
@@ -21008,7 +21008,7 @@
             "bReflectivity"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1359",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1360",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_bReflectivity",
@@ -21033,7 +21033,7 @@
             "lvxCoordinate"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1349",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1350",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_coordinate",
@@ -21046,7 +21046,7 @@
             "lvxFan"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1355",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1356",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_fan",
@@ -21059,7 +21059,7 @@
             "lvxHighSensitivity"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1356",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1357",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_highSensitivity",
@@ -21072,7 +21072,7 @@
             "lvxHostIP"
           ],
           "type": "string",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1342",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1343",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_hostIP",
@@ -21084,7 +21084,7 @@
             "lvxHostPortCmd"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1345",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1346",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_hostPortCmd",
@@ -21097,7 +21097,7 @@
             "lvxHostPortIMU"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1347",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1348",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_hostPortIMU",
@@ -21110,7 +21110,7 @@
             "lvxHostPortPCL"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1346",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1347",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_hostPortPCL",
@@ -21123,7 +21123,7 @@
             "lvxIMUDataEn"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1353",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1354",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_imuDataEn",
@@ -21136,7 +21136,7 @@
             "lvxIP"
           ],
           "type": "string",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1341",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1342",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxIP",
@@ -21148,7 +21148,7 @@
             "lvxPortBroadcast"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1343",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1344",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_broadcastPort",
@@ -21161,7 +21161,7 @@
             "lvxPortCmd"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1344",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1345",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCmdPort",
@@ -21174,7 +21174,7 @@
             "lvxReturnMode"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1350",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1351",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_returnMode",
@@ -21187,7 +21187,7 @@
             "lvxSN"
           ],
           "type": "string",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1340",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1341",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxSN",
@@ -21199,7 +21199,7 @@
             "lvxSampling"
           ],
           "type": "boolean",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1354",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1355",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_sampling",
@@ -21212,7 +21212,7 @@
             "lvxScanPattern"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1351",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1352",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_scanPattern",
@@ -21225,7 +21225,7 @@
             "lvxWorkMode"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1352",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1353",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_lvxCfg.m_workMode",
@@ -21250,7 +21250,7 @@
             "receiveBufferBytes"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1348",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1349",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_receiveBufferBytes",
@@ -21263,7 +21263,7 @@
             "tOutSec"
           ],
           "type": "integer",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1360",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1361",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_timeoutNs",
@@ -21304,7 +21304,7 @@
             "vColorDefault"
           ],
           "type": "array",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1361",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1362",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_vColorDefault",
@@ -21316,7 +21316,7 @@
             "vRangeD"
           ],
           "type": "array",
-          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1362",
+          "source": "src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp:1363",
           "declaredIn": "w_Livox1",
           "extraction": "audited-adapter",
           "cppVariable": "m_vRangeD",

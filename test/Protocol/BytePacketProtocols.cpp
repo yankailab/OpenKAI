@@ -210,10 +210,10 @@ namespace kai
 		    {"bytesOut", {{"class", "d_BytePacketStream"}}},
 		    {"mavlink", {{"class", "d_MavlinkStream"}}},
 		    {"codec", {{"class", "w_Mavlink"},
-		      {"d_BytePacketStreamIn", "bytesIn"}, {"d_BytePacketStreamOut", "bytesOut"},
-		      {"d_MavlinkStreamOut", "mavlink"},
-		      {"thread", {{"fps", 500}}}, {"threadR", {{"fps", 500}}},
-		      {"devSystemID", 1}, {"devComponentID", 2}, {"iMavComm", MAVLINK_COMM_1}}},
+		               {"d_BytePacketStreamIn", "bytesIn"}, {"d_BytePacketStreamOut", "bytesOut"},
+		               {"d_MavlinkStreamOut", "mavlink"},
+		               {"thread", {{"fps", 500}}}, {"threadR", {{"fps", 500}}},
+		               {"devSystemID", 1}, {"devComponentID", 2}, {"iMavComm", MAVLINK_COMM_1}}},
 		});
 		InstanceMgr instances;
 		json &config = *cfg.getJson();

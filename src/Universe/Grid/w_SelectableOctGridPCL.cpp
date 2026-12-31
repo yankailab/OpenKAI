@@ -175,9 +175,9 @@ namespace kai
 		}
 
 		static void addCellsRecursive(OCTGRID_CELL<OCTGRID_CELL_PCL> *pCell,
-									  int nPmin,
+		                              int nPmin,
 		                              vector<SELECTABLE_OCTGRID_CELL> &out,
-									  size_t limit,
+		                              size_t limit,
 		                              const Vector4f *pColor)
 		{
 			if (!pCell || out.size() >= limit)
@@ -374,7 +374,7 @@ namespace kai
 		if (m_bColCellOcc)
 		{
 			config["vColCellOcc"] = {m_vColCellOcc.x(), m_vColCellOcc.y(), m_vColCellOcc.z(),
-			                    m_vColCellOcc.w()};
+			                         m_vColCellOcc.w()};
 		}
 		else
 		{
@@ -405,11 +405,11 @@ namespace kai
 		    readSelectionVector(jK(request, "vRootCellSize"), size) && size.x() > 0 &&
 		    size.y() > 0 &&
 		    size.z() > 0 &&
-			readConfigInteger(jK(request, "dTexpireCell"), expireCell) &&
+		    readConfigInteger(jK(request, "dTexpireCell"), expireCell) &&
 		    readConfigInteger(jK(request, "dTexpirePCL"), expirePCL) &&
 		    readConfigInteger(jK(request, "nMaxCells"), maxCells) &&
 		    readConfigInteger(jK(request, "nMaxLevel"), maxLevel) &&
-			maxLevel <= kOctGridMaxLevel &&
+		    maxLevel <= kOctGridMaxLevel &&
 		    readConfigInteger(jK(request, "nPminBuild"), minPoints) &&
 		    readConfigInteger(jK(request, "nWfilMed"), windowMedian) && windowMedian >= 1 &&
 		    readConfigInteger(jK(request, "nWfilAvr"), windowAverage) && windowAverage >= 1;
@@ -473,7 +473,7 @@ namespace kai
 		const json *ids = jK(request, "cellIDs");
 		if (!readSelectionVector(jK(request, "vPorigin"), origin) ||
 		    !readSelectionVector(jK(request, "vRootCellSize"), size) ||
-			origin != m_pOGPCL->m_vPorigin ||
+		    origin != m_pOGPCL->m_vPorigin ||
 		    size != m_pOGPCL->m_vRootCellSize || !level || !level->is_number_integer() ||
 		    *level != m_pOGPCL->m_nMaxLevel)
 		{

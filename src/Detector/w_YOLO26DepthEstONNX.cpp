@@ -181,7 +181,7 @@ namespace kai
         jKv(config, "d_RGBFrameDepthOut", instanceName);
         m_pDepthout =
             dynamic_cast<d_RGBFrame *>(
-            static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+                static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
         IF_Le_F(!instanceName.empty() && !m_pDepthout,
                 "d_RGBFrameDepthOut not found: " + instanceName);
         IF_Le_F(m_pDepthout == m_pRGBin, "d_RGBFrameDepthOut must differ from d_RGBFrameIn");
@@ -337,7 +337,7 @@ namespace kai
             const int height = m_vModelInputSize.y();
             const double gain =
                 std::min(static_cast<double>(width) / input.cols,
-                                         static_cast<double>(height) / input.rows);
+                         static_cast<double>(height) / input.rows);
             const int rw = std::max(1, std::min(width, roundImageSize(input.cols * gain)));
             const int rh = std::max(1, std::min(height, roundImageSize(input.rows * gain)));
             const int left = (width - rw) / 2;

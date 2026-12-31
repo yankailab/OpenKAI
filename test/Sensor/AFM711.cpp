@@ -213,8 +213,8 @@ namespace
         A::save(harness.m_driver, request("id", {{"sensorId", 1}}));
         auto sent = harness.sent();
         assert(sent.size() == 1 && sent[0].m_id == 0x200);
-        const uint8_t expected[] = {0x82, 0, 0, 0, 1, 0x80, 0, 0};
-        assert(!memcmp(sent[0].m_pData, expected, 8));
+        constexpr uint8_t kExpected[] = {0x82, 0, 0, 0, 1, 0x80, 0, 0};
+        assert(!memcmp(sent[0].m_pData, kExpected, 8));
         harness.state(1, 1, sent[0].m_tStamp - 1);
         assert(A::snapshot(harness.m_driver)["save"]["status"] == "pending");
         harness.state(1, 1, sent[0].m_tStamp + 1);
@@ -284,8 +284,8 @@ namespace
         A::tick(harness.m_driver, A::sent(harness.m_driver) + 6 * kNsPerSec);
         const auto sent = harness.sent();
         assert(sent.size() == 3);
-        const uint8_t expected[] = {0xff, 1, 0x4e, 0x24, 0x0e, 0x51, 0x43, 0xf0};
-        assert(!memcmp(sent[2].m_pData, expected, 8));
+        constexpr uint8_t kExpected[] = {0xff, 1, 0x4e, 0x24, 0x0e, 0x51, 0x43, 0xf0};
+        assert(!memcmp(sent[2].m_pData, kExpected, 8));
         A::receive(harness.m_driver, frame(0x404, {0x7f, 0x4e, 0x24, 0x0e, 0x51, 0x43, 0xf0, 0},
                                            sent[2].m_tStamp + 1));
         assert(A::snapshot(harness.m_driver)["save"]["status"] == "unconfirmed");
@@ -320,15 +320,15 @@ namespace
             assert(reply.m_last["ok"] == true && harness.sent().empty());
         }
         harness.m_driver.jsonCmd({{"cmd", "saveSensor"},
-                            {"protocol", 0},
-                            {"requestId", "old"},
-                            {"config", {{"sensorId", 1}}}},
+                                  {"protocol", 0},
+                                  {"requestId", "old"},
+                                  {"config", {{"sensorId", 1}}}},
                                  &reply);
         assert(reply.m_last["ok"] == false && harness.sent().empty());
         harness.m_driver.jsonCmd({{"cmd", "saveSensor"},
-                            {"protocol", 1},
-                            {"requestId", "sensitivity"},
-                            {"parameters", {{"sensitivity", 6}}}},
+                                  {"protocol", 1},
+                                  {"requestId", "sensitivity"},
+                                  {"parameters", {{"sensitivity", 6}}}},
                                  &reply);
         assert(
             reply.m_last["ok"] == true && harness.sent().size() == 1 &&

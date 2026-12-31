@@ -109,7 +109,7 @@ namespace kai
 		int usbGetCurData(unsigned short csID, unsigned char *pB);
 		int usbCtrlTransfer(unsigned char bmRequestType, unsigned char bRequest,
 		                    unsigned short wValue, unsigned short wIndex,
-							unsigned char *pData, uint16_t wLength, unsigned int timeout);
+		                    unsigned char *pData, uint16_t wLength, unsigned int timeout);
 
 		bool getProtocolVersion(void);
 		bool setStreamType(unsigned char type);

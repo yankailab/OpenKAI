@@ -218,7 +218,7 @@ namespace kai
 	void w_WebMavlinkStream::publish()
 	{
 		const auto unixTimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(
-		                            std::chrono::system_clock::now().time_since_epoch()).count();
+		    std::chrono::system_clock::now().time_since_epoch()).count();
 		const auto payload = webmavlink::telemetry(
 		    *m_pMavStreamin, ++m_sequence, getTns(), unixTimeMs, m_staleAfterMs)
 		                         .dump(-1, ' ', false, json::error_handler_t::replace);

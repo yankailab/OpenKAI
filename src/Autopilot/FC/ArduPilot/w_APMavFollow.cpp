@@ -138,7 +138,7 @@ namespace kai
 		jKv(config, "d_BBoxStreamTrackIn", instanceName);
 		m_pBBTrackin =
 		    dynamic_cast<d_BBoxStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F((m_pTracker || !instanceName.empty()) && !m_pBBTrackin,
 		        "d_BBoxStreamTrackIn not found: " + instanceName);
 		IF_Le_F(m_pTracker && m_pBBTrackin == m_pBBin,
@@ -344,7 +344,7 @@ namespace kai
 			}
 		}
 
-		uint64_t tNow = getTns();
+		const uint64_t tNow = getTns();
 		if (bFound)
 		{
 			// Re-reading history must not extend the selected observation's deadline.
@@ -374,7 +374,7 @@ namespace kai
 		}
 
 		// NEDH (PRAH) order
-		float dT = nsec2sec<float>(m_pT->getDtNs());
+		const float dT = nsec2sec<float>(m_pT->getDtNs());
 		m_vPvar.x() = m_fY.update(((m_vTargetBB.y() + m_vTargetBB.w()) / 2), dT);
 		m_vPvar.y() = m_fX.update(((m_vTargetBB.x() + m_vTargetBB.z()) / 2), dT);
 		m_vPvar.z() = m_fZ.update(m_vPsp.z(), dT);

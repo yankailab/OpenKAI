@@ -178,7 +178,7 @@ namespace kai
 		jKv(config, "d_PCLFrameOut", name);
 		m_pGlobalMapout = name.empty() ? nullptr
 		                               : dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(
-		                                     pM->findDataObject(name)));
+		                                   pM->findDataObject(name)));
 		IF_Le_F(!name.empty() && !m_pGlobalMapout, "Cannot find d_PCLFrameOut: " + name);
 		IF_Le_F(m_pGlobalMapout && m_pGlobalMapout == m_pPCLin,
 		        "GLIM input and output must be different d_PCLFrame streams");
@@ -517,8 +517,8 @@ namespace kai
 				parameters.submap_voxel_resolution_max =
 				    globalConfig.has_param("global_mapping", "submap_voxel_resolution_max")
 				        ?
-					std::max(parameters.submap_voxel_resolution,
-				                   parameters.submap_voxel_resolution_max)
+				    std::max(parameters.submap_voxel_resolution,
+					         parameters.submap_voxel_resolution_max)
 				        : parameters.submap_voxel_resolution;
 				parameters.max_implicit_loop_distance = global["loopDistance"].get<double>();
 				parameters.min_implicit_loop_overlap = global["loopOverlap"].get<double>();
@@ -842,7 +842,7 @@ namespace kai
 		json result = {
 		    {"bMapping", m_bMapping}, {"nMinPoints", m_nMinPoints},
 		    {"preprocess", {
-				{"distanceNear", preprocess.param<double>("preprocess", "distance_near_thresh", 1.0)},
+		      {"distanceNear", preprocess.param<double>("preprocess", "distance_near_thresh", 1.0)},
 		      {"distanceFar", preprocess.param<double>("preprocess", "distance_far_thresh", 100.0)},
 		      {"voxelResolution",
 		       preprocess.param<double>("preprocess", "downsample_resolution", .15)},
@@ -866,11 +866,11 @@ namespace kai
 			     odometry.param<double>(
 			         "odometry_estimation",
 			         odometry.param<string>("odometry_estimation",
-			                                                   "registration_type",
-			                                                   "VGICP") == "GICP"
-			                                ? "ivox_resolution"
-			                                : "vgicp_resolution",
-			                            .5)},
+			                                "registration_type",
+			                                "VGICP") == "GICP"
+		                 ? "ivox_resolution"
+		                 : "vgicp_resolution",
+			         .5)},
 			    {"iterations", odometry.param<int>("odometry_estimation", "max_iterations", 5)},
 			    {"threads", odometry.param<int>("odometry_estimation", "num_threads", 2)}};
 		}

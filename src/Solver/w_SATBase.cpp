@@ -149,7 +149,7 @@ namespace kai
 				int literal = pC->getLiteral(j);
 				IF_F(literal == 0); // error
 
-				int value = m_vV[abs(literal)].value();
+				const int value = m_vV[abs(literal)].value();
 				nT += (literal < 0) ? 1 - value : value;
 
 				if (nT > 0)
@@ -178,7 +178,7 @@ namespace kai
 		string solution = "";
 		for (size_t i = 1; i < m_vV.size(); i++)
 		{
-			int value = m_vV[i].value();
+			const int value = m_vV[i].value();
 			solution += i2str(value) + " ";
 		}
 

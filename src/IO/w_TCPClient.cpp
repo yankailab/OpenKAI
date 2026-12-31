@@ -169,7 +169,7 @@ namespace kai
 
 	void w_TCPClient::writePackets(void)
 	{
-		uint64_t generation = m_connectionGeneration;
+		const uint64_t generation = m_connectionGeneration;
 		if (m_writeConnectionGeneration != generation)
 		{
 			// A reconnect restarts the pending packet; only the writer owns its offset.

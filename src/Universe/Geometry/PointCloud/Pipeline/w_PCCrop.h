@@ -68,7 +68,7 @@ namespace kai
 			else if (m_type == pc_vol_ball)
 			{
 				Vector3f vR = vP - m_vC;
-				float r = vR.norm();
+				const float r = vR.norm();
 				if (r < m_vR.x())
 				{
 					bInside = false;
@@ -82,7 +82,7 @@ namespace kai
 			{
 				Vector3f vR = vP - m_vC;
 				vR.z() = 0.0;
-				float r = vR.norm();
+				const float r = vR.norm();
 				if (r < m_vR.x())
 				{
 					bInside = false;

@@ -24,6 +24,9 @@
         LOG(FATAL) << this->getName() << ": " << message; \
     }
 #else
+#include <cstdio>
+#include <string>
+
 #define LOG_(message)                        \
     {                                        \
         const std::string logText = message; \

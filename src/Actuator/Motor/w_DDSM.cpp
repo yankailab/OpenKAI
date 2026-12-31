@@ -30,7 +30,7 @@ namespace kai
 
 		static const Limit limits[] = {
 		    {"s", -330, 330}, {"c", -32767, 32767}, {"p", 0, 32767},
-									   {"a", 0, 255}, {"b", 0, 1}};
+		    {"a", 0, 255}, {"b", 0, 1}};
 		for (const auto &limit : limits)
 		{
 			const json *target = jK(config, limit.m_key + "Target");
@@ -96,7 +96,7 @@ namespace kai
 			const float target = axis.m_vTarget;
 			IF_Le_F(!std::isfinite(target) || std::trunc(target) != target ||
 			            std::abs(target) > limit ||
-					target < axis.m_vRange.x() ||
+			        target < axis.m_vRange.x() ||
 			            target > axis.m_vRange.y(),
 			        "Invalid standalone target");
 		}
@@ -128,7 +128,7 @@ namespace kai
 		jKv(config, "d_BytePacketStreamOut", instanceName);
 		m_pBpStreamout =
 		    dynamic_cast<d_BytePacketStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + instanceName);
 
 #ifdef WITH_IO
@@ -136,7 +136,7 @@ namespace kai
 		{
 			m_pSerial =
 			    dynamic_cast<w_SerialPort *>(
-			    static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
+			        static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
 			IF_Le_F(!m_pSerial, "Serial port not found: " + instanceName);
 		}
 #endif
@@ -487,7 +487,7 @@ namespace kai
 		const uint8_t hold = speed && brake ? 0xFF : 0;
 		sendFrame(
 		    {static_cast<uint8_t>(m_id), 0x64, static_cast<uint8_t>(value >> 8),
-		           static_cast<uint8_t>(value), 0, 0, ramp, hold, 0, 0});
+		     static_cast<uint8_t>(value), 0, 0, ramp, hold, 0, 0});
 	}
 
 	void w_DDSM::stopOutput(bool brake)

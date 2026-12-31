@@ -72,7 +72,7 @@ namespace kai
 	}
 
 	bool w_Thread::startThread(void *(*startRoutine)(void *),
-							  void *__restrict arg)
+	                           void *__restrict arg)
 	{
 		IF_F(m_threadID != 0);
 
@@ -251,7 +251,7 @@ namespace kai
 			m_tFromNs = getTns();
 		}
 
-		uint64_t tNow = getTns();
+		const uint64_t tNow = getTns();
 		m_dTns = tNow - m_tFromNs + 1;
 		m_tFromNs = tNow;
 		m_fps = kNsPerSec / m_dTns;

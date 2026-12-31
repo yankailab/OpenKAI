@@ -253,7 +253,7 @@ namespace kai
         XdynRegParams_t regParams;
         pStream->GetCaliRegParams(regParams);
 
-        bool bInitialized =
+        const bool bInitialized =
             initHDL(&regParams, m_vSizeD.x(), m_vSizeD.y(), m_vSizeRGB.x(), m_vSizeRGB.y());
         if (!bInitialized)
         {
@@ -346,8 +346,8 @@ namespace kai
     }
 
     void w_XDynamics::runHDL(unsigned short *pD,
-                            unsigned char *pRGB,
-                            unsigned char *pConf)
+                             unsigned char *pRGB,
+                             unsigned char *pConf)
     {
         m_xdHDL.m_in.pusDepth = pD;
         m_xdHDL.m_in.pucYuvImg = pRGB;

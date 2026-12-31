@@ -113,7 +113,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ProtocolBase::console(pConsole);
 
-		uint64_t tNow = getTns();
+		const uint64_t tNow = getTns();
 
 		w_Console *pC = static_cast<w_Console *>(pConsole);
 		for (RTCM_MSG &m : m_vMsg)
@@ -134,7 +134,7 @@ namespace kai
 		for (size_t msgIdx = 0; msgIdx < m_vMsg.size(); msgIdx++)
 		{
 			RTCM_MSG *pM = &m_vMsg[msgIdx];
-			uint64_t tLr = pM->m_tLastRecv;
+			const uint64_t tLr = pM->m_tLastRecv;
 
 			IF_CONT(pM->m_tLastRecv == 0);
 
@@ -174,7 +174,7 @@ namespace kai
 
 	void w_RTCMCast::handleMsg(const RTCM_MSG &msg)
 	{
-		uint64_t tNow = getTns();
+		const uint64_t tNow = getTns();
 
 		for (size_t i = 0; i < m_vMsg.size(); i++)
 		{

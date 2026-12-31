@@ -171,7 +171,7 @@ namespace kai
 			    controlKey == "scToFWidth" ||
 			    controlKey == "scToFHeight" || controlKey == "scColorWidth" ||
 			    controlKey == "scColorHeight" ||
-				controlKey == "scColorAECROIWidth" || controlKey == "scColorAECROIHeight")
+			    controlKey == "scColorAECROIWidth" || controlKey == "scColorAECROIHeight")
 			{
 				spec["min"] = 1;
 			}
@@ -206,7 +206,7 @@ namespace kai
 			    controlKey == "scToFWidth" ||
 			    controlKey == "scToFHeight" || controlKey == "scColorWidth" ||
 			    controlKey == "scColorHeight" ||
-				controlKey == "scTransformColorToDepth" ||
+			    controlKey == "scTransformColorToDepth" ||
 			    controlKey == "scTransformDepthToColor" || controlKey == "scParamsJsonFile")
 			{
 				spec["restart"] = true;
@@ -675,9 +675,9 @@ namespace kai
 		std::cout << "K5: " << m_scCamParams.k5 << std::endl;
 		std::cout << "K6: " << m_scCamParams.k6 << std::endl;
 
-		const int nBfw = 64;
-		char fw[nBfw] = {0};
-		scGetFirmwareVersion(m_scDevHandle, fw, nBfw);
+		constexpr int kFirmwareBufferBytes = 64;
+		char fw[kFirmwareBufferBytes] = {0};
+		scGetFirmwareVersion(m_scDevHandle, fw, kFirmwareBufferBytes);
 		LOG_I("fw  ==  " + string(fw));
 		LOG_I("sn  ==  " + string(m_pScDevListInfo[0].serialNumber));
 
@@ -761,8 +761,8 @@ namespace kai
 		m_scCtrl.m_tExposureToF = tExposure;
 
 		ScStatus status = scSetExposureTime(m_scDevHandle,
-										 SC_TOF_SENSOR,
-										 tExposure);
+		                                    SC_TOF_SENSOR,
+		                                    tExposure);
 
 		return (status == SC_OK) ? true : false;
 	}
@@ -783,8 +783,8 @@ namespace kai
 		m_scCtrl.m_tExposureRGB = tExposure;
 
 		ScStatus status = scSetExposureTime(m_scDevHandle,
-										 SC_COLOR_SENSOR,
-										 tExposure);
+		                                    SC_COLOR_SENSOR,
+		                                    tExposure);
 
 		return (status == SC_OK) ? true : false;
 	}
@@ -1366,8 +1366,8 @@ namespace kai
 		      {
 			      return setInputSignalParamsForHWTrigger(
 			          control.m_hwTrigger.width,
-			                                              control.m_hwTrigger.interval,
-			                                              control.m_hwTrigger.polarity);
+			          control.m_hwTrigger.interval,
+			          control.m_hwTrigger.polarity);
 		      });
 		apply({"scToFWidth", "scToFHeight"}, true,
 		      [this, &control]
@@ -1563,8 +1563,8 @@ namespace kai
 		ScFrame scfIR = {};
 		ScFrameReady sFr = {0};
 		ScStatus status = scGetFrameReady(m_scDevHandle,
-										  m_tFrameInterval,
-										  &sFr);
+		                                  m_tFrameInterval,
+		                                  &sFr);
 		// if(status == cam_lost)
 		// 	m_bOpened = false;
 
@@ -1761,7 +1761,7 @@ namespace kai
 			    (!depthTime || !m_tColorDevice ||
 			                     skew <= static_cast<uint64_t>(frame.m_colorMaxAgeMs));
 			if (frame.m_bColor && !m_colorPCL.empty() &&
-				m_colorPCL.cols == frame.m_width && m_colorPCL.rows == frame.m_height &&
+			    m_colorPCL.cols == frame.m_width && m_colorPCL.rows == frame.m_height &&
 			    (frame.m_colorMaxAgeMs == 0 ? sameCapture : recent))
 			{
 				// Each capture assigns a new owned Mat; the worker can retain this

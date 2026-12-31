@@ -233,9 +233,9 @@ namespace kai
 	}
 
 	void w_APMavMove::doReposition(const Vector4d &vP,
-									   float speed,
-									   float radius,
-									   uint8_t frame)
+	                               float speed,
+	                               float radius,
+	                               uint8_t frame)
 	{
 		IF_(!check());
 

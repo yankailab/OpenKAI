@@ -92,7 +92,7 @@ namespace kai
 
 		pC->addMsg("-Velocity-", 1);
 		pC->addMsg("\tvx=\t" + f2str(m_vVelocity.x()) +
-					   "\tvy=\t" + f2str(m_vVelocity.y()) +
+		               "\tvy=\t" + f2str(m_vVelocity.y()) +
 		               "\tvz=\t" + f2str(m_vVelocity.z()),
 		           1);
 

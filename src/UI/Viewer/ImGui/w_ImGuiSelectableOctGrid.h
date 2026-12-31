@@ -155,10 +155,10 @@ namespace kai
 		void copySnapshot(vector<IMGUI_VIEWER_OBJ> *pVgo);
 
 		bool projectPoint(const Vector3f &vP,
-						  const Vector2f &vCanvasPos,
+		                  const Vector2f &vCanvasPos,
 		                  const Vector2f &vCanvasSize,
-						  Vector2f *pVscreen,
-						  float *pDepth);
+		                  Vector2f *pVscreen,
+		                  float *pDepth);
 		void getCameraBasis(Vector3f *pForward, Vector3f *pRight, Vector3f *pUp);
 		void orbit(float dYaw, float dPitch);
 		void pan(float dx, float dy, const Vector2f &vCanvasSize);

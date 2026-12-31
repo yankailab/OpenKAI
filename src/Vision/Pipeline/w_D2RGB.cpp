@@ -109,7 +109,7 @@ namespace kai
 		vector<Mat> vRoi = {mRoi};
 		Mat mHist;
 		cv::calcHist(vRoi, vChannel, Mat(),
-					 mHist, vHistLev, vRange,
+		             mHist, vHistLev, vRange,
 		             false // accumulate
 		);
 

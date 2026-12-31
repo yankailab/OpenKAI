@@ -123,7 +123,7 @@ namespace kai
 	{
 		IF_(!check());
 
-		uint64_t nowNs = getTns();
+		const uint64_t nowNs = getTns();
 
 		if (m_ieSendHB.update(nowNs))
 		{

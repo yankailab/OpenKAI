@@ -147,8 +147,8 @@ namespace kai
             *pTgt,
             m_maxDistance,
             m_rr.transformation_,
-                                      TransformationEstimationForColoredICP(),
-                                      ICPConvergenceCriteria(m_rFitness,
+            TransformationEstimationForColoredICP(),
+            ICPConvergenceCriteria(m_rFitness,
                                    m_rRMSE,
                                    m_maxIter));
 

@@ -243,8 +243,8 @@ namespace
 
         void broadcast(const vector<uint8_t> &bytes, uint16_t hostPort)
         {
-            const int enabled = 1;
-            assert(::setsockopt(m_fd, SOL_SOCKET, SO_BROADCAST, &enabled, sizeof(enabled)) == 0);
+            constexpr int kEnabled = 1;
+            assert(::setsockopt(m_fd, SOL_SOCKET, SO_BROADCAST, &kEnabled, sizeof(kEnabled)) == 0);
             sockaddr_in destination{};
             destination.sin_family = AF_INET;
             destination.sin_port = htons(hostPort);
@@ -483,42 +483,42 @@ namespace
             w_Livox2 driver;
             Livox2TestAccess::outputs(driver, cloud, imu);
             Livox2TestAccess::transform(driver, transform);
-            const uint64_t start = 10000000000ULL;
+            constexpr uint64_t kStartNs = 10000000000ULL;
             vector<GEOMETRY_POINT> actual;
             const uint64_t before = getTns();
-            Livox2TestAccess::points(driver, points(driver, type, start));
+            Livox2TestAccess::points(driver, points(driver, type, kStartNs));
             assert(cloud.get(actual, 0) >= before &&
                    actual.size() == 2); // first packet is published immediately
-            assert(cloud.get(actual, 0) != start); // stream freshness uses the host clock
+            assert(cloud.get(actual, 0) != kStartNs); // stream freshness uses the host clock
             assert((actual[0].m_vP - Vector3f(5, -2, 2)).norm() < 1e-5f);
             assert((actual[1].m_vP - Vector3f(3, -3, 2)).norm() < 1e-5f);
-            assert(actual[0].m_tStamp == start);
-            assert(actual[1].m_tStamp == start + 10000);
+            assert(actual[0].m_tStamp == kStartNs);
+            assert(actual[1].m_tStamp == kStartNs + 10000);
             assert(actual[0].m_vC.x() == 1.0f);
             cloud.clear(5); // shared ring capacity replaces driver frame limits
-            Livox2TestAccess::points(driver, points(driver, type, start));
-            Livox2TestAccess::points(driver, points(driver, type, start));
+            Livox2TestAccess::points(driver, points(driver, type, kStartNs));
+            Livox2TestAccess::points(driver, points(driver, type, kStartNs));
             cloud.get(actual, 0);
-            assert(actual.size() == 4 && actual[0].m_tStamp == start &&
-                   actual[2].m_tStamp == start);
-            Livox2TestAccess::points(driver, points(driver, type, start - 100));
+            assert(actual.size() == 4 && actual[0].m_tStamp == kStartNs &&
+                   actual[2].m_tStamp == kStartNs);
+            Livox2TestAccess::points(driver, points(driver, type, kStartNs - 100));
             cloud.get(actual, 0);
-            assert(actual.size() == 5 && actual[0].m_tStamp == start + 10000);
-            assert(actual[3].m_tStamp == start - 100 && actual[4].m_tStamp == start + 9900);
-            cloud.get(actual, start);
+            assert(actual.size() == 5 && actual[0].m_tStamp == kStartNs + 10000);
+            assert(actual[3].m_tStamp == kStartNs - 100 && actual[4].m_tStamp == kStartNs + 9900);
+            cloud.get(actual, kStartNs);
             assert(actual.size() == 3); // consumers select their temporal window
             const auto invalidBefore = Access::transport(driver).at("invalidPackets");
             Livox2TestAccess::points(driver, points(driver, type, 0));
             cloud.get(actual, 0);
-            assert(actual.size() == 4 && actual[0].m_tStamp == start + 10000);
+            assert(actual.size() == 4 && actual[0].m_tStamp == kStartNs + 10000);
             assert(actual.back().m_tStamp ==
                    10000); // zero packet accepted; zero point omitted by the read cursor
             assert(Access::transport(driver).at("pointPackets") == 5);
             assert(Access::transport(driver).at("invalidPackets") == invalidBefore);
             json errors;
             assert(Livox2TestAccess::config(driver, {{"vRangeD", {100, 101}}}, errors));
-            Livox2TestAccess::points(driver, points(driver, type, start + 200000000));
-            Livox2TestAccess::points(driver, points(driver, type, start + 300000000));
+            Livox2TestAccess::points(driver, points(driver, type, kStartNs + 200000000));
+            Livox2TestAccess::points(driver, points(driver, type, kStartNs + 300000000));
             cloud.get(actual, 0);
             assert(actual.size() == 4); // filtered packets append no points
             driver.clear();
@@ -550,16 +550,16 @@ namespace
         d_IMUStream imu;
         w_Livox2 driver;
         Livox2TestAccess::outputs(driver, cloud, imu);
-        const uint64_t stamp = 10000000000ULL;
-        auto data = imuPacket(driver, stamp);
+        constexpr uint64_t kStampNs = 10000000000ULL;
+        auto data = imuPacket(driver, kStampNs);
         Livox2TestAccess::imu(driver, data);
         Livox2TestAccess::imu(driver, data); // duplicate rejected
-        Livox2TestAccess::imu(driver, points(driver, 1, stamp + 1)); // wrong stream type
+        Livox2TestAccess::imu(driver, points(driver, 1, kStampNs + 1)); // wrong stream type
         std::deque<d_IMUStream::IMU_DATA> gyro;
         std::deque<d_IMUStream::IMU_DATA> acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 1 && acc.size() == 1);
-        assert(gyro[0].m_tCaptureNs == stamp && acc[0].m_tCaptureNs == stamp);
+        assert(gyro[0].m_tCaptureNs == kStampNs && acc[0].m_tCaptureNs == kStampNs);
         assert(std::abs(acc[0].m_value.z() - 9.80665f) < 1e-5f);
         assert(std::abs(gyro[0].m_value.y() + 0.2f) < 1e-5f);
         for (int i = 0; i < 10; ++i)
@@ -568,7 +568,7 @@ namespace
         }
         imu.get(gyro, acc);
         assert(gyro.size() == 1); // preview does not consume SLAM input
-        Livox2TestAccess::imu(driver, imuPacket(driver, stamp + 5000000));
+        Livox2TestAccess::imu(driver, imuPacket(driver, kStampNs + 5000000));
         assert(Livox2TestAccess::snapshot(driver).at("orientationValid") ==
                false); // disconnected preview freshness
         Livox2TestAccess::imu(
@@ -592,10 +592,10 @@ namespace
         assert(Access::values(driver).at("bIMUPreview") == false);
         const auto spec = Access::schema(driver).at("bIMUPreview");
         assert(spec.at("type") == "bool" && spec.at("label") == "Enable IMU preview");
-        const uint64_t stamp = 10000000000ULL;
-        Access::imu(driver, imuPacket(driver, stamp));
-        Access::imu(driver, imuPacket(driver, stamp + 5000000));
-        Access::points(driver, points(driver, 1, stamp));
+        constexpr uint64_t kStampNs = 10000000000ULL;
+        Access::imu(driver, imuPacket(driver, kStampNs));
+        Access::imu(driver, imuPacket(driver, kStampNs + 5000000));
+        Access::points(driver, points(driver, 1, kStampNs));
         vector<GEOMETRY_POINT> actual;
         cloud.get(actual, 0);
         assert(actual.size() == 2);
@@ -624,16 +624,16 @@ namespace
         imu.get(gyro, acc);
         assert(gyro.size() == 2 && acc.size() == 2);
         Access::imu(driver,
-                    imuPacket(driver, stamp + 5000000)); // toggling preserves raw deduplication
+                    imuPacket(driver, kStampNs + 5000000)); // toggling preserves raw deduplication
         imu.get(gyro, acc);
         assert(gyro.size() == 2);
-        Access::imu(driver, imuPacket(driver, stamp + 10000000));
+        Access::imu(driver, imuPacket(driver, kStampNs + 10000000));
         state = Access::snapshot(driver);
         assert(state.at("available") == true && state.at("orientationValid") == false);
-        Access::imu(driver, imuPacket(driver, stamp + 15000000));
+        Access::imu(driver, imuPacket(driver, kStampNs + 15000000));
         state = Access::snapshot(driver);
         assert(state.at("orientationValid") == true);
-        assert(state.at("tGyro") == std::to_string(stamp + 15000000));
+        assert(state.at("tGyro") == std::to_string(kStampNs + 15000000));
         for (int i = 0; i < 10; ++i)
         {
             Access::snapshot(driver);
@@ -645,18 +645,18 @@ namespace
         assert(Access::config(driver, {{"bIMUPreview", false}}, errors));
         cloud.get(actual, 0);
         assert(actual.size() == 2);
-        Access::imu(driver, imuPacket(driver, stamp + 20000000));
+        Access::imu(driver, imuPacket(driver, kStampNs + 20000000));
         state = Access::snapshot(driver);
         assert(state.at("previewEnabled") == false && state.at("available") == false);
         assert(state.at("orientationValid") == false && state.at("tGyro") == "0");
         imu.get(gyro, acc);
         assert(gyro.size() == 5 && acc.size() == 5);
-        assert(gyro.back().m_tCaptureNs == stamp + 20000000 &&
+        assert(gyro.back().m_tCaptureNs == kStampNs + 20000000 &&
                std::abs(acc.back().m_value.z() - 9.80665f) < 1e-5f);
         assert(Access::previewState(driver).m_tGyro == active.m_tGyro);
         assert(Access::config(driver, {{"lvxIMUDataEn", 0}}, errors));
         assert(Access::config(driver, {{"lvxIMUDataEn", 1}}, errors));
-        Access::imu(driver, imuPacket(driver, stamp + 25000000));
+        Access::imu(driver, imuPacket(driver, kStampNs + 25000000));
         Access::imu(
             driver,
             imuPacket(driver, 1000000000)); // raw clock reset must not reset dormant preview
@@ -868,7 +868,7 @@ namespace
             {
                 const uint16_t ports[] = {fixture.m_statePort, fixture.m_pointPort,
                                           fixture.m_imuPort};
-                const uint16_t sourcePorts[] = {56200, 56300, 56400};
+                constexpr uint16_t kSourcePorts[] = {56200, 56300, 56400};
                 const uint16_t keys[] = {kKeyStateInfoHostIpCfg, kKeyLidarPointDataHostIpCfg,
                                          kKeyLidarImuHostIpCfg};
                 assert(command.m_length == 64);
@@ -878,7 +878,7 @@ namespace
                     assert(livox2::u16(entry) == keys[i] && livox2::u16(entry + 2) == 8);
                     assert(livox2::u32(entry + 4) == inet_addr("127.0.0.1"));
                     assert(livox2::u16(entry + 8) == ports[i]);
-                    assert(livox2::u16(entry + 10) == sourcePorts[i]);
+                    assert(livox2::u16(entry + 10) == kSourcePorts[i]);
                 }
                 receivedHostConfig = true;
             }
@@ -896,18 +896,18 @@ namespace
                 return Access::transport(driver).at("state") == lvxState_work;
             });
 
-        const uint64_t stamp = 10000000000ULL;
-        auto point = packet(1, 1, stamp, false);
+        constexpr uint64_t kStampNs = 10000000000ULL;
+        auto point = packet(1, 1, kStampNs, false);
         const LivoxLidarCartesianHighRawPoint raw{1000, 0, 0, 255, 0};
         memcpy(point.data() + 36, &raw, sizeof(raw));
         other.send(point, fixture.m_pointPort);
-        sensor.send(imuBytes(stamp), fixture.m_pointPort); // Wrong data type for this port.
+        sensor.send(imuBytes(kStampNs), fixture.m_pointPort); // Wrong data type for this port.
         sensor.send({1, 2, 3}, fixture.m_pointPort);
-        auto oversized = packet(1, 96, stamp, false);
+        auto oversized = packet(1, 96, kStampNs, false);
         oversized.resize(8192); // Its valid 1380-byte prefix must not survive datagram truncation.
         sensor.send(oversized, fixture.m_pointPort);
         sensor.send(point, fixture.m_pointPort);
-        put(point, 28, stamp + 100000000, 8);
+        put(point, 28, kStampNs + 100000000, 8);
         sensor.send(point, fixture.m_pointPort);
         await(
             [&driver]
@@ -916,12 +916,12 @@ namespace
             });
         vector<GEOMETRY_POINT> actual;
         assert(fixture.m_cloud.get(actual, 0) > 0 && actual.size() == 2);
-        assert(actual[0].m_tStamp == stamp && actual[1].m_tStamp == stamp + 100000000);
+        assert(actual[0].m_tStamp == kStampNs && actual[1].m_tStamp == kStampNs + 100000000);
         assert((actual[0].m_vP - Vector3f(1, 0, 0)).norm() < 1e-5f);
 
-        other.send(imuBytes(stamp), fixture.m_imuPort);
+        other.send(imuBytes(kStampNs), fixture.m_imuPort);
         sensor.send(point, fixture.m_imuPort);
-        sensor.send(imuBytes(stamp), fixture.m_imuPort);
+        sensor.send(imuBytes(kStampNs), fixture.m_imuPort);
         await(
             [&driver]
             {
@@ -930,7 +930,7 @@ namespace
         std::deque<d_IMUStream::IMU_DATA> gyro;
         std::deque<d_IMUStream::IMU_DATA> acc;
         fixture.m_imu.get(gyro, acc);
-        assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_tCaptureNs == stamp);
+        assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_tCaptureNs == kStampNs);
         assert(std::abs(acc[0].m_value.z() - 9.80665f) < 1e-5f);
         assert(Access::transport(driver).at("outOfOrderPackets") == 0);
         assert(Access::transport(driver).at("invalidPackets").get<unsigned>() >= 4);

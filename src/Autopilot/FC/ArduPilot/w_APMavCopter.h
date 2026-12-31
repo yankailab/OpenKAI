@@ -46,10 +46,10 @@ namespace kai
 
 	const string kAPCopterCustomModeName[28] =
 		{
-	    "STABILIZE", "ACRO", "ALT_HOLD", "AUTO", "GUIDED", "LOITER", "RTL", "CIRCLE",
-		 "?", "LAND", "?", "DRIFT", "?", "SPORT", "FLIP", "AUTOTUNE", "POSHOLD",
-		 "BRAKE", "THROW", "AVOID_ADSB", "GUIDED_NOGPS", "SMART_RTL", "FLOWHOLD",
-		 "FOLLOW", "ZIGZAG", "SYSTEMID", "AUTOROTATE"};
+		    "STABILIZE", "ACRO", "ALT_HOLD", "AUTO", "GUIDED", "LOITER", "RTL", "CIRCLE",
+		    "?", "LAND", "?", "DRIFT", "?", "SPORT", "FLIP", "AUTOTUNE", "POSHOLD",
+		    "BRAKE", "THROW", "AVOID_ADSB", "GUIDED_NOGPS", "SMART_RTL", "FLOWHOLD",
+		    "FOLLOW", "ZIGZAG", "SYSTEMID", "AUTOROTATE"};
 
 	class w_APMavCopter : public w_APMavBase
 	{

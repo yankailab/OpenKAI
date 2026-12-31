@@ -123,11 +123,12 @@ namespace kai
 		void clSetMessageInterval(float id, float interval, float responseTarget,
 		                          uint8_t mySysID = 0, uint8_t myComID = 0);
 
-		// set desired update rate for message
+		// Negative nanosecond intervals suppress requests. Convert to microseconds on the wire.
 		void sendSetMsgInterval(void);
-		bool setMsgInterval(int id, int64_t tInt);
+		bool setMsgInterval(int id, int64_t tIntNsec);
 
-		// w_Mavlink instance call this to get encoded message queue and send to IO
+		// Replace vMsg with retained messages strictly after tStampFrom, in enqueue order.
+		// Return the last copied timestamp, or the input cursor if nothing was copied.
 		uint64_t getEncodedMsgs(vector<mavlink_message_t> &vMsg, uint64_t tStampFrom = 0);
 
 		template <typename T>

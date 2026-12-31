@@ -107,9 +107,9 @@ namespace kai
 			IMG_MORPH *pM = &m_vFilter[i];
 
 			cv::morphologyEx(*pM1, *pM2,
-							 pM->m_morphOp,
-							 pM->m_kernel,
-							 cv::Point(pM->m_aX, pM->m_aY),
+			                 pM->m_morphOp,
+			                 pM->m_kernel,
+			                 cv::Point(pM->m_aX, pM->m_aY),
 			                 pM->m_nItr);
 
 			pM1 = pM2;

@@ -115,8 +115,8 @@ namespace kai
 
 		pC->addMsg("-Local Pos-", 1);
 		pC->addMsg("\tx=\t" + f2str(position.x) +
-					   "\ty=\t" + f2str(position.y) +
-					   "\tz=\t" + f2str(position.z),
+		               "\ty=\t" + f2str(position.y) +
+		               "\tz=\t" + f2str(position.z),
 		           1);
 
 		pC->addMsg("-System-", 1);
@@ -255,7 +255,7 @@ namespace kai
 			m_pMavStreamin->add<MavSetMode>(message);
 		}
 
-		uint64_t tNow = getTns();
+		const uint64_t tNow = getTns();
 
 		// Send Heartbeat
 		if (m_ieSendHB.update(tNow))

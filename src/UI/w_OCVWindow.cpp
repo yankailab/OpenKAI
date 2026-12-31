@@ -44,11 +44,11 @@ namespace kai
 		if (!m_gstOutput.empty())
 		{
 			if (!m_gst.open(m_gstOutput,
-							CAP_GSTREAMER,
-							0,
-							m_pT->getTargetFPS(),
+			                CAP_GSTREAMER,
+			                0,
+			                m_pT->getTargetFPS(),
 			                cv::Size(m_vSize.x(), m_vSize.y()),
-							true))
+			                true))
 			{
 				LOG_E("Cannot open GStreamer output");
 				return false;
@@ -86,7 +86,7 @@ namespace kai
 		jKv(config, "d_BBoxStreamIn", instanceName);
 		m_pBBoxin =
 		    dynamic_cast<d_BBoxStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 
 		return true;
 	}
@@ -121,9 +121,9 @@ namespace kai
 			{
 				const Vector4f bounds = bb.getBB2D();
 				rectangle(mShow,
-						  Point(cvRound(bounds.x()), cvRound(bounds.y())),
+				          Point(cvRound(bounds.x()), cvRound(bounds.y())),
 				          Point(cvRound(bounds.z()), cvRound(bounds.w())),
-						  Scalar(0, 255, 0), 2, LINE_8);
+				          Scalar(0, 255, 0), 2, LINE_8);
 
 				const string &name = bb.getTopClassName();
 				if (!name.empty())

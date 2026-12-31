@@ -279,8 +279,8 @@ namespace
 	{
 		const vector<uint8_t> oldRecord{2, 0, 0, 1, 0x23, 10, 11, 0, 0, 0, 0, 0, 0};
 		const vector<uint8_t> newRecord{0x88, 0, 0x1a, 0xbc, 0xde, 10, 11, 12, 13, 14, 15, 16, 17};
-		const uint64_t generations[][2] = {{11, 12}, {0, 12}, {11, 0}};
-		for (const auto &generation : generations)
+		constexpr uint64_t kGenerations[][2] = {{11, 12}, {0, 12}, {11, 0}};
+		for (const auto &generation : kGenerations)
 		{
 			for (size_t partial = 1; partial < kCANETBufferSize; ++partial)
 			{
@@ -443,11 +443,11 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({
-			{"framesIn", {{"class", "d_CANFrameStream"}}},
-		             {"framesOut", {{"class", "d_CANFrameStream"}}},
-		             {"bytesIn", {{"class", "d_BytePacketStream"}}},
-		             {"bytesOut", {{"class", "d_BytePacketStream"}}},
-		             {"codec", json::object()}
+		    {"framesIn", {{"class", "d_CANFrameStream"}}},
+		    {"framesOut", {{"class", "d_CANFrameStream"}}},
+		    {"bytesIn", {{"class", "d_BytePacketStream"}}},
+		    {"bytesOut", {{"class", "d_BytePacketStream"}}},
+		    {"codec", json::object()}
 		});
 		InstanceMgr instances;
 		json &config = *cfg.getJson();

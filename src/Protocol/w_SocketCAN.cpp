@@ -59,7 +59,7 @@ namespace kai
 		jKv(config, "d_CANFrameStreamIn", instanceName);
 		m_pCANFramein =
 		    dynamic_cast<d_CANFrameStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pCANFramein,
 		        "d_CANFrameStreamIn not found: " + instanceName);
 
@@ -67,7 +67,7 @@ namespace kai
 		jKv(config, "d_CANFrameStreamOut", instanceName);
 		m_pCANFrameout =
 		    dynamic_cast<d_CANFrameStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pCANFrameout,
 		        "d_CANFrameStreamOut not found: " + instanceName);
 		IF_Le_F(!m_pCANFramein && !m_pCANFrameout,
@@ -177,7 +177,7 @@ namespace kai
 		std::unique_lock lock(m_connectionMutex);
 		OPENKAI_RETURN_IF(m_bOpened.load(), true);
 
-		int fd = socket(PF_CAN, SOCK_RAW | SOCK_NONBLOCK | SOCK_CLOEXEC, CAN_RAW);
+		const int fd = socket(PF_CAN, SOCK_RAW | SOCK_NONBLOCK | SOCK_CLOEXEC, CAN_RAW);
 		if (fd < 0)
 		{
 			LOG_E("socket(PF_CAN)");

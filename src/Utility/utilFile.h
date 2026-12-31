@@ -6,6 +6,7 @@
 #include "../Base/constant.h"
 
 #include <fstream>
+#include <ios>
 #include <string>
 
 namespace kai

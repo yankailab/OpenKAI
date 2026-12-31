@@ -52,7 +52,7 @@ namespace kai
 		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
 		    dynamic_cast<d_BytePacketStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 
 		instanceName.clear();
@@ -81,7 +81,7 @@ namespace kai
 		string msg = "nDiv=" + i2str(points.size());
 		for (const GEOMETRY_POINT &point : points)
 		{
-			float distanceM = point.m_tStamp ? point.m_vP.norm() : -1;
+			const float distanceM = point.m_tStamp ? point.m_vP.norm() : -1;
 			msg += " | " + f2str(distanceM) + " (" + f2str(point.m_vC.x()) + ")";
 		}
 		(static_cast<w_Console *>(pConsole))->addMsg(msg + " |");
@@ -150,7 +150,7 @@ namespace kai
 		m_frame.reset();
 		IF_(!bValid || !m_pPCLout);
 
-		uint64_t tStamp = getTns();
+		const uint64_t tStamp = getTns();
 		GEOMETRY_POINT point =
 		    distancePoint(distanceCm * 0.01f, amplitude, 0, 1, 0, m_vRange, tStamp);
 		m_pPCLout->set({point}, tStamp);

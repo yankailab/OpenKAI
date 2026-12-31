@@ -225,10 +225,10 @@ int main(int argc, char **argv)
 
 	// An epoch-sized stamp catches precision loss from subtracting floating
 	// point seconds instead of the original integer nanoseconds.
-	const uint64_t begin = 1800000000123456789ULL;
-	const uint64_t end = begin + 399 * 250000;
-	points.add(cloud(begin), begin);
-	for (uint64_t t = begin - 20000000; t <= begin + 50000000; t += 5000000)
+	constexpr uint64_t kBeginNs = 1800000000123456789ULL;
+	const uint64_t end = kBeginNs + 399 * 250000;
+	points.add(cloud(kBeginNs), kBeginNs);
+	for (uint64_t t = kBeginNs - 20000000; t <= kBeginNs + 50000000; t += 5000000)
 	{
 		sample(imu, t);
 	}
@@ -258,8 +258,8 @@ int main(int argc, char **argv)
 
 	// Publication timestamps belong to the host clock; capture time still anchors
 	// rolling-scan offsets even when it precedes the publication by a large amount.
-	points.add(cloud(begin + kNsPerSec), begin + 30 * kNsPerSec);
-	for (uint64_t t = end + 1; t <= begin + kNsPerSec + 110 * kNsPerMs; t += 5 * kNsPerMs)
+	points.add(cloud(kBeginNs + kNsPerSec), kBeginNs + 30 * kNsPerSec);
+	for (uint64_t t = end + 1; t <= kBeginNs + kNsPerSec + 110 * kNsPerMs; t += 5 * kNsPerMs)
 	{
 		sample(imu, t);
 	}
@@ -268,7 +268,7 @@ int main(int argc, char **argv)
 	slam.allowPointRead();
 	slam.updateSLAM();
 	assert(arrivals == 2 && raw && raw->size() == 400);
-	assert(std::abs(raw->stamp - nsec2sec<double>(begin + kNsPerSec)) < 1e-6);
+	assert(std::abs(raw->stamp - nsec2sec<double>(kBeginNs + kNsPerSec)) < 1e-6);
 	glim::PreprocessCallbacks::on_raw_points_received.remove(rawCallback);
 	glim::PreprocessCallbacks::on_filtering_finished.remove(filteredCallback);
 	slam.stopTracking();

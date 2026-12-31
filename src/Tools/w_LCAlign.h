@@ -72,8 +72,8 @@ namespace kai
 
 		// extrinsics, Camera <- LiDAR: pCam = m_aCr * pLidar + m_aCt
 		std::array<double, 9> m_aCr = {1, 0, 0,
-								  0, 1, 0,
-								  0, 0, 1};
+		                               0, 1, 0,
+		                               0, 0, 1};
 		std::array<double, 3> m_aCt = {0.0, 0.0, 0.0};
 
 		// prebuilt matrices for pLC
@@ -88,8 +88,8 @@ namespace kai
 		// extrinsics, IMU<-LiDAR: pImu = m_aIr * pLidar + m_aIt
 		std::array<double, 9>
 			m_aIr = {1, 0, 0,
-					 0, 1, 0,
-					 0, 0, 1};
+		             0, 1, 0,
+		             0, 0, 1};
 		std::array<double, 3> m_aIt = {0, 0, 0};
 	};
 

@@ -60,7 +60,7 @@ namespace kai
 			addField(fields, "localAddress", "string", "Connection", "", false,
 			         "Empty uses the OS route to the sensor.");
 			addField(fields,
-				"sensorId", "string", "Connection", "", false,
+			         "sensorId", "string", "Connection", "", false,
 			         "Sensor serial/topic ID; recommended when multicast discovery is unreliable.");
 			addField(fields, "protocolVersion", "string", "Connection", "2.6.0.2");
 			addInteger(fields, "controlPort", "Connection", 10061, 1, 65535);
@@ -97,7 +97,7 @@ namespace kai
 			        {"Triggered", "Always on", "Off"});
 			choices(
 			    addInteger(fields, "laserTimingMode", "Exposure and laser", nullptr, 0, 1, true),
-			        {"Normally", "Strobe"});
+			    {"Normally", "Strobe"});
 			addNumber(fields, "laserPower", "Exposure and laser", 0, 100)["hint"] =
 			    "Vendor power scale 0–100; not optical watts.";
 			addField(fields, "brightnessEnabled", "bool", "Exposure and laser", nullptr, true,
@@ -112,7 +112,7 @@ namespace kai
 					"Millimetres. Set all four area fields together or preserve all four. Native acknowledgment only.";
 			}
 			for (const char *key : {"transformXmm", "transformYmm", "transformZmm",
-									"transformXdeg", "transformYdeg", "transformZdeg"})
+			                        "transformXdeg", "transformYdeg", "transformZdeg"})
 			{
 				addNumber(fields, key, "Sensor transformation", -1e9, 1e9)["hint"] =
 				    "Manual sensor alignment: translations in millimetres, rotations in degrees.";
@@ -255,7 +255,7 @@ namespace kai
 			return json::parse(spor::detail::to_json(value));
 		}
 
-		const char *transformKeys[] = {"transformXmm", "transformYmm", "transformZmm",
+		constexpr const char *kTransformKeys[] = {"transformXmm", "transformYmm", "transformZmm",
 		                               "transformXdeg", "transformYdeg", "transformZdeg"};
 
 		template <class Operation>
@@ -297,9 +297,9 @@ namespace kai
 			                    &transform.x_degrees, &transform.y_degrees, &transform.z_degrees};
 			for (size_t i = 0; i < 6; ++i)
 			{
-				if (present(transformKeys[i]))
+				if (present(kTransformKeys[i]))
 				{
-					*values[i] = config[transformKeys[i]].get<double>();
+					*values[i] = config[kTransformKeys[i]].get<double>();
 				}
 			}
 			settings->set_transformation(transform);
@@ -511,12 +511,12 @@ namespace kai
 						refreshDevice();
 					}
 					reply["actions"] = json::array({
-						{{"cmd", "startAcquisition"}, {"label", "Start acquisition"}},
-					     {{"cmd", "stopAcquisition"}, {"label", "Stop acquisition"}},
-					     {{"cmd", "softwareTrigger"}, {"label", "Software trigger"}},
-					     {{"cmd", "resetSensorArea"}, {"label", "Reset sensor area"}},
-					     {{"cmd", "setMaximumFrameRate"}, {"label", "Use maximum frame rate"}},
-					     {{"cmd", "readProject"}, {"label", "Read sensor project"}}});
+					    {{"cmd", "startAcquisition"}, {"label", "Start acquisition"}},
+					    {{"cmd", "stopAcquisition"}, {"label", "Stop acquisition"}},
+					    {{"cmd", "softwareTrigger"}, {"label", "Software trigger"}},
+					    {{"cmd", "resetSensorArea"}, {"label", "Reset sensor area"}},
+					    {{"cmd", "setMaximumFrameRate"}, {"label", "Use maximum frame rate"}},
+					    {{"cmd", "readProject"}, {"label", "Read sensor project"}}});
 				}
 				else if (cmd == "setConfig")
 				{
@@ -553,7 +553,7 @@ namespace kai
 						reply["result"] = wireJson(
 						    m_settings
 						        ->read_model(request["guid"].get<string>(),
-						                              request.value("deviceId", string()))
+						                     request.value("deviceId", string()))
 						        .json);
 					}
 					else if (cmd == "softwareTrigger")
@@ -1110,14 +1110,14 @@ namespace kai
 		      {
 			      applyTransformation(m_config, m_settings, present);
 		      });
-		const char *names[] = {"Gap", "Median", "Smoothing", "Decimation"};
+		constexpr const char *kFilterNames[] = {"Gap", "Median", "Smoothing", "Decimation"};
 		const spor::FilterKind kinds[] = {spor::FilterKind::GapFilling, spor::FilterKind::Median,
 		    spor::FilterKind::Smoothing, spor::FilterKind::Decimation};
 		for (size_t kind = 0; kind < 4; ++kind)
 		{
 			for (int axis = 0; axis < 2; ++axis)
 			{
-				const string prefix = string("filter") + names[kind] + (axis ? "Y" : "X");
+				const string prefix = string("filter") + kFilterNames[kind] + (axis ? "Y" : "X");
 				const string enabled = prefix + "Enabled";
 				const string amount = prefix + "Amount";
 				apply({enabled, amount},
@@ -1194,17 +1194,17 @@ namespace kai
 			        const auto modelValues = model(spor::SettingsClient::transformation_model_guid);
 			        for (int i = 0; i < 6; ++i)
 			        {
-				        value(transformKeys[i], child(modelValues, i));
+				        value(kTransformKeys[i], child(modelValues, i));
 			        }
 		        });
-		const char *names[] = {"Gap", "Median", "Smoothing", "Decimation"};
+		constexpr const char *kFilterNames[] = {"Gap", "Median", "Smoothing", "Decimation"};
 		const spor::FilterKind kinds[] = {spor::FilterKind::GapFilling, spor::FilterKind::Median,
 		    spor::FilterKind::Smoothing, spor::FilterKind::Decimation};
 		for (size_t kind = 0; kind < 4; ++kind)
 		{
 			for (int axis = 0; axis < 2; ++axis)
 			{
-				const string prefix = string("filter") + names[kind] + (axis ? "Y" : "X");
+				const string prefix = string("filter") + kFilterNames[kind] + (axis ? "Y" : "X");
 				inspect(prefix,
 				        [&model, &kinds, &kind, &axis, &value, &prefix, &child]
 				        {

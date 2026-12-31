@@ -74,7 +74,7 @@ namespace kai
 		    instanceName.empty()
 		        ? nullptr
 		        : dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(
-		                                      pM->findDataObject(instanceName)));
+		            pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pIMUin, "Cannot find d_IMUStreamIn: " + instanceName);
 		return true;
 	}

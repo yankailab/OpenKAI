@@ -47,7 +47,7 @@ namespace kai
 			}
 		}
 		IF_Le_F(!std::filesystem::is_regular_file(
-		            std::filesystem::path(m_root) / "vendor/three.module.min.js"),
+		    std::filesystem::path(m_root) / "vendor/three.module.min.js"),
 		    "Viewer assets not found in webRoot: " + m_root);
 		return true;
 	}
@@ -221,9 +221,9 @@ namespace kai
 				std::string error;
 				listening =
 				    m_http->start(m_host, static_cast<uint16_t>(m_port), m_root,
-				                          WebSocketStream::routes(routes),
+				                  WebSocketStream::routes(routes),
 				                  &error,
-					32, webviewer::commonAssets(m_root));
+				                  32, webviewer::commonAssets(m_root));
 				if (!listening)
 				{
 					LOG_E("HTTP initialization failed; retrying: " + error);
@@ -272,7 +272,7 @@ namespace kai
 			{
 				changed =
 				    stream.m_geometry[i].refresh(source, stream.m_type,
-				                                       static_cast<uint32_t>(i), expiry) ||
+				                                 static_cast<uint32_t>(i), expiry) ||
 				    changed;
 			}
 		}

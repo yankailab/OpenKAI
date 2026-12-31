@@ -36,7 +36,7 @@ namespace kai
 		jKv(config, "d_MavlinkStreamOut", instanceName);
 		m_pMavStreamout =
 		    dynamic_cast<d_MavlinkStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pMavStreamout);
 		NULL_F(m_pBpStreamin);
 
@@ -135,7 +135,7 @@ namespace kai
 
 	void w_APMavRTCM::handleMsg(const RTCM_MSG &msg)
 	{
-		uint64_t tNow = getTns();
+		const uint64_t tNow = getTns();
 
 		for (size_t i = 0; i < m_vMsg.size(); i++)
 		{

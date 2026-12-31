@@ -137,7 +137,7 @@ namespace
 
 	vector<uint8_t> tofPacket(uint8_t id, int32_t distance, uint16_t amplitude, uint8_t status = 0)
 	{
-		uint32_t raw = static_cast<uint32_t>(distance);
+		const uint32_t raw = static_cast<uint32_t>(distance);
 		vector<uint8_t> bytes = {0x57, 0, 0, id, 0, 0, 0, 0,
 		                         static_cast<uint8_t>(raw),
 		                         static_cast<uint8_t>(raw >> 8),
@@ -259,7 +259,7 @@ namespace
 		checkPoint(points[1], 4, 2, 4, 0);
 		assert(points[0].m_tStamp == points[1].m_tStamp);
 		assert(points[2].m_tStamp == 0 && points[2].m_vC.x() == 3);
-		uint64_t stamp = streams.m_pPCLin->getTstamp();
+		const uint64_t stamp = streams.m_pPCLin->getTstamp();
 		response[1] = 16;
 		setRegisters(response);
 		streams.expectUnchanged(stamp);
@@ -278,7 +278,7 @@ namespace
 		assert(points.size() == 3);
 		checkPoint(points[0], 2, 2, std::sqrt(3.0f), -1);
 		assert(points[1].m_tStamp == 0 && points[2].m_tStamp == 0);
-		uint64_t stamp = streams.m_pPCLin->getTstamp();
+		const uint64_t stamp = streams.m_pPCLin->getTstamp();
 		setFast({1, 0x41, 1});
 		streams.expectUnchanged(stamp);
 		setFast({1, 0x41, 0});

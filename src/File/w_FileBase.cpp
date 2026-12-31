@@ -134,7 +134,7 @@ namespace kai
 
 	string w_FileBase::getExtension(const string &fName)
 	{
-		size_t extPos = fName.find_last_of('.');
+		const size_t extPos = fName.find_last_of('.');
 		if (extPos == std::string::npos)
 		{
 			return "";

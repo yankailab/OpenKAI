@@ -169,7 +169,7 @@ namespace kai
 		this->w_ModuleBase::console(pConsole);
 
 		w_Console *pC = static_cast<w_Console *>(pConsole);
-		const int nD = 5;
+		constexpr int kDisplayDigits = 5;
 
 		pC->addMsg("ID: " + i2str(m_id), 1);
 
@@ -177,42 +177,47 @@ namespace kai
 
 		pV = pos();
 		pC->addMsg("p=" + f2str(pV->m_value) +
-					   ", pT=" + f2str(pV->m_vTarget) +
-					   ", pRange=[" +
-		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", pT=" + f2str(pV->m_vTarget) +
+		               ", pRange=[" +
+		               f2str(pV->m_vRange.x(), kDisplayDigits) + ", " +
+		               f2str(pV->m_vRange.y(), kDisplayDigits) + "]" +
 		               ", pOrigin=" + f2str(m_origin) +
-					   ", pE=" + f2str(pV->m_vErr),
+		               ", pE=" + f2str(pV->m_vErr),
 		           1);
 
 		pV = speed();
 		pC->addMsg("s=" + f2str(pV->m_value) +
-					   ", sT=" + f2str(pV->m_vTarget) +
-					   ", sRange=[" +
-		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", sT=" + f2str(pV->m_vTarget) +
+		               ", sRange=[" +
+		               f2str(pV->m_vRange.x(), kDisplayDigits) + ", " +
+		               f2str(pV->m_vRange.y(), kDisplayDigits) + "]" +
 		               ", sE=" + f2str(pV->m_vErr),
 		           1);
 
 		pV = accel();
 		pC->addMsg("a=" + f2str(pV->m_value) +
-					   ", aT=" + f2str(pV->m_vTarget) +
-					   ", aRange=[" +
-		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", aT=" + f2str(pV->m_vTarget) +
+		               ", aRange=[" +
+		               f2str(pV->m_vRange.x(), kDisplayDigits) + ", " +
+		               f2str(pV->m_vRange.y(), kDisplayDigits) + "]" +
 		               ", aE=" + f2str(pV->m_vErr),
 		           1);
 
 		pV = brake();
 		pC->addMsg("b=" + f2str(pV->m_value) +
-					   ", bT=" + f2str(pV->m_vTarget) +
-					   ", bRange=[" +
-		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", bT=" + f2str(pV->m_vTarget) +
+		               ", bRange=[" +
+		               f2str(pV->m_vRange.x(), kDisplayDigits) + ", " +
+		               f2str(pV->m_vRange.y(), kDisplayDigits) + "]" +
 		               ", bE=" + f2str(pV->m_vErr),
 		           1);
 
 		pV = current();
 		pC->addMsg("c=" + f2str(pV->m_value) +
-					   ", cT=" + f2str(pV->m_vTarget) +
-					   ", cRange=[" +
-		               f2str(pV->m_vRange.x(), nD) + ", " + f2str(pV->m_vRange.y(), nD) + "]" +
+		               ", cT=" + f2str(pV->m_vTarget) +
+		               ", cRange=[" +
+		               f2str(pV->m_vRange.x(), kDisplayDigits) + ", " +
+		               f2str(pV->m_vRange.y(), kDisplayDigits) + "]" +
 		               ", cE=" + f2str(pV->m_vErr),
 		           1);
 	}

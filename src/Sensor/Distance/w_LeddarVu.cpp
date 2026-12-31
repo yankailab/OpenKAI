@@ -124,7 +124,7 @@ namespace kai
 		msg = "";
 		for (const GEOMETRY_POINT &point : points)
 		{
-			float distanceM = point.m_tStamp ? point.m_vP.norm() : -1;
+			const float distanceM = point.m_tStamp ? point.m_vP.norm() : -1;
 			msg += " | " + f2str(distanceM) + " (" + f2str(point.m_vC.x()) + ")";
 		}
 		pC->addMsg(msg + " |");
@@ -268,12 +268,12 @@ namespace kai
 
 		m_nDetection = reg[10];
 		m_lightSrcPwr = reg[11];
-		uint64_t tStamp = getTns();
+		const uint64_t tStamp = getTns();
 		vector<GEOMETRY_POINT> points(m_nDiv);
 		for (int i = 0; i < m_nDiv; i++)
 		{
-			float distanceM = reg[15 + i] * 0.01f;
-			float amplitude = reg[15 + m_nDiv + i] / 64.0f;
+			const float distanceM = reg[15 + i] * 0.01f;
+			const float amplitude = reg[15 + m_nDiv + i] / 64.0f;
 			points[i] = distancePoint(distanceM, amplitude, i, m_nDiv, m_fovH, m_vRange, tStamp);
 		}
 		m_pPCLout->set(points, tStamp);
@@ -311,7 +311,7 @@ namespace kai
 		const int nDetection = rsp[2];
 		IF_F(nDetection > kLEDDARMaxDetections || iResponseLength < 3 + nDetection * 5);
 
-		uint64_t tStamp = getTns();
+		const uint64_t tStamp = getTns();
 		vector<GEOMETRY_POINT> points(m_nDiv);
 		for (int detectionIdx = 0; detectionIdx < nDetection; detectionIdx++)
 		{
@@ -319,8 +319,8 @@ namespace kai
 			int iDiv = pDetection[4] >> 4;
 			IF_CONT(iDiv >= m_nDiv);
 
-			float distanceM = (pDetection[0] | (pDetection[1] << 8)) * 0.01f;
-			float amplitude = (pDetection[2] | (pDetection[3] << 8)) / 64.0f;
+			const float distanceM = (pDetection[0] | (pDetection[1] << 8)) * 0.01f;
+			const float amplitude = (pDetection[2] | (pDetection[3] << 8)) / 64.0f;
 			GEOMETRY_POINT point =
 			    distancePoint(distanceM, amplitude, iDiv, m_nDiv, m_fovH, m_vRange, tStamp);
 			// Retain the nearest valid return when a channel has multiple detections.

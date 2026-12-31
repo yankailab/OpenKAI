@@ -84,7 +84,7 @@ namespace kai
 		cv::min(cv::max(mT, m_vTrange.x()), m_vTrange.y(), mClip);
 
 		Mat mGray;
-		float tR = m_vTrange.y() - m_vTrange.x();
+		const float tR = m_vTrange.y() - m_vTrange.x();
 		mClip.convertTo(mGray, CV_8UC1, 255.0 / tR, -m_vTrange.x() * 255.0 / tR);
 
 		cv::applyColorMap(mGray, mOut, cv::COLORMAP_JET);

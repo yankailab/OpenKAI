@@ -29,13 +29,13 @@ namespace
     std::vector<uint8_t> difop()
     {
         std::vector<uint8_t> bytes(1248, 0);
-        const uint8_t magic[] = {0xa5, 0xff, 0, 0x5a, 0x11, 0x11, 0x55, 0x55};
-        std::memcpy(bytes.data(), magic, 8);
+        constexpr uint8_t kMagic[] = {0xa5, 0xff, 0, 0x5a, 0x11, 0x11, 0x55, 0x55};
+        std::memcpy(bytes.data(), kMagic, 8);
         put(bytes, 8, 600, 2);
         put(bytes, 10, 0xc0a801c8, 4);
         put(bytes, 14, 0xc0a80166, 4);
-        const uint8_t mac[] = {0x40, 0x2c, 0x76, 0x08, 0x4a, 0xcc};
-        std::memcpy(bytes.data() + 18, mac, 6);
+        constexpr uint8_t kMAC[] = {0x40, 0x2c, 0x76, 0x08, 0x4a, 0xcc};
+        std::memcpy(bytes.data() + 18, kMAC, 6);
         put(bytes, 24, 6699, 2);
         put(bytes, 28, 7788, 2);
         put(bytes, 34, 36000, 2);

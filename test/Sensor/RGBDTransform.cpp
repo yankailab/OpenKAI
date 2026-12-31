@@ -52,11 +52,11 @@ void testRGBDTransform(void)
     JsonCfg cfg;
     cfg.setJson({
         {"parent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}},
-           {"vR", {0, 0, std::sqrt(0.5), std::sqrt(0.5)}}}},
-         {"mount", {{"class", "w_TransformRigid"}, {"vT", {1, 0, 0}},
-            {"w_TransformRigidParent", "parent"}}},
-         {"cloud", {{"class", "d_PCLFrame"}}},
-         {"camera", {{"class", "w_RGBDBase"}, {"d_PCLFrameOut", "cloud"}}}
+                    {"vR", {0, 0, std::sqrt(0.5), std::sqrt(0.5)}}}},
+        {"mount", {{"class", "w_TransformRigid"}, {"vT", {1, 0, 0}},
+                   {"w_TransformRigidParent", "parent"}}},
+        {"cloud", {{"class", "d_PCLFrame"}}},
+        {"camera", {{"class", "w_RGBDBase"}, {"d_PCLFrameOut", "cloud"}}}
     });
     json &config = *cfg.getJson();
     InstanceMgr instances;
@@ -73,7 +73,7 @@ void testRGBDTransform(void)
     assert(camera.link(&instances));
     const vector<GEOMETRY_POINT> original = {
         {Vector3f(2, 0, 3), Vector3f(0.1f, 0.2f, 0.3f), 123},
-                                             {Vector3f(0, 1, 2), Vector3f(0.4f, 0.5f, 0.6f), 124}
+        {Vector3f(0, 1, 2), Vector3f(0.4f, 0.5f, 0.6f), 124}
     };
     auto points = original;
     camera.transformPCL(points);

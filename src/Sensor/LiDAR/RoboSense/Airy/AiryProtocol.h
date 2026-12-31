@@ -118,7 +118,7 @@ namespace kai
         inline std::string hexString(const uint8_t *pBytes, std::size_t size,
                                      bool separators = false)
         {
-            static const char digits[] = "0123456789ABCDEF";
+            static constexpr char kDigits[] = "0123456789ABCDEF";
             std::string result;
             for (std::size_t i = 0; i < size; ++i)
             {
@@ -126,8 +126,8 @@ namespace kai
                 {
                     result += ':';
                 }
-                result += digits[pBytes[i] >> 4];
-                result += digits[pBytes[i] & 15];
+                result += kDigits[pBytes[i] >> 4];
+                result += kDigits[pBytes[i] & 15];
             }
             return result;
         }
@@ -192,12 +192,12 @@ namespace kai
         inline bool decodeDifop(const uint8_t *pPacket, std::size_t size, Difop &result,
                                 std::string *error = nullptr)
         {
-            static const uint8_t magic[] = {0xa5, 0xff, 0x00, 0x5a, 0x11, 0x11, 0x55, 0x55};
+            static constexpr uint8_t kMagic[] = {0xa5, 0xff, 0x00, 0x5a, 0x11, 0x11, 0x55, 0x55};
             if (!pPacket || size != kDifopSize)
             {
                 return fail(error, "Airy DIFOP must contain 1248 bytes");
             }
-            if (std::memcmp(pPacket, magic, 8) || pPacket[1246] != 0x0f || pPacket[1247] != 0xf0)
+            if (std::memcmp(pPacket, kMagic, 8) || pPacket[1246] != 0x0f || pPacket[1247] != 0xf0)
             {
                 return fail(error, "Invalid Airy DIFOP header or tail");
             }
@@ -246,10 +246,10 @@ namespace kai
                 }
                 calibration.m_vertical[channel] =
                     static_cast<int16_t>(
-                    (pVertical[0] ? -1 : 1) * static_cast<int>(u16(pVertical + 1)));
+                        (pVertical[0] ? -1 : 1) * static_cast<int>(u16(pVertical + 1)));
                 calibration.m_horizontal[channel] =
                     static_cast<int16_t>(
-                    (pHorizontal[0] ? -1 : 1) * static_cast<int>(u16(pHorizontal + 1)));
+                        (pHorizontal[0] ? -1 : 1) * static_cast<int>(u16(pHorizontal + 1)));
                 nonzero |=
                     calibration.m_vertical[channel] != 0 || calibration.m_horizontal[channel] != 0;
             }
@@ -315,8 +315,8 @@ namespace kai
 
         inline bool validMsopHeader(const uint8_t *pBytes, std::size_t size)
         {
-            static const uint8_t magic[] = {0x55, 0xaa, 0x05, 0x5a};
-            return pBytes && size == kMsopSize && std::memcmp(pBytes, magic, 4) == 0 &&
+            static constexpr uint8_t kMagic[] = {0x55, 0xaa, 0x05, 0x5a};
+            return pBytes && size == kMsopSize && std::memcmp(pBytes, kMagic, 4) == 0 &&
                    (pBytes[31] == 0x10 ||
                     pBytes[31] == 0x31); // 0x31 verified on the connected Airy.
         }
@@ -332,22 +332,22 @@ namespace kai
         {
             // One simultaneous firing group contains four channels in 48-beam mode,
             // eight in 96-beam mode. Table values are integral nanoseconds.
-            static const uint32_t standard[] = {0, 7616, 16184, 24752, 33320, 42840,
-                                                52360, 61880, 71400, 79968, 88536, 97104};
-            static const uint32_t normal[] = {0, 5712, 12376, 19040, 25704, 33320,
-                                              41888, 50456, 59024, 70448, 81872, 93296};
-            static const uint32_t side[] = {0, 11424, 22848, 34272, 45696, 54264,
-                                            62832, 71400, 79016, 85680, 92344, 99008};
+            static constexpr uint32_t kStandardNs[] = {0, 7616, 16184, 24752, 33320, 42840,
+                                                       52360, 61880, 71400, 79968, 88536, 97104};
+            static constexpr uint32_t kNormalNs[] = {0, 5712, 12376, 19040, 25704, 33320,
+                                                     41888, 50456, 59024, 70448, 81872, 93296};
+            static constexpr uint32_t kSideNs[] = {0, 11424, 22848, 34272, 45696, 54264,
+                                                   62832, 71400, 79016, 85680, 92344, 99008};
             if (model == 1)
             {
-                return standard[channel / 4];
+                return kStandardNs[channel / 4];
             }
             const unsigned group = channel / 8;
             if (installMode == 0)
             {
-                return normal[group];
+                return kNormalNs[group];
             }
-            return installMode == 1 ? side[group] : standard[group];
+            return installMode == 1 ? kSideNs[group] : kStandardNs[group];
         }
 
         inline bool decodeMsop(const uint8_t *pPacket, std::size_t size,
@@ -505,12 +505,12 @@ namespace kai
         inline bool decodeImu(const uint8_t *pBytes, std::size_t size, Imu &result,
                               std::string *error = nullptr)
         {
-            static const uint8_t magic[] = {0xaa, 0x55, 0x5a, 0x05};
+            static constexpr uint8_t kMagic[] = {0xaa, 0x55, 0x5a, 0x05};
             if (!pBytes || size != kImuSize)
             {
                 return fail(error, "Airy IMU must contain 51 bytes");
             }
-            if (std::memcmp(pBytes, magic, 4) || pBytes[49] != 0xf0 || pBytes[50] != 0x0f)
+            if (std::memcmp(pBytes, kMagic, 4) || pBytes[49] != 0xf0 || pBytes[50] != 0x0f)
             {
                 return fail(error, "Invalid Airy IMU header or tail");
             }

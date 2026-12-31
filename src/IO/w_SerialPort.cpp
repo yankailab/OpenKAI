@@ -160,7 +160,7 @@ namespace kai
 
 	void w_SerialPort::writePackets(void)
 	{
-		uint64_t generation = m_connectionGeneration;
+		const uint64_t generation = m_connectionGeneration;
 		if (m_writeConnectionGeneration != generation)
 		{
 			// Live controls must not replay targets queued before a reconnect.
@@ -197,7 +197,7 @@ namespace kai
 				IF_F(!bOpen() || m_fd < 0 || m_writeConnectionGeneration != m_connectionGeneration);
 
 				nW = ::write(m_fd,
-								m_bpWrite.m_vB.data() + m_iWrite,
+				             m_bpWrite.m_vB.data() + m_iWrite,
 				             m_bpWrite.m_vB.size() - m_iWrite);
 				error = errno;
 			}

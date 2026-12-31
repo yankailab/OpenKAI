@@ -61,21 +61,21 @@ namespace kai
 		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
 		    dynamic_cast<d_BytePacketStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 
 		instanceName.clear();
 		jKv(config, "d_BytePacketStreamOut", instanceName);
 		m_pBpStreamout =
 		    dynamic_cast<d_BytePacketStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + instanceName);
 
 		instanceName.clear();
 		jKv(config, "d_MavlinkStreamOut", instanceName);
 		m_pMavStreamout =
 		    dynamic_cast<d_MavlinkStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pMavStreamout, "d_MavlinkStream not found: " + instanceName);
 
 		return true;
@@ -165,7 +165,7 @@ namespace kai
 			m_pT->autoFPS();
 			IF_CONT(!m_pMavStreamout || !m_pBpStreamout);
 
-			uint64_t tMsgLast = m_pMavStreamout->getEncodedMsgs(vMsg, m_tLastMavStreamIn);
+			const uint64_t tMsgLast = m_pMavStreamout->getEncodedMsgs(vMsg, m_tLastMavStreamIn);
 			if (tMsgLast > m_tLastMavStreamIn)
 			{
 				m_tLastMavStreamIn = tMsgLast;

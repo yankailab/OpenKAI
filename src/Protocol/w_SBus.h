@@ -79,11 +79,11 @@ namespace kai
 			m_pRC[0].set(static_cast<uint16_t>((m_pB[1] | (m_pB[2] << 8)) & 0x07FF));
 			m_pRC[1].set(static_cast<uint16_t>(((m_pB[2] >> 3) | (m_pB[3] << 5)) & 0x07FF));
 			m_pRC[2].set(static_cast<uint16_t>(((m_pB[3] >> 6) | (m_pB[4] << 2) |
-												(m_pB[5] << 10)) & 0x07FF));
+			                                    (m_pB[5] << 10)) & 0x07FF));
 			m_pRC[3].set(static_cast<uint16_t>(((m_pB[5] >> 1) | (m_pB[6] << 7)) & 0x07FF));
 			m_pRC[4].set(static_cast<uint16_t>(((m_pB[6] >> 4) | (m_pB[7] << 4)) & 0x07FF));
 			m_pRC[5].set(static_cast<uint16_t>(((m_pB[7] >> 7) | (m_pB[8] << 1) |
-												(m_pB[9] << 9)) & 0x07FF));
+			                                    (m_pB[9] << 9)) & 0x07FF));
 			m_pRC[6].set(static_cast<uint16_t>(((m_pB[9] >> 2) | (m_pB[10] << 6)) & 0x07FF));
 			m_pRC[7].set(static_cast<uint16_t>(((m_pB[10] >> 5) | (m_pB[11] << 3)) & 0x07FF));
 			m_pRC[8].set(static_cast<uint16_t>((m_pB[12] | (m_pB[13] << 8)) & 0x07FF));
@@ -105,7 +105,7 @@ namespace kai
 		{
 			for (int i = 0; i < 16; i++)
 			{
-				int offset = i * 2;
+				const int offset = i * 2;
 				m_pRC[i].set(static_cast<uint16_t>(m_pB[offset + 1] << 8 | m_pB[offset + 2]));
 			}
 

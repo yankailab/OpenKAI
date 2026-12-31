@@ -35,8 +35,8 @@ namespace kai
 	}
 
 	bool ImGuiGLRenderer::prepareSnapshot(const vector<IMGUI_VIEWER_OBJ> &vGO,
-												size_t nP,
-												size_t nL,
+	                                      size_t nP,
+	                                      size_t nL,
 	                                      unsigned long long version)
 	{
 		OPENKAI_RETURN_IF(version == m_uploadedVersion ||
@@ -63,7 +63,7 @@ namespace kai
 		{
 			if (!geometry.lines().empty())
 			{
-				float linePx = std::max(1.0f, geometry.m_matLineWidth);
+				const float linePx = std::max(1.0f, geometry.m_matLineWidth);
 				DRAW_BATCH batch;
 				batch.m_first = static_cast<int>(m_vLineUpload.size());
 				batch.m_renderPx = linePx;
@@ -77,9 +77,9 @@ namespace kai
 				for (const IMGUI_VIEWER_LINE &l : geometry.lines())
 				{
 					m_vLineUpload.push_back({l.m_vA.x(), l.m_vA.y(), l.m_vA.z(),
-											  l.m_vC.x(), l.m_vC.y(), l.m_vC.z()});
+					                         l.m_vC.x(), l.m_vC.y(), l.m_vC.z()});
 					m_vLineUpload.push_back({l.m_vB.x(), l.m_vB.y(), l.m_vB.z(),
-											  l.m_vC.x(), l.m_vC.y(), l.m_vC.z()});
+					                         l.m_vC.x(), l.m_vC.y(), l.m_vC.z()});
 					m_vLineBatch.back().m_count += 2;
 				}
 			}
@@ -88,7 +88,8 @@ namespace kai
 			{
 				const float alpha =
 				    std::clamp(
-				    std::isfinite(geometry.m_matCol.w()) ? geometry.m_matCol.w() : 1.f, 0.f, 1.f);
+				        std::isfinite(geometry.m_matCol.w()) ? geometry.m_matCol.w() : 1.f,
+				        0.f, 1.f);
 				DRAW_BATCH batch;
 				batch.m_first = static_cast<int>(m_vCellUpload.size());
 				batch.m_renderPx = std::max(1.0f, geometry.m_matLineWidth);
@@ -114,7 +115,7 @@ namespace kai
 
 			if (!geometry.points().empty())
 			{
-				float pointPx = std::max(1.0f, geometry.m_matPointSize);
+				const float pointPx = std::max(1.0f, geometry.m_matPointSize);
 				DRAW_BATCH batch;
 				batch.m_first = static_cast<int>(m_vPointUpload.size());
 				batch.m_renderPx = pointPx;
@@ -128,7 +129,7 @@ namespace kai
 				for (const IMGUI_VIEWER_POINT &p : geometry.points())
 				{
 					m_vPointUpload.push_back({p.m_vP.x(), p.m_vP.y(), p.m_vP.z(),
-											   p.m_vC.x(), p.m_vC.y(), p.m_vC.z()});
+					                          p.m_vC.x(), p.m_vC.y(), p.m_vC.z()});
 					m_vPointBatch.back().m_count++;
 				}
 			}
@@ -360,23 +361,23 @@ namespace kai
 
 		glBindBuffer(GL_ARRAY_BUFFER, m_vboP);
 		glBufferData(GL_ARRAY_BUFFER,
-					 (GLsizeiptr)(m_vPointUpload.size() * sizeof(VERTEX)),
+		             (GLsizeiptr)(m_vPointUpload.size() * sizeof(VERTEX)),
 		             m_vPointUpload.empty() ? nullptr : m_vPointUpload.data(),
-					 GL_DYNAMIC_DRAW);
+		             GL_DYNAMIC_DRAW);
 		m_nPoints = static_cast<int>(m_vPointUpload.size());
 
 		glBindBuffer(GL_ARRAY_BUFFER, m_vboL);
 		glBufferData(GL_ARRAY_BUFFER,
-					 (GLsizeiptr)(m_vLineUpload.size() * sizeof(VERTEX)),
+		             (GLsizeiptr)(m_vLineUpload.size() * sizeof(VERTEX)),
 		             m_vLineUpload.empty() ? nullptr : m_vLineUpload.data(),
-					 GL_DYNAMIC_DRAW);
+		             GL_DYNAMIC_DRAW);
 		m_nLines = static_cast<int>(m_vLineUpload.size());
 
 		glBindBuffer(GL_ARRAY_BUFFER, m_vboC);
 		glBufferData(GL_ARRAY_BUFFER,
-					 (GLsizeiptr)(m_vCellUpload.size() * sizeof(CELL_VERTEX)),
+		             (GLsizeiptr)(m_vCellUpload.size() * sizeof(CELL_VERTEX)),
 		             m_vCellUpload.empty() ? nullptr : m_vCellUpload.data(),
-					 GL_DYNAMIC_DRAW);
+		             GL_DYNAMIC_DRAW);
 		m_nCellVertices = static_cast<int>(m_vCellUpload.size());
 
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -392,7 +393,7 @@ namespace kai
 		{
 			glEnableVertexAttribArray(static_cast<GLuint>(m_attrPos));
 			glVertexAttribPointer(static_cast<GLuint>(m_attrPos), 3, GL_FLOAT, GL_FALSE,
-								  stride,
+			                      stride,
 			                      reinterpret_cast<void *>(offsetof(VERTEX, m_x)));
 		}
 
@@ -400,7 +401,7 @@ namespace kai
 		{
 			glEnableVertexAttribArray(static_cast<GLuint>(m_attrCol));
 			glVertexAttribPointer(static_cast<GLuint>(m_attrCol), 3, GL_FLOAT, GL_FALSE,
-								  stride,
+			                      stride,
 			                      reinterpret_cast<void *>(offsetof(VERTEX, m_r)));
 		}
 
@@ -408,7 +409,7 @@ namespace kai
 		{
 			glEnableVertexAttribArray(static_cast<GLuint>(m_attrAlpha));
 			glVertexAttribPointer(static_cast<GLuint>(m_attrAlpha), 1, GL_FLOAT, GL_FALSE,
-								  stride,
+			                      stride,
 			                      reinterpret_cast<void *>(offsetof(CELL_VERTEX, m_a)));
 		}
 		else if (m_attrAlpha >= 0)

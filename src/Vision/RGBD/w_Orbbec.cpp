@@ -842,7 +842,7 @@ namespace kai
 		if (m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize)
 		{
 			success = setDepthNoiseRemovalFilterMaxSpeckleSize(
-			              *m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize) &&
+			    *m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize) &&
 			          success;
 		}
 		if (m_orbbecCtrl.m_depthAlignHardware)
@@ -986,7 +986,7 @@ namespace kai
 		if (m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay)
 		{
 			success = setFrameInterleaveLaserPatternSyncDelay(
-			              *m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay) &&
+			    *m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay) &&
 			          success;
 		}
 		if (m_orbbecCtrl.m_onChipCalibrationEnable)
@@ -1028,7 +1028,7 @@ namespace kai
 		if (m_orbbecCtrl.m_confidenceStreamFilterThreshold)
 		{
 			success = setConfidenceStreamFilterThreshold(
-			              *m_orbbecCtrl.m_confidenceStreamFilterThreshold) &&
+			    *m_orbbecCtrl.m_confidenceStreamFilterThreshold) &&
 			          success;
 		}
 		if (m_orbbecCtrl.m_confidenceMirror)
@@ -2221,12 +2221,12 @@ namespace kai
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
 		json config = {
-			{"sn", m_sn}, {"bNetDevEnum", m_bNetDevEnum}, {"tOutMs", m_tOutMs},
-		               {"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIMU", m_bIMU},
-		               {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB},
-		               {"devFPS", m_devFPS}, {"devFPSD", m_devFPSD},
-		               {"vSizeRGB", {m_vSizeRGB.x(), m_vSizeRGB.y()}},
-		               {"vSizeD", {m_vSizeD.x(), m_vSizeD.y()}}, {"dScale", m_dScale}};
+		    {"sn", m_sn}, {"bNetDevEnum", m_bNetDevEnum}, {"tOutMs", m_tOutMs},
+		    {"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIMU", m_bIMU},
+		    {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB},
+		    {"devFPS", m_devFPS}, {"devFPSD", m_devFPSD},
+		    {"vSizeRGB", {m_vSizeRGB.x(), m_vSizeRGB.y()}},
+		    {"vSizeD", {m_vSizeD.x(), m_vSizeD.y()}}, {"dScale", m_dScale}};
 		config["OB_PROP_LDP_BOOL"] = m_orbbecCtrl.m_ldp ? json(*m_orbbecCtrl.m_ldp) : json(nullptr);
 		config["OB_PROP_LASER_BOOL"] =
 		    m_orbbecCtrl.m_laser ? json(*m_orbbecCtrl.m_laser) : json(nullptr);
@@ -2558,8 +2558,8 @@ namespace kai
 			const auto &value = values[key];
 			schema.push_back({{"key", key},
 			                  {"type", streamFieldType(value)},
-			    {"category", "Streams and point cloud"}, {"nullable", false},
-			    {"restart", key != "tOutMs" && key != "dScale"}});
+			                  {"category", "Streams and point cloud"}, {"nullable", false},
+			                  {"restart", key != "tOutMs" && key != "dScale"}});
 		}
 		static const json controls = {
 		    {{"key", "OB_PROP_LDP_BOOL"},
@@ -4880,7 +4880,7 @@ namespace kai
 				m_orbbecCtrl.m_depthNoiseRemovalFilterMaxDiff.reset();
 			}
 			else if (!setDepthNoiseRemovalFilterMaxDiff(
-			             *candidate.m_depthNoiseRemovalFilterMaxDiff))
+			    *candidate.m_depthNoiseRemovalFilterMaxDiff))
 			{
 				m_orbbecCtrl.m_depthNoiseRemovalFilterMaxDiff = previous;
 				errors["OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_DIFF_INT"] =
@@ -4895,7 +4895,7 @@ namespace kai
 				m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize.reset();
 			}
 			else if (!setDepthNoiseRemovalFilterMaxSpeckleSize(
-			             *candidate.m_depthNoiseRemovalFilterMaxSpeckleSize))
+			    *candidate.m_depthNoiseRemovalFilterMaxSpeckleSize))
 			{
 				m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize = previous;
 				errors["OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_SPECKLE_SIZE_INT"] =
@@ -5372,7 +5372,7 @@ namespace kai
 				m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay.reset();
 			}
 			else if (!setFrameInterleaveLaserPatternSyncDelay(
-			             *candidate.m_frameInterleaveLaserPatternSyncDelay))
+			    *candidate.m_frameInterleaveLaserPatternSyncDelay))
 			{
 				m_orbbecCtrl.m_frameInterleaveLaserPatternSyncDelay = previous;
 				errors["OB_PROP_FRAME_INTERLEAVE_LASER_PATTERN_SYNC_DELAY_INT"] =
@@ -5485,7 +5485,7 @@ namespace kai
 				m_orbbecCtrl.m_confidenceStreamFilterThreshold.reset();
 			}
 			else if (!setConfidenceStreamFilterThreshold(
-			             *candidate.m_confidenceStreamFilterThreshold))
+			    *candidate.m_confidenceStreamFilterThreshold))
 			{
 				m_orbbecCtrl.m_confidenceStreamFilterThreshold = previous;
 				errors["OB_PROP_CONFIDENCE_STREAM_FILTER_THRESHOLD_INT"] =
@@ -6498,7 +6498,7 @@ namespace kai
 			{
 				auto frame = spFrameRGB->as<ob::VideoFrame>();
 				mRGB = Mat(frame->getHeight(), frame->getWidth(), CV_8UC3, frame->getData());
-				uint64_t tRGBNs = frameTsNs(spFrameRGB);
+				const uint64_t tRGBNs = frameTsNs(spFrameRGB);
 				if (m_pRGBout)
 				{
 					m_pRGBout->set(mRGB, tRGBNs);

@@ -71,7 +71,7 @@ inline std::string checkDirName(std::string &dir)
 
 inline std::string getFileExt(std::string &file)
 {
-	size_t extPos = file.find_last_of(".");
+	const size_t extPos = file.find_last_of(".");
 	if (extPos == std::string::npos)
 	{
 		return "";

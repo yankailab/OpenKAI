@@ -318,7 +318,7 @@ namespace
 	{
 		for (const json &invalid :
 		     {json{{"id", 254}}, json{{"id", -1}}, json{{"mode", 3}},
-			json{{"baud", 12345}},
+		      json{{"baud", 12345}},
 		      json{{"port", ""}}, json{{"pRange", {4, 1}}}, json{{"bfSetID", true}}})
 		{
 			json modified = configJson;

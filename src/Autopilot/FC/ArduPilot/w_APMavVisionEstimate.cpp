@@ -9,9 +9,9 @@ namespace kai
 	{
 		m_mTsensor2aero = Eigen::Matrix4f{
 		    {0, 0, -1, 0},
-								   {1, 0, 0, 0},
-								   {0, -1, 0, 0},
-								   {0, 0, 0, 1}}; // default for T265
+		    {1, 0, 0, 0},
+		    {0, -1, 0, 0},
+		    {0, 0, 0, 1}}; // default for T265
 		m_mTaero2sensor = m_mTsensor2aero.inverse();
 
 		m_vAxisRPY = Vector3i(0, 1, 2);

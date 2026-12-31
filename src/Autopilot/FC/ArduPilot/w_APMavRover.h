@@ -28,8 +28,8 @@ namespace kai
 
 	const string kAPRoverCustomModeName[28] =
 		{
-	    "MANUAL", "ACRO", "?", "STEERING", "HOLD", "LOITER", "FOLLOW", "SIMPLE", "?",
-	    "?", "AUTO", "RTL", "SMART_RTL", "?", "?", "GUIDED", "INITIALISING"};
+		    "MANUAL", "ACRO", "?", "STEERING", "HOLD", "LOITER", "FOLLOW", "SIMPLE", "?",
+		    "?", "AUTO", "RTL", "SMART_RTL", "?", "?", "GUIDED", "INITIALISING"};
 
 	class w_APMavRover : public w_APMavBase
 	{

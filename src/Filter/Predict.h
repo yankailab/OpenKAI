@@ -44,7 +44,7 @@ namespace kai
 				return FilterBase<T>::m_output;
 			}
 
-			size_t count = FilterBase<T>::m_vV.size();
+			const size_t count = FilterBase<T>::m_vV.size();
 			T p = FilterBase<T>::m_vV.at(count - 2);
 			T q = FilterBase<T>::m_vV.at(count - 1);
 

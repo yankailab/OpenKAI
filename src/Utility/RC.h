@@ -25,7 +25,7 @@ namespace kai
 		{
 			m_raw = constrain<uint16_t>(raw, m_rawL, m_rawH);
 
-			int dRaw = static_cast<int>(m_raw) - static_cast<int>(m_rawM);
+			const int dRaw = static_cast<int>(m_raw) - static_cast<int>(m_rawM);
 			if (abs(dRaw) < m_rawDz)
 			{
 				m_normalizedValue = 0.5;

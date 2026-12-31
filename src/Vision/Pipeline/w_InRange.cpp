@@ -70,7 +70,7 @@ namespace kai
 		IF_(mIn.empty());
 
 		cv::inRange(mIn,
-					cv::Scalar(m_vL.x(), m_vL.y(), m_vL.z()),
+		            cv::Scalar(m_vL.x(), m_vL.y(), m_vL.z()),
 		            cv::Scalar(m_vH.x(), m_vH.y(), m_vH.z()), mOut);
 		m_pRGBout->set(mOut, tStamp);
 	}

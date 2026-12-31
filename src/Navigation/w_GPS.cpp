@@ -40,7 +40,7 @@ namespace kai
 		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
 		    dynamic_cast<d_BytePacketStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 
 		return true;
@@ -159,8 +159,8 @@ namespace kai
 				continue;
 			}
 
-			const char pCRLF[] = "\x0d\x0a";
-			OPENKAI_RETURN_IF(ch == pCRLF[0], true);
+			constexpr char kCRLF[] = "\x0d\x0a";
+			OPENKAI_RETURN_IF(ch == kCRLF[0], true);
 
 			m_msg += ch;
 		}

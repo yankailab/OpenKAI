@@ -20,6 +20,7 @@
 #include <mutex>
 #include <shared_mutex>
 #include <cstdint>
+#include <climits>
 #include <vector>
 
 namespace kai
@@ -49,20 +50,21 @@ namespace kai
 
 		uint32_t getID(void);
 
-		// common setter for decode message received from IO
+		// Decode the received MAVLink message without taking ownership.
 		virtual void decode(const mavlink_message_t &msg);
 
-		// validity and frequency
+		// The desired interval and allowed delay are in nanoseconds.
 		bool bValid(void);
 		void setDesiredInterval(int64_t tIntervalNsec);
 		int64_t getDesiredInterval(void);
 		bool bOnTime(void);
 
-		// time stamp
+		// A zero timestamp samples getTns(). Otherwise use the supplied nanoseconds.
 		void updateTstamp(uint64_t tStamp = 0);
 		uint64_t getTstamp(void);
 
-		// callbacks
+		// Callbacks borrow this object and the registered instance. Keep both alive through
+		// dispatch. Removal from another thread waits for the current snapshot to finish.
 		void callbackAll(void);
 		bool addCbRecv(CbMavMsg pCb, void *pInst);
 		void clearCbRecv(CbMavMsg pCb, void *pInst);
@@ -73,7 +75,7 @@ namespace kai
 		uint32_t m_id = 0x7fffffff;
 		uint64_t m_tStamp = 0;
 
-		// frequency control
+		// A negative desired interval leaves the update rate unspecified.
 		int64_t m_tDesiredInterval = -1;
 		int64_t m_tActualInterval = LONG_MAX;
 		int64_t m_tIntervalDelayAllowed = kNsPerSec / 10;

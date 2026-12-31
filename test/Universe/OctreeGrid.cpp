@@ -253,7 +253,7 @@ namespace
         for (unsigned octant = 0; octant < 8; ++octant)
         {
             const Vector3f position((octant & 4) ? 1.5f : -1.5f,
-                                (octant & 2) ? 1.5f : -1.5f,
+                                    (octant & 2) ? 1.5f : -1.5f,
                                     (octant & 1) ? 1.5f : -1.5f);
             points.push_back({position, {1, 0, 0}, 0});
             points.push_back({position, {0, 0, 1}, 0});
@@ -332,21 +332,21 @@ namespace
         const GEOMETRY_POINT point = {{1, 1, 1}, {1, 0, 0}, 0};
         const json windows[] = {
             json::object(), {{"nWfilMed", 1}, {"nWfilAvr", 3}},
-                           {{"nWfilMed", 3}, {"nWfilAvr", 1}}};
-        const int expected[][3] = {{2, 8, 20}, {2, 5, 10}, {2, 8, 8}};
+            {{"nWfilMed", 3}, {"nWfilAvr", 1}}};
+        constexpr int kExpected[][3] = {{2, 8, 20}, {2, 5, 10}, {2, 8, 8}};
         for (size_t mode = 0; mode < std::size(windows); ++mode)
         {
             json settings = windows[mode];
             settings["nMaxLevel"] = 0;
             settings["vSelectedCells"] = {idHex(UUID128(0))};
             Fixture settingsFixture(settings);
-            const int added[] = {2, 6, 12};
-            for (size_t i = 0; i < std::size(added); ++i)
+            constexpr int kAdded[] = {2, 6, 12};
+            for (size_t i = 0; i < std::size(kAdded); ++i)
             {
-                settingsFixture.publish(vector<GEOMETRY_POINT>(added[i], point));
+                settingsFixture.publish(vector<GEOMETRY_POINT>(kAdded[i], point));
                 assert(settingsFixture.m_backend.getCell(UUID128(0))->getT()->m_nPfiltered ==
-                       expected[mode][i]);
-                assert(settingsFixture.m_backend.bSelectedOccupied(7) == (expected[mode][i] > 7));
+                       kExpected[mode][i]);
+                assert(settingsFixture.m_backend.bSelectedOccupied(7) == (kExpected[mode][i] > 7));
             }
             assert(settingsFixture.m_backend.saveConfig(false));
             const json &saved = settingsFixture.m_config.getJson()->at("grid");
@@ -361,25 +361,26 @@ namespace
         const GEOMETRY_POINT point = {{1.5f, 1.5f, 1.5f}, {1, 0, 0}, 0};
         Fixture fixture({{"vRootCellSize", {4, 4, 4}}, {"nMaxLevel", 2}, {"nPminBuild", 21},
                    {"nWfilMed", 5}, {"nWfilAvr", 3}, {"vSelectedCells", {idHex(leafID)}}}, true);
-        const int counts[] = {2, 8, 20, 26, 32, 38};
-        const int filtered[] = {2, 5, 10, 18, 22, 24};
+        constexpr int kCounts[] = {2, 8, 20, 26, 32, 38};
+        constexpr int kFiltered[] = {2, 5, 10, 18, 22, 24};
         int previous = 0;
-        for (size_t caseIdx = 0; caseIdx < std::size(counts); ++caseIdx)
+        for (size_t caseIdx = 0; caseIdx < std::size(kCounts); ++caseIdx)
         {
-            fixture.publish(vector<GEOMETRY_POINT>(counts[caseIdx] - previous, point));
-            previous = counts[caseIdx];
+            fixture.publish(vector<GEOMETRY_POINT>(kCounts[caseIdx] - previous, point));
+            previous = kCounts[caseIdx];
             for (int level = 0; level <= 2; ++level)
             {
                 const auto *cell = fixture.m_backend.getCell(point.m_vP, level);
-                assert(cell && cell->getT()->m_nP == counts[caseIdx]);
-                assert(cell->getT()->m_nPfiltered == filtered[caseIdx]);
+                assert(cell && cell->getT()->m_nP == kCounts[caseIdx]);
+                assert(cell->getT()->m_nPfiltered == kFiltered[caseIdx]);
             }
-            assert(fixture.m_backend.bSelectedOccupied(21) == (filtered[caseIdx] > 21));
-            assert(!fixture.m_backend.bSelectedOccupied(filtered[caseIdx])); // Exclusive threshold.
+            assert(fixture.m_backend.bSelectedOccupied(21) == (kFiltered[caseIdx] > 21));
+            // Exclusive threshold.
+            assert(!fixture.m_backend.bSelectedOccupied(kFiltered[caseIdx]));
             SELECTABLE_OCTGRID_CELLS snapshot;
-            assert(fixture.m_grid.get(&snapshot) == (filtered[caseIdx] > 21 ? 3 : 0));
+            assert(fixture.m_grid.get(&snapshot) == (kFiltered[caseIdx] > 21 ? 3 : 0));
             fixture.m_grid.tick(); // Publishing alone must not advance the time window.
-            assert(fixture.m_backend.getCell(leafID)->getT()->m_nPfiltered == filtered[caseIdx]);
+            assert(fixture.m_backend.getCell(leafID)->getT()->m_nPfiltered == kFiltered[caseIdx]);
         }
         fixture.tick(); // Unchanged input still advances filters once per backend update.
         assert(fixture.m_backend.getCell(leafID)->getT()->m_nPfiltered == 26);

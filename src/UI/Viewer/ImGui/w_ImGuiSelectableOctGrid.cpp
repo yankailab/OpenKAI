@@ -390,7 +390,7 @@ namespace kai
 		ImGui::SetNextWindowSize(pViewport->WorkSize);
 
 		ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration |
-								 ImGuiWindowFlags_NoMove |
+		                         ImGuiWindowFlags_NoMove |
 		                         ImGuiWindowFlags_NoSavedSettings |
 		                         ImGuiWindowFlags_NoBringToFrontOnFocus |
 		                         ImGuiWindowFlags_NoNavFocus;
@@ -461,9 +461,9 @@ namespace kai
 		ImGui::Text("UI: %.1f FPS", m_pTui ? m_pTui->getFPS() : 0.0f);
 
 		snapshotLock();
-		size_t nGO = m_nDrawObjects;
-		size_t nP = m_nDrawPoints;
-		size_t nL = m_nDrawLines;
+		const size_t nGO = m_nDrawObjects;
+		const size_t nP = m_nDrawPoints;
+		const size_t nL = m_nDrawLines;
 		snapshotUnlock();
 
 		ImGui::Text("Render: %s",
@@ -493,7 +493,7 @@ namespace kai
 	void w_ImGuiSelectableOctGrid::drawGrid(const Vector2f &vCanvasPos, const Vector2f &vCanvasSize)
 	{
 		ImDrawList *pDraw = ImGui::GetWindowDrawList();
-		const float gridRadius = 10.0;
+		constexpr float kGridRadius = 10.0;
 		const ImU32 color = IM_COL32(70, 75, 82, 180);
 
 		for (int i = -10; i <= 10; i++)
@@ -502,15 +502,19 @@ namespace kai
 			Vector2f screenB = Vector2f::Zero();
 			float dA = 0;
 			float dB = 0;
-			if (projectPoint(Vector3f(i, -gridRadius, 0), vCanvasPos, vCanvasSize, &screenA, &dA) &&
-			    projectPoint(Vector3f(i, gridRadius, 0), vCanvasPos, vCanvasSize, &screenB, &dB))
+			if (projectPoint(Vector3f(i, -kGridRadius, 0), vCanvasPos, vCanvasSize,
+			                 &screenA, &dA) &&
+			    projectPoint(Vector3f(i, kGridRadius, 0), vCanvasPos, vCanvasSize,
+			                 &screenB, &dB))
 			{
 				pDraw->AddLine(ImVec2(screenA.x(), screenA.y()), ImVec2(screenB.x(), screenB.y()),
 				               color, 1.0);
 			}
 
-			if (projectPoint(Vector3f(-gridRadius, i, 0), vCanvasPos, vCanvasSize, &screenA, &dA) &&
-			    projectPoint(Vector3f(gridRadius, i, 0), vCanvasPos, vCanvasSize, &screenB, &dB))
+			if (projectPoint(Vector3f(-kGridRadius, i, 0), vCanvasPos, vCanvasSize,
+			                 &screenA, &dA) &&
+			    projectPoint(Vector3f(kGridRadius, i, 0), vCanvasPos, vCanvasSize,
+			                 &screenB, &dB))
 			{
 				pDraw->AddLine(ImVec2(screenA.x(), screenA.y()), ImVec2(screenB.x(), screenB.y()),
 				               color, 1.0);
@@ -603,7 +607,7 @@ namespace kai
 					continue;
 				}
 
-				float r = std::max(1.0f, geometry.m_matPointSize * m_pointScale);
+				const float r = std::max(1.0f, geometry.m_matPointSize * m_pointScale);
 				pDraw->AddCircleFilled(ImVec2(vS.x(), vS.y()), r, colU32(point.m_vC), 8);
 			}
 		}
@@ -771,9 +775,9 @@ namespace kai
 	}
 
 	bool w_ImGuiSelectableOctGrid::projectPoint(const Vector3f &vP,
-								   const Vector2f &vCanvasPos,
+	                                            const Vector2f &vCanvasPos,
 	                                            const Vector2f &vCanvasSize,
-								   Vector2f *pVscreen,
+	                                            Vector2f *pVscreen,
 	                                            float *pDepth)
 	{
 		NULL_F(pVscreen);
@@ -786,8 +790,8 @@ namespace kai
 
 		Vector3f d = {vP.x() - m_camPose.m_vEye.x(), vP.y() - m_camPose.m_vEye.y(),
 		              vP.z() - m_camPose.m_vEye.z()};
-		float cameraX = vDot(d, right);
-		float cameraY = vDot(d, up);
+		const float cameraX = vDot(d, right);
+		const float cameraY = vDot(d, up);
 		float cameraZ = vDot(d, forward);
 
 		float zNear = std::max(0.0001f, m_camProj.m_vNF.x());
@@ -818,7 +822,7 @@ namespace kai
 		{
 			float fov = std::clamp(m_camProj.m_fov, 10.0f, 140.0f) * kPI / 180.0;
 			float sy = 1.0 / tan(fov * 0.5);
-			float sx = sy * vCanvasSize.y() / std::max(1.0f, vCanvasSize.x());
+			const float sx = sy * vCanvasSize.y() / std::max(1.0f, vCanvasSize.x());
 
 			nx = (cameraX * sx) / cameraZ;
 			ny = (cameraY * sy) / cameraZ;
@@ -877,7 +881,7 @@ namespace kai
 	void w_ImGuiSelectableOctGrid::orbit(float dYaw, float dPitch)
 	{
 		Vector3f v = m_camPose.m_vEye - m_camPose.m_vLookAt;
-		float r = std::max(0.01f, v.norm());
+		const float r = std::max(0.01f, v.norm());
 		float yaw = std::atan2(v.y(), v.x()) - dYaw;
 		float pitch = std::asin(std::clamp(v.z() / r, -0.99f, 0.99f)) + dPitch;
 		pitch = std::clamp(pitch, -1.45f, 1.45f);
@@ -896,9 +900,9 @@ namespace kai
 		Vector3f up = Vector3f::Zero();
 		getCameraBasis(&forward, &right, &up);
 
-		float d = std::max(0.01f, (m_camPose.m_vEye - m_camPose.m_vLookAt).norm());
-		float sx = dx / std::max(1.0f, vCanvasSize.x());
-		float sy = dy / std::max(1.0f, vCanvasSize.y());
+		const float d = std::max(0.01f, (m_camPose.m_vEye - m_camPose.m_vLookAt).norm());
+		const float sx = dx / std::max(1.0f, vCanvasSize.x());
+		const float sy = dy / std::max(1.0f, vCanvasSize.y());
 		Vector3f move = (right * (-sx * d * m_sMove * 100.0)) + (up * (sy * d * m_sMove * 100.0));
 		m_camPose.m_vEye += move;
 		m_camPose.m_vLookAt += move;
@@ -921,7 +925,6 @@ namespace kai
 		bool bFound = false;
 		Vector3f vMin(FLT_MAX, FLT_MAX, FLT_MAX);
 		Vector3f vMax(-FLT_MAX, -FLT_MAX, -FLT_MAX);
-
 
 		for (const IMGUI_VIEWER_OBJ &geometry : vGO)
 		{
@@ -948,7 +951,7 @@ namespace kai
 		IF_F(!bFound);
 
 		Vector3f c = (vMin + vMax) * 0.5;
-		float radius = std::max((vMax - vMin).norm() * 0.5f, 1.0f);
+		const float radius = std::max((vMax - vMin).norm() * 0.5f, 1.0f);
 		Vector3f forward = Vector3f::Zero();
 		Vector3f right = Vector3f::Zero();
 		Vector3f up = Vector3f::Zero();

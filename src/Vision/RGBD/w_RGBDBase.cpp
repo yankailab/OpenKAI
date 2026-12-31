@@ -83,14 +83,14 @@ namespace kai
 		jKv(config, "d_RGBDFrameOut", instanceName);
 		m_pRGBDout =
 		    dynamic_cast<d_RGBDFrame *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pRGBDout, "d_RGBDFrameOut not found: " + instanceName);
 
 		instanceName = "";
 		jKv(config, "d_RGBDFrameAlignedToRGBOut", instanceName);
 		m_pRGBDToRGBout =
 		    dynamic_cast<d_RGBDFrame *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pRGBDToRGBout,
 		        "d_RGBDFrameAlignedToRGBOut not found: " + instanceName);
 
@@ -98,7 +98,7 @@ namespace kai
 		jKv(config, "d_RGBDFrameAlignedToDepthOut", instanceName);
 		m_pRGBDToDepthout =
 		    dynamic_cast<d_RGBDFrame *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pRGBDToDepthout,
 		        "d_RGBDFrameAlignedToDepthOut not found: " + instanceName);
 
@@ -124,7 +124,7 @@ namespace kai
 		jKv(config, "d_IMUStreamOut", instanceName);
 		m_pIMUout =
 		    dynamic_cast<d_IMUStream *>(
-		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pIMUout, "d_IMUStreamOut not found: " + instanceName);
 
 		return true;

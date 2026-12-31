@@ -146,7 +146,7 @@ namespace kai
 		case HTTP_OK:
 		{
 			struct evbuffer *buf = evhttp_request_get_input_buffer(req);
-			size_t len = evbuffer_get_length(buf);
+			const size_t len = evbuffer_get_length(buf);
 			// MITLog_DetPuts(MITLOG_LEVEL_COMMON, "print the head info:");
 			printRequestHeadInfo(req->output_headers);
 
@@ -195,7 +195,7 @@ namespace kai
 			return -1;
 		}
 
-		int port = evhttp_uri_get_port(httpReq->m_uri);
+		const int port = evhttp_uri_get_port(httpReq->m_uri);
 		if (port == -1)
 		{
 			return -1;
@@ -218,7 +218,7 @@ namespace kai
 		{
 			const char *path = evhttp_uri_get_path(httpReq->m_uri);
 			evhttp_make_request(httpReq->m_cn, httpReq->m_req, EVHTTP_REQ_POST,
-								path ? path : "/");
+			                    path ? path : "/");
 			// Set the post data
 			struct HttpRequestGet *httpReqPost = static_cast<struct HttpRequestGet *>(httpReq);
 			evbuffer_add(httpReqPost->m_req->output_buffer, httpReqPost->m_postData,
@@ -235,9 +235,9 @@ namespace kai
 			{
 				querylen = (query ? strlen(query) : 0);
 			}
-			size_t pathlen = (path ? strlen(path) : 0) + 1;
+			const size_t pathlen = (path ? strlen(path) : 0) + 1;
 
-			size_t len = querylen + pathlen;
+			const size_t len = querylen + pathlen;
 			char *pathQuery = nullptr;
 			if (len > 1)
 			{

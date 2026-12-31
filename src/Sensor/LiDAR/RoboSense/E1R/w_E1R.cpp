@@ -47,7 +47,7 @@ namespace kai
 
         // Expose every documented DIFOP parameter without inventing an input
         // protocol: the E1R user guide specifies MSOP and DIFOP as output-only.
-        const std::pair<const char *, const char *> kDeviceFields[] = {
+        constexpr std::pair<const char *, const char *> kDeviceFields[] = {
             {"deviceSensorIP", "sensorIp"},
             {"deviceNetmask", "netmask"},
             {"deviceMAC", "mac"},

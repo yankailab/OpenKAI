@@ -168,7 +168,7 @@ namespace kai
 		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;
 		m_vSpd.y() = (m_pRoll) ? m_pRoll->update(m_vPvar.y(), m_vPsp.y(), dTs) : 0;
 
-		float dH = dHdg<float>(m_vPsp.w(), m_vPvar.w());
+		const float dH = dHdg<float>(m_vPsp.w(), m_vPvar.w());
 		m_vSpd.w() = (m_pYaw) ? m_pYaw->update(dH, 0.0, dTs) : dH;
 
 		if (m_pAlt)
@@ -177,9 +177,9 @@ namespace kai
 		}
 		else
 		{
-			float dX = m_vPvar.x() - m_vPsp.x();
-			float dY = m_vPvar.y() - m_vPsp.y();
-			float r = sqrt(dX * dX + dY * dY);
+			const float dX = m_vPvar.x() - m_vPsp.x();
+			const float dY = m_vPvar.y() - m_vPsp.y();
+			const float r = sqrt(dX * dX + dY * dY);
 			m_vSpd.z() = m_vPsp.z() * constrain(1.0 - r * m_zrK, 0.0, 1.0);
 		}
 	}
@@ -226,14 +226,15 @@ namespace kai
 		NULL_F(pTarget);
 
 		// Tags store pixel center/radius and heading in pos.z (degrees).
-		float x = pTarget->m_vPos.x() / vDim.x();
-		float y = pTarget->m_vPos.y() / vDim.y();
-		float area = (m_vTargetBB.z() - m_vTargetBB.x()) * (m_vTargetBB.w() - m_vTargetBB.y());
+		const float x = pTarget->m_vPos.x() / vDim.x();
+		const float y = pTarget->m_vPos.y() / vDim.y();
+		const float area = (m_vTargetBB.z() - m_vTargetBB.x()) *
+			                   (m_vTargetBB.w() - m_vTargetBB.y());
 		float dTs = m_pT->getDtNs() * kSecPerNs;
-		float fX = m_fX.update(x, dTs);
-		float fY = m_fY.update(y, dTs);
-		float fA = m_fZ.update(area, dTs);
-		float fH = m_fH.update(pTarget->m_vPos.z(), dTs);
+		const float fX = m_fX.update(x, dTs);
+		const float fY = m_fY.update(y, dTs);
+		const float fA = m_fZ.update(area, dTs);
+		const float fH = m_fH.update(pTarget->m_vPos.z(), dTs);
 		m_tTargetUpdate = pTarget->m_tStamp;
 
 		// Convert normalized image position to world-relative position.

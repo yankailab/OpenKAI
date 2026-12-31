@@ -537,7 +537,7 @@ namespace kai
 	}
 
 	bool w_WebSocketServer::cbMessage(uint64_t client,
-									 const unsigned char *msg, uint64_t size, int type)
+	                                  const unsigned char *msg, uint64_t size, int type)
 	{
 		// Coordinate delivery with pause/stop. The IO worker preserves message
 		// ordering and creates timestamps when messages enter the packet streams.

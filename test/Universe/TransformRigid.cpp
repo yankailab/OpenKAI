@@ -394,12 +394,12 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({
-			{"aChild", {{"class", "w_TransformRigid"}, {"vT", {1, 0, 0}}}},
-		             {"zParent",
+		    {"aChild", {{"class", "w_TransformRigid"}, {"vT", {1, 0, 0}}}},
+		    {"zParent",
 		              {{"class", "w_TransformRigid"},
 		               {"vT", {10, 0, 0}},
 		               {"vR", {0, 0, std::sqrt(0.5), std::sqrt(0.5)}}}},
-		             {"bLeaf",
+		    {"bLeaf",
 		              {{"class", "w_TransformRigid"},
 		               {"vT", {0, 2, 0}},
 		               {"w_TransformRigidParent", "aChild"}}}
@@ -487,12 +487,12 @@ namespace
 		assert(w_PCLFile::savePLY(path, {point}));
 		JsonCfg cfg;
 		cfg.setJson({
-			{"aFile", {{"class", "w_PCLFile"}, {"vfName", {path}},
+		    {"aFile", {{"class", "w_PCLFile"}, {"vfName", {path}},
 		               {"w_TransformRigid", "zMount"}, {"d_PCLFrameOut", "cloud"}}},
-		             {"zMount", {{"class", "w_TransformRigid"}, {"vT", {0, 2, 0}},
-		               {"w_TransformRigidParent", "zParent"}}},
-		             {"zParent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}}}},
-		             {"cloud", {{"class", "d_PCLFrame"}}}
+		    {"zMount", {{"class", "w_TransformRigid"}, {"vT", {0, 2, 0}},
+		                {"w_TransformRigidParent", "zParent"}}},
+		    {"zParent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}}}},
+		    {"cloud", {{"class", "d_PCLFrame"}}}
 		});
 		json &config = *cfg.getJson();
 		InstanceMgr instances;
@@ -517,14 +517,14 @@ namespace
 	{
 		JsonCfg cfg;
 		cfg.setJson({
-			{"parent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}}}},
-		             {"mount",
+		    {"parent", {{"class", "w_TransformRigid"}, {"vT", {10, 0, 0}}}},
+		    {"mount",
 		              {{"class", "w_TransformRigid"},
 		               {"vT", {0, 2, 0}},
 		               {"w_TransformRigidParent", "parent"}}},
-		             {"in", {{"class", "d_PCLFrame"}}},
-		             {"out", {{"class", "d_PCLFrame"}}},
-		             {"merge",
+		    {"in", {{"class", "d_PCLFrame"}}},
+		    {"out", {{"class", "d_PCLFrame"}}},
+		    {"merge",
 		              {{"class", "w_PCMerge"},
 		               {"w_TransformRigid", "mount"},
 		               {"d_PCLFrameVectorIn", {"in"}},

@@ -10,9 +10,9 @@ namespace kai
 	{
 		float left = std::max(0.0f, bb.m_vPos.x());
 		float top = std::max(0.0f, bb.m_vPos.y());
-		float right = std::min(static_cast<float>(input.cols),
+		const float right = std::min(static_cast<float>(input.cols),
 			bb.m_vPos.x() + bb.m_vDim.x());
-		float bottom = std::min(static_cast<float>(input.rows),
+		const float bottom = std::min(static_cast<float>(input.rows),
 			bb.m_vPos.y() + bb.m_vDim.y());
 		if (right <= left || bottom <= top)
 		{
@@ -177,10 +177,10 @@ namespace kai
 		vector<int64_t> vInputShape = {1, 3, m_vModelInputSize.y(), m_vModelInputSize.x()};
 		Ort::Value inputTensor = Ort::Value::CreateTensor<float>(
 		    m_memoryInfo,
-			vTensor.data(),
-			vTensor.size(),
-			vInputShape.data(),
-			vInputShape.size());
+		    vTensor.data(),
+		    vTensor.size(),
+		    vInputShape.data(),
+		    vInputShape.size());
 
 		const char *pInputName[] = {m_inputName.c_str()};
 		const char *pOutputName[] = {m_outputName.c_str()};
@@ -246,8 +246,8 @@ namespace kai
 		IF_F(vShape[2] < 6);
 		IF_F(vShape[1] > 1000);
 
-		float kx = static_cast<float>(mIn.cols) / static_cast<float>(m_vModelInputSize.x());
-		float ky = static_cast<float>(mIn.rows) / static_cast<float>(m_vModelInputSize.y());
+		const float kx = static_cast<float>(mIn.cols) / static_cast<float>(m_vModelInputSize.x());
+		const float ky = static_cast<float>(mIn.rows) / static_cast<float>(m_vModelInputSize.y());
 
 		for (int predictionIdx = 0; predictionIdx < vShape[1]; predictionIdx++)
 		{
@@ -292,7 +292,7 @@ namespace kai
 
 		int nPrediction;
 		int nDimension;
-		bool bChannelFirst = vShape[1] < vShape[2];
+		const bool bChannelFirst = vShape[1] < vShape[2];
 
 		if (bChannelFirst)
 		{
@@ -309,8 +309,8 @@ namespace kai
 		int nClass = nDimension - 4;
 		IF_F(nClass <= 0);
 
-		float kx = static_cast<float>(mIn.cols) / static_cast<float>(m_vModelInputSize.x());
-		float ky = static_cast<float>(mIn.rows) / static_cast<float>(m_vModelInputSize.y());
+		const float kx = static_cast<float>(mIn.cols) / static_cast<float>(m_vModelInputSize.x());
+		const float ky = static_cast<float>(mIn.rows) / static_cast<float>(m_vModelInputSize.y());
 
 		vector<int> vClassID;
 		vector<float> vConfidence;
@@ -318,20 +318,20 @@ namespace kai
 
 		for (int predictionIdx = 0; predictionIdx < nPrediction; predictionIdx++)
 		{
-			float centerX =
+			const float centerX =
 			    bChannelFirst ? pData[predictionIdx] : pData[predictionIdx * nDimension];
-			float centerY = bChannelFirst ? pData[nPrediction + predictionIdx]
+			const float centerY = bChannelFirst ? pData[nPrediction + predictionIdx]
 			                              : pData[predictionIdx * nDimension + 1];
-			float boxWidth = bChannelFirst ? pData[2 * nPrediction + predictionIdx]
+			const float boxWidth = bChannelFirst ? pData[2 * nPrediction + predictionIdx]
 			                               : pData[predictionIdx * nDimension + 2];
-			float boxHeight = bChannelFirst ? pData[3 * nPrediction + predictionIdx]
+			const float boxHeight = bChannelFirst ? pData[3 * nPrediction + predictionIdx]
 			                                : pData[predictionIdx * nDimension + 3];
 
 			int iClass = -1;
 			float maxClassScore = 0.0;
 			for (int j = 0; j < nClass; j++)
 			{
-				float score = bChannelFirst ? pData[(j + 4) * nPrediction + predictionIdx]
+				const float score = bChannelFirst ? pData[(j + 4) * nPrediction + predictionIdx]
 				                            : pData[predictionIdx * nDimension + 4 + j];
 				if (score > maxClassScore)
 				{
@@ -343,10 +343,10 @@ namespace kai
 			if (maxClassScore > m_score && iClass >= 0 &&
 			    iClass < static_cast<int>(m_vClass.size()))
 			{
-				int left = static_cast<int>((centerX - 0.5 * boxWidth) * kx);
-				int top = static_cast<int>((centerY - 0.5 * boxHeight) * ky);
-				int width = static_cast<int>(boxWidth * kx);
-				int height = static_cast<int>(boxHeight * ky);
+				const int left = static_cast<int>((centerX - 0.5 * boxWidth) * kx);
+				const int top = static_cast<int>((centerY - 0.5 * boxHeight) * ky);
+				const int width = static_cast<int>(boxWidth * kx);
+				const int height = static_cast<int>(boxHeight * ky);
 
 				vConfidence.push_back(maxClassScore);
 				vClassID.push_back(iClass);
@@ -359,7 +359,7 @@ namespace kai
 
 		for (unsigned long resultIdx = 0; resultIdx < nmsResult.size(); resultIdx++)
 		{
-			int idx = nmsResult[resultIdx];
+			const int idx = nmsResult[resultIdx];
 
 			const cv::Rect &rect = vBox[idx];
 			BBOX_OBJ bb;
