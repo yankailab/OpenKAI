@@ -3,6 +3,10 @@
 
 #include "d_DataObjBase.h"
 
+#include <cstdint>
+#include <shared_mutex>
+#include <vector>
+
 namespace kai
 {
 	class d_PCLMap : public d_DataObjBase

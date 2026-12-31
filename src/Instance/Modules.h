@@ -12,6 +12,8 @@
 
 #include "../Universe/w_TransformRigid.h"
 
+#include <string>
+
 #ifdef WITH_UNIVERSE
 #include "../Universe/Grid/w_OctreeGridBase.h"
 #include "../Universe/Grid/w_OctreeGridPCL.h"

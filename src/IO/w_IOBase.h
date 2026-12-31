@@ -10,6 +10,11 @@
 #include "../Base/w_ModuleBase.h"
 #include "../UI/w_Console.h"
 
+#include <atomic>
+#include <cstdint>
+#include <shared_mutex>
+#include <string>
+
 namespace kai
 {
 

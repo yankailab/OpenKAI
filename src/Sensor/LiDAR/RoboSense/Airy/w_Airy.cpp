@@ -947,14 +947,30 @@ namespace kai
         const bool connected = m_started && last && now - last < timeout;
         const bool streaming =
             connected && m_calibration.m_valid && m_lastMSOP && now - m_lastMSOP < timeout;
-        const string state =
-            !m_lastError.empty() ? "error"
-            : !m_started ? "stopped"
-            : streaming ? "streaming"
-            : connected ? (m_lastMSOP && !m_calibration.m_valid ? "waiting for calibration"
-                                                                         : "device information only")
-            : last ? "disconnected"
-                                 : "waiting";
+        const char *stateName = nullptr;
+        if (!m_lastError.empty())
+        {
+            stateName = "error";
+        }
+        else if (!m_started)
+        {
+            stateName = "stopped";
+        }
+        else if (streaming)
+        {
+            stateName = "streaming";
+        }
+        else if (connected)
+        {
+            stateName = m_lastMSOP && !m_calibration.m_valid
+                            ? "waiting for calibration"
+                            : "device information only";
+        }
+        else
+        {
+            stateName = last ? "disconnected" : "waiting";
+        }
+        const string state = stateName;
         return {{"state", state},
                 {"deviceOpen", connected},
                 {"sourceIP", m_selectedIP},

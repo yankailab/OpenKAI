@@ -7,6 +7,8 @@
 
 #include "MavMsgBase.h"
 
+#include <cstdint>
+
 namespace kai
 {
 	class MavMissionCurrent : public MavMsgBase

@@ -8,6 +8,9 @@
 #include <condition_variable>
 #include <mutex>
 #include <thread>
+#include <cstdint>
+#include <memory>
+#include <string>
 
 namespace kai
 {

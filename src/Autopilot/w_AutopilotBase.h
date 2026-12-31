@@ -6,6 +6,8 @@
 #include "../Utility/utilEvent.h"
 #include "../Utility/utilVar.h"
 
+#include <cstdint>
+
 namespace kai
 {
 	enum AP_TYPE

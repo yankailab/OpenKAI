@@ -4,6 +4,7 @@
 #include "../../../Net/HttpServer.h"
 
 #include <filesystem>
+#include <string>
 
 namespace kai::webviewer
 {

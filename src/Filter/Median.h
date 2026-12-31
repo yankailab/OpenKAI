@@ -7,6 +7,10 @@
 
 #include "FilterBase.h"
 
+#include <algorithm>
+#include <cstddef>
+#include <vector>
+
 namespace kai
 {
 

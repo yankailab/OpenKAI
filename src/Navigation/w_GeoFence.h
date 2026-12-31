@@ -4,6 +4,7 @@
 #include "../Protocol/w_JSONBase.h"
 
 #include <mutex>
+#include <vector>
 
 namespace kai
 {

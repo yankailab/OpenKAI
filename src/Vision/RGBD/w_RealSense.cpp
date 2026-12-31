@@ -500,6 +500,24 @@ namespace kai
         return true;
     }
 
+    template <class Entry>
+    static const char *streamFieldType(const json &v, const Entry &entry)
+    {
+        if (v.is_boolean())
+        {
+            return "bool";
+        }
+        if (v.is_string())
+        {
+            return "string";
+        }
+        if (v.is_array())
+        {
+            return entry.key() == "vRangeD" ? "range" : "size";
+        }
+        return v.is_number_integer() ? "int" : "float";
+    }
+
     json w_RealSense::controlSchema()
     {
         std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
@@ -516,11 +534,7 @@ namespace kai
                           {"category", "Streams and point cloud"},
                           {"nullable", false},
                           {"restart", true},
-                          {"type", v.is_boolean() ? "bool"
-                                   : v.is_string() ? "string"
-                         : v.is_array() ? (entry.key() == "vRangeD" ? "range" : "size")
-                         : v.is_number_integer() ? "int"
-                                                 : "float"}};
+                          {"type", streamFieldType(v, entry)}};
             if (entry.key() == "bIMUPreview")
             {
                 field["label"] = "Enable IMU preview";

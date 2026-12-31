@@ -12,6 +12,10 @@
 #include <memory>
 #include <condition_variable>
 #include <mutex>
+#include <cfloat>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace kai
 {

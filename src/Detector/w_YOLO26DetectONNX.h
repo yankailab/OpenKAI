@@ -10,6 +10,8 @@
 #include <onnxruntime_cxx_api.h>
 #include <algorithm>
 #include <cstring>
+#include <cstdint>
+#include <vector>
 
 namespace kai
 {

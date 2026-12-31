@@ -5,6 +5,9 @@
 #include "../Base/macro.h"
 #include "../Base/constant.h"
 
+#include <cstdint>
+#include <cstdio>
+
 namespace kai
 {
 

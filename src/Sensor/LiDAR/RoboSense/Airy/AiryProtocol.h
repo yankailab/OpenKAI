@@ -334,9 +334,11 @@ namespace kai
                 return standard[channel / 4];
             }
             const unsigned group = channel / 8;
-            return installMode == 0 ? normal[group]
-                   : installMode == 1 ? side[group]
-                                      : standard[group];
+            if (installMode == 0)
+            {
+                return normal[group];
+            }
+            return installMode == 1 ? side[group] : standard[group];
         }
 
         inline bool decodeMsop(const uint8_t *p, std::size_t size, const Calibration &calibration,

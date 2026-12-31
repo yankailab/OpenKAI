@@ -7,6 +7,10 @@
 
 #include "d_DataObjBase.h"
 
+#include <cstdint>
+#include <deque>
+#include <shared_mutex>
+
 namespace kai
 {
 	class d_IMUStream : public d_DataObjBase

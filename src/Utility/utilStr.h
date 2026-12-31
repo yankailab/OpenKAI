@@ -5,6 +5,12 @@
 #include "../Base/macro.h"
 #include "../Base/constant.h"
 
+#include <cstddef>
+#include <cstdio>
+#include <sstream>
+#include <string>
+#include <vector>
+
 inline std::string deleteNonASCII(const char *pStr)
 {
 	std::string asc = "";

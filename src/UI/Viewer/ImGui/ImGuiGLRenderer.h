@@ -7,6 +7,9 @@
 
 #include "w_ImGuiSelectableOctGrid.h"
 
+#include <cstddef>
+#include <vector>
+
 namespace kai
 {
 	struct IMGUI_VIEWER_GL_FRAME

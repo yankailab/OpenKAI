@@ -10,6 +10,9 @@
 #include "../../../../DataObject/d_BytePacketStream.h"
 #include "PCStreamProtocol.h"
 
+#include <cstdint>
+#include <vector>
+
 namespace kai
 {
 	class w_PCSend : public w_ModuleBase

@@ -13,6 +13,7 @@
 #include "../Base/cv.h"
 
 #include <opencv2/highgui.hpp>
+#include <string>
 
 namespace kai
 {

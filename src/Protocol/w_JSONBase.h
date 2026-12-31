@@ -5,6 +5,7 @@
 #include "../UI/w_Console.h"
 
 #include <openssl/md5.h>
+#include <string>
 
 namespace kai
 {

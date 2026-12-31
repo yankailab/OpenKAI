@@ -11,6 +11,9 @@
 #include <Scepter_Morph_api.h>
 #include <map>
 #include <vector>
+#include <cstdint>
+#include <mutex>
+#include <string>
 
 namespace kai
 {

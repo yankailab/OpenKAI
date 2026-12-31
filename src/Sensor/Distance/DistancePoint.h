@@ -4,6 +4,7 @@
 #include "../../DataObject/d_PCLStream.h"
 
 #include <cmath>
+#include <cstdint>
 
 namespace kai
 {

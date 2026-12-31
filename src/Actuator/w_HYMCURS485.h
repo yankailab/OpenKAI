@@ -8,6 +8,8 @@
 #include "../Protocol/w_Modbus.h"
 #include "w_ActuatorBase.h"
 
+#include <cstdint>
+
 namespace kai
 {
 

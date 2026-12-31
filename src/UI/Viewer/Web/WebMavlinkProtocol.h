@@ -3,6 +3,8 @@
 
 #include "../../../DataObject/d_MavlinkStream.h"
 
+#include <cstdint>
+
 namespace kai::webmavlink
 {
 	inline constexpr const char *kProtocol = "openkai.mavlink";

@@ -3,8 +3,6 @@
 #include <cassert>
 #include <limits>
 
-
-
 namespace
 {
     using namespace kai;

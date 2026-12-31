@@ -4,6 +4,10 @@
 #include "../../../Protocol/w_JSONBase.h"
 #include "../../../Utility/utilEvent.h"
 #include "w_APMavMove.h"
+#include "../../../Base/macro.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace kai
 {

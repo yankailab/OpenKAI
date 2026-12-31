@@ -7,6 +7,10 @@
 
 #include "../Base/w_ModuleBase.h"
 #include "../UI/w_Console.h"
+#include "../Base/macro.h"
+
+#include <cstdint>
+#include <vector>
 
 constexpr int kADIOMaxPort = 128;
 

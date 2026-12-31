@@ -6,12 +6,16 @@
 #define OPENKAI_VISION_RGBD_W_X_DYNAMICS_H
 
 #include "w_RGBDBase.h"
+#include "../../Base/macro.h"
 
 #include <xdyn_strm/xdyn_streamer.h>
 #include <xdyn_strm/xdyn_define.h>
 #include <xdyn_strm/xdyn_utils.h>
 #include <xdyn_rgbd/sialib_TofRGBProc.h>
 #include <xdyn_rgbd/siaGlobalOuter_RGBProc.h>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
 
 namespace kai
 {

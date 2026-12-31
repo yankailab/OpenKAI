@@ -1345,6 +1345,15 @@ namespace kai
         }
     }
 
+    static const char *connectionState(const LVX2_STATE &state)
+    {
+        if (state == lvxState_deviceQuery)
+        {
+            return "discovering";
+        }
+        return state == lvxState_init ? "configuring" : "connected";
+    }
+
     void w_Livox2::jsonCmd(const json &request, void *pJSONBase)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
@@ -1391,9 +1400,7 @@ namespace kai
                 reply["config"] = configValues();
                 reply["schema"] = controlSchema();
                 reply["deviceOpen"] = m_lvxState != lvxState_deviceQuery;
-                reply["status"] = {{"state", m_lvxState == lvxState_deviceQuery ? "discovering"
-                                             : m_lvxState == lvxState_init ? "configuring"
-                                                                                : "connected"},
+                reply["status"] = {{"state", connectionState(m_lvxState)},
                     {"serialNumber", m_detectedSN}, {"deviceType", m_lvxDevType},
                     {"commandPort", m_lvxCmdPort}, {"hostIP", ipString(m_hostIP)},
                                    {"socketsOpen", m_started},

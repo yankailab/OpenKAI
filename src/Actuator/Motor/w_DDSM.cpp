@@ -180,8 +180,15 @@ namespace kai
 		// If a current-mode switch is lost, limit acceleration in the default speed loop.
 		const bool unconfirmedCurrent =
 		    m_mode == ddsm_current && value && m_allowNoFeedback && !connected();
-		const uint8_t ramp =
-		    speed ? std::clamp(m_a.getTarget(), 0.f, 255.f) : (unconfirmedCurrent ? 255 : 0);
+		uint8_t ramp = 0;
+		if (speed)
+		{
+			ramp = static_cast<uint8_t>(std::clamp(m_a.getTarget(), 0.f, 255.f));
+		}
+		else if (unconfirmedCurrent)
+		{
+			ramp = 255;
+		}
 		const uint8_t hold = speed && brake ? 0xFF : 0;
 		sendFrame(
 		    {uint8_t(m_id), 0x64, uint8_t(value >> 8), uint8_t(value), 0, 0, ramp, hold, 0, 0});

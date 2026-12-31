@@ -7,6 +7,7 @@
 #include <OpenKAI/Universe/Grid/w_OctreeGridPCL.h>
 #include <OpenKAI/Autopilot/FC/ArduPilot/w_APMavMove.h>
 #include <OpenKAI/Autopilot/FC/ArduPilot/w_APMavRover.h>
+#include <cstdint>
 
 namespace kai
 {

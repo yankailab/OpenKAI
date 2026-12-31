@@ -3,6 +3,10 @@
 
 #include "../w_AutopilotBase.h"
 #include "../../Actuator/w_ActuatorBase.h"
+#include "../../Base/macro.h"
+
+#include <string>
+#include <vector>
 
 namespace kai
 {

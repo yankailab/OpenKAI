@@ -261,7 +261,15 @@ namespace kai
         {
             return;
         }
-        const int length = base == 0x60a ? 4 : base == 0x700 ? 3 : 8;
+        int length = 8;
+        if (base == 0x60a)
+        {
+            length = 4;
+        }
+        else if (base == 0x700)
+        {
+            length = 3;
+        }
         if (f.m_bExtended || f.m_bRTR || f.m_nData < length || f.m_nData > 8 || !f.m_tStamp)
         {
             ++m_invalid;
@@ -465,6 +473,15 @@ namespace kai
                   {"orphans", m_orphans}}}};
     }
 
+    static int settingLimit(const string &key)
+    {
+        if (key == "sensorId")
+        {
+            return 7;
+        }
+        return key == "sortIndex" ? 2 : 1;
+    }
+
     void w_AFM711::saveSensor(const json &request, uint64_t now)
     {
         require(m_writes.empty(), "A sensor save is already pending");
@@ -489,11 +506,7 @@ namespace kai
             const string key = it.key();
             require(key == "sensorId" || key == "sortIndex" || key == "outputType",
                     "Unsupported writable setting: " + key);
-            const int value = integer(it.value(), 0,
-                key == "sensorId" ? 7
-                : key == "sortIndex" ? 2
-                                     : 1,
-                key);
+            const int value = integer(it.value(), 0, settingLimit(key), key);
             if (m_state.contains(key) && m_state[key] == value)
             {
                 continue;

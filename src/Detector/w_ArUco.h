@@ -7,6 +7,8 @@
 
 #include "../Detector/w_DetectorBase.h"
 
+#include <cstdint>
+
 namespace kai
 {
 

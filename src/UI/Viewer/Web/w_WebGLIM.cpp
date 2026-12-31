@@ -22,6 +22,61 @@ namespace kai
 
 	namespace webglim
 	{
+		template <class Session>
+		static void handleRead(const std::shared_ptr<Session> &self, beast::error_code &ec)
+		{
+			if (ec)
+			{
+				return self->close();
+			}
+			const auto cmd =
+				beast::buffers_to_string(self->m_input.data());
+			self->m_input.consume(self->m_input.size());
+			if (!self->m_socket.got_text())
+			{
+				return self->close();
+			}
+			if (cmd == "start")
+			{
+				self->m_enabled = true;
+			}
+			else if (cmd == "pause")
+			{
+				self->m_enabled = false;
+			}
+			else if (cmd == "next")
+			{
+				self->m_awaitingAck = false;
+			}
+			else
+			{
+				return self->close();
+			}
+			self->send();
+			self->read();
+		}
+
+		template <class State>
+		static void notifySessions(const std::shared_ptr<State> &state)
+		{
+			{
+				std::lock_guard<std::mutex> lock(state->m_mutex);
+				state->m_notification = false;
+			}
+			for (auto it = state->m_sessions.begin(); it != state->m_sessions.end();)
+			{
+				if (auto session = it->second.lock())
+				{
+					++it;
+					session->send();
+				}
+				else
+				{
+					it = state->m_sessions.erase(it);
+				}
+			}
+		}
+
 		struct Stream::State : std::enable_shared_from_this<State>
 		{
 			struct Session;
@@ -124,35 +179,7 @@ namespace kai
 					m_socket.async_read(m_input,
 					                    [self = shared_from_this()](beast::error_code ec, size_t)
 					                    {
-						                    if (ec)
-						                    {
-							                    return self->close();
-						                    }
-						                    const auto cmd =
-						                        beast::buffers_to_string(self->m_input.data());
-						                    self->m_input.consume(self->m_input.size());
-						                    if (!self->m_socket.got_text())
-						                    {
-							                    return self->close();
-						                    }
-						                    if (cmd == "start")
-						                    {
-							                    self->m_enabled = true;
-						                    }
-						                    else if (cmd == "pause")
-						                    {
-							                    self->m_enabled = false;
-						                    }
-						                    else if (cmd == "next")
-						                    {
-							                    self->m_awaitingAck = false;
-						                    }
-						                    else
-						                    {
-							                    return self->close();
-						                    }
-						                    self->send();
-						                    self->read();
+						                    handleRead(self, ec);
 					                    });
 				}
 
@@ -371,22 +398,7 @@ namespace kai
 			net::post(m_state->m_io,
 			          [state = m_state]
 			          {
-				          {
-					          std::lock_guard<std::mutex> lock(state->m_mutex);
-					          state->m_notification = false;
-				          }
-				          for (auto it = state->m_sessions.begin(); it != state->m_sessions.end();)
-				          {
-					          if (auto session = it->second.lock())
-					          {
-						          ++it;
-						          session->send();
-					          }
-					          else
-					          {
-						          it = state->m_sessions.erase(it);
-					          }
-				          }
+				          notifySessions(state);
 			          });
 		}
 

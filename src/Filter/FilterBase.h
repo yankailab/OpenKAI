@@ -8,6 +8,7 @@
 #include "../Base/common.h"
 
 #include <vector>
+#include <cstddef>
 
 namespace kai
 {

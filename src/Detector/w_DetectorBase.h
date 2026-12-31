@@ -11,6 +11,10 @@
 #include "../Base/w_ModuleBase.h"
 #include "../Utility/utilCV.h"
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
 namespace kai
 {
 

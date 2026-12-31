@@ -3,8 +3,14 @@
 
 #include "../Base/common.h"
 #include "../Dependencies/json.h"
+#include "../Base/macro.h"
 
 #include <optional>
+#include <algorithm>
+#include <cstddef>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace kai
 {

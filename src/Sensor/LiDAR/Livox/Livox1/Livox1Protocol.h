@@ -183,7 +183,15 @@ namespace kai::livox1
 
     inline size_t returns(uint8_t type)
     {
-        return type == 4 || type == 5 ? 2 : type == 7 || type == 8 ? 3 : type == 6 ? 0 : 1;
+        if (type == 4 || type == 5)
+        {
+            return 2;
+        }
+        if (type == 7 || type == 8)
+        {
+            return 3;
+        }
+        return type == 6 ? 0 : 1;
     }
 
     inline bool supportedDevice(uint8_t device)

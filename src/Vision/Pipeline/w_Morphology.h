@@ -7,6 +7,9 @@
 
 #include "../w_RGBBase.h"
 
+#include <string>
+#include <vector>
+
 namespace kai
 {
 

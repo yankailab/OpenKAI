@@ -10,6 +10,9 @@
 #include "../Utility/utilFile.h"
 
 #include <set>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace kai
 {

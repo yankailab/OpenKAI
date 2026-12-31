@@ -7,6 +7,9 @@
 
 #include "../../Base/w_ModuleBase.h"
 
+#include <cfloat>
+#include <cstdint>
+
 namespace kai
 {
 	struct GVIEWER_CAM_PROJ

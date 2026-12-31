@@ -10,6 +10,8 @@
 #include <sys/shm.h>
 #include <sys/stat.h>
 #include <sys/mman.h>
+#include <cstdint>
+#include <string>
 
 namespace kai
 {

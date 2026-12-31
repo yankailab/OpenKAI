@@ -130,6 +130,24 @@ namespace kai
 		}
 	}
 
+	static bool clipBox(const Mat &input, BBOX_OBJ &bb)
+	{
+		float left = std::max(0.0f, bb.m_vPos.x());
+		float top = std::max(0.0f, bb.m_vPos.y());
+		float right = std::min(static_cast<float>(input.cols),
+			bb.m_vPos.x() + bb.m_vDim.x());
+		float bottom = std::min(static_cast<float>(input.rows),
+			bb.m_vPos.y() + bb.m_vDim.y());
+		if (right <= left || bottom <= top)
+		{
+			return true;
+		}
+
+		bb.setPos(Vector3f(left, top, 0));
+		bb.setDim(Vector3f(right - left, bottom - top, 0));
+		return false;
+	}
+
 	void w_YOLO26DetectONNX::detect(void)
 	{
 		IF_(!check());
@@ -184,20 +202,7 @@ namespace kai
 		vBB.erase(std::remove_if(vBB.begin(), vBB.end(),
 		                         [&input](BBOX_OBJ &bb)
 		                         {
-			                         float left = std::max(0.0f, bb.m_vPos.x());
-			                         float top = std::max(0.0f, bb.m_vPos.y());
-			                         float right = std::min(static_cast<float>(input.cols),
-			                             bb.m_vPos.x() + bb.m_vDim.x());
-			                         float bottom = std::min(static_cast<float>(input.rows),
-			                             bb.m_vPos.y() + bb.m_vDim.y());
-			                         if (right <= left || bottom <= top)
-			                         {
-				                         return true;
-			                         }
-
-			                         bb.setPos(Vector3f(left, top, 0));
-			                         bb.setDim(Vector3f(right - left, bottom - top, 0));
-			                         return false;
+			                         return clipBox(input, bb);
 		                         }), vBB.end());
 
 		m_pBBout->add(vBB, tStamp);

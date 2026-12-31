@@ -3,6 +3,11 @@
 
 #include "w_IOBase.h"
 
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+
 // The following two non-standard baudrates should have been defined by the system
 // If not, just fallback to number
 #ifndef B460800
@@ -12,8 +17,6 @@
 #ifndef B921600
 #define B921600 921600
 #endif
-
-
 
 constexpr int kSerialBufferSize = 512;
 

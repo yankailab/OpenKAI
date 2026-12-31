@@ -11,6 +11,12 @@
 #include "../Protocol/w_JSONBase.h"
 
 #include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <mutex>
+#include <string>
+#include <vector>
 
 namespace kai
 {

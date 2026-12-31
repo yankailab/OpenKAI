@@ -3,6 +3,11 @@
 
 #include "w_ProtocolBase.h"
 #include "../Utility/util.h"
+#include "../Base/macro.h"
+
+#include <cstdint>
+#include <cstring>
+#include <string>
 
 constexpr int kXBDelim = 0x7E;
 constexpr int kXBFrameSize = 128;

@@ -6,6 +6,13 @@
 #define OPENKAI_DATA_OBJECT_D_B_BOX_STREAM_H
 
 #include "d_DataObjStream.h"
+#include "../Base/macro.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace kai
 {

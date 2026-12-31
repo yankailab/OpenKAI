@@ -6,9 +6,12 @@
 #define OPENKAI_VISION_W_HI_K_THERMAL_H
 
 #include "w_RGBBase.h"
+#include "../Base/macro.h"
 
 #include <libuvc/libuvc.h>
 #include <libusb-1.0/libusb.h>
+#include <cstdint>
+#include <string>
 
 // USB control requests.
 // bmRequestType

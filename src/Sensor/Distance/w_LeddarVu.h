@@ -10,6 +10,10 @@
 #include "../../Base/w_ModuleBase.h"
 #include "../../DataObject/d_PCLFrame.h"
 
+#include <cfloat>
+#include <cstdint>
+#include <string>
+
 constexpr int kLEDDARMaxDetections = 16;
 
 namespace kai

@@ -8,6 +8,10 @@
 #include "../../Filter/Average.h"
 #include "w_OctreeGridBase.h"
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
 namespace kai
 {
 	struct OCTGRID_CELL_PCL

@@ -8,6 +8,9 @@
 #include "../../../w_TransformRigid.h"
 #include "../../../../DataObject/d_PCLFrame.h"
 
+#include <cstdint>
+#include <vector>
+
 namespace kai
 {
 

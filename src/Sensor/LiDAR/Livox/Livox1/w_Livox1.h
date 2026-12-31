@@ -12,6 +12,10 @@
 #include <array>
 #include <map>
 #include <mutex>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace kai
 {

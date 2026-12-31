@@ -8,8 +8,6 @@
 #include <limits>
 #include <unistd.h>
 
-
-
 void testOctreeGridBase();
 
 namespace

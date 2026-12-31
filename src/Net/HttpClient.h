@@ -8,6 +8,7 @@
 #include <event2/http.h>
 #include <event2/http_struct.h>
 #include <event2/keyvalq_struct.h>
+#include <cstddef>
 
 // (default)
 constexpr char kHTTPContentTypeURLEncoded[] = "application/json";

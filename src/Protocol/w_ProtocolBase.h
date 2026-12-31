@@ -5,6 +5,10 @@
 #include "../DataObject/d_BytePacketStream.h"
 #include "../UI/w_Console.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
 // 0 PROTOCOL_BEGIN
 // 1 COMMAND
 // 2 PAYLOAD LENGTH H

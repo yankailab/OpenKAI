@@ -63,5 +63,4 @@ namespace kai
 	using std::vector;
 }
 
-
 #endif

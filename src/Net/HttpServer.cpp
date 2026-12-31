@@ -164,6 +164,7 @@ namespace kai
 					unsigned char c = target[i];
 					if (c == '%')
 					{
+						// The shared library exports this call operator from the inline session.
 						auto hex = [](char h) -> int
 						{
 							if (h >= '0' && h <= '9')

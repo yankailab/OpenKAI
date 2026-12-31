@@ -5,6 +5,10 @@
 #include "../../DataObject/d_BytePacketStream.h"
 #include "../../Utility/util.h"
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
 constexpr int kDDSMCommandBytes = 10;
 
 namespace kai

@@ -8,6 +8,10 @@
 #include <linux/can.h>
 #include <linux/can/raw.h>
 #include <shared_mutex>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace kai
 {

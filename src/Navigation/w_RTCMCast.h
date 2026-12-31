@@ -7,6 +7,12 @@
 
 #include "../Protocol/w_ProtocolBase.h"
 #include "../Utility/utilEvent.h"
+#include "../Base/macro.h"
+
+#include <cstdint>
+#include <cstring>
+#include <string>
+#include <vector>
 
 // 0 RTCM BEGIN 0xD3
 // 1 Length H

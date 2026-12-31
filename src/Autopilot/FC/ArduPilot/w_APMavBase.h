@@ -4,6 +4,8 @@
 #include "../../../DataObject/d_MavlinkStream.h"
 #include "../../w_AutopilotBase.h"
 
+#include <cstdint>
+
 namespace kai
 {
 	struct AP_MOUNT

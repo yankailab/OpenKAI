@@ -9,6 +9,11 @@
 #include "../DataObject/d_BytePacketStream.h"
 #include "../Dependencies/minmea.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
 namespace kai
 {
 

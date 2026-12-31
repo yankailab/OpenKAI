@@ -5,6 +5,7 @@
 
 #define CL_TARGET_OPENCL_VERSION 300
 #include <CL/cl.h>
+#include <string>
 
 constexpr int kClSourceBytes = 102400;
 

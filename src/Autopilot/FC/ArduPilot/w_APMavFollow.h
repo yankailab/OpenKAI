@@ -9,6 +9,11 @@
 #include "../../../Control/PID.h"
 #include "../../../Utility/utilTime.h"
 #include "w_APMavMove.h"
+#include "../../../Base/macro.h"
+
+#include <algorithm>
+#include <cstdint>
+#include <vector>
 
 namespace kai
 {

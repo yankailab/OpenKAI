@@ -12,6 +12,7 @@
 #include "../UI/w_Console.h"
 #include "../Protocol/w_JSONBase.h"
 
+#include <string>
 
 namespace kai
 {

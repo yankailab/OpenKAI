@@ -4,6 +4,8 @@
 #include "../../../DataObject/d_MavlinkStream.h"
 #include "../../../Navigation/w_RTCMCast.h"
 
+#include <cstdint>
+
 constexpr int kGPSDataFragments = 180;
 
 namespace kai

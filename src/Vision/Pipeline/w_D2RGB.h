@@ -7,6 +7,8 @@
 
 #include "../RGBD/w_RGBDBase.h"
 
+#include <cstdint>
+
 namespace kai
 {
 

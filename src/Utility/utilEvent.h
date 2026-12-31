@@ -1,6 +1,10 @@
 #ifndef OPENKAI_UTILITY_UTIL_EVENT_H
 #define OPENKAI_UTILITY_UTIL_EVENT_H
 
+#include "../Base/macro.h"
+
+#include <cstdint>
+
 namespace kai
 {
 	struct TIME_OUT

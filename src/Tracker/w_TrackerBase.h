@@ -12,6 +12,10 @@
 #include "../DataObject/d_RGBFrame.h"
 #include "../DataObject/d_BBoxStream.h"
 
+#include <cstdint>
+#include <mutex>
+#include <string>
+
 namespace kai
 {
 

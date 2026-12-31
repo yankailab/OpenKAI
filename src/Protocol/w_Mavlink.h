@@ -9,6 +9,9 @@
 
 #include <atomic>
 #include <mutex>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace kai
 {

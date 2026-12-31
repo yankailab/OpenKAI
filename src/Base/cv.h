@@ -1,7 +1,6 @@
 #ifndef OPENKAI_BASE_CV_H
 #define OPENKAI_BASE_CV_H
 
-
 #include <opencv2/opencv.hpp>
 #include <opencv2/core.hpp>
 #include <opencv2/core/utility.hpp>
@@ -32,6 +31,5 @@ namespace kai
 	using namespace cv;
 	using namespace cv::dnn;
 }
-
 
 #endif

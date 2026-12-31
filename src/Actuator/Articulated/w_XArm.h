@@ -3,6 +3,8 @@
 
 #include "../w_ActuatorBase.h"
 
+#include <string>
+
 class XArmAPI;
 
 namespace kai

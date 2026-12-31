@@ -6,6 +6,9 @@
 #include "../DataObject/d_CANFrameStream.h"
 
 #include <atomic>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 constexpr int kCANETBufferSize = 13;
 

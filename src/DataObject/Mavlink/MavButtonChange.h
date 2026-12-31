@@ -6,6 +6,8 @@
 
 #include "MavMsgBase.h"
 
+#include <cstdint>
+
 namespace kai
 {
 	class MavButtonChange : public MavMsgBase

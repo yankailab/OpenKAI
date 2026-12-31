@@ -3,6 +3,9 @@
 
 #include "w_ProtocolBase.h"
 #include "../Utility/RC.h"
+#include "../Base/macro.h"
+
+#include <cstdint>
 
 // SBus definition
 constexpr int kSBusHeader = 0x0F;

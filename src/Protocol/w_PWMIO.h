@@ -4,6 +4,8 @@
 #include "w_ProtocolBase.h"
 #include "../Utility/RC.h"
 
+#include <cstdint>
+
 constexpr int kArduCmdPWM = 0;
 constexpr int kArduCmdHB = 1;
 

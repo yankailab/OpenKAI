@@ -2,6 +2,10 @@
 #define OPENKAI_UTILITY_RC_H
 
 #include "../Base/common.h"
+#include "../Base/macro.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace kai
 {

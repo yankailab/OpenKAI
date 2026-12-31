@@ -7,6 +7,9 @@
 
 #include "../Base/w_ModuleBase.h"
 
+#include <string>
+#include <vector>
+
 constexpr int kDirTypeFile = 0x8;
 constexpr int kDirTypeFolder = 0x4;
 

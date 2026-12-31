@@ -7,6 +7,9 @@
 
 #include "w_JSONBase.h"
 
+#include <string>
+#include <vector>
+
 namespace kai
 {
 

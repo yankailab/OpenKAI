@@ -3,6 +3,8 @@
 
 #include "../Base/common.h"
 
+#include <cstdint>
+
 namespace kai
 {
 

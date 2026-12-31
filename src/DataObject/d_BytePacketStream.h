@@ -7,6 +7,10 @@
 
 #include "d_DataObjStream.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
 namespace kai
 {
 

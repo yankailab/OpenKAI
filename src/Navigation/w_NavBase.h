@@ -8,6 +8,7 @@
 #include "../Universe/w_TransformRigid.h"
 
 #include <mutex>
+#include <cstdint>
 
 namespace kai
 {

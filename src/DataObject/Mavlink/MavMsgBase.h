@@ -19,6 +19,8 @@
 
 #include <mutex>
 #include <shared_mutex>
+#include <cstdint>
+#include <vector>
 
 namespace kai
 {

@@ -8,6 +8,9 @@
 #include <array>
 #include <deque>
 #include <set>
+#include <cstdint>
+#include <mutex>
+#include <string>
 
 namespace kai
 {

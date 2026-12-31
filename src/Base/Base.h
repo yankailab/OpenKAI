@@ -8,7 +8,7 @@
 #include "common.h"
 #include "../Instance/JsonCfg.h"
 
-
+#include <string>
 
 namespace kai
 {

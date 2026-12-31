@@ -13,149 +13,152 @@ namespace kai
 {
 	namespace
 	{
+		void choices(json &f, std::initializer_list<const char *> names)
+		{
+			f["choices"] = json::array();
+			int index = 0;
+			for (const char *name : names)
+			{
+				f["choices"].push_back({{"value", index++}, {"label", name}});
+			}
+		}
+
+		json makeSporSchema()
+		{
+			json fields = json::array();
+			auto field = [&](const string &key, const string &type, const string &category,
+							 const json &value, bool nullable = false,
+							 const string &hint = "") -> json &
+			{
+				fields.push_back({{"key", key},
+								  {"type", type},
+								  {"category", category},
+								  {"default", value},
+								  {"nullable", nullable},
+								  {"hint", hint}});
+				return fields.back();
+			};
+			auto integer = [&](const string &key, const string &category, const json &value,
+							   double min, double max, bool nullable = false) -> json &
+			{
+				auto &f = field(key, "int", category, value, nullable);
+				f["min"] = min;
+				f["max"] = max;
+				return f;
+			};
+			auto number = [&](const string &key, const string &category, double min,
+							  double max) -> json &
+			{
+				auto &f = field(key, "float", category, nullptr, true);
+				f["min"] = min;
+				f["max"] = max;
+				return f;
+			};
+			field("address", "string", "Connection", "192.168.80.8");
+			field("localAddress", "string", "Connection", "", false,
+				  "Empty uses the OS route to the sensor.");
+			field(
+				"sensorId", "string", "Connection", "", false,
+				"Sensor serial/topic ID; recommended when multicast discovery is unreliable.");
+			field("protocolVersion", "string", "Connection", "2.6.0.2");
+			integer("controlPort", "Connection", 10061, 1, 65535);
+			integer("notificationPort", "Connection", 10063, 1, 65535);
+			integer("dataPort", "Connection", 10062, 4, 65535);
+			integer("publishPort", "Connection", 0, 0, 65535)["hint"] =
+				"0 selects the effective data port minus 3.";
+			integer("timeoutMs", "Connection", 3000, 1, 600000);
+			integer("streamTimeoutMs", "Connection", 3000, 1, 600000)["hint"] =
+				"Profile receive timeout. Increase for infrequent external or software triggers.";
+			integer("uiTimeoutMs", "Connection", 8000, 1, 600000);
+			integer("reconnectMs", "Connection", 2000, 50, 600000);
+			field("ensureSdkServerEnabled", "bool", "Connection", true, false,
+				  "Ensure SDK server and scan output are enabled before connecting.");
+			field("useDiscoveredPorts", "bool", "Connection", true, false,
+				"Use the ports reported by the sensor; configured native ports are used when disabled.");
+			field("autoStart", "bool", "Acquisition", true);
+			choices(integer("scanMode", "Acquisition", 1, 0, 2, true),
+					{"Image (no point cloud)", "Profile", "Point cloud"});
+			number("scanRateHz", "Acquisition", 0.000001,
+				std::numeric_limits<float>::max())["hint"] =
+				"Native rate setter; acknowledgment only. Use either this or verified frameRateHz.";
+			number("frameRateHz", "Acquisition", 0.000001,
+				   std::numeric_limits<float>::max())["hint"] =
+				"Verified frame rate; current sensor limits apply.";
+			choices(integer("triggerMode", "Acquisition", nullptr, 0, 3, true),
+					{"Continuous", "Encoder", "External input", "Software"});
+			field("externalTrigger", "bool", "Acquisition", nullptr, true,
+				  "Gate acquisition on the external input.");
+			integer("exposureUs", "Exposure and laser", nullptr, 1, UINT32_MAX, true)["hint"] =
+				"Single exposure mode, microseconds. Native acknowledgment only; sensor limits apply.";
+			choices(integer("laserState", "Exposure and laser", nullptr, 0, 2, true),
+					{"Triggered", "Always on", "Off"});
+			choices(integer("laserTimingMode", "Exposure and laser", nullptr, 0, 1, true),
+					{"Normally", "Strobe"});
+			number("laserPower", "Exposure and laser", 0, 100)["hint"] =
+				"Vendor power scale 0–100; not optical watts.";
+			field("brightnessEnabled", "bool", "Exposure and laser", nullptr, true,
+				  "Collect per-point intensity.");
+			field("measurementOutputEnabled", "bool", "SDK output", nullptr, true,
+				"Configure SDK measurement output; scan output stays enabled. Measurement data is not published by this module.");
+			for (const char *key :
+				 {"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"})
+			{
+				number(key, "Sensor area",
+					string(key).find("Range") != string::npos ? 0.000001 : -1e9, 1e9)["hint"] =
+					"Millimetres. Set all four area fields together or preserve all four. Native acknowledgment only.";
+			}
+			for (const char *key : {"transformXmm", "transformYmm", "transformZmm",
+									"transformXdeg", "transformYdeg", "transformZdeg"})
+			{
+				number(key, "Sensor transformation", -1e9, 1e9)["hint"] =
+					"Manual sensor alignment: translations in millimetres, rotations in degrees.";
+			}
+			for (const char *kind : {"Gap", "Median", "Smoothing", "Decimation"})
+			{
+				for (const char *axis : {"X", "Y"})
+				{
+					const string prefix = string("filter") + kind + axis;
+					field(prefix + "Enabled", "bool", "Filters", nullptr, true,
+						"Requires profile/point-cloud mode and uniform spacing configured on the sensor.");
+					number(prefix + "Amount", "Filters", 0,
+						   std::numeric_limits<float>::max())["hint"] =
+						"Sensor units and limits; omitted partner preserves its current value.";
+				}
+			}
+			integer("maxNotificationBytes", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
+			integer("maxMessageBytes", "Transport limits", 64 * 1024 * 1024, 1, UINT32_MAX);
+			integer("maxFramesPerMessage", "Transport limits", 4096, 1, UINT32_MAX);
+			integer("maxLinesPerGroup", "Transport limits", 64, 1, UINT32_MAX);
+			integer("maxPointsPerLine", "Transport limits", 1024 * 1024, 1, UINT32_MAX);
+			integer("maxPointsPerMessage", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
+			field("allowUnverifiedCompression", "bool", "Transport limits", false, false,
+				"Opt in to SDK compression formats that have not been verified on this sensor.");
+			auto &side = field("profileSide", "string", "Point cloud", "both");
+			side["choices"] = json::array({{{"value", "both"}, {"label", "Both"}},
+										   {{"value", "top"}, {"label", "Top"}},
+										   {{"value", "bottom"}, {"label", "Bottom"}}});
+			integer("pointStride", "Point cloud", 1, 1, 1048576);
+			auto &color = field("colorMode", "string", "Point cloud", "brightness");
+			color["choices"] = json::array({{{"value", "brightness"}, {"label", "Intensity"}},
+											{{"value", "solid"}, {"label", "Solid color"}}});
+			field("fallbackColor", "array", "Point cloud", json::array({1.0, 1.0, 1.0}), false,
+				  "RGB values in [0, 1], used for solid color and profiles without intensity.");
+			auto &y = field("yOffsetM", "float", "Point cloud", 0.0, false,
+							"Profiles contain X/Z only. Publish Y at this position in metres.");
+			y["min"] = -1e6;
+			y["max"] = 1e6;
+			for (auto &f : fields)
+			{
+				f["restart"] = f["category"] != "Point cloud";
+			}
+			return fields;
+		}
+
 		// This catalog is the single source for persistence, input validation and
 		// the browser controls. Null device values preserve the sensor's setting.
 		const json &sporSchema()
 		{
-			static const json schema = []
-			{
-				json fields = json::array();
-				auto field = [&](const string &key, const string &type, const string &category,
-				                 const json &value, bool nullable = false,
-				                 const string &hint = "") -> json &
-				{
-					fields.push_back({{"key", key},
-					                  {"type", type},
-					                  {"category", category},
-					                  {"default", value},
-					                  {"nullable", nullable},
-					                  {"hint", hint}});
-					return fields.back();
-				};
-				auto integer = [&](const string &key, const string &category, const json &value,
-				                   double min, double max, bool nullable = false) -> json &
-				{
-					auto &f = field(key, "int", category, value, nullable);
-					f["min"] = min;
-					f["max"] = max;
-					return f;
-				};
-				auto number = [&](const string &key, const string &category, double min,
-				                  double max) -> json &
-				{
-					auto &f = field(key, "float", category, nullptr, true);
-					f["min"] = min;
-					f["max"] = max;
-					return f;
-				};
-				auto choices = [&](json &f, std::initializer_list<const char *> names)
-				{
-					f["choices"] = json::array();
-					int index = 0;
-					for (const char *name : names)
-					{
-						f["choices"].push_back({{"value", index++}, {"label", name}});
-					}
-				};
-				field("address", "string", "Connection", "192.168.80.8");
-				field("localAddress", "string", "Connection", "", false,
-				      "Empty uses the OS route to the sensor.");
-				field(
-				    "sensorId", "string", "Connection", "", false,
-				    "Sensor serial/topic ID; recommended when multicast discovery is unreliable.");
-				field("protocolVersion", "string", "Connection", "2.6.0.2");
-				integer("controlPort", "Connection", 10061, 1, 65535);
-				integer("notificationPort", "Connection", 10063, 1, 65535);
-				integer("dataPort", "Connection", 10062, 4, 65535);
-				integer("publishPort", "Connection", 0, 0, 65535)["hint"] =
-				    "0 selects the effective data port minus 3.";
-				integer("timeoutMs", "Connection", 3000, 1, 600000);
-				integer("streamTimeoutMs", "Connection", 3000, 1, 600000)["hint"] =
-				    "Profile receive timeout. Increase for infrequent external or software triggers.";
-				integer("uiTimeoutMs", "Connection", 8000, 1, 600000);
-				integer("reconnectMs", "Connection", 2000, 50, 600000);
-				field("ensureSdkServerEnabled", "bool", "Connection", true, false,
-				      "Ensure SDK server and scan output are enabled before connecting.");
-				field("useDiscoveredPorts", "bool", "Connection", true, false,
-				    "Use the ports reported by the sensor; configured native ports are used when disabled.");
-				field("autoStart", "bool", "Acquisition", true);
-				choices(integer("scanMode", "Acquisition", 1, 0, 2, true),
-				        {"Image (no point cloud)", "Profile", "Point cloud"});
-				number("scanRateHz", "Acquisition", 0.000001,
-				    std::numeric_limits<float>::max())["hint"] =
-				    "Native rate setter; acknowledgment only. Use either this or verified frameRateHz.";
-				number("frameRateHz", "Acquisition", 0.000001,
-				       std::numeric_limits<float>::max())["hint"] =
-				    "Verified frame rate; current sensor limits apply.";
-				choices(integer("triggerMode", "Acquisition", nullptr, 0, 3, true),
-				        {"Continuous", "Encoder", "External input", "Software"});
-				field("externalTrigger", "bool", "Acquisition", nullptr, true,
-				      "Gate acquisition on the external input.");
-				integer("exposureUs", "Exposure and laser", nullptr, 1, UINT32_MAX, true)["hint"] =
-				    "Single exposure mode, microseconds. Native acknowledgment only; sensor limits apply.";
-				choices(integer("laserState", "Exposure and laser", nullptr, 0, 2, true),
-				        {"Triggered", "Always on", "Off"});
-				choices(integer("laserTimingMode", "Exposure and laser", nullptr, 0, 1, true),
-				        {"Normally", "Strobe"});
-				number("laserPower", "Exposure and laser", 0, 100)["hint"] =
-				    "Vendor power scale 0–100; not optical watts.";
-				field("brightnessEnabled", "bool", "Exposure and laser", nullptr, true,
-				      "Collect per-point intensity.");
-				field("measurementOutputEnabled", "bool", "SDK output", nullptr, true,
-				    "Configure SDK measurement output; scan output stays enabled. Measurement data is not published by this module.");
-				for (const char *key :
-				     {"areaXRangeMm", "areaZRangeMm", "areaXStartMm", "areaZStartMm"})
-				{
-					number(key, "Sensor area",
-					    string(key).find("Range") != string::npos ? 0.000001 : -1e9, 1e9)["hint"] =
-					    "Millimetres. Set all four area fields together or preserve all four. Native acknowledgment only.";
-				}
-				for (const char *key : {"transformXmm", "transformYmm", "transformZmm",
-				                        "transformXdeg", "transformYdeg", "transformZdeg"})
-				{
-					number(key, "Sensor transformation", -1e9, 1e9)["hint"] =
-					    "Manual sensor alignment: translations in millimetres, rotations in degrees.";
-				}
-				for (const char *kind : {"Gap", "Median", "Smoothing", "Decimation"})
-				{
-					for (const char *axis : {"X", "Y"})
-					{
-						const string prefix = string("filter") + kind + axis;
-						field(prefix + "Enabled", "bool", "Filters", nullptr, true,
-						    "Requires profile/point-cloud mode and uniform spacing configured on the sensor.");
-						number(prefix + "Amount", "Filters", 0,
-						       std::numeric_limits<float>::max())["hint"] =
-						    "Sensor units and limits; omitted partner preserves its current value.";
-					}
-				}
-				integer("maxNotificationBytes", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
-				integer("maxMessageBytes", "Transport limits", 64 * 1024 * 1024, 1, UINT32_MAX);
-				integer("maxFramesPerMessage", "Transport limits", 4096, 1, UINT32_MAX);
-				integer("maxLinesPerGroup", "Transport limits", 64, 1, UINT32_MAX);
-				integer("maxPointsPerLine", "Transport limits", 1024 * 1024, 1, UINT32_MAX);
-				integer("maxPointsPerMessage", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
-				field("allowUnverifiedCompression", "bool", "Transport limits", false, false,
-				    "Opt in to SDK compression formats that have not been verified on this sensor.");
-				auto &side = field("profileSide", "string", "Point cloud", "both");
-				side["choices"] = json::array({{{"value", "both"}, {"label", "Both"}},
-				                               {{"value", "top"}, {"label", "Top"}},
-				                               {{"value", "bottom"}, {"label", "Bottom"}}});
-				integer("pointStride", "Point cloud", 1, 1, 1048576);
-				auto &color = field("colorMode", "string", "Point cloud", "brightness");
-				color["choices"] = json::array({{{"value", "brightness"}, {"label", "Intensity"}},
-				                                {{"value", "solid"}, {"label", "Solid color"}}});
-				field("fallbackColor", "array", "Point cloud", json::array({1.0, 1.0, 1.0}), false,
-				      "RGB values in [0, 1], used for solid color and profiles without intensity.");
-				auto &y = field("yOffsetM", "float", "Point cloud", 0.0, false,
-				                "Profiles contain X/Z only. Publish Y at this position in metres.");
-				y["min"] = -1e6;
-				y["max"] = 1e6;
-				for (auto &f : fields)
-				{
-					f["restart"] = f["category"] != "Point cloud";
-				}
-				return fields;
-			}();
+			static const json schema = makeSporSchema();
 			return schema;
 		}
 

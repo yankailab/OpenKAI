@@ -7,6 +7,9 @@
 
 #include "d_PCLStream.h"
 
+#include <cstdint>
+#include <vector>
+
 namespace kai
 {
 	class d_PCLFrame : public d_PCLStream

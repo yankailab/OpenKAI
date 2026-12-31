@@ -3,6 +3,12 @@
 
 #include "d_DataObjStream.h"
 
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
 namespace kai
 {
     // AFM711 CAN coordinates: longitudinal is forward, lateral is right.

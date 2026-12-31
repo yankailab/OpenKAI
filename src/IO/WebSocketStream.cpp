@@ -13,6 +13,27 @@ namespace kai
 	namespace beast = boost::beast;
 	namespace ws = beast::websocket;
 
+	template <class State>
+	static void notifySessions(const std::shared_ptr<State> &state)
+	{
+		{
+			std::lock_guard<std::mutex> lock(state->m_mutex);
+			state->m_notification = false;
+		}
+		for (auto it = state->m_sessions.begin(); it != state->m_sessions.end();)
+		{
+			if (auto s = it->second.lock())
+			{
+				++it;
+				s->send();
+			}
+			else
+			{
+				it = state->m_sessions.erase(it);
+			}
+		}
+	}
+
 	struct WebSocketStream::State : std::enable_shared_from_this<State>
 	{
 		struct Session;
@@ -99,6 +120,7 @@ namespace kai
 
 			void read()
 			{
+				// Keep this callback body here so optimized builds retain its exported operator.
 				m_socket.async_read(
 				    m_input,
 				    [self = shared_from_this()](beast::error_code ec, size_t)
@@ -107,8 +129,8 @@ namespace kai
 					    {
 						    return self->close();
 					    }
-                    // The push protocol has no client commands. Control ping/close frames
-                    // are handled by Beast; application messages end the connection.
+					    // The push protocol has no client commands. Control ping/close frames
+					    // are handled by Beast; application messages end the connection.
 					    if (self->m_state->m_mode == Mode::TextPush)
 					    {
 						    return self->close();
@@ -240,22 +262,7 @@ namespace kai
 		net::post(m_state->m_io,
 		          [state = m_state]
 		          {
-			          {
-				          std::lock_guard<std::mutex> lock(state->m_mutex);
-				          state->m_notification = false;
-			          }
-			          for (auto it = state->m_sessions.begin(); it != state->m_sessions.end();)
-			          {
-				          if (auto s = it->second.lock())
-				          {
-					          ++it;
-					          s->send();
-				          }
-				          else
-				          {
-					          it = state->m_sessions.erase(it);
-				          }
-			          }
+			          notifySessions(state);
 		          });
 	}
 

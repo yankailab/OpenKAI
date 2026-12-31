@@ -39,17 +39,69 @@ namespace kai
 			return true;
 		}
 
+		struct Region
+		{
+			std::array<double, 3> m_min;
+			std::array<double, 3> m_max;
+		};
+
+		static void visit(size_t &nodes, const SELECTABLE_OCTGRID_HEADER &newHeader,
+			vector<UUID128> &selected, UUID128 id, const std::array<double, 3> &center,
+			const std::array<double, 3> &size, const vector<Region> &candidates)
+		{
+			++nodes;
+			double covered = 0;
+			vector<Region> intersecting;
+			for (const auto &region : candidates)
+			{
+				double overlap = 1;
+				for (unsigned axis = 0; axis < 3; ++axis)
+				{
+					overlap *= std::max(
+						0., std::min(center[axis] + size[axis] * .5, region.m_max[axis]) -
+								std::max(center[axis] - size[axis] * .5, region.m_min[axis]));
+				}
+				if (overlap > 0)
+				{
+					covered += overlap;
+					intersecting.push_back(region);
+				}
+			}
+			if (covered == 0)
+			{
+				return;
+			}
+			const unsigned depth = octgridCellDepth(id);
+			if (covered >= size[0] * size[1] * size[2] * (1 - 1e-12) ||
+				depth >= newHeader.m_nMaxLevel || nodes >= 100000)
+			{
+				selected.push_back(id);
+				return;
+			}
+			for (unsigned child = 0; child < kOctants; ++child)
+			{
+				UUID128 childID;
+				if (!octgridChildID(id, child, childID))
+				{
+					continue;
+				}
+				std::array<double, 3> childCenter;
+				std::array<double, 3> childSize;
+				for (unsigned axis = 0; axis < 3; ++axis)
+				{
+					childCenter[axis] =
+						center[axis] + size[axis] * ((child & (4 >> axis)) ? .25 : -.25);
+					childSize[axis] = size[axis] * .5;
+				}
+				visit(nodes, newHeader, selected, childID, childCenter, childSize, intersecting);
+			}
+		}
+
 		// Match the viewer's volume-preserving selection remap. Disjoint/nested
 		// octree regions are deduplicated before testing their union for coverage.
 		static vector<UUID128> remapSelectedCells(const SELECTABLE_OCTGRID_HEADER &oldHeader,
 		    const SELECTABLE_OCTGRID_HEADER &newHeader, vector<UUID128> ids)
 		{
-			struct Region
-			{
-				std::array<double, 3> m_min;
-				std::array<double, 3> m_max;
-			};
-
 			vector<Region> regions;
 			// Numeric ID order puts each parent before its descendants.
 			std::sort(ids.begin(), ids.end(),
@@ -105,58 +157,7 @@ namespace kai
 
 			vector<UUID128> selected;
 			size_t nodes = 0;
-			auto visit = [&](auto &&self, UUID128 id, const std::array<double, 3> &center,
-			                 const std::array<double, 3> &size,
-			                 const vector<Region> &candidates) -> void
-			{
-				++nodes;
-				double covered = 0;
-				vector<Region> intersecting;
-				for (const auto &region : candidates)
-				{
-					double overlap = 1;
-					for (unsigned axis = 0; axis < 3; ++axis)
-					{
-						overlap *= std::max(
-						    0., std::min(center[axis] + size[axis] * .5, region.m_max[axis]) -
-						            std::max(center[axis] - size[axis] * .5, region.m_min[axis]));
-					}
-					if (overlap > 0)
-					{
-						covered += overlap;
-						intersecting.push_back(region);
-					}
-				}
-				if (covered == 0)
-				{
-					return;
-				}
-				const unsigned depth = octgridCellDepth(id);
-				if (covered >= size[0] * size[1] * size[2] * (1 - 1e-12) ||
-				    depth >= newHeader.m_nMaxLevel || nodes >= 100000)
-				{
-					selected.push_back(id);
-					return;
-				}
-				for (unsigned child = 0; child < kOctants; ++child)
-				{
-					UUID128 childID;
-					if (!octgridChildID(id, child, childID))
-					{
-						continue;
-					}
-					std::array<double, 3> childCenter;
-					std::array<double, 3> childSize;
-					for (unsigned axis = 0; axis < 3; ++axis)
-					{
-						childCenter[axis] =
-						    center[axis] + size[axis] * ((child & (4 >> axis)) ? .25 : -.25);
-						childSize[axis] = size[axis] * .5;
-					}
-					self(self, childID, childCenter, childSize, intersecting);
-				}
-			};
-			visit(visit, UUID128(0),
+			visit(nodes, newHeader, selected, UUID128(0),
 			      {newHeader.m_vPorigin[0], newHeader.m_vPorigin[1], newHeader.m_vPorigin[2]},
 			      {newHeader.m_vRootCellSize[0], newHeader.m_vRootCellSize[1],
 			       newHeader.m_vRootCellSize[2]},

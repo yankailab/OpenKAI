@@ -18,6 +18,8 @@
 #include "../DataObject/d_SharedMemoryFrame.h"
 #include "../DataObject/d_UGLIDCellStream.h"
 
+#include <string>
+
 #ifdef USE_MAVLINK
 #include "../DataObject/d_MavlinkStream.h"
 #endif
@@ -26,7 +28,6 @@
 #include "../DataObject/d_RGBFrame.h"
 #include "../DataObject/d_RGBDFrame.h"
 #endif
-
 
 #define ADD_DATA_STREAM(x)     \
 	if (name == #x)             \

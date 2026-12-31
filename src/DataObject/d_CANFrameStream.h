@@ -7,6 +7,10 @@
 
 #include "d_DataObjStream.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+
 constexpr int kCANFrameBufferSize = 64;
 
 namespace kai

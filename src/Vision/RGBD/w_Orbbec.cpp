@@ -772,6 +772,23 @@ namespace kai
 		return j;
 	}
 
+	static const char *streamFieldType(const json &v)
+	{
+		if (v.is_boolean())
+		{
+			return "bool";
+		}
+		if (v.is_string())
+		{
+			return "string";
+		}
+		if (v.is_array())
+		{
+			return "size";
+		}
+		return v.is_number_integer() ? "int" : "float";
+	}
+
 	json w_Orbbec::controlSchema(void)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
@@ -782,11 +799,7 @@ namespace kai
 		{
 			const auto &v = values[key];
 			schema.push_back({{"key", key},
-			                  {"type", v.is_boolean() ? "bool"
-			                           : v.is_string() ? "string"
-			             : v.is_array() ? "size"
-			             : v.is_number_integer() ? "int"
-			                                     : "float"},
+			                  {"type", streamFieldType(v)},
 			    {"category", "Streams and point cloud"}, {"nullable", false},
 			    {"restart", key != "tOutMs" && key != "dScale"}});
 		}

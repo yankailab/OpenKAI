@@ -1,6 +1,8 @@
 #ifndef OPENKAI_PRIMITIVE_RING_BUFFER_H
 #define OPENKAI_PRIMITIVE_RING_BUFFER_H
 
+#include "../Base/macro.h"
+
 namespace kai
 {
 

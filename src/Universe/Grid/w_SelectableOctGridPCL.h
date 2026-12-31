@@ -6,6 +6,9 @@
 #include <array>
 #include <cstddef>
 #include <vector>
+#include <cstdint>
+#include <mutex>
+#include <string>
 
 namespace kai
 {

@@ -3,9 +3,11 @@
 
 #include "../../Base/w_ModuleBase.h"
 #include "../../Primitive/UUID128.h"
+#include "../../Base/macro.h"
 
 #include <array>
 #include <cmath>
+#include <cstdint>
 
 constexpr int kOctants = 8;
 

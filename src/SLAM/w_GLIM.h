@@ -11,6 +11,11 @@
 #include <array>
 #include <deque>
 #include <map>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace glim
 {

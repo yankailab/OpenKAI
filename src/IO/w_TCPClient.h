@@ -7,6 +7,10 @@
 
 #include "w_IOBase.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <string>
+
 constexpr int kTCPBufferSize = 512;
 
 namespace kai

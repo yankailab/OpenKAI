@@ -5,6 +5,11 @@
 #include "../../../Utility/utilEvent.h"
 #include "../../../DataObject/d_PCLFrame.h"
 
+#include <algorithm>
+#include <cfloat>
+#include <string>
+#include <vector>
+
 namespace kai
 {
 	struct AP_LAND_TAG

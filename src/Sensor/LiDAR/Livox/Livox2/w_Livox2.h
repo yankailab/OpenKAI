@@ -20,6 +20,11 @@
 #include <array>
 #include <map>
 #include <mutex>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <stdexcept>
+#include <string>
 
 constexpr int kLvx2BufferSize = 1380;
 constexpr int kLvx2DataSize = 1344;

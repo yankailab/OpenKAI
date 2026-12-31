@@ -11,6 +11,7 @@
 #include "../UI/w_Console.h"
 
 #include <mutex>
+#include <vector>
 
 namespace kai
 {

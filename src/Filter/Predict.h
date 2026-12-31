@@ -7,6 +7,8 @@
 
 #include "FilterBase.h"
 
+#include <cstddef>
+
 namespace kai
 {
 

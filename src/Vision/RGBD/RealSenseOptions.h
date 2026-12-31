@@ -12,6 +12,8 @@
 #include <limits>
 #include <stdexcept>
 #include <string>
+#include <cstddef>
+#include <utility>
 
 namespace kai::realsense
 {

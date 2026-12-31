@@ -11,6 +11,10 @@
 #include "base64.h"
 #include "HttpClient.h"
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
 constexpr int kUploaderBytes = 10240000;
 
 namespace kai

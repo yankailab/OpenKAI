@@ -3,6 +3,8 @@
 
 #include "w_APMavBase.h"
 
+#include <string>
+
 constexpr int kAPRoverCustomModes = 17;
 
 namespace kai

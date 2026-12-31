@@ -452,7 +452,15 @@ namespace
         for (uint8_t type : {0, 2, 4, 7})
         {
             auto bytes = packet(type);
-            const size_t echoes = type == 4 ? 2 : type == 7 ? 3 : 1;
+            size_t echoes = 1;
+            if (type == 4)
+            {
+                echoes = 2;
+            }
+            else if (type == 7)
+            {
+                echoes = 3;
+            }
             for (size_t echo = 0; echo < echoes; ++echo)
             {
                 const size_t offset = 18 + 14 * echo;
@@ -478,7 +486,15 @@ namespace
         {
             auto bytes = packet(type);
             const bool multiple = type == 5 || type == 8;
-            const size_t echoes = type == 5 ? 2 : type == 8 ? 3 : 1;
+            size_t echoes = 1;
+            if (type == 5)
+            {
+                echoes = 2;
+            }
+            else if (type == 8)
+            {
+                echoes = 3;
+            }
             put(bytes, 18 + (multiple ? 0 : 4), 9000, 2);
             put(bytes, 18 + (multiple ? 2 : 6), 9000, 2);
             for (size_t echo = 0; echo < echoes; ++echo)

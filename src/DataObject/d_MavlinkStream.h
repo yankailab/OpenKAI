@@ -62,6 +62,10 @@
 #include <memory>
 #include <mutex>
 #include <type_traits>
+#include <cstddef>
+#include <cstdint>
+#include <shared_mutex>
+#include <vector>
 
 namespace kai
 {

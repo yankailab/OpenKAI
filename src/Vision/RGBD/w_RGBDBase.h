@@ -12,6 +12,9 @@
 
 #include "../w_RGBBase.h"
 
+#include <cfloat>
+#include <vector>
+
 namespace kai
 {
 	class w_RGBDBase : public w_RGBBase

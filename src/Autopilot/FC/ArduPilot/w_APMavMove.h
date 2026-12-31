@@ -3,6 +3,8 @@
 
 #include "w_APMavBase.h"
 
+#include <cstdint>
+
 constexpr int kIgnoreYaw = (1 << 10);
 constexpr int kIgnoreYawRate = (1 << 11);
 

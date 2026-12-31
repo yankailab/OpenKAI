@@ -7,6 +7,11 @@
 
 #include "d_DataObjBase.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <shared_mutex>
+#include <vector>
+
 namespace kai
 {
 

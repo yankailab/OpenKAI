@@ -4,6 +4,7 @@
 #include "../../../../DataObject/d_PCLFrame.h"
 
 #include <open3d/geometry/PointCloud.h>
+#include <vector>
 
 namespace kai
 {

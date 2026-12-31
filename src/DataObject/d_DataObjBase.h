@@ -10,6 +10,7 @@
 #include <atomic>
 #include <mutex>
 #include <shared_mutex>
+#include <cstdint>
 
 namespace kai
 {

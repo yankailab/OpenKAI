@@ -5,6 +5,9 @@
 #include "../Base/macro.h"
 #include "../Base/constant.h"
 
+#include <fstream>
+#include <string>
+
 namespace kai
 {
 	inline bool readFile(const string &fName, string *pStr, string delim = "")

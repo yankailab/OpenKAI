@@ -3,6 +3,8 @@
 
 #include "w_APMavBase.h"
 
+#include <string>
+
 constexpr int kAPCopterCustomModes = 27;
 
 namespace kai

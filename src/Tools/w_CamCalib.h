@@ -3,6 +3,8 @@
 
 #include "../Base/w_ModuleBase.h"
 
+#include <string>
+
 namespace kai
 {
 	class w_CamCalib : public w_ModuleBase

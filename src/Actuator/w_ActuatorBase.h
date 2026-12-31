@@ -11,6 +11,11 @@
 
 #include <array>
 #include <mutex>
+#include <algorithm>
+#include <cfloat>
+#include <cstdint>
+#include <string>
+#include <utility>
 
 namespace kai
 {

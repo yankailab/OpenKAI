@@ -9,6 +9,12 @@
 #include "ImGuiBackend.h"
 #include "../SelectableOctGridSources.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
 struct ImDrawList;
 struct ImDrawCmd;
 

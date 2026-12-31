@@ -9,6 +9,9 @@
 #include "../IO/w_IOBase.h"
 #include "w_TCPClient.h"
 
+#include <cstdint>
+#include <list>
+
 constexpr int kListenBacklog = 1;
 constexpr int kSocketCount = 1;
 

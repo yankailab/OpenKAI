@@ -5,6 +5,10 @@
 #include "../Base/macro.h"
 #include "../Base/constant.h"
 
+#include <cstdint>
+#include <ctime>
+#include <string>
+
 namespace kai
 {
 

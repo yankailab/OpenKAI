@@ -8,6 +8,8 @@
 #include "../Instance/InstanceMgr.h"
 #include "w_Thread.h"
 
+#include <string>
+
 #define OPENKAI_ON_PAUSE          \
 	if (m_pT->bOnPause()) \
 	{                     \

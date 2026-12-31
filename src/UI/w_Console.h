@@ -7,6 +7,9 @@
 
 #include "../Base/w_ModuleBase.h"
 
+#include <string>
+#include <vector>
+
 namespace kai
 {
 

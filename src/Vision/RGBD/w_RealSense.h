@@ -11,6 +11,9 @@
 #include "w_RGBDBase.h"
 #include "../../Sensor/IMU/IMUPreview.h"
 
+#include <cstdint>
+#include <string>
+
 namespace kai
 {
     class w_RealSense : public w_RGBDBase

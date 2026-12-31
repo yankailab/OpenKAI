@@ -8,6 +8,7 @@
 #include "Base.h"
 
 #include <atomic>
+#include <cstdint>
 
 namespace kai
 {

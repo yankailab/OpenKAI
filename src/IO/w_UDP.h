@@ -7,6 +7,10 @@
 
 #include "w_IOBase.h"
 
+#include <cstdint>
+#include <mutex>
+#include <string>
+
 namespace kai
 {
 

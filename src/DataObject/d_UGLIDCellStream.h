@@ -8,6 +8,9 @@
 #include "d_DataObjStream.h"
 #include "../Primitive/UUID128.h"
 
+#include <cstddef>
+#include <cstdint>
+
 namespace kai
 {
 	struct UGLID_CELL_T

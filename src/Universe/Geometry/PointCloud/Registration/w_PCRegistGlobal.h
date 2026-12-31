@@ -9,6 +9,8 @@
 #include "../../../../DataObject/d_PCLFrame.h"
 
 #include <open3d/pipelines/registration/FastGlobalRegistration.h>
+#include <memory>
+
 namespace kai
 {
 	using namespace open3d::pipelines::registration;

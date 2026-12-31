@@ -5,8 +5,10 @@
 #include "../Base/macro.h"
 
 #include <limits>
-
-
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace kai
 {

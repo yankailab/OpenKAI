@@ -10,6 +10,8 @@
 
 #include "../../../Universe/Grid/w_SelectableOctGridPCL.h"
 
+#include <cstddef>
+
 namespace kai::webselectableoctgrid
 {
 	constexpr uint32_t kMagic = 0x38443357; // W3D8

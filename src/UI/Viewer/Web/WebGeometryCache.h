@@ -6,6 +6,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cfloat>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace kai
 {
@@ -18,9 +22,15 @@ namespace kai
 		             uint32_t id, uint64_t expiry)
 		{
 			const bool points = type == webselectableoctgrid::Type::Points;
-			const uint64_t stamp = points
-				? (source.m_pPCLFramein ? source.m_pPCLFramein->getTstamp() : 0)
-			           : (source.m_pLineFramein ? source.m_pLineFramein->getTstamp() : 0);
+			uint64_t stamp = 0;
+			if (points)
+			{
+				stamp = source.m_pPCLFramein ? source.m_pPCLFramein->getTstamp() : 0;
+			}
+			else
+			{
+				stamp = source.m_pLineFramein ? source.m_pLineFramein->getTstamp() : 0;
+			}
 			const bool changed = m_bytes.empty() || stamp != m_tStamp;
 			if (!changed && expiry <= m_tFirstVisible)
 			{

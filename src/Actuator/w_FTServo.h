@@ -4,6 +4,7 @@
 #include "w_ActuatorBase.h"
 
 #include <SMS_STS.h>
+#include <string>
 
 namespace kai
 {

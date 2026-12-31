@@ -5,6 +5,8 @@
 
 #include <modbus.h>
 #include <mutex>
+#include <cstdint>
+#include <string>
 
 namespace kai
 {

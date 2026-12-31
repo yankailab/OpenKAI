@@ -622,6 +622,40 @@ namespace kai
         sendHandshake();
     }
 
+    static uint8_t minimumMajor(const uint8_t &type)
+    {
+        if (type == livox1::Mid40)
+        {
+            return 3;
+        }
+        if (type == livox1::Horizon)
+        {
+            return 6;
+        }
+        if (type == livox1::Tele15)
+        {
+            return 7;
+        }
+        return type == livox1::Mid70 ? 10 : 11;
+    }
+
+    static uint8_t minimumMinor(const uint8_t &type, const string &key)
+    {
+        if (type == livox1::Mid40)
+        {
+            return 7;
+        }
+        if (type == livox1::Horizon)
+        {
+            return 4;
+        }
+        if (type == livox1::Avia)
+        {
+            return 6;
+        }
+        return key == "lvxHighSensitivity" ? 9 : 3;
+    }
+
     bool w_Livox1::supportsSetting(const string &key) const
     {
         if (m_lvxDevType == livox1::Unknown)
@@ -652,16 +686,8 @@ namespace kai
         if (key == "lvxFan" || key == "lvxReturnMode" || key == "lvxIMUDataEn" ||
             key == "lvxScanPattern" || key == "lvxHighSensitivity")
         {
-            const uint8_t minMajor = m_lvxDevType == livox1::Mid40 ? 3
-                                     : m_lvxDevType == livox1::Horizon ? 6
-                                     : m_lvxDevType == livox1::Tele15 ? 7
-                                     : m_lvxDevType == livox1::Mid70 ? 10
-                                                                       : 11;
-            const uint8_t minMinor = m_lvxDevType == livox1::Mid40 ? 7
-                                     : m_lvxDevType == livox1::Horizon ? 4
-                                     : m_lvxDevType == livox1::Avia ? 6
-                                     : key == "lvxHighSensitivity" ? 9
-                                                                       : 3;
+            const uint8_t minMajor = minimumMajor(m_lvxDevType);
+            const uint8_t minMinor = minimumMinor(m_lvxDevType, key);
             return !m_firmwareKnown || m_firmware[0] > minMajor ||
                    (m_firmware[0] == minMajor && m_firmware[1] >= minMinor);
         }
@@ -935,8 +961,11 @@ namespace kai
             if (query)
             {
                 const uint8_t value = set == 0 ? payload[8] : payload[1];
-                const uint8_t maxValue =
-                    pending.m_key == "lvxReturnMode" ? (m_lvxDevType == livox1::Avia ? 3 : 2) : 1;
+                uint8_t maxValue = 1;
+                if (pending.m_key == "lvxReturnMode")
+                {
+                    maxValue = m_lvxDevType == livox1::Avia ? 3 : 2;
+                }
                 if (value > maxValue)
                 {
                     ++m_invalidPackets;
@@ -1594,11 +1623,23 @@ namespace kai
                     setting += entry.second.m_setting;
                 }
                 const bool open = m_state != State::Discovering && m_state != State::Handshaking;
-                const char *state = m_state == State::Discovering ? "discovering"
-                                    : m_state == State::Handshaking ? "handshaking"
-                                    : m_state == State::Initializing ? "initializing"
-                                    : m_state == State::Configuring ? "configuring"
-                                                                     : "connected";
+                const char *state = "connected";
+                if (m_state == State::Discovering)
+                {
+                    state = "discovering";
+                }
+                else if (m_state == State::Handshaking)
+                {
+                    state = "handshaking";
+                }
+                else if (m_state == State::Initializing)
+                {
+                    state = "initializing";
+                }
+                else if (m_state == State::Configuring)
+                {
+                    state = "configuring";
+                }
                 reply["config"] = configValues();
                 reply["schema"] = controlSchema();
                 reply["deviceOpen"] = open;

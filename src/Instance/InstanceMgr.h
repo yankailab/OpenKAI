@@ -4,6 +4,9 @@
 #include "../DataObject/d_DataObjBase.h"
 #include "JsonCfg.h"
 
+#include <string>
+#include <vector>
+
 namespace kai
 {
 	class w_ModuleBase;

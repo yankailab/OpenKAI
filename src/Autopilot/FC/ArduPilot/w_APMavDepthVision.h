@@ -5,6 +5,9 @@
 #include "../../../Vision/RGBD/w_RGBDBase.h"
 #include "w_APMavBase.h"
 
+#include <cstdint>
+#include <string>
+
 constexpr int kDepthROIs = 16;
 
 namespace kai

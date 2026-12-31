@@ -734,6 +734,34 @@ namespace kai
 		m_mapDirty = false;
 	}
 
+	static void append(const gtsam_points::PointCloud::ConstPtr &cloud, const Isometry3d &pose,
+		const Vector3f &color, size_t stride, size_t &offset, vector<GEOMETRY_POINT> &points,
+		uint64_t tStamp)
+	{
+		if (!cloud || !cloud->points)
+		{
+			return;
+		}
+		// Cache the column-major affine coefficients once per cloud. Expanding
+		// this small kernel avoids an Eigen expression/evaluator per map point
+		// in Debug builds, while keeping the original double-precision transform.
+		const double *m = pose.data();
+		for (size_t i = (stride - offset % stride) % stride; i < cloud->size(); i += stride)
+		{
+			const double *p = cloud->points[i].data();
+			const float x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12] * p[3];
+			const float y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13] * p[3];
+			const float z = m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14] * p[3];
+			if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))
+			{
+				continue;
+			}
+			const Vector3f point(x, y, z);
+			points.push_back({point, color, tStamp});
+		}
+		offset += cloud->size();
+	}
+
 	void w_GLIM::collectMapPoints(vector<GEOMETRY_POINT> &points, size_t limit, bool includeLive,
 	                              uint64_t tStamp)
 	{
@@ -759,35 +787,10 @@ namespace kai
 		points.clear();
 		points.reserve(limit ? std::min(total, limit) : total);
 		size_t offset = 0;
-		auto append = [&](const gtsam_points::PointCloud::ConstPtr &cloud, const Isometry3d &pose,
-		                  const Vector3f &color)
-		{
-			if (!cloud || !cloud->points)
-			{
-				return;
-			}
-			// Cache the column-major affine coefficients once per cloud. Expanding
-			// this small kernel avoids an Eigen expression/evaluator per map point
-			// in Debug builds, while keeping the original double-precision transform.
-			const double *m = pose.data();
-			for (size_t i = (stride - offset % stride) % stride; i < cloud->size(); i += stride)
-			{
-				const double *p = cloud->points[i].data();
-				const float x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12] * p[3];
-				const float y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13] * p[3];
-				const float z = m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14] * p[3];
-				if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))
-				{
-					continue;
-				}
-				const Vector3f point(x, y, z);
-				points.push_back({point, color, tStamp});
-			}
-			offset += cloud->size();
-		};
 		for (const auto &submap : m_submaps)
 		{
-			append(submap->frame, submap->T_world_origin, Vector3f(0.65f, 0.82f, 0.95f));
+			append(submap->frame, submap->T_world_origin, Vector3f(0.65f, 0.82f, 0.95f),
+			       stride, offset, points, tStamp);
 		}
 		if (!includeLive)
 		{
@@ -805,7 +808,8 @@ namespace kai
 				live.m_preview->frame_id = source->frame_id;
 			}
 			append(live.m_preview->frame, correction * live.m_preview->T_world_sensor(),
-			       Vector3f(0.3f, 0.95f, 0.7f));
+			       Vector3f(0.3f, 0.95f, 0.7f),
+			       stride, offset, points, tStamp);
 		}
 	}
 
@@ -923,6 +927,24 @@ namespace kai
 		return true;
 	}
 
+	static const char *trackingState(const string &error, const std::atomic_bool &tracking,
+		float quality, const std::shared_ptr<const glim::EstimationFrame> &latest)
+	{
+		if (!error.empty())
+		{
+			return "error";
+		}
+		if (!tracking)
+		{
+			return "stopped";
+		}
+		if (quality > 0)
+		{
+			return "tracking";
+		}
+		return latest ? "waiting" : "initializing";
+	}
+
 	json w_GLIM::status(void)
 	{
 		auto lock = lockSLAM();
@@ -934,11 +956,7 @@ namespace kai
 		const Vector3d angles(std::atan2(r(2, 1), r(2, 2)),
 		    std::atan2(-r(2, 0), std::hypot(r(2, 1), r(2, 2))), std::atan2(r(1, 0), r(0, 0)));
 		return {
-		    {"state", !m_slamError.empty() ? "error"
-		              : !m_bTracking ? "stopped"
-		              : quality > 0 ? "tracking"
-		              : m_latestFrame ? "waiting"
-		                                   : "initializing"},
+		    {"state", trackingState(m_slamError, m_bTracking, quality, m_latestFrame)},
 		    {"tracking", m_bTracking.load()},
 		    {"poseValid", bool(m_latestFrame)},
 		    {"poseFresh", quality > 0},

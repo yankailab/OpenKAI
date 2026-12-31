@@ -5,6 +5,9 @@
 #include "../../DataObject/d_LineFrame.h"
 #include "../../Universe/Grid/w_SelectableOctGridPCL.h"
 
+#include <string>
+#include <vector>
+
 namespace kai
 {
 	struct VIEWER_SOURCE_STYLE

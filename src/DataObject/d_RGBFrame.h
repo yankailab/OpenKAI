@@ -7,6 +7,9 @@
 
 #include "d_DataObjBase.h"
 
+#include <cstdint>
+#include <shared_mutex>
+
 namespace kai
 {
 	class d_RGBFrame : public d_DataObjBase

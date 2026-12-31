@@ -106,8 +106,8 @@ namespace kai::webmavlink
 			const bool useQuaternion =
 			    validQuaternion && (!validEuler || quaternionTime >= eulerTime);
 			const bool valid = useQuaternion || validEuler;
-			json j = age(useQuaternion ? quaternionTime : (hasEuler ? eulerTime : quaternionTime),
-			             nowNs, staleAfterMs);
+			const uint64_t stamp = useQuaternion || !hasEuler ? quaternionTime : eulerTime;
+			json j = age(stamp, nowNs, staleAfterMs);
 			j["valid"] = valid;
 			j["source"] = useQuaternion ? "ATTITUDE_QUATERNION" : "ATTITUDE";
 			double w = 1;

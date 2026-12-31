@@ -206,6 +206,15 @@ namespace kai
 			return v.is_number_integer() && v.get<double>() >= low && v.get<double>() <= high;
 		}
 
+		static uint32_t moduleIndexLimit(bool bytes, bool frames)
+		{
+			if (bytes)
+			{
+				return UINT32_MAX;
+			}
+			return frames ? 5 : UINT8_MAX;
+		}
+
 		void validateScValue(const json &v, const json &spec)
 		{
 			const string type = spec["type"];
@@ -252,9 +261,7 @@ namespace kai
 						    key == "scAIModuleInputFrames" || key == "scAIModulePreviewFrames";
 						if (!pair.is_array() || pair.size() != 2 ||
 						    !scInteger(pair[0], 0,
-						               bytes ? UINT32_MAX
-						               : frames ? 5
-						                        : UINT8_MAX))
+						               moduleIndexLimit(bytes, frames)))
 						{
 							valid = false;
 							break;

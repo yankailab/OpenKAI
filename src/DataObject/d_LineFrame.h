@@ -7,6 +7,10 @@
 
 #include "d_DataObjBase.h"
 
+#include <cstdint>
+#include <shared_mutex>
+#include <vector>
+
 namespace kai
 {
     struct GEOMETRY_LINE

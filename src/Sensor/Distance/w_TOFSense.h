@@ -8,6 +8,12 @@
 #include "../../Base/w_ModuleBase.h"
 #include "../../DataObject/d_PCLFrame.h"
 #include "../../DataObject/d_BytePacketStream.h"
+#include "../../Base/macro.h"
+
+#include <cfloat>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 constexpr int kNLINKBegin = 0x57;
 

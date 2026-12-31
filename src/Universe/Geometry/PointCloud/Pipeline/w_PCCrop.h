@@ -6,6 +6,10 @@
 #define OPENKAI_UNIVERSE_GEOMETRY_POINT_CLOUD_PIPELINE_W_PC_CROP_H
 
 #include "../../../w_TransformRigid.h"
+#include "../../../../Base/macro.h"
+
+#include <string>
+#include <vector>
 
 namespace kai
 {
