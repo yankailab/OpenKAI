@@ -60,7 +60,7 @@ namespace kai
 		config["vCamBT"] = {m_camProj.m_vBT.x(), m_camProj.m_vBT.y()};
 		config["vCamNF"] = {m_camProj.m_vNF.x(), m_camProj.m_vNF.y()};
 		config["vCamLookAt"] = {m_camPose.m_vLookAt.x(), m_camPose.m_vLookAt.y(),
-		                   m_camPose.m_vLookAt.z()};
+		                        m_camPose.m_vLookAt.z()};
 		config["vCamEye"] = {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()};
 		config["vCamUp"] = {m_camPose.m_vUp.x(), m_camPose.m_vUp.y(), m_camPose.m_vUp.z()};
 		config["vCoR"] = {m_vCoR.x(), m_vCoR.y(), m_vCoR.z()};

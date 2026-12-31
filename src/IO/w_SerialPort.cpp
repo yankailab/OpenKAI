@@ -250,7 +250,9 @@ namespace kai
 		// no input parity check, don't strip high bit off,
 		// no XON/XOFF software flow control
 		config.c_iflag &= ~(IGNBRK | BRKINT | ICRNL | INLCR | PARMRK | INPCK | ISTRIP | IXON);
-		// config.c_iflag &= ~(IXON | IXOFF | IXANY); // | BRKINT | ICRNL | INPCK | ISTRIP | IXON | IUCLC | INLCR| IXANY); // turn off s/w flow ctrl
+		// config.c_iflag &= ~(IXON | IXOFF | IXANY);
+		// | BRKINT | ICRNL | INPCK | ISTRIP | IXON | IUCLC | INLCR| IXANY);
+		// turn off s/w flow ctrl
 		// config.c_iflag |= IGNPAR;
 
 		// Output flags - Turn off output processing

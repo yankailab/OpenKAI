@@ -145,7 +145,8 @@ inline nlohmann::json *jK(nlohmann::json &node, const std::string &key, bool bLo
 	return &(*it);
 }
 
-inline const nlohmann::json *jK(const nlohmann::json &node, const std::string &key, bool bLog = false)
+inline const nlohmann::json *jK(const nlohmann::json &node, const std::string &key,
+                                bool bLog = false)
 {
 	if (!node.is_object())
 	{

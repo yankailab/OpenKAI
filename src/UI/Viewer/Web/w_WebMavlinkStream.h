@@ -53,6 +53,7 @@ namespace kai
 	private:
 		void update() override;
 		void publish();
+
 		d_MavlinkStream *m_pMavStreamin = nullptr;
 		std::string m_streamName;
 		std::string m_host = "0.0.0.0";

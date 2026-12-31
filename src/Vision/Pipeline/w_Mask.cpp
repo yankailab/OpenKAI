@@ -38,12 +38,14 @@ namespace kai
 		string instanceName;
 		instanceName = "";
 		jKv(config, "d_RGBFrameIn", instanceName);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pRGBin);
 
 		instanceName = "";
 		jKv(config, "d_RGBFrameMaskIn", instanceName);
-		m_pMaskin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		m_pMaskin = dynamic_cast<d_RGBFrame *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pMaskin);
 
 		return true;

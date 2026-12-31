@@ -28,12 +28,13 @@ namespace kai
 		{
 		}
 
-		virtual ~ImGuiBackendGLFW()
+		virtual ~ImGuiBackendGLFW() override
 		{
 			shutdown();
 		}
 
-		virtual bool init(const std::string &title, int width, int height, bool bFullScreen)
+		virtual bool init(const std::string &title, int width, int height,
+			bool bFullScreen) override
 		{
 			shutdown();
 
@@ -95,7 +96,7 @@ namespace kai
 			return true;
 		}
 
-		virtual void shutdown(void)
+		virtual void shutdown(void) override
 		{
 			if (m_bRendererInit)
 			{
@@ -128,12 +129,12 @@ namespace kai
 			}
 		}
 
-		virtual bool bClose(void) const
+		virtual bool bClose(void) const override
 		{
 			return !m_pWin || glfwWindowShouldClose(m_pWin);
 		}
 
-		virtual void beginFrame(void)
+		virtual void beginFrame(void) override
 		{
 			if (!m_pWin)
 			{
@@ -146,7 +147,7 @@ namespace kai
 			ImGui::NewFrame();
 		}
 
-		virtual void endFrame(const float clearCol[4])
+		virtual void endFrame(const float clearCol[4]) override
 		{
 			if (!m_pWin)
 			{
@@ -165,7 +166,7 @@ namespace kai
 			glfwSwapBuffers(m_pWin);
 		}
 
-		virtual void getFramebufferSize(int *pW, int *pH) const
+		virtual void getFramebufferSize(int *pW, int *pH) const override
 		{
 			if (!m_pWin)
 			{
@@ -222,12 +223,13 @@ namespace kai
 		{
 		}
 
-		virtual ~ImGuiBackendSDL()
+		virtual ~ImGuiBackendSDL() override
 		{
 			shutdown();
 		}
 
-		virtual bool init(const std::string &title, int width, int height, bool bFullScreen)
+		virtual bool init(const std::string &title, int width, int height,
+			bool bFullScreen) override
 		{
 			shutdown();
 			m_bClose = false;
@@ -305,7 +307,7 @@ namespace kai
 			return true;
 		}
 
-		virtual void shutdown(void)
+		virtual void shutdown(void) override
 		{
 			if (m_bRendererInit)
 			{
@@ -344,12 +346,12 @@ namespace kai
 			}
 		}
 
-		virtual bool bClose(void) const
+		virtual bool bClose(void) const override
 		{
 			return m_bClose || !m_pWin;
 		}
 
-		virtual void beginFrame(void)
+		virtual void beginFrame(void) override
 		{
 			if (!m_pWin)
 			{
@@ -375,7 +377,7 @@ namespace kai
 			ImGui::NewFrame();
 		}
 
-		virtual void endFrame(const float clearCol[4])
+		virtual void endFrame(const float clearCol[4]) override
 		{
 			if (!m_pWin)
 			{
@@ -394,7 +396,7 @@ namespace kai
 			SDL_GL_SwapWindow(m_pWin);
 		}
 
-		virtual void getFramebufferSize(int *pW, int *pH) const
+		virtual void getFramebufferSize(int *pW, int *pH) const override
 		{
 			if (!m_pWin)
 			{

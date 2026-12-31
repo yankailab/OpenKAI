@@ -13,10 +13,10 @@
 namespace kai
 {
 
-#define OPENKAI_HIGH16(x) ((x >> 16) & 0x0000ffff)
-#define OPENKAI_LOW16(x) (x & 0x0000ffff)
-#define OPENKAI_MAKE32(x, y) (((((uint32_t)x) << 16) & 0xffff0000) | y)
-#define OPENKAI_EQUAL(x, y, z) ((abs(x - y) <= z) ? true : false)
+#define OPENKAI_HIGH16(value) ((value >> 16) & 0x0000ffff)
+#define OPENKAI_LOW16(value) (value & 0x0000ffff)
+#define OPENKAI_MAKE32(high, low) (((((uint32_t)high) << 16) & 0xffff0000) | low)
+#define OPENKAI_EQUAL(left, right, tolerance) ((abs(left - right) <= tolerance) ? true : false)
 
 	template <typename T>
 	inline T map(T x, T inMin, T inMax, T outMin, T outMax)

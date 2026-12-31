@@ -123,6 +123,23 @@ namespace
 		assert(frame.back() == 0); // RGB payload padding is retained after the final point.
 	}
 
+	GEOMETRY_POINT point(float position, uint64_t stamp)
+	{
+		GEOMETRY_POINT value;
+		value.m_vP = Vector3f(position, 0, 0);
+		value.m_tStamp = stamp;
+		return value;
+	}
+
+	vector<uint8_t> snapshot(const WebGeometryCache &cache)
+	{
+		vector<uint8_t> frame;
+		wire::begin(frame, wire::Type::Points, 1, 0);
+		cache.appendTo(frame);
+		wire::finish(frame, 1);
+		return frame;
+	}
+
 	void retainedPointFrameTest()
 	{
 		d_PCLFrame points;
@@ -131,37 +148,23 @@ namespace
 		source.m_pPCLFramein = &points;
 		source.m_nP = 4;
 		WebGeometryCache cache;
-		auto point = [](float position, uint64_t stamp)
-		{
-			GEOMETRY_POINT value;
-			value.m_vP = Vector3f(position, 0, 0);
-			value.m_tStamp = stamp;
-			return value;
-		};
-		auto snapshot = [&cache]()
-		{
-			vector<uint8_t> frame;
-			wire::begin(frame, wire::Type::Points, 1, 0);
-			cache.appendTo(frame);
-			wire::finish(frame, 1);
-			return frame;
-		};
+
 		points.add({point(1, 10), point(999, 0), point(2, 20)}, 100);
 		assert(cache.refresh(source, wire::Type::Points, 1, 0));
-		auto frame = snapshot();
+		auto frame = snapshot(cache);
 		assert(readU32(frame, wire::kHeaderBytes + 4) == 2);
 		assert(readFloat(frame, wire::kHeaderBytes + wire::kObjectBytes) == 1);
 		assert(!cache.refresh(source, wire::Type::Points, 1, 0));
 		points.add({point(3, 30), point(4, 40)}, 200);
 		assert(cache.refresh(source, wire::Type::Points, 1, 0));
-		frame = snapshot();
+		frame = snapshot(cache);
 		assert(readU32(frame, wire::kHeaderBytes + 4) == 3);
 		const size_t payload = wire::kHeaderBytes + wire::kObjectBytes;
 		// Whole-frame reads retain physical ring order after the buffer wraps.
 		assert(readFloat(frame, payload) == 4 && readFloat(frame, payload + 12) == 2 &&
 		       readFloat(frame, payload + 24) == 3);
 		assert(cache.refresh(source, wire::Type::Points, 1, 31));
-		frame = snapshot();
+		frame = snapshot(cache);
 		assert(readU32(frame, wire::kHeaderBytes + 4) == 1);
 		assert(readFloat(frame, payload) == 4);
 	}

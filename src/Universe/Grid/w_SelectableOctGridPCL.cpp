@@ -9,16 +9,32 @@ namespace kai
 {
 	namespace
 	{
+		struct DecimalDigit
+		{
+			bool operator()(char ch) const
+			{
+				return ch >= '0' && ch <= '9';
+			}
+		};
+
+		struct CellIDLess
+		{
+			bool operator()(const UUID128 &left, const UUID128 &right) const
+			{
+				if (left.m_uint64[1] != right.m_uint64[1])
+				{
+					return left.m_uint64[1] < right.m_uint64[1];
+				}
+				return left.m_uint64[0] < right.m_uint64[0];
+			}
+		};
+
 		template <typename T>
 		static bool readConfigInteger(const json *pJ, T &value)
 		{
 			IF_F(!pJ || !pJ->is_string());
 			const auto &text = pJ->get_ref<const string &>();
-			IF_F(text.empty() || !std::all_of(text.begin(), text.end(),
-			                               [](char ch)
-			                               {
-				                               return ch >= '0' && ch <= '9';
-			                               }));
+			IF_F(text.empty() || !std::all_of(text.begin(), text.end(), DecimalDigit{}));
 			const auto result = std::from_chars(text.data(), text.data() + text.size(), value);
 			return result.ec == std::errc() && result.ptr == text.data() + text.size();
 		}
@@ -32,7 +48,8 @@ namespace kai
 				IF_F(!config[i].is_string());
 				const auto &text = config[i].get_ref<const string &>();
 				// Parse the browser's ASCII numbers independently of the process locale.
-				const auto result = std::from_chars(text.data(), text.data() + text.size(), selection[i]);
+				const auto result =
+				    std::from_chars(text.data(), text.data() + text.size(), selection[i]);
 				IF_F(result.ec != std::errc() || result.ptr != text.data() + text.size() ||
 				     !std::isfinite(selection[i]));
 			}
@@ -104,15 +121,7 @@ namespace kai
 		{
 			vector<Region> regions;
 			// Numeric ID order puts each parent before its descendants.
-			std::sort(ids.begin(), ids.end(),
-			          [](const UUID128 &left, const UUID128 &right)
-			          {
-				          if (left.m_uint64[1] != right.m_uint64[1])
-				          {
-					          return left.m_uint64[1] < right.m_uint64[1];
-				          }
-				          return left.m_uint64[0] < right.m_uint64[0];
-			          });
+			std::sort(ids.begin(), ids.end(), CellIDLess{});
 			UUID128 previous(0);
 			bool havePrevious = false;
 			for (const auto &id : ids)
@@ -333,8 +342,8 @@ namespace kai
 		std::lock_guard<std::mutex> lock(m_cellsMutex);
 		pOut->m_header = m_cells.m_header;
 		const size_t count = bExpired(m_cells.m_header.m_tStamp, tExpire)
-		                     ? 0
-		                     : std::min(nMaxCells, m_cells.m_vCell.size());
+		                         ? 0
+		                         : std::min(nMaxCells, m_cells.m_vCell.size());
 		pOut->m_vCell.assign(m_cells.m_vCell.begin(), m_cells.m_vCell.begin() + count);
 		return static_cast<int>(count);
 	}
@@ -393,7 +402,8 @@ namespace kai
 		int windowAverage = 0;
 		const bool valid =
 		    readSelectionVector(jK(request, "vPorigin"), origin) &&
-		    readSelectionVector(jK(request, "vRootCellSize"), size) && size.x() > 0 && size.y() > 0 &&
+		    readSelectionVector(jK(request, "vRootCellSize"), size) && size.x() > 0 &&
+		    size.y() > 0 &&
 		    size.z() > 0 &&
 			readConfigInteger(jK(request, "dTexpireCell"), expireCell) &&
 		    readConfigInteger(jK(request, "dTexpirePCL"), expirePCL) &&
@@ -497,11 +507,11 @@ namespace kai
 	{
 		json config = json::object();
 		config["vPorigin"] = {json(m_pOGPCL->m_vPorigin.x()).dump(),
-		                 json(m_pOGPCL->m_vPorigin.y()).dump(),
-		                 json(m_pOGPCL->m_vPorigin.z()).dump()};
+		                      json(m_pOGPCL->m_vPorigin.y()).dump(),
+		                      json(m_pOGPCL->m_vPorigin.z()).dump()};
 		config["vRootCellSize"] = {json(m_pOGPCL->m_vRootCellSize.x()).dump(),
-		                      json(m_pOGPCL->m_vRootCellSize.y()).dump(),
-		                      json(m_pOGPCL->m_vRootCellSize.z()).dump()};
+		                           json(m_pOGPCL->m_vRootCellSize.y()).dump(),
+		                           json(m_pOGPCL->m_vRootCellSize.z()).dump()};
 		return config;
 	}
 
@@ -509,12 +519,12 @@ namespace kai
 	{
 		json config = gridRootJSON();
 		config.update({{"dTexpireCell", std::to_string(m_pOGPCL->m_dTexpireCell)},
-		          {"dTexpirePCL", std::to_string(m_pOGPCL->m_dTexpirePCL)},
-		          {"nMaxCells", std::to_string(m_nMaxCells)},
-		          {"nMaxLevel", std::to_string(m_pOGPCL->m_nMaxLevel)},
-		          {"nPminBuild", std::to_string(m_nPminBuild)},
-		          {"nWfilMed", std::to_string(m_pOGPCL->m_nWfilMed)},
-		          {"nWfilAvr", std::to_string(m_pOGPCL->m_nWfilAvr)}});
+		               {"dTexpirePCL", std::to_string(m_pOGPCL->m_dTexpirePCL)},
+		               {"nMaxCells", std::to_string(m_nMaxCells)},
+		               {"nMaxLevel", std::to_string(m_pOGPCL->m_nMaxLevel)},
+		               {"nPminBuild", std::to_string(m_nPminBuild)},
+		               {"nWfilMed", std::to_string(m_pOGPCL->m_nWfilMed)},
+		               {"nWfilAvr", std::to_string(m_pOGPCL->m_nWfilAvr)}});
 		return config;
 	}
 

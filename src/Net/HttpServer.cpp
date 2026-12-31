@@ -16,6 +16,18 @@ namespace kai
 	namespace fs = std::filesystem;
 	using Tcp = net::ip::tcp;
 
+	namespace
+	{
+		struct LongerMountPrefix
+		{
+			template <class Left, class Right>
+			bool operator()(const Left &left, const Right &right) const
+			{
+				return left.first.size() > right.first.size();
+			}
+		};
+	}
+
 	static std::string mimeType(const fs::path &filePath)
 	{
 		const auto ext = filePath.extension().string();
@@ -74,7 +86,8 @@ namespace kai
 	{
 		struct Session : std::enable_shared_from_this<Session>
 		{
-			Session(Impl &server, Tcp::socket socket) : m_server(server), m_stream(std::move(socket))
+			Session(Impl &server, Tcp::socket socket)
+			    : m_server(server), m_stream(std::move(socket))
 			{
 				++m_server.m_active;
 				m_parser.header_limit(8192);
@@ -337,11 +350,7 @@ namespace kai
 				}
 				m_impl->m_mounts.emplace_back(prefix, std::move(directory));
 			}
-			std::sort(m_impl->m_mounts.begin(), m_impl->m_mounts.end(),
-			          [](const auto &left, const auto &right)
-			          {
-				          return left.first.size() > right.first.size();
-			          });
+			std::sort(m_impl->m_mounts.begin(), m_impl->m_mounts.end(), LongerMountPrefix{});
 			Tcp::resolver resolver(m_impl->m_io);
 			auto endpoint = resolver.resolve(host, std::to_string(port), Tcp::resolver::passive)
 			                    .begin()

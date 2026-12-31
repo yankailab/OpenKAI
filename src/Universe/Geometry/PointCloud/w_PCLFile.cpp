@@ -410,7 +410,8 @@ namespace
 		return true;
 	}
 
-	bool skipProperty(std::istream &is, const PLY_PROPERTY &property, PLY_FORMAT format, std::string *pErr)
+	bool skipProperty(std::istream &is, const PLY_PROPERTY &property, PLY_FORMAT format,
+	                  std::string *pErr)
 	{
 		PLY_VALUE value;
 		if (!property.m_bList)
@@ -497,7 +498,8 @@ namespace
 		pC->z() = static_cast<float>(rgb & 0xFF) / 255.0f;
 	}
 
-	bool setVertexScalar(const PLY_PROPERTY &property, const PLY_VALUE &value, kai::GEOMETRY_POINT *pPt)
+	bool setVertexScalar(const PLY_PROPERTY &property, const PLY_VALUE &value,
+	                     kai::GEOMETRY_POINT *pPt)
 	{
 		NULL_F(pPt);
 
@@ -620,7 +622,8 @@ namespace
 		return true;
 	}
 
-	bool skipElement(std::istream &is, const PLY_ELEMENT &element, PLY_FORMAT format, std::string *pErr)
+	bool skipElement(std::istream &is, const PLY_ELEMENT &element, PLY_FORMAT format,
+	                 std::string *pErr)
 	{
 		for (uint64_t i = 0; i < element.m_count; i++)
 		{

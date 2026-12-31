@@ -50,6 +50,14 @@ namespace
 		}
 	};
 
+	GEOMETRY_POINT point(uint64_t stamp)
+	{
+		GEOMETRY_POINT value;
+		value.m_vP = Vector3f(1, 2, 3);
+		value.m_tStamp = stamp;
+		return value;
+	}
+
 	void pointWindowTest()
 	{
 		d_PCLFrame stream;
@@ -57,13 +65,7 @@ namespace
 		w_PointHarness reader;
 		reader.input(stream);
 		reader.scanDuration(100);
-		auto point = [](uint64_t stamp)
-		{
-			GEOMETRY_POINT value;
-			value.m_vP = Vector3f(1, 2, 3);
-			value.m_tStamp = stamp;
-			return value;
-		};
+
 		const uint64_t begin = 10 * kNsPerSec;
 		vector<GEOMETRY_POINT> points;
 		uint64_t stamp = 0;

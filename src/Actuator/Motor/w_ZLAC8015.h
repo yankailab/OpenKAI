@@ -24,7 +24,7 @@ namespace kai
 		virtual bool check(void) override;
 
 	private:
-// bool setPower(bool bON);
+		// bool setPower(bool bON);
 		bool setMode(void);
 		bool setSpeed(void);
 		bool setAccel(void);

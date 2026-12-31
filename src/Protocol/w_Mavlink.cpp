@@ -60,19 +60,22 @@ namespace kai
 
 		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		    dynamic_cast<d_BytePacketStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 
 		instanceName.clear();
 		jKv(config, "d_BytePacketStreamOut", instanceName);
 		m_pBpStreamout =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		    dynamic_cast<d_BytePacketStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + instanceName);
 
 		instanceName.clear();
 		jKv(config, "d_MavlinkStreamOut", instanceName);
 		m_pMavStreamout =
-		    dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		    dynamic_cast<d_MavlinkStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pMavStreamout, "d_MavlinkStream not found: " + instanceName);
 
 		return true;

@@ -71,6 +71,16 @@ namespace
         assert(ok);
     }
 
+    void releaseMotion(void *data)
+    {
+        delete static_cast<rs2_vector *>(data);
+    }
+
+    bool isPreviewField(const json &entry)
+    {
+        return entry.at("key") == "bIMUPreview";
+    }
+
     class MotionSource
     {
     public:
@@ -113,10 +123,7 @@ namespace
         {
             rs2_software_motion_frame frame{};
             frame.data = new rs2_vector(value);
-            frame.deleter = [](void *data)
-            {
-                delete static_cast<rs2_vector *>(data);
-            };
+            frame.deleter = releaseMotion;
             frame.timestamp = m_timeMs;
             frame.domain = RS2_TIMESTAMP_DOMAIN_HARDWARE_CLOCK;
             frame.frame_number = m_number;
@@ -145,11 +152,7 @@ namespace
         Access::output(driver, imu);
         assert(Access::config(driver).at("bIMUPreview") == false);
         const auto schema = Access::schema(driver);
-        const auto field = std::find_if(schema.begin(), schema.end(),
-                                        [](const json &entry)
-                                        {
-                                            return entry.at("key") == "bIMUPreview";
-                                        });
+        const auto field = std::find_if(schema.begin(), schema.end(), isPreviewField);
         assert(field != schema.end() && field->at("type") == "bool" &&
                field->at("restart") == false);
         json errors;

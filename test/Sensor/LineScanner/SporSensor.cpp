@@ -343,7 +343,8 @@ namespace
 		assert(reply["config"] == previous);
 		reply = command(transport, sensor, {{"cmd", "setConfig"}, {"config", json::array()}});
 		assert(reply["bSuccess"] == false && reply["errors"].contains("config"));
-		reply = command(transport, sensor, {{"cmd", "setConfig"}, {"config", {{"pointStride", 3}}}});
+		reply =
+		    command(transport, sensor, {{"cmd", "setConfig"}, {"config", {{"pointStride", 3}}}});
 		assert(reply["bSuccess"] == true && reply["pending"] == true);
 		assert(reply["config"]["pointStride"] == 3);
 

@@ -16,10 +16,12 @@ namespace kai::webselectableoctgrid
 {
 	constexpr uint32_t kMagic = 0x38443357; // W3D8
 	constexpr uint32_t kVersion = 8;
+
 	enum class Type : uint32_t
 	{
 		Points = 1, Lines = 2, Cells = 3
 	};
+
 	constexpr std::array<Type, 3> kTypes = {Type::Points, Type::Lines, Type::Cells};
 
 	inline const char *name(Type type)
@@ -92,7 +94,8 @@ namespace kai::webselectableoctgrid
 		}
 	}
 
-	inline void begin(std::vector<uint8_t> &bytes, Type type, uint32_t sequence, uint64_t timestampNs)
+	inline void begin(std::vector<uint8_t> &bytes, Type type, uint32_t sequence,
+	                  uint64_t timestampNs)
 	{
 		name(type); // validate before writing
 		bytes.assign(kHeaderBytes, 0);
@@ -160,7 +163,8 @@ namespace kai::webselectableoctgrid
 		vertices(bytes, Type::Lines, id, 1, bounds, positions, colors);
 	}
 
-	inline void cells(std::vector<uint8_t> &bytes, uint32_t id, float opacity, const float bounds[6],
+	inline void cells(std::vector<uint8_t> &bytes, uint32_t id, float opacity,
+	                  const float bounds[6],
 	                  const SELECTABLE_OCTGRID_CELLS &grid)
 	{
 		objectHeader(bytes, Type::Cells, id, grid.m_vCell.size(), 1, opacity, bounds,

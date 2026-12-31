@@ -93,7 +93,8 @@ namespace kai
     void w_TransformRigid::jsonCmd(const json &request, void *pJSONBase)
     {
         auto *transport = static_cast<w_JSONBase *>(pJSONBase);
-        if (!transport || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
+        if (!transport || !request.is_object() || !request.contains("cmd") ||
+            !request["cmd"].is_string())
         {
             return;
         }

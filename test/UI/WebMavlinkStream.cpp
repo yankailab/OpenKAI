@@ -99,11 +99,15 @@ namespace
 		assert(near(snapshot["position"]["groundSpeedMps"], 5) &&
 		       near(snapshot["position"]["velocityNedMps"][2], -1.5));
 		assert(snapshot["position"]["headingDeg"].is_null());
-		assert(near(snapshot["attitude"]["pitchRad"], -0.2) && snapshot["attitude"]["valid"] == true);
-		assert(snapshot["battery"]["source"] == "SYS_STATUS" && near(snapshot["battery"]["voltageV"], 24.5));
-		assert(snapshot["battery"]["currentA"].is_null() && snapshot["battery"]["remainingPct"].is_null());
+		assert(near(snapshot["attitude"]["pitchRad"], -0.2) &&
+		       snapshot["attitude"]["valid"] == true);
+		assert(snapshot["battery"]["source"] == "SYS_STATUS" &&
+		       near(snapshot["battery"]["voltageV"], 24.5));
+		assert(snapshot["battery"]["currentA"].is_null() &&
+		       snapshot["battery"]["remainingPct"].is_null());
 		assert(near(snapshot["system"]["loadPct"], 43.2));
-		assert(snapshot["gps"]["hdop"].is_null() && snapshot["gps"]["satellitesVisible"].is_null() &&
+		assert(snapshot["gps"]["hdop"].is_null() &&
+		       snapshot["gps"]["satellitesVisible"].is_null() &&
 		       snapshot["gps"]["altitudeEllipsoidM"].is_null());
 		snapshot = frame(stream, getTns() + 4000000000ULL);
 		assert(snapshot["connected"] == false && snapshot["position"]["stale"] == true &&
@@ -138,9 +142,12 @@ namespace
 		mavlink_msg_battery_status_encode(1, 1, &encoded, &battery);
 		assert(stream.decode(encoded));
 		snapshot = frame(stream);
-		assert(snapshot["battery"]["source"] == "BATTERY_STATUS" && near(snapshot["battery"]["voltageV"], 12));
-		assert(near(snapshot["battery"]["currentA"], 1.25) && snapshot["battery"]["remainingPct"] == 80);
-		assert(snapshot["battery"]["temperatureC"].is_null() && snapshot["battery"]["consumedMah"].is_null());
+		assert(snapshot["battery"]["source"] == "BATTERY_STATUS" &&
+		       near(snapshot["battery"]["voltageV"], 12));
+		assert(near(snapshot["battery"]["currentA"], 1.25) &&
+		       snapshot["battery"]["remainingPct"] == 80);
+		assert(snapshot["battery"]["temperatureC"].is_null() &&
+		       snapshot["battery"]["consumedMah"].is_null());
 
 		mavlink_home_position_t home{};
 		home.latitude = position.lat;

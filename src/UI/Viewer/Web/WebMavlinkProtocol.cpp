@@ -81,11 +81,13 @@ namespace kai::webmavlink
 			message["longitudeDeg"] = position.lon * 1e-7;
 			message["altitudeMslM"] = position.alt * 0.001;
 			message["relativeAltitudeM"] = position.relative_alt * 0.001;
-			message["velocityNedMps"] = {position.vx * 0.01, position.vy * 0.01, position.vz * 0.01};
+			message["velocityNedMps"] = {position.vx * 0.01, position.vy * 0.01,
+			                             position.vz * 0.01};
 			message["groundSpeedMps"] =
 			    std::hypot(static_cast<double>(position.vx), static_cast<double>(position.vy)) *
 			    0.01;
-			message["headingDeg"] = position.hdg <= 35999 ? json(position.hdg * 0.01) : json(nullptr);
+			message["headingDeg"] =
+			    position.hdg <= 35999 ? json(position.hdg * 0.01) : json(nullptr);
 			result["position"] = std::move(message);
 		}
 
@@ -127,9 +129,11 @@ namespace kai::webmavlink
 				quatX = quaternion.q2 / norm;
 				quatY = quaternion.q3 / norm;
 				quatZ = quaternion.q4 / norm;
-				roll = std::atan2(2 * (quatW * quatX + quatY * quatZ), 1 - 2 * (quatX * quatX + quatY * quatY));
+				roll = std::atan2(2 * (quatW * quatX + quatY * quatZ),
+				                  1 - 2 * (quatX * quatX + quatY * quatY));
 				pitch = std::asin(std::clamp(2 * (quatW * quatY - quatZ * quatX), -1.0, 1.0));
-				yaw = std::atan2(2 * (quatW * quatZ + quatX * quatY), 1 - 2 * (quatY * quatY + quatZ * quatZ));
+				yaw = std::atan2(2 * (quatW * quatZ + quatX * quatY),
+				                 1 - 2 * (quatY * quatY + quatZ * quatZ));
 			}
 			else if (validEuler)
 			{
@@ -150,7 +154,8 @@ namespace kai::webmavlink
 			message["rollRad"] = valid ? json(roll) : json(nullptr);
 			message["pitchRad"] = valid ? json(pitch) : json(nullptr);
 			message["yawRad"] = valid ? json(yaw) : json(nullptr);
-			message["quaternionWxyz"] = valid ? json::array({quatW, quatX, quatY, quatZ}) : json(nullptr);
+			message["quaternionWxyz"] =
+			    valid ? json::array({quatW, quatX, quatY, quatZ}) : json(nullptr);
 			message["angularVelocityRadS"] =
 			    useQuaternion
 			        ? json::array({finite(quaternion.rollspeed), finite(quaternion.pitchspeed),
@@ -205,14 +210,15 @@ namespace kai::webmavlink
 			message["source"] = "BATTERY_STATUS";
 			message["id"] = battery.id;
 			message["voltageV"] = hasVoltage ? json(voltage * 0.001) : json(nullptr);
-			message["currentA"] = battery.current_battery != -1 ? json(battery.current_battery * 0.01)
-			                                              : json(nullptr);
+			message["currentA"] = battery.current_battery != -1
+			                          ? json(battery.current_battery * 0.01)
+			                          : json(nullptr);
 			message["remainingPct"] = percent(battery.battery_remaining);
 			message["temperatureC"] =
 			    battery.temperature != INT16_MAX ? json(battery.temperature * 0.01) : json(nullptr);
 			message["consumedMah"] = battery.current_consumed >= 0
-			                       ? json(static_cast<int32_t>(battery.current_consumed))
-			                       : json(nullptr);
+			                             ? json(static_cast<int32_t>(battery.current_consumed))
+			                             : json(nullptr);
 			result["battery"] = std::move(message);
 		}
 

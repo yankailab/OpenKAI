@@ -30,6 +30,7 @@ namespace kai
 
 	private:
 		void update() override;
+
 		string m_host = "127.0.0.1";
 		string m_root = "html";
 		int m_port = 80;

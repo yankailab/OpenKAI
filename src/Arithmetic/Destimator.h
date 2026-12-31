@@ -15,7 +15,7 @@ namespace kai
 	{
 	public:
 		Destimator();
-		virtual ~Destimator();
+		virtual ~Destimator() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;

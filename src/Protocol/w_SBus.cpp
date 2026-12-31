@@ -45,7 +45,8 @@ namespace kai
 		config["bSender"] = m_bSender;
 		config["timeOutNsec"] = m_frame.m_timeOutNsec;
 		config["bRawSbus"] = m_bRawSbus;
-		config["vRawRC"] = {m_frame.m_pRC[0].m_rawL, m_frame.m_pRC[0].m_rawM, m_frame.m_pRC[0].m_rawH};
+		config["vRawRC"] = {m_frame.m_pRC[0].m_rawL, m_frame.m_pRC[0].m_rawM,
+		                    m_frame.m_pRC[0].m_rawH};
 
 		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
@@ -96,14 +97,29 @@ namespace kai
 		           i2str(m_frame.m_pRC[12].raw()) + "|" + i2str(m_frame.m_pRC[13].raw()) + "|" +
 		           i2str(m_frame.m_pRC[14].raw()) + "|" + i2str(m_frame.m_pRC[15].raw()));
 
-		pC->addMsg("v: " + f2str(m_frame.m_pRC[0].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[1].normalizedValue(), 2) +
-		           "|" + f2str(m_frame.m_pRC[2].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[3].normalizedValue(), 2) +
-		           "|" + f2str(m_frame.m_pRC[4].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[5].normalizedValue(), 2) +
-		           "|" + f2str(m_frame.m_pRC[6].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[7].normalizedValue(), 2) +
-		           "|" + f2str(m_frame.m_pRC[8].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[9].normalizedValue(), 2) +
-		           "|" + f2str(m_frame.m_pRC[10].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[11].normalizedValue(), 2) +
-		           "|" + f2str(m_frame.m_pRC[12].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[13].normalizedValue(), 2) +
-		           "|" + f2str(m_frame.m_pRC[14].normalizedValue(), 2) + "|" + f2str(m_frame.m_pRC[15].normalizedValue(), 2));
+		pC->addMsg("v: " + f2str(m_frame.m_pRC[0].normalizedValue(), 2) + "|" +
+		           f2str(m_frame.m_pRC[1].normalizedValue(), 2) +
+		           "|" +
+		           f2str(m_frame.m_pRC[2].normalizedValue(), 2) + "|" +
+		           f2str(m_frame.m_pRC[3].normalizedValue(), 2) +
+		           "|" +
+		           f2str(m_frame.m_pRC[4].normalizedValue(), 2) + "|" +
+		           f2str(m_frame.m_pRC[5].normalizedValue(), 2) +
+		           "|" +
+		           f2str(m_frame.m_pRC[6].normalizedValue(), 2) + "|" +
+		           f2str(m_frame.m_pRC[7].normalizedValue(), 2) +
+		           "|" +
+		           f2str(m_frame.m_pRC[8].normalizedValue(), 2) + "|" +
+		           f2str(m_frame.m_pRC[9].normalizedValue(), 2) +
+		           "|" +
+		           f2str(m_frame.m_pRC[10].normalizedValue(), 2) + "|" +
+		           f2str(m_frame.m_pRC[11].normalizedValue(), 2) +
+		           "|" +
+		           f2str(m_frame.m_pRC[12].normalizedValue(), 2) + "|" +
+		           f2str(m_frame.m_pRC[13].normalizedValue(), 2) +
+		           "|" +
+		           f2str(m_frame.m_pRC[14].normalizedValue(), 2) + "|" +
+		           f2str(m_frame.m_pRC[15].normalizedValue(), 2));
 
 		if (m_frame.bFailSafe())
 		{

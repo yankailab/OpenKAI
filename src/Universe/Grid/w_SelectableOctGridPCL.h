@@ -114,7 +114,8 @@ namespace kai
 		SELECTABLE_OCTGRID_CELLS m_cells;
 		vector<SELECTABLE_OCTGRID_CELL> m_buildCells;
 
-		// Publish cells only when their point count exceeds this threshold (1 requires at least 2 points).
+		// Publish cells only when their point count exceeds this threshold
+		// (1 requires at least 2 points).
 		int m_nPminBuild = 1;
 		Vector4f m_vColCellOcc = {1, 1, 1, 1};
 		bool m_bColCellOcc = false;

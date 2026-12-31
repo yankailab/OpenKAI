@@ -23,7 +23,7 @@ namespace kai
 			FilterBase<T>::m_nW = 3;
 		}
 
-		virtual ~Median()
+		virtual ~Median() override
 		{
 		}
 
@@ -40,7 +40,7 @@ namespace kai
 			return true;
 		}
 
-		T update(T input)
+		T update(T input) override
 		{
 			if (FilterBase<T>::m_nW == 1)
 			{
@@ -62,7 +62,7 @@ namespace kai
 			return FilterBase<T>::m_output;
 		}
 
-		void reset(void)
+		void reset(void) override
 		{
 			FilterBase<T>::reset();
 			m_vSort.clear();

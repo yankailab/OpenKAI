@@ -47,26 +47,34 @@ namespace kai
 		string instanceName;
 		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
-		IF_Le_F(!instanceName.empty() && !m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
+		    dynamic_cast<d_BytePacketStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pBpStreamin,
+		        "d_BytePacketStreamIn not found: " + instanceName);
 
 		instanceName.clear();
 		jKv(config, "d_BytePacketStreamOut", instanceName);
 		m_pBpStreamout =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
-		IF_Le_F(!instanceName.empty() && !m_pBpStreamout, "d_BytePacketStreamOut not found: " + instanceName);
+		    dynamic_cast<d_BytePacketStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pBpStreamout,
+		        "d_BytePacketStreamOut not found: " + instanceName);
 
 		instanceName.clear();
 		jKv(config, "d_CANFrameStreamIn", instanceName);
 		m_pCANFramein =
-		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
-		IF_Le_F(!instanceName.empty() && !m_pCANFramein, "d_CANFrameStreamIn not found: " + instanceName);
+		    dynamic_cast<d_CANFrameStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pCANFramein,
+		        "d_CANFrameStreamIn not found: " + instanceName);
 
 		instanceName.clear();
 		jKv(config, "d_CANFrameStreamOut", instanceName);
 		m_pCANFrameout =
-		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
-		IF_Le_F(!instanceName.empty() && !m_pCANFrameout, "d_CANFrameStreamOut not found: " + instanceName);
+		    dynamic_cast<d_CANFrameStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pCANFrameout,
+		        "d_CANFrameStreamOut not found: " + instanceName);
 		IF_Le_F((m_pCANFramein != nullptr) != (m_pBpStreamout != nullptr),
 		        "d_CANFrameStreamIn and d_BytePacketStreamOut must be configured together");
 		IF_Le_F((m_pBpStreamin != nullptr) != (m_pCANFrameout != nullptr),
@@ -257,8 +265,8 @@ namespace kai
 				frame.m_bRTR = (pB[0] & (1 << 6)) != 0;
 				frame.m_nData = pB[0] & 0x0F;
 				frame.m_id = (static_cast<uint32_t>(pB[1]) << 24) |
-				         (static_cast<uint32_t>(pB[2]) << 16) |
-				         (static_cast<uint32_t>(pB[3]) << 8) | static_cast<uint32_t>(pB[4]);
+				             (static_cast<uint32_t>(pB[2]) << 16) |
+				             (static_cast<uint32_t>(pB[3]) << 8) | static_cast<uint32_t>(pB[4]);
 				// Every record occupies 13 bytes, even if its control byte is invalid.
 				IF_CONT((pB[0] & 0x30) || frame.m_nData > 8 ||
 				        frame.m_id > (frame.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));

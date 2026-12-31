@@ -115,12 +115,14 @@ namespace
 		return *cfg.getJson();
 	}
 
-	void assertSavedPose(const json &config, const Vector3d &translation, const Quaterniond &rotation)
+	void assertSavedPose(const json &config, const Vector3d &translation,
+	                     const Quaterniond &rotation)
 	{
 		assert(config.at("vT") == json({translation.x(), translation.y(), translation.z()}));
 		const auto &quaternion = config.at("vR");
 		assert(quaternion.size() == 4);
-		const Quaterniond saved(quaternion[3].get<double>(), quaternion[0].get<double>(), quaternion[1].get<double>(),
+		const Quaterniond saved(quaternion[3].get<double>(), quaternion[0].get<double>(),
+		                        quaternion[1].get<double>(),
 		                        quaternion[2].get<double>());
 		assert(std::abs(saved.norm() - 1.0) < 1e-12);
 		assert(saved.coeffs().isApprox(rotation.coeffs(), 1e-12));
@@ -315,7 +317,8 @@ namespace
 		assert(reply.at("bSuccess") == true);
 		assert(reply.at("config").at("vT") == json({0, 0, 0}));
 		assert(reply.at("config").at("vAngle") == json({0, 0, 0}));
-		reply = command(transport, module, "setConfig", {{"vT", {"1.5", 2, -3}}, {"vAngle", {0.2, "-0.3", 0.4}}});
+		reply = command(transport, module, "setConfig",
+		                {{"vT", {"1.5", 2, -3}}, {"vAngle", {0.2, "-0.3", 0.4}}});
 		assert(reply.at("bSuccess") == true);
 		assert(transform.getTranslation().isApprox(Vector3d(1.5, 2, -3)));
 		assert(transform.getAngles().isApprox(Vector3d(0.2, -0.3, 0.4)));
@@ -330,7 +333,8 @@ namespace
 		assert(transform.getRotation().coeffs().isApprox(directRotation.coeffs()));
 		assert(std::abs(reply.at("config").at("vAngle")[2].get<double>() - std::acos(-1.0) / 2) <
 		       1e-12);
-		assert(command(transport, module, "setConfig", {{"vAngle", {0.2, -0.3, 0.4}}}).at("bSuccess") == true);
+		assert(command(transport, module, "setConfig", {{"vAngle", {0.2, -0.3, 0.4}}})
+		           .at("bSuccess") == true);
 		const Isometry3d applied = transform.getPose();
 		const vector<json> invalid = {json(), json::array(),
 		                              {{"vT", {4, 5, 6}}, {"vAngle", {0, "nan", 0}}},

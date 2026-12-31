@@ -93,7 +93,8 @@ int main()
         require(model.result() == http::status::ok && model.body() == "glb-test",
                 "model mount failed");
         require(model[http::field::content_type] == "model/gltf-binary", "GLB MIME incorrect");
-        require(fetch(server, "/models/decoder.wasm")[http::field::content_type] == "application/wasm",
+        require(fetch(server, "/models/decoder.wasm")[http::field::content_type] ==
+                    "application/wasm",
                 "WASM MIME incorrect");
         const auto head = fetch(server, "/models/drone/quad.glb", http::verb::head);
         require(head.result() == http::status::ok && head.body().empty() &&

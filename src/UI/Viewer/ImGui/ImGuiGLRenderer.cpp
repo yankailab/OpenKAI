@@ -87,7 +87,8 @@ namespace kai
 			if (!geometry.m_vBox.empty())
 			{
 				const float alpha =
-				    std::clamp(std::isfinite(geometry.m_matCol.w()) ? geometry.m_matCol.w() : 1.f, 0.f, 1.f);
+				    std::clamp(
+				    std::isfinite(geometry.m_matCol.w()) ? geometry.m_matCol.w() : 1.f, 0.f, 1.f);
 				DRAW_BATCH batch;
 				batch.m_first = static_cast<int>(m_vCellUpload.size());
 				batch.m_renderPx = std::max(1.0f, geometry.m_matLineWidth);
@@ -210,7 +211,8 @@ namespace kai
 		int fbH = static_cast<int>(pDrawData->DisplaySize.y * fbScale.y);
 		OPENKAI_RETURN_IF(fbW <= 0 || fbH <= 0, true);
 
-		int viewportX = static_cast<int>((frame.m_vCanvasPos.x() - pDrawData->DisplayPos.x) * fbScale.x);
+		int viewportX =
+		    static_cast<int>((frame.m_vCanvasPos.x() - pDrawData->DisplayPos.x) * fbScale.x);
 		int yTop = static_cast<int>((frame.m_vCanvasPos.y() - pDrawData->DisplayPos.y) * fbScale.y);
 		int width = static_cast<int>(frame.m_vCanvasSize.x() * fbScale.x);
 		int height = static_cast<int>(frame.m_vCanvasSize.y() * fbScale.y);

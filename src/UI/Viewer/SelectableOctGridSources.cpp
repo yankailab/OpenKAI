@@ -16,7 +16,8 @@ namespace kai
 		}
 	}
 
-	bool SelectableOctGridSources::link(const json &viewerConfig, InstanceMgr *manager, int nP, int nL, int nC,
+	bool SelectableOctGridSources::link(const json &viewerConfig, InstanceMgr *manager, int nP,
+	                                    int nL, int nC,
 	                                    string &error)
 	{
 		if (!manager || nP < 0 || nL < 0 || nC < 0)

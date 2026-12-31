@@ -2,16 +2,29 @@
 #include "w_Livox2.h"
 #include "../../../../Protocol/w_JSONBase.h"
 
+#include <initializer_list>
 #include <poll.h>
+#include <utility>
 
 namespace kai
 {
     namespace
     {
+        json choices(std::initializer_list<std::pair<int, const char *>> values)
+        {
+            json result = json::array();
+            for (const auto &value : values)
+            {
+                result.push_back({{"value", value.first}, {"label", value.second}});
+            }
+            return result;
+        }
+
         string ipString(uint32_t address)
         {
             const auto *pData = reinterpret_cast<const uint8_t *>(&address);
-            return std::to_string(pData[0]) + "." + std::to_string(pData[1]) + "." + std::to_string(pData[2]) +
+            return std::to_string(pData[0]) + "." + std::to_string(pData[1]) + "." +
+                   std::to_string(pData[2]) +
                    "." + std::to_string(pData[3]);
         }
 
@@ -1030,7 +1043,8 @@ namespace kai
         {
             LivoxLidarImuRawPoint imu;
             memcpy(&imu, data.m_data + sampleIdx * sizeof(imu), sizeof(imu));
-            const uint64_t stamp = livox2::pointTime(first, data.m_timeInterval, data.m_dotNum, sampleIdx);
+            const uint64_t stamp =
+                livox2::pointTime(first, data.m_timeInterval, data.m_dotNum, sampleIdx);
             const Vector3f acc = Vector3f(imu.acc_x, imu.acc_y, imu.acc_z) * 9.80665f;
             const Vector3f gyro(imu.gyro_x, imu.gyro_y, imu.gyro_z);
             if (!acc.allFinite() || !gyro.allFinite())
@@ -1108,15 +1122,6 @@ namespace kai
     json w_Livox2::controlSchema() const
     {
         json schema = json::object();
-        const auto choices = [](std::initializer_list<std::pair<int, const char *>> values)
-        {
-            json result = json::array();
-            for (const auto &value : values)
-            {
-                result.push_back({{"value", value.first}, {"label", value.second}});
-            }
-            return result;
-        };
         schema["lvxPCLDataType"] = {{"type", "integer"}, {"label", "Point format"},
             {"choices", choices({{1, "Cartesian 32-bit (mm)"}, {2, "Cartesian 16-bit (cm)"},
                             {3, "Spherical"}})}};

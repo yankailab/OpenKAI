@@ -58,14 +58,18 @@ namespace kai
 
 		jKv(config, "d_CANFrameStreamIn", instanceName);
 		m_pCANFramein =
-		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
-		IF_Le_F(!instanceName.empty() && !m_pCANFramein, "d_CANFrameStreamIn not found: " + instanceName);
+		    dynamic_cast<d_CANFrameStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pCANFramein,
+		        "d_CANFrameStreamIn not found: " + instanceName);
 
 		instanceName.clear();
 		jKv(config, "d_CANFrameStreamOut", instanceName);
 		m_pCANFrameout =
-		    dynamic_cast<d_CANFrameStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
-		IF_Le_F(!instanceName.empty() && !m_pCANFrameout, "d_CANFrameStreamOut not found: " + instanceName);
+		    dynamic_cast<d_CANFrameStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F(!instanceName.empty() && !m_pCANFrameout,
+		        "d_CANFrameStreamOut not found: " + instanceName);
 		IF_Le_F(!m_pCANFramein && !m_pCANFrameout,
 		        "d_CANFrameStreamIn or d_CANFrameStreamOut is required");
 

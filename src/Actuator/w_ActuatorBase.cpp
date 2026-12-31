@@ -151,7 +151,8 @@ namespace kai
 
 		instanceName = "";
 		jKv(*m_pJ, "w_TransformRigid", instanceName);
-		m_pTf = dynamic_cast<w_TransformRigid *>(static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
+		m_pTf = dynamic_cast<w_TransformRigid *>(
+		    static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
 
 		return true;
 	}
@@ -320,7 +321,11 @@ namespace kai
 
 	std::array<std::pair<string, ACTUATOR_V *>, 5> w_ActuatorBase::actuatorValues(void)
 	{
-		return {{{"p", &m_position}, {"s", &m_speed}, {"a", &m_acceleration}, {"b", &m_brake}, {"c", &m_current}}};
+		return {{{"p", &m_position},
+		         {"s", &m_speed},
+		         {"a", &m_acceleration},
+		         {"b", &m_brake},
+		         {"c", &m_current}}};
 	}
 
 	json w_ActuatorBase::actuatorConfig(void)

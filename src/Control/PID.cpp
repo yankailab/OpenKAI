@@ -66,7 +66,8 @@ namespace kai
 		m_eI += m_e * dT;
 
 		// P,I,D should be of the same symbol
-		float output = m_p * m_e + m_d * (m_e - m_eOld) * ovdT + constrain(m_i * m_eI, -m_iMax, m_iMax);
+		float output =
+		    m_p * m_e + m_d * (m_e - m_eOld) * ovdT + constrain(m_i * m_eI, -m_iMax, m_iMax);
 
 		m_vOut = std::clamp(output, m_vRout.x(), m_vRout.y());
 		return m_vOut;

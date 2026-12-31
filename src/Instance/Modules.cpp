@@ -108,7 +108,7 @@ namespace kai
 #endif
 
 #ifdef WITH_CONTROL
-// ADD_MODULE(PID);
+		// ADD_MODULE(PID);
 #endif
 
 #ifdef WITH_FILE

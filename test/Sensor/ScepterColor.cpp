@@ -158,6 +158,26 @@ namespace
 		bool m_nextReleased = false;
 	} blockedCapture;
 
+	bool captureEntered()
+	{
+		return blockedCapture.m_entered;
+	}
+
+	bool nextCaptureEntered()
+	{
+		return blockedCapture.m_nextEntered;
+	}
+
+	bool captureReleased()
+	{
+		return blockedCapture.m_released;
+	}
+
+	bool nextCaptureReleased()
+	{
+		return blockedCapture.m_nextReleased;
+	}
+
 	class w_ReplyTransport : public w_JSONBase
 	{
 	public:
@@ -319,10 +339,7 @@ namespace
 		{
 			std::unique_lock<std::mutex> lock(blockedCapture.m_mutex);
 			entered = blockedCapture.m_condition.wait_for(lock, std::chrono::seconds(2),
-			    []
-			    {
-				    return blockedCapture.m_entered;
-			    });
+			    captureEntered);
 		}
 		auto publisher = std::async(std::launch::async,
 		                            [&fixture]
@@ -374,16 +391,13 @@ namespace
 		{
 			std::unique_lock<std::mutex> lock(blockedCapture.m_mutex);
 			entered = blockedCapture.m_condition.wait_for(lock, std::chrono::seconds(2),
-			    []
-			    {
-				    return blockedCapture.m_entered;
-			    });
+			    captureEntered);
 		}
 		auto command = std::async(std::launch::async,
 		    [&fixture, &transport]
 		    {
 			    fixture.m_driver.jsonCmd({{"module", "scepter"}, {"cmd", "getConfig"},
-			                                              {"requestId", "camera-admission-test"}},
+			                                         {"requestId", "camera-admission-test"}},
 			        &transport);
 		    });
 
@@ -406,10 +420,7 @@ namespace
 		{
 			std::unique_lock<std::mutex> lock(blockedCapture.m_mutex);
 			nextEntered = blockedCapture.m_condition.wait_for(lock, std::chrono::seconds(2),
-			    []
-			    {
-				    return blockedCapture.m_nextEntered;
-			    });
+			    nextCaptureEntered);
 		}
 		// The command must have acquired the device between captures, so its
 		// reply can finish even while the next SDK wait remains blocked.
@@ -532,22 +543,14 @@ extern "C" ScStatus __wrap_scGetFrameReady(ScDeviceHandle device, uint16_t, ScFr
 		{
 			blockedCapture.m_entered = true;
 			blockedCapture.m_condition.notify_all();
-			blockedCapture.m_condition.wait(lock,
-			                                []
-			                                {
-				                                return blockedCapture.m_released;
-			                                });
+			blockedCapture.m_condition.wait(lock, captureReleased);
 			blockedCapture.m_enabled = false;
 		}
 		else if (blockedCapture.m_blockFollowing)
 		{
 			blockedCapture.m_nextEntered = true;
 			blockedCapture.m_condition.notify_all();
-			blockedCapture.m_condition.wait(lock,
-			                                []
-			                                {
-				                                return blockedCapture.m_nextReleased;
-			                                });
+			blockedCapture.m_condition.wait(lock, nextCaptureReleased);
 			blockedCapture.m_blockFollowing = false;
 		}
 	}

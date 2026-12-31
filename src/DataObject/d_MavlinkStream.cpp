@@ -212,7 +212,8 @@ namespace kai
 		      " relay=" + i2str(static_cast<int>(bRelay)));
 	}
 
-	void d_MavlinkStream::clDoSetHome(bool bUseCurrent, float roll, float pitch, float yaw, float lat,
+	void d_MavlinkStream::clDoSetHome(bool bUseCurrent, float roll, float pitch, float yaw,
+	                                  float lat,
 	                                  float lon, float alt, uint8_t mySysID, uint8_t myComID)
 	{
 		mavlink_command_long_t message{};

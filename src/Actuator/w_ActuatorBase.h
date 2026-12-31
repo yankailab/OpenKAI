@@ -75,7 +75,8 @@ namespace kai
 
 		void setTargetNormalized(float value)
 		{
-			m_vTarget = m_vRange.x() + constrain<float>(value, 0, 1) * (m_vRange.y() - m_vRange.x());
+			m_vTarget =
+			    m_vRange.x() + constrain<float>(value, 0, 1) * (m_vRange.y() - m_vRange.x());
 		}
 
 		void setTargetCurrent(void)

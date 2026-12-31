@@ -167,24 +167,29 @@ namespace kai
 
         string instanceName;
         jKv(config, "d_RGBFrameIn", instanceName);
-        m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        m_pRGBin = dynamic_cast<d_RGBFrame *>(
+            static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
         IF_Le_F(!m_pRGBin, "d_RGBFrameIn not found: " + instanceName);
 
         instanceName.clear();
         jKv(config, "d_RGBDFrameOut", instanceName);
-        m_pDout = dynamic_cast<d_RGBDFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        m_pDout = dynamic_cast<d_RGBDFrame *>(
+            static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
         IF_Le_F(!m_pDout, "d_RGBDFrameOut not found: " + instanceName);
 
         instanceName.clear();
         jKv(config, "d_RGBFrameDepthOut", instanceName);
         m_pDepthout =
-            dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
-        IF_Le_F(!instanceName.empty() && !m_pDepthout, "d_RGBFrameDepthOut not found: " + instanceName);
+            dynamic_cast<d_RGBFrame *>(
+            static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        IF_Le_F(!instanceName.empty() && !m_pDepthout,
+                "d_RGBFrameDepthOut not found: " + instanceName);
         IF_Le_F(m_pDepthout == m_pRGBin, "d_RGBFrameDepthOut must differ from d_RGBFrameIn");
 
         instanceName.clear();
         jKv(config, "d_PCLFrameOut", instanceName);
-        m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        m_pPCLout = dynamic_cast<d_PCLFrame *>(
+            static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
         IF_Le_F((!instanceName.empty() || m_bPCL || m_bPCLRGB) && !m_pPCLout,
                 "d_PCLFrameOut not found: " + instanceName);
 
@@ -331,7 +336,8 @@ namespace kai
             const int width = m_vModelInputSize.x();
             const int height = m_vModelInputSize.y();
             const double gain =
-                std::min(static_cast<double>(width) / input.cols, static_cast<double>(height) / input.rows);
+                std::min(static_cast<double>(width) / input.cols,
+                                         static_cast<double>(height) / input.rows);
             const int rw = std::max(1, std::min(width, roundImageSize(input.cols * gain)));
             const int rh = std::max(1, std::min(height, roundImageSize(input.rows * gain)));
             const int left = (width - rw) / 2;

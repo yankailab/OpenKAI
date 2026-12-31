@@ -278,7 +278,8 @@ namespace kai
 			object.m_matCol = source.m_matCol;
 			object.m_matPointSize = source.m_matPointSize;
 			object.m_matLineWidth = source.m_matLineWidth;
-			changed = collectGeometry(source, m_vGeometryCache[sourceIdx], object, expiry) || changed;
+			changed =
+			    collectGeometry(source, m_vGeometryCache[sourceIdx], object, expiry) || changed;
 			nPoints += object.points().size();
 			nLines += object.lines().size();
 			m_vBuildGO.push_back(std::move(object));
@@ -504,13 +505,15 @@ namespace kai
 			if (projectPoint(Vector3f(i, -gridRadius, 0), vCanvasPos, vCanvasSize, &screenA, &dA) &&
 			    projectPoint(Vector3f(i, gridRadius, 0), vCanvasPos, vCanvasSize, &screenB, &dB))
 			{
-				pDraw->AddLine(ImVec2(screenA.x(), screenA.y()), ImVec2(screenB.x(), screenB.y()), color, 1.0);
+				pDraw->AddLine(ImVec2(screenA.x(), screenA.y()), ImVec2(screenB.x(), screenB.y()),
+				               color, 1.0);
 			}
 
 			if (projectPoint(Vector3f(-gridRadius, i, 0), vCanvasPos, vCanvasSize, &screenA, &dA) &&
 			    projectPoint(Vector3f(gridRadius, i, 0), vCanvasPos, vCanvasSize, &screenB, &dB))
 			{
-				pDraw->AddLine(ImVec2(screenA.x(), screenA.y()), ImVec2(screenB.x(), screenB.y()), color, 1.0);
+				pDraw->AddLine(ImVec2(screenA.x(), screenA.y()), ImVec2(screenB.x(), screenB.y()),
+				               color, 1.0);
 			}
 		}
 	}
@@ -545,7 +548,8 @@ namespace kai
 		{
 			static void draw(w_ImGuiSelectableOctGrid &viewer, const Vector2f &vCanvasPos,
 			                 const Vector2f &vCanvasSize, ImDrawList *pDraw,
-			                 const IMGUI_VIEWER_OBJ &geometry, const Vector3f &vA, const Vector3f &vB,
+			                 const IMGUI_VIEWER_OBJ &geometry, const Vector3f &vA,
+			                 const Vector3f &vB,
 			                 ImU32 color)
 			{
 				Vector2f screenA = Vector2f::Zero();
@@ -561,7 +565,8 @@ namespace kai
 					return;
 				}
 
-				pDraw->AddLine(ImVec2(screenA.x(), screenA.y()), ImVec2(screenB.x(), screenB.y()), color,
+				pDraw->AddLine(ImVec2(screenA.x(), screenA.y()), ImVec2(screenB.x(), screenB.y()),
+				               color,
 				               std::max(1.0f, geometry.m_matLineWidth * viewer.m_lineScale));
 			}
 		};

@@ -21,7 +21,7 @@ namespace kai
 			FilterBase<T>::m_nW = 2;
 		}
 
-		virtual ~Predict()
+		virtual ~Predict() override
 		{
 		}
 

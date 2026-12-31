@@ -311,7 +311,8 @@ namespace kai
         {
             length = 3;
         }
-        if (frame.m_bExtended || frame.m_bRTR || frame.m_nData < length || frame.m_nData > 8 || !frame.m_tStamp)
+        if (frame.m_bExtended || frame.m_bRTR || frame.m_nData < length || frame.m_nData > 8 ||
+            !frame.m_tStamp)
         {
             ++m_invalid;
             return;
@@ -642,7 +643,7 @@ namespace kai
             [this](const Write &left, const Write &right)
             {
                 return regionPriority(left.m_expected, m_regions) <
-                       regionPriority(right.m_expected, m_regions);
+                                    regionPriority(right.m_expected, m_regions);
             });
         for (auto it = parameters.begin(); it != parameters.end(); ++it)
         {

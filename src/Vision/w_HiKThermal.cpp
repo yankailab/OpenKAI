@@ -431,7 +431,8 @@ namespace kai
 			}
 
 			// Mat mRGB;
-			//  Mat mYUV = cv::Mat(m_vSizeRGB.y(), m_vSizeRGB.x(), CV_8UC2, ((unsigned char *)pFrame->data) + m_uvcOffset, Mat::AUTO_STEP);
+			//  Mat mYUV = cv::Mat(m_vSizeRGB.y(), m_vSizeRGB.x(), CV_8UC2,
+			//     ((unsigned char *)pFrame->data) + m_uvcOffset, Mat::AUTO_STEP);
 			//  cv::cvtColor(mYUV, mRGB, COLOR_YUV2RGB_YUY2);
 			//  int nHead = ((uint8_t *)pFrame->data)[4];
 

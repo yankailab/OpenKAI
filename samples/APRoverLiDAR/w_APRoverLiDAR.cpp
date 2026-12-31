@@ -104,7 +104,8 @@ namespace kai
 
 		instanceName = "";
 		jKv(config, "w_OctreeGridPCL", instanceName);
-		m_pOctGrid = dynamic_cast<w_OctreeGridPCL *>(static_cast<Base *>(pM->findModule(instanceName)));
+		m_pOctGrid =
+		    dynamic_cast<w_OctreeGridPCL *>(static_cast<Base *>(pM->findModule(instanceName)));
 		IF_Le_F(!m_pOctGrid, "w_OctreeGridPCL not found: " + instanceName);
 
 		instanceName = "";

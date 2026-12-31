@@ -103,7 +103,8 @@ namespace kai
 
 		string instanceName = "";
 		jKv(config, "d_PCLFrameIn", instanceName);
-		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		m_pPCLin = dynamic_cast<d_PCLFrame *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 
 		return true;
 	}

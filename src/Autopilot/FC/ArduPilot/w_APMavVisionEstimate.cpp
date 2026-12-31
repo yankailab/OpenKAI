@@ -162,7 +162,8 @@ namespace kai
 	void w_APMavVisionEstimate::sendPosEstimate(void)
 	{
 		// Eigen::Matrix4f mTsensorPoseSensorRef = m_pNav->mT();
-		// Eigen::Matrix4f mTaeroPoseAeroRef = m_mTsensor2aero * (mTsensorPoseSensorRef * m_mTaero2sensor);
+		// Eigen::Matrix4f mTaeroPoseAeroRef = m_mTsensor2aero
+		//     * (mTsensorPoseSensorRef * m_mTaero2sensor);
 		// Eigen::Matrix3f mRot = mTaeroPoseAeroRef.block(0, 0, 3, 3);
 		// // Eigen 5 returns canonical angle ranges for the configured axis order.
 		// Vector3f vRPY = mRot.canonicalEulerAngles(
@@ -252,7 +253,7 @@ namespace kai
 		m_bNaN = bNaN();
 		IF_F(m_bNaN);
 
-// IF_F(m_pNav->bError());
+		// IF_F(m_pNav->bError());
 
 		m_conf = m_pNav->confidence();
 		m_covPose = m_linearAccelCov * std::pow(10, 3 - static_cast<int>(m_conf));

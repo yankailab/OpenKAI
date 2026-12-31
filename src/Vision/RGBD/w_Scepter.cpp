@@ -28,8 +28,10 @@ namespace kai
 			visitor("scToFHeight", control.m_resolutionToF.height, "Streams and point cloud");
 			visitor("scColorWidth", control.m_resolutionRGB.width, "Streams and point cloud");
 			visitor("scColorHeight", control.m_resolutionRGB.height, "Streams and point cloud");
-			visitor("scTransformColorToDepth", control.m_bTransformRGBToDepth, "Streams and point cloud");
-			visitor("scTransformDepthToColor", control.m_bTransformDepthToRGB, "Streams and point cloud");
+			visitor("scTransformColorToDepth", control.m_bTransformRGBToDepth,
+			        "Streams and point cloud");
+			visitor("scTransformDepthToColor", control.m_bTransformDepthToRGB,
+			        "Streams and point cloud");
 			visitor("scWorkMode", control.m_workMode, "Trigger");
 			visitor("scSoftwareTriggerFrameCount", control.m_softwareTriggerFrameCount, "Trigger");
 			visitor("scHWTriggerWidth", control.m_hwTrigger.width, "Trigger");
@@ -51,15 +53,20 @@ namespace kai
 			visitor("scColorAECROIHeight", control.m_aecROIRGBSize.height, "Color");
 			visitor("scTimeFilterEnabled", control.m_timeFilter.enable, "Filters and IR");
 			visitor("scTimeFilterThreshold", control.m_timeFilter.threshold, "Filters and IR");
-			visitor("scConfidenceFilterEnabled", control.m_confidenceFilter.enable, "Filters and IR");
-			visitor("scConfidenceFilterThreshold", control.m_confidenceFilter.threshold, "Filters and IR");
-			visitor("scFlyingPixelFilterEnabled", control.m_flyingPixelFilter.enable, "Filters and IR");
-			visitor("scFlyingPixelFilterThreshold", control.m_flyingPixelFilter.threshold, "Filters and IR");
+			visitor("scConfidenceFilterEnabled", control.m_confidenceFilter.enable,
+			        "Filters and IR");
+			visitor("scConfidenceFilterThreshold", control.m_confidenceFilter.threshold,
+			        "Filters and IR");
+			visitor("scFlyingPixelFilterEnabled", control.m_flyingPixelFilter.enable,
+			        "Filters and IR");
+			visitor("scFlyingPixelFilterThreshold", control.m_flyingPixelFilter.threshold,
+			        "Filters and IR");
 			visitor("scFillHoleEnabled", control.m_bFillHole, "Filters and IR");
 			visitor("scSpatialFilterEnabled", control.m_bSpatialFilter, "Filters and IR");
 			visitor("scIRGMMGain", control.m_irGMMGain, "Filters and IR");
 			visitor("scIRGMMCorrectionEnabled", control.m_irGMMCorrection.enable, "Filters and IR");
-			visitor("scIRGMMCorrectionThreshold", control.m_irGMMCorrection.threshold, "Filters and IR");
+			visitor("scIRGMMCorrectionThreshold", control.m_irGMMCorrection.threshold,
+			        "Filters and IR");
 			visitor("scDHCPEnabled", control.m_bDHCP, "Network and time");
 			visitor("scDeviceIPAddr", control.m_deviceIPAddr, "Network and time");
 			visitor("scDeviceSubnetMask", control.m_deviceSubnetMask, "Network and time");
@@ -117,7 +124,8 @@ namespace kai
 				spec["min"] = 1;
 				spec["max"] = 6;
 			}
-			if (controlKey == "scConfidenceFilterThreshold" || controlKey == "scIRGMMCorrectionThreshold")
+			if (controlKey == "scConfidenceFilterThreshold" ||
+			    controlKey == "scIRGMMCorrectionThreshold")
 			{
 				spec["min"] = 1;
 				spec["max"] = 100;
@@ -158,14 +166,17 @@ namespace kai
 			{
 				spec["hint"] = "0: off, 1: NTP, 2: PTP";
 			}
-			if (controlKey == "scFrameRate" || controlKey == "scScanTime" || controlKey.find("ExposureTime") != string::npos ||
-			    controlKey == "scToFWidth" || controlKey == "scToFHeight" || controlKey == "scColorWidth" ||
+			if (controlKey == "scFrameRate" || controlKey == "scScanTime" ||
+			    controlKey.find("ExposureTime") != string::npos ||
+			    controlKey == "scToFWidth" ||
+			    controlKey == "scToFHeight" || controlKey == "scColorWidth" ||
 			    controlKey == "scColorHeight" ||
 				controlKey == "scColorAECROIWidth" || controlKey == "scColorAECROIHeight")
 			{
 				spec["min"] = 1;
 			}
-			if (controlKey == "scDeviceIPAddr" || controlKey == "scDeviceSubnetMask" || controlKey == "scNTPServerIP")
+			if (controlKey == "scDeviceIPAddr" || controlKey == "scDeviceSubnetMask" ||
+			    controlKey == "scNTPServerIP")
 			{
 				spec["maxLength"] = 15;
 			}
@@ -190,8 +201,10 @@ namespace kai
 				spec["hint"] =
 				    "JSON pairs [frame type, enabled]. Types: 0 depth, 1 IR, 3 color, 4 aligned color, 5 aligned depth.";
 			}
-			if (controlKey == "scFrameRate" || controlKey == "scWorkMode" || controlKey == "scPixelFormat" ||
-			    controlKey == "scToFWidth" || controlKey == "scToFHeight" || controlKey == "scColorWidth" ||
+			if (controlKey == "scFrameRate" || controlKey == "scWorkMode" ||
+			    controlKey == "scPixelFormat" ||
+			    controlKey == "scToFWidth" ||
+			    controlKey == "scToFHeight" || controlKey == "scColorWidth" ||
 			    controlKey == "scColorHeight" ||
 				controlKey == "scTransformColorToDepth" ||
 			    controlKey == "scTransformDepthToColor" || controlKey == "scParamsJsonFile")
@@ -203,7 +216,8 @@ namespace kai
 
 		bool scInteger(const json &value, double low, double high)
 		{
-			return value.is_number_integer() && value.get<double>() >= low && value.get<double>() <= high;
+			return value.is_number_integer() && value.get<double>() >= low &&
+			       value.get<double>() <= high;
 		}
 
 		static uint32_t moduleIndexLimit(bool bytes, bool frames)
@@ -226,11 +240,13 @@ namespace kai
 			}
 			else if (type == "int")
 			{
-				valid = scInteger(settingValue, spec["min"].get<double>(), spec["max"].get<double>());
+				valid =
+				    scInteger(settingValue, spec["min"].get<double>(), spec["max"].get<double>());
 			}
 			else if (type == "float")
 			{
-				valid = settingValue.is_number() && std::isfinite(settingValue.get<double>()) && settingValue >= spec["min"] &&
+				valid = settingValue.is_number() && std::isfinite(settingValue.get<double>()) &&
+				        settingValue >= spec["min"] &&
 				        settingValue <= spec["max"];
 			}
 			else if (type == "string")
@@ -522,7 +538,8 @@ namespace kai
 	void w_Scepter::jsonCmd(const json &request, void *pJSONBase)
 	{
 		auto *transport = static_cast<w_JSONBase *>(pJSONBase);
-		if (!transport || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
+		if (!transport || !request.is_object() || !request.contains("cmd") ||
+		    !request["cmd"].is_string())
 		{
 			return;
 		}
@@ -1115,8 +1132,8 @@ namespace kai
 	json w_Scepter::configValues(void)
 	{
 		json config = {{"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIR", m_bIR},
-		          {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB}, {"pclStride", m_pclStride},
-		          {"pclColorMaxAgeMs", m_pclColorMaxAgeMs}, {"dScale", m_dScale}};
+		               {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB}, {"pclStride", m_pclStride},
+		               {"pclColorMaxAgeMs", m_pclColorMaxAgeMs}, {"dScale", m_dScale}};
 		visitScControls(m_scCtrl,
 		                [&config](const char *key, auto &value, const char *)
 		                {
@@ -1348,17 +1365,21 @@ namespace kai
 		      [this, &control]
 		      {
 			      return setInputSignalParamsForHWTrigger(
-			          control.m_hwTrigger.width, control.m_hwTrigger.interval, control.m_hwTrigger.polarity);
+			          control.m_hwTrigger.width,
+			                                              control.m_hwTrigger.interval,
+			                                              control.m_hwTrigger.polarity);
 		      });
 		apply({"scToFWidth", "scToFHeight"}, true,
 		      [this, &control]
 		      {
-			      return setToFResolution(control.m_resolutionToF.width, control.m_resolutionToF.height);
+			      return setToFResolution(control.m_resolutionToF.width,
+			                              control.m_resolutionToF.height);
 		      });
 		apply({"scColorWidth", "scColorHeight"}, true,
 		      [this, &control]
 		      {
-			      return setColorResolution(control.m_resolutionRGB.width, control.m_resolutionRGB.height);
+			      return setColorResolution(control.m_resolutionRGB.width,
+			                                control.m_resolutionRGB.height);
 		      });
 		apply({"scPixelFormat"}, true,
 		      [this, &control]
@@ -1437,7 +1458,8 @@ namespace kai
 		      [this, &control]
 		      {
 			      return setColorAECROI(control.m_aecROIRGBOrigin.x, control.m_aecROIRGBOrigin.y,
-			                            control.m_aecROIRGBSize.width, control.m_aecROIRGBSize.height);
+			                            control.m_aecROIRGBSize.width,
+			                            control.m_aecROIRGBSize.height);
 		      });
 		apply({"scIRGMMGain"}, true,
 		      [this, &control]
@@ -1487,7 +1509,8 @@ namespace kai
 		      {
 			      return setAIModuleWorkMode(control.m_aiWorkMode);
 		      });
-		applyEntries("scAIModuleParams", control.m_bAIModule, m_scCtrl.m_aiParams, control.m_aiParams,
+		applyEntries("scAIModuleParams", control.m_bAIModule, m_scCtrl.m_aiParams,
+		             control.m_aiParams,
 		             [this](auto index, const auto &value)
 		             {
 			             return setAIModuleParam(index, value);
@@ -1768,7 +1791,8 @@ namespace kai
 
 				// Keep validation and scaling scalar, as in Orbbec. Eigen expression
 				// evaluation per pixel is costly in unoptimized camera/debug builds.
-				IF_CONT(!std::isfinite(vertex.x) || !std::isfinite(vertex.y) || !std::isfinite(vertex.z) ||
+				IF_CONT(!std::isfinite(vertex.x) || !std::isfinite(vertex.y) ||
+				        !std::isfinite(vertex.z) ||
 				        vertex.z <= 0 || vertex.z == UINT16_MAX);
 				const Vector3f vP(vertex.x * scale, vertex.y * scale, vertex.z * scale);
 				Vector3f vC(1.f, 1.f, 1.f);

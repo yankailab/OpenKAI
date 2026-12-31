@@ -311,7 +311,8 @@ namespace kai
     {
         auto lock = lockDeviceForWork();
         auto *endpoint = static_cast<w_JSONBase *>(pJSONBase);
-        if (!endpoint || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
+        if (!endpoint || !request.is_object() || !request.contains("cmd") ||
+            !request["cmd"].is_string())
         {
             return;
         }
@@ -612,7 +613,8 @@ namespace kai
                         throw std::invalid_argument("Integer outside supported bounds");
                     }
                 }
-                if (key == "dOfs" && (!settingValue.is_number() || !std::isfinite(settingValue.get<float>())))
+                if (key == "dOfs" &&
+                    (!settingValue.is_number() || !std::isfinite(settingValue.get<float>())))
                 {
                     throw std::invalid_argument("Expected a finite distance");
                 }
@@ -635,7 +637,8 @@ namespace kai
                         }
                     }
                     if (key == "vRangeD" &&
-                        (settingValue[0].get<double>() < 0 || settingValue[1].get<double>() <= settingValue[0].get<double>()))
+                        (settingValue[0].get<double>() < 0 ||
+                         settingValue[1].get<double>() <= settingValue[0].get<double>()))
                     {
                         throw std::invalid_argument("Expected 0 <= minimum < maximum");
                     }
@@ -721,7 +724,8 @@ namespace kai
                 std::stable_sort(keys.begin(), keys.end(),
                     [&saved](const string &left, const string &right)
                     {
-                        return optionPriority(left, saved[left]) < optionPriority(right, saved[right]);
+                        return optionPriority(left, saved[left]) <
+                                            optionPriority(right, saved[right]);
                     });
                 for (const auto &key : keys)
                 {
@@ -745,9 +749,11 @@ namespace kai
         m_accelFPS = config.at("accelFPS");
         m_gyroFPS = config.at("gyroFPS");
         m_tOutMs = config.at("tOutMs");
-        m_vSizeRGB = Vector2i(config.at("vSizeRGB")[0].get<int>(), config.at("vSizeRGB")[1].get<int>());
+        m_vSizeRGB =
+            Vector2i(config.at("vSizeRGB")[0].get<int>(), config.at("vSizeRGB")[1].get<int>());
         m_vSizeD = Vector2i(config.at("vSizeD")[0].get<int>(), config.at("vSizeD")[1].get<int>());
-        m_vRangeD = Vector2f(config.at("vRangeD")[0].get<float>(), config.at("vRangeD")[1].get<float>());
+        m_vRangeD =
+            Vector2f(config.at("vRangeD")[0].get<float>(), config.at("vRangeD")[1].get<float>());
         m_dOfs = config.at("dOfs");
         m_bRGB = config.at("bRGB");
         m_bDepth = config.at("bDepth");
@@ -1018,7 +1024,8 @@ namespace kai
         for (size_t pointIdx = 0; pointIdx < points.size(); ++pointIdx)
         {
             const auto &vertex = vertices[pointIdx];
-            if (!std::isfinite(vertex.x) || !std::isfinite(vertex.y) || !std::isfinite(vertex.z) || vertex.z <= 0)
+            if (!std::isfinite(vertex.x) || !std::isfinite(vertex.y) || !std::isfinite(vertex.z) ||
+                vertex.z <= 0)
             {
                 continue;
             }

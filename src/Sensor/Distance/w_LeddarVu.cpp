@@ -91,7 +91,8 @@ namespace kai
 
 		string instanceName;
 		jKv(config, "d_PCLFrameOut", instanceName);
-		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + instanceName);
 
 		return true;
@@ -320,7 +321,8 @@ namespace kai
 
 			float distanceM = (pDetection[0] | (pDetection[1] << 8)) * 0.01f;
 			float amplitude = (pDetection[2] | (pDetection[3] << 8)) / 64.0f;
-			GEOMETRY_POINT point = distancePoint(distanceM, amplitude, iDiv, m_nDiv, m_fovH, m_vRange, tStamp);
+			GEOMETRY_POINT point =
+			    distancePoint(distanceM, amplitude, iDiv, m_nDiv, m_fovH, m_vRange, tStamp);
 			// Retain the nearest valid return when a channel has multiple detections.
 			if (!points[iDiv].m_tStamp || (point.m_tStamp &&
 				point.m_vP.squaredNorm() < points[iDiv].m_vP.squaredNorm()))

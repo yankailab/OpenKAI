@@ -51,12 +51,14 @@ namespace kai
 		string instanceName = "";
 		jKv(config, "d_BytePacketStreamIn", instanceName);
 		m_pBpStreamin =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		    dynamic_cast<d_BytePacketStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pBpStreamin, "d_BytePacketStreamIn not found: " + instanceName);
 
 		instanceName.clear();
 		jKv(config, "d_PCLFrameOut", instanceName);
-		m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		m_pPCLout = dynamic_cast<d_PCLFrame *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + instanceName);
 
 		return true;
@@ -149,7 +151,8 @@ namespace kai
 		IF_(!bValid || !m_pPCLout);
 
 		uint64_t tStamp = getTns();
-		GEOMETRY_POINT point = distancePoint(distanceCm * 0.01f, amplitude, 0, 1, 0, m_vRange, tStamp);
+		GEOMETRY_POINT point =
+		    distancePoint(distanceCm * 0.01f, amplitude, 0, 1, 0, m_vRange, tStamp);
 		m_pPCLout->set({point}, tStamp);
 	}
 

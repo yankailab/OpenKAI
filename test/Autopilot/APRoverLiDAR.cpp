@@ -204,7 +204,8 @@ namespace
         fixture.m_grid.add(2);
         assert(!fixture.m_grid.bSelectedOccupied(2)); // Strictly over the configured threshold.
         fixture.m_grid.add(1);
-        assert(fixture.m_grid.bSelectedOccupied(2)); // Default windows pass counts through immediately.
+        assert(fixture.m_grid.bSelectedOccupied(
+            2)); // Default windows pass counts through immediately.
 
         (*fixture.m_cfg.getJson())["grid"]["nWfilMed"] = 3;
         (*fixture.m_cfg.getJson())["grid"]["nWfilAvr"] = 2;
@@ -216,7 +217,8 @@ namespace
         assert(fixture.m_grid.bSelectedOccupied(2)); // Independent of the viewer's zero cell cap.
         fixture.m_grid.clear();
         fixture.m_grid.add(3, getTns() - 2 * kNsPerSec);
-        assert(!fixture.m_grid.bSelectedOccupied(2)); // Ignore stale cells before the next grid sweep.
+        assert(
+            !fixture.m_grid.bSelectedOccupied(2)); // Ignore stale cells before the next grid sweep.
     }
 
     void testManualAndStop()
@@ -318,7 +320,8 @@ namespace
         assert(fixture.m_rover.updateCtrl());
         assert(fixture.m_rover.mode() == apLiDAR_modeManual && fixture.m_rover.speed() > 0);
         fixture.m_rover.command({{"cmd", "ctrlBtn"}, {"btn", "S"}});
-        assert(fixture.m_rover.updateCtrl()); // Reading the released button again must not undo STOP.
+        assert(
+            fixture.m_rover.updateCtrl()); // Reading the released button again must not undo STOP.
         assert(fixture.m_rover.mode() == apLiDAR_modeStandby && fixture.m_rover.speed() == 0);
     }
 
@@ -391,7 +394,7 @@ namespace
                 assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() == 0);
             }
 
-        // BUTTON_CHANGE is event-driven: silence must never release a held emergency.
+            // BUTTON_CHANGE is event-driven: silence must never release a held emergency.
             fixture.m_stream.get<MavButtonChange>()->updateTstamp(getTns() - 3 * kNsPerSec);
             fixture.m_rover.expireManual();
             assert(fixture.m_rover.updateCtrl());
@@ -450,7 +453,8 @@ namespace
             assert(offsetFixture.m_rover.speed() < 0 && offsetFixture.m_rover.steer() == 0);
             offsetFixture.buttons(0);
             assert(offsetFixture.m_rover.updateCtrl());
-            assert(offsetFixture.m_rover.speed() == 0 && offsetFixture.m_rover.steer() * offset > 0);
+            assert(offsetFixture.m_rover.speed() == 0 &&
+                   offsetFixture.m_rover.steer() * offset > 0);
             const double target = std::fmod(350 + offset + 360, 360);
             offsetFixture.position(target);
             assert(offsetFixture.m_rover.updateCtrl());
@@ -502,7 +506,8 @@ namespace
         fixture.m_autopilot.report(AP_ROVER_MANUAL, apArm_arm);
         assert(fixture.m_rover.updateCtrl());
         assert(
-            std::fabs(fixture.m_rover.speed() - 0.5) < 1e-6 && std::fabs(fixture.m_rover.steer() + 0.2) < 1e-6);
+            std::fabs(fixture.m_rover.speed() - 0.5) < 1e-6 &&
+               std::fabs(fixture.m_rover.steer() + 0.2) < 1e-6);
     }
 
     void testWorkerStop()
@@ -524,7 +529,7 @@ namespace
 
     void testFenceTurns()
     {
-    // North boundary; NE must reflect towards SE, NW towards SW.
+        // North boundary; NE must reflect towards SE, NW towards SW.
         for (double heading : {45., 315.})
         {
             Fixture turnFixture;
@@ -551,7 +556,7 @@ namespace
         assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() < 0);
         fixture.position(270, 0.000995, 0);
         assert(fixture.m_rover.updateCtrl());
-    // Keep the fence-selected direction while LiDAR still blocks the path.
+        // Keep the fence-selected direction while LiDAR still blocks the path.
         assert(fixture.m_rover.speed() == 0 && fixture.m_rover.steer() < 0);
         fixture.m_grid.clear();
         assert(fixture.m_rover.updateCtrl());
@@ -563,7 +568,7 @@ namespace
         Fixture fixture;
         fixture.start();
         fixture.m_rover.command({{"cmd", "setServo"}, {"bServoON", true}});
-    // 65535 is MAVLink's unknown heading marker, not a valid bearing.
+        // 65535 is MAVLink's unknown heading marker, not a valid bearing.
         fixture.position(655.35);
         assert(fixture.m_rover.updateCtrl());
         assert(fixture.m_rover.mode() == apLiDAR_modeStandby && !fixture.m_rover.cutter());
@@ -663,7 +668,8 @@ namespace
             assert(scepter->getCamCtrl().m_confidenceFilter.threshold == 17);
         }
 #else
-        std::cout << "Sample configuration persistence requires Scepter, WebSocket, and HTTP modules\n";
+        std::cout
+            << "Sample configuration persistence requires Scepter, WebSocket, and HTTP modules\n";
 #endif
     }
 

@@ -36,7 +36,8 @@ namespace kai
 	// Sources are resolved once at link time. Collection uses only typed pointers.
 	struct SelectableOctGridSources
 	{
-		bool link(const json &viewerConfig, InstanceMgr *manager, int nP, int nL, int nC, string &error);
+		bool link(const json &viewerConfig, InstanceMgr *manager, int nP, int nL, int nC,
+		          string &error);
 
 		vector<VIEWER_GEOMETRY_SOURCE> m_vGeometry;
 		vector<VIEWER_GRID_SOURCE> m_vGrid;

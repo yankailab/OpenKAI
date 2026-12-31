@@ -132,7 +132,8 @@ namespace kai
 					break;
 				}
 
-				uint16_t value = *(reinterpret_cast<const uint16_t *>(&cmd.m_pB[kPBHeaderSize + iB]));
+				uint16_t value =
+				    *(reinterpret_cast<const uint16_t *>(&cmd.m_pB[kPBHeaderSize + iB]));
 				m_pCr[i].set(value);
 			}
 			break;

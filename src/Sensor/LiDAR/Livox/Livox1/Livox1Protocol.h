@@ -138,9 +138,11 @@ namespace kai::livox1
 
     inline bool validCommand(const uint8_t *pBytes, size_t nBytes, bool checkCRC = true)
     {
-        return pBytes && nBytes >= kCommandOverhead && nBytes <= kMaxPacketSize && pBytes[0] == 0xaa && pBytes[1] == 1 &&
+        return pBytes && nBytes >= kCommandOverhead && nBytes <= kMaxPacketSize &&
+               pBytes[0] == 0xaa && pBytes[1] == 1 &&
                u16(pBytes + 2) == nBytes && pBytes[4] <= Message && (!checkCRC ||
-            (crc16(pBytes, 7) == u16(pBytes + 7) && crc32(pBytes, nBytes - 4) == u32(pBytes + nBytes - 4)));
+            (crc16(pBytes, 7) == u16(pBytes + 7) &&
+                              crc32(pBytes, nBytes - 4) == u32(pBytes + nBytes - 4)));
     }
 
     inline std::vector<uint8_t> makeCommand(uint8_t set, uint8_t id, uint8_t type,
@@ -294,7 +296,8 @@ namespace kai::livox1
 
     inline bool validData(const uint8_t *pBytes, size_t nBytes)
     {
-        if (!pBytes || nBytes < kDataHeaderSize || nBytes > kMaxPacketSize || pBytes[0] != 5 || pBytes[1] < 1 || pBytes[1] > 9 ||
+        if (!pBytes || nBytes < kDataHeaderSize || nBytes > kMaxPacketSize || pBytes[0] != 5 ||
+            pBytes[1] < 1 || pBytes[1] > 9 ||
             pBytes[2] < 1 || pBytes[2] > 3 || pBytes[9] > 8)
         {
             return false;

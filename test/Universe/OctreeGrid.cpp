@@ -17,7 +17,7 @@ namespace
     UUID128 idForPath(const vector<unsigned> &path)
     {
         UUID128 id(path.size());
-    // Assign each path bit independently to exercise UUID word-boundary handling.
+        // Assign each path bit independently to exercise UUID word-boundary handling.
         for (size_t level = 0; level < path.size(); ++level)
         {
             for (unsigned bit = 0; bit < 3; ++bit)
@@ -268,7 +268,8 @@ namespace
         {
             const auto &position = points[octant * 2].m_vP;
             const auto *leaf = fixture.m_backend.getCell(position);
-            assert(leaf && leaf->getT()->m_nP == 2 && fixture.m_backend.getCell(leaf->m_id) == leaf);
+            assert(leaf && leaf->getT()->m_nP == 2 &&
+                   fixture.m_backend.getCell(leaf->m_id) == leaf);
             assert(leaf->m_id.m_uint64[0] == 2);
             assert(leaf->m_id.m_uint64[1] ==
                    (static_cast<uint64_t>(octant) << 59 | static_cast<uint64_t>(octant) << 56));
@@ -319,7 +320,7 @@ namespace
             assert(median.update(4) == 4 && average.update(4) == 4);
         }
 
-    // Re-enabling smoothing starts with fresh histories, including window 2.
+        // Re-enabling smoothing starts with fresh histories, including window 2.
         assert(median.init(2) && average.init(2));
         assert(median.update(8) == 8 && average.update(8) == 8);
         assert(median.update(2) == 8 && average.update(2) == 5);
@@ -343,7 +344,8 @@ namespace
             for (size_t i = 0; i < std::size(added); ++i)
             {
                 settingsFixture.publish(vector<GEOMETRY_POINT>(added[i], point));
-                assert(settingsFixture.m_backend.getCell(UUID128(0))->getT()->m_nPfiltered == expected[mode][i]);
+                assert(settingsFixture.m_backend.getCell(UUID128(0))->getT()->m_nPfiltered ==
+                       expected[mode][i]);
                 assert(settingsFixture.m_backend.bSelectedOccupied(7) == (expected[mode][i] > 7));
             }
             assert(settingsFixture.m_backend.saveConfig(false));
@@ -391,7 +393,8 @@ namespace
         assert(fixture.m_backend.saveConfig(true));
         const json saved = storedConfig(fixture);
         assert(saved.at("nWfilMed") == 5 && saved.at("nWfilAvr") == 3);
-        assert(fixture.m_backend.loadConfig()); // Reload recreates cells with fresh filter histories.
+        assert(
+            fixture.m_backend.loadConfig()); // Reload recreates cells with fresh filter histories.
         fixture.publish({point, point});
         assert(fixture.m_backend.getCell(leafID)->getT()->m_nPfiltered == 2);
         fixture.publish(vector<GEOMETRY_POINT>(6, point));
@@ -409,8 +412,8 @@ namespace
         const UUID128 leafID = idForPath({7, 7});
         const GEOMETRY_POINT point = {{1.5f, 1.5f, 1.5f}, {1, 0, 0}, 0};
         Fixture fixture({{"vRootCellSize", {4, 4, 4}}, {"nMaxLevel", 2}, {"nPminBuild", 0},
-                   {"nWfilMed", 3}, {"nWfilAvr", 2},
-                   {"dTexpireCell", kNsPerSec}, {"vSelectedCells", {idHex(leafID)}}});
+                         {"nWfilMed", 3}, {"nWfilAvr", 2},
+                         {"dTexpireCell", kNsPerSec}, {"vSelectedCells", {idHex(leafID)}}});
         fixture.publish({point});
         auto *payload = fixture.m_backend.getCell(leafID)->getT();
         payload->m_nP = INT32_MAX;
@@ -420,7 +423,7 @@ namespace
         }
         assert(payload->m_nPfiltered == INT32_MAX); // The average sum exceeds int32.
 
-    // A structural parent without a payload must not hide descendant filters.
+        // A structural parent without a payload must not hide descendant filters.
         auto *root = fixture.m_backend.getCell(UUID128(0));
         delete root->m_pT;
         root->m_pT = nullptr;
@@ -441,7 +444,7 @@ namespace
 
     void testCellIDLayoutAndGeometry()
     {
-    // UGLID's L27 example with OpenKAI's two reserved bits left zero.
+        // UGLID's L27 example with OpenKAI's two reserved bits left zero.
         UUID128 example(0);
         for (char digit : string("700044000040404004040044325"))
         {
@@ -501,12 +504,12 @@ namespace
         const UUID128 selectedID(0xffffffffffffffe8, 0x3fffffffffffffff);
         const string selectedHex = "e8ffffffffffffffffffffffffffff3f";
         Fixture fixture({{"vRootCellSize", {2, 2, 2}}, {"nMaxLevel", 40}, {"nPminBuild", 0},
-                   {"vSelectedCells", {selectedHex}}});
+                         {"vSelectedCells", {selectedHex}}});
         assert(fixture.m_backend.getSelectedCells().size() == 1);
         assert(sameID(fixture.m_backend.getSelectedCells().front(), selectedID));
         assert(!fixture.m_backend.bSelectedOccupied(0));
-    // The positive root corner chooses child 7 at every depth, including where
-    // float cell centers round to the input point near the deepest levels.
+        // The positive root corner chooses child 7 at every depth, including where
+        // float cell centers round to the input point near the deepest levels.
         const Vector3f position(1, 1, 1);
         fixture.publish({{position, {.2f, .4f, .6f}, 0}});
         SELECTABLE_OCTGRID_CELLS snapshot;
@@ -522,7 +525,8 @@ namespace
         assert(fixture.m_backend.bSelectedOccupied(0));
         assert(!fixture.m_backend.bSelectedOccupied(1));
         assert(fixture.m_grid.saveConfig(false));
-        assert((*fixture.m_config.getJson())["grid"]["vSelectedCells"] == json::array({selectedHex}));
+        assert((*fixture.m_config.getJson())["grid"]["vSelectedCells"] ==
+               json::array({selectedHex}));
         assert(fixture.m_backend.loadConfig());
         assert(sameID(fixture.m_backend.getSelectedCells().front(), selectedID));
     }
@@ -530,7 +534,7 @@ namespace
     void testInvalidCellIDs()
     {
         Fixture fixture({{"vRootCellSize", {2, 2, 2}}, {"nMaxLevel", 40}, {"nPminBuild", 0},
-                   {"vSelectedCells", {"01000000000000000000000000000038"}}});
+                         {"vSelectedCells", {"01000000000000000000000000000038"}}});
         fixture.publish({{{1, 1, 1}, {1, 1, 1}, 0}});
         SELECTABLE_OCTGRID_CELLS snapshot;
         assert(fixture.m_grid.get(&snapshot) == 41);
@@ -555,16 +559,17 @@ namespace
             assert(!fixture.m_backend.getCell(id));
             const UUID128 selected = fixture.m_backend.getSelectedCells().front();
             fixture.m_grid.jsonCmd({{"cmd", "setCellSelection"},
-                              {"vPorigin", {"0", "0", "0"}},
-                              {"vRootCellSize", {"2", "2", "2"}},
-                              {"nMaxLevel", 40},
-                              {"cellIDs", {idHex(id)}}},
-                             nullptr);
+                                    {"vPorigin", {"0", "0", "0"}},
+                                    {"vRootCellSize", {"2", "2", "2"}},
+                                    {"nMaxLevel", 40},
+                                    {"cellIDs", {idHex(id)}}},
+                                   nullptr);
             assert(fixture.m_backend.getSelectedCells().size() == 1 &&
                    sameID(fixture.m_backend.getSelectedCells().front(), selected));
             (*fixture.m_config.getJson())["grid"]["vSelectedCells"] = json::array({idHex(id)});
             assert(!fixture.m_backend.loadConfig());
-            (*fixture.m_config.getJson())["grid"]["vSelectedCells"] = json::array({idHex(selected)});
+            (*fixture.m_config.getJson())["grid"]["vSelectedCells"] =
+                json::array({idHex(selected)});
             assert(fixture.m_backend.loadConfig());
             fixture.publish({{{1, 1, 1}, {1, 1, 1}, 0}});
         }
@@ -580,16 +585,16 @@ namespace
     void testStaleAndInvalidPoints()
     {
         Fixture fixture({{"nMaxLevel", 2}, {"nPminBuild", 0},
-                   {"dTexpireCell", 300000000}, {"dTexpirePCL", 500000000}});
+                         {"dTexpireCell", 300000000}, {"dTexpirePCL", 500000000}});
         const auto now = getTns();
         const float nan = std::numeric_limits<float>::quiet_NaN();
         const float inf = std::numeric_limits<float>::infinity();
         fixture.m_input.set({{{0, 0, 1}, {1, 0, 0}, now - kNsPerSec},
-                       {{0, 0, 1}, {1, 0, 0}, 0},
-                       {{nan, 0, 1}, {1, 0, 0}, now},
-                       {{0, inf, 1}, {1, 0, 0}, now},
-                       {{0, 0, -inf}, {1, 0, 0}, now},
-                       {{6, 0, 1}, {1, 0, 0}, now}}, now);
+                             {{0, 0, 1}, {1, 0, 0}, 0},
+                             {{nan, 0, 1}, {1, 0, 0}, now},
+                             {{0, inf, 1}, {1, 0, 0}, now},
+                             {{0, 0, -inf}, {1, 0, 0}, now},
+                             {{6, 0, 1}, {1, 0, 0}, now}}, now);
         fixture.tick();
         SELECTABLE_OCTGRID_CELLS snapshot;
         assert(fixture.m_grid.get(&snapshot) == 0);
@@ -606,7 +611,7 @@ namespace
     {
         const UUID128 leafID = idForPath({7, 7});
         Fixture fixture({{"vRootCellSize", {4, 4, 4}}, {"nMaxLevel", 2}, {"nPminBuild", 0},
-                   {"vSelectedCells", {idHex(leafID)}}});
+                         {"vSelectedCells", {idHex(leafID)}}});
         fixture.publish({{{1.5f, 1.5f, 1.5f}, {1, 0, 0}, 0}});
         auto *cell = fixture.m_backend.getCell(leafID);
         assert(cell && fixture.m_backend.bSelectedOccupied(0));
@@ -623,7 +628,7 @@ namespace
     void testGridConfigLoadAndPersistence()
     {
         Fixture fixture({{"vRootCellSize", {4, 4, 4}}, {"nMaxLevel", 2}, {"nPminBuild", 0},
-                   {"vSelectedCells", {idHex(idForPath({7, 7}))}}}, true);
+                         {"vSelectedCells", {idHex(idForPath({7, 7}))}}}, true);
         fixture.publish({{{1.5f, 1.5f, 1.5f}, {1, 0, 0}, 0}});
         SELECTABLE_OCTGRID_CELLS before;
         SELECTABLE_OCTGRID_CELLS after;
@@ -633,9 +638,11 @@ namespace
         json settings = gridConfig(fixture.m_grid);
         assert(settings.at("dTexpireCell") == "0" && settings.at("nMaxLevel") == "2");
         assert(settings.at("nWfilMed") == "1" && settings.at("nWfilAvr") == "1");
-        assert(fixture.m_grid.get(&after) == 3 && before.m_header.m_tStamp == after.m_header.m_tStamp);
+        assert(fixture.m_grid.get(&after) == 3 &&
+               before.m_header.m_tStamp == after.m_header.m_tStamp);
         assert(
-            fixture.m_backend.getCell(UUID128(0))->getT()->m_nP == 1 && fixture.m_backend.bSelectedOccupied(0));
+            fixture.m_backend.getCell(UUID128(0))->getT()->m_nP == 1 &&
+               fixture.m_backend.bSelectedOccupied(0));
         assert(storedConfig(fixture) == storedBefore); // Load never writes or rebuilds occupancy.
         assert(*fixture.m_config.getJson() == boundBefore);
 
@@ -661,7 +668,7 @@ namespace
         assert(after.m_header.m_vPorigin == (std::array<float, 3>{.125f, -.5f, 1.25f}));
         assert(after.m_header.m_vRootCellSize == (std::array<float, 3>{8, 10, 12}));
         assert(storedConfig(fixture) == storedBefore && *fixture.m_config.getJson() == boundBefore);
-    // Save ignores incoming drafts and persists only the current applied state.
+        // Save ignores incoming drafts and persists only the current applied state.
         const json saveReply = gridCommand(fixture.m_grid,
             {{"cmd", "saveConfig"}, {"nMaxLevel", "30"}, {"nWfilMed", "1"}, {"nWfilAvr", "1"},
                 {"vPorigin", {"100", "100", "100"}}, {"cellIDs", json::array()}});
@@ -677,13 +684,14 @@ namespace
         Fixture restored(saved); // High cell cap must not allocate billions of cells at startup.
         assert(gridConfig(restored.m_grid) == current);
         assert(
-            restored.m_backend.getSelectedCells().size() == fixture.m_backend.getSelectedCells().size());
+            restored.m_backend.getSelectedCells().size() ==
+               fixture.m_backend.getSelectedCells().size());
     }
 
     void testInvalidGridConfigIsAtomic()
     {
         Fixture fixture({{"vRootCellSize", {4, 4, 4}}, {"nMaxLevel", 2}, {"nPminBuild", 0},
-                   {"vSelectedCells", {idHex(idForPath({7, 7}))}}}, true);
+                         {"vSelectedCells", {idHex(idForPath({7, 7}))}}}, true);
         fixture.publish({{{1.5f, 1.5f, 1.5f}, {1, 0, 0}, 0}});
         const json original = gridConfig(fixture.m_grid);
         const json saved = storedConfig(fixture);
@@ -742,7 +750,8 @@ namespace
             assert(gridConfig(fixture.m_grid) == original && storedConfig(fixture) == saved);
             assert(*fixture.m_config.getJson() == bound);
             assert(
-                fixture.m_grid.get(&after) == 3 && after.m_header.m_tStamp == before.m_header.m_tStamp);
+                fixture.m_grid.get(&after) == 3 &&
+                   after.m_header.m_tStamp == before.m_header.m_tStamp);
             assert(fixture.m_backend.getCell(UUID128(0))->getT()->m_nP == 1 &&
                    fixture.m_backend.bSelectedOccupied(0));
         }
@@ -753,7 +762,7 @@ namespace
         const GEOMETRY_POINT point = {{1.5f, 1.5f, 1.5f}, {1, 0, 0}, 0};
         const UUID128 leafID = idForPath({7, 7});
         Fixture fixture({{"vRootCellSize", {4, 4, 4}}, {"nMaxLevel", 2}, {"nPminBuild", 5},
-                   {"vSelectedCells", {idHex(leafID)}}}, true);
+                         {"vSelectedCells", {idHex(leafID)}}}, true);
         fixture.publish({point, point});
         auto *leaf = fixture.m_backend.getCell(leafID);
         const auto stamp = leaf->getT()->m_tStamp;
@@ -795,7 +804,7 @@ namespace
         assert(leaf->getT()->m_nPfiltered == 26 && fixture.m_backend.getCell(leafID) == leaf);
         assert(*fixture.m_config.getJson() == bound && storedConfig(fixture) == saved);
 
-    // Newly allocated cells inherit applied windows, not the launch JSON values.
+        // Newly allocated cells inherit applied windows, not the launch JSON values.
         settings["nWfilAvr"] = "3";
         assert(setGridConfig(fixture.m_grid, settings).at("bSuccess") == true);
         GEOMETRY_POINT other = point;
@@ -813,14 +822,15 @@ namespace
         const UUID128 leaf = idForPath({7, 7});
         const UUID128 parent = idForPath({7});
         Fixture fixture({{"vRootCellSize", {4, 4, 4}}, {"nMaxLevel", 2}, {"nPminBuild", 0},
-                   {"vSelectedCells", {idHex(leaf)}}}, true);
+                         {"vSelectedCells", {idHex(leaf)}}}, true);
         fixture.publish({{{1.5f, 1.5f, 1.5f}, {1, 0, 0}, 0}});
         json settings = gridConfig(fixture.m_grid);
         settings["nMaxLevel"] = "1";
         assert(setGridConfig(fixture.m_grid, settings).at("bSuccess") == true);
         SELECTABLE_OCTGRID_CELLS snapshot;
         assert(fixture.m_grid.get(&snapshot) == 0 && snapshot.m_header.m_nMaxLevel == 1);
-        assert(!fixture.m_backend.getCell(UUID128(0))->getT() && !fixture.m_backend.bSelectedOccupied(0));
+        assert(!fixture.m_backend.getCell(UUID128(0))->getT() &&
+               !fixture.m_backend.bSelectedOccupied(0));
         assert(fixture.m_backend.getSelectedCells().size() == 1 &&
                sameID(fixture.m_backend.getSelectedCells().front(), parent));
         assert(storedConfig(fixture).at("vSelectedCells") == json::array({idHex(leaf)}));
@@ -830,18 +840,19 @@ namespace
         Fixture restored(storedConfig(fixture));
         assert(sameID(restored.m_backend.getSelectedCells().front(), parent));
         fixture.tick(); // A geometry edit replays the current frame exactly once.
-        assert(fixture.m_grid.get(&snapshot) == 2 && fixture.m_backend.getCell(UUID128(0))->getT()->m_nP == 1 &&
+        assert(fixture.m_grid.get(&snapshot) == 2 &&
+               fixture.m_backend.getCell(UUID128(0))->getT()->m_nP == 1 &&
                fixture.m_backend.bSelectedOccupied(0));
         fixture.tick();
         assert(fixture.m_backend.getCell(UUID128(0))->getT()->m_nP == 1);
 
         w_GridReplyTransport transport;
         fixture.m_grid.jsonCmd({{"cmd", "setCellSelection"},
-                          {"vPorigin", {"0", "0", "0"}},
-                          {"vRootCellSize", {"4", "4", "4"}},
-                          {"nMaxLevel", 2},
-                          {"cellIDs", {idHex(leaf)}}},
-                         &transport);
+                                {"vPorigin", {"0", "0", "0"}},
+                                {"vRootCellSize", {"4", "4", "4"}},
+                                {"nMaxLevel", 2},
+                                {"cellIDs", {idHex(leaf)}}},
+                               &transport);
         assert(transport.m_replies.back().at("bSuccess") == false);
         assert(sameID(fixture.m_backend.getSelectedCells().front(),
                       parent)); // Stale depth cannot enter persisted selection.
@@ -851,7 +862,8 @@ namespace
         assert(fixture.m_grid.get(&snapshot) == 0 && snapshot.m_header.m_nMaxLevel == 3);
         fixture.tick();
         assert(
-            fixture.m_grid.get(&snapshot) == 4 && sameID(fixture.m_backend.getSelectedCells().front(), parent));
+            fixture.m_grid.get(&snapshot) == 4 &&
+               sameID(fixture.m_backend.getSelectedCells().front(), parent));
         settings["vPorigin"] = {"1", "1", "1"};
         settings["vRootCellSize"] = {"2", "2", "2"};
         assert(setGridConfig(fixture.m_grid, settings).at("bSuccess") == true);
@@ -861,11 +873,11 @@ namespace
         assert(gridCommand(fixture.m_grid, {{"cmd", "saveConfig"}}).at("bSuccess") == true);
         assert(storedConfig(fixture).at("vSelectedCells") == json::array({idHex(UUID128(0))}));
         fixture.m_grid.jsonCmd({{"cmd", "setCellSelection"},
-                          {"vPorigin", {"0", "0", "0"}},
-                          {"vRootCellSize", {"4", "4", "4"}},
-                          {"nMaxLevel", 3},
-                          {"cellIDs", json::array()}},
-                         &transport);
+                                {"vPorigin", {"0", "0", "0"}},
+                                {"vRootCellSize", {"4", "4", "4"}},
+                                {"nMaxLevel", 3},
+                                {"cellIDs", json::array()}},
+                               &transport);
         assert(transport.m_replies.back().at("bSuccess") == false);
         assert(fixture.m_backend.getSelectedCells().size() == 1 &&
                sameID(fixture.m_backend.getSelectedCells().front(), UUID128(0)));
@@ -922,7 +934,7 @@ namespace
         const string initialID = idHex(idForPath({7}));
         const string appliedID = idHex(idForPath({7, 7}));
         Fixture fixture({{"vRootCellSize", {4, 4, 4}}, {"nMaxLevel", 2}, {"nPminBuild", 0},
-                   {"vSelectedCells", {initialID}}}, true);
+                         {"vSelectedCells", {initialID}}}, true);
         fixture.publish({{{1.5f, 1.5f, 1.5f}, {1, 0, 0}, 0}});
         const json diskBefore = storedConfig(fixture);
         const json boundBefore = *fixture.m_config.getJson();
@@ -941,9 +953,11 @@ namespace
         const json appliedReply = setCellSelection(fixture.m_grid, selection);
         assert(appliedReply.at("bSuccess") == true);
         assert(std::stoull(appliedReply.at("tStamp").get<string>()) >= selectionStamp);
-        assert(cellSelection(fixture.m_grid) == selection && fixture.m_backend.bSelectedOccupied(0));
+        assert(cellSelection(fixture.m_grid) == selection &&
+               fixture.m_backend.bSelectedOccupied(0));
         assert(storedConfig(fixture) == diskBefore && *fixture.m_config.getJson() == boundBefore);
-        assert(fixture.m_grid.get(&after) == 3 && after.m_header.m_tStamp == before.m_header.m_tStamp);
+        assert(fixture.m_grid.get(&after) == 3 &&
+               after.m_header.m_tStamp == before.m_header.m_tStamp);
 
         const vector<std::pair<string, json>> invalidValues = {
             {"nMaxLevel", 1}, {"nMaxLevel", 3}, {"nMaxLevel", "2"}, {"nMaxLevel", 2.0},
@@ -981,7 +995,8 @@ namespace
         const json savedBound = *fixture.m_config.getJson();
         selection["cellIDs"] = json::array();
         assert(setCellSelection(fixture.m_grid, selection).at("bSuccess") == true);
-        assert(fixture.m_backend.getSelectedCells().empty() && !fixture.m_backend.bSelectedOccupied(0));
+        assert(fixture.m_backend.getSelectedCells().empty() &&
+               !fixture.m_backend.bSelectedOccupied(0));
         assert(cellSelection(fixture.m_grid).at("cellIDs").empty());
         assert(storedConfig(fixture).at("vSelectedCells") == json::array({appliedID}) &&
                *fixture.m_config.getJson() == savedBound);
@@ -1005,7 +1020,7 @@ namespace
         assert(setCellSelection(fixture.m_grid, selection).at("bSuccess") == true);
         assert(gridCommand(fixture.m_grid, {{"cmd", "saveConfig"}}).at("bSuccess") == true);
 
-    // Restart the saved launch file with all editor/viewer instances disabled.
+        // Restart the saved launch file with all editor/viewer instances disabled.
         JsonCfg launch;
         assert(launch.readFromFile(fixture.m_configPath));
         json &config = *launch.getJson();
@@ -1028,7 +1043,7 @@ namespace
         assert(backend && pPointsout && backend->getSelectedCells().size() == 1);
         assert(sameID(backend->getSelectedCells().front(), selected));
         assert(!backend->bSelectedOccupied(0));
-    // Returned selections are snapshots, not mutable aliases into the runtime grid.
+        // Returned selections are snapshots, not mutable aliases into the runtime grid.
         auto copy = backend->getSelectedCells();
         copy.clear();
         assert(backend->getSelectedCells().size() == 1);
@@ -1051,7 +1066,8 @@ namespace
 
     void testStoppingEditorLeavesBackendRunning()
     {
-        Fixture fixture({{"nMaxLevel", 1}, {"nPminBuild", 0}, {"vSelectedCells", {idHex(UUID128(0))}}});
+        Fixture fixture(
+            {{"nMaxLevel", 1}, {"nPminBuild", 0}, {"vSelectedCells", {idHex(UUID128(0))}}});
         auto publish = [&fixture]()
         {
             const auto stamp = getTns();
@@ -1098,12 +1114,12 @@ namespace
 
     void testDenseSampleCloud()
     {
-    // Reproduce the sample's original 300 ms cell expiry. Its unoptimized
-    // per-point Eigen arithmetic took over a second and erased the entire
-    // freshly constructed grid before publishing any occupied cells.
+        // Reproduce the sample's original 300 ms cell expiry. Its unoptimized
+        // per-point Eigen arithmetic took over a second and erased the entire
+        // freshly constructed grid before publishing any occupied cells.
         Fixture fixture({{"vRootCellSize", {5, 5, 5}}, {"nMaxLevel", 5},
-                   {"nMaxCells", 18333}, {"nPminBuild", 100},
-                   {"dTexpireCell", 300000000}, {"dTexpirePCL", 500000000}});
+                         {"nMaxCells", 18333}, {"nPminBuild", 100},
+                         {"dTexpireCell", 300000000}, {"dTexpirePCL", 500000000}});
         vector<GEOMETRY_POINT> points;
         points.reserve(640 * 480);
         for (int y = 0; y < 480; ++y)

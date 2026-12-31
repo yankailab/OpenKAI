@@ -63,7 +63,8 @@ namespace kai
 		                         bool integer = false)
 		{
 			if (!value.is_number() || (integer && !value.is_number_integer()) ||
-			    !std::isfinite(value.get<double>()) || value.get<double>() < low || value.get<double>() > high)
+			    !std::isfinite(value.get<double>()) || value.get<double>() < low ||
+			    value.get<double>() > high)
 			{
 				throw std::invalid_argument(name + " must be " +
 				                            (integer ? "an integer" : "a number") + " between " +
@@ -192,7 +193,8 @@ namespace kai
 	void w_GLIM::jsonCmd(const json &request, void *pJSONBase)
 	{
 		auto *transport = static_cast<w_JSONBase *>(pJSONBase);
-		if (!transport || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
+		if (!transport || !request.is_object() || !request.contains("cmd") ||
+		    !request["cmd"].is_string())
 		{
 			return;
 		}
@@ -443,7 +445,8 @@ namespace kai
 		{
 			glim::OdometryEstimationCPUParams parameters;
 			const auto &odometry = m_parameters["odometry"];
-			parameters.ivox_resolution = parameters.vgicp_resolution = odometry["voxelResolution"].get<double>();
+			parameters.ivox_resolution = parameters.vgicp_resolution =
+			    odometry["voxelResolution"].get<double>();
 			parameters.max_iterations = odometry["iterations"].get<int>();
 			parameters.num_threads = odometry["threads"].get<int>();
 			m_odometry = std::make_shared<glim::OdometryEstimationCPU>(parameters);
@@ -488,7 +491,8 @@ namespace kai
 				const auto &submap = m_parameters["submap"];
 				parameters.max_num_keyframes = submap["keyframes"].get<int>();
 				parameters.keyframe_update_strategy = submap["keyframeStrategy"].get<string>();
-				parameters.keyframe_update_interval_trans = submap["keyframeTranslation"].get<double>();
+				parameters.keyframe_update_interval_trans =
+				    submap["keyframeTranslation"].get<double>();
 				parameters.keyframe_update_interval_rot = submap["keyframeRotation"].get<double>();
 				parameters.max_keyframe_overlap = submap["maxOverlap"].get<double>();
 				parameters.submap_downsample_resolution = submap["voxelResolution"].get<double>();
@@ -513,7 +517,8 @@ namespace kai
 				parameters.submap_voxel_resolution_max =
 				    globalConfig.has_param("global_mapping", "submap_voxel_resolution_max")
 				        ?
-					std::max(parameters.submap_voxel_resolution, parameters.submap_voxel_resolution_max)
+					std::max(parameters.submap_voxel_resolution,
+				                   parameters.submap_voxel_resolution_max)
 				        : parameters.submap_voxel_resolution;
 				parameters.max_implicit_loop_distance = global["loopDistance"].get<double>();
 				parameters.min_implicit_loop_overlap = global["loopOverlap"].get<double>();
@@ -839,7 +844,8 @@ namespace kai
 		    {"preprocess", {
 				{"distanceNear", preprocess.param<double>("preprocess", "distance_near_thresh", 1.0)},
 		      {"distanceFar", preprocess.param<double>("preprocess", "distance_far_thresh", 100.0)},
-		      {"voxelResolution", preprocess.param<double>("preprocess", "downsample_resolution", .15)},
+		      {"voxelResolution",
+		       preprocess.param<double>("preprocess", "downsample_resolution", .15)},
 		      {"targetPoints", preprocess.param<int>("preprocess", "random_downsample_target", 0)},
 		      {"kNeighbors", preprocess.param<int>("preprocess", "k_correspondences", 8)},
 		      {"threads", preprocess.param<int>("preprocess", "num_threads", 2)}}}};
@@ -848,7 +854,8 @@ namespace kai
 		if (odometryLibrary == "libodometry_estimation_ct.so")
 		{
 			result["odometry"] = {
-			    {"voxelResolution", odometry.param<double>("odometry_estimation", "ivox_resolution", 1.0)},
+			    {"voxelResolution",
+			     odometry.param<double>("odometry_estimation", "ivox_resolution", 1.0)},
 			    {"iterations", odometry.param<int>("odometry_estimation", "lm_max_iterations", 10)},
 			    {"threads", odometry.param<int>("odometry_estimation", "num_threads", 2)}};
 		}
@@ -858,10 +865,12 @@ namespace kai
 			    {"voxelResolution",
 			     odometry.param<double>(
 			         "odometry_estimation",
-			         odometry.param<string>("odometry_estimation", "registration_type", "VGICP") == "GICP"
-			             ? "ivox_resolution"
-			             : "vgicp_resolution",
-			         .5)},
+			         odometry.param<string>("odometry_estimation",
+			                                                   "registration_type",
+			                                                   "VGICP") == "GICP"
+			                                ? "ivox_resolution"
+			                                : "vgicp_resolution",
+			                            .5)},
 			    {"iterations", odometry.param<int>("odometry_estimation", "max_iterations", 5)},
 			    {"threads", odometry.param<int>("odometry_estimation", "num_threads", 2)}};
 		}
@@ -876,7 +885,8 @@ namespace kai
 			     submapConfig.param<double>("sub_mapping", "keyframe_update_interval_trans", 1.0)},
 			    {"keyframeRotation",
 			     submapConfig.param<double>("sub_mapping", "keyframe_update_interval_rot", 3.15)},
-			    {"maxOverlap", submapConfig.param<double>("sub_mapping", "max_keyframe_overlap", .8)},
+			    {"maxOverlap",
+			     submapConfig.param<double>("sub_mapping", "max_keyframe_overlap", .8)},
 			    {"voxelResolution",
 			     submapConfig.param<double>("sub_mapping", "submap_downsample_resolution", .25)}};
 		}
@@ -940,8 +950,10 @@ namespace kai
 		{
 			throw std::invalid_argument("distanceFar must exceed distanceNear");
 		}
-		checkParameterRange(preprocess["voxelResolution"], "preprocess.voxelResolution", .001, 1000);
-		checkParameterRange(preprocess["targetPoints"], "preprocess.targetPoints", 0, 1000000, true);
+		checkParameterRange(preprocess["voxelResolution"], "preprocess.voxelResolution", .001,
+		                    1000);
+		checkParameterRange(preprocess["targetPoints"], "preprocess.targetPoints", 0, 1000000,
+		                    true);
 		checkParameterRange(preprocess["kNeighbors"], "preprocess.kNeighbors", 3, 1000, true);
 		checkParameterRange(preprocess["threads"], "preprocess.threads", 1, 128, true);
 		if (result["nMinPoints"].get<int>() <= preprocess["kNeighbors"].get<int>())
@@ -957,7 +969,8 @@ namespace kai
 		if (result.contains("odometry"))
 		{
 			const auto &odometry = result["odometry"];
-			checkParameterRange(odometry["voxelResolution"], "odometry.voxelResolution", .001, 1000);
+			checkParameterRange(odometry["voxelResolution"], "odometry.voxelResolution", .001,
+			                    1000);
 			checkParameterRange(odometry["iterations"], "odometry.iterations", 1, 1000, true);
 			checkParameterRange(odometry["threads"], "odometry.threads", 1, 128, true);
 		}
@@ -965,11 +978,13 @@ namespace kai
 		{
 			const auto &submap = result["submap"];
 			checkParameterRange(submap["keyframes"], "submap.keyframes", 2, 1000, true);
-			if (submap["keyframeStrategy"] != "OVERLAP" && submap["keyframeStrategy"] != "DISPLACEMENT")
+			if (submap["keyframeStrategy"] != "OVERLAP" &&
+			    submap["keyframeStrategy"] != "DISPLACEMENT")
 			{
 				throw std::invalid_argument("keyframeStrategy must be OVERLAP or DISPLACEMENT");
 			}
-			checkParameterRange(submap["keyframeTranslation"], "submap.keyframeTranslation", 0, 10000);
+			checkParameterRange(submap["keyframeTranslation"], "submap.keyframeTranslation", 0,
+			                    10000);
 			checkParameterRange(submap["keyframeRotation"], "submap.keyframeRotation", 0, 2 * M_PI);
 			checkParameterRange(submap["maxOverlap"], "submap.maxOverlap", 0, 1);
 			checkParameterRange(submap["voxelResolution"], "submap.voxelResolution", .001, 1000);

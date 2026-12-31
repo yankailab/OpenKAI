@@ -29,10 +29,10 @@
 #include "../DataObject/d_RGBDFrame.h"
 #endif
 
-#define ADD_DATA_STREAM(x)     \
-	if (name == #x)             \
-	{                           \
-		return createInst<x>(); \
+#define ADD_DATA_STREAM(streamType)      \
+	if (name == #streamType)             \
+	{                                    \
+		return createInst<streamType>(); \
 	}
 
 namespace kai

@@ -389,7 +389,8 @@ static void to_json(nlohmann::json &destination, const OBDeviceTimestampResetCon
 	destination = nlohmann::json::object();
 	destination["enable"] = value.enable;
 	destination["timestamp_reset_delay_us"] = value.timestamp_reset_delay_us;
-	destination["timestamp_reset_signal_output_enable"] = value.timestamp_reset_signal_output_enable;
+	destination["timestamp_reset_signal_output_enable"] =
+	    value.timestamp_reset_signal_output_enable;
 }
 
 namespace kai
@@ -648,27 +649,31 @@ namespace kai
 				    OB_GYRO_FS_1000dps, OB_SAMPLE_RATE_200_HZ);
 				// No device mutex here: Sensor::stop waits for callbacks to finish.
 				m_spAccel->start(accel,
-				                 [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame)
-				                 {
-					                 if (!pIMUout || !frame)
-					                 {
-						                 return;
-					                 }
-					                 const auto acceleration = frame->as<ob::AccelFrame>()->value(); // m/s^2
-					                 pIMUout->addAcc(
-					                     {acceleration.x, acceleration.y, acceleration.z}, frame->getTimeStampUs() * kNsPerUs);
-				                 });
+				    [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame)
+				    {
+					    if (!pIMUout || !frame)
+					    {
+						    return;
+					    }
+					    const auto acceleration =
+						    frame->as<ob::AccelFrame>()->value(); // m/s^2
+					    pIMUout->addAcc(
+						    {acceleration.x, acceleration.y, acceleration.z},
+						    frame->getTimeStampUs() * kNsPerUs);
+				    });
 				m_spGyro->start(gyro,
-				                [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame)
-				                {
-					                if (!pIMUout || !frame)
-					                {
-						                return;
-					                }
-					                const auto angularVelocity = frame->as<ob::GyroFrame>()->value(); // rad/s
-					                pIMUout->addGyro(
-					                    {angularVelocity.x, angularVelocity.y, angularVelocity.z}, frame->getTimeStampUs() * kNsPerUs);
-				                });
+				    [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame)
+				    {
+					    if (!pIMUout || !frame)
+					    {
+						    return;
+					    }
+					    const auto angularVelocity =
+						    frame->as<ob::GyroFrame>()->value(); // rad/s
+					    pIMUout->addGyro(
+						    {angularVelocity.x, angularVelocity.y, angularVelocity.z},
+						    frame->getTimeStampUs() * kNsPerUs);
+				    });
 			}
 
 			// Point cloud filter
@@ -2217,11 +2222,11 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
 		json config = {
 			{"sn", m_sn}, {"bNetDevEnum", m_bNetDevEnum}, {"tOutMs", m_tOutMs},
-		          {"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIMU", m_bIMU},
-		          {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB},
-		          {"devFPS", m_devFPS}, {"devFPSD", m_devFPSD},
-		          {"vSizeRGB", {m_vSizeRGB.x(), m_vSizeRGB.y()}},
-		          {"vSizeD", {m_vSizeD.x(), m_vSizeD.y()}}, {"dScale", m_dScale}};
+		               {"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIMU", m_bIMU},
+		               {"bPCL", m_bPCL}, {"bPCLRGB", m_bPCLRGB},
+		               {"devFPS", m_devFPS}, {"devFPSD", m_devFPSD},
+		               {"vSizeRGB", {m_vSizeRGB.x(), m_vSizeRGB.y()}},
+		               {"vSizeD", {m_vSizeD.x(), m_vSizeD.y()}}, {"dScale", m_dScale}};
 		config["OB_PROP_LDP_BOOL"] = m_orbbecCtrl.m_ldp ? json(*m_orbbecCtrl.m_ldp) : json(nullptr);
 		config["OB_PROP_LASER_BOOL"] =
 		    m_orbbecCtrl.m_laser ? json(*m_orbbecCtrl.m_laser) : json(nullptr);
@@ -2252,26 +2257,26 @@ namespace kai
 		        ? json(*m_orbbecCtrl.m_depthNoiseRemovalFilterMaxSpeckleSize)
 		        : json(nullptr);
 		config["OB_PROP_DEPTH_ALIGN_HARDWARE_BOOL"] = m_orbbecCtrl.m_depthAlignHardware
-		                                             ? json(*m_orbbecCtrl.m_depthAlignHardware)
-		                                             : json(nullptr);
+		                                                  ? json(*m_orbbecCtrl.m_depthAlignHardware)
+		                                                  : json(nullptr);
 		config["OB_PROP_DEPTH_ALIGN_HARDWARE_MODE_INT"] =
 		    m_orbbecCtrl.m_depthAlignHardwareMode ? json(*m_orbbecCtrl.m_depthAlignHardwareMode)
 		                                          : json(nullptr);
 		config["OB_PROP_DEPTH_PRECISION_LEVEL_INT"] = m_orbbecCtrl.m_depthPrecisionLevel
 		                                             ? json(*m_orbbecCtrl.m_depthPrecisionLevel)
-		                                             : json(nullptr);
+		                                       : json(nullptr);
 		config["OB_PROP_COLOR_MIRROR_BOOL"] =
 		    m_orbbecCtrl.m_colorMirror ? json(*m_orbbecCtrl.m_colorMirror) : json(nullptr);
 		config["OB_PROP_COLOR_FLIP_BOOL"] =
 		    m_orbbecCtrl.m_colorFlip ? json(*m_orbbecCtrl.m_colorFlip) : json(nullptr);
 		config["OB_PROP_DISPARITY_TO_DEPTH_BOOL"] = m_orbbecCtrl.m_disparityToDepth
-		                                           ? json(*m_orbbecCtrl.m_disparityToDepth)
-		                                           : json(nullptr);
+		                                                ? json(*m_orbbecCtrl.m_disparityToDepth)
+		                                                : json(nullptr);
 		config["OB_PROP_WATCHDOG_BOOL"] =
 		    m_orbbecCtrl.m_watchdog ? json(*m_orbbecCtrl.m_watchdog) : json(nullptr);
 		config["OB_PROP_EXTERNAL_SIGNAL_RESET_BOOL"] = m_orbbecCtrl.m_externalSignalReset
 		                                              ? json(*m_orbbecCtrl.m_externalSignalReset)
-		                                              : json(nullptr);
+		                                       : json(nullptr);
 		config["OB_PROP_HEARTBEAT_BOOL"] =
 		    m_orbbecCtrl.m_heartbeat ? json(*m_orbbecCtrl.m_heartbeat) : json(nullptr);
 		config["OB_PROP_LASER_POWER_LEVEL_CONTROL_INT"] =
@@ -2319,16 +2324,16 @@ namespace kai
 		config["OB_PROP_IR_BRIGHTNESS_INT"] =
 		    m_orbbecCtrl.m_irBrightness ? json(*m_orbbecCtrl.m_irBrightness) : json(nullptr);
 		config["OB_PROP_COLOR_AE_MAX_EXPOSURE_INT"] = m_orbbecCtrl.m_colorAEMaxExposure
-		                                             ? json(*m_orbbecCtrl.m_colorAEMaxExposure)
-		                                             : json(nullptr);
+		                                                  ? json(*m_orbbecCtrl.m_colorAEMaxExposure)
+		                                                  : json(nullptr);
 		config["OB_PROP_IR_AE_MAX_EXPOSURE_INT"] =
 		    m_orbbecCtrl.m_irAEMaxExposure ? json(*m_orbbecCtrl.m_irAEMaxExposure) : json(nullptr);
 		config["OB_PROP_DISP_SEARCH_RANGE_MODE_INT"] = m_orbbecCtrl.m_dispSearchRangeMode
 		                                              ? json(*m_orbbecCtrl.m_dispSearchRangeMode)
-		                                              : json(nullptr);
+		                                       : json(nullptr);
 		config["OB_PROP_DISP_SEARCH_OFFSET_INT"] = m_orbbecCtrl.m_dispSearchOffset
-		                                          ? json(*m_orbbecCtrl.m_dispSearchOffset)
-		                                          : json(nullptr);
+		                                               ? json(*m_orbbecCtrl.m_dispSearchOffset)
+		                                               : json(nullptr);
 		config["OB_PROP_CPU_TEMPERATURE_CALIBRATION_BOOL"] =
 		    m_orbbecCtrl.m_cpuTemperatureCalibration
 		        ? json(*m_orbbecCtrl.m_cpuTemperatureCalibration)
@@ -2373,30 +2378,30 @@ namespace kai
 		        ? json(*m_orbbecCtrl.m_confidenceStreamFilterThreshold)
 		        : json(nullptr);
 		config["OB_PROP_CONFIDENCE_MIRROR_BOOL"] = m_orbbecCtrl.m_confidenceMirror
-		                                          ? json(*m_orbbecCtrl.m_confidenceMirror)
-		                                          : json(nullptr);
+		                                               ? json(*m_orbbecCtrl.m_confidenceMirror)
+		                                               : json(nullptr);
 		config["OB_PROP_CONFIDENCE_FLIP_BOOL"] =
 		    m_orbbecCtrl.m_confidenceFlip ? json(*m_orbbecCtrl.m_confidenceFlip) : json(nullptr);
 		config["OB_PROP_CONFIDENCE_ROTATE_INT"] = m_orbbecCtrl.m_confidenceRotate
-		                                         ? json(*m_orbbecCtrl.m_confidenceRotate)
-		                                         : json(nullptr);
+		                                              ? json(*m_orbbecCtrl.m_confidenceRotate)
+		                                              : json(nullptr);
 		config["OB_PROP_INTRA_CAMERA_SYNC_REFERENCE_INT"] =
 		    m_orbbecCtrl.m_intraCameraSyncReference ? json(*m_orbbecCtrl.m_intraCameraSyncReference)
 		                                            : json(nullptr);
 		config["OB_PROP_COLOR_RIGHT_ROTATE_INT"] = m_orbbecCtrl.m_colorRightRotate
-		                                          ? json(*m_orbbecCtrl.m_colorRightRotate)
-		                                          : json(nullptr);
+		                                               ? json(*m_orbbecCtrl.m_colorRightRotate)
+		                                               : json(nullptr);
 		config["OB_PROP_COLOR_RIGHT_MIRROR_BOOL"] = m_orbbecCtrl.m_colorRightMirror
-		                                           ? json(*m_orbbecCtrl.m_colorRightMirror)
-		                                           : json(nullptr);
+		                                                ? json(*m_orbbecCtrl.m_colorRightMirror)
+		                                                : json(nullptr);
 		config["OB_PROP_COLOR_RIGHT_FLIP_BOOL"] =
 		    m_orbbecCtrl.m_colorRightFlip ? json(*m_orbbecCtrl.m_colorRightFlip) : json(nullptr);
 		config["OB_PROP_DEVICE_AE_REFERENCE_INT"] = m_orbbecCtrl.m_deviceAEReference
-		                                           ? json(*m_orbbecCtrl.m_deviceAEReference)
-		                                           : json(nullptr);
+		                                                ? json(*m_orbbecCtrl.m_deviceAEReference)
+		                                                : json(nullptr);
 		config["OB_PROP_DEVICE_AE_STRATEGY_INT"] = m_orbbecCtrl.m_deviceAEStrategy
-		                                          ? json(*m_orbbecCtrl.m_deviceAEStrategy)
-		                                          : json(nullptr);
+		                                               ? json(*m_orbbecCtrl.m_deviceAEStrategy)
+		                                               : json(nullptr);
 		config["OB_PROP_COLOR_ROI_BRIGHTNESS_INT"] = m_orbbecCtrl.m_colorROIBrightness
 		                                            ? json(*m_orbbecCtrl.m_colorROIBrightness)
 		                                            : json(nullptr);
@@ -2408,21 +2413,21 @@ namespace kai
 		    m_orbbecCtrl.m_colorLeftFlip ? json(*m_orbbecCtrl.m_colorLeftFlip) : json(nullptr);
 		config["OB_PROP_COLOR_PRESET_PRIORITY_INT"] = m_orbbecCtrl.m_colorPresetPriority
 		                                             ? json(*m_orbbecCtrl.m_colorPresetPriority)
-		                                             : json(nullptr);
+		                                       : json(nullptr);
 		config["OB_PROP_DEVICE_NETWORK_LLA_BOOL"] = m_orbbecCtrl.m_deviceNetworkLLA
-		                                           ? json(*m_orbbecCtrl.m_deviceNetworkLLA)
-		                                           : json(nullptr);
+		                                                ? json(*m_orbbecCtrl.m_deviceNetworkLLA)
+		                                                : json(nullptr);
 		config["OB_PROP_COLOR_ANTI_FLICKER_BOOL"] = m_orbbecCtrl.m_colorAntiFlicker
-		                                           ? json(*m_orbbecCtrl.m_colorAntiFlicker)
-		                                           : json(nullptr);
+		                                                ? json(*m_orbbecCtrl.m_colorAntiFlicker)
+		                                                : json(nullptr);
 		config["OB_PROP_DEVICE_IP_MODE_INT"] =
 		    m_orbbecCtrl.m_deviceIPMode ? json(*m_orbbecCtrl.m_deviceIPMode) : json(nullptr);
 		config["OB_PROP_DHCP_ASSIGN_IP_TIMEOUT_INT"] = m_orbbecCtrl.m_dhcpAssignIPTimeout
 		                                              ? json(*m_orbbecCtrl.m_dhcpAssignIPTimeout)
-		                                              : json(nullptr);
+		                                       : json(nullptr);
 		config["OB_PROP_USB_SYNC_VOLTAGE_LEVEL_INT"] = m_orbbecCtrl.m_usbSyncVoltageLevel
 		                                              ? json(*m_orbbecCtrl.m_usbSyncVoltageLevel)
-		                                              : json(nullptr);
+		                                       : json(nullptr);
 		config["OB_PROP_FPS_BOOST_BOOL"] =
 		    m_orbbecCtrl.m_fpsBoost ? json(*m_orbbecCtrl.m_fpsBoost) : json(nullptr);
 		config["OB_PROP_MJPEG_QUALITY_INT"] =
@@ -2438,8 +2443,8 @@ namespace kai
 		    m_orbbecCtrl.m_colorAutoWhiteBalance ? json(*m_orbbecCtrl.m_colorAutoWhiteBalance)
 		                                         : json(nullptr);
 		config["OB_PROP_COLOR_WHITE_BALANCE_INT"] = m_orbbecCtrl.m_colorWhiteBalance
-		                                           ? json(*m_orbbecCtrl.m_colorWhiteBalance)
-		                                           : json(nullptr);
+		                                                ? json(*m_orbbecCtrl.m_colorWhiteBalance)
+		                                                : json(nullptr);
 		config["OB_PROP_COLOR_BRIGHTNESS_INT"] =
 		    m_orbbecCtrl.m_colorBrightness ? json(*m_orbbecCtrl.m_colorBrightness) : json(nullptr);
 		config["OB_PROP_COLOR_SHARPNESS_INT"] =
@@ -2478,7 +2483,7 @@ namespace kai
 		    m_orbbecCtrl.m_irGain ? json(*m_orbbecCtrl.m_irGain) : json(nullptr);
 		config["OB_PROP_IR_CHANNEL_DATA_SOURCE_INT"] = m_orbbecCtrl.m_irChannelDataSource
 		                                              ? json(*m_orbbecCtrl.m_irChannelDataSource)
-		                                              : json(nullptr);
+		                                       : json(nullptr);
 		config["OB_PROP_DEPTH_RM_FILTER_BOOL"] =
 		    m_orbbecCtrl.m_depthRMFilter ? json(*m_orbbecCtrl.m_depthRMFilter) : json(nullptr);
 		config["OB_PROP_COLOR_AE_MAX_GAIN_INT"] =
@@ -2489,7 +2494,7 @@ namespace kai
 		        : json(nullptr);
 		config["OB_PROP_SDK_DISPARITY_TO_DEPTH_BOOL"] = m_orbbecCtrl.m_sdkDisparityToDepth
 		                                               ? json(*m_orbbecCtrl.m_sdkDisparityToDepth)
-		                                               : json(nullptr);
+		                                       : json(nullptr);
 		config["OB_PROP_SDK_ACCEL_FRAME_TRANSFORMED_BOOL"] =
 		    m_orbbecCtrl.m_sdkAccelFrameTransformed ? json(*m_orbbecCtrl.m_sdkAccelFrameTransformed)
 		                                            : json(nullptr);
@@ -2498,16 +2503,16 @@ namespace kai
 		                                           : json(nullptr);
 		config["OB_PROP_DEVICE_PERFORMANCE_MODE_INT"] = m_orbbecCtrl.m_devicePerformanceMode
 		                                               ? json(*m_orbbecCtrl.m_devicePerformanceMode)
-		                                               : json(nullptr);
+		                                         : json(nullptr);
 		config["OB_PROP_COLOR_DENOISING_LEVEL_INT"] = m_orbbecCtrl.m_colorDenoisingLevel
 		                                             ? json(*m_orbbecCtrl.m_colorDenoisingLevel)
-		                                             : json(nullptr);
+		                                       : json(nullptr);
 		config["OB_STRUCT_MULTI_DEVICE_SYNC_CONFIG"] = m_orbbecCtrl.m_multiDeviceSyncConfig
 		                                              ? json(*m_orbbecCtrl.m_multiDeviceSyncConfig)
-		                                              : json(nullptr);
+		                                         : json(nullptr);
 		config["OB_STRUCT_DEVICE_IP_ADDR_CONFIG"] = m_orbbecCtrl.m_deviceIPAddrConfig
-		                                           ? json(*m_orbbecCtrl.m_deviceIPAddrConfig)
-		                                           : json(nullptr);
+		                                                ? json(*m_orbbecCtrl.m_deviceIPAddrConfig)
+		                                                : json(nullptr);
 		config["OB_STRUCT_DEPTH_HDR_CONFIG"] =
 		    m_orbbecCtrl.m_depthHdrConfig ? json(*m_orbbecCtrl.m_depthHdrConfig) : json(nullptr);
 		config["OB_STRUCT_COLOR_AE_ROI"] =
@@ -2519,13 +2524,13 @@ namespace kai
 		                                        : json(nullptr);
 		config["OB_STRUCT_PRESET_RESOLUTION_CONFIG"] = m_orbbecCtrl.m_presetResolutionConfig
 		                                              ? json(*m_orbbecCtrl.m_presetResolutionConfig)
-		                                              : json(nullptr);
+		                                          : json(nullptr);
 		config["OB_STRUCT_DEVICE_IP_ADDR_CONFIG_V2"] = m_orbbecCtrl.m_deviceIPAddrConfigV2
 		                                              ? json(*m_orbbecCtrl.m_deviceIPAddrConfigV2)
-		                                              : json(nullptr);
+		                                        : json(nullptr);
 		config["obTimestampResetConfig"] = m_orbbecCtrl.m_timestampResetConfig
-		                                  ? json(*m_orbbecCtrl.m_timestampResetConfig)
-		                                  : json(nullptr);
+		                                       ? json(*m_orbbecCtrl.m_timestampResetConfig)
+		                                       : json(nullptr);
 		config["obDepthWorkMode"] =
 		    m_orbbecCtrl.m_depthWorkMode ? json(*m_orbbecCtrl.m_depthWorkMode) : json(nullptr);
 		config["obColorPreset"] =
@@ -3344,7 +3349,8 @@ namespace kai
 					}
 					else
 					{
-						candidate.m_depthNoiseRemovalFilterMaxDiff = readControl<int32_t>(settingValue);
+						candidate.m_depthNoiseRemovalFilterMaxDiff =
+						    readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_NOISE_REMOVAL_FILTER_MAX_SPECKLE_SIZE_INT")
@@ -3355,7 +3361,8 @@ namespace kai
 					}
 					else
 					{
-						candidate.m_depthNoiseRemovalFilterMaxSpeckleSize = readControl<int32_t>(settingValue);
+						candidate.m_depthNoiseRemovalFilterMaxSpeckleSize =
+						    readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_DEPTH_ALIGN_HARDWARE_BOOL")
@@ -3729,7 +3736,8 @@ namespace kai
 					}
 					else
 					{
-						candidate.m_frameInterleaveLaserPatternSyncDelay = readControl<int32_t>(settingValue);
+						candidate.m_frameInterleaveLaserPatternSyncDelay =
+						    readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_ON_CHIP_CALIBRATION_ENABLE_BOOL")
@@ -3784,7 +3792,8 @@ namespace kai
 					}
 					else
 					{
-						candidate.m_deviceAutoCaptureIntervalTime = readControl<int32_t>(settingValue);
+						candidate.m_deviceAutoCaptureIntervalTime =
+						    readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_DEVICE_PTP_CLOCK_SYNC_ENABLE_BOOL")
@@ -3817,7 +3826,8 @@ namespace kai
 					}
 					else
 					{
-						candidate.m_confidenceStreamFilterThreshold = readControl<int32_t>(settingValue);
+						candidate.m_confidenceStreamFilterThreshold =
+						    readControl<int32_t>(settingValue);
 					}
 				}
 				else if (key == "OB_PROP_CONFIDENCE_MIRROR_BOOL")
@@ -4378,7 +4388,8 @@ namespace kai
 					}
 					else
 					{
-						candidate.m_multiDeviceSyncConfig = readControl<OBMultiDeviceSyncConfig>(settingValue);
+						candidate.m_multiDeviceSyncConfig =
+						    readControl<OBMultiDeviceSyncConfig>(settingValue);
 					}
 				}
 				else if (key == "OB_STRUCT_DEVICE_IP_ADDR_CONFIG")
@@ -4433,7 +4444,8 @@ namespace kai
 					}
 					else
 					{
-						candidate.m_dispOffsetConfig = readControl<OBDispOffsetConfig>(settingValue);
+						candidate.m_dispOffsetConfig =
+						    readControl<OBDispOffsetConfig>(settingValue);
 					}
 				}
 				else if (key == "OB_STRUCT_PRESET_RESOLUTION_CONFIG")
@@ -4456,7 +4468,8 @@ namespace kai
 					}
 					else
 					{
-						candidate.m_deviceIPAddrConfigV2 = readControl<OBNetIpConfigV2>(settingValue);
+						candidate.m_deviceIPAddrConfigV2 =
+						    readControl<OBNetIpConfigV2>(settingValue);
 					}
 				}
 				else if (key == "obTimestampResetConfig")
@@ -6350,7 +6363,8 @@ namespace kai
 		m_bPCLRGB = config.at("bPCLRGB").get<bool>();
 		m_devFPS = config.at("devFPS").get<int>();
 		m_devFPSD = config.at("devFPSD").get<int>();
-		m_vSizeRGB = Vector2i(config.at("vSizeRGB")[0].get<int>(), config.at("vSizeRGB")[1].get<int>());
+		m_vSizeRGB =
+		    Vector2i(config.at("vSizeRGB")[0].get<int>(), config.at("vSizeRGB")[1].get<int>());
 		m_vSizeD = Vector2i(config.at("vSizeD")[0].get<int>(), config.at("vSizeD")[1].get<int>());
 		m_dScale = config.at("dScale").get<float>();
 	}
@@ -6620,12 +6634,14 @@ namespace kai
 			for (size_t i = 0; i < nP; ++i)
 			{
 				const auto &point = pts[i];
-				IF_CONT(!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z));
+				IF_CONT(!std::isfinite(point.x) || !std::isfinite(point.y) ||
+				        !std::isfinite(point.z));
 				IF_CONT(point.z <= 0);
 
 				const Vector3f vP(point.x * pointScale, point.y * pointScale, point.z * pointScale);
 				// The filter preserves the configured BGR stream's channel order.
-				const Vector3f vC(point.b * kColorScale, point.g * kColorScale, point.r * kColorScale);
+				const Vector3f vC(point.b * kColorScale, point.g * kColorScale,
+				                  point.r * kColorScale);
 				vPCL.push_back({vP, vC, tDNs});
 			}
 		}
@@ -6639,7 +6655,8 @@ namespace kai
 			for (size_t i = 0; i < nP; ++i)
 			{
 				const auto &point = pts[i];
-				IF_CONT(!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z));
+				IF_CONT(!std::isfinite(point.x) || !std::isfinite(point.y) ||
+				        !std::isfinite(point.z));
 				IF_CONT(point.z <= 0);
 
 				const Vector3f vP(point.x * pointScale, point.y * pointScale, point.z * pointScale);

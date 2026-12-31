@@ -68,7 +68,8 @@ namespace kai
 		struct evkeyval *firstNode = header->tqh_first;
 		while (firstNode)
 		{
-			// MITLog_DetPrintf(MITLOG_LEVEL_COMMON, "key:%s  value:%s", firstNode->key, firstNode->value);
+			// MITLog_DetPrintf(MITLOG_LEVEL_COMMON, "key:%s  value:%s",
+			//     firstNode->key, firstNode->value);
 			firstNode = firstNode->next.tqe_next;
 		}
 	}
@@ -152,7 +153,8 @@ namespace kai
 			httpReqGet->m_imageSize = 0;
 			if (len > 0)
 			{
-				// MITLog_DetPrintf(MITLOG_LEVEL_COMMON, "len:%zu  body size:%zu", len, req->body_size);
+				// MITLog_DetPrintf(MITLOG_LEVEL_COMMON, "len:%zu  body size:%zu",
+				//     len, req->body_size);
 				(*httpReqGet->m_image) = static_cast<char *>(malloc(len));
 				memcpy(*(httpReqGet->m_image), evbuffer_pullup(buf, -1), len);
 				httpReqGet->m_imageSize = len;

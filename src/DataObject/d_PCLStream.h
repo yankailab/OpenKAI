@@ -28,6 +28,7 @@ namespace kai
 	public:
 		d_PCLStream();
 		virtual ~d_PCLStream() override = default;
+
 		bool loadConfig() override;
 		bool saveConfig(bool bExport) override;
 

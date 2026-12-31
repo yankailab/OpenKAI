@@ -51,7 +51,8 @@ namespace kai
 
 		string instanceName = "";
 		jKv(config, "d_RGBFrameDepthIn", instanceName);
-		m_pDin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		m_pDin = dynamic_cast<d_RGBFrame *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pDin);
 
 		return true;

@@ -48,6 +48,7 @@ namespace kai
 		void update() override;
 		void publish();
 		std::string hello() const;
+
 		d_PCLMap *m_pPCLMapin = nullptr;
 		std::string m_host = "0.0.0.0";
 		std::string m_root = "html/viewer/w_GLIM";

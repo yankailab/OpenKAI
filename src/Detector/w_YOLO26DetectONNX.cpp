@@ -318,10 +318,14 @@ namespace kai
 
 		for (int predictionIdx = 0; predictionIdx < nPrediction; predictionIdx++)
 		{
-			float centerX = bChannelFirst ? pData[predictionIdx] : pData[predictionIdx * nDimension];
-			float centerY = bChannelFirst ? pData[nPrediction + predictionIdx] : pData[predictionIdx * nDimension + 1];
-			float boxWidth = bChannelFirst ? pData[2 * nPrediction + predictionIdx] : pData[predictionIdx * nDimension + 2];
-			float boxHeight = bChannelFirst ? pData[3 * nPrediction + predictionIdx] : pData[predictionIdx * nDimension + 3];
+			float centerX =
+			    bChannelFirst ? pData[predictionIdx] : pData[predictionIdx * nDimension];
+			float centerY = bChannelFirst ? pData[nPrediction + predictionIdx]
+			                              : pData[predictionIdx * nDimension + 1];
+			float boxWidth = bChannelFirst ? pData[2 * nPrediction + predictionIdx]
+			                               : pData[predictionIdx * nDimension + 2];
+			float boxHeight = bChannelFirst ? pData[3 * nPrediction + predictionIdx]
+			                                : pData[predictionIdx * nDimension + 3];
 
 			int iClass = -1;
 			float maxClassScore = 0.0;

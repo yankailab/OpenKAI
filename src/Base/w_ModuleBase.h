@@ -10,13 +10,13 @@
 
 #include <string>
 
-#define OPENKAI_ON_PAUSE          \
+#define OPENKAI_ON_PAUSE  \
 	if (m_pT->bOnPause()) \
 	{                     \
 		onPause();        \
 	}
 
-#define OPENKAI_ON_RESUME          \
+#define OPENKAI_ON_RESUME  \
 	if (m_pT->bOnResume()) \
 	{                      \
 		onResume();        \

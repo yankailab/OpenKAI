@@ -6,132 +6,132 @@
 #define OPENKAI_BASE_MACRO_H
 
 #ifdef USE_GLOG
-#define LOG_(x)         \
-    {                   \
-        LOG(INFO) << x; \
+#define LOG_(message)         \
+    {                         \
+        LOG(INFO) << message; \
     }
-#define LOG_I(x)                                   \
-    if (m_bLog)                                    \
-    {                                              \
-        LOG(INFO) << this->getName() << ": " << x; \
+#define LOG_I(message)                                   \
+    if (m_bLog)                                          \
+    {                                                    \
+        LOG(INFO) << this->getName() << ": " << message; \
     }
-#define LOG_E(x)                                    \
-    {                                               \
-        LOG(ERROR) << this->getName() << ": " << x; \
+#define LOG_E(message)                                    \
+    {                                                     \
+        LOG(ERROR) << this->getName() << ": " << message; \
     }
-#define LOG_F(x)                                    \
-    {                                               \
-        LOG(FATAL) << this->getName() << ": " << x; \
+#define LOG_F(message)                                    \
+    {                                                     \
+        LOG(FATAL) << this->getName() << ": " << message; \
     }
 #else
-#define LOG_(x)                    \
-    {                              \
-        std::string s = x;              \
-        printf("%s\n", s.c_str()); \
+#define LOG_(message)                        \
+    {                                        \
+        const std::string logText = message; \
+        printf("%s\n", logText.c_str());     \
     }
-#define LOG_I(x)                               \
-    if (m_bLog)                                \
-    {                                          \
-        std::string s = this->getName() + ": " + x; \
-        printf("%s\n", s.c_str());             \
+#define LOG_I(message)                                                \
+    if (m_bLog)                                                       \
+    {                                                                 \
+        const std::string logText = this->getName() + ": " + message; \
+        printf("%s\n", logText.c_str());                              \
     }
-#define LOG_E(x)                               \
-    {                                          \
-        std::string s = this->getName() + ": " + x; \
-        printf("%s\n", s.c_str());             \
+#define LOG_E(message)                                                \
+    {                                                                 \
+        const std::string logText = this->getName() + ": " + message; \
+        printf("%s\n", logText.c_str());                              \
     }
-#define LOG_F(x)                               \
-    {                                          \
-        std::string s = this->getName() + ": " + x; \
-        printf("%s\n", s.c_str());             \
+#define LOG_F(message)                                                \
+    {                                                                 \
+        const std::string logText = this->getName() + ": " + message; \
+        printf("%s\n", logText.c_str());                              \
     }
 #endif
 
-#define IF_(x)  \
-    if (x)      \
-    {           \
-        return; \
+#define IF_(condition) \
+    if (condition)     \
+    {                  \
+        return;        \
     }
-#define IF_F(x)       \
-    if (x)            \
-    {                 \
-        return false; \
+#define IF_F(condition) \
+    if (condition)      \
+    {                   \
+        return false;   \
     }
-#define IF_N(x)         \
-    if (x)              \
+#define IF_N(condition) \
+    if (condition)      \
     {                   \
         return nullptr; \
     }
-#define OPENKAI_RETURN_IF(x, y) \
-    if (x)         \
-    {              \
-        return y;  \
+#define OPENKAI_RETURN_IF(condition, result) \
+    if (condition)                           \
+    {                                        \
+        return result;                       \
     }
-#define IF_CONT(x) \
-    if (x)         \
-    {              \
-        continue;  \
-    }
-
-#define IF_Le_(x, y) \
-    if (x)           \
-    {                \
-        LOG_E(y);    \
-        return;      \
+#define IF_CONT(condition) \
+    if (condition)         \
+    {                      \
+        continue;          \
     }
 
-#define OPENKAI_LOG_RETURN_IF(x, y, z) \
-    if (x)               \
-    {                    \
-        LOG_E(y);        \
-        return z;        \
+#define IF_Le_(condition, message) \
+    if (condition)                 \
+    {                              \
+        LOG_E(message);            \
+        return;                    \
     }
 
-#define IF_Le_F(x, y) \
-    if (x)            \
-    {                 \
-        LOG_E(y);     \
-        return false; \
+#define OPENKAI_LOG_RETURN_IF(condition, message, result) \
+    if (condition)                                        \
+    {                                                     \
+        LOG_E(message);                                   \
+        return result;                                    \
     }
 
-#define NULL_(x)      \
-    if (x == nullptr) \
-    {                 \
-        return;       \
-    }
-#define NULL_F(x)     \
-    if (x == nullptr) \
-    {                 \
-        return false; \
-    }
-#define NULL_N(x)       \
-    if (x == nullptr)   \
-    {                   \
-        return nullptr; \
-    }
-#define OPENKAI_RETURN_IF_NULL(x, y)  \
-    if (x == nullptr) \
-    {                 \
-        return y;     \
+#define IF_Le_F(condition, message) \
+    if (condition)                  \
+    {                               \
+        LOG_E(message);             \
+        return false;               \
     }
 
-#define DEL_ARRAY(x) \
-    if (x)           \
-    {                \
-        delete[] x;  \
-        x = nullptr; \
+#define NULL_(pointer)      \
+    if (pointer == nullptr) \
+    {                       \
+        return;             \
     }
-#define DEL(x)       \
-    if (x)           \
-    {                \
-        delete x;    \
-        x = nullptr; \
+#define NULL_F(pointer)     \
+    if (pointer == nullptr) \
+    {                       \
+        return false;       \
     }
-#define OPENKAI_SWAP(x, y, t) \
-    {                 \
-        t = x;        \
-        x = y;        \
-        y = t;        \
+#define NULL_N(pointer)     \
+    if (pointer == nullptr) \
+    {                       \
+        return nullptr;     \
+    }
+#define OPENKAI_RETURN_IF_NULL(pointer, result) \
+    if (pointer == nullptr)                     \
+    {                                           \
+        return result;                          \
+    }
+
+#define DEL_ARRAY(pointer) \
+    if (pointer)           \
+    {                      \
+        delete[] pointer;  \
+        pointer = nullptr; \
+    }
+#define DEL(pointer)       \
+    if (pointer)           \
+    {                      \
+        delete pointer;    \
+        pointer = nullptr; \
+    }
+#define OPENKAI_SWAP(left, right, temporary) \
+    {                                        \
+        temporary = left;                    \
+        left = right;                        \
+        right = temporary;                   \
     }
 
 #endif

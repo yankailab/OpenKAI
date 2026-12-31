@@ -94,7 +94,8 @@ namespace kai
 			double best = std::numeric_limits<double>::infinity();
 			for (size_t edgeIdx = 0; edgeIdx < poly.size(); ++edgeIdx)
 			{
-				const Vector2d q = closestOnSegment(p, poly[edgeIdx], poly[(edgeIdx + 1) % poly.size()]);
+				const Vector2d q =
+				    closestOnSegment(p, poly[edgeIdx], poly[(edgeIdx + 1) % poly.size()]);
 				const double distance = (p - q).norm();
 				if (distance < best)
 				{
@@ -121,6 +122,14 @@ namespace kai
 		{
 			double m_t;
 			Vector2d m_outward;
+		};
+
+		struct NearerFenceHit
+		{
+			bool operator()(const FenceHit &left, const FenceHit &right) const
+			{
+				return left.m_t < right.m_t;
+			}
 		};
 	}
 
@@ -410,11 +419,7 @@ namespace kai
 			const Vector2d outward = winding * Vector2d(edge.y(), -edge.x()).normalized();
 			hits.push_back({std::max(0.0, std::min(1.0, t)), outward});
 		}
-		std::sort(hits.begin(), hits.end(),
-		          [](const FenceHit &left, const FenceHit &right)
-		          {
-			          return left.m_t < right.m_t;
-		          });
+		std::sort(hits.begin(), hits.end(), NearerFenceHit{});
 
 		Vector2d outward = Vector2d::Zero();
 		bool exits = false;

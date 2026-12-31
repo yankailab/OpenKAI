@@ -47,13 +47,15 @@ namespace kai
 
 		string instanceName = "";
 		jKv(config, "d_RGBFrameIn", instanceName);
-		m_pRGBin = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		m_pRGBin = dynamic_cast<d_RGBFrame *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(m_pRGBin == nullptr, "d_RGBFrameIn not found: " + instanceName);
 
 		instanceName = "";
 		jKv(config, "d_BBoxStreamOut", instanceName);
 		m_pBBout =
-		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		    dynamic_cast<d_BBoxStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(m_pBBout == nullptr, "d_BBoxStreamOut not found: " + instanceName);
 
 		return true;

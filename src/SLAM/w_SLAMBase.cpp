@@ -10,6 +10,17 @@
 
 namespace kai
 {
+	namespace
+	{
+		struct EarlierPoint
+		{
+			bool operator()(const GEOMETRY_POINT &left, const GEOMETRY_POINT &right) const
+			{
+				return left.m_tStamp < right.m_tStamp;
+			}
+		};
+	}
+
 	w_SLAMBase::w_SLAMBase()
 	{
 		m_tConfidenceTimeoutNs = kNsPerSec;
@@ -53,7 +64,8 @@ namespace kai
 		const json &config = *m_pJ;
 		string instanceName;
 		jKv(config, "d_PCLFrameIn", instanceName);
-		m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		m_pPCLin = dynamic_cast<d_PCLFrame *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pPCLin, "Cannot find d_PCLFrameIn: " + instanceName);
 
 		instanceName.clear();
@@ -61,7 +73,8 @@ namespace kai
 		m_pIMUin =
 		    instanceName.empty()
 		        ? nullptr
-		        : dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		        : dynamic_cast<d_IMUStream *>(static_cast<d_DataObjBase *>(
+		                                      pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pIMUin, "Cannot find d_IMUStreamIn: " + instanceName);
 		return true;
 	}
@@ -251,17 +264,14 @@ namespace kai
 		}
 		points.erase(points.begin(), epoch);
 		const uint64_t latest =
-		    std::max_element(points.begin(), points.end(),
-		                     [](const GEOMETRY_POINT &left, const GEOMETRY_POINT &right)
-		                     {
-			                     return left.m_tStamp < right.m_tStamp;
-		                     })
+		    std::max_element(points.begin(), points.end(), EarlierPoint{})
 		        ->m_tStamp;
 		const uint64_t from = duration && latest > duration ? latest - duration : 0;
 		points.erase(std::remove_if(points.begin(), points.end(),
 		                            [this, from](const GEOMETRY_POINT &point)
 		                            {
-			                 return point.m_tStamp <= m_tPointCursor || point.m_tStamp < from;
+		                                return point.m_tStamp <= m_tPointCursor ||
+		                                       point.m_tStamp < from;
 		                            }),
 		    points.end());
 		if (points.empty())
@@ -271,11 +281,7 @@ namespace kai
 		// Every poll consumes fresh points, optionally from a scan-sized window.
 		// Capture time anchors deskewing; the stream's host timestamp is only a
 		// change notification. Keep equal-time returns together in stable order.
-		std::stable_sort(points.begin(), points.end(),
-		                 [](const GEOMETRY_POINT &left, const GEOMETRY_POINT &right)
-		                 {
-			                 return left.m_tStamp < right.m_tStamp;
-		                 });
+		std::stable_sort(points.begin(), points.end(), EarlierPoint{});
 		stamp = points.front().m_tStamp;
 		m_tPointCursor = points.back().m_tStamp;
 		m_tStampLastFrame = stamp;
@@ -329,7 +335,8 @@ namespace kai
 				++m_iGyro;
 				continue;
 			}
-			while (m_iAcc + 1 < m_dqAcc.size() && m_dqAcc[m_iAcc + 1].m_tCaptureNs <= gyroSample.m_tCaptureNs)
+			while (m_iAcc + 1 < m_dqAcc.size() &&
+			       m_dqAcc[m_iAcc + 1].m_tCaptureNs <= gyroSample.m_tCaptureNs)
 			{
 				++m_iAcc;
 			}
@@ -362,9 +369,11 @@ namespace kai
 					continue;
 				}
 				const double weight =
-				    static_cast<double>(gyroSample.m_tCaptureNs - before.m_tCaptureNs) / static_cast<double>(interval);
+				    static_cast<double>(gyroSample.m_tCaptureNs - before.m_tCaptureNs) /
+				    static_cast<double>(interval);
 				acc =
-				    (1.0 - weight) * before.m_value.cast<double>() + weight * after.m_value.cast<double>();
+				    (1.0 - weight) * before.m_value.cast<double>() +
+				      weight * after.m_value.cast<double>();
 			}
 
 			m_tStampLastGyro = gyroSample.m_tCaptureNs;

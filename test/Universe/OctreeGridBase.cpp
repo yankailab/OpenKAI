@@ -7,7 +7,12 @@ namespace
 {
     using namespace kai;
 
-// A grid with no PCL dependency, occupancy counts, colors or timestamps.
+    bool acceptCell(OCTGRID_CELL<double> *)
+    {
+        return true;
+    }
+
+    // A grid with no PCL dependency, occupancy counts, colors or timestamps.
     class w_ScalarGrid : public w_OctreeGridBase
     {
     public:
@@ -19,11 +24,7 @@ namespace
 
         OCTGRID_CELL<double> *addCell(const Vector3f &position, int depth = -1)
         {
-            return visitCells(&m_root, position, depth, true,
-                              [](OCTGRID_CELL<double> *)
-                              {
-                                  return true;
-                              });
+            return visitCells(&m_root, position, depth, true, acceptCell);
         }
 
         OCTGRID_CELL<double> m_root;

@@ -27,7 +27,8 @@ namespace kai::livox2
 
     inline bool validCommand(const uint8_t *pBytes, size_t size, bool crc = true)
     {
-        if (!pBytes || size < 24 || size > 1368 || pBytes[0] != 0xaa || pBytes[1] != 0 || u16(pBytes + 2) != size ||
+        if (!pBytes || size < 24 || size > 1368 || pBytes[0] != 0xaa || pBytes[1] != 0 ||
+            u16(pBytes + 2) != size ||
             pBytes[10] > 1 || pBytes[11] != 1)
         {
             return false;
@@ -37,7 +38,8 @@ namespace kai::livox2
             return true;
         }
         return CRC::Calculate(pBytes, 18, CRC::CRC_16_CCITTFALSE()) == u16(pBytes + 18) &&
-               (size == 24 ? 0 : CRC::Calculate(pBytes + 24, size - 24, CRC::CRC_32())) == u32(pBytes + 20);
+               (size == 24 ? 0 : CRC::Calculate(pBytes + 24, size - 24, CRC::CRC_32())) ==
+                   u32(pBytes + 20);
     }
 
     inline size_t pointSize(uint8_t type)
@@ -59,13 +61,15 @@ namespace kai::livox2
 
     inline bool validData(const uint8_t *pBytes, size_t size, bool crc = true)
     {
-        if (!pBytes || size < 36 || size > 1380 || pBytes[0] != 0 || u16(pBytes + 1) != size || pBytes[11] > 2)
+        if (!pBytes || size < 36 || size > 1380 || pBytes[0] != 0 || u16(pBytes + 1) != size ||
+            pBytes[11] > 2)
         {
             return false;
         }
         const size_t stride = pointSize(pBytes[10]);
         const size_t count = u16(pBytes + 5);
-        // Point capture-time validity is selected by the stream consumer; keep the IMU clock requirement.
+        // Point capture-time validity is selected by the stream consumer;
+        // keep the IMU clock requirement.
         if (!stride || !count || count > 1344 / stride || size != 36 + count * stride ||
             (pBytes[10] == 0 && !u64(pBytes + 28)))
         {

@@ -258,10 +258,10 @@
 #endif // opencv
 #endif // vision
 
-#define ADD_MODULE(x)           \
-	if (name == #x)             \
-	{                           \
-		return createInst<x>(); \
+#define ADD_MODULE(moduleType)           \
+	if (name == #moduleType)             \
+	{                                    \
+		return createInst<moduleType>(); \
 	}
 
 namespace kai

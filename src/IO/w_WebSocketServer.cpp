@@ -2,6 +2,7 @@
 // Created on: August 8, 2016
 // Author: yankai
 
+// Include Boost before ncurses defines macros used in the networking headers.
 #include <boost/asio/io_context.hpp>
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/asio/post.hpp>

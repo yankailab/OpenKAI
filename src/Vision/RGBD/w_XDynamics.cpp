@@ -63,9 +63,9 @@ namespace kai
         config["xdDevType"] = m_xdDevType;
         config["xdProductType"] = m_xdProductType;
         config["vPhaseInt"] = {m_xdCtrl.m_vPhaseInt.x(), m_xdCtrl.m_vPhaseInt.y(),
-                          m_xdCtrl.m_vPhaseInt.z(), m_xdCtrl.m_vPhaseInt.w()};
+                               m_xdCtrl.m_vPhaseInt.z(), m_xdCtrl.m_vPhaseInt.w()};
         config["vSpaceInt"] = {m_xdCtrl.m_vSpaceInt.x(), m_xdCtrl.m_vSpaceInt.y(),
-                          m_xdCtrl.m_vSpaceInt.z(), m_xdCtrl.m_vSpaceInt.w()};
+                               m_xdCtrl.m_vSpaceInt.z(), m_xdCtrl.m_vSpaceInt.w()};
         config["vFreq"] = {m_xdCtrl.m_vFreq.x(), m_xdCtrl.m_vFreq.y()};
         config["binning"] = m_xdCtrl.m_binning;
         config["phaseMode"] = m_xdCtrl.m_phaseMode;
@@ -253,7 +253,8 @@ namespace kai
         XdynRegParams_t regParams;
         pStream->GetCaliRegParams(regParams);
 
-        bool bInitialized = initHDL(&regParams, m_vSizeD.x(), m_vSizeD.y(), m_vSizeRGB.x(), m_vSizeRGB.y());
+        bool bInitialized =
+            initHDL(&regParams, m_vSizeD.x(), m_vSizeD.y(), m_vSizeRGB.x(), m_vSizeRGB.y());
         if (!bInitialized)
         {
             LOG_E("initHDL failed");

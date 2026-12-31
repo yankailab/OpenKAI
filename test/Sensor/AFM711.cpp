@@ -114,12 +114,15 @@ namespace
         Harness harness;
         A::receive(harness.m_driver, frame(0x60a, {1, 0x12, 0x34, 0}));
         // Protocol section 9.4: table's final byte is 0x80 (prose has a typo).
-        A::receive(harness.m_driver, frame(0x60b, {0x57, 0x9d, 0x34, 0x1d, 0x47, 0xa0, 0x02, 0x80}));
+        A::receive(harness.m_driver,
+                   frame(0x60b, {0x57, 0x9d, 0x34, 0x1d, 0x47, 0xa0, 0x02, 0x80}));
         auto snapshot = harness.m_objects.latest();
-        assert(snapshot.m_complete && snapshot.m_measurementCounter == 0x1234 && snapshot.m_objects.size() == 1);
+        assert(snapshot.m_complete && snapshot.m_measurementCounter == 0x1234 &&
+               snapshot.m_objects.size() == 1);
         auto object = snapshot.m_objects[0];
         assert(object.m_id == 87 && near(object.m_longitudinal, 3) && near(object.m_lateral, 3));
-        assert(near(object.m_vLong, -56.5) && near(object.m_vLat, 0) && near(object.m_rcs, 0) && object.m_dynamic == 2);
+        assert(near(object.m_vLong, -56.5) && near(object.m_vLat, 0) && near(object.m_rcs, 0) &&
+               object.m_dynamic == 2);
         assert(near(object.range(), std::sqrt(18.f)) &&
                near(object.radialVelocity(), -56.5f / std::sqrt(2.f)));
         A::receive(harness.m_driver, frame(0x60a, {2, 0xff, 0xff, 0}));
@@ -127,13 +130,17 @@ namespace
         A::receive(harness.m_driver, frame(0x60b, {255, 255, 255, 255, 255, 255, 255, 255}));
         snapshot = harness.m_objects.latest();
         assert(snapshot.m_complete && snapshot.m_measurementCounter == 65535);
-        assert(near(snapshot.m_objects[0].m_longitudinal, -500) && near(snapshot.m_objects[0].m_lateral, -102.3));
-        assert(near(snapshot.m_objects[1].m_longitudinal, 319.1) && near(snapshot.m_objects[1].m_lateral, 102.4));
-        assert(near(snapshot.m_objects[1].m_vLong, 127.75) && near(snapshot.m_objects[1].m_vLat, 63.75) &&
+        assert(near(snapshot.m_objects[0].m_longitudinal, -500) &&
+               near(snapshot.m_objects[0].m_lateral, -102.3));
+        assert(near(snapshot.m_objects[1].m_longitudinal, 319.1) &&
+               near(snapshot.m_objects[1].m_lateral, 102.4));
+        assert(near(snapshot.m_objects[1].m_vLong, 127.75) &&
+               near(snapshot.m_objects[1].m_vLat, 63.75) &&
                near(snapshot.m_objects[1].m_rcs, 63.5));
         A::receive(harness.m_driver, frame(0x60a, {0, 0, 0, 0}));
         snapshot = harness.m_objects.latest();
-        assert(snapshot.m_complete && snapshot.m_objects.empty() && snapshot.m_measurementCounter == 0);
+        assert(snapshot.m_complete && snapshot.m_objects.empty() &&
+               snapshot.m_measurementCounter == 0);
         vector<RADAR_OBJ> history;
         harness.m_objects.get(history);
         assert(history.size() == 3);
@@ -163,7 +170,8 @@ namespace
         assert(A::snapshot(harness.m_driver)["stats"]["orphans"] == 1);
         A::receive(harness.m_driver, frame(0x60a, {1, 0, 4, 0x10}));
         A::receive(harness.m_driver, obj);
-        assert(!harness.m_objects.latest().m_complete && harness.m_objects.latest().m_interfaceVersion == 1);
+        assert(!harness.m_objects.latest().m_complete &&
+               harness.m_objects.latest().m_interfaceVersion == 1);
         auto bad = frame(0x60a, {0, 0, 5});
         A::receive(harness.m_driver, bad);
         bad = frame(0x60a, {0, 0, 5, 0});
@@ -279,7 +287,7 @@ namespace
         const uint8_t expected[] = {0xff, 1, 0x4e, 0x24, 0x0e, 0x51, 0x43, 0xf0};
         assert(!memcmp(sent[2].m_pData, expected, 8));
         A::receive(harness.m_driver, frame(0x404, {0x7f, 0x4e, 0x24, 0x0e, 0x51, 0x43, 0xf0, 0},
-                                     sent[2].m_tStamp + 1));
+                                           sent[2].m_tStamp + 1));
         assert(A::snapshot(harness.m_driver)["save"]["status"] == "unconfirmed");
         // No extra region write follows the two unacknowledgeable disables.
         const auto frames = harness.sent();
@@ -315,18 +323,21 @@ namespace
                             {"protocol", 0},
                             {"requestId", "old"},
                             {"config", {{"sensorId", 1}}}},
-                           &reply);
+                                 &reply);
         assert(reply.m_last["ok"] == false && harness.sent().empty());
         harness.m_driver.jsonCmd({{"cmd", "saveSensor"},
                             {"protocol", 1},
                             {"requestId", "sensitivity"},
                             {"parameters", {{"sensitivity", 6}}}},
-                           &reply);
+                                 &reply);
         assert(
-            reply.m_last["ok"] == true && harness.sent().size() == 1 && harness.sent()[0].m_pData[0] == 0x96);
-        A::receive(harness.m_driver, frame(0x502, {0x93, 0, 0, 0, 0, 0, 0, 0}, harness.sent()[0].m_tStamp + 1));
+            reply.m_last["ok"] == true && harness.sent().size() == 1 &&
+               harness.sent()[0].m_pData[0] == 0x96);
+        A::receive(harness.m_driver,
+                   frame(0x502, {0x93, 0, 0, 0, 0, 0, 0, 0}, harness.sent()[0].m_tStamp + 1));
         assert(A::snapshot(harness.m_driver)["save"]["status"] == "pending");
-        A::receive(harness.m_driver, frame(0x502, {0x16, 0, 0, 0, 0, 0, 0, 0}, harness.sent()[0].m_tStamp + 2));
+        A::receive(harness.m_driver,
+                   frame(0x502, {0x16, 0, 0, 0, 0, 0, 0, 0}, harness.sent()[0].m_tStamp + 2));
         assert(A::snapshot(harness.m_driver)["save"]["status"] == "failed");
         Harness worker;
         assert(worker.m_driver.start());

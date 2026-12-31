@@ -35,7 +35,8 @@ namespace kai
 		string instanceName = "";
 		jKv(config, "d_MavlinkStreamOut", instanceName);
 		m_pMavStreamout =
-		    dynamic_cast<d_MavlinkStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		    dynamic_cast<d_MavlinkStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		NULL_F(m_pMavStreamout);
 		NULL_F(m_pBpStreamin);
 

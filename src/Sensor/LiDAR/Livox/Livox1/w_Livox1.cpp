@@ -2,16 +2,29 @@
 #include "w_Livox1.h"
 #include "../../../../Protocol/w_JSONBase.h"
 
+#include <initializer_list>
 #include <poll.h>
+#include <utility>
 
 namespace kai
 {
     namespace
     {
+        json choices(std::initializer_list<std::pair<int, const char *>> values)
+        {
+            json result = json::array();
+            for (const auto &value : values)
+            {
+                result.push_back({{"value", value.first}, {"label", value.second}});
+            }
+            return result;
+        }
+
         string ipString(uint32_t address)
         {
             const auto *pData = reinterpret_cast<const uint8_t *>(&address);
-            return std::to_string(pData[0]) + "." + std::to_string(pData[1]) + "." + std::to_string(pData[2]) +
+            return std::to_string(pData[0]) + "." + std::to_string(pData[1]) + "." +
+                   std::to_string(pData[2]) +
                    "." + std::to_string(pData[3]);
         }
 
@@ -1193,7 +1206,8 @@ namespace kai
                 point.m_vP = pose * position;
                 point.m_vC = m_bReflectivity ? Vector3f::Constant(raw.m_reflectivity / 255.0f)
                                              : m_vColorDefault;
-                point.m_tStamp = livox1::pointTime(stamp, m_lvxDevType, type, pointIdx * echoes + echo);
+                point.m_tStamp =
+                    livox1::pointTime(stamp, m_lvxDevType, type, pointIdx * echoes + echo);
                 points.push_back(point);
                 ++m_points;
             }
@@ -1351,15 +1365,6 @@ namespace kai
     json w_Livox1::controlSchema() const
     {
         json schema = json::object();
-        const auto choices = [](std::initializer_list<std::pair<int, const char *>> values)
-        {
-            json result = json::array();
-            for (const auto &value : values)
-            {
-                result.push_back({{"value", value.first}, {"label", value.second}});
-            }
-            return result;
-        };
         schema["lvxCoordinate"] = {{"type", "integer"},
                                    {"label", "Coordinates"},
                                    {"choices", choices({{0, "Cartesian"}, {1, "Spherical"}})}};

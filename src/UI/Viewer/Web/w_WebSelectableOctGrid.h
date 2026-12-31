@@ -73,6 +73,7 @@ namespace kai
 		                  uint32_t id, uint64_t expiry);
 		void publish(Stream &stream);
 		std::string hello(webselectableoctgrid::Type type) const;
+
 		std::string m_host = "0.0.0.0";
 		std::string m_root = "html/viewer/w_SelectableOctGrid";
 		int m_port = 8080;

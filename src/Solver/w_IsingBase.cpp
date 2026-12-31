@@ -131,7 +131,8 @@ namespace kai
 				term.addSpin(spinIdx);
 			}
 
-			IF_Le_F(!setJw.insert(term.m_w).second, "Ising term re-defined, line: " + i2str(lineIdx));
+			IF_Le_F(!setJw.insert(term.m_w).second,
+			        "Ising term re-defined, line: " + i2str(lineIdx));
 
 			m_vJw.push_back(term);
 		}

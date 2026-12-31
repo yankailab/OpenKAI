@@ -49,12 +49,14 @@ namespace kai
 
         instanceName = "";
         jKv(config, "d_PCLFrameSourceIn", instanceName);
-        m_pSrcin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        m_pSrcin = dynamic_cast<d_PCLFrame *>(
+            static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
         IF_Le_F(!m_pSrcin, instanceName + ": not found");
 
         instanceName = "";
         jKv(config, "d_PCLFrameTargetIn", instanceName);
-        m_pTgtin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        m_pTgtin = dynamic_cast<d_PCLFrame *>(
+            static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
         IF_Le_F(!m_pTgtin, instanceName + ": not found");
 
         instanceName = "";

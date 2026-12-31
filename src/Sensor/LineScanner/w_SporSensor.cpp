@@ -58,10 +58,10 @@ namespace kai
 			json fields = json::array();
 			addField(fields, "address", "string", "Connection", "192.168.80.8");
 			addField(fields, "localAddress", "string", "Connection", "", false,
-			      "Empty uses the OS route to the sensor.");
+			         "Empty uses the OS route to the sensor.");
 			addField(fields,
 				"sensorId", "string", "Connection", "", false,
-			      "Sensor serial/topic ID; recommended when multicast discovery is unreliable.");
+			         "Sensor serial/topic ID; recommended when multicast discovery is unreliable.");
 			addField(fields, "protocolVersion", "string", "Connection", "2.6.0.2");
 			addInteger(fields, "controlPort", "Connection", 10061, 1, 65535);
 			addInteger(fields, "notificationPort", "Connection", 10063, 1, 65535);
@@ -74,32 +74,34 @@ namespace kai
 			addInteger(fields, "uiTimeoutMs", "Connection", 8000, 1, 600000);
 			addInteger(fields, "reconnectMs", "Connection", 2000, 50, 600000);
 			addField(fields, "ensureSdkServerEnabled", "bool", "Connection", true, false,
-			      "Ensure SDK server and scan output are enabled before connecting.");
+			         "Ensure SDK server and scan output are enabled before connecting.");
 			addField(fields, "useDiscoveredPorts", "bool", "Connection", true, false,
 				"Use the ports reported by the sensor; configured native ports are used when disabled.");
 			addField(fields, "autoStart", "bool", "Acquisition", true);
 			choices(addInteger(fields, "scanMode", "Acquisition", 1, 0, 2, true),
 			        {"Image (no point cloud)", "Profile", "Point cloud"});
 			addNumber(fields, "scanRateHz", "Acquisition", 0.000001,
-			       std::numeric_limits<float>::max())["hint"] =
+			          std::numeric_limits<float>::max())["hint"] =
 			    "Native rate setter; acknowledgment only. Use either this or verified frameRateHz.";
 			addNumber(fields, "frameRateHz", "Acquisition", 0.000001,
-			       std::numeric_limits<float>::max())["hint"] =
+			          std::numeric_limits<float>::max())["hint"] =
 			    "Verified frame rate; current sensor limits apply.";
 			choices(addInteger(fields, "triggerMode", "Acquisition", nullptr, 0, 3, true),
 			        {"Continuous", "Encoder", "External input", "Software"});
 			addField(fields, "externalTrigger", "bool", "Acquisition", nullptr, true,
-			      "Gate acquisition on the external input.");
-			addInteger(fields, "exposureUs", "Exposure and laser", nullptr, 1, UINT32_MAX, true)["hint"] =
+			         "Gate acquisition on the external input.");
+			addInteger(fields, "exposureUs", "Exposure and laser", nullptr, 1, UINT32_MAX,
+			           true)["hint"] =
 				"Single exposure mode, microseconds. Native acknowledgment only; sensor limits apply.";
 			choices(addInteger(fields, "laserState", "Exposure and laser", nullptr, 0, 2, true),
 			        {"Triggered", "Always on", "Off"});
-			choices(addInteger(fields, "laserTimingMode", "Exposure and laser", nullptr, 0, 1, true),
+			choices(
+			    addInteger(fields, "laserTimingMode", "Exposure and laser", nullptr, 0, 1, true),
 			        {"Normally", "Strobe"});
 			addNumber(fields, "laserPower", "Exposure and laser", 0, 100)["hint"] =
 			    "Vendor power scale 0–100; not optical watts.";
 			addField(fields, "brightnessEnabled", "bool", "Exposure and laser", nullptr, true,
-			      "Collect per-point intensity.");
+			         "Collect per-point intensity.");
 			addField(fields, "measurementOutputEnabled", "bool", "SDK output", nullptr, true,
 				"Configure SDK measurement output; scan output stays enabled. Measurement data is not published by this module.");
 			for (const char *key :
@@ -123,18 +125,21 @@ namespace kai
 					addField(fields, prefix + "Enabled", "bool", "Filters", nullptr, true,
 						"Requires profile/point-cloud mode and uniform spacing configured on the sensor.");
 					addNumber(fields, prefix + "Amount", "Filters", 0,
-					       std::numeric_limits<float>::max())["hint"] =
+					          std::numeric_limits<float>::max())["hint"] =
 					    "Sensor units and limits; omitted partner preserves its current value.";
 				}
 			}
-			addInteger(fields, "maxNotificationBytes", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
-			addInteger(fields, "maxMessageBytes", "Transport limits", 64 * 1024 * 1024, 1, UINT32_MAX);
+			addInteger(fields, "maxNotificationBytes", "Transport limits", 4 * 1024 * 1024, 1,
+			           UINT32_MAX);
+			addInteger(fields, "maxMessageBytes", "Transport limits", 64 * 1024 * 1024, 1,
+			           UINT32_MAX);
 			addInteger(fields, "maxFramesPerMessage", "Transport limits", 4096, 1, UINT32_MAX);
 			addInteger(fields, "maxLinesPerGroup", "Transport limits", 64, 1, UINT32_MAX);
 			addInteger(fields, "maxPointsPerLine", "Transport limits", 1024 * 1024, 1, UINT32_MAX);
-			addInteger(fields, "maxPointsPerMessage", "Transport limits", 4 * 1024 * 1024, 1, UINT32_MAX);
+			addInteger(fields, "maxPointsPerMessage", "Transport limits", 4 * 1024 * 1024, 1,
+			           UINT32_MAX);
 			addField(fields, "allowUnverifiedCompression", "bool", "Transport limits", false, false,
-			      "Opt in to SDK compression formats that have not been verified on this sensor.");
+			    "Opt in to SDK compression formats that have not been verified on this sensor.");
 			auto &side = addField(fields, "profileSide", "string", "Point cloud", "both");
 			side["choices"] = json::array({{{"value", "both"}, {"label", "Both"}},
 			                               {{"value", "top"}, {"label", "Top"}},
@@ -143,8 +148,9 @@ namespace kai
 			auto &color = addField(fields, "colorMode", "string", "Point cloud", "brightness");
 			color["choices"] = json::array({{{"value", "brightness"}, {"label", "Intensity"}},
 			                                {{"value", "solid"}, {"label", "Solid color"}}});
-			addField(fields, "fallbackColor", "array", "Point cloud", json::array({1.0, 1.0, 1.0}), false,
-			      "RGB values in [0, 1], used for solid color and profiles without intensity.");
+			addField(fields, "fallbackColor", "array", "Point cloud", json::array({1.0, 1.0, 1.0}),
+			         false,
+			         "RGB values in [0, 1], used for solid color and profiles without intensity.");
 			auto &yOffset = addField(fields, "yOffsetM", "float", "Point cloud", 0.0, false,
 			                "Profiles contain X/Z only. Publish Y at this position in metres.");
 			yOffset["min"] = -1e6;
@@ -357,6 +363,18 @@ namespace kai
 			throw std::runtime_error("Parameter index unavailable: " + std::to_string(index));
 		}
 
+		template <class Model, class Child, class Value>
+		void readTrigger(Model &model, Child &child, Value &value)
+		{
+			const auto modelValues = model(spor::SettingsClient::trigger_model_guid);
+			const auto time = child(modelValues, 2);
+			value("triggerMode", child(modelValues, 0), "active_index");
+			value("frameRateHz", child(time, 0));
+			value("scanRateHz", child(time, 0));
+			value("externalTrigger", child(time, 1));
+			value("maximumFrameRateHz", child(modelValues, 1));
+		}
+
 		template <class Read>
 		void inspectSetting(json &device, const string &name, Read &read)
 		{
@@ -463,7 +481,8 @@ namespace kai
 	void w_SporSensor::jsonCmd(const json &request, void *pJSONBase)
 	{
 		auto *transport = static_cast<w_JSONBase *>(pJSONBase);
-		if (!transport || !request.is_object() || !request.contains("cmd") || !request["cmd"].is_string())
+		if (!transport || !request.is_object() || !request.contains("cmd") ||
+		    !request["cmd"].is_string())
 		{
 			return;
 		}
@@ -533,7 +552,8 @@ namespace kai
 						}
 						reply["result"] = wireJson(
 						    m_settings
-						        ->read_model(request["guid"].get<string>(), request.value("deviceId", string()))
+						        ->read_model(request["guid"].get<string>(),
+						                              request.value("deviceId", string()))
 						        .json);
 					}
 					else if (cmd == "softwareTrigger")
@@ -912,15 +932,17 @@ namespace kai
 				}
 				GEOMETRY_POINT point;
 				point.m_vP = Vector3f(static_cast<float>(sample.x * 0.001), yOffsetM,
-				                  static_cast<float>(sample.z * 0.001));
+				                      static_cast<float>(sample.z * 0.001));
 				if (!point.m_vP.allFinite())
 				{
 					continue;
 				}
 				point.m_vC = fallback;
-				if (colorMode == "brightness" && line.has_brightness && sampleIdx < line.brightness.size())
+				if (colorMode == "brightness" && line.has_brightness &&
+				    sampleIdx < line.brightness.size())
 				{
-					point.m_vC = Vector3f::Constant(static_cast<float>(line.brightness[sampleIdx]) / 255.0f);
+					point.m_vC =
+					    Vector3f::Constant(static_cast<float>(line.brightness[sampleIdx]) / 255.0f);
 				}
 				point.m_tStamp = stamp;
 				points.push_back(point);
@@ -1134,10 +1156,7 @@ namespace kai
 		{
 			return findModel(m_device, active, guid);
 		};
-		auto child = [](const json &value, int index) -> json
-		{
-			return modelChild(value, index);
-		};
+		auto &child = modelChild;
 		auto value = [this](const string &key, const json &parameter, const char *member = "value")
 		{
 			m_device["values"][key] = parameter.at(member);
@@ -1167,13 +1186,7 @@ namespace kai
 		inspect("trigger",
 		        [&model, &child, &value]
 		        {
-			        const auto modelValues = model(spor::SettingsClient::trigger_model_guid);
-			        const auto time = child(modelValues, 2);
-			        value("triggerMode", child(modelValues, 0), "active_index");
-			        value("frameRateHz", child(time, 0));
-			        value("scanRateHz", child(time, 0));
-			        value("externalTrigger", child(time, 1));
-			        value("maximumFrameRateHz", child(modelValues, 1));
+			        readTrigger(model, child, value);
 		        });
 		inspect("transformation",
 		        [&model, &value, &child]

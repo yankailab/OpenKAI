@@ -12,13 +12,13 @@ namespace kai
 {
     namespace e1r
     {
-    // E1R User Guide v1.0 (2025-01-02), sections 4.3.1 and 4.3.2.
-    // These are UDP payload sizes, excluding Ethernet/IP/UDP headers.
+        // E1R User Guide v1.0 (2025-01-02), sections 4.3.1 and 4.3.2.
+        // These are UDP payload sizes, excluding Ethernet/IP/UDP headers.
         constexpr std::size_t kMsopSize = 1200;
         constexpr std::size_t kDifopSize = 256;
         constexpr std::size_t kPointCount = 96;
 
-    // Read bytes explicitly: network fields may be unaligned and are big-endian.
+        // Read bytes explicitly: network fields may be unaligned and are big-endian.
         inline uint16_t u16(const uint8_t *pBytes)
         {
             return (static_cast<uint16_t>(pBytes[0]) << 8) | static_cast<uint16_t>(pBytes[1]);
@@ -26,7 +26,8 @@ namespace kai
 
         inline uint32_t u32(const uint8_t *pBytes)
         {
-            return (static_cast<uint32_t>(u16(pBytes)) << 16) | static_cast<uint32_t>(u16(pBytes + 2));
+            return (static_cast<uint32_t>(u16(pBytes)) << 16) |
+                   static_cast<uint32_t>(u16(pBytes + 2));
         }
 
         inline int32_t i16(const uint8_t *pBytes)
@@ -45,8 +46,8 @@ namespace kai
             return false;
         }
 
-    // Six bytes of seconds followed by four bytes of microseconds, both BE.
-    // Keep the timestamp integral to preserve microsecond precision.
+        // Six bytes of seconds followed by four bytes of microseconds, both BE.
+        // Keep the timestamp integral to preserve microsecond precision.
         inline bool timestamp(const uint8_t *pBytes, uint64_t &result)
         {
             uint64_t seconds = 0;
@@ -72,13 +73,13 @@ namespace kai
             float m_range = 0;
             uint8_t m_intensity = 0;
             uint8_t m_attribute = 0;
-        // The driver applies these offsets to the selected sensor or host clock.
+            // The driver applies these offsets to the selected sensor or host clock.
             uint16_t m_offsetUs = 0;
         };
 
         struct Msop
         {
-        // PktCnt starts at zero for each frame; its maximum is not specified.
+            // PktCnt starts at zero for each frame; its maximum is not specified.
             uint16_t m_sequence = 0;
             uint16_t m_version = 0;
             uint8_t m_returnMode = 0;
@@ -136,9 +137,9 @@ namespace kai
                 point.m_attribute = block[11];
             }
 
-        // The manual lists E2E Profile4 trailer fields but does not specify CRC
-        // coverage/initialization. Preserve them for diagnostics; do not claim
-        // CRC integrity or reject firmware that leaves the trailer unpopulated.
+            // The manual lists E2E Profile4 trailer fields but does not specify CRC
+            // coverage/initialization. Preserve them for diagnostics; do not claim
+            // CRC integrity or reject firmware that leaves the trailer unpopulated.
             decoded.m_dataLength = u16(pPacket + 1188);
             decoded.m_counter = u16(pPacket + 1190);
             decoded.m_dataId = u32(pPacket + 1192);
@@ -154,7 +155,7 @@ namespace kai
         inline std::string ipString(const uint8_t *pBytes)
         {
             return std::to_string(pBytes[0]) + "." + std::to_string(pBytes[1]) + "." +
-               std::to_string(pBytes[2]) + "." + std::to_string(pBytes[3]);
+                   std::to_string(pBytes[2]) + "." + std::to_string(pBytes[3]);
         }
 
         inline std::string hexString(const uint8_t *pBytes, std::size_t size, bool separators)
@@ -199,9 +200,9 @@ namespace kai
         inline bool decodeDifop(const uint8_t *pPacket, std::size_t size, Difop &result,
                                 std::string *error = nullptr)
         {
-        // The guide names the recognition header without listing its bytes.
-        // Verified against the vendor's RSE1 decoder (reference only):
-        // github.com/RoboSense-LiDAR/rs_driver/.../decoder/decoder_RSE1.hpp
+            // The guide names the recognition header without listing its bytes.
+            // Verified against the vendor's RSE1 decoder (reference only):
+            // github.com/RoboSense-LiDAR/rs_driver/.../decoder/decoder_RSE1.hpp
             static const uint8_t magic[] = {0xa5, 0xff, 0x00, 0x5a, 0x11, 0x11, 0x55, 0x55};
             if (!pPacket || size != kDifopSize)
             {
@@ -214,7 +215,8 @@ namespace kai
 
             Difop decoded;
             decoded.m_firmware =
-                std::to_string(pPacket[16]) + "." + std::to_string(pPacket[17]) + "." + std::to_string(pPacket[18]);
+                std::to_string(pPacket[16]) + "." + std::to_string(pPacket[17]) +
+                                 "." + std::to_string(pPacket[18]);
             decoded.m_serial = hexString(pPacket + 20, 6, false);
             decoded.m_sensorIp = ipString(pPacket + 44);
             decoded.m_netmask = ipString(pPacket + 48);
@@ -243,9 +245,9 @@ namespace kai
             return true;
         }
 
-    // E1R's published protocol defines MSOP and DIFOP as output only. Do not
-    // reuse another RoboSense model's UCWP messages: no E1R configuration-write
-    // format, port, checksum or acknowledgement is documented in this guide.
+        // E1R's published protocol defines MSOP and DIFOP as output only. Do not
+        // reuse another RoboSense model's UCWP messages: no E1R configuration-write
+        // format, port, checksum or acknowledgement is documented in this guide.
     }
 }
 #endif

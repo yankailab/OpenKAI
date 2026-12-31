@@ -52,7 +52,8 @@ namespace kai
 		modbus_t *m_pMb = nullptr;
 		string m_port = "";
 		int m_baud = 115200;
-		// Current slave address being used (because modbus_send_raw_request() doesn't use the address set
+		// Current slave address being used (because modbus_send_raw_request()
+		// doesn't use the address set
 		// by modbus_set_slave()):
 		int m_slaveAddr = 1;
 		// True to use command 0x41 to fetch data; otherwise, we use the standard Modbus registers:

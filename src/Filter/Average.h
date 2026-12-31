@@ -19,7 +19,7 @@ namespace kai
 			FilterBase<T>::m_nW = 2;
 		}
 
-		virtual ~Average()
+		virtual ~Average() override
 		{
 		}
 
@@ -35,7 +35,7 @@ namespace kai
 			return true;
 		}
 
-		T update(T input)
+		T update(T input) override
 		{
 			if (FilterBase<T>::m_nW == 1)
 			{

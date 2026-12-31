@@ -49,7 +49,8 @@ namespace kai
 
 		string instanceName = "";
 		jKv(config, "d_RGBFrameOut", instanceName);
-		m_pRGBout = dynamic_cast<d_RGBFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		m_pRGBout = dynamic_cast<d_RGBFrame *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pRGBout, "d_RGBFrameOut not found: " + instanceName);
 
 		return true;

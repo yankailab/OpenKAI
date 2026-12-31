@@ -379,7 +379,8 @@ namespace
         driver.setConfig(&config, &driverSettings);
         require(driver.loadConfig() && driver.getType() == "RTU",
                 "Legacy transport was not loaded");
-        require(driver.saveConfig(false) && driverSettings["modbusType"] == "RTU" && !driverSettings.contains("type"),
+        require(driver.saveConfig(false) && driverSettings["modbusType"] == "RTU" &&
+                    !driverSettings.contains("type"),
                 "Save did not migrate the legacy transport key");
         driver.close();
         configureTcp(driver, 1502);
@@ -393,7 +394,8 @@ namespace
         driver.setIntervalUsec(2345);
         driver.setResponseTimeout(2, 4567);
         driverSettings["type"] = "module";
-        require(driver.saveConfig(false) && driverSettings["type"] == "module" && driverSettings["modbusType"] == "TCP",
+        require(driver.saveConfig(false) && driverSettings["type"] == "module" &&
+                    driverSettings["modbusType"] == "TCP",
                 "Save corrupted the module discriminator");
         w_Modbus restored;
         restored.setName("driver");

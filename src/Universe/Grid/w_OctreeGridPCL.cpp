@@ -6,7 +6,8 @@ namespace kai
 {
 	namespace
 	{
-		static void updatePCLCell(OCTGRID_CELL_PCL *pCell, const GEOMETRY_POINT &point, uint64_t tNow)
+		static void updatePCLCell(OCTGRID_CELL_PCL *pCell, const GEOMETRY_POINT &point,
+		                          uint64_t tNow)
 		{
 			NULL_(pCell);
 

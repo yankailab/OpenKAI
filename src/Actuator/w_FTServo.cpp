@@ -309,7 +309,8 @@ namespace kai
 			}
 			pValue->setTarget(pValue->getTarget());
 		}
-		const s16 position = static_cast<s16>(std::clamp(m_position.getTarget(), -32767.0f, 32767.0f));
+		const s16 position =
+		    static_cast<s16>(std::clamp(m_position.getTarget(), -32767.0f, 32767.0f));
 		const s16 speed = static_cast<s16>(std::clamp(m_speed.getTarget(), -32767.0f, 32767.0f));
 		const u8 accel = static_cast<u8>(std::clamp(m_acceleration.getTarget(), 0.0f, 255.0f));
 		const int result = m_mode == 0

@@ -502,6 +502,14 @@ namespace
         assert(Access::imuValues(driver).at("timestampNs") == "0");
     }
 
+    Quaterniond readPreviewQuaternion(const json &values)
+    {
+        const auto &quaternion = values.at("quaternion");
+        return Quaterniond(quaternion[0].get<double>(), quaternion[1].get<double>(),
+                           quaternion[2].get<double>(),
+                           quaternion[3].get<double>());
+    }
+
     void testIMUPreview()
     {
         w_DriverWithTransform driver;
@@ -521,18 +529,12 @@ namespace
             Access::imu(driver, data, getTns());
             return Access::imuValues(driver);
         };
-        const auto quaternion = [](const json &values)
-        {
-            const auto &quaternion = values.at("quaternion");
-            return Quaterniond(quaternion[0].get<double>(), quaternion[1].get<double>(), quaternion[2].get<double>(),
-                               quaternion[3].get<double>());
-        };
         json values = sample();
         assert(values.at("available") == true && values.at("orientationValid") == false);
         data.m_timestampNs += 5000000;
         values = sample();
         assert(values.at("fusion") == true && values.at("orientationValid") == true);
-        const Quaterniond initial = quaternion(values);
+        const Quaterniond initial = readPreviewQuaternion(values);
         assert(std::abs(initial.norm() - 1) < 1e-10);
         assert((initial * Vector3d(0, 0, -1) - Vector3d::UnitZ()).norm() < 1e-6);
         assert(values.at("tGyro") == std::to_string(data.m_timestampNs));
@@ -548,7 +550,7 @@ namespace
             data.m_timestampNs += 5000000;
             values = sample();
         }
-        const Quaterniond after = quaternion(values);
+        const Quaterniond after = readPreviewQuaternion(values);
         const Quaterniond relative = initial.conjugate() * after;
         assert(std::abs(2 * std::atan2(relative.z(), relative.w()) - 1.0) < 0.01);
         assert((driver.m_transform.getPose().matrix() - mount).norm() ==
@@ -572,7 +574,8 @@ namespace
                values.at("orientationValid") == true);
         assert(
             std::abs(
-                (after.conjugate() * quaternion(values)).angularDistance(Quaterniond::Identity()) -
+                (after.conjugate() *
+                 readPreviewQuaternion(values)).angularDistance(Quaterniond::Identity()) -
                 0.1) < 0.01);
         imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());

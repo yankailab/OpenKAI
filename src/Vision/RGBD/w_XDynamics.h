@@ -104,8 +104,8 @@ namespace kai
 		void stop(void) override;
 		virtual void console(void *pConsole) override;
 
-		virtual bool open(void);
-		virtual void close(void);
+		virtual bool open(void) override;
+		virtual void close(void) override;
 
 		static void sCbEvent(void *pHandle, int event, void *pData)
 		{

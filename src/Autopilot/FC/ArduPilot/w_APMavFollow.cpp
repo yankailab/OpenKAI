@@ -124,19 +124,23 @@ namespace kai
 
 		instanceName = "";
 		jKv(config, "w_TrackerBase", instanceName);
-		m_pTracker = dynamic_cast<w_TrackerBase *>(static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
+		m_pTracker = dynamic_cast<w_TrackerBase *>(
+		    static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
 		IF_Le_F(!instanceName.empty() && !m_pTracker, "w_TrackerBase not found: " + instanceName);
 
 		instanceName = "";
 		jKv(config, "d_BBoxStreamIn", instanceName);
-		m_pBBin = dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		m_pBBin = dynamic_cast<d_BBoxStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(m_pBBin == nullptr, "d_BBoxStreamIn not found: " + instanceName);
 
 		instanceName = "";
 		jKv(config, "d_BBoxStreamTrackIn", instanceName);
 		m_pBBTrackin =
-		    dynamic_cast<d_BBoxStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
-		IF_Le_F((m_pTracker || !instanceName.empty()) && !m_pBBTrackin, "d_BBoxStreamTrackIn not found: " + instanceName);
+		    dynamic_cast<d_BBoxStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		IF_Le_F((m_pTracker || !instanceName.empty()) && !m_pBBTrackin,
+		        "d_BBoxStreamTrackIn not found: " + instanceName);
 		IF_Le_F(m_pTracker && m_pBBTrackin == m_pBBin,
 		        "Detection and tracking BBoxStreams must be distinct");
 

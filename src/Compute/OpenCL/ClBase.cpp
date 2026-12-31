@@ -198,13 +198,15 @@ namespace kai
         LOG_E("clBuildProgram: " + i2str(result));
 
         size_t nLog;
-        result = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, 0, nullptr, &nLog);
+        result =
+            clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, 0, nullptr, &nLog);
         IF_F(result != CL_SUCCESS);
 
         char *pLog = static_cast<char *>(malloc(nLog));
         NULL_F(pLog);
 
-        result = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, nLog, pLog, nullptr);
+        result =
+            clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, nLog, pLog, nullptr);
         IF_F(result != CL_SUCCESS);
 
         fprintf(stderr, "clProgramBuild:\n%s\n", pLog);

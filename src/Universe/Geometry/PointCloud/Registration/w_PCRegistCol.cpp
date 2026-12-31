@@ -65,12 +65,14 @@ namespace kai
 
         string instanceName = "";
         jKv(config, "d_PCLFrameOut", instanceName);
-        m_pPCLout = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        m_pPCLout = dynamic_cast<d_PCLFrame *>(
+            static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
         IF_Le_F(!m_pPCLout, "d_PCLFrameOut not found: " + instanceName);
 
         instanceName = "";
         jKv(config, "d_PCLFrameIn", instanceName);
-        m_pPCLin = dynamic_cast<d_PCLFrame *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+        m_pPCLin = dynamic_cast<d_PCLFrame *>(
+            static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
         IF_Le_F(!m_pPCLin, "d_PCLFrameIn not found: " + instanceName);
         IF_Le_F(m_pPCLin == m_pPCLout, "d_PCLFrameIn must differ from d_PCLFrameOut");
 

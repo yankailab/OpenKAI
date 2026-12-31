@@ -97,8 +97,8 @@ namespace kai
             {
                 seconds = (seconds << 8) | pBytes[i];
             }
-        // The MSOP table says ns, but the appendix, vendor decoder, and captured
-        // MSOP/DIFOP/IMU timestamps establish microseconds for this wire field.
+            // The MSOP table says ns, but the appendix, vendor decoder, and captured
+            // MSOP/DIFOP/IMU timestamps establish microseconds for this wire field.
             const uint64_t fraction = u32(pBytes + 6);
             if (fraction >= 1000000 || seconds > (UINT64_MAX - fraction * 1000) / 1000000000)
             {
@@ -110,11 +110,13 @@ namespace kai
 
         inline std::string ipString(const uint8_t *pBytes)
         {
-            return std::to_string(pBytes[0]) + "." + std::to_string(pBytes[1]) + "." + std::to_string(pBytes[2]) +
+            return std::to_string(pBytes[0]) + "." + std::to_string(pBytes[1]) + "." +
+                   std::to_string(pBytes[2]) +
                    "." + std::to_string(pBytes[3]);
         }
 
-        inline std::string hexString(const uint8_t *pBytes, std::size_t size, bool separators = false)
+        inline std::string hexString(const uint8_t *pBytes, std::size_t size,
+                                     bool separators = false)
         {
             static const char digits[] = "0123456789ABCDEF";
             std::string result;
@@ -237,14 +239,17 @@ namespace kai
             {
                 const uint8_t *pVertical = pPacket + 468 + channel * 3;
                 const uint8_t *pHorizontal = pPacket + 756 + channel * 3;
-                if (pVertical[0] > 1 || pHorizontal[0] > 1 || u16(pVertical + 1) > 9000 || u16(pHorizontal + 1) > 18000)
+                if (pVertical[0] > 1 || pHorizontal[0] > 1 || u16(pVertical + 1) > 9000 ||
+                    u16(pHorizontal + 1) > 18000)
                 {
                     return fail(error, "Invalid Airy channel calibration");
                 }
                 calibration.m_vertical[channel] =
-                    static_cast<int16_t>((pVertical[0] ? -1 : 1) * static_cast<int>(u16(pVertical + 1)));
+                    static_cast<int16_t>(
+                    (pVertical[0] ? -1 : 1) * static_cast<int>(u16(pVertical + 1)));
                 calibration.m_horizontal[channel] =
-                    static_cast<int16_t>((pHorizontal[0] ? -1 : 1) * static_cast<int>(u16(pHorizontal + 1)));
+                    static_cast<int16_t>(
+                    (pHorizontal[0] ? -1 : 1) * static_cast<int>(u16(pHorizontal + 1)));
                 nonzero |=
                     calibration.m_vertical[channel] != 0 || calibration.m_horizontal[channel] != 0;
             }
@@ -312,12 +317,14 @@ namespace kai
         {
             static const uint8_t magic[] = {0x55, 0xaa, 0x05, 0x5a};
             return pBytes && size == kMsopSize && std::memcmp(pBytes, magic, 4) == 0 &&
-                   (pBytes[31] == 0x10 || pBytes[31] == 0x31); // 0x31 verified on the connected Airy.
+                   (pBytes[31] == 0x10 ||
+                    pBytes[31] == 0x31); // 0x31 verified on the connected Airy.
         }
 
         inline float temperature(const uint8_t *pBytes)
         {
-            const unsigned magnitude = (static_cast<unsigned>(pBytes[1] & 0x7f) << 5) | (pBytes[0] >> 3);
+            const unsigned magnitude =
+                (static_cast<unsigned>(pBytes[1] & 0x7f) << 5) | (pBytes[0] >> 3);
             return (pBytes[1] & 0x80 ? -1.0f : 1.0f) * static_cast<float>(magnitude) * 0.0625f;
         }
 
@@ -343,7 +350,8 @@ namespace kai
             return installMode == 1 ? side[group] : standard[group];
         }
 
-        inline bool decodeMsop(const uint8_t *pPacket, std::size_t size, const Calibration &calibration,
+        inline bool decodeMsop(const uint8_t *pPacket, std::size_t size,
+                               const Calibration &calibration,
                                Msop &result, std::string *error = nullptr)
         {
             if (!validMsopHeader(pPacket, size))

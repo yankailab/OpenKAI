@@ -146,7 +146,8 @@ namespace kai
 	protected:
 		virtual void updateOctree(void);
 
-		// Visit root through target, optionally creating nodes. Payload policy stays in the visitor.
+		// Visit root through target, optionally creating nodes.
+		// Payload policy stays in the visitor.
 		template <typename T, typename Visitor>
 		OCTGRID_CELL<T> *visitCells(OCTGRID_CELL<T> *pRoot, const Vector3f &position,
 			int maxLevel, bool add, Visitor visit) const;

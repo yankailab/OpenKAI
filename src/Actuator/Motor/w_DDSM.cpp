@@ -84,7 +84,8 @@ namespace kai
 
 		// Only an explicit launch request can own a move without a command client.
 		const json &config = *m_pJ;
-		m_standalone = config.contains("standaloneNoFeedback") && config["standaloneNoFeedback"] == true &&
+		m_standalone = config.contains("standaloneNoFeedback") &&
+		               config["standaloneNoFeedback"] == true &&
 		               m_bfSet.readBit(actuator_power) && m_bfSet.readBit(actuator_move);
 		if (m_standalone)
 		{
@@ -126,14 +127,16 @@ namespace kai
 		string instanceName;
 		jKv(config, "d_BytePacketStreamOut", instanceName);
 		m_pBpStreamout =
-		    dynamic_cast<d_BytePacketStream *>(static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
+		    dynamic_cast<d_BytePacketStream *>(
+		    static_cast<d_DataObjBase *>(pM->findDataObject(instanceName)));
 		IF_Le_F(!m_pBpStreamout, "d_BytePacketStreamOut not found: " + instanceName);
 
 #ifdef WITH_IO
 		if (jKv(config, "w_SerialPort", instanceName))
 		{
 			m_pSerial =
-			    dynamic_cast<w_SerialPort *>(static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
+			    dynamic_cast<w_SerialPort *>(
+			    static_cast<w_ModuleBase *>(pM->findModule(instanceName)));
 			IF_Le_F(!m_pSerial, "Serial port not found: " + instanceName);
 		}
 #endif
@@ -250,7 +253,8 @@ namespace kai
 		{
 			return "DDSM control requires a managed output stream";
 		}
-		const bool allowNoFeedback = request.contains("allowNoFeedback") && request["allowNoFeedback"] == true;
+		const bool allowNoFeedback =
+		    request.contains("allowNoFeedback") && request["allowNoFeedback"] == true;
 		if (cmd == "stop" ||
 		    ((cmd == "move" || cmd == "power") && request.contains("on") && request["on"] == false))
 		{
@@ -283,7 +287,8 @@ namespace kai
 		{
 			return "Stop before changing settings";
 		}
-		if (m_findID || m_tFindID || m_bfSet.readBit(actuator_setID) || m_bfSet.readBit(actuator_setMode))
+		if (m_findID || m_tFindID || m_bfSet.readBit(actuator_setID) ||
+		    m_bfSet.readBit(actuator_setMode))
 		{
 			return "Waiting for ID or mode change";
 		}
@@ -363,7 +368,8 @@ namespace kai
 		{
 			return "Disable output before changing motor ID";
 		}
-		if (cmd != "selectID" && (!request.contains("singleMotor") || request["singleMotor"] != true))
+		if (cmd != "selectID" &&
+		    (!request.contains("singleMotor") || request["singleMotor"] != true))
 		{
 			return "Confirm only one motor is connected";
 		}
@@ -397,7 +403,8 @@ namespace kai
 
 	string w_DDSM::startMove(const json &request, bool allowNoFeedback)
 	{
-		if (!request.contains("on") || request["on"] != true || (request.contains("mode") && request["mode"] != m_mode))
+		if (!request.contains("on") || request["on"] != true ||
+		    (request.contains("mode") && request["mode"] != m_mode))
 		{
 			return "Check the move flag and selected mode";
 		}
@@ -425,7 +432,8 @@ namespace kai
 
 	bool w_DDSM::outputReady(bool allowNoFeedback)
 	{
-		if (!serialGeneration() || bAlarm() || m_bfSet.readBit(actuator_setMode) || m_findID || m_tFindID)
+		if (!serialGeneration() || bAlarm() || m_bfSet.readBit(actuator_setMode) || m_findID ||
+		    m_tFindID)
 		{
 			return false;
 		}
