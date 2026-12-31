@@ -18,18 +18,18 @@ namespace kai
 	{
 	public:
 		w_NavBase();
-		virtual ~w_NavBase();
+		virtual ~w_NavBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool link(InstanceMgr *pM) override;
 		bool saveConfig(bool bExport) override;
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		virtual float confidence(void);
 		// Navigation confidence in percent; zero means unavailable or stale.
 		virtual void setConfidence(float confidence);
 
-		//TODO: add global positioning, etc.
+		// TODO: add global positioning, etc.
 
 	protected:
 		w_TransformRigid *m_pTf = nullptr;

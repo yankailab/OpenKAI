@@ -130,7 +130,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_APMavBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 
 		pC->addMsg("-Custom Mode-", 1);
 		pC->addMsg("\tcustom mode=\t" + i2str(getCustomMode()) + "\t" + getModeName(), 1);
@@ -138,7 +138,7 @@ namespace kai
 
 	void w_APMavCopter::jsonCmd(const json &j, void *pJSONbase)
 	{
-		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONbase);
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 	}

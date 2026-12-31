@@ -40,7 +40,7 @@ namespace kai
 		string n = "";
 		jKv(j, "w_JSONBase", n);
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		m_pJb = (w_JSONBase *)(pM->findModule(n));
+		m_pJb = static_cast<w_JSONBase *>(pM->findModule(n));
 
 		return true;
 	}
@@ -155,7 +155,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
 		pC->addMsg("bValid: " + i2str(m_status.m_bValid));
 		pC->addMsg("bBreach: " + i2str(m_status.m_bCurrentBreach || m_status.m_bPredictedBreach));
@@ -166,7 +166,7 @@ namespace kai
 
 	void w_GeoFence::jsonCmd(const json &j, void *pJSONbase)
 	{
-		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONbase);
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 

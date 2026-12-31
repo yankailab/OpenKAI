@@ -126,7 +126,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("-State-", 1);
 		const char *armMsg = "\tARM: unknown";
 		switch (getArm())
@@ -165,7 +165,7 @@ namespace kai
 
 	void w_AutopilotBase::jsonCmd(const json &j, void *pJSONbase)
 	{
-		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONbase);
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 	}

@@ -17,21 +17,21 @@ namespace kai
 	{
 	public:
 		w_Thermal2RGB();
-		virtual ~w_Thermal2RGB();
+		virtual ~w_Thermal2RGB() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual bool start(void) override;
+		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
 	private:
 		void filter(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_Thermal2RGB *)pInstance)->update();
-			return NULL;
+			(static_cast<w_Thermal2RGB *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

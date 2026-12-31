@@ -181,35 +181,35 @@ namespace kai
 	{
 	public:
 		w_SBus();
-		~w_SBus();
+		~w_SBus() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 		uint16_t raw(int iChan);
 		float v(int iChan);
 
 	protected:
-		virtual void send(void);
+		virtual void send(void) override;
 		virtual bool readSbus(SBUS_FRAME *pF);
 
 	private:
 		void updateW(void);
 		static void *getUpdateW(void *pInstance)
 		{
-			((w_SBus *)pInstance)->updateW();
-			return NULL;
+			(static_cast<w_SBus *>(pInstance))->updateW();
+			return nullptr;
 		}
 
 		void updateR(void);
 		static void *getUpdateR(void *pInstance)
 		{
-			((w_SBus *)pInstance)->updateR();
-			return NULL;
+			(static_cast<w_SBus *>(pInstance))->updateR();
+			return nullptr;
 		}
 
 	protected:

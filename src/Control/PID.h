@@ -18,13 +18,13 @@ namespace kai
 	{
 	public:
 		PID();
-		virtual ~PID();
+		virtual ~PID() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual float update(float v, float sp, float dT);
 		virtual double o(void);
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 		virtual void reset(void);
 
 		float getP(void);

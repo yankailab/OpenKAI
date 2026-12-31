@@ -32,7 +32,7 @@ namespace kai
 	{
 	public:
 		d_LineFrame();
-		virtual ~d_LineFrame();
+		virtual ~d_LineFrame() override;
 		void console(void *pConsole) override;
 
 		void set(const vector<GEOMETRY_LINE> &src, uint64_t tStamp = 0);

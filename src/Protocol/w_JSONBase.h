@@ -12,19 +12,19 @@ namespace kai
 	{
 	public:
 		w_JSONBase();
-		~w_JSONBase();
+		~w_JSONBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 		virtual bool sendJson(const json &j);
 
 	protected:
-		virtual void send(void);
+		virtual void send(void) override;
 		virtual void sendHeartbeat(void);
 
 		virtual bool recvJson(string *pStr);
@@ -36,15 +36,15 @@ namespace kai
 		void updateW(void);
 		static void *getUpdateW(void *pInstance)
 		{
-			((w_JSONBase *)pInstance)->updateW();
-			return NULL;
+			(static_cast<w_JSONBase *>(pInstance))->updateW();
+			return nullptr;
 		}
 
 		void updateR(void);
 		static void *getUpdateR(void *pInstance)
 		{
-			((w_JSONBase *)pInstance)->updateR();
-			return NULL;
+			(static_cast<w_JSONBase *>(pInstance))->updateR();
+			return nullptr;
 		}
 
 	protected:

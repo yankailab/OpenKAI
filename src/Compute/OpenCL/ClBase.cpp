@@ -63,13 +63,13 @@ namespace kai
         cl_platform_id platform;
         cl_int r;
 
-        r = clGetPlatformIDs(1, &platform, NULL);
+        r = clGetPlatformIDs(1, &platform, nullptr);
         IF_F(r != CL_SUCCESS);
 
         r = clGetDeviceIDs(platform, CL_DEVICE_TYPE_GPU, 1, &m_clDev, nullptr);
         IF_F(r != CL_SUCCESS);
 
-        m_clContext = clCreateContext(m_pCLcontextProps, 1, &m_clDev, NULL, NULL, &r);
+        m_clContext = clCreateContext(m_pCLcontextProps, 1, &m_clDev, nullptr, nullptr, &r);
         IF_F(r != CL_SUCCESS);
 
         m_clCmdQ = clCreateCommandQueueWithProperties(m_clContext, m_clDev, m_pCLqProp, &r);
@@ -85,15 +85,15 @@ namespace kai
 
         cl_int r;
 
-        char *pSrc = (char *)malloc(kClSourceBytes);
+        char *pSrc = static_cast<char *>(malloc(kClSourceBytes));
         size_t nSrc = fread(pSrc, 1, kClSourceBytes, fp);
         fclose(fp);
 
-        m_clProgram = clCreateProgramWithSource(m_clContext, 1, (const char **)&pSrc, (const size_t *)&nSrc, &r);
+        m_clProgram = clCreateProgramWithSource(m_clContext, 1, const_cast<const char **>(&pSrc), static_cast<const size_t *>(&nSrc), &r);
         free(pSrc);
         IF_F(r != CL_SUCCESS);
 
-        r = clBuildProgram(m_clProgram, 1, &m_clDev, m_buildOpt.c_str(), NULL, NULL);
+        r = clBuildProgram(m_clProgram, 1, &m_clDev, m_buildOpt.c_str(), nullptr, nullptr);
         if (r == CL_SUCCESS)
         {
             m_clKernel = clCreateKernel(m_clProgram, m_kName.c_str(), &r);
@@ -105,13 +105,13 @@ namespace kai
         LOG_E("clBuildProgram: " + i2str(r));
 
         size_t nLog;
-        r = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, 0, NULL, &nLog);
+        r = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, 0, nullptr, &nLog);
         IF_F(r != CL_SUCCESS);
 
-        char *pLog = (char *)malloc(nLog);
+        char *pLog = static_cast<char *>(malloc(nLog));
         NULL_F(pLog);
 
-        r = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, nLog, pLog, NULL);
+        r = clGetProgramBuildInfo(m_clProgram, m_clDev, CL_PROGRAM_BUILD_LOG, nLog, pLog, nullptr);
         IF_F(r != CL_SUCCESS);
 
         fprintf(stderr, "clProgramBuild:\n%s\n", pLog);
@@ -139,15 +139,15 @@ namespace kai
             LOG_I(str);
 
             cl_platform_id platform = platformIds[i];
-            clGetPlatformInfo(platform, CL_PLATFORM_VENDOR, 256, string, NULL);
+            clGetPlatformInfo(platform, CL_PLATFORM_VENDOR, 256, string, nullptr);
             sprintf(str, "platform vendor : %s\n", string);
             LOG_I(str);
 
-            clGetPlatformInfo(platform, CL_PLATFORM_NAME, 256, string, NULL);
+            clGetPlatformInfo(platform, CL_PLATFORM_NAME, 256, string, nullptr);
             sprintf(str, "platform name : %s\n", string);
             LOG_I(str);
 
-            clGetPlatformInfo(platform, CL_PLATFORM_VERSION, 256, string, NULL);
+            clGetPlatformInfo(platform, CL_PLATFORM_VERSION, 256, string, nullptr);
             sprintf(str, "platform version : %s\n", string);
             LOG_I(str);
 
@@ -160,11 +160,11 @@ namespace kai
                 LOG_I(str);
 
                 cl_device_id device = deviceIds[j];
-                clGetDeviceInfo(device, CL_DEVICE_NAME, 256, string, NULL);
+                clGetDeviceInfo(device, CL_DEVICE_NAME, 256, string, nullptr);
                 sprintf(str, "	device name : %s\n", string);
                 LOG_I(str);
 
-                clGetDeviceInfo(device, CL_DEVICE_TYPE, sizeof(cl_device_type), &type, NULL);
+                clGetDeviceInfo(device, CL_DEVICE_TYPE, sizeof(cl_device_type), &type, nullptr);
                 if (type == CL_DEVICE_TYPE_CPU)
                 {
                     sprintf(str, "	device type : CPU\n");
@@ -183,23 +183,23 @@ namespace kai
                     LOG_I(str);
                 }
 
-                clGetDeviceInfo(device, CL_DEVICE_MAX_COMPUTE_UNITS, sizeof(cl_uint), &value, NULL);
+                clGetDeviceInfo(device, CL_DEVICE_MAX_COMPUTE_UNITS, sizeof(cl_uint), &value, nullptr);
                 sprintf(str, "	device max compute units : %d\n", value);
                 LOG_I(str);
 
-                clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_ITEM_SIZES, sizeof(size_t) * 3, sizes, NULL);
+                clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_ITEM_SIZES, sizeof(size_t) * 3, sizes, nullptr);
                 sprintf(str, "	device max work item sizes : [%d][%d][%d]\n", sizes[0], sizes[1], sizes[2]);
                 LOG_I(str);
 
-                clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_GROUP_SIZE, sizeof(cl_uint), &value, NULL);
+                clGetDeviceInfo(device, CL_DEVICE_MAX_WORK_GROUP_SIZE, sizeof(cl_uint), &value, nullptr);
                 sprintf(str, "	device max work group size : %d\n", value);
                 LOG_I(str);
 
-                clGetDeviceInfo(device, CL_DEVICE_MAX_MEM_ALLOC_SIZE, sizeof(cl_ulong), &ulvalue, NULL);
+                clGetDeviceInfo(device, CL_DEVICE_MAX_MEM_ALLOC_SIZE, sizeof(cl_ulong), &ulvalue, nullptr);
                 sprintf(str, "	device max mem alloc size : %d\n", ulvalue);
                 LOG_I(str);
 
-                clGetDeviceInfo(device, CL_DEVICE_MAX_CONSTANT_BUFFER_SIZE, sizeof(cl_ulong), &ulvalue, NULL);
+                clGetDeviceInfo(device, CL_DEVICE_MAX_CONSTANT_BUFFER_SIZE, sizeof(cl_ulong), &ulvalue, nullptr);
                 sprintf(str, "	device max constant buffer size : %d\n", ulvalue);
                 LOG_I(str);
             }

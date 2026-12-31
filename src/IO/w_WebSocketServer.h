@@ -41,7 +41,7 @@ namespace kai
 	{
 	public:
 		w_WebSocketServer();
-		virtual ~w_WebSocketServer();
+		virtual ~w_WebSocketServer() override;
 
 		bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
@@ -50,7 +50,7 @@ namespace kai
 		void pause(void) override;
 		void resume(void) override;
 		void stop(void) override;
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		int nClient(void);
 		w_WebSocket* getClient(int i);

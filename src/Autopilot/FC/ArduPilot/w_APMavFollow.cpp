@@ -104,19 +104,19 @@ namespace kai
 
 		n = "";
 		jKv(j, "pidPitch", n);
-		m_pPitch = (PID *)(pM->findModule(n));
+		m_pPitch = static_cast<PID *>(pM->findModule(n));
 
 		n = "";
 		jKv(j, "pidRoll", n);
-		m_pRoll = (PID *)(pM->findModule(n));
+		m_pRoll = static_cast<PID *>(pM->findModule(n));
 
 		n = "";
 		jKv(j, "pidAlt", n);
-		m_pAlt = (PID *)(pM->findModule(n));
+		m_pAlt = static_cast<PID *>(pM->findModule(n));
 
 		n = "";
 		jKv(j, "pidYaw", n);
-		m_pYaw = (PID *)(pM->findModule(n));
+		m_pYaw = static_cast<PID *>(pM->findModule(n));
 
 		n = "";
 		jKv(j, "w_TrackerBase", n);
@@ -332,7 +332,7 @@ namespace kai
 	void w_APMavFollow::updatePID(void)
 	{
 		uint64_t tNow = getTns();
-		float dTs = (m_tLastPIDupdate == 0) ? 0 : ((float)(tNow - m_tLastPIDupdate)) * kSecPerNs;
+		float dTs = (m_tLastPIDupdate == 0) ? 0 : (static_cast<float>(tNow - m_tLastPIDupdate)) * kSecPerNs;
 		m_tLastPIDupdate = tNow;
 
 		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;
@@ -360,7 +360,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_APMavMove::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 
 		pC->addMsg("vPsp  = (" + f2str(m_vPsp.x()) + ", " + f2str(m_vPsp.y()) + ", " + f2str(m_vPsp.z()) + ", " + f2str(m_vPsp.w()) + ")", 1);
 		pC->addMsg("vPvar = (" + f2str(m_vPvar.x()) + ", " + f2str(m_vPvar.y()) + ", " + f2str(m_vPvar.z()) + ", " + f2str(m_vPvar.w()) + ")", 1);

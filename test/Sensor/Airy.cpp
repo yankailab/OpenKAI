@@ -48,7 +48,7 @@ namespace
     {
     public:
         w_DriverWithTransform() { m_pTf = &m_transform; }
-        ~w_DriverWithTransform() { stop(); }
+        ~w_DriverWithTransform() override { stop(); }
         w_TransformRigid m_transform;
     };
 
@@ -345,7 +345,7 @@ namespace
         data.m_angularVelocity = {{.1, -.2, .3}};
         data.m_acceleration = {{1, 2, -9.80665}};
         Access::imu(driver, data);
-        deque<d_IMUStream::IMU_DATA> gyro, acc;
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_t == data.m_timestampNs);
         assert((gyro[0].m_v - Vector3f(.1f, -.2f, .3f)).norm() < 1e-6f);
@@ -414,7 +414,7 @@ namespace
         const Quaterniond relative = initial.conjugate() * after;
         assert(std::abs(2 * std::atan2(relative.z(), relative.w()) - 1.0) < 0.01);
         assert((driver.m_transform.getPose().matrix() - mount).norm() == 0); // No point cloud stabilization.
-        deque<d_IMUStream::IMU_DATA> gyro, acc;
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 202 && acc.size() == 202);
         assert((gyro.back().m_v - Vector3f(0, 0, 1)).norm() == 0 && acc.back().m_v.z() < 0);
@@ -480,7 +480,7 @@ namespace
         assert(values.at("fusion") == false && values.at("orientationValid") == false && values.at("tFusion") == "0");
         assert(values.at("gyro")[2] == 1 && values.at("acc")[2] == -9.80665);
         assert(Access::previewStamp(driver) == 0 && !Access::levelingReady(driver));
-        deque<d_IMUStream::IMU_DATA> gyro, acc;
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
         assert(gyro.size() == 20 && acc.size() == 20); // Disabled preview still supplies SLAM.
 
@@ -538,7 +538,7 @@ namespace
         cloud.add({point}, 100);
         const auto assertStreamsUnchanged = [&]
         {
-            deque<d_IMUStream::IMU_DATA> gyro, acc;
+            std::deque<d_IMUStream::IMU_DATA> gyro, acc;
             assert(imu.get(gyro, acc) == 100 && gyro.size() == 1 && acc.size() == 1);
             assert(gyro[0].m_t == 100 && gyro[0].m_v.isApprox(Vector3f(1, 2, 3)));
             assert(acc[0].m_t == 100 && acc[0].m_v.isApprox(Vector3f(4, 5, 6)));
@@ -556,7 +556,7 @@ namespace
         assert(Access::config(driver).at("deviceIP") == "127.0.0.3");
         // A live clock/output change still discards old samples deliberately.
         configure(driver, {{"bIMUoutput", false}});
-        deque<d_IMUStream::IMU_DATA> gyro, acc;
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
     }

@@ -1,5 +1,7 @@
 #include "w_APMavVisionEstimate.h"
 
+#include <cmath>
+
 namespace kai
 {
 
@@ -82,12 +84,12 @@ namespace kai
 
 		n = "";
 		jKv(j, "w_APMavBase", n);
-		m_pAP = (w_APMavBase *)(pM->findModule(n));
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
 		NULL_F(m_pAP);
 
 		n = "";
 		jKv(j, "w_NavBase", n);
-		m_pNav = (w_NavBase *)(pM->findModule(n));
+		m_pNav = static_cast<w_NavBase *>(pM->findModule(n));
 		NULL_F(m_pNav);
 
 		return true;
@@ -140,8 +142,8 @@ namespace kai
 //		IF_F(m_pNav->bError());
 
 		m_conf = m_pNav->confidence();
-		m_covPose = m_linearAccelCov * pow(10, 3 - int(m_conf));
-		m_covTwist = m_angularVelCov * pow(10, 1 - int(m_conf));
+		m_covPose = m_linearAccelCov * std::pow(10, 3 - int(m_conf));
+		m_covTwist = m_angularVelCov * std::pow(10, 1 - int(m_conf));
 		updateResetCounter();
 
 		if (m_bPos)
@@ -244,7 +246,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		string msg;
 		msg = "vPos = (" + f2str(m_dPos.x, 3) + ", " + f2str(m_dPos.y, 3) + ", " + f2str(m_dPos.z, 3) + ")";
 		pC->addMsg(msg, 1);

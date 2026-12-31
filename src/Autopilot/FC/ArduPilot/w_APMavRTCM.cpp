@@ -161,7 +161,7 @@ namespace kai
 
 			pM->updateTo(msg);
 			pM->m_nRecv++;
-			pM->m_tIntSec = ((float)(tNow - pM->m_tLastRecv)) * kSecPerNs;
+			pM->m_tIntSec = (static_cast<float>(tNow - pM->m_tLastRecv)) * kSecPerNs;
 			pM->m_tLastRecv = tNow;
 			pM->m_tOutRecv.reStart(tNow);
 			return;
@@ -182,7 +182,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_RTCMCast::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("iSeq = " + i2str(m_iSeq));
 	}
 

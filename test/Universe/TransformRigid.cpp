@@ -69,7 +69,7 @@ namespace
 	class w_MergeHarness : public w_PCMerge
 	{
 	public:
-		~w_MergeHarness() { join(); }
+		~w_MergeHarness() override { join(); }
 
 		void join(void)
 		{

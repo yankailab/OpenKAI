@@ -19,7 +19,7 @@ namespace kai
 	{
 	public:
 		w_PCSend();
-		virtual ~w_PCSend();
+		virtual ~w_PCSend() override;
 
 		bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
@@ -29,7 +29,7 @@ namespace kai
 
 	private:
 		void sendPC(void);
-		void update(void);
+		void update(void) override;
 		static void *getUpdate(void *pThis)
 		{
 			static_cast<w_PCSend *>(pThis)->update();

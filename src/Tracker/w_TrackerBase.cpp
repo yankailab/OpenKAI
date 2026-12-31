@@ -118,7 +118,7 @@ namespace kai
 		this->w_ModuleBase::console(pConsole);
 
 		std::lock_guard lock(m_mutex);
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		string msg = "Stop";
 		if (m_trackState == track_init)
 			msg = "Init";

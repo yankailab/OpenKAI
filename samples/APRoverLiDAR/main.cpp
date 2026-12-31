@@ -2,7 +2,9 @@
 #include "../../src/Instance/InstanceMgr.h"
 #include "w_APRoverLiDAR.h"
 
-using namespace kai;
+using kai::InstanceMgr;
+using kai::w_APRoverLiDAR;
+using std::string;
 
 static volatile std::sig_atomic_t stopRequested = 0;
 

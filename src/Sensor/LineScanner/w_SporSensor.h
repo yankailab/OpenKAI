@@ -39,7 +39,7 @@ namespace kai
 		json m_config;
 
 	private:
-		void update(void);
+		void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
 			static_cast<w_SporSensor *>(pInstance)->update();

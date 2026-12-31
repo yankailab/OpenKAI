@@ -282,7 +282,7 @@ namespace kai
         this->w_ModuleBase::console(pConsole);
 
         std::lock_guard<std::recursive_mutex> lock(m_mtxPose);
-        w_Console *pC = (w_Console *)pConsole;
+        w_Console *pC = static_cast<w_Console *>(pConsole);
         pC->addMsg("vT = (" + f2str(m_vT.x()) + "," + f2str(m_vT.y()) + ", " + f2str(m_vT.z()) + ")");
         pC->addMsg("vAngle(R,P,Y) = (" + f2str(m_vAngle.x()) + "," + f2str(m_vAngle.y()) + ", " + f2str(m_vAngle.z()) + ")");
         pC->addMsg("vR = (" + f2str(m_vR.x()) + "," + f2str(m_vR.y()) + ", " + f2str(m_vR.z()) + ", " + f2str(m_vR.w()) + ")");

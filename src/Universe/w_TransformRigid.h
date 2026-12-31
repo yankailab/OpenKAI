@@ -23,7 +23,7 @@ namespace kai
     {
     public:
         w_TransformRigid();
-        virtual ~w_TransformRigid();
+        virtual ~w_TransformRigid() override;
 
         virtual bool loadConfig(void) override;
         virtual bool link(InstanceMgr *pM) override;
@@ -61,11 +61,11 @@ namespace kai
 
     private:
         bool attachParent(w_TransformRigid *pParent);
-        virtual void update(void);
+        virtual void update(void) override;
         static void *getUpdate(void *pInstance)
         {
-            ((w_TransformRigid *)pInstance)->update();
-            return NULL;
+            (static_cast<w_TransformRigid *>(pInstance))->update();
+            return nullptr;
         }
 
     protected:

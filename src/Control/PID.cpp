@@ -154,8 +154,8 @@ namespace kai
 		NULL_(pConsole);
 		this->Base::console(pConsole);
 
-		((w_Console *)pConsole)->addMsg("P=" + f2str(m_p) + ", I=" + f2str(m_i) + ", iMax=" + f2str(m_iMax) + ", D=" + f2str(m_d), 1);
-		((w_Console *)pConsole)->addMsg("v=" + f2str(m_vVar) + ", sp=" + f2str(m_vSetPoint) + ", vO=" + f2str(m_vOut), 1);
+		(static_cast<w_Console *>(pConsole))->addMsg("P=" + f2str(m_p) + ", I=" + f2str(m_i) + ", iMax=" + f2str(m_iMax) + ", D=" + f2str(m_d), 1);
+		(static_cast<w_Console *>(pConsole))->addMsg("v=" + f2str(m_vVar) + ", sp=" + f2str(m_vSetPoint) + ", vO=" + f2str(m_vOut), 1);
 	}
 
 }

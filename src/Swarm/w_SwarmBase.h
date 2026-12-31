@@ -17,13 +17,13 @@ namespace kai
 	{
 	public:
 		w_SwarmBase();
-		virtual ~w_SwarmBase();
+		virtual ~w_SwarmBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 
 	protected:

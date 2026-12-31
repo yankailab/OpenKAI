@@ -56,7 +56,7 @@ namespace kai
 		m_vpB.clear();
 		for (string n : vB)
 		{
-			Base *pB = (Base *)(pM->findModule(n));
+			Base *pB = static_cast<Base *>(pM->findModule(n));
 			IF_CONT(!pB);
 
 			m_vpB.push_back(pB);

@@ -20,25 +20,25 @@ namespace kai
 	{
 	public:
 		w_FileBase();
-		~w_FileBase();
+		~w_FileBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 
 		bool createDir(const string &dir);
 		bool removeDir(const string &dir);
 		string getFirstSubDir(const string &baseDir);
-		bool getDirFileList(const string &dir, vector<string>* pvFile, vector<string>* pvExt = NULL);
+		bool getDirFileList(const string &dir, vector<string>* pvFile, vector<string>* pvExt = nullptr);
 		string getExtension(const string &fName);
 		bool bExtension(const string &fName, const vector<string>& vExt);
 
 	private:
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_FileBase *)pInstance)->update();
-			return NULL;
+			(static_cast<w_FileBase *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

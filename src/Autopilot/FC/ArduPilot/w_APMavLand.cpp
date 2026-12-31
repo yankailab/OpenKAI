@@ -1,5 +1,7 @@
 #include "w_APMavLand.h"
 
+#include <cmath>
+
 namespace kai
 {
 
@@ -148,10 +150,10 @@ namespace kai
 		IF_F(!m_bTarget);
 
 		// NEDH
-		IF_F(abs(m_vPvar.x() - m_vPsp.x()) > m_vComplete.x());
-		IF_F(abs(m_vPvar.y() - m_vPsp.y()) > m_vComplete.y());
-		IF_F(abs(m_vPvar.z()) > m_vComplete.z());
-		IF_F(abs(dHdg(m_vPvar.w(), m_vPsp.w())) > m_vComplete.z());
+		IF_F(std::abs(m_vPvar.x() - m_vPsp.x()) > m_vComplete.x());
+		IF_F(std::abs(m_vPvar.y() - m_vPsp.y()) > m_vComplete.y());
+		IF_F(std::abs(m_vPvar.z()) > m_vComplete.z());
+		IF_F(std::abs(dHdg(m_vPvar.w(), m_vPsp.w())) > m_vComplete.z());
 
 		return true;
 	}
@@ -245,7 +247,7 @@ namespace kai
 			return &tag;
 		}
 
-		return NULL;
+		return nullptr;
 	}
 
 	void w_APMavLand::updatePID(void)

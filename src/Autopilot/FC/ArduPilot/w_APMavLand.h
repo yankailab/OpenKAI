@@ -26,28 +26,28 @@ namespace kai
 	{
 	public:
 		w_APMavLand();
-		~w_APMavLand();
+		~w_APMavLand() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void update(void);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void update(void) override;
 
 		bool bComplete(void);
 
 	protected:
-		virtual void onPause(void);
+		virtual void onPause(void) override;
 
-		virtual void updatePID(void);
+		virtual void updatePID(void) override;
 		virtual AP_LAND_TAG* getTag(int id);
 		virtual bool findTag(void);
 		virtual void updateMove(void);
 		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavLand *)pInstance)->update();
-			return NULL;
+			(static_cast<w_APMavLand *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

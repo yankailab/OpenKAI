@@ -24,7 +24,7 @@ namespace kai
 
 		for (auto itr = m_lClient.begin(); itr != m_lClient.end(); itr++)
 		{
-			delete (w_TCPClient *)*itr;
+			delete static_cast<w_TCPClient *>(*itr);
 		}
 
 		m_lClient.clear();
@@ -80,7 +80,7 @@ namespace kai
 		struct sockaddr_in clientAddr;
 		int c = sizeof(struct sockaddr_in);
 
-		while ((socketNew = accept(m_socket, (struct sockaddr *)&clientAddr, (socklen_t *)&c)) >= 0)
+		while ((socketNew = accept(m_socket, reinterpret_cast<struct sockaddr *>(&clientAddr), reinterpret_cast<socklen_t *>(&c))) >= 0)
 		{
 			cleanupClient();
 			IF_CONT(m_lClient.size() >= m_nSocket);
@@ -143,8 +143,8 @@ namespace kai
 		m_serverAddr.sin_port = htons(m_listenPort);
 
 		int yes = 1;
-		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (const char *)&yes, sizeof(yes)) < 0 ||
-			bind(fd, (struct sockaddr *)&m_serverAddr, sizeof(m_serverAddr)) < 0 ||
+		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&yes), sizeof(yes)) < 0 ||
+			bind(fd, reinterpret_cast<struct sockaddr *>(&m_serverAddr), sizeof(m_serverAddr)) < 0 ||
 			listen(fd, m_nListen) < 0)
 		{
 			close(fd);
@@ -169,11 +169,11 @@ namespace kai
 		this->w_ModuleBase::console(pConsole);
 
 		string msg = "Server port: " + i2str(m_listenPort);
-		((w_Console *)pConsole)->addMsg(msg);
+		(static_cast<w_Console *>(pConsole))->addMsg(msg);
 
 		for (auto itr = m_lClient.begin(); itr != m_lClient.end(); ++itr)
 		{
-			((w_TCPClient *)*itr)->console(pConsole);
+			(static_cast<w_TCPClient *>(*itr))->console(pConsole);
 		}
 	}
 

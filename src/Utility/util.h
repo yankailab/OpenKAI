@@ -31,7 +31,7 @@ namespace kai
 
 	inline double normRand(void)
 	{
-		return ((double)rand()) / ((double)RAND_MAX);
+		return (static_cast<double>(rand())) / (static_cast<double>(RAND_MAX));
 	}
 
 	inline string uuid(void)
@@ -209,7 +209,7 @@ namespace kai
 	inline void packInt16(void *pB, int16_t v, bool bOrder = true)
 	{
 		if (bOrder)
-			v = (int16_t)htons((uint16_t)v);
+			v = static_cast<int16_t>(htons(static_cast<uint16_t>(v)));
 
 		memcpy(pB, &v, sizeof(int16_t));
 	}
@@ -220,7 +220,7 @@ namespace kai
 		memcpy(&v, pB, sizeof(int16_t));
 
 		if (bOrder)
-			v = (int16_t)ntohs((uint16_t)v);
+			v = static_cast<int16_t>(ntohs(static_cast<uint16_t>(v)));
 
 		return v;
 	}
@@ -247,7 +247,7 @@ namespace kai
 	inline void packInt32(void *pB, int32_t v, bool bOrder = true)
 	{
 		if (bOrder)
-			v = (int32_t)htonl((uint32_t)v);
+			v = static_cast<int32_t>(htonl(static_cast<uint32_t>(v)));
 
 		memcpy(pB, &v, sizeof(int32_t));
 	}
@@ -258,7 +258,7 @@ namespace kai
 		memcpy(&v, pB, sizeof(int32_t));
 
 		if (bOrder)
-			v = (int32_t)ntohl((uint32_t)v);
+			v = static_cast<int32_t>(ntohl(static_cast<uint32_t>(v)));
 
 		return v;
 	}
@@ -284,7 +284,7 @@ namespace kai
 
 	inline void f2b(uint8_t *pB, float f)
 	{
-		uint8_t *pF = (uint8_t *)&f;
+		uint8_t *pF = reinterpret_cast<uint8_t *>(&f);
 
 		for (uint8_t i = 0; i < sizeof(float); i++)
 		{
@@ -408,17 +408,17 @@ constexpr int kPopenWrite = 1;
 			close(pStdout[kPopenRead]);
 			dup2(pStdout[kPopenWrite], kPopenWrite);
 
-			execl("/bin/sh", "sh", "-c", command, NULL);
+			execl("/bin/sh", "sh", "-c", command, nullptr);
 			perror("execl");
 			exit(1);
 		}
 
-		if (infp == NULL)
+		if (infp == nullptr)
 			close(pStdin[kPopenWrite]);
 		else
 			*infp = pStdin[kPopenWrite];
 
-		if (outfp == NULL)
+		if (outfp == nullptr)
 			close(pStdout[kPopenRead]);
 		else
 			*outfp = pStdout[kPopenRead];

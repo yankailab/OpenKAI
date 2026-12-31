@@ -5,11 +5,13 @@
 #include "../Dependencies/json.h"
 #include <optional>
 
-using namespace std;
-using namespace nlohmann;
+namespace kai
+{
+	using nlohmann::json;
+}
 
 template <typename T>
-bool jKv(const json &j, const string &key, T &v, bool bLog = false)
+bool jKv(const nlohmann::json &j, const std::string &key, T &v, bool bLog = false)
 {
 	if (!j.is_object())
 	{
@@ -35,7 +37,7 @@ bool jKv(const json &j, const string &key, T &v, bool bLog = false)
 		v = it->get<T>();
 		return true;
 	}
-	catch (const json::type_error &e)
+	catch (const nlohmann::json::type_error &e)
 	{
 		if (bLog)
 		{
@@ -43,7 +45,7 @@ bool jKv(const json &j, const string &key, T &v, bool bLog = false)
 		}
 		return false;
 	}
-	catch (const json::out_of_range &e)
+	catch (const nlohmann::json::out_of_range &e)
 	{
 		if (bLog)
 		{
@@ -51,7 +53,7 @@ bool jKv(const json &j, const string &key, T &v, bool bLog = false)
 		}
 		return false;
 	}
-	catch (const json::exception &e)
+	catch (const nlohmann::json::exception &e)
 	{
 		if (bLog)
 		{
@@ -64,9 +66,9 @@ bool jKv(const json &j, const string &key, T &v, bool bLog = false)
 }
 
 template <typename T1, typename T2>
-bool jKv(const json &j, const string &key, T2 &v, bool bLog = false)
+bool jKv(const nlohmann::json &j, const std::string &key, T2 &v, bool bLog = false)
 {
-	vector<T1> vT;
+	std::vector<T1> vT;
 	if (jKv(j, key, vT, bLog))
 	{
 		v = vT;
@@ -78,10 +80,10 @@ bool jKv(const json &j, const string &key, T2 &v, bool bLog = false)
 
 // Copy only supplied coefficients, preserving defaults for short config arrays.
 template <typename T1, typename Scalar, int rowCount, int options, int maxRows, int maxCols>
-bool jKv(const json &j, const string &key,
+bool jKv(const nlohmann::json &j, const std::string &key,
 		 Eigen::Matrix<Scalar, rowCount, 1, options, maxRows, maxCols> &v, bool bLog = false)
 {
-	vector<T1> values;
+	std::vector<T1> values;
 	IF_F(!jKv(j, key, values, bLog));
 
 	const auto n = std::min(values.size(), static_cast<size_t>(v.size()));
@@ -92,7 +94,7 @@ bool jKv(const json &j, const string &key,
 }
 
 template <typename T>
-bool jKv(const json &j, const string &key, std::optional<T> &value)
+bool jKv(const nlohmann::json &j, const std::string &key, std::optional<T> &value)
 {
 	IF_F(!j.is_object() || !j.contains(key));
 	if (j.at(key).is_null())
@@ -108,7 +110,7 @@ bool jKv(const json &j, const string &key, std::optional<T> &value)
 	return true;
 }
 
-inline json *jK(json &j, const std::string &key, bool bLog = false)
+inline nlohmann::json *jK(nlohmann::json &j, const std::string &key, bool bLog = false)
 {
 	if (!j.is_object())
 	{
@@ -132,7 +134,7 @@ inline json *jK(json &j, const std::string &key, bool bLog = false)
 	return &(*it);
 }
 
-inline const json *jK(const json &j, const std::string &key, bool bLog = false)
+inline const nlohmann::json *jK(const nlohmann::json &j, const std::string &key, bool bLog = false)
 {
 	if (!j.is_object())
 	{

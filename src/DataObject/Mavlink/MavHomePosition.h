@@ -21,7 +21,7 @@ namespace kai
 		const MAV_MSG_TSTAMP& add(mavlink_home_position_t &msg, uint8_t mySysID, uint8_t myComID);
 
 		// for decode message received from IO
-		void decode(const mavlink_message_t &msg);
+		void decode(const mavlink_message_t &msg) override;
 
 		const mavlink_home_position_t &get() const { return m_msg; }
 

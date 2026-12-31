@@ -80,7 +80,7 @@ namespace kai
 	{
 		NULL_(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("____________________________________", COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
 		pC->addMsg(this->getName(), COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
 	}

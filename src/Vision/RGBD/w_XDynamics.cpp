@@ -107,14 +107,14 @@ namespace kai
         // init context
         XdynContextInit();
 
-        XDYN_Streamer *pStream = CreateStreamerNet((XDYN_PRODUCT_TYPE_e)m_xdProductType, sCbEvent, this, m_devURI);
+        XDYN_Streamer *pStream = CreateStreamerNet(static_cast<XDYN_PRODUCT_TYPE_e>(m_xdProductType), sCbEvent, this, m_devURI);
         if (pStream == nullptr)
         {
             LOG_E("CreateStreamerNet failed");
             return false;
         }
 
-        res = pStream->OpenCamera((XDYN_DEV_TYPE_e)m_xdDevType);
+        res = pStream->OpenCamera(static_cast<XDYN_DEV_TYPE_e>(m_xdDevType));
         if (res != XD_SUCCESS)
         {
             LOG_E("OpenCamera failed: " + i2str(res));
@@ -132,7 +132,7 @@ namespace kai
             return false;
         }
 
-        res = pStream->ConfigAlgMode((XDYN_ALG_MODE_E)m_xdCtrl.m_algMode);
+        res = pStream->ConfigAlgMode(static_cast<XDYN_ALG_MODE_E>(m_xdCtrl.m_algMode));
         if (res != XD_SUCCESS)
         {
             LOG_E("ConfigAlgMode failed: " + i2str(res));
@@ -154,9 +154,9 @@ namespace kai
         pStream->SetFps(m_devFPSd);
         pStream->SetCamInt(phaseInt, spaceInt);
         pStream->SetCamFreq(m_xdCtrl.m_vFreq.x(), m_xdCtrl.m_vFreq.y());
-        pStream->SetCamBinning((XDYN_BINNING_MODE_e)m_xdCtrl.m_binning); // 使用binning 2x2的方法，分辨率为320 * 240
-        pStream->SetPhaseMode((XDYN_PHASE_MODE_e)m_xdCtrl.m_phaseMode);
-        pStream->SetCamMirror((XDYN_MIRROR_MODE_e)m_xdCtrl.m_mirrorMode);
+        pStream->SetCamBinning(static_cast<XDYN_BINNING_MODE_e>(m_xdCtrl.m_binning)); // 使用binning 2x2的方法，分辨率为320 * 240
+        pStream->SetPhaseMode(static_cast<XDYN_PHASE_MODE_e>(m_xdCtrl.m_phaseMode));
+        pStream->SetCamMirror(static_cast<XDYN_MIRROR_MODE_e>(m_xdCtrl.m_mirrorMode));
         res = pStream->ConfigCamParams();
         if (res != XD_SUCCESS)
         {
@@ -198,14 +198,14 @@ namespace kai
         }
 
         // denoise
-        pStream->PP_SetDepthDenoise((XDYN_PP_TDENOISE_METHOD)m_xdCtrl.m_dTdnMethod,
-                                    (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_dTdnLev,
-                                    (XDYN_PP_SDENOISE_METHOD)m_xdCtrl.m_dSdnMethod,
-                                    (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_dSdnLev);
-        pStream->PP_SetGrayDenoise((XDYN_PP_TDENOISE_METHOD)m_xdCtrl.m_dTdnMethod,
-                                   (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_dTdnLev,
-                                   (XDYN_PP_SDENOISE_METHOD)m_xdCtrl.m_dSdnMethod,
-                                   (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_dSdnLev);
+        pStream->PP_SetDepthDenoise(static_cast<XDYN_PP_TDENOISE_METHOD>(m_xdCtrl.m_dTdnMethod),
+                                    static_cast<XDYN_PP_DENOISE_LEVEL>(m_xdCtrl.m_dTdnLev),
+                                    static_cast<XDYN_PP_SDENOISE_METHOD>(m_xdCtrl.m_dSdnMethod),
+                                    static_cast<XDYN_PP_DENOISE_LEVEL>(m_xdCtrl.m_dSdnLev));
+        pStream->PP_SetGrayDenoise(static_cast<XDYN_PP_TDENOISE_METHOD>(m_xdCtrl.m_dTdnMethod),
+                                   static_cast<XDYN_PP_DENOISE_LEVEL>(m_xdCtrl.m_dTdnLev),
+                                   static_cast<XDYN_PP_SDENOISE_METHOD>(m_xdCtrl.m_dSdnMethod),
+                                   static_cast<XDYN_PP_DENOISE_LEVEL>(m_xdCtrl.m_dSdnLev));
         pStream->PP_SetDeFlyPixel(m_xdCtrl.m_dFlyPixLev);
         pStream->ConfigPPParam();
         if (res != XD_SUCCESS)
@@ -442,7 +442,7 @@ namespace kai
 
         m_xdHDL.m_out.ucEnableOutR2D = 0;
         m_xdHDL.m_out.ucEnableOutD2R = 0;
-        m_xdHDL.m_out.pstrRGBD = (RGBD_POINT_CLOUD *)malloc(tofW * tofH * sizeof(RGBD_POINT_CLOUD));
+        m_xdHDL.m_out.pstrRGBD = static_cast<RGBD_POINT_CLOUD *>(malloc(tofW * tofH * sizeof(RGBD_POINT_CLOUD)));
         m_xdHDL.m_out.ucEnableRGBDPCL = 1;
 
         m_xdHDL.m_bInit = true;
@@ -461,7 +461,7 @@ namespace kai
         NULL_(pConsole);
         this->w_ModuleBase::console(pConsole);
 
-        w_Console *pC = (w_Console *)pConsole;
+        w_Console *pC = static_cast<w_Console *>(pConsole);
         //		pC->addMsg("nState: " + i2str(m_vStates.size()), 0);
     }
 

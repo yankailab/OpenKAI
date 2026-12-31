@@ -22,15 +22,15 @@ namespace kai
 	{
 	public:
 		w_RGBBase();
-		virtual ~w_RGBBase();
+		virtual ~w_RGBBase() override;
 
 		virtual bool loadConfig(void) override;
 		virtual bool saveConfig(bool bExport) override;
 
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool check(void);
-		virtual void console(void *pConsole);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
+		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
 		virtual bool open(void);
 		virtual bool bOpened(void);

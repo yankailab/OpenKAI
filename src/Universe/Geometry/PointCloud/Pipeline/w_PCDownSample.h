@@ -17,21 +17,21 @@ namespace kai
     {
     public:
         w_PCDownSample();
-        virtual ~w_PCDownSample();
+        virtual ~w_PCDownSample() override;
 
         virtual bool loadConfig(void) override;
         bool link(InstanceMgr *pM) override;
         bool saveConfig(bool bExport) override;
-        virtual bool start(void);
-        virtual bool check(void);
+        virtual bool start(void) override;
+        virtual bool check(void) override;
 
     private:
-        virtual void update(void);
+        virtual void update(void) override;
         void updateFilter(void);
         static void *getUpdate(void *pInstance)
         {
-            ((w_PCDownSample *)pInstance)->update();
-            return NULL;
+            (static_cast<w_PCDownSample *>(pInstance))->update();
+            return nullptr;
         }
 
     protected:

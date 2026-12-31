@@ -46,11 +46,11 @@ namespace kai
 	{
 	public:
 		d_UGLIDCellStream();
-		virtual ~d_UGLIDCellStream();
+		virtual ~d_UGLIDCellStream() override;
 		void console(void *pConsole) override;
 
-		bool loadConfig(void);
-		bool saveConfig(bool bExport = false);
+		bool loadConfig(void) override;
+		bool saveConfig(bool bExport = false) override;
 
 		bool clear(size_t nBuf);
 

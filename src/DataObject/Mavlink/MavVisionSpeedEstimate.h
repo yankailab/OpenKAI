@@ -21,7 +21,7 @@ namespace kai
 		const MAV_MSG_TSTAMP& add(mavlink_vision_speed_estimate_t &msg, uint8_t mySysID, uint8_t myComID);
 
 		// for decode message received from IO
-		void decode(const mavlink_message_t &msg);
+		void decode(const mavlink_message_t &msg) override;
 
 		const mavlink_vision_speed_estimate_t &get() const { return m_msg; }
 

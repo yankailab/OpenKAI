@@ -5,9 +5,9 @@
 #include "../Base/macro.h"
 #include "../Base/constant.h"
 
-inline string deleteNonASCII(const char *pStr)
+inline std::string deleteNonASCII(const char *pStr)
 {
-	string asc = "";
+	std::string asc = "";
 	if (!pStr)
 		return asc;
 
@@ -22,9 +22,9 @@ inline string deleteNonASCII(const char *pStr)
 	return asc;
 }
 
-inline string deleteNonNumber(const char *pStr)
+inline std::string deleteNonNumber(const char *pStr)
 {
-	string asc = "";
+	std::string asc = "";
 	if (!pStr)
 		return asc;
 
@@ -39,17 +39,17 @@ inline string deleteNonNumber(const char *pStr)
 	return asc;
 }
 
-inline string replace(string str, const string &strF, const string &strR)
+inline std::string replace(std::string str, const std::string &strF, const std::string &strR)
 {
 	return str.replace(str.find(strF), strF.length(), strR);
 }
 
-inline string getFileDir(string file)
+inline std::string getFileDir(std::string file)
 {
-	return file.erase(file.find_last_of('/') + 1, string::npos);
+	return file.erase(file.find_last_of('/') + 1, std::string::npos);
 }
 
-inline string checkDirName(string &dir)
+inline std::string checkDirName(std::string &dir)
 {
 	if (dir.at(dir.length() - 1) != '/')
 		dir.push_back('/');
@@ -57,7 +57,7 @@ inline string checkDirName(string &dir)
 	return dir;
 }
 
-inline string getFileExt(string &file)
+inline std::string getFileExt(std::string &file)
 {
 	size_t extPos = file.find_last_of(".");
 	if (extPos == std::string::npos)
@@ -67,51 +67,51 @@ inline string getFileExt(string &file)
 
 constexpr int kUtilBufferSize = 64;
 
-inline string i2str(int v)
+inline std::string i2str(int v)
 {
 	char buf[kUtilBufferSize];
 	snprintf(buf, kUtilBufferSize, "%d", v);
-	return string(buf);
+	return std::string(buf);
 }
 
-inline string li2str(long v)
+inline std::string li2str(long v)
 {
 	char buf[kUtilBufferSize];
 	snprintf(buf, kUtilBufferSize, "%ld", v);
-	return string(buf);
+	return std::string(buf);
 }
 
-inline string f2str(float v)
+inline std::string f2str(float v)
 {
 	char buf[kUtilBufferSize];
 	snprintf(buf, kUtilBufferSize, "%.3f", v);
-	return string(buf);
+	return std::string(buf);
 }
 
-inline string f2str(float v, int nDigit)
+inline std::string f2str(float v, int nDigit)
 {
 	char buf[kUtilBufferSize];
-	string format = "%." + i2str(nDigit) + "f";
-	snprintf(buf, kUtilBufferSize, format.c_str(), (float)v);
-	return string(buf);
+	std::string format = "%." + i2str(nDigit) + "f";
+	snprintf(buf, kUtilBufferSize, format.c_str(), static_cast<float>(v));
+	return std::string(buf);
 }
 
-inline string lf2str(double v)
+inline std::string lf2str(double v)
 {
 	char buf[kUtilBufferSize];
-	snprintf(buf, kUtilBufferSize, "%.3f", (double)v);
-	return string(buf);
+	snprintf(buf, kUtilBufferSize, "%.3f", static_cast<double>(v));
+	return std::string(buf);
 }
 
-inline string lf2str(double v, int nDigit)
+inline std::string lf2str(double v, int nDigit)
 {
 	char buf[kUtilBufferSize];
-	string format = "%." + i2str(nDigit) + "f";
-	snprintf(buf, kUtilBufferSize, format.c_str(), (double)v);
-	return string(buf);
+	std::string format = "%." + i2str(nDigit) + "f";
+	snprintf(buf, kUtilBufferSize, format.c_str(), static_cast<double>(v));
+	return std::string(buf);
 }
 
-inline void trimJson(string *pStr)
+inline void trimJson(std::string *pStr)
 {
 	unsigned int idx = pStr->rfind('}', pStr->size()) + 1;
 	if (pStr->size() > idx)
@@ -120,17 +120,17 @@ inline void trimJson(string *pStr)
 	}
 
 	idx = pStr->find('{', 0);
-	if (idx != string::npos && idx > 0)
+	if (idx != std::string::npos && idx > 0)
 	{
 		pStr->erase(0, idx - 1);
 	}
 }
 
-inline vector<string> splitBy(string str, char c)
+inline std::vector<std::string> splitBy(std::string str, char c)
 {
-	vector<string> v;
-	string buf = "";
-	stringstream ss;
+	std::vector<std::string> v;
+	std::string buf = "";
+	std::stringstream ss;
 
 	ss << str;
 	while (getline(ss, buf, c))

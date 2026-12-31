@@ -41,13 +41,13 @@ namespace kai
 	{
 	public:
 		w_IsingBase();
-		virtual ~w_IsingBase();
+		virtual ~w_IsingBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 		void clear(void);
 		bool readIsingProb(const string &fName, string *pCNF);

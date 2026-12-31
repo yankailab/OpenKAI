@@ -66,7 +66,7 @@ namespace kai
 
         n = "";
         jKv(j, "_PCtransform", n);
-        m_pTf = (_PCtransform *)(pM->findModule(n));
+        m_pTf = static_cast<_PCtransform *>(pM->findModule(n));
         IF_Le_F(!m_pTf, "_PCtransform not found: " + n);
 
         return true;
@@ -135,7 +135,7 @@ namespace kai
     {
         NULL_(pConsole);
         this->w_ModuleBase::console(pConsole);
-        ((w_Console *)pConsole)->addMsg("Fitness = " + f2str((float)m_rr.fitness_) + ", Inliner_rmse = " + f2str((float)m_rr.inlier_rmse_));
+        (static_cast<w_Console *>(pConsole))->addMsg("Fitness = " + f2str(static_cast<float>(m_rr.fitness_)) + ", Inliner_rmse = " + f2str(static_cast<float>(m_rr.inlier_rmse_)));
     }
 
 }

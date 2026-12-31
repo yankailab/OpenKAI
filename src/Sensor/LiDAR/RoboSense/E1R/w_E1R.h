@@ -35,7 +35,7 @@ namespace kai
         bool applyConfig(const json &patch, bool live, json &errors);
         bool openSockets(const json &config, string &error);
         void closeSockets();
-        void update();
+        void update() override;
         static void *getUpdate(void *self) { static_cast<w_E1R *>(self)->update(); return nullptr; }
         void receive(int socket, bool msop);
         void handleMSOP(const e1r::Msop &packet, uint64_t receivedNs);

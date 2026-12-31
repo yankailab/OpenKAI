@@ -40,7 +40,7 @@ namespace kai
         void receiveFrame(rs2::frame frame);
         void processFrames(rs2::frameset frames);
         void updatePC(const rs2::frame &depth, const rs2::frame &color, const Mat &rgb, uint64_t stamp);
-        void update();
+        void update() override;
         void updateTPP();
         static void *getUpdate(void *self) { static_cast<w_RealSense *>(self)->update(); return nullptr; }
         static void *getTPP(void *self) { static_cast<w_RealSense *>(self)->updateTPP(); return nullptr; }

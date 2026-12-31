@@ -136,14 +136,14 @@ namespace kai
 		int i;
 		for (i = m_iHistFrom; i < m_nHistLev; i++)
 		{
-			nPix += (int)mHist.at<float>(i);
+			nPix += static_cast<int>(mHist.at<float>(i));
 			if (nPix >= nMinHist)
 			{
 				break;
 			}
 		}
 
-		return (vRangeD.x() + (((float)i) / (float)m_nHistLev) * (vRangeD.y() - vRangeD.x()));
+		return (vRangeD.x() + ((static_cast<float>(i)) / static_cast<float>(m_nHistLev)) * (vRangeD.y() - vRangeD.x()));
 	}
 
 	void w_D2RGB::draw(void *pMat)

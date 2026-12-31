@@ -17,14 +17,14 @@ namespace kai
 	{
 	public:
 		w_UDP();
-		virtual ~w_UDP();
+		virtual ~w_UDP() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
-		bool open(void);
-		void close(void);
+		bool open(void) override;
+		void close(void) override;
 
 	protected:
 		void readPackets(void) override;

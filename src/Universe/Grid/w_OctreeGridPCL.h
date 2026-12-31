@@ -35,13 +35,13 @@ namespace kai
 
 	public:
 		w_OctreeGridPCL();
-		virtual ~w_OctreeGridPCL();
+		virtual ~w_OctreeGridPCL() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
 
 		// Selection belongs to the runtime grid, independently of any editor/viewer.
 		virtual vector<UUID128> getSelectedCells(void);
@@ -69,11 +69,11 @@ namespace kai
 		static string writeSelectionID(const UUID128 &id);
 
 	private:
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_OctreeGridPCL *)pInstance)->update();
-			return NULL;
+			(static_cast<w_OctreeGridPCL *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

@@ -33,29 +33,29 @@ namespace kai
 	{
 	public:
 		w_APMavRover();
-		~w_APMavRover();
+		~w_APMavRover() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
+		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
 		// copter specific
 		virtual string getModeName(void);
 
 	protected:
-		virtual void updateApMavSend(void);
-		virtual void updateApMavRecv(void);
+		virtual void updateApMavSend(void) override;
+		virtual void updateApMavRecv(void) override;
 
 	private:
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavRover *)pInstance)->update();
-			return NULL;
+			(static_cast<w_APMavRover *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

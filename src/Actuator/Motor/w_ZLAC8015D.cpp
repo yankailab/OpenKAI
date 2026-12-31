@@ -44,7 +44,7 @@ namespace kai
 
 		string n = "";
 		jKv(j, "w_Modbus", n);
-		m_pMB = (w_Modbus *)(pM->findModule(n));
+		m_pMB = static_cast<w_Modbus *>(pM->findModule(n));
 		IF_Le_F(!m_pMB, "_Modbuse not found: " + n);
 
 		return true;
@@ -130,8 +130,8 @@ namespace kai
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeRegister(m_id, 0x2080, (int)m_a.getTarget()) != 1);
-		IF_F(m_pMB->writeRegister(m_id, 0x2081, (int)m_a.getTarget()) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2080, static_cast<int>(m_a.getTarget())) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2081, static_cast<int>(m_a.getTarget())) != 1);
 
 		return true;
 	}
@@ -140,8 +140,8 @@ namespace kai
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeRegister(m_id, 0x2082, (int)m_b.getTarget()) != 1);
-		IF_F(m_pMB->writeRegister(m_id, 0x2083, (int)m_b.getTarget()) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2082, static_cast<int>(m_b.getTarget())) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2083, static_cast<int>(m_b.getTarget())) != 1);
 
 		return true;
 	}
@@ -150,8 +150,8 @@ namespace kai
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeRegister(m_id, 0x2088, (int)m_s.getTarget()) != 1);
-		IF_F(m_pMB->writeRegister(m_id, 0x2089, (int)m_s.getTarget()) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2088, static_cast<int>(m_s.getTarget())) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2089, static_cast<int>(m_s.getTarget())) != 1);
 
 		return true;
 	}

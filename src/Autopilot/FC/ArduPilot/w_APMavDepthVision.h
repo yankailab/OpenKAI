@@ -29,12 +29,12 @@ namespace kai
 	{
 	public:
 		w_APMavDepthVision();
-		~w_APMavDepthVision();
+		~w_APMavDepthVision() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual void update(void);
+		virtual void update(void) override;
 
 	protected:
 		w_APMavBase *m_pAP = nullptr;

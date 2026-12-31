@@ -12,27 +12,27 @@ namespace kai
 	{
 	public:
 		w_XArm();
-		~w_XArm();
+		~w_XArm() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
-		virtual bool check(void);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
 
 		virtual bool power(bool bON);
 
 	protected:
 		virtual void readState(void);
 
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_XArm *)pInstance)->update();
-			return NULL;
+			(static_cast<w_XArm *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:
-		XArmAPI *m_pArm = NULL;
+		XArmAPI *m_pArm = nullptr;
 
 		string m_ip = "192.168.1.222";
 		int m_mode = 0;

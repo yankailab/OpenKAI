@@ -7,12 +7,13 @@
 #include <limits>
 #include <unistd.h>
 
-using namespace kai;
+
 
 void testOctreeGridBase();
 
 namespace
 {
+    using namespace kai;
 UUID128 idForPath(const vector<unsigned> &path)
 {
     UUID128 id(path.size());

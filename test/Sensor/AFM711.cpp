@@ -19,10 +19,11 @@ namespace kai
         static uint64_t sent(w_AFM711 &d) { return d.m_writeStamp; }
     };
 }
-using namespace kai;
-using A = AFM711TestAccess;
+
+using A = kai::AFM711TestAccess;
 namespace
 {
+    using namespace kai;
     CAN_FRAME frame(uint32_t id, std::initializer_list<uint8_t> bytes, uint64_t stamp = 0)
     {
         CAN_FRAME f; f.m_id = id; f.m_nData = bytes.size();

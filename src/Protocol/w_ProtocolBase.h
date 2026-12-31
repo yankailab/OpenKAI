@@ -39,8 +39,8 @@ namespace kai
 
 				if (m_iB == 4)
 				{
-					m_nPayload = *((uint16_t *)&m_pB[2]);
-					//m_nPayload = unpackInt16(&m_pB[2], false);
+					m_nPayload = *(reinterpret_cast<uint16_t *>(&m_pB[2]));
+					// m_nPayload = unpackInt16(&m_pB[2], false);
 				}
 
 				if (m_iB == m_nPayload + kPBHeaderSize)
@@ -65,14 +65,14 @@ namespace kai
 	{
 	public:
 		w_ProtocolBase();
-		~w_ProtocolBase();
+		~w_ProtocolBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 	protected:
 		virtual void send(void);
@@ -84,15 +84,15 @@ namespace kai
 		void updateW(void);
 		static void *getUpdateW(void *pInstance)
 		{
-			((w_ProtocolBase *)pInstance)->updateW();
-			return NULL;
+			(static_cast<w_ProtocolBase *>(pInstance))->updateW();
+			return nullptr;
 		}
 
 		void updateR(void);
 		static void *getUpdateR(void *pInstance)
 		{
-			((w_ProtocolBase *)pInstance)->updateR();
-			return NULL;
+			(static_cast<w_ProtocolBase *>(pInstance))->updateR();
+			return nullptr;
 		}
 
 	protected:

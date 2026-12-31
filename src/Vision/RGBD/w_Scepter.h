@@ -80,18 +80,18 @@ namespace kai
 
 	public:
 		w_Scepter();
-		virtual ~w_Scepter();
+		virtual ~w_Scepter() override;
 
 		virtual bool loadConfig(void) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
 		virtual bool saveConfig(bool bExport) override;
 
-		virtual bool open(void);
-		virtual void close(void);
+		virtual bool open(void) override;
+		virtual void close(void) override;
 
 		ScCtrl getCamCtrl(void);
 		bool setCamCtrl(const ScCtrl &camCtrl);
@@ -143,11 +143,11 @@ namespace kai
 
 	private:
 		std::unique_lock<std::recursive_mutex> lockScForWork(void);
-		void update(void);
+		void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_Scepter *)pInstance)->update();
-			return NULL;
+			(static_cast<w_Scepter *>(pInstance))->update();
+			return nullptr;
 		}
 
 		void updatePCL(void);
@@ -155,8 +155,8 @@ namespace kai
 		void updateTPP(void);
 		static void *getTPP(void *pInstance)
 		{
-			((w_Scepter *)pInstance)->updateTPP();
-			return NULL;
+			(static_cast<w_Scepter *>(pInstance))->updateTPP();
+			return nullptr;
 		}
 
 	protected:

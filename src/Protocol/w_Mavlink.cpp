@@ -116,7 +116,7 @@ namespace kai
 				int nB = mavlink_msg_to_send_buffer(pB, &msg);
 				m_pBpStreamout->add({{vector<uint8_t>(pB, pB + nB), getTns()}});
 
-				LOG_I("Packet added, MSG_ID = " + i2str((int)msg.msgid) + ", seq = " + i2str((int)msg.seq));
+				LOG_I("Packet added, MSG_ID = " + i2str(static_cast<int>(msg.msgid)) + ", seq = " + i2str(static_cast<int>(msg.seq)));
 			}
 		}
 	}
@@ -196,7 +196,7 @@ namespace kai
 			m_pTr->console(pConsole);
 		IF_(!check());
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("d_BytePacketStream linked", 0);
 		pC->addMsg("devSysID = " + i2str(m_devSysID) + " devComID = " + i2str(m_devComID));
 		pC->addMsg("Dropped packets = " + i2str(m_nDroppedPackets.load()));

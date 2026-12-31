@@ -46,7 +46,7 @@ namespace kai
 		m_vpB.clear();
 		for (string n : vB)
 		{
-			Base *pB = (Base *)(pM->findModule(n));
+			Base *pB = static_cast<Base *>(pM->findModule(n));
 			IF_CONT(!pB);
 
 			m_vpB.push_back(pB);
@@ -151,7 +151,7 @@ namespace kai
 		Base *pB = findModule(m);
 		NULL_(pB);
 
-		pB->jsonCmd(j, (void*)this);
+		pB->jsonCmd(j, static_cast<void*>(this));
 	}
 
 	Base *w_JSONCmd::findModule(const string &n)

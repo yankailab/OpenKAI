@@ -16,13 +16,13 @@ namespace kai
 	{
 	public:
 		w_WebSocket();
-		virtual ~w_WebSocket();
+		virtual ~w_WebSocket() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		bool link(InstanceMgr *pM) override;
 		bool start(void) override;
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		d_BytePacketStream *getBytePacketStreamIn(void);
 		d_BytePacketStream *getBytePacketStreamOut(void);

@@ -92,22 +92,22 @@ namespace kai
 	{
 	public:
 		w_PCCrop();
-		virtual ~w_PCCrop();
+		virtual ~w_PCCrop() override;
 
 		virtual bool loadConfig(void) override;
 		bool link(InstanceMgr *pM) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
-		virtual bool check(void);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
 
 	private:
-		virtual void update(void);
+		virtual void update(void) override;
 		void updateFilter(void);
 		virtual bool bFilter(Vector3d &vP);
 		static void *getUpdate(void *pInstance)
 		{
-			((w_PCCrop *)pInstance)->update();
-			return NULL;
+			(static_cast<w_PCCrop *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

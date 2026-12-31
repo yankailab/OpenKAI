@@ -32,7 +32,7 @@ namespace kai
 	{
 		m_class = "w_Thread";
 
-		pthread_mutex_init(&m_wakeupMutex, NULL);
+		pthread_mutex_init(&m_wakeupMutex, nullptr);
 
 		initMonotonicCond(&m_wakeupSignal);
 	}
@@ -43,7 +43,7 @@ namespace kai
 		{
 			stop();
 			pthread_cancel(m_threadID);
-			pthread_join(m_threadID, NULL);
+			pthread_join(m_threadID, nullptr);
 			m_threadID = 0;
 		}
 
@@ -131,7 +131,7 @@ namespace kai
 		stop();
 		if (m_threadID != 0 && !pthread_equal(m_threadID, pthread_self()))
 		{
-			pthread_join(m_threadID, NULL);
+			pthread_join(m_threadID, nullptr);
 			m_threadID = 0;
 			m_state = thread_stop;
 		}
@@ -282,7 +282,7 @@ namespace kai
 		string msg = "FPS: " + i2str(m_fps);
 		string t = " " + this->getName();
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg(t, COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
 		pC->addMsg(msg, COLOR_PAIR(kConsoleColFPS) | A_BOLD, kConsoleXFPS);
 	}

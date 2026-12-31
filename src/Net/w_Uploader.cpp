@@ -207,7 +207,7 @@ namespace kai
 		this->w_FileBase::console(pConsole);
 		IF_(!check());
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("Uploading: " + m_fName);
 	}
 

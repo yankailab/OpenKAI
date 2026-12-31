@@ -390,7 +390,7 @@ namespace
         assert(Access::transport(driver).at("invalidPackets") == invalidBefore);
         Access::imu(driver, imuPacket(stamp));
         Access::imu(driver, imuPacket(stamp));
-        deque<d_IMUStream::IMU_DATA> gyro, acc;
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc); assert(gyro.size() == 1 && acc.size() == 1);
         assert(gyro[0].m_t == stamp && acc[0].m_t == stamp);
         assert(std::abs(gyro[0].m_v.y() + 0.2f) < 1e-5f);
@@ -666,7 +666,7 @@ namespace
         Access::service(driver, now + 2 * kNsPerSec + 1);
         assert(Access::transport(driver).at("discovering") == true);
         assert(Access::pending(driver).empty());
-        deque<d_IMUStream::IMU_DATA> gyro, acc; fixture.m_imu.get(gyro, acc);
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc; fixture.m_imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
         fixture.m_cloud.get(points, 0); assert(points.empty());
         sensor.send(broadcast(), fixture.m_broadcastPort); Access::receiveBroadcast(driver);

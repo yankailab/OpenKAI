@@ -78,8 +78,8 @@ namespace kai
 		for (int i = 0; i < m_nCw; i++)
 		{
 			uint16_t v = m_pCw[i].raw();
-			pB[j++] = ((uint8_t)(v & 0xFF));
-			pB[j++] = ((uint8_t)((v >> 8) & 0xFF));
+			pB[j++] = (static_cast<uint8_t>(v & 0xFF));
+			pB[j++] = (static_cast<uint8_t>((v >> 8) & 0xFF));
 		}
 
 		NULL_(m_pBpStreamout);
@@ -116,7 +116,7 @@ namespace kai
 				if (iB >= cmd.m_nPayload)
 					break;
 
-				uint16_t v = *((uint16_t *)(&cmd.m_pB[kPBHeaderSize + iB]));
+				uint16_t v = *(reinterpret_cast<const uint16_t *>(&cmd.m_pB[kPBHeaderSize + iB]));
 				m_pCr[i].set(v);
 			}
 			break;
@@ -142,7 +142,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ProtocolBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		if (!check())
 		{
 			pC->addMsg("d_BytePacketStream unavailable", 1);

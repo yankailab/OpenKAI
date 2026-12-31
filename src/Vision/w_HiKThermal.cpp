@@ -81,7 +81,7 @@ namespace kai
 	{
 		uvc_error_t r;
 
-		r = uvc_init(&m_pCtx, NULL);
+		r = uvc_init(&m_pCtx, nullptr);
 		if (r < 0)
 		{
 			uvc_perror(r, "uvc_init");
@@ -95,7 +95,7 @@ namespace kai
 			&m_pDev,
 			m_vendorID,
 			m_productID,
-			(m_sn.empty()) ? NULL : m_sn.c_str()); // filter devices: vendor_id, product_id, "serial_num"
+			(m_sn.empty()) ? nullptr : m_sn.c_str()); // filter devices: vendor_id, product_id, "serial_num"
 		if (r < 0)
 		{
 			uvc_perror(r, "uvc_find_device");
@@ -199,7 +199,7 @@ namespace kai
 		}
 
 		//		r = uvc_stream_start(m_pHandleStream, sCbGetFrame, this, 0);
-		r = uvc_stream_start(m_pHandleStream, NULL, this, 0);
+		r = uvc_stream_start(m_pHandleStream, nullptr, this, 0);
 		if (r != UVC_SUCCESS)
 		{
 			LOG_I("stream_start error!");
@@ -298,7 +298,7 @@ namespace kai
 		int len = 2;
 
 		r = usbCtrlTransfer(kReqTypeGet, kReqGetLen, wValue, 0x0a00, pData, len, 0);
-		OPENKAI_RETURN_IF(r == len, *((unsigned short *)pData));
+		OPENKAI_RETURN_IF(r == len, *(reinterpret_cast<unsigned short *>(pData)));
 
 		return -1;
 	}
@@ -326,7 +326,7 @@ namespace kai
 			return -1;
 
 		printf("errno = %d\n", pData[0]);
-		return (int)pData[0];
+		return static_cast<int>(pData[0]);
 	}
 
 	int w_HiKThermal::usbSetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
@@ -437,10 +437,10 @@ namespace kai
 		ptr += 4;
 		printf("serialNumber: %s\n\n", ptr);
 
-		char *pFW = (char *)pB;
+		char *pFW = reinterpret_cast<char *>(pB);
 		pFW = strstr(pFW, "BUILD");
 		pFW += 6;
-		unsigned int fwVer = (unsigned int)strtol(pFW, NULL, 10);
+		unsigned int fwVer = static_cast<unsigned int>(strtol(pFW, nullptr, 10));
 		printf("FW ver = %u\n", fwVer);
 
 		return true;

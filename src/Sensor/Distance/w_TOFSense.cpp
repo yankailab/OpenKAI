@@ -159,7 +159,7 @@ namespace kai
 		IF_(!m_pPCLout || rf.m_id >= m_vPoints.size());
 
 		uint64_t tStamp = getTns();
-		float d = int24Value((uint8_t *)&rf.m_distance) * 0.001f;
+		float d = int24Value(reinterpret_cast<uint8_t *>(&rf.m_distance)) * 0.001f;
 		if (rf.m_distanceStatus != 0)
 		{
 			d = -1;
@@ -205,7 +205,7 @@ namespace kai
 			float d = point.m_tStamp ? point.m_vP.norm() : -1;
 			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
 		}
-		((w_Console *)pConsole)->addMsg(msg + " |");
+		(static_cast<w_Console *>(pConsole))->addMsg(msg + " |");
 	}
 
 }

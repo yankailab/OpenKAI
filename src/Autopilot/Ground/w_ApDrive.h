@@ -27,14 +27,14 @@ namespace kai
     {
     public:
         w_ApDrive();
-        ~w_ApDrive();
+        ~w_ApDrive() override;
 
         virtual bool loadConfig(void) override;
         bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-        virtual bool start(void);
-        virtual bool check(void);
-        virtual void console(void *pConsole);
+        virtual bool start(void) override;
+        virtual bool check(void) override;
+        virtual void console(void *pConsole) override;
 
         virtual void setSpeed(float nSpd);
         virtual void setDirection(float nDir);
@@ -47,11 +47,11 @@ namespace kai
         virtual float getMotorSpeed(int iM);
 
     private:
-        virtual void update(void);
+        virtual void update(void) override;
         static void *getUpdate(void *pInstance)
         {
-            ((w_ApDrive *)pInstance)->update();
-            return NULL;
+            (static_cast<w_ApDrive *>(pInstance))->update();
+            return nullptr;
         }
 
     protected:

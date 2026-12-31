@@ -27,8 +27,8 @@ namespace kai
 	typedef void (*CbMavMsg)(void *pMsg, void *pInst);
 	struct MavCallback
 	{
-		CbMavMsg m_pCbRecv = NULL;
-		void *m_pCbInst = NULL;
+		CbMavMsg m_pCbRecv = nullptr;
+		void *m_pCbInst = nullptr;
 
 		void callback(void *pMavMsg);
 	};

@@ -139,7 +139,7 @@ namespace kai
 
 		try
 		{
-			vector<Ort::Value> vOutput = m_pSession->Run(Ort::RunOptions{NULL},
+			vector<Ort::Value> vOutput = m_pSession->Run(Ort::RunOptions{nullptr},
 														 pInputName,
 														 &inputTensor,
 														 1,
@@ -202,8 +202,8 @@ namespace kai
 		IF_F(vShape[2] < 6);
 		IF_F(vShape[1] > 1000);
 
-		float kx = (float)mIn.cols / (float)m_vModelInputSize.x();
-		float ky = (float)mIn.rows / (float)m_vModelInputSize.y();
+		float kx = static_cast<float>(mIn.cols) / static_cast<float>(m_vModelInputSize.x());
+		float ky = static_cast<float>(mIn.rows) / static_cast<float>(m_vModelInputSize.y());
 
 		for (int i = 0; i < vShape[1]; i++)
 		{
@@ -211,8 +211,8 @@ namespace kai
 			float confidence = pD[4];
 			IF_CONT(confidence < m_confidence);
 
-			int iClass = (int)(pD[5] + 0.5);
-			IF_CONT(iClass < 0 || iClass >= (int)m_vClass.size());
+			int iClass = static_cast<int>(pD[5] + 0.5);
+			IF_CONT(iClass < 0 || iClass >= static_cast<int>(m_vClass.size()));
 
 			int left = int(pD[0] * kx);
 			int top = int(pD[1] * ky);
@@ -262,8 +262,8 @@ namespace kai
 		int nClass = nDimension - 4;
 		IF_F(nClass <= 0);
 
-		float kx = (float)mIn.cols / (float)m_vModelInputSize.x();
-		float ky = (float)mIn.rows / (float)m_vModelInputSize.y();
+		float kx = static_cast<float>(mIn.cols) / static_cast<float>(m_vModelInputSize.x());
+		float ky = static_cast<float>(mIn.rows) / static_cast<float>(m_vModelInputSize.y());
 
 		vector<int> vClassID;
 		vector<float> vConfidence;
@@ -288,7 +288,7 @@ namespace kai
 				}
 			}
 
-			if (maxClassScore > m_score && iClass >= 0 && iClass < (int)m_vClass.size())
+			if (maxClassScore > m_score && iClass >= 0 && iClass < static_cast<int>(m_vClass.size()))
 			{
 				int left = int((x - 0.5 * w) * kx);
 				int top = int((y - 0.5 * h) * ky);

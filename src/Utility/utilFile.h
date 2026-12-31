@@ -11,10 +11,10 @@ namespace kai
 	{
 		NULL_F(pStr);
 
-		fstream f;
-		f.open(fName.c_str(), ios::in);
+		std::fstream f;
+		f.open(fName.c_str(), std::ios::in);
 		IF_F(!f.is_open());
-		f.seekg(0, ios_base::beg);
+		f.seekg(0, std::ios_base::beg);
 
 		*pStr = "";
 		while (f && !f.eof())
@@ -31,11 +31,11 @@ namespace kai
 
 	inline bool writeFile(const string &fName, const string &str)
 	{
-		fstream f;
-		f.open(fName.c_str(), ios::out);
+		std::fstream f;
+		f.open(fName.c_str(), std::ios::out);
 		IF_F(!f.is_open());
 
-		f.seekg(0, ios_base::beg);
+		f.seekg(0, std::ios_base::beg);
 
 		IF_F(!f.write(str.c_str(), str.length()));
 

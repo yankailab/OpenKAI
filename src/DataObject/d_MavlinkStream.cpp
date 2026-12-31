@@ -123,7 +123,7 @@ namespace kai
 			IF_CONT(pM->bOnTime());
 
 			// MAV_CMD_SET_MESSAGE_INTERVAL uses microseconds on the wire.
-			clSetMessageInterval(pM->getID(), ((float)pM->getDesiredInterval()) * kUsPerNs, 0);
+			clSetMessageInterval(pM->getID(), (static_cast<float>(pM->getDesiredInterval())) * kUsPerNs, 0);
 		}
 	}
 
@@ -271,7 +271,7 @@ namespace kai
 		message.command = MAV_CMD_DO_SET_SERVO;
 		message.confirmation = 0;
 		message.param1 = iServo;
-		message.param2 = (float)pwm;
+		message.param2 = static_cast<float>(pwm);
 		message.param3 = 0;
 		message.param4 = 0;
 		message.param5 = 0;
@@ -281,7 +281,7 @@ namespace kai
 		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I(
-			"cmdLongDoSetServo: servo=" + i2str((int)iServo) + " pwm=" + i2str(pwm));
+			"cmdLongDoSetServo: servo=" + i2str(static_cast<int>(iServo)) + " pwm=" + i2str(pwm));
 	}
 
 	void d_MavlinkStream::clDoSetRelay(int iRelay, bool bRelay, uint8_t mySysID, uint8_t myComID)
@@ -300,7 +300,7 @@ namespace kai
 		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I(
-			"cmdLongDoSetRelay: relay=" + i2str((int)iRelay) + " relay=" + i2str((int)bRelay));
+			"cmdLongDoSetRelay: relay=" + i2str(static_cast<int>(iRelay)) + " relay=" + i2str(static_cast<int>(bRelay)));
 	}
 
 	void d_MavlinkStream::clDoSetHome(bool bUseCurrent, float r, float p, float y, float lat, float lon, float alt, uint8_t mySysID, uint8_t myComID)
@@ -390,7 +390,7 @@ namespace kai
 
 		add<MavCommandLong>(message, mySysID, myComID);
 
-		LOG_I("cmdSetMessageTarget id = " + i2str((int)id) + ", interval = " + i2str((int)interval) + ", responseTarget = " + i2str((int)responseTarget));
+		LOG_I("cmdSetMessageTarget id = " + i2str(static_cast<int>(id)) + ", interval = " + i2str(static_cast<int>(interval)) + ", responseTarget = " + i2str(static_cast<int>(responseTarget)));
 	}
 
 	void d_MavlinkStream::console(void *pConsole)

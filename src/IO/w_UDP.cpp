@@ -217,7 +217,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_IOBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("PortLocal:" + i2str(m_portLocal));
 		pC->addMsg("PortRemote:" + i2str(m_portRemote));
 	}

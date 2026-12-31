@@ -19,23 +19,23 @@ namespace kai
 	{
 	public:
 		w_GPS(void);
-		virtual ~w_GPS();
+		virtual ~w_GPS() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual void console(void *pConsole) override;
 
 	private:
 		bool readByte(uint8_t *pB);
 		bool readNMEA(void);
 		void decodeNMEA(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_GPS *)pInstance)->update();
-			return NULL;
+			(static_cast<w_GPS *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

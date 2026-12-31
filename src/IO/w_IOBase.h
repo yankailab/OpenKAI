@@ -27,12 +27,12 @@ namespace kai
 	{
 	public:
 		w_IOBase();
-		virtual ~w_IOBase();
+		virtual ~w_IOBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 		bool start(void) override;
 		void pause(void) override;
 		void resume(void) override;

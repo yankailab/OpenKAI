@@ -22,21 +22,21 @@ namespace kai
 	{
 	public:
 		w_OCVWindow();
-		virtual ~w_OCVWindow();
+		virtual ~w_OCVWindow() override;
 
 		virtual bool loadConfig(void) override;
 		virtual bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
 
 	protected:
 		void updateWindow(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_OCVWindow *)pInstance)->update();
-			return NULL;
+			(static_cast<w_OCVWindow *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

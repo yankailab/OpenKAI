@@ -29,14 +29,14 @@ namespace kai
 	{
 	public:
 		w_ModuleBase();
-		virtual ~w_ModuleBase();
+		virtual ~w_ModuleBase() override;
 
 		bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM);
 		virtual bool start(void);
 		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		virtual bool bRun(void);
 		virtual bool bRunning(void);
@@ -58,8 +58,8 @@ namespace kai
 		virtual void update(void);
 		static void *getUpdate(void *pInstance)
 		{
-			((w_ModuleBase *)pInstance)->update();
-			return NULL;
+			(static_cast<w_ModuleBase *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

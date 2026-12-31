@@ -28,15 +28,15 @@ namespace kai
 	{
 	public:
 		w_TrackerBase();
-		virtual ~w_TrackerBase();
+		virtual ~w_TrackerBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual void update(void);
-		virtual bool check(void);
+		virtual void update(void) override;
+		virtual bool check(void) override;
 		virtual void draw(void *pMat);
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		virtual void createTracker(void);
 		virtual bool startTrack(const Vector4f &bb);

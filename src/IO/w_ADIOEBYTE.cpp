@@ -47,7 +47,7 @@ namespace kai
 
 		string n = "";
 		jKv(j, "w_Modbus", n);
-		m_pMB = (w_Modbus *)(pM->findModule(n));
+		m_pMB = static_cast<w_Modbus *>(pM->findModule(n));
 		NULL_F(m_pMB);
 
 		return true;

@@ -170,7 +170,7 @@ namespace kai
 			float d = point.m_tStamp ? point.m_vP.norm() : -1;
 			msg += " | " + f2str(d) + " (" + f2str(point.m_vC.x()) + ")";
 		}
-		((w_Console *)pConsole)->addMsg(msg + " |");
+		(static_cast<w_Console *>(pConsole))->addMsg(msg + " |");
 	}
 
 }

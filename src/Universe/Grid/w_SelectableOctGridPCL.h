@@ -57,7 +57,7 @@ namespace kai
 	{
 	public:
 		w_SelectableOctGridPCL();
-		virtual ~w_SelectableOctGridPCL();
+		virtual ~w_SelectableOctGridPCL() override;
 
 		bool loadConfig(void) override;
 		bool link(InstanceMgr *pM) override;
@@ -88,8 +88,8 @@ namespace kai
 		void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_SelectableOctGridPCL *)pInstance)->update();
-			return NULL;
+			(static_cast<w_SelectableOctGridPCL *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

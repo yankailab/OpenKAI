@@ -39,7 +39,7 @@ namespace
     {
     public:
         w_DriverWithTransform() { m_pTf = &m_transform; }
-        ~w_DriverWithTransform() { stop(); }
+        ~w_DriverWithTransform() override { stop(); }
         w_TransformRigid m_transform;
     };
 

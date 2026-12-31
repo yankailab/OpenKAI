@@ -81,7 +81,7 @@ namespace kai
 
 		struct dirent *dir;
 		string d = "";
-		while ((dir = readdir(pDir)) != NULL)
+		while ((dir = readdir(pDir)) != nullptr)
 		{
 			IF_CONT(dir->d_name[0] == '.');
 			IF_CONT(dir->d_type != kDirTypeFolder);
@@ -102,8 +102,8 @@ namespace kai
 		NULL_F(pDir);
 
 		struct dirent *dirE;
-		ifstream ifs;
-		while ((dirE = readdir(pDir)) != NULL)
+		std::ifstream ifs;
+		while ((dirE = readdir(pDir)) != nullptr)
 		{
 			IF_CONT(dirE->d_name[0] == '.');
 

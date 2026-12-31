@@ -16,33 +16,33 @@ namespace kai
 	{
 	public:
 		w_PWMIO();
-		~w_PWMIO();
+		~w_PWMIO() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual void console(void *pConsole) override;
 
 		virtual void set(int iChan, uint16_t v);
 		virtual uint16_t getRaw(int iChan);
 
 	protected:
-		virtual void send(void);
-		virtual void handleCMD(const PROTOCOL_CMD &cmd);
+		virtual void send(void) override;
+		virtual void handleCMD(const PROTOCOL_CMD &cmd) override;
 
 	private:
 		void updateW(void);
 		static void *getUpdateW(void *pInstance)
 		{
-			((w_PWMIO *)pInstance)->updateW();
-			return NULL;
+			(static_cast<w_PWMIO *>(pInstance))->updateW();
+			return nullptr;
 		}
 
 		void updateR(void);
 		static void *getUpdateR(void *pInstance)
 		{
-			((w_PWMIO *)pInstance)->updateR();
-			return NULL;
+			(static_cast<w_PWMIO *>(pInstance))->updateR();
+			return nullptr;
 		}
 
 	protected:

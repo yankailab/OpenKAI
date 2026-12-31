@@ -75,7 +75,7 @@ namespace kai
 		IF_(!m_bOpened);
 
 		m_bOpened = false;
-		m_pB = NULL;
+		m_pB = nullptr;
 
 		if (!m_bWriter)
 		{
@@ -87,7 +87,7 @@ namespace kai
 	{
 		NULL_(pB);
 		
-		//TODO
+		// TODO
 
 		updateTstamp(tStamp);
 	}
@@ -96,7 +96,7 @@ namespace kai
 	{
 		OPENKAI_RETURN_IF_NULL(pB, 0);
 
-		//TODO
+		// TODO
 
 		return getTstamp();
 	}

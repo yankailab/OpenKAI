@@ -252,12 +252,12 @@ namespace kai
 		{
 			jKv(*pJthread, "fps", m_scCtrl.m_frameRate);
 		}
-		m_scCtrl.m_resolutionToF = {(uint16_t)m_vSizeD.x(), (uint16_t)m_vSizeD.y()};
+		m_scCtrl.m_resolutionToF = {static_cast<uint16_t>(m_vSizeD.x()), static_cast<uint16_t>(m_vSizeD.y())};
 		if (!j.contains("vSizeD"))
 		{
 			m_scCtrl.m_resolutionToF = {640, 480};
 		}
-		m_scCtrl.m_resolutionRGB = {(uint16_t)m_vSizeRGB.x(), (uint16_t)m_vSizeRGB.y()};
+		m_scCtrl.m_resolutionRGB = {static_cast<uint16_t>(m_vSizeRGB.x()), static_cast<uint16_t>(m_vSizeRGB.y())};
 		m_scCtrl.m_aecROIRGBsize = m_scCtrl.m_resolutionRGB;
 		m_scCtrl.m_bTransformRGBToDepth = m_btRGB;
 		m_scCtrl.m_bTransformDepthToRGB = m_btDepth;
@@ -480,7 +480,7 @@ namespace kai
 			[&] { return setInputSignalParamsForHWTrigger(c.m_hwTrigger.width, c.m_hwTrigger.interval, c.m_hwTrigger.polarity); });
 		apply({"scToFWidth", "scToFHeight"}, true, [&] { return setToFResolution(c.m_resolutionToF.width, c.m_resolutionToF.height); });
 		apply({"scColorWidth", "scColorHeight"}, true, [&] { return setColorResolution(c.m_resolutionRGB.width, c.m_resolutionRGB.height); });
-		apply({"scPixelFormat"}, true, [&] { return setColorPixelFormat((ScPixelFormat)c.m_pixelFormat); });
+		apply({"scPixelFormat"}, true, [&] { return setColorPixelFormat(static_cast<ScPixelFormat>(c.m_pixelFormat)); });
 		apply({"scTransformColorToDepth"}, true, [&] { return setTransformColorImgToDepthSensorEnabled(c.m_bTransformRGBToDepth); });
 		apply({"scTransformDepthToColor"}, true, [&] { return setTransformDepthImgToColorSensorEnabled(c.m_bTransformDepthToRGB); });
 		apply({"scHDR"}, !c.m_bHDR, [&] { return setHDR(false); });
@@ -571,21 +571,21 @@ namespace kai
 
 		// Read calibration after applying the resolution settings.
 		status = scGetSensorIntrinsicParameters(m_scDevHandle, SC_TOF_SENSOR, &m_scCamParams);
-		cout << "Get scGetSensorIntrinsicParameters status: " << status << endl;
-		cout << "ToF Sensor Intinsic: " << endl;
-		cout << "Fx: " << m_scCamParams.fx << endl;
-		cout << "Cx: " << m_scCamParams.cx << endl;
-		cout << "Fy: " << m_scCamParams.fy << endl;
-		cout << "Cy: " << m_scCamParams.cy << endl;
-		cout << "ToF Sensor Distortion Coefficient: " << endl;
-		cout << "K1: " << m_scCamParams.k1 << endl;
-		cout << "K2: " << m_scCamParams.k2 << endl;
-		cout << "P1: " << m_scCamParams.p1 << endl;
-		cout << "P2: " << m_scCamParams.p2 << endl;
-		cout << "K3: " << m_scCamParams.k3 << endl;
-		cout << "K4: " << m_scCamParams.k4 << endl;
-		cout << "K5: " << m_scCamParams.k5 << endl;
-		cout << "K6: " << m_scCamParams.k6 << endl;
+		std::cout << "Get scGetSensorIntrinsicParameters status: " << status << std::endl;
+		std::cout << "ToF Sensor Intinsic: " << std::endl;
+		std::cout << "Fx: " << m_scCamParams.fx << std::endl;
+		std::cout << "Cx: " << m_scCamParams.cx << std::endl;
+		std::cout << "Fy: " << m_scCamParams.fy << std::endl;
+		std::cout << "Cy: " << m_scCamParams.cy << std::endl;
+		std::cout << "ToF Sensor Distortion Coefficient: " << std::endl;
+		std::cout << "K1: " << m_scCamParams.k1 << std::endl;
+		std::cout << "K2: " << m_scCamParams.k2 << std::endl;
+		std::cout << "P1: " << m_scCamParams.p1 << std::endl;
+		std::cout << "P2: " << m_scCamParams.p2 << std::endl;
+		std::cout << "K3: " << m_scCamParams.k3 << std::endl;
+		std::cout << "K4: " << m_scCamParams.k4 << std::endl;
+		std::cout << "K5: " << m_scCamParams.k5 << std::endl;
+		std::cout << "K6: " << m_scCamParams.k6 << std::endl;
 
 		const int nBfw = 64;
 		char fw[nBfw] = {0};
@@ -1100,7 +1100,7 @@ namespace kai
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		IF_F(width <= 0 || width > UINT16_MAX || height <= 0 || height > UINT16_MAX);
-		m_scCtrl.m_resolutionToF = {(uint16_t)width, (uint16_t)height};
+		m_scCtrl.m_resolutionToF = {static_cast<uint16_t>(width), static_cast<uint16_t>(height)};
 
 		ScStatus status = scSetToFResolution(m_scDevHandle, width, height);
 		if (status == SC_OK)
@@ -1112,7 +1112,7 @@ namespace kai
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		IF_F(width <= 0 || width > UINT16_MAX || height <= 0 || height > UINT16_MAX);
-		m_scCtrl.m_resolutionRGB = {(uint16_t)width, (uint16_t)height};
+		m_scCtrl.m_resolutionRGB = {static_cast<uint16_t>(width), static_cast<uint16_t>(height)};
 
 		ScStatus status = scSetColorResolution(m_scDevHandle, width, height);
 		if (status == SC_OK)
@@ -1239,7 +1239,7 @@ namespace kai
 		IF_F(ipAddr.empty() || ipAddr.size() >= 16);
 		m_scCtrl.m_deviceIPAddr = ipAddr;
 
-		ScStatus status = scSetDeviceIPAddr(m_scDevHandle, ipAddr.c_str(), (int32_t)ipAddr.size());
+		ScStatus status = scSetDeviceIPAddr(m_scDevHandle, ipAddr.c_str(), static_cast<int32_t>(ipAddr.size()));
 		return (status == SC_OK) ? true : false;
 	}
 
@@ -1249,7 +1249,7 @@ namespace kai
 		IF_F(mask.empty() || mask.size() >= 16);
 		m_scCtrl.m_deviceSubnetMask = mask;
 
-		ScStatus status = scSetDeviceSubnetMask(m_scDevHandle, mask.c_str(), (int32_t)mask.size());
+		ScStatus status = scSetDeviceSubnetMask(m_scDevHandle, mask.c_str(), static_cast<int32_t>(mask.size()));
 		return (status == SC_OK) ? true : false;
 	}
 
@@ -1306,7 +1306,7 @@ namespace kai
 		m_scCtrl.m_aiParams[paramID] = data;
 
 		std::vector<uint8_t> &param = m_scCtrl.m_aiParams[paramID];
-		ScStatus status = scAIModuleSetParam(m_scDevHandle, paramID, param.data(), (uint16_t)param.size());
+		ScStatus status = scAIModuleSetParam(m_scDevHandle, paramID, param.data(), static_cast<uint16_t>(param.size()));
 		return (status == SC_OK) ? true : false;
 	}
 

@@ -7,6 +7,8 @@
 
 #include "w_ArUco.h"
 
+#include <cmath>
+
 namespace kai
 {
 
@@ -91,8 +93,8 @@ namespace kai
 			Point2f pLB = vvCorner[i][3];
 
 			// center position
-			float cx = (float)(pLT.x + pRT.x + pRB.x + pLB.x) * 0.25;
-			float cy = (float)(pLT.y + pRT.y + pRB.y + pLB.y) * 0.25;
+			float cx = static_cast<float>(pLT.x + pRT.x + pRB.x + pLB.x) * 0.25;
+			float cy = static_cast<float>(pLT.y + pRT.y + pRB.y + pLB.y) * 0.25;
 
 			// radius
 			float dx = cx - pLT.x;
@@ -102,7 +104,7 @@ namespace kai
 			// angle in deg
 			dx = pLB.x - pLT.x;
 			dy = pLB.y - pLT.y;
-			float a = -atan2(dx, dy) * RAD_2_DEG + 180.0;
+			float a = -std::atan2(dx, dy) * RAD_2_DEG + 180.0;
 
 			// vertices
 			Vector2f pV[4];

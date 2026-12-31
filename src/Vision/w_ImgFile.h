@@ -17,19 +17,19 @@ namespace kai
 	{
 	public:
 		w_ImgFile();
-		virtual ~w_ImgFile();
+		virtual ~w_ImgFile() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 
 	private:
-		bool open(void);
-		virtual void update(void);
+		bool open(void) override;
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_ImgFile *)pInstance)->update();
-			return NULL;
+			(static_cast<w_ImgFile *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

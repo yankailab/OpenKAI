@@ -16,7 +16,7 @@ namespace kai
 	{
 	public:
 		d_RGBDFrame();
-		virtual ~d_RGBDFrame();
+		virtual ~d_RGBDFrame() override;
 		void console(void *pConsole) override;
 
 		void set(const Mat &rgb, const Mat &depth, uint64_t tStamp = 0);

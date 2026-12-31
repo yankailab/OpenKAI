@@ -17,37 +17,37 @@ namespace kai
 	{
 	public:
 		w_JSONCmd();
-		virtual ~w_JSONCmd();
+		virtual ~w_JSONCmd() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
 		bool start(void) override;
 		void stop(void) override;
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 	protected:
-		void handleJson(const string &str);
+		void handleJson(const string &str) override;
 
 	private:
 		// main thread
-		void send(void);
-		void sendHeartbeat(void);
+		void send(void) override;
+		void sendHeartbeat(void) override;
 		void sendConfig(void);
-		void update(void);
+		void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_JSONCmd *)pInstance)->update();
-			return NULL;
+			(static_cast<w_JSONCmd *>(pInstance))->update();
+			return nullptr;
 		}
 
 		// UI handler
 		void updateR(void);
 		static void *getUpdateR(void *pInstance)
 		{
-			((w_JSONCmd *)pInstance)->updateR();
-			return NULL;
+			(static_cast<w_JSONCmd *>(pInstance))->updateR();
+			return nullptr;
 		}
 
 		Base* findModule(const string& n);

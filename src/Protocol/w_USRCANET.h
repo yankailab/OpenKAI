@@ -45,15 +45,15 @@ namespace kai
 		void updateW(void);
 		static void *getUpdateW(void *pInstance)
 		{
-			((w_USRCANET *)pInstance)->updateW();
-			return NULL;
+			(static_cast<w_USRCANET *>(pInstance))->updateW();
+			return nullptr;
 		}
 
 		void updateR(void);
 		static void *getUpdateR(void *pInstance)
 		{
-			((w_USRCANET *)pInstance)->updateR();
-			return NULL;
+			(static_cast<w_USRCANET *>(pInstance))->updateR();
+			return nullptr;
 		}
 
 	protected:

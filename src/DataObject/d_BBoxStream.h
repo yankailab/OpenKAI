@@ -153,10 +153,10 @@ namespace kai
 	{
 	public:
 		d_BBoxStream();
-		virtual ~d_BBoxStream();
+		virtual ~d_BBoxStream() override;
 
-		bool loadConfig(void);
-		bool saveConfig(bool bExport = false);
+		bool loadConfig(void) override;
+		bool saveConfig(bool bExport = false) override;
 
 		bool clear(size_t nBuf);
 

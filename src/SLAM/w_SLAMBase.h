@@ -20,7 +20,7 @@ namespace kai
 	{
 	public:
 		w_SLAMBase();
-		virtual ~w_SLAMBase();
+		virtual ~w_SLAMBase() override;
 
 		bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
@@ -58,8 +58,8 @@ namespace kai
 		uint64_t m_tPointNewest = 0; // most recent valid arrival, for clock resets
 		uint64_t m_scanDurationMs = 0; // zero consumes each published frame immediately
 		d_IMUStream *m_pIMUin = nullptr;
-		deque<d_IMUStream::IMU_DATA> m_dqGyro;
-		deque<d_IMUStream::IMU_DATA> m_dqAcc;
+		std::deque<d_IMUStream::IMU_DATA> m_dqGyro;
+		std::deque<d_IMUStream::IMU_DATA> m_dqAcc;
 		bool m_bIMUbatch = false;
 		uint64_t m_tStampLastGyro = 0; // last consumed gyro sample
 		uint64_t m_tStampLastAcc = 0;  // latest observed acceleration sample
@@ -74,7 +74,7 @@ namespace kai
 
 	private:
 		void stopTrackingLocked(void);
-		void update(void);
+		void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
 			static_cast<w_SLAMBase *>(pInstance)->update();

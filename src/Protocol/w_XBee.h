@@ -49,8 +49,8 @@ namespace kai
 			// Transimit request
 			m_pF[3] = m_fType;
 			m_pF[4] = m_fID;
-			*((uint64_t *)(&m_pF[5])) = swapUint64(m_destAddr);
-			*((uint16_t *)(&m_pF[13])) = swapUint16(m_destAddr16);
+			*(reinterpret_cast<uint64_t *>(&m_pF[5])) = swapUint64(m_destAddr);
+			*(reinterpret_cast<uint16_t *>(&m_pF[13])) = swapUint16(m_destAddr16);
 			m_pF[15] = m_brRadius;
 			m_pF[16] = m_options;
 			memcpy(&m_pF[17], m_pD, m_nD);
@@ -84,8 +84,8 @@ namespace kai
 
 			// Receive Packet
 			IF_F(pB[3] != m_fType);
-			m_srcAddr = swapUint64(*((uint64_t *)(&pB[4])));
-			m_srcAddr16 = swapUint16(*((uint16_t *)(&pB[12])));
+			m_srcAddr = swapUint64(*(reinterpret_cast<uint64_t *>(&pB[4])));
+			m_srcAddr16 = swapUint16(*(reinterpret_cast<uint16_t *>(&pB[12])));
 			m_options = pB[14];
 			m_nD = m_length - 12;
 			memcpy(m_pD, &pB[15], m_nD);
@@ -136,8 +136,8 @@ namespace kai
 	typedef void (*CbXBeeReceivePacket)(void *pInst, XBFrameReceivePacket d);
 	struct XBCallbackReceivePacket
 	{
-		CbXBeeReceivePacket m_pCb = NULL;
-		void *m_pInst = NULL;
+		CbXBeeReceivePacket m_pCb = nullptr;
+		void *m_pInst = nullptr;
 
 		void set(CbXBeeReceivePacket pCb, void *pPinst)
 		{
@@ -163,14 +163,14 @@ namespace kai
 	{
 	public:
 		w_XBee();
-		~w_XBee();
+		~w_XBee() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 		virtual uint64_t getMyAddr(void);
 		virtual uint64_t getAddr(const string &sAddr);
@@ -187,15 +187,15 @@ namespace kai
 		void updateW(void);
 		static void *getUpdateW(void *pInstance)
 		{
-			((w_XBee *)pInstance)->updateW();
-			return NULL;
+			(static_cast<w_XBee *>(pInstance))->updateW();
+			return nullptr;
 		}
 
 		void updateR(void);
 		static void *getUpdateR(void *pInstance)
 		{
-			((w_XBee *)pInstance)->updateR();
-			return NULL;
+			(static_cast<w_XBee *>(pInstance))->updateR();
+			return nullptr;
 		}
 
 	protected:

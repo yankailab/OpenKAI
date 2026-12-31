@@ -30,19 +30,19 @@ namespace kai
 	{
 	public:
 		w_APMavBase();
-		~w_APMavBase();
+		~w_APMavBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
+		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
 
-		virtual AP_MODE getMode(void);
-		virtual AP_ARM getArm(void);
+		virtual AP_MODE getMode(void) override;
+		virtual AP_ARM getArm(void) override;
 
 		virtual void setCustomMode(int32_t m);
 		virtual int32_t getCustomMode(void);
@@ -71,11 +71,11 @@ namespace kai
 		virtual void updateApMavRecv(void);
 
 	private:
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavBase *)pInstance)->update();
-			return NULL;
+			(static_cast<w_APMavBase *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

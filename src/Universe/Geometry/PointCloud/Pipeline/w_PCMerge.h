@@ -18,22 +18,22 @@ namespace kai
 	{
 	public:
 		w_PCMerge();
-		virtual ~w_PCMerge();
+		virtual ~w_PCMerge() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
 		virtual void clear(void);
 
 	private:
 		void updateMerge(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_PCMerge *)pInstance)->update();
-			return NULL;
+			(static_cast<w_PCMerge *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

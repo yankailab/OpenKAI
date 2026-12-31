@@ -11,7 +11,10 @@
 #include "../../../w_TransformRigid.h"
 #include "../../../../DataObject/d_PCLFrame.h"
 #include <open3d/pipelines/registration/ColoredICP.h>
-using namespace open3d::pipelines::registration;
+namespace kai
+{
+	using namespace open3d::pipelines::registration;
+}
 
 namespace kai
 {
@@ -20,27 +23,27 @@ namespace kai
 	{
 	public:
 		w_PCRegistCol();
-		virtual ~w_PCRegistCol();
+		virtual ~w_PCRegistCol() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
 		virtual void clear(void);
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		virtual void updatePC(void);
 
-		double updateRegistration(open3d::geometry::PointCloud* pSrc, open3d::geometry::PointCloud* pTgt, Eigen::Matrix4d* pTresult = NULL);
+		double updateRegistration(open3d::geometry::PointCloud* pSrc, open3d::geometry::PointCloud* pTgt, Eigen::Matrix4d* pTresult = nullptr);
 
 	private:
 		bool updateRegistration(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_PCRegistCol *)pInstance)->update();
-			return NULL;
+			(static_cast<w_PCRegistCol *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

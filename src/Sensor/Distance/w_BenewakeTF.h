@@ -44,13 +44,13 @@ namespace kai
 	{
 	public:
 		w_BenewakeTF();
-		~w_BenewakeTF();
+		~w_BenewakeTF() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual void console(void *pConsole) override;
 
 		uint8_t verifyCheckSum(const uint8_t *data, size_t dataLength);
 
@@ -58,11 +58,11 @@ namespace kai
 		bool readByte(uint8_t *pB);
 		bool readCMD(void);
 		void handleCMD(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_BenewakeTF *)pInstance)->update();
-			return NULL;
+			(static_cast<w_BenewakeTF *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

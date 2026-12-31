@@ -15,7 +15,10 @@
 #include <xdyn_rgbd/sialib_TofRGBProc.h>
 #include <xdyn_rgbd/siaGlobalOuter_RGBProc.h>
 
-using namespace XD;
+namespace kai
+{
+	using namespace XD;
+}
 
 namespace kai
 {
@@ -62,7 +65,7 @@ namespace kai
 		void init(void)
 		{
 			m_bInit = false;
-			m_pHDL = NULL;
+			m_pHDL = nullptr;
 			memset(&m_rp, 0, sizeof(CALIPARAS_RP));
 			memset(&m_dyn, 0, sizeof(RP_DYNPARA));
 			memset(&m_in, 0, sizeof(RP_INPARAS));
@@ -75,7 +78,7 @@ namespace kai
 			NULL_(m_pHDL);
 
 			sitrpRelease(&m_pHDL, FALSE);
-			m_pHDL = NULL;
+			m_pHDL = nullptr;
 			m_bInit = false;
 
 			if (m_out.pstrRGBD)
@@ -87,22 +90,22 @@ namespace kai
 	{
 	public:
 		w_XDynamics();
-		virtual ~w_XDynamics();
+		virtual ~w_XDynamics() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool check(void);
-		virtual bool start(void);
+		virtual bool check(void) override;
+		virtual bool start(void) override;
 		void stop(void) override;
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		virtual bool open(void);
 		virtual void close(void);
 
 		static void sCbEvent(void *pHandle, int event, void *pData)
 		{
-			w_XDynamics *pXD = (w_XDynamics *)pHandle;
+			w_XDynamics *pXD = static_cast<w_XDynamics *>(pHandle);
 
 			if (event == XDYN_CB_EVENT_DEVICE_DISCONNECT)
 			{
@@ -114,7 +117,7 @@ namespace kai
 		static void sCbStream(void *pHandle, MemSinkCfg *pCfg, XdynFrame_t *pData)
 		{
 			NULL_(pHandle);
-			w_XDynamics *pXD = (w_XDynamics *)pHandle;
+			w_XDynamics *pXD = static_cast<w_XDynamics *>(pHandle);
 			pXD->cbStream(pCfg, pData);
 		}
 
@@ -127,18 +130,18 @@ namespace kai
 		bool initHDL(XdynRegParams_t *pRegParams, uint16_t tofW, uint16_t tofH, uint16_t rgbW, uint16_t rgbH);
 		void releaseHDL(void);
 
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_XDynamics *)pInstance)->update();
-			return NULL;
+			(static_cast<w_XDynamics *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:
 		int m_xdDevType = XDYN_DEV_TYPE_TOF_RGB;
 		int m_xdProductType = XDYN_PRODUCT_TYPE_XD_400;
 		XdynCamInfo_t m_xdCamInfo;
-		XDYN_Streamer *m_pXDstream = NULL;
+		XDYN_Streamer *m_pXDstream = nullptr;
 		XDctrl m_xdCtrl;
 		XDhdl m_xdHDL;
 

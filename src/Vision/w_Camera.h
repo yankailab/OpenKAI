@@ -17,21 +17,21 @@ namespace kai
 	{
 	public:
 		w_Camera();
-		virtual ~w_Camera();
+		virtual ~w_Camera() override;
 
 		virtual bool loadConfig(void) override;
 		virtual bool saveConfig(bool bExport) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 
-		bool open(void);
-		void close(void);
+		bool open(void) override;
+		void close(void) override;
 
 	private:
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_Camera *)pInstance)->update();
-			return NULL;
+			(static_cast<w_Camera *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

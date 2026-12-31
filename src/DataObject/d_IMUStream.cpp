@@ -83,7 +83,7 @@ namespace kai
 		updateTstamp();
 	}
 
-	uint64_t d_IMUStream::get(deque<IMU_DATA> &gyro, deque<IMU_DATA> &acc)
+	uint64_t d_IMUStream::get(std::deque<IMU_DATA> &gyro, std::deque<IMU_DATA> &acc)
 	{
 		std::shared_lock lock(m_sMutex);
 		gyro = m_dqGyro;

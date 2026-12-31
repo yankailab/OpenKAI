@@ -160,15 +160,15 @@ namespace kai
         friend struct Livox2TestAccess;
 	public:
 		w_Livox2();
-		~w_Livox2();
+		~w_Livox2() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool check(void);
-		virtual bool start(void);
+		virtual bool check(void) override;
+		virtual bool start(void) override;
         void stop(void) override;
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
         void jsonCmd(const json &j, void *pJSONbase) override;
 		virtual void clear(void);
 
@@ -180,7 +180,7 @@ namespace kai
         bool openSockets(string &error);
         void closeSockets();
         bool sendDatagram(SocketChannel channel, uint16_t port, const LIVOX2_CMD &cmd);
-        void update();
+        void update() override;
         static void *getUpdate(void *self) { static_cast<w_Livox2 *>(self)->update(); return nullptr; }
         void receive(size_t channel);
         void service(uint64_t now);

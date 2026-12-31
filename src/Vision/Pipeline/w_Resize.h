@@ -17,20 +17,20 @@ namespace kai
 	{
 	public:
 		w_Resize();
-		virtual ~w_Resize();
+		virtual ~w_Resize() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 
 	private:
 		void filter(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_Resize *)pInstance)->update();
-			return NULL;
+			(static_cast<w_Resize *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

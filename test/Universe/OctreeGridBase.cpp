@@ -2,10 +2,11 @@
 #include <cassert>
 #include <limits>
 
-using namespace kai;
+
 
 namespace
 {
+    using namespace kai;
 // A grid with no PCL dependency, occupancy counts, colors or timestamps.
 class w_ScalarGrid : public w_OctreeGridBase
 {
@@ -36,6 +37,7 @@ UUID128 pathID(const vector<unsigned> &path)
 
 void testOctreeGridBase()
 {
+    using namespace kai;
     JsonCfg config;
     config.setJson({{"grid", {{"class", "w_OctreeGridBase"}}}});
     w_ScalarGrid grid;

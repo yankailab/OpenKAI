@@ -67,9 +67,9 @@ namespace kai
 	{
 	public:
 		d_BytePacketStream();
-		virtual ~d_BytePacketStream();
-		bool loadConfig(void);
-		bool saveConfig(bool bExport);
+		virtual ~d_BytePacketStream() override;
+		bool loadConfig(void) override;
+		bool saveConfig(bool bExport) override;
 
 		void console(void *pConsole) override;
 

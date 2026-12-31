@@ -21,10 +21,17 @@
 #include <opencv2/cudastereo.hpp>
 #include <opencv2/cudawarping.hpp>
 #include <opencv2/cudabgsegm.hpp>
-using namespace cv::cuda;
+namespace kai
+{
+	using namespace cv::cuda;
+}
 #endif
 
-using namespace cv;
-using namespace dnn;
+namespace kai
+{
+	using namespace cv;
+	using namespace cv::dnn;
+}
+
 
 #endif

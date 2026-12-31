@@ -31,22 +31,22 @@ namespace kai
 	{
 	public:
 		w_APRoverLiDAR();
-		~w_APRoverLiDAR();
+		~w_APRoverLiDAR() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 		void stop(void) override;
-		virtual bool check(void);
-		virtual void update(void);
-		virtual void console(void *pConsole);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual bool check(void) override;
+		virtual void update(void) override;
+		virtual void console(void *pConsole) override;
+		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
 		virtual void setSteerSpeed(float steer, float spd);
 
 	protected:
-		virtual void onPause(void);
+		virtual void onPause(void) override;
 		virtual void updateButton(void);
 		virtual bool updateCtrl(void);
 		virtual void updateDrive(void);
@@ -56,8 +56,8 @@ namespace kai
 		void updateAuto(float heading, const GeoFenceStatus &fence);
 		static void *getUpdate(void *pInstance)
 		{
-			((w_APRoverLiDAR *)pInstance)->update();
-			return NULL;
+			(static_cast<w_APRoverLiDAR *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

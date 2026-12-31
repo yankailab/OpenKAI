@@ -22,23 +22,23 @@ namespace kai
 		};
 
 		d_IMUStream();
-		virtual ~d_IMUStream();
+		virtual ~d_IMUStream() override;
 		void console(void *pConsole) override;
 
-		bool loadConfig(void);
-		bool saveConfig(bool bExport = false);
+		bool loadConfig(void) override;
+		bool saveConfig(bool bExport = false) override;
 
 		void addGyro(const Vector3f &value, uint64_t tStamp);
 		void addAcc(const Vector3f &value, uint64_t tStamp);
 		// Drop both histories together when a sensor reconnects or resets its clock.
 		void clear();
-		uint64_t get(deque<IMU_DATA> &gyro, deque<IMU_DATA> &acc);
+		uint64_t get(std::deque<IMU_DATA> &gyro, std::deque<IMU_DATA> &acc);
 
 	private:
 		uint32_t m_nBuf = 1000;
 
-		deque<IMU_DATA> m_dqGyro;
-		deque<IMU_DATA> m_dqAcc;
+		std::deque<IMU_DATA> m_dqGyro;
+		std::deque<IMU_DATA> m_dqAcc;
 		std::shared_mutex m_sMutex;
 	};
 

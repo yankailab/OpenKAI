@@ -291,7 +291,7 @@ def generate():
                     record['_members'][m[1]]['expr'] = m[2]
 
     def symbol(record, variable, local):
-        cast = re.match(r'\(\s*(int|float|double|bool)\s*&?\s*\)',variable)
+        cast = re.match(r'(?:reinterpret_cast|static_cast)\s*<\s*(int|float|double|bool)\s*&?\s*>\s*\(',variable)
         if cast:
             return {'cppType':cast[1]}
         parts = re.split(r'\.|->', variable.strip())

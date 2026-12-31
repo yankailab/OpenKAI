@@ -307,7 +307,7 @@ namespace kai
 			m_pTr->console(pConsole);
 		}
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("bOpen = " + i2str(bOpen()), 1);
 		pC->addMsg("nFrameRecv = " + i2str(m_nFrameRecv.load()), 1);
 	}

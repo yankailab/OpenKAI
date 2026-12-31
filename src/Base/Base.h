@@ -11,7 +11,7 @@
 #include "common.h"
 #include "../Instance/JsonCfg.h"
 
-using namespace std;
+
 
 namespace kai
 {

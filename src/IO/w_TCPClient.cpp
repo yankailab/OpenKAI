@@ -255,7 +255,7 @@ namespace kai
 		this->w_IOBase::console(pConsole);
 
 		string msg = "Peer IP: " + m_strAddr + ":" + i2str(m_port) + ((m_bClient) ? "; Client" : "; Server");
-		((w_Console *)pConsole)->addMsg(msg);
+		(static_cast<w_Console *>(pConsole))->addMsg(msg);
 	}
 
 }

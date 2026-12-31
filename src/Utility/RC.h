@@ -35,7 +35,7 @@ namespace kai
 		{
 			m_raw = constrain<uint16_t>(raw, m_rawL, m_rawH);
 
-			int dRaw = (int)m_raw - (int)m_rawM;
+			int dRaw = static_cast<int>(m_raw) - static_cast<int>(m_rawM);
 			if (abs(dRaw) < m_rawDz)
 			{
 				m_v = 0.5;
@@ -43,9 +43,9 @@ namespace kai
 			else
 			{
 				if (dRaw > 0)
-					m_v = (float)dRaw * m_bH + 0.5;
+					m_v = static_cast<float>(dRaw) * m_bH + 0.5;
 				else
-					m_v = 0.5 + (float)dRaw * m_bL;
+					m_v = 0.5 + static_cast<float>(dRaw) * m_bL;
 			}
 
 			IF_(m_vDiv.empty());

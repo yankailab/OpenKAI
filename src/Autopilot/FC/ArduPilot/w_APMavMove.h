@@ -15,15 +15,15 @@ namespace kai
 	{
 	public:
 		w_APMavMove();
-		~w_APMavMove();
+		~w_APMavMove() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual void update(void);
-		virtual void console(void *pConsole);
-		virtual bool check(void);
+		virtual bool start(void) override;
+		virtual void update(void) override;
+		virtual void console(void *pConsole) override;
+		virtual bool check(void) override;
 
 		virtual void setHold(void);
 
@@ -53,7 +53,7 @@ namespace kai
 								  float radius = 0,
 								  uint8_t frame = MAV_FRAME_GLOBAL);
 
-		virtual void setYawSpeed(float steer, float speed, float yawMode = 1.0);	//1: default: relative
+		virtual void setYawSpeed(float steer, float speed, float yawMode = 1.0);	// 1: default: relative
 
 		virtual void setRCchan(uint8_t iChan, uint16_t v, bool bSendCmd = false);
 		virtual void releaseRCoverride(void);
@@ -61,8 +61,8 @@ namespace kai
 	private:
 		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavMove *)pInstance)->update();
-			return NULL;
+			(static_cast<w_APMavMove *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

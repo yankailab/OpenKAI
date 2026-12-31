@@ -61,13 +61,13 @@ namespace kai
 	{
 	public:
 		w_TOFSense();
-		~w_TOFSense();
+		~w_TOFSense() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual void console(void *pConsole) override;
 
 		int32_t int24Value(uint8_t *pD);
 		uint8_t verifyCheckSum(const uint8_t *data, size_t dataLength);
@@ -76,11 +76,11 @@ namespace kai
 		bool readByte(uint8_t *pB);
 		bool readCMD(void);
 		void handleCMD(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_TOFSense *)pInstance)->update();
-			return NULL;
+			(static_cast<w_TOFSense *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

@@ -62,13 +62,13 @@ namespace kai
 			{
 				float linePx = std::max(1.0f, g.m_matLineWidth);
 				DRAW_BATCH b;
-				b.m_first = (int)m_vLineUpload.size();
+				b.m_first = static_cast<int>(m_vLineUpload.size());
 				b.m_renderPx = linePx;
 				m_vLineBatch.push_back(b);
 
 				DRAW_CMD cmd;
 				cmd.m_bLine = true;
-				cmd.m_iBatch = (int)m_vLineBatch.size() - 1;
+				cmd.m_iBatch = static_cast<int>(m_vLineBatch.size()) - 1;
 				m_vDrawCmd.push_back(cmd);
 
 				for (const IMGUI_VIEWER_LINE &l : g.lines())
@@ -85,13 +85,13 @@ namespace kai
 			{
 				const float alpha = std::clamp(std::isfinite(g.m_matCol.w()) ? g.m_matCol.w() : 1.f, 0.f, 1.f);
 				DRAW_BATCH batch;
-				batch.m_first = (int)m_vCellUpload.size();
+				batch.m_first = static_cast<int>(m_vCellUpload.size());
 				batch.m_renderPx = std::max(1.0f, g.m_matLineWidth);
 				m_vCellBatch.push_back(batch);
 				DRAW_CMD cmd;
 				cmd.m_bLine = true;
 				cmd.m_bCell = true;
-				cmd.m_iBatch = (int)m_vCellBatch.size() - 1;
+				cmd.m_iBatch = static_cast<int>(m_vCellBatch.size()) - 1;
 				m_vDrawCmd.push_back(cmd);
 				for (const auto &box : g.m_vBox)
 					box.forEachEdge([&](const Vector3f &a, const Vector3f &b) {
@@ -105,13 +105,13 @@ namespace kai
 			{
 				float pointPx = std::max(1.0f, g.m_matPointSize);
 				DRAW_BATCH b;
-				b.m_first = (int)m_vPointUpload.size();
+				b.m_first = static_cast<int>(m_vPointUpload.size());
 				b.m_renderPx = pointPx;
 				m_vPointBatch.push_back(b);
 
 				DRAW_CMD cmd;
 				cmd.m_bLine = false;
-				cmd.m_iBatch = (int)m_vPointBatch.size() - 1;
+				cmd.m_iBatch = static_cast<int>(m_vPointBatch.size()) - 1;
 				m_vDrawCmd.push_back(cmd);
 
 				for (const IMGUI_VIEWER_POINT &p : g.points())
@@ -139,14 +139,14 @@ namespace kai
 		OPENKAI_RETURN_IF(!pDrawData, true);
 
 		ImVec2 fbScale = pDrawData->FramebufferScale;
-		int fbW = (int)(pDrawData->DisplaySize.x * fbScale.x);
-		int fbH = (int)(pDrawData->DisplaySize.y * fbScale.y);
+		int fbW = static_cast<int>(pDrawData->DisplaySize.x * fbScale.x);
+		int fbH = static_cast<int>(pDrawData->DisplaySize.y * fbScale.y);
 		OPENKAI_RETURN_IF(fbW <= 0 || fbH <= 0, true);
 
-		int x = (int)((frame.m_vCanvasPos.x() - pDrawData->DisplayPos.x) * fbScale.x);
-		int yTop = (int)((frame.m_vCanvasPos.y() - pDrawData->DisplayPos.y) * fbScale.y);
-		int w = (int)(frame.m_vCanvasSize.x() * fbScale.x);
-		int h = (int)(frame.m_vCanvasSize.y() * fbScale.y);
+		int x = static_cast<int>((frame.m_vCanvasPos.x() - pDrawData->DisplayPos.x) * fbScale.x);
+		int yTop = static_cast<int>((frame.m_vCanvasPos.y() - pDrawData->DisplayPos.y) * fbScale.y);
+		int w = static_cast<int>(frame.m_vCanvasSize.x() * fbScale.x);
+		int h = static_cast<int>(frame.m_vCanvasSize.y() * fbScale.y);
 		OPENKAI_RETURN_IF(w <= 0 || h <= 0, true);
 
 		if (x < 0)
@@ -190,7 +190,7 @@ namespace kai
 			{
 				const auto &batches = cmd.m_bCell ? m_vCellBatch : m_vLineBatch;
 				const auto vao = cmd.m_bCell ? m_vaoC : m_vaoL;
-				IF_CONT(cmd.m_iBatch < 0 || cmd.m_iBatch >= (int)batches.size());
+				IF_CONT(cmd.m_iBatch < 0 || cmd.m_iBatch >= static_cast<int>(batches.size()));
 				IF_CONT((cmd.m_bCell ? m_nCellVertices : m_nLines) <= 0 || vao == 0);
 
 				const DRAW_BATCH &b = batches[cmd.m_iBatch];
@@ -202,7 +202,7 @@ namespace kai
 					boundVAO = vao;
 				}
 				// Generic attributes are context state and may change after drawing cells.
-				if (!cmd.m_bCell && m_attrAlpha >= 0) glVertexAttrib1f((GLuint)m_attrAlpha, 1.0f);
+				if (!cmd.m_bCell && m_attrAlpha >= 0) glVertexAttrib1f(static_cast<GLuint>(m_attrAlpha), 1.0f);
 
 				glUniform1i(m_locRoundPoints, 0);
 				glUniform1f(m_locPointScale, 1.0f);
@@ -211,7 +211,7 @@ namespace kai
 			}
 			else
 			{
-				IF_CONT(cmd.m_iBatch < 0 || cmd.m_iBatch >= (int)m_vPointBatch.size());
+				IF_CONT(cmd.m_iBatch < 0 || cmd.m_iBatch >= static_cast<int>(m_vPointBatch.size()));
 				IF_CONT(m_nPoints <= 0 || m_vaoP == 0);
 
 				const DRAW_BATCH &b = m_vPointBatch[cmd.m_iBatch];
@@ -222,7 +222,7 @@ namespace kai
 					glBindVertexArray(m_vaoP);
 					boundVAO = m_vaoP;
 				}
-				if (m_attrAlpha >= 0) glVertexAttrib1f((GLuint)m_attrAlpha, 1.0f);
+				if (m_attrAlpha >= 0) glVertexAttrib1f(static_cast<GLuint>(m_attrAlpha), 1.0f);
 
 				glUniform1i(m_locRoundPoints, 1);
 				glUniform1f(m_locPointScale, std::max(1.0f, b.m_renderPx * frame.m_pointScale * fbPointScale));
@@ -328,21 +328,21 @@ namespace kai
 					 (GLsizeiptr)(m_vPointUpload.size() * sizeof(VERTEX)),
 					 m_vPointUpload.empty() ? nullptr : m_vPointUpload.data(),
 					 GL_DYNAMIC_DRAW);
-		m_nPoints = (int)m_vPointUpload.size();
+		m_nPoints = static_cast<int>(m_vPointUpload.size());
 
 		glBindBuffer(GL_ARRAY_BUFFER, m_vboL);
 		glBufferData(GL_ARRAY_BUFFER,
 					 (GLsizeiptr)(m_vLineUpload.size() * sizeof(VERTEX)),
 					 m_vLineUpload.empty() ? nullptr : m_vLineUpload.data(),
 					 GL_DYNAMIC_DRAW);
-		m_nLines = (int)m_vLineUpload.size();
+		m_nLines = static_cast<int>(m_vLineUpload.size());
 
 		glBindBuffer(GL_ARRAY_BUFFER, m_vboC);
 		glBufferData(GL_ARRAY_BUFFER,
 					 (GLsizeiptr)(m_vCellUpload.size() * sizeof(CELL_VERTEX)),
 					 m_vCellUpload.empty() ? nullptr : m_vCellUpload.data(),
 					 GL_DYNAMIC_DRAW);
-		m_nCellVertices = (int)m_vCellUpload.size();
+		m_nCellVertices = static_cast<int>(m_vCellUpload.size());
 
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
 		m_uploadedVersion = m_pendingVersion;
@@ -355,29 +355,29 @@ namespace kai
 		const size_t stride = cells ? sizeof(CELL_VERTEX) : sizeof(VERTEX);
 		if (m_attrPos >= 0)
 		{
-			glEnableVertexAttribArray((GLuint)m_attrPos);
-			glVertexAttribPointer((GLuint)m_attrPos, 3, GL_FLOAT, GL_FALSE,
+			glEnableVertexAttribArray(static_cast<GLuint>(m_attrPos));
+			glVertexAttribPointer(static_cast<GLuint>(m_attrPos), 3, GL_FLOAT, GL_FALSE,
 								  stride,
-								  (void *)offsetof(VERTEX, m_x));
+								  reinterpret_cast<void *>(offsetof(VERTEX, m_x)));
 		}
 
 		if (m_attrCol >= 0)
 		{
-			glEnableVertexAttribArray((GLuint)m_attrCol);
-			glVertexAttribPointer((GLuint)m_attrCol, 3, GL_FLOAT, GL_FALSE,
+			glEnableVertexAttribArray(static_cast<GLuint>(m_attrCol));
+			glVertexAttribPointer(static_cast<GLuint>(m_attrCol), 3, GL_FLOAT, GL_FALSE,
 								  stride,
-								  (void *)offsetof(VERTEX, m_r));
+								  reinterpret_cast<void *>(offsetof(VERTEX, m_r)));
 		}
 
 		if (m_attrAlpha >= 0 && cells)
 		{
-			glEnableVertexAttribArray((GLuint)m_attrAlpha);
-			glVertexAttribPointer((GLuint)m_attrAlpha, 1, GL_FLOAT, GL_FALSE,
+			glEnableVertexAttribArray(static_cast<GLuint>(m_attrAlpha));
+			glVertexAttribPointer(static_cast<GLuint>(m_attrAlpha), 1, GL_FLOAT, GL_FALSE,
 								  stride,
-								  (void *)offsetof(CELL_VERTEX, m_a));
+								  reinterpret_cast<void *>(offsetof(CELL_VERTEX, m_a)));
 		}
 		else if (m_attrAlpha >= 0)
-			glDisableVertexAttribArray((GLuint)m_attrAlpha);
+			glDisableVertexAttribArray(static_cast<GLuint>(m_attrAlpha));
 
 	}
 
@@ -548,7 +548,7 @@ namespace kai
 		NULL_F(pSrc);
 		NULL_F(pShader);
 
-		unsigned int shader = glCreateShader((GLenum)type);
+		unsigned int shader = glCreateShader(static_cast<GLenum>(type));
 		glShaderSource(shader, 1, &pSrc, nullptr);
 		glCompileShader(shader);
 
@@ -579,9 +579,9 @@ namespace kai
 		float r = frame.m_camProj.m_vLR.y();
 		float b = frame.m_camProj.m_vBT.x();
 		float t = frame.m_camProj.m_vBT.y();
-		if (fabs(r - l) <= 1e-6)
+		if (std::fabs(r - l) <= 1e-6)
 			r = l + 1.0f;
-		if (fabs(t - b) <= 1e-6)
+		if (std::fabs(t - b) <= 1e-6)
 			t = b + 1.0f;
 
 		glUniform3f(m_locEye, frame.m_camPose.m_vEye.x(), frame.m_camPose.m_vEye.y(), frame.m_camPose.m_vEye.z());

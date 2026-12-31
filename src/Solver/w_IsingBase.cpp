@@ -103,7 +103,7 @@ namespace kai
 
 		// Ising terms
 		ISING_JW term;
-		set<VLongBit> setJw;
+		std::set<VLongBit> setJw;
 
 		for (i++; i < vLines.size(); i++)
 		{
@@ -144,7 +144,7 @@ namespace kai
 		{
 			const vector<uint64_t> &vP = term.m_w.getVp();
 			IF_CONT(vP.size() != 1);
-			IF_CONT(vP[0] > (uint64_t)m_nSpin);
+			IF_CONT(vP[0] > static_cast<uint64_t>(m_nSpin));
 
 			vSpinJ[vP[0]] = term.m_j;
 		}
@@ -157,7 +157,7 @@ namespace kai
 			int64_t interaction = pJw->m_j;
 			for (uint64_t s : pWb->getVp())
 			{
-				if (s > (uint64_t)m_nSpin)
+				if (s > static_cast<uint64_t>(m_nSpin))
 				{
 					interaction = 0;
 					break;
@@ -192,7 +192,7 @@ namespace kai
 			if (term.m_j < 0)
 				s += "-";
 
-			s += i2str((int)vP[0]) + " ";
+			s += i2str(static_cast<int>(vP[0])) + " ";
 		}
 
 		LOG_I("Assign: " + s);
@@ -213,7 +213,7 @@ namespace kai
 
 	void w_IsingBase::sortJw(void)
 	{
-		sort(m_vJw.begin(), m_vJw.end());
+		std::sort(m_vJw.begin(), m_vJw.end());
 	}
 
 	ISING_JW *w_IsingBase::getJw(const VLongBit &w)
@@ -255,7 +255,7 @@ namespace kai
 		auto it = findSpinAssign(w);
 		OPENKAI_RETURN_IF(it == m_vSpinAssign.end(), 0);
 
-		return (int8_t)it->m_j;
+		return static_cast<int8_t>(it->m_j);
 	}
 
 	vector<ISING_JW>::iterator w_IsingBase::findSpinAssign(const VLongBit &w)

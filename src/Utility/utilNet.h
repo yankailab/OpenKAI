@@ -23,10 +23,10 @@ namespace kai
 			ip3 < 0 || ip3 > 255 || ip4 < 0 || ip4 > 255)
 
 		// Store IP address bytes
-		pIP[0] = (uint8_t)ip1;
-		pIP[1] = (uint8_t)ip2;
-		pIP[2] = (uint8_t)ip3;
-		pIP[3] = (uint8_t)ip4;
+		pIP[0] = static_cast<uint8_t>(ip1);
+		pIP[1] = static_cast<uint8_t>(ip2);
+		pIP[2] = static_cast<uint8_t>(ip3);
+		pIP[3] = static_cast<uint8_t>(ip4);
 
 		return true;
 	}
@@ -48,13 +48,13 @@ namespace kai
 			port < 0 || port > 65535)
 
 		// Store IP address bytes
-		pIP[0] = (uint8_t)ip1;
-		pIP[1] = (uint8_t)ip2;
-		pIP[2] = (uint8_t)ip3;
-		pIP[3] = (uint8_t)ip4;
+		pIP[0] = static_cast<uint8_t>(ip1);
+		pIP[1] = static_cast<uint8_t>(ip2);
+		pIP[2] = static_cast<uint8_t>(ip3);
+		pIP[3] = static_cast<uint8_t>(ip4);
 
 		// Store port as a 16-bit value
-		*pPort = (uint16_t)port;
+		*pPort = static_cast<uint16_t>(port);
 
 		return true;
 	}

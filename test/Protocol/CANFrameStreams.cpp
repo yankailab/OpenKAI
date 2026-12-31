@@ -28,7 +28,7 @@ namespace
 	class w_CANWorkerHarness : public Codec
 	{
 	public:
-		~w_CANWorkerHarness()
+		~w_CANWorkerHarness() override
 		{
 			this->stop();
 		}

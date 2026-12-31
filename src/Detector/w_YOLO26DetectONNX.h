@@ -20,15 +20,15 @@ namespace kai
 	{
 	public:
 		w_YOLO26DetectONNX();
-		~w_YOLO26DetectONNX();
+		~w_YOLO26DetectONNX() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
-		virtual bool loadModel(void);
+		virtual bool loadModel(void) override;
 
 	private:
 		Mat formatToSquare(const Mat &mSrc);
@@ -36,18 +36,18 @@ namespace kai
 		void matToTensor(const Mat &mSrc, vector<float> *pvTensor);
 		bool parseEnd2End(float *pData, const vector<int64_t> &vShape, const Mat &mIn, vector<BBOX_OBJ> &vBB);
 		bool parseOneToMany(float *pData, const vector<int64_t> &vShape, const Mat &mIn, vector<BBOX_OBJ> &vBB);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_YOLO26DetectONNX *)pInstance)->update();
-			return NULL;
+			(static_cast<w_YOLO26DetectONNX *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:
 		Ort::Env m_env;
 		Ort::SessionOptions m_sessionOptions;
 		Ort::MemoryInfo m_memoryInfo;
-		Ort::Session *m_pSession = NULL;
+		Ort::Session *m_pSession = nullptr;
 
 		string m_inputName;
 		string m_outputName;

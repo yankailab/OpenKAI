@@ -21,14 +21,14 @@ namespace kai
 	{
 	public:
 		w_RGBDBase();
-		virtual ~w_RGBDBase();
+		virtual ~w_RGBDBase() override;
 
 		virtual bool loadConfig(void) override;
 		virtual bool saveConfig(bool bExport) override;
 
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 		virtual Vector2f getDepthRange(void);
 		virtual float getDepthScale(void);

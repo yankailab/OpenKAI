@@ -7,6 +7,8 @@
 
 #include "PolyFit.h"
 
+#include <cmath>
+
 namespace kai
 {
 
@@ -59,7 +61,7 @@ namespace kai
 		{
 			for (j = 0; j < m_nDeg; j++)
 			{
-				gsl_matrix_set(m_gX, i, j, pow(i, j));
+				gsl_matrix_set(m_gX, i, j, std::pow(i, j));
 			}
 			gsl_vector_set(m_gY, i, m_pY[i]);
 		}
@@ -80,7 +82,7 @@ namespace kai
 		for (int i = 0; i < m_nDeg; i++)
 		{
 			y += m_pPoly[i] * pow;
-			pow *= (double)x;
+			pow *= static_cast<double>(x);
 		}
 
 		return y;

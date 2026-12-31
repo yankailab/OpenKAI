@@ -46,7 +46,7 @@ namespace kai
 			for (const auto &value : FilterBase<T>::m_vV)
 				tot += value;
 
-			FilterBase<T>::m_v = tot / (T)FilterBase<T>::m_vV.size();
+			FilterBase<T>::m_v = tot / static_cast<T>(FilterBase<T>::m_vV.size());
 			return FilterBase<T>::m_v;
 		}
 	};

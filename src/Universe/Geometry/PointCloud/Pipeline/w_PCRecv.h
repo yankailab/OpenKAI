@@ -19,7 +19,7 @@ namespace kai
 	{
 	public:
 		w_PCRecv();
-		virtual ~w_PCRecv();
+		virtual ~w_PCRecv() override;
 
 		bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
@@ -33,7 +33,7 @@ namespace kai
 		void decodePacket(void);
 
 	private:
-		void update(void);
+		void update(void) override;
 		static void *getUpdate(void *pThis)
 		{
 			static_cast<w_PCRecv *>(pThis)->update();

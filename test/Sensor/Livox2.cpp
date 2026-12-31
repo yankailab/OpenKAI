@@ -327,7 +327,7 @@ namespace
         Livox2TestAccess::imu(driver, data);
         Livox2TestAccess::imu(driver, data); // duplicate rejected
         Livox2TestAccess::imu(driver, points(driver, 1, stamp + 1)); // wrong stream type
-        deque<d_IMUStream::IMU_DATA> gyro, acc;
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc); assert(gyro.size() == 1 && acc.size() == 1);
         assert(gyro[0].m_t == stamp && acc[0].m_t == stamp);
         assert(std::abs(acc[0].m_v.z() - 9.80665f) < 1e-5f);
@@ -357,7 +357,7 @@ namespace
         Access::points(driver, points(driver, 1, stamp));
         vector<GEOMETRY_POINT> actual;
         cloud.get(actual, 0); assert(actual.size() == 2);
-        deque<d_IMUStream::IMU_DATA> gyro, acc;
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc); assert(gyro.size() == 2 && acc.size() == 2);
         auto state = Access::snapshot(driver);
         assert(state.at("enabled") == true && state.at("previewEnabled") == false);
@@ -462,7 +462,7 @@ namespace
         cloud.add({point}, 100);
         const auto assertStreamsUnchanged = [&]
         {
-            deque<d_IMUStream::IMU_DATA> gyro, acc;
+            std::deque<d_IMUStream::IMU_DATA> gyro, acc;
             assert(imu.get(gyro, acc) == 100 && gyro.size() == 1 && acc.size() == 1);
             assert(gyro[0].m_t == 100 && gyro[0].m_v.isApprox(Vector3f(1, 2, 3)));
             assert(acc[0].m_t == 100 && acc[0].m_v.isApprox(Vector3f(4, 5, 6)));
@@ -481,7 +481,7 @@ namespace
         // Live changes still reset the stream when the sensor mode changes.
         json errors;
         assert(Access::config(driver, {{"lvxIMUdataEn", 0}}, errors));
-        deque<d_IMUStream::IMU_DATA> gyro, acc;
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
     }
@@ -620,7 +620,7 @@ namespace
         sensor.send(point, fixture.m_imuPort);
         sensor.send(imuBytes(stamp), fixture.m_imuPort);
         await([&] { return Access::transport(driver).at("imuSamples") == 1; });
-        deque<d_IMUStream::IMU_DATA> gyro, acc;
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc;
         fixture.m_imu.get(gyro, acc);
         assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_t == stamp);
         assert(std::abs(acc[0].m_v.z() - 9.80665f) < 1e-5f);
@@ -765,7 +765,7 @@ namespace
         const auto reset = Access::transport(driver);
         assert(reset.at("state") == lvxState_deviceQuery && reset.at("pending") == 0);
         assert(!Access::failed(driver));
-        deque<d_IMUStream::IMU_DATA> gyro, acc; fixture.m_imu.get(gyro, acc);
+        std::deque<d_IMUStream::IMU_DATA> gyro, acc; fixture.m_imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
         vector<GEOMETRY_POINT> cloud; fixture.m_cloud.get(cloud, 0); assert(cloud.empty());
 

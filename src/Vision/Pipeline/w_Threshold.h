@@ -37,8 +37,8 @@ namespace kai
 			m_vMax = 1.0;
 			m_bAutoThr = false;
 			m_thr = 0.0;
-			m_method = ADAPTIVE_THRESH_GAUSSIAN_C; //ADAPTIVE_THRESH_MEDIAN_C
-			m_thrType = THRESH_BINARY;			   //THRESH_BINARY_INV
+			m_method = ADAPTIVE_THRESH_GAUSSIAN_C; // ADAPTIVE_THRESH_MEDIAN_C
+			m_thrType = THRESH_BINARY;			   // THRESH_BINARY_INV
 			m_blockSize = 3;
 			m_c = 0.0;
 		}
@@ -48,20 +48,20 @@ namespace kai
 	{
 	public:
 		w_Threshold();
-		virtual ~w_Threshold();
+		virtual ~w_Threshold() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 
 	private:
 		void filter(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_Threshold *)pInstance)->update();
-			return NULL;
+			(static_cast<w_Threshold *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

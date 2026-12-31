@@ -11,22 +11,22 @@ namespace kai
 	{
 	public:
 		w_APMavRcChannel();
-		~w_APMavRcChannel();
+		~w_APMavRcChannel() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void update(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void update(void) override;
+		virtual void console(void *pConsole) override;
 
 	private:
 		void updateRCchannel(void);
 		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavRcChannel *)pInstance)->update();
-			return NULL;
+			(static_cast<w_APMavRcChannel *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

@@ -45,7 +45,7 @@ namespace
 	class w_DuplexTransportHarness : public Transport
 	{
 	public:
-		~w_DuplexTransportHarness()
+		~w_DuplexTransportHarness() override
 		{
 			this->stop();
 		}

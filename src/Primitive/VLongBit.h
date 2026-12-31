@@ -5,7 +5,7 @@
 #include "../Base/macro.h"
 #include <limits>
 
-using namespace std;
+
 
 namespace kai
 {
@@ -31,7 +31,7 @@ namespace kai
         inline void set(uint64_t bit)
         {
             const uint64_t b = bit;
-            auto it = lower_bound(m_vP.begin(), m_vP.end(), b);
+            auto it = std::lower_bound(m_vP.begin(), m_vP.end(), b);
             if (it == m_vP.end() || *it != b)
                 m_vP.insert(it, b);
         }
@@ -40,7 +40,7 @@ namespace kai
         inline void unset(uint64_t bit)
         {
             const uint64_t b = bit;
-            auto it = lower_bound(m_vP.begin(), m_vP.end(), b);
+            auto it = std::lower_bound(m_vP.begin(), m_vP.end(), b);
             if (it != m_vP.end() && *it == b)
                 m_vP.erase(it);
         }
@@ -49,7 +49,7 @@ namespace kai
         inline uint8_t get(uint64_t bit) const
         {
             const uint64_t b = bit;
-            auto it = lower_bound(m_vP.begin(), m_vP.end(), b);
+            auto it = std::lower_bound(m_vP.begin(), m_vP.end(), b);
             return (it != m_vP.end() && *it == b) ? 1 : 0;
         }
 
@@ -267,7 +267,7 @@ namespace kai
             if (k == 0 || m_vP.empty())
                 return;
 
-            const uint64_t maxP = numeric_limits<uint64_t>::max() - k;
+            const uint64_t maxP = std::numeric_limits<uint64_t>::max() - k;
             size_t w = 0;
             for (size_t r = 0; r < m_vP.size(); ++r)
             {

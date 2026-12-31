@@ -159,7 +159,7 @@ namespace kai
 	class w_MavlinkWorkerHarness : public w_Mavlink
 	{
 	public:
-		~w_MavlinkWorkerHarness()
+		~w_MavlinkWorkerHarness() override
 		{
 			joinWorkers();
 		}

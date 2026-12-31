@@ -17,20 +17,20 @@ namespace kai
 	{
 	public:
 		w_GStreamer();
-		virtual ~w_GStreamer();
+		virtual ~w_GStreamer() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
-		bool open(void);
-		void close(void);
+		virtual bool start(void) override;
+		bool open(void) override;
+		void close(void) override;
 
 	private:
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_GStreamer *)pInstance)->update();
-			return NULL;
+			(static_cast<w_GStreamer *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

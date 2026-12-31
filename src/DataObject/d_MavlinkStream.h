@@ -71,9 +71,9 @@ namespace kai
 	{
 	public:
 		d_MavlinkStream();
-		virtual ~d_MavlinkStream();
-		bool loadConfig(void);
-		bool saveConfig(bool bExport = false);
+		virtual ~d_MavlinkStream() override;
+		bool loadConfig(void) override;
+		bool saveConfig(bool bExport = false) override;
 		void console(void *pConsole) override;
 
 		// Receive from IO

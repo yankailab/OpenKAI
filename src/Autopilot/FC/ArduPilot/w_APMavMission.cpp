@@ -40,7 +40,7 @@ namespace kai
 
 		string n = "";
 		jKv(j, "w_APMavBase", n);
-		m_pAP = (w_APMavBase *)(pM->findModule(n));
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
 		NULL_F(m_pAP);
 
 		return true;
@@ -232,7 +232,7 @@ namespace kai
 		NULL_(pMsg);
 		IF_(m_mState != apMission_DL_missionCount);
 
-		MavMissionCount *pM = (MavMissionCount *)pMsg;
+		MavMissionCount *pM = static_cast<MavMissionCount *>(pMsg);
 		m_nMissionDL = pM->get().count;
 		m_iMissionDL = 0;
 
@@ -255,7 +255,7 @@ namespace kai
 		NULL_(pMsg);
 		IF_(m_mState != apMission_DL_missionRequestInt);
 
-		MavMissionItemInt *pM = (MavMissionItemInt *)pMsg;
+		MavMissionItemInt *pM = static_cast<MavMissionItemInt *>(pMsg);
 		IF_(pM->get().seq < m_iMissionDL);
 
 		AP_MISSION m;
@@ -327,7 +327,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("mState = " + i2str(m_mState), 1);
 
 		pC->addMsg("Upload------", 1);

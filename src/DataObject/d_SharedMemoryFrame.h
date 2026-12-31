@@ -20,7 +20,7 @@ namespace kai
 	{
 	public:
 		d_SharedMemoryFrame();
-		virtual ~d_SharedMemoryFrame();
+		virtual ~d_SharedMemoryFrame() override;
 
 		virtual bool loadConfig(void) override;
 		virtual bool saveConfig(bool bExport) override;

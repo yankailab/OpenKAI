@@ -15,14 +15,14 @@ namespace kai
 	{
 	public:
 		w_Mavlink();
-		~w_Mavlink();
+		~w_Mavlink() override;
 
 		virtual bool loadConfig(void) override;
 		virtual bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 	protected:
 		bool readMessage(mavlink_message_t *pMsg);
@@ -31,15 +31,15 @@ namespace kai
 		void updateW(void);
 		static void *getUpdateW(void *pInstance)
 		{
-			((w_Mavlink *)pInstance)->updateW();
-			return NULL;
+			(static_cast<w_Mavlink *>(pInstance))->updateW();
+			return nullptr;
 		}
 
 		void updateR(void);
 		static void *getUpdateR(void *pInstance)
 		{
-			((w_Mavlink *)pInstance)->updateR();
-			return NULL;
+			(static_cast<w_Mavlink *>(pInstance))->updateR();
+			return nullptr;
 		}
 
 	protected:

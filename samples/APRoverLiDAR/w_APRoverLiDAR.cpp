@@ -105,7 +105,7 @@ namespace kai
 
 		n = "";
 		jKv(j, "w_GeoFence", n);
-		m_pGfence = (w_GeoFence *)(pM->findModule(n));
+		m_pGfence = static_cast<w_GeoFence *>(pM->findModule(n));
 		IF_Le_F(!m_pGfence, "w_GeoFence not found: " + n);
 
 		return true;
@@ -371,7 +371,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_APMavMove::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("steer = " + f2str(m_steer) + ", speed = " + f2str(m_speed));
 		pC->addMsg("btnPressed = " + i2str(m_btnPressed));
 		pC->addMsg("dMode = " + i2str(m_dMode));
@@ -386,7 +386,7 @@ namespace kai
 	void w_APRoverLiDAR::jsonCmd(const json &j, void *pJSONbase)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
-		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONbase);
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));
 

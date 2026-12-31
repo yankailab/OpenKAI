@@ -77,7 +77,7 @@ namespace kai
 					// Message ID is first 12 bits of payload:
 					// bits 0..7   = payload[0]
 					// bits 8..11  = high 4 bits of payload[1]
-					m_msgID = (((uint16_t)m_pB[3] << 4) | (m_pB[4] >> 4)) & 0x0FFF;
+					m_msgID = ((static_cast<uint16_t>(m_pB[3]) << 4) | (m_pB[4] >> 4)) & 0x0FFF;
 
 					return true;
 				}
@@ -122,14 +122,14 @@ namespace kai
 	{
 	public:
 		w_RTCMCast(void);
-		virtual ~w_RTCMCast();
+		virtual ~w_RTCMCast() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 	protected:
 		virtual void sendMsg(void);
@@ -140,15 +140,15 @@ namespace kai
 		void updateW(void);
 		static void *getUpdateW(void *pInstance)
 		{
-			((w_RTCMCast *)pInstance)->updateW();
-			return NULL;
+			(static_cast<w_RTCMCast *>(pInstance))->updateW();
+			return nullptr;
 		}
 
 		void updateR(void);
 		static void *getUpdateR(void *pInstance)
 		{
-			((w_RTCMCast *)pInstance)->updateR();
-			return NULL;
+			(static_cast<w_RTCMCast *>(pInstance))->updateR();
+			return nullptr;
 		}
 
 	protected:

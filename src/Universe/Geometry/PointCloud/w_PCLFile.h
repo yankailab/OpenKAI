@@ -18,14 +18,14 @@ namespace kai
 	{
 	public:
 		w_PCLFile();
-		virtual ~w_PCLFile();
+		virtual ~w_PCLFile() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		bool link(InstanceMgr *pM) override;
 		bool check(void) override;
 		virtual void clear(void);
-		virtual bool start(void);
+		virtual bool start(void) override;
 		bool open(void);
 		// Binary little-endian XYZ float32 and RGB uint8. Nonfinite
 		// color channels become white; finite channels are clamped to [0, 1].
@@ -34,11 +34,11 @@ namespace kai
 			string *error = nullptr);
 
 	private:
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_PCLFile *)pInstance)->update();
-			return NULL;
+			(static_cast<w_PCLFile *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

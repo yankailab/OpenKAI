@@ -25,12 +25,12 @@ namespace kai
 	{
 	public:
 		w_Thread();
-		virtual ~w_Thread();
+		virtual ~w_Thread() override;
 
 		bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool startThread(void *(*startRoutine)(void *), void *__restrict arg);
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		bool bStopped(void);
 		bool bRunning(void);

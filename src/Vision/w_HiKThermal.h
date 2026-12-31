@@ -12,7 +12,7 @@
 #include <libuvc/libuvc.h>
 #include <libusb-1.0/libusb.h>
 
-///////////////////////////////////////////////////////
+// USB control requests.
 /* bmRequestType */
 constexpr int kReqTypeSet = 0x21;
 constexpr int kReqTypeGet = 0xa1;
@@ -81,21 +81,21 @@ namespace kai
 	{
 	public:
 		w_HiKThermal();
-		virtual ~w_HiKThermal();
+		virtual ~w_HiKThermal() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 
-		bool open(void);
-		void close(void);
+		bool open(void) override;
+		void close(void) override;
 
 		static void sCbGetFrame(uvc_frame *pFrame, void *p)
 		{
 			NULL_(pFrame);
 			NULL_(p);
 
-			((w_HiKThermal *)p)->cbGetFrame(pFrame);
+			(static_cast<w_HiKThermal *>(p))->cbGetFrame(pFrame);
 		};
 
 	private:
@@ -121,11 +121,11 @@ namespace kai
 		void uvcStreamClose(void);
 		void cbGetFrame(uvc_frame *pMat);
 
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_HiKThermal *)pInstance)->update();
-			return NULL;
+			(static_cast<w_HiKThermal *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:
@@ -134,7 +134,7 @@ namespace kai
 		uvc_device_handle_t *m_pHandleDev = nullptr;
 		uvc_stream_ctrl_t m_ctrl;
 		uvc_stream_handle_t *m_pHandleStream = nullptr;
-		uvc_frame_callback_t *m_pCB = nullptr; //(uvc_frame_t* frame, void* ptr)
+		uvc_frame_callback_t *m_pCB = nullptr; // (uvc_frame_t* frame, void* ptr)
 
 		int m_uvcFPS;
 		int m_uvcSize;

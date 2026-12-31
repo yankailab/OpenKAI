@@ -29,23 +29,23 @@
 #else
 #define LOG_(x)                    \
     {                              \
-        string s = x;              \
+        std::string s = x;              \
         printf("%s\n", s.c_str()); \
     }
 #define LOG_I(x)                               \
     if (m_bLog)                                \
     {                                          \
-        string s = this->getName() + ": " + x; \
+        std::string s = this->getName() + ": " + x; \
         printf("%s\n", s.c_str());             \
     }
 #define LOG_E(x)                               \
     {                                          \
-        string s = this->getName() + ": " + x; \
+        std::string s = this->getName() + ": " + x; \
         printf("%s\n", s.c_str());             \
     }
 #define LOG_F(x)                               \
     {                                          \
-        string s = this->getName() + ": " + x; \
+        std::string s = this->getName() + ": " + x; \
         printf("%s\n", s.c_str());             \
     }
 #endif

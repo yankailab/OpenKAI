@@ -54,8 +54,14 @@
 #include <vector>
 #include <uuid/uuid.h>
 
-using namespace std;
-using std::string;
+// SensorFusion calls sqrt unqualified and needs the float overload.
+using std::sqrt;
+
+namespace kai
+{
+	using std::string;
+	using std::vector;
+}
 
 
 #endif

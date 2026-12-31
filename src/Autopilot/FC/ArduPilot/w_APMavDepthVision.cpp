@@ -89,12 +89,12 @@ namespace kai
 
 		n = "";
 		jKv(j, "w_APMavBase", n);
-		m_pAP = (w_APMavBase *)(pM->findModule(n));
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
 		NULL_F(m_pAP);
 
 		n = "";
 		jKv(j, "w_RGBDBase", n);
-		m_pDV = (w_RGBDBase *)(pM->findModule(n));
+		m_pDV = static_cast<w_RGBDBase *>(pM->findModule(n));
 		NULL_F(m_pDV);
 
 		return true;
@@ -122,9 +122,9 @@ namespace kai
 			// pR->m_minD = d;
 
 			message.type = 0;
-			message.max_distance = (uint16_t)(range.y() * 100); // unit: centimeters
-			message.min_distance = (uint16_t)(range.x() * 100);
-			message.current_distance = (uint16_t)(pR->m_minD * 100);
+			message.max_distance = static_cast<uint16_t>(range.y() * 100); // unit: centimeters
+			message.min_distance = static_cast<uint16_t>(range.x() * 100);
+			message.current_distance = static_cast<uint16_t>(pR->m_minD * 100);
 			message.orientation = pR->m_orientation;
 			message.covariance = 255;
 

@@ -78,12 +78,12 @@ namespace kai
 	{
 	public:
 		w_ADIOBase();
-		virtual ~w_ADIOBase();
+		virtual ~w_ADIOBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		virtual bool writeD(int iPort, bool b);
 		virtual bool readD(int iPort);

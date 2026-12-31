@@ -29,7 +29,7 @@ namespace kai
 		// statistics
 		if (!m_fClass.empty())
 		{
-			ifstream ifs(m_fClass.c_str());
+			std::ifstream ifs(m_fClass.c_str());
 			IF_F(!ifs.is_open());
 
 			m_vClass.clear();

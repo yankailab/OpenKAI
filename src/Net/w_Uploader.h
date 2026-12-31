@@ -28,13 +28,13 @@ namespace kai
 	{
 	public:
 		w_Uploader(void);
-		virtual ~w_Uploader();
+		virtual ~w_Uploader() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 		bool addFile(const string &fName);
 
@@ -45,11 +45,11 @@ namespace kai
 		bool bFileInList(const string &fName);
 		void updateFileList(void);
 		void updateUpload(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_Uploader *)pInstance)->update();
-			return NULL;
+			(static_cast<w_Uploader *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

@@ -23,7 +23,7 @@ namespace
 {
 	struct PLY_OUTPUT_FILE
 	{
-		string m_path;
+		std::string m_path;
 		int m_descriptor = -1;
 		FILE *m_stream = nullptr;
 		bool m_created = false;
@@ -59,7 +59,7 @@ namespace
 	struct PLY_PROPERTY
 	{
 		bool m_bList = false;
-		string m_name;
+		std::string m_name;
 		PLY_TYPE m_type = ply_type_invalid;
 		PLY_TYPE m_typeCount = ply_type_invalid;
 		PLY_TYPE m_typeItem = ply_type_invalid;
@@ -67,9 +67,9 @@ namespace
 
 	struct PLY_ELEMENT
 	{
-		string m_name;
+		std::string m_name;
 		uint64_t m_n = 0;
-		vector<PLY_PROPERTY> m_vProp;
+		std::vector<PLY_PROPERTY> m_vProp;
 	};
 
 	struct PLY_VALUE
@@ -79,31 +79,31 @@ namespace
 		PLY_TYPE m_type = ply_type_invalid;
 	};
 
-	string toLower(const string &s)
+	std::string toLower(const std::string &s)
 	{
-		string r = s;
+		std::string r = s;
 		for (char &c : r)
-			c = (char)tolower((unsigned char)c);
+			c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
 
 		return r;
 	}
 
-	void trimLineEnd(string *pS)
+	void trimLineEnd(std::string *pS)
 	{
 		while (!pS->empty() && (pS->back() == '\r' || pS->back() == '\n'))
 			pS->pop_back();
 	}
 
-	string u642str(uint64_t v)
+	std::string u642str(uint64_t v)
 	{
-		stringstream ss;
+		std::stringstream ss;
 		ss << v;
 		return ss.str();
 	}
 
-	PLY_TYPE parseType(const string &s)
+	PLY_TYPE parseType(const std::string &s)
 	{
-		string t = toLower(s);
+		std::string t = toLower(s);
 
 		if (t == "char" || t == "int8")
 			return ply_type_int8;
@@ -163,7 +163,7 @@ namespace
 			   t == ply_type_int32;
 	}
 
-	bool parseDouble(const string &s, double *pV)
+	bool parseDouble(const std::string &s, double *pV)
 	{
 		NULL_F(pV);
 
@@ -200,15 +200,15 @@ namespace
 	{
 		uint64_t bitSign = 1ULL << (nBit - 1);
 		if (v & bitSign)
-			return (int64_t)(v | (~0ULL << nBit));
+			return static_cast<int64_t>(v | (~0ULL << nBit));
 
-		return (int64_t)v;
+		return static_cast<int64_t>(v);
 	}
 
-	bool readAsciiValue(istream &is, PLY_TYPE t, PLY_VALUE *pV, string *pErr)
+	bool readAsciiValue(std::istream &is, PLY_TYPE t, PLY_VALUE *pV, std::string *pErr)
 	{
 		NULL_F(pV);
-		string token;
+		std::string token;
 		if (!(is >> token))
 		{
 			if (pErr)
@@ -227,14 +227,14 @@ namespace
 		pV->m_v = v;
 		pV->m_type = t;
 		if (bSignedType(t))
-			pV->m_raw = (uint64_t)(int64_t)v;
+			pV->m_raw = static_cast<uint64_t>(static_cast<int64_t>(v));
 		else
-			pV->m_raw = (uint64_t)v;
+			pV->m_raw = static_cast<uint64_t>(v);
 
 		return true;
 	}
 
-	bool readBinaryValue(istream &is, PLY_TYPE t, bool bLittleEndian, PLY_VALUE *pV, string *pErr)
+	bool readBinaryValue(std::istream &is, PLY_TYPE t, bool bLittleEndian, PLY_VALUE *pV, std::string *pErr)
 	{
 		NULL_F(pV);
 
@@ -247,7 +247,7 @@ namespace
 		}
 
 		uint8_t b[8] = {0};
-		if (!is.read((char *)b, nB))
+		if (!is.read(reinterpret_cast<char *>(b), nB))
 		{
 			if (pErr)
 				*pErr = "Unexpected end of binary PLY data";
@@ -263,21 +263,21 @@ namespace
 		case ply_type_int8:
 		case ply_type_int16:
 		case ply_type_int32:
-			pV->m_v = (double)signExtend(raw, nB * 8);
+			pV->m_v = static_cast<double>(signExtend(raw, nB * 8));
 			break;
 
 		case ply_type_uint8:
 		case ply_type_uint16:
 		case ply_type_uint32:
-			pV->m_v = (double)raw;
+			pV->m_v = static_cast<double>(raw);
 			break;
 
 		case ply_type_float32:
 		{
-			uint32_t rv = (uint32_t)raw;
+			uint32_t rv = static_cast<uint32_t>(raw);
 			float fv = 0.0f;
 			memcpy(&fv, &rv, sizeof(float));
-			pV->m_v = (double)fv;
+			pV->m_v = static_cast<double>(fv);
 			break;
 		}
 
@@ -298,7 +298,7 @@ namespace
 		return true;
 	}
 
-	bool readValue(istream &is, PLY_TYPE t, PLY_FORMAT format, PLY_VALUE *pV, string *pErr)
+	bool readValue(std::istream &is, PLY_TYPE t, PLY_FORMAT format, PLY_VALUE *pV, std::string *pErr)
 	{
 		if (format == ply_format_ascii)
 			return readAsciiValue(is, t, pV, pErr);
@@ -306,9 +306,9 @@ namespace
 		return readBinaryValue(is, t, format == ply_format_binary_little_endian, pV, pErr);
 	}
 
-	bool skipAsciiListItems(istream &is, uint64_t nItem, string *pErr)
+	bool skipAsciiListItems(std::istream &is, uint64_t nItem, std::string *pErr)
 	{
-		string token;
+		std::string token;
 		for (uint64_t i = 0; i < nItem; i++)
 		{
 			if (!(is >> token))
@@ -322,7 +322,7 @@ namespace
 		return true;
 	}
 
-	bool skipBinaryScalars(istream &is, PLY_TYPE t, uint64_t nItem, string *pErr)
+	bool skipBinaryScalars(std::istream &is, PLY_TYPE t, uint64_t nItem, std::string *pErr)
 	{
 		int nB = typeSize(t);
 		if (nB <= 0)
@@ -332,15 +332,15 @@ namespace
 			return false;
 		}
 
-		uint64_t nSkip = nItem * (uint64_t)nB;
-		if (nItem > 0 && nSkip / nItem != (uint64_t)nB)
+		uint64_t nSkip = nItem * static_cast<uint64_t>(nB);
+		if (nItem > 0 && nSkip / nItem != static_cast<uint64_t>(nB))
 		{
 			if (pErr)
 				*pErr = "Binary PLY list is too large to skip";
 			return false;
 		}
 
-		is.seekg((streamoff)nSkip, ios::cur);
+		is.seekg(static_cast<std::streamoff>(nSkip), std::ios::cur);
 		if (!is.good())
 		{
 			if (pErr)
@@ -351,7 +351,7 @@ namespace
 		return true;
 	}
 
-	bool skipProperty(istream &is, const PLY_PROPERTY &p, PLY_FORMAT format, string *pErr)
+	bool skipProperty(std::istream &is, const PLY_PROPERTY &p, PLY_FORMAT format, std::string *pErr)
 	{
 		PLY_VALUE v;
 		if (!p.m_bList)
@@ -366,7 +366,7 @@ namespace
 			return false;
 		}
 
-		uint64_t nItem = (uint64_t)v.m_v;
+		uint64_t nItem = static_cast<uint64_t>(v.m_v);
 		if (format == ply_format_ascii)
 			return skipAsciiListItems(is, nItem, pErr);
 
@@ -380,7 +380,7 @@ namespace
 		if (v > 1.0)
 			return 1.0f;
 
-		return (float)v;
+		return static_cast<float>(v);
 	}
 
 	double colorMax(PLY_TYPE t)
@@ -415,34 +415,34 @@ namespace
 		return clamp01(c);
 	}
 
-	void unpackRGB(uint32_t rgb, Vector3f *pC)
+	void unpackRGB(uint32_t rgb, Eigen::Vector3f *pC)
 	{
 		NULL_(pC);
 
-		pC->x() = (float)((rgb >> 16) & 0xFF) / 255.0f;
-		pC->y() = (float)((rgb >> 8) & 0xFF) / 255.0f;
-		pC->z() = (float)(rgb & 0xFF) / 255.0f;
+		pC->x() = static_cast<float>((rgb >> 16) & 0xFF) / 255.0f;
+		pC->y() = static_cast<float>((rgb >> 8) & 0xFF) / 255.0f;
+		pC->z() = static_cast<float>(rgb & 0xFF) / 255.0f;
 	}
 
 	bool setVertexScalar(const PLY_PROPERTY &p, const PLY_VALUE &v, kai::GEOMETRY_POINT *pPt)
 	{
 		NULL_F(pPt);
 
-		string n = toLower(p.m_name);
+		std::string n = toLower(p.m_name);
 
 		if (n == "x")
 		{
-			pPt->m_vP.x() = (float)v.m_v;
+			pPt->m_vP.x() = static_cast<float>(v.m_v);
 			return true;
 		}
 		if (n == "y")
 		{
-			pPt->m_vP.y() = (float)v.m_v;
+			pPt->m_vP.y() = static_cast<float>(v.m_v);
 			return true;
 		}
 		if (n == "z")
 		{
-			pPt->m_vP.z() = (float)v.m_v;
+			pPt->m_vP.z() = static_cast<float>(v.m_v);
 			return true;
 		}
 
@@ -463,14 +463,14 @@ namespace
 		}
 		if (n == "rgb" || n == "rgba")
 		{
-			unpackRGB((uint32_t)v.m_raw, &pPt->m_vC);
+			unpackRGB(static_cast<uint32_t>(v.m_raw), &pPt->m_vC);
 			return true;
 		}
 
 		return false;
 	}
 
-	bool validateVertexElement(const PLY_ELEMENT &e, string *pErr)
+	bool validateVertexElement(const PLY_ELEMENT &e, std::string *pErr)
 	{
 		bool bX = false;
 		bool bY = false;
@@ -480,7 +480,7 @@ namespace
 		{
 			IF_CONT(p.m_bList);
 
-			string n = toLower(p.m_name);
+			std::string n = toLower(p.m_name);
 			if (n == "x")
 				bX = true;
 			else if (n == "y")
@@ -499,17 +499,17 @@ namespace
 		return true;
 	}
 
-	bool readVertexElement(istream &is,
+	bool readVertexElement(std::istream &is,
 						   const PLY_ELEMENT &e,
 						   PLY_FORMAT format,
-						   vector<kai::GEOMETRY_POINT> *pVP,
-						   string *pErr)
+						   std::vector<kai::GEOMETRY_POINT> *pVP,
+						   std::string *pErr)
 	{
 		NULL_F(pVP);
 		IF_F(!validateVertexElement(e, pErr));
 
-		if (e.m_n <= (uint64_t)(pVP->max_size() - pVP->size()))
-			pVP->reserve(pVP->size() + (size_t)e.m_n);
+		if (e.m_n <= static_cast<uint64_t>(pVP->max_size() - pVP->size()))
+			pVP->reserve(pVP->size() + static_cast<size_t>(e.m_n));
 
 		for (uint64_t i = 0; i < e.m_n; i++)
 		{
@@ -537,7 +537,7 @@ namespace
 		return true;
 	}
 
-	bool skipElement(istream &is, const PLY_ELEMENT &e, PLY_FORMAT format, string *pErr)
+	bool skipElement(std::istream &is, const PLY_ELEMENT &e, PLY_FORMAT format, std::string *pErr)
 	{
 		for (uint64_t i = 0; i < e.m_n; i++)
 		{
@@ -548,15 +548,15 @@ namespace
 		return true;
 	}
 
-	bool readPlyHeader(istream &is,
+	bool readPlyHeader(std::istream &is,
 					   PLY_FORMAT *pFormat,
-					   vector<PLY_ELEMENT> *pVElem,
-					   string *pErr)
+					   std::vector<PLY_ELEMENT> *pVElem,
+					   std::string *pErr)
 	{
 		NULL_F(pFormat);
 		NULL_F(pVElem);
 
-		string line;
+		std::string line;
 		if (!getline(is, line))
 		{
 			if (pErr)
@@ -579,8 +579,8 @@ namespace
 		while (getline(is, line))
 		{
 			trimLineEnd(&line);
-			stringstream ss(line);
-			string cmd;
+			std::stringstream ss(line);
+			std::string cmd;
 			ss >> cmd;
 			cmd = toLower(cmd);
 
@@ -595,8 +595,8 @@ namespace
 
 			if (cmd == "format")
 			{
-				string fmt;
-				string version;
+				std::string fmt;
+				std::string version;
 				ss >> fmt >> version;
 				fmt = toLower(fmt);
 
@@ -643,14 +643,14 @@ namespace
 				}
 
 				PLY_PROPERTY p;
-				string type;
+				std::string type;
 				ss >> type;
 				type = toLower(type);
 
 				if (type == "list")
 				{
-					string typeCount;
-					string typeItem;
+					std::string typeCount;
+					std::string typeItem;
 					ss >> typeCount >> typeItem >> p.m_name;
 
 					p.m_bList = true;
@@ -701,14 +701,14 @@ namespace
 		return true;
 	}
 
-	bool readPlyFile(const string &fName,
-					 vector<kai::GEOMETRY_POINT> *pVP,
-					 string *pErr)
+	bool readPlyFile(const std::string &fName,
+					 std::vector<kai::GEOMETRY_POINT> *pVP,
+					 std::string *pErr)
 	{
 		NULL_F(pVP);
 		pVP->clear();
 
-		ifstream is(fName, ios::binary);
+		std::ifstream is(fName, std::ios::binary);
 		if (!is.is_open())
 		{
 			if (pErr)
@@ -717,7 +717,7 @@ namespace
 		}
 
 		PLY_FORMAT format = ply_format_unknown;
-		vector<PLY_ELEMENT> vElem;
+		std::vector<PLY_ELEMENT> vElem;
 		IF_F(!readPlyHeader(is, &format, &vElem, pErr));
 
 		for (const PLY_ELEMENT &e : vElem)

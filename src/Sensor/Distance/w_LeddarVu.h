@@ -21,23 +21,23 @@ namespace kai
 	{
 	public:
 		w_LeddarVu();
-		~w_LeddarVu();
+		~w_LeddarVu() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual void console(void *pConsole) override;
 
 	private:
 		bool open(void);
 		bool updateLidar(void);
 		bool updateLidarFast(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_LeddarVu *)pInstance)->update();
-			return NULL;
+			(static_cast<w_LeddarVu *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

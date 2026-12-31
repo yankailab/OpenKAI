@@ -17,23 +17,23 @@ namespace kai
 	{
 	public:
 		w_D2RGB();
-		virtual ~w_D2RGB();
+		virtual ~w_D2RGB() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 		virtual void draw(void *pMat);
 
 		virtual float d(const Vector4i &bb);
 
 	private:
 		void filter(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_D2RGB *)pInstance)->update();
-			return NULL;
+			(static_cast<w_D2RGB *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

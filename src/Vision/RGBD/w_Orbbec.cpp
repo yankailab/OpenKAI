@@ -10,7 +10,7 @@
 #include <type_traits>
 
 // Reject coercions, truncation and overflow before any device write.
-template <typename T> static T readControl(const json &j)
+template <typename T> static T readControl(const nlohmann::json &j)
 {
 	if constexpr (std::is_same_v<T, bool>)
 	{
@@ -31,14 +31,14 @@ template <typename T> static T readControl(const json &j)
 	{
 		if (!j.is_number() || !std::isfinite(j.get<T>())) throw std::invalid_argument("Expected a finite number");
 	}
-	else if constexpr (std::is_same_v<T, string>)
+	else if constexpr (std::is_same_v<T, std::string>)
 	{
 		if (!j.is_string()) throw std::invalid_argument("Expected a string");
 	}
 	return j.get<T>();
 }
 
-template <typename T> static bool requiredControl(const json &j, const string &key, T &value)
+template <typename T> static bool requiredControl(const nlohmann::json &j, const std::string &key, T &value)
 {
 	IF_F(!j.contains(key) || j[key].is_null());
 	value = readControl<T>(j[key]);
@@ -48,7 +48,7 @@ template <typename T> static bool requiredControl(const json &j, const string &k
 
 // SDK C structures do not provide JSON conversions. Require complete objects to
 // avoid writing zero-filled, partially configured exposure or network settings.
-static void from_json(const json &j, OBMultiDeviceSyncConfig &value)
+static void from_json(const nlohmann::json &j, OBMultiDeviceSyncConfig &value)
 {
 	value = {};
 	if (!requiredControl(j, "syncMode", value.syncMode))
@@ -67,13 +67,13 @@ static void from_json(const json &j, OBMultiDeviceSyncConfig &value)
 		throw std::invalid_argument("Missing or invalid OBMultiDeviceSyncConfig.framesPerTrigger");
 }
 
-static void from_json(const json &j, OBNetIpConfig &value)
+static void from_json(const nlohmann::json &j, OBNetIpConfig &value)
 {
 	value = {};
 	if (!requiredControl(j, "dhcp", value.dhcp))
 		throw std::invalid_argument("Missing or invalid OBNetIpConfig.dhcp");
 	{
-		json octets;
+		nlohmann::json octets;
 		if (!requiredControl(j, "address", octets) || !octets.is_array() || octets.size() != 4)
 			throw std::invalid_argument("OBNetIpConfig.address requires four IPv4 octets");
 		for (size_t i = 0; i < octets.size(); ++i)
@@ -84,7 +84,7 @@ static void from_json(const json &j, OBNetIpConfig &value)
 		}
 	}
 	{
-		json octets;
+		nlohmann::json octets;
 		if (!requiredControl(j, "mask", octets) || !octets.is_array() || octets.size() != 4)
 			throw std::invalid_argument("OBNetIpConfig.mask requires four IPv4 octets");
 		for (size_t i = 0; i < octets.size(); ++i)
@@ -95,7 +95,7 @@ static void from_json(const json &j, OBNetIpConfig &value)
 		}
 	}
 	{
-		json octets;
+		nlohmann::json octets;
 		if (!requiredControl(j, "gateway", octets) || !octets.is_array() || octets.size() != 4)
 			throw std::invalid_argument("OBNetIpConfig.gateway requires four IPv4 octets");
 		for (size_t i = 0; i < octets.size(); ++i)
@@ -107,7 +107,7 @@ static void from_json(const json &j, OBNetIpConfig &value)
 	}
 }
 
-static void from_json(const json &j, OBHdrConfig &value)
+static void from_json(const nlohmann::json &j, OBHdrConfig &value)
 {
 	value = {};
 	if (!requiredControl(j, "enable", value.enable))
@@ -124,7 +124,7 @@ static void from_json(const json &j, OBHdrConfig &value)
 		throw std::invalid_argument("Missing or invalid OBHdrConfig.gain_2");
 }
 
-static void from_json(const json &j, OBRegionOfInterest &value)
+static void from_json(const nlohmann::json &j, OBRegionOfInterest &value)
 {
 	value = {};
 	if (!requiredControl(j, "x0_left", value.x0_left))
@@ -137,7 +137,7 @@ static void from_json(const json &j, OBRegionOfInterest &value)
 		throw std::invalid_argument("Missing or invalid OBRegionOfInterest.y1_bottom");
 }
 
-static void from_json(const json &j, OBDispOffsetConfig &value)
+static void from_json(const nlohmann::json &j, OBDispOffsetConfig &value)
 {
 	value = {};
 	if (!requiredControl(j, "enable", value.enable))
@@ -148,7 +148,7 @@ static void from_json(const json &j, OBDispOffsetConfig &value)
 		throw std::invalid_argument("Missing or invalid OBDispOffsetConfig.offset1");
 }
 
-static void from_json(const json &j, OBPresetResolutionConfig &value)
+static void from_json(const nlohmann::json &j, OBPresetResolutionConfig &value)
 {
 	value = {};
 	if (!requiredControl(j, "width", value.width))
@@ -161,13 +161,13 @@ static void from_json(const json &j, OBPresetResolutionConfig &value)
 		throw std::invalid_argument("Missing or invalid OBPresetResolutionConfig.depthDecimationFactor");
 }
 
-static void from_json(const json &j, OBNetIpConfigV2 &value)
+static void from_json(const nlohmann::json &j, OBNetIpConfigV2 &value)
 {
 	value = {};
 	if (!requiredControl(j, "flags", value.flags))
 		throw std::invalid_argument("Missing or invalid OBNetIpConfigV2.flags");
 	{
-		json octets;
+		nlohmann::json octets;
 		if (!requiredControl(j, "address", octets) || !octets.is_array() || octets.size() != 4)
 			throw std::invalid_argument("OBNetIpConfigV2.address requires four IPv4 octets");
 		for (size_t i = 0; i < octets.size(); ++i)
@@ -178,7 +178,7 @@ static void from_json(const json &j, OBNetIpConfigV2 &value)
 		}
 	}
 	{
-		json octets;
+		nlohmann::json octets;
 		if (!requiredControl(j, "mask", octets) || !octets.is_array() || octets.size() != 4)
 			throw std::invalid_argument("OBNetIpConfigV2.mask requires four IPv4 octets");
 		for (size_t i = 0; i < octets.size(); ++i)
@@ -189,7 +189,7 @@ static void from_json(const json &j, OBNetIpConfigV2 &value)
 		}
 	}
 	{
-		json octets;
+		nlohmann::json octets;
 		if (!requiredControl(j, "gateway", octets) || !octets.is_array() || octets.size() != 4)
 			throw std::invalid_argument("OBNetIpConfigV2.gateway requires four IPv4 octets");
 		for (size_t i = 0; i < octets.size(); ++i)
@@ -201,7 +201,7 @@ static void from_json(const json &j, OBNetIpConfigV2 &value)
 	}
 }
 
-static void from_json(const json &j, OBDeviceTimestampResetConfig &value)
+static void from_json(const nlohmann::json &j, OBDeviceTimestampResetConfig &value)
 {
 	value = {};
 	if (!requiredControl(j, "enable", value.enable))
@@ -212,9 +212,9 @@ static void from_json(const json &j, OBDeviceTimestampResetConfig &value)
 		throw std::invalid_argument("Missing or invalid OBDeviceTimestampResetConfig.timestamp_reset_signal_output_enable");
 }
 
-static void to_json(json &j, const OBMultiDeviceSyncConfig &value)
+static void to_json(nlohmann::json &j, const OBMultiDeviceSyncConfig &value)
 {
-	j = json::object();
+	j = nlohmann::json::object();
 	j["syncMode"] = value.syncMode;
 	j["depthDelayUs"] = value.depthDelayUs;
 	j["colorDelayUs"] = value.colorDelayUs;
@@ -224,18 +224,18 @@ static void to_json(json &j, const OBMultiDeviceSyncConfig &value)
 	j["framesPerTrigger"] = value.framesPerTrigger;
 }
 
-static void to_json(json &j, const OBNetIpConfig &value)
+static void to_json(nlohmann::json &j, const OBNetIpConfig &value)
 {
-	j = json::object();
+	j = nlohmann::json::object();
 	j["dhcp"] = value.dhcp;
 	j["address"] = value.address;
 	j["mask"] = value.mask;
 	j["gateway"] = value.gateway;
 }
 
-static void to_json(json &j, const OBHdrConfig &value)
+static void to_json(nlohmann::json &j, const OBHdrConfig &value)
 {
-	j = json::object();
+	j = nlohmann::json::object();
 	j["enable"] = value.enable;
 	j["sequence_name"] = value.sequence_name;
 	j["exposure_1"] = value.exposure_1;
@@ -244,44 +244,44 @@ static void to_json(json &j, const OBHdrConfig &value)
 	j["gain_2"] = value.gain_2;
 }
 
-static void to_json(json &j, const OBRegionOfInterest &value)
+static void to_json(nlohmann::json &j, const OBRegionOfInterest &value)
 {
-	j = json::object();
+	j = nlohmann::json::object();
 	j["x0_left"] = value.x0_left;
 	j["y0_top"] = value.y0_top;
 	j["x1_right"] = value.x1_right;
 	j["y1_bottom"] = value.y1_bottom;
 }
 
-static void to_json(json &j, const OBDispOffsetConfig &value)
+static void to_json(nlohmann::json &j, const OBDispOffsetConfig &value)
 {
-	j = json::object();
+	j = nlohmann::json::object();
 	j["enable"] = value.enable;
 	j["offset0"] = value.offset0;
 	j["offset1"] = value.offset1;
 }
 
-static void to_json(json &j, const OBPresetResolutionConfig &value)
+static void to_json(nlohmann::json &j, const OBPresetResolutionConfig &value)
 {
-	j = json::object();
+	j = nlohmann::json::object();
 	j["width"] = value.width;
 	j["height"] = value.height;
 	j["irDecimationFactor"] = value.irDecimationFactor;
 	j["depthDecimationFactor"] = value.depthDecimationFactor;
 }
 
-static void to_json(json &j, const OBNetIpConfigV2 &value)
+static void to_json(nlohmann::json &j, const OBNetIpConfigV2 &value)
 {
-	j = json::object();
+	j = nlohmann::json::object();
 	j["flags"] = value.flags;
 	j["address"] = value.address;
 	j["mask"] = value.mask;
 	j["gateway"] = value.gateway;
 }
 
-static void to_json(json &j, const OBDeviceTimestampResetConfig &value)
+static void to_json(nlohmann::json &j, const OBDeviceTimestampResetConfig &value)
 {
-	j = json::object();
+	j = nlohmann::json::object();
 	j["enable"] = value.enable;
 	j["timestamp_reset_delay_us"] = value.timestamp_reset_delay_us;
 	j["timestamp_reset_signal_output_enable"] = value.timestamp_reset_signal_output_enable;
@@ -2672,7 +2672,7 @@ namespace kai
 		try
 		{
 			m_ctx.enableNetDeviceEnumeration(m_bNetDevEnum);
-			shared_ptr<ob::DeviceList> pDL = m_ctx.queryDeviceList();
+			std::shared_ptr<ob::DeviceList> pDL = m_ctx.queryDeviceList();
 			NULL_F(pDL);
 			IF_F(pDL->getCount() == 0);
 			if (m_sn.empty())
@@ -2697,8 +2697,8 @@ namespace kai
 			}
 
 			// Pipeline
-			m_spPipe = make_shared<ob::Pipeline>(m_spDev);
-			m_spConfig = make_shared<ob::Config>();
+			m_spPipe = std::make_shared<ob::Pipeline>(m_spDev);
+			m_spConfig = std::make_shared<ob::Config>();
 
 			// RGBD streams
 			if (m_bRGB)
@@ -2728,12 +2728,12 @@ namespace kai
 				auto accel = m_spAccel->getStreamProfileList()->getAccelStreamProfile(OB_ACCEL_FS_4g, OB_SAMPLE_RATE_200_HZ);
 				auto gyro = m_spGyro->getStreamProfileList()->getGyroStreamProfile(OB_GYRO_FS_1000dps, OB_SAMPLE_RATE_200_HZ);
 				// No device mutex here: Sensor::stop waits for callbacks to finish.
-				m_spAccel->start(accel, [pIMUout = m_pIMUout](shared_ptr<ob::Frame> frame) {
+				m_spAccel->start(accel, [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame) {
 					if (!pIMUout || !frame) return;
 					const auto v = frame->as<ob::AccelFrame>()->value(); // m/s^2
 					pIMUout->addAcc({v.x, v.y, v.z}, frame->getTimeStampUs() * kNsPerUs);
 				});
-				m_spGyro->start(gyro, [pIMUout = m_pIMUout](shared_ptr<ob::Frame> frame) {
+				m_spGyro->start(gyro, [pIMUout = m_pIMUout](std::shared_ptr<ob::Frame> frame) {
 					if (!pIMUout || !frame) return;
 					const auto v = frame->as<ob::GyroFrame>()->value(); // rad/s
 					pIMUout->addGyro({v.x, v.y, v.z}, frame->getTimeStampUs() * kNsPerUs);
@@ -2830,7 +2830,7 @@ namespace kai
 
 	bool w_Orbbec::updateOrbbec(void)
 	{
-		shared_ptr<ob::Pipeline> pipeline;
+		std::shared_ptr<ob::Pipeline> pipeline;
 		uint32_t timeout;
 		{
 			std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
@@ -2843,7 +2843,7 @@ namespace kai
 
 		// Do not hold the device mutex while waiting for the next frame: doing so
 		// can starve command handling when capture continuously waits at 30 Hz.
-		shared_ptr<ob::FrameSet> spFS;
+		std::shared_ptr<ob::FrameSet> spFS;
 		try { spFS = pipeline->waitForFrameset(timeout); }
 		catch (const ob::Error &e)
 		{
@@ -2856,8 +2856,8 @@ namespace kai
 		OPENKAI_RETURN_IF(pipeline != m_spPipe, true);
 		NULL_F(spFS);
 
-		shared_ptr<ob::Frame> spFrameRGB;
-		shared_ptr<ob::Frame> spFrameD;
+		std::shared_ptr<ob::Frame> spFrameRGB;
+		std::shared_ptr<ob::Frame> spFrameD;
 		Mat mRGB;
 		Mat mDepth;
 		uint64_t tDepth = 0;
@@ -2931,8 +2931,8 @@ namespace kai
 
 	void w_Orbbec::updatePCL(void)
 	{
-		shared_ptr<ob::FrameSet> frames;
-		shared_ptr<ob::PointCloudFilter> filter;
+		std::shared_ptr<ob::FrameSet> frames;
+		std::shared_ptr<ob::PointCloudFilter> filter;
 		d_PCLFrame *pPCLout;
 		float scale;
 		{
@@ -2946,7 +2946,7 @@ namespace kai
 
 		// The shared pointers keep this job alive if capture restarts. Neither the
 		// SDK filter nor cloud insertion may hold the camera's device mutex.
-		shared_ptr<ob::Frame> spFrame;
+		std::shared_ptr<ob::Frame> spFrame;
 		try { spFrame = filter->process(frames); }
 		catch (const ob::Error &e) { LOG_E(e.what()); return; }
 		if (!spFrame) return;
@@ -3011,7 +3011,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_RGBDBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("tDNs = " + li2str(m_tDNs) + ", dtDNs = " + li2str(m_dtDNs));
 		pC->addMsg("tRGBNs = " + li2str(m_tRGBNs) + ", dtRGBNs = " + li2str(m_dtRGBNs));
 	}

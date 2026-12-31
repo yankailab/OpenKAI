@@ -27,7 +27,7 @@ namespace kai
         friend struct Livox1TestAccess;
     public:
         w_Livox1();
-        ~w_Livox1();
+        ~w_Livox1() override;
         bool loadConfig() override;
         bool saveConfig(bool bExport) override;
         bool link(InstanceMgr *manager) override;
@@ -54,7 +54,7 @@ namespace kai
         bool openSockets(string &error);
         void closeSockets();
         bool sendDatagram(const vector<uint8_t> &bytes);
-        void update();
+        void update() override;
         static void *getUpdate(void *self) { static_cast<w_Livox1 *>(self)->update(); return nullptr; }
         void receive(size_t channel);
         void service(uint64_t now);

@@ -46,19 +46,19 @@ namespace kai
 	{
 	public:
 		w_APMavFollow();
-		~w_APMavFollow();
+		~w_APMavFollow() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool check(void);
-		virtual bool start(void);
-		virtual void update(void);
-		virtual void console(void *pConsole);
+		virtual bool check(void) override;
+		virtual bool start(void) override;
+		virtual void update(void) override;
+		virtual void console(void *pConsole) override;
 		virtual void draw(void *pMat);
 
 	protected:
-		virtual void onPause(void);
+		virtual void onPause(void) override;
 
 		virtual void clearPID(void);
 		virtual void updatePID(void);
@@ -69,8 +69,8 @@ namespace kai
 		static bool getTargetBB(const BBOX_OBJ &object, const Vector3f &vDim, Vector4f &vBB);
 		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavFollow *)pInstance)->update();
-			return NULL;
+			(static_cast<w_APMavFollow *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

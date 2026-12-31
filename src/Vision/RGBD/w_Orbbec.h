@@ -152,20 +152,20 @@ namespace kai
 	{
 	public:
 		w_Orbbec();
-		virtual ~w_Orbbec();
+		virtual ~w_Orbbec() override;
 
 		virtual bool loadConfig(void) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 		void stop(void) override;
-		virtual bool check(void);
-		virtual void console(void *pConsole);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
+		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
 		virtual bool saveConfig(bool bExport) override;
 
-		virtual bool open(void);
-		virtual void close(void);
+		virtual bool open(void) override;
+		virtual void close(void) override;
 
 		OrbbecCtrl getCamCtrl(void) const;
 		bool setCamCtrl(const OrbbecCtrl &camCtrl);
@@ -303,22 +303,22 @@ namespace kai
 		bool setStructuredData(OBPropertyID propertyId, const void *data, uint32_t size);
 
 		bool updateOrbbec(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_Orbbec *)pInstance)->update();
-			return NULL;
+			(static_cast<w_Orbbec *>(pInstance))->update();
+			return nullptr;
 		}
 
 		void updatePCL(void);
 		void updateTPP(void);
 		static void *getTPP(void *pInstance)
 		{
-			((w_Orbbec *)pInstance)->updateTPP();
-			return NULL;
+			(static_cast<w_Orbbec *>(pInstance))->updateTPP();
+			return nullptr;
 		}
 
-		uint64_t frameTsNs(const shared_ptr<ob::Frame> &f)
+		uint64_t frameTsNs(const std::shared_ptr<ob::Frame> &f)
 		{
 			// Depth and IMU share the device capture clock. Host arrival times
 			// contain USB jitter and can be identical for a batch of IMU samples.
@@ -329,16 +329,16 @@ namespace kai
 		string m_sn = "";
 		ob::Context m_ctx;
 		bool m_bNetDevEnum = false;
-		shared_ptr<ob::Device> m_spDev = nullptr;
-		shared_ptr<ob::Pipeline> m_spPipe = nullptr;
-		shared_ptr<ob::Sensor> m_spAccel, m_spGyro;
-		shared_ptr<ob::SensorList> m_spSensorList = nullptr;
-		shared_ptr<ob::Config> m_spConfig = nullptr;
+		std::shared_ptr<ob::Device> m_spDev = nullptr;
+		std::shared_ptr<ob::Pipeline> m_spPipe = nullptr;
+		std::shared_ptr<ob::Sensor> m_spAccel, m_spGyro;
+		std::shared_ptr<ob::SensorList> m_spSensorList = nullptr;
+		std::shared_ptr<ob::Config> m_spConfig = nullptr;
 		uint32_t m_tOutMs = 1000;
 
-		shared_ptr<ob::PointCloudFilter> m_spPCF = nullptr;
+		std::shared_ptr<ob::PointCloudFilter> m_spPCF = nullptr;
 		// Keep only the latest RGBD frameset for the slower point-cloud worker.
-		shared_ptr<ob::FrameSet> m_spPCLframe = nullptr;
+		std::shared_ptr<ob::FrameSet> m_spPCLframe = nullptr;
 
 		uint64_t m_tDNs;
 		uint64_t m_dtDNs;

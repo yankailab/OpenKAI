@@ -21,7 +21,7 @@ namespace kai
 		const MAV_MSG_TSTAMP& add(mavlink_servo_output_raw_t &msg, uint8_t mySysID, uint8_t myComID);
 
 		// for decode message received from IO
-		void decode(const mavlink_message_t &msg);
+		void decode(const mavlink_message_t &msg) override;
 
 		uint16_t getServo(int iServo);
 

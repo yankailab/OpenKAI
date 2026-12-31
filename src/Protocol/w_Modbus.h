@@ -12,13 +12,13 @@ namespace kai
 	{
 	public:
 		w_Modbus();
-		~w_Modbus();
+		~w_Modbus() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 		void stop(void) override;
-		virtual bool check(void);
+		virtual bool check(void) override;
 		// open() connects with the current settings and enables automatic retries.
 		// close() waits for in-flight I/O, releases the context, and disables retries
 		// until open() is called. Set connection parameters between close/open.
@@ -71,11 +71,11 @@ namespace kai
 		void closeLocked(void);
 		bool checkLocked(void);
 
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_Modbus *)pInstance)->update();
-			return NULL;
+			(static_cast<w_Modbus *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

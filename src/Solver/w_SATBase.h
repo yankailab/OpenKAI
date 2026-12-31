@@ -55,13 +55,13 @@ namespace kai
 	{
 	public:
 		w_SATBase();
-		virtual ~w_SATBase();
+		virtual ~w_SATBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 		void clear(void);
 		bool readCNF(const string &fName, string *pCNF);

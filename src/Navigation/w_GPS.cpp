@@ -231,7 +231,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		if (!m_pBpStreamin)
 		{
 			pC->addMsg("Input stream unavailable");

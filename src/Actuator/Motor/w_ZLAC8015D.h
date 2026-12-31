@@ -18,13 +18,13 @@ namespace kai
 	{
 	public:
 		w_ZLAC8015D();
-		~w_ZLAC8015D();
+		~w_ZLAC8015D() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
 
 	protected:
 		bool setMode(void);
@@ -42,11 +42,11 @@ namespace kai
 		void updateMove(void);
 
 	private:
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_ZLAC8015D *)pInstance)->update();
-			return NULL;
+			(static_cast<w_ZLAC8015D *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

@@ -35,14 +35,14 @@ namespace kai
 	int HttpClient::getImage(const char *url, char **image, size_t &imagesize)
 	{
 		imagesize = 0;
-		struct HttpRequestGet *httpReqGet = (HttpRequestGet *)startHttpRequest(
+		struct HttpRequestGet *httpReqGet = static_cast<HttpRequestGet *>(startHttpRequest(
 			m_base,
 			url,
 			kRequestGetFlag,
-			NULL, NULL, image);
+			nullptr, nullptr, image));
 
 		event_base_dispatch(m_base);
-		if (httpReqGet->m_image != NULL)
+		if (httpReqGet->m_image != nullptr)
 		{
 			imagesize = httpReqGet->m_imageSize;
 		}
@@ -55,13 +55,13 @@ namespace kai
 	int HttpClient::postImageInfo(const char *url, const char *databuffer)
 	{
 		printf("postImageInfo url: %s\r\n", url);
-		struct HttpRequestGet *httpReqPost = (HttpRequestGet *)startHttpRequest(m_base,
+		struct HttpRequestGet *httpReqPost = static_cast<HttpRequestGet *>(startHttpRequest(m_base,
 																						url,
 																						kRequestPostFlag,
 																						kHTTPContentTypeURLEncoded,
-																						databuffer, NULL);
+																						databuffer, nullptr));
 		event_base_dispatch(m_base);
-		httpRequestFree((struct HttpRequestGet *)httpReqPost, kRequestPostFlag);
+		httpRequestFree(static_cast<struct HttpRequestGet *>(httpReqPost), kRequestPostFlag);
 
 		return 0;
 	}
@@ -93,10 +93,10 @@ namespace kai
 	/************************** Request Function ******************************/
 	void httpRequestPostCb(struct evhttp_request *req, void *arg)
 	{
-		if (req == NULL)
+		if (req == nullptr)
 			return;
 
-		struct HttpRequestGet *httpReqPost = (struct HttpRequestGet *)arg;
+		struct HttpRequestGet *httpReqPost = static_cast<struct HttpRequestGet *>(arg);
 		switch (req->response_code)
 		{
 		case HTTP_OK:
@@ -107,7 +107,7 @@ namespace kai
 			printRequestHeadInfo(req->output_headers);
 
 			// MITLog_DetPrintf(MITLOG_LEVEL_COMMON, "len:%zu  body size:%zu", len, req->body_size);
-			char *tmp = (char *)malloc(len + 1);
+			char *tmp = static_cast<char *>(malloc(len + 1));
 			memcpy(tmp, evbuffer_pullup(buf, -1), len);
 			tmp[len] = '\0';
 			// MITLog_DetPuts(MITLOG_LEVEL_COMMON, "print the body:");
@@ -126,7 +126,7 @@ namespace kai
 			struct evhttp_uri *newUri = evhttp_uri_parse(newLocation);
 			evhttp_uri_free(httpReqPost->m_uri);
 			httpReqPost->m_uri = newUri;
-			startUrlRequest((struct HttpRequestGet *)httpReqPost, kRequestPostFlag);
+			startUrlRequest(static_cast<struct HttpRequestGet *>(httpReqPost), kRequestPostFlag);
 			return;
 		}
 
@@ -138,10 +138,10 @@ namespace kai
 
 	void httpRequestGetCb(struct evhttp_request *req, void *arg)
 	{
-		if (req == NULL)
+		if (req == nullptr)
 			return;
 
-		struct HttpRequestGet *httpReqGet = (struct HttpRequestGet *)arg;
+		struct HttpRequestGet *httpReqGet = static_cast<struct HttpRequestGet *>(arg);
 		switch (req->response_code)
 		{
 		case HTTP_OK:
@@ -155,7 +155,7 @@ namespace kai
 			if (len > 0)
 			{
 				// MITLog_DetPrintf(MITLOG_LEVEL_COMMON, "len:%zu  body size:%zu", len, req->body_size);
-				(*httpReqGet->m_image) = (char *)malloc(len);
+				(*httpReqGet->m_image) = static_cast<char *>(malloc(len));
 				memcpy(*(httpReqGet->m_image), evbuffer_pullup(buf, -1), len);
 				httpReqGet->m_imageSize = len;
 				// MITLog_DetPuts(MITLOG_LEVEL_COMMON, "print the body:");
@@ -188,14 +188,14 @@ namespace kai
 	{
 		if (httpReq->m_cn)
 			evhttp_connection_free(httpReq->m_cn);
-		if (httpReq->m_uri == NULL)
+		if (httpReq->m_uri == nullptr)
 			return -1;
 
 		int port = evhttp_uri_get_port(httpReq->m_uri);
 		if (port == -1)
 			return -1;
 		httpReq->m_cn = evhttp_connection_base_new(httpReq->m_base,
-												  NULL,
+												  nullptr,
 												  evhttp_uri_get_host(httpReq->m_uri),
 												  (port == -1 ? 80 : port));
 
@@ -218,7 +218,7 @@ namespace kai
 			evhttp_make_request(httpReq->m_cn, httpReq->m_req, EVHTTP_REQ_POST,
 								path ? path : "/");
 			/** Set the post data */
-			struct HttpRequestGet *httpReqPost = (struct HttpRequestGet *)httpReq;
+			struct HttpRequestGet *httpReqPost = static_cast<struct HttpRequestGet *>(httpReq);
 			evbuffer_add(httpReqPost->m_req->output_buffer, httpReqPost->m_postData, strlen(httpReqPost->m_postData));
 			evhttp_add_header(httpReqPost->m_req->output_headers, "Content-Type", httpReqPost->m_contentType);
 		}
@@ -227,17 +227,17 @@ namespace kai
 			const char *query = evhttp_uri_get_query(httpReq->m_uri);
 			const char *path = evhttp_uri_get_path(httpReq->m_uri);
 			size_t querylen = 0;
-			if (query != NULL)
+			if (query != nullptr)
 				querylen = (query ? strlen(query) : 0);
 			size_t pathlen = (path ? strlen(path) : 0) + 1;
 
 			size_t len = querylen + pathlen;
-			char *pathQuery = NULL;
+			char *pathQuery = nullptr;
 			if (len > 1)
 			{
 
-				pathQuery = (char *)calloc(len, sizeof(char));
-				if (query != NULL)
+				pathQuery = static_cast<char *>(calloc(len, sizeof(char)));
+				if (query != nullptr)
 					sprintf(pathQuery, "%s?%s", path, query);
 				else
 					sprintf(pathQuery, "%s", path);
@@ -265,7 +265,7 @@ namespace kai
 			len = sizeof(struct HttpRequestGet);
 		}
 
-		struct HttpRequestGet *httpReqGet = (HttpRequestGet *)calloc(1, len);
+		struct HttpRequestGet *httpReqGet = static_cast<HttpRequestGet *>(calloc(1, len));
 		httpReqGet->m_uri = evhttp_uri_parse(url);
 		printUriPartsInfo(httpReqGet->m_uri);
 
@@ -273,17 +273,17 @@ namespace kai
 
 		if (reqGetFlag == kRequestPostFlag)
 		{
-			struct HttpRequestGet *httpReqPost = (struct HttpRequestGet *)httpReqGet;
-			if (contentType == NULL)
+			struct HttpRequestGet *httpReqPost = static_cast<struct HttpRequestGet *>(httpReqGet);
+			if (contentType == nullptr)
 			{
 				contentType = kHTTPContentTypeURLEncoded;
 			}
 
 			httpReqPost->m_contentType = strdup(contentType);
 
-			if (data == NULL)
+			if (data == nullptr)
 			{
-				httpReqPost->m_postData = NULL;
+				httpReqPost->m_postData = nullptr;
 			}
 			else
 			{
@@ -296,9 +296,9 @@ namespace kai
 
 	void httpRequestFree(struct HttpRequestGet *httpReqGet, int reqGetFlag)
 	{
-		if (httpReqGet->m_cn != NULL)
+		if (httpReqGet->m_cn != nullptr)
 			evhttp_connection_free(httpReqGet->m_cn);
-		if (httpReqGet->m_uri != NULL)
+		if (httpReqGet->m_uri != nullptr)
 			evhttp_uri_free(httpReqGet->m_uri);
 
 		if (reqGetFlag == kRequestGetFlag)
@@ -307,7 +307,7 @@ namespace kai
 		}
 		else if (reqGetFlag == kRequestPostFlag)
 		{
-			struct HttpRequestGet *httpReqPost = (struct HttpRequestGet *)httpReqGet;
+			struct HttpRequestGet *httpReqPost = static_cast<struct HttpRequestGet *>(httpReqGet);
 			if (httpReqPost->m_contentType)
 			{
 				free(httpReqPost->m_contentType);
@@ -319,14 +319,14 @@ namespace kai
 			free(httpReqPost);
 		}
 
-		httpReqGet = NULL;
+		httpReqGet = nullptr;
 	}
 
 	/************************** Start POST/GET Function ******************************/
 	void *startHttpRequest(struct event_base *base, const char *url, int reqGetFlag,
 							 const char *contentType, const char *data, char **image)
 	{
-		struct HttpRequestGet *httpReqGet = (HttpRequestGet *)httpRequestNew(base, url, reqGetFlag, contentType, data);
+		struct HttpRequestGet *httpReqGet = static_cast<HttpRequestGet *>(httpRequestNew(base, url, reqGetFlag, contentType, data));
 		httpReqGet->m_image = image;
 		startUrlRequest(httpReqGet, reqGetFlag);
 

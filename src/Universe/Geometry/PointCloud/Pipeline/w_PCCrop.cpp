@@ -37,7 +37,7 @@ namespace kai
 			POINTCLOUD_VOL v;
 			v.init();
 			v.m_name = it.key();
-			jKv(jEntry, "type", (int&)v.m_type);
+			jKv(jEntry, "type", reinterpret_cast<int &>(v.m_type));
 			jKv(jEntry, "bInside", v.m_bInside);
 			jKv<float>(jEntry, "vX", v.m_vX);
 			jKv<float>(jEntry, "vY", v.m_vY);

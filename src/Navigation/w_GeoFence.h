@@ -27,13 +27,13 @@ namespace kai
 	{
 	public:
 		w_GeoFence();
-		~w_GeoFence();
+		~w_GeoFence() override;
 
 		virtual bool loadConfig(void) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual void console(void *pConsole);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual bool start(void) override;
+		virtual void console(void *pConsole) override;
+		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
 		virtual bool saveConfig(bool bExport) override;
 
@@ -49,11 +49,11 @@ namespace kai
 		virtual void sendFence(void);
 		virtual void updateFencePolygon(void);
 		void evaluateFencePolygon(void); // caller holds m_fenceMutex
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_GeoFence *)pInstance)->update();
-			return NULL;
+			(static_cast<w_GeoFence *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

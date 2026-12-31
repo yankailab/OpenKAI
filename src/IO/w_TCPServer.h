@@ -22,22 +22,22 @@ namespace kai
 	{
 	public:
 		w_TCPServer();
-		virtual ~w_TCPServer();
+		virtual ~w_TCPServer() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual void console(void *pConsole) override;
 		w_TCPClient *getFirstSocket(void);
 
 		bool setup(void);
 		void cleanupClient(void);
 		bool handler(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_TCPServer *)pInstance)->update();
-			return NULL;
+			(static_cast<w_TCPServer *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:
@@ -46,7 +46,7 @@ namespace kai
 
 		int m_socket = -1;
 		struct sockaddr_in m_serverAddr{};
-		list<w_TCPClient *> m_lClient;
+		std::list<w_TCPClient *> m_lClient;
 		unsigned int m_nSocket = kSocketCount;
 	};
 

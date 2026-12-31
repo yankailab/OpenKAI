@@ -103,15 +103,15 @@ namespace kai
 
         Mat mR, mT;
         calibrateCamera(vvPobj, vvPimg, cv::Size(mGray.rows, mGray.cols), m_mC, m_mD, mR, mT);
-        m_mC.at<double>(0, 0) /= (double)mGray.cols; // Fx
-        m_mC.at<double>(1, 1) /= (double)mGray.rows; // Fy
-        m_mC.at<double>(0, 2) /= (double)mGray.cols; // Cx
-        m_mC.at<double>(1, 2) /= (double)mGray.rows; // Cy
+        m_mC.at<double>(0, 0) /= static_cast<double>(mGray.cols); // Fx
+        m_mC.at<double>(1, 1) /= static_cast<double>(mGray.rows); // Fy
+        m_mC.at<double>(0, 2) /= static_cast<double>(mGray.cols); // Cx
+        m_mC.at<double>(1, 2) /= static_cast<double>(mGray.rows); // Cy
 
-        cout << "Camera Matrix : " << m_mC << endl;
-        cout << "DistCoeffs : " << m_mD << endl;
-        cout << "Rotation vector : " << mR << endl;
-        cout << "Translation vector : " << mT << endl;
+        std::cout << "Camera Matrix : " << m_mC << std::endl;
+        std::cout << "DistCoeffs : " << m_mD << std::endl;
+        std::cout << "Rotation vector : " << mR << std::endl;
+        std::cout << "Translation vector : " << mT << std::endl;
 
         return true;
     }

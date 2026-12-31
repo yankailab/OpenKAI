@@ -122,13 +122,13 @@ namespace kai
 	{
 	public:
 		w_OctreeGridBase();
-		virtual ~w_OctreeGridBase();
+		virtual ~w_OctreeGridBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
 
 		// Look up structural cells, including cells without a payload. pRoot is level 0.
 		template <typename T>
@@ -146,11 +146,11 @@ namespace kai
 			int maxLevel, bool add, Visitor visit) const;
 
 	private:
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_OctreeGridBase *)pInstance)->update();
-			return NULL;
+			(static_cast<w_OctreeGridBase *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

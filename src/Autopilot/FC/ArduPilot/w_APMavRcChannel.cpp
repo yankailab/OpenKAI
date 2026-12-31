@@ -55,7 +55,7 @@ namespace kai
 
 		string n = "";
 		jKv(j, "w_APMavBase", n);
-		m_pAP = (w_APMavBase *)(pM->findModule(n));
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
 		NULL_F(m_pAP);
 
 		return true;
@@ -111,7 +111,7 @@ namespace kai
 		IF_(!check());
 		this->w_ModuleBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("iMode: " + i2str(m_rcMode.i()), 1);
 		pC->addMsg("stickV = " + f2str(m_rcStickV.v()), 1);
 		pC->addMsg("stickH = " + f2str(m_rcStickH.v()), 1);

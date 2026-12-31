@@ -21,15 +21,15 @@ namespace kai
 	{
 	public:
 		w_LCAlign();
-		virtual ~w_LCAlign();
+		virtual ~w_LCAlign() override;
 
 		virtual bool loadConfig(void) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
 		virtual void clear(void);
-		virtual void console(void *pConsole);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual void console(void *pConsole) override;
+		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
 		virtual bool saveConfig(bool bExport) override;
 
@@ -50,11 +50,11 @@ namespace kai
 
 	private:
 		virtual void updateCalib(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_LCAlign *)pInstance)->update();
-			return NULL;
+			(static_cast<w_LCAlign *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

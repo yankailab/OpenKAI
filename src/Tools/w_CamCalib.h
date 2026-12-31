@@ -9,22 +9,22 @@ namespace kai
 	{
 	public:
 		w_CamCalib();
-		~w_CamCalib();
+		~w_CamCalib() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 
 		bool calibRGB(const char *pPath);
 		Mat mC(void);
 		Mat mD(void);
 
 	protected:
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_CamCalib *)pInstance)->update();
-			return NULL;
+			(static_cast<w_CamCalib *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

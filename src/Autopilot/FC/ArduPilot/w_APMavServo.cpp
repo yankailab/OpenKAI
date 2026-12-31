@@ -78,7 +78,7 @@ namespace kai
 
 		string n = "";
 		jKv(j, "w_APMavBase", n);
-		m_pAP = (w_APMavBase *)(pM->findModule(n));
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
 		NULL_F(m_pAP);
 
 		return true;
@@ -128,7 +128,7 @@ namespace kai
 
 		for (AP_SERVO s : m_vServo)
 		{
-			((w_Console *)pConsole)->addMsg("Chan:" + i2str((int)s.m_iChan) + ", pwm=" + i2str((int)s.m_pwm), 1);
+			(static_cast<w_Console *>(pConsole))->addMsg("Chan:" + i2str(static_cast<int>(s.m_iChan)) + ", pwm=" + i2str(static_cast<int>(s.m_pwm)), 1);
 		}
 	}
 

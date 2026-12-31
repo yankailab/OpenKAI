@@ -15,7 +15,7 @@ namespace kai
 	{
 	public:
 		ClBase();
-		virtual ~ClBase();
+		virtual ~ClBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
@@ -38,8 +38,8 @@ namespace kai
 		cl_device_id m_clDev;
 
 		cl_context m_clContext;
-		cl_context_properties* m_pCLcontextProps = NULL;
-		cl_queue_properties* m_pCLqProp = NULL;
+		cl_context_properties* m_pCLcontextProps = nullptr;
+		cl_queue_properties* m_pCLqProp = nullptr;
 
 		cl_command_queue m_clCmdQ;
 

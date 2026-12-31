@@ -184,7 +184,7 @@ namespace kai
 
     uint64_t w_XBee::getAddr(const string &sAddr)
     {
-        return strtoull(sAddr.c_str(), NULL, 16);
+        return strtoull(sAddr.c_str(), nullptr, 16);
     }
 
     bool w_XBee::setCbReceivePacket(CbXBeeReceivePacket pCb, void *pInst)
@@ -200,6 +200,6 @@ namespace kai
         NULL_(pConsole);
         this->w_ProtocolBase::console(pConsole);
 
-        ((w_Console *)pConsole)->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable", 0);
+        (static_cast<w_Console *>(pConsole))->addMsg(check() ? "d_BytePacketStream linked" : "d_BytePacketStream unavailable", 0);
     }
 }

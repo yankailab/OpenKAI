@@ -420,29 +420,29 @@ namespace kai
 	class ImGuiBackendNull : public ImGuiBackend
 	{
 	public:
-		virtual bool init(const std::string &, int, int, bool)
+		virtual bool init(const std::string &, int, int, bool) override
 		{
 			return false;
 		}
 
-		virtual void shutdown(void)
+		virtual void shutdown(void) override
 		{
 		}
 
-		virtual bool bClose(void) const
+		virtual bool bClose(void) const override
 		{
 			return true;
 		}
 
-		virtual void beginFrame(void)
+		virtual void beginFrame(void) override
 		{
 		}
 
-		virtual void endFrame(const float[4])
+		virtual void endFrame(const float[4]) override
 		{
 		}
 
-		virtual void getFramebufferSize(int *, int *) const
+		virtual void getFramebufferSize(int *, int *) const override
 		{
 		}
 	};

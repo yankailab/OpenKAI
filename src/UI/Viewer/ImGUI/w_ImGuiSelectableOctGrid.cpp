@@ -58,17 +58,17 @@ namespace kai
 
 	static ImU32 colU32(const Vector3f &c)
 	{
-		return IM_COL32((int)(std::clamp(c.x(), 0.0f, 1.0f) * 255.0f),
-						(int)(std::clamp(c.y(), 0.0f, 1.0f) * 255.0f),
-						(int)(std::clamp(c.z(), 0.0f, 1.0f) * 255.0f), 255);
+		return IM_COL32(static_cast<int>(std::clamp(c.x(), 0.0f, 1.0f) * 255.0f),
+						static_cast<int>(std::clamp(c.y(), 0.0f, 1.0f) * 255.0f),
+						static_cast<int>(std::clamp(c.z(), 0.0f, 1.0f) * 255.0f), 255);
 	}
 
 	static ImU32 colU32(const Vector4f &c, float alphaScale = 1.0)
 	{
-		return IM_COL32((int)(std::clamp(c.x(), 0.0f, 1.0f) * 255.0f),
-						(int)(std::clamp(c.y(), 0.0f, 1.0f) * 255.0f),
-						(int)(std::clamp(c.z(), 0.0f, 1.0f) * 255.0f),
-						(int)(std::clamp(std::isfinite(c.w()) ? c.w() : 1.f, 0.f, 1.f) *
+		return IM_COL32(static_cast<int>(std::clamp(c.x(), 0.0f, 1.0f) * 255.0f),
+						static_cast<int>(std::clamp(c.y(), 0.0f, 1.0f) * 255.0f),
+						static_cast<int>(std::clamp(c.z(), 0.0f, 1.0f) * 255.0f),
+						static_cast<int>(std::clamp(std::isfinite(c.w()) ? c.w() : 1.f, 0.f, 1.f) *
 							std::clamp(std::isfinite(alphaScale) ? alphaScale : 1.f, 0.f, 1.f) * 255.0f));
 	}
 
@@ -96,7 +96,7 @@ namespace kai
 		m_vGLCanvasPos = Vector2f(0, 0);
 		m_vGLCanvasSize = Vector2f(1, 1);
 
-		pthread_mutex_init(&m_snapshotMutex, NULL);
+		pthread_mutex_init(&m_snapshotMutex, nullptr);
 	}
 
 	w_ImGuiSelectableOctGrid::~w_ImGuiSelectableOctGrid()
@@ -531,7 +531,7 @@ namespace kai
 		if (!pCmd || !pCmd->UserCallbackData)
 			return;
 
-		w_ImGuiSelectableOctGrid *pViewer = (w_ImGuiSelectableOctGrid *)pCmd->UserCallbackData;
+		w_ImGuiSelectableOctGrid *pViewer = static_cast<w_ImGuiSelectableOctGrid *>(pCmd->UserCallbackData);
 		pViewer->renderSceneGL(pViewer->m_vGLCanvasPos, pViewer->m_vGLCanvasSize);
 	}
 
@@ -598,7 +598,7 @@ namespace kai
 			orbit(io.MouseDelta.x * m_sOrbit, io.MouseDelta.y * m_sOrbit);
 		if (ImGui::IsMouseDragging(ImGuiMouseButton_Right) || ImGui::IsMouseDragging(ImGuiMouseButton_Middle))
 			pan(io.MouseDelta.x, io.MouseDelta.y, vCanvasSize);
-		if (fabs(io.MouseWheel) > 1e-6)
+		if (std::fabs(io.MouseWheel) > 1e-6)
 			zoom(io.MouseWheel);
 	}
 
@@ -644,8 +644,8 @@ namespace kai
 			float rr = m_camProj.m_vLR.y();
 			float b = m_camProj.m_vBT.x();
 			float t = m_camProj.m_vBT.y();
-			IF_F(fabs(rr - l) <= 1e-6);
-			IF_F(fabs(t - b) <= 1e-6);
+			IF_F(std::fabs(rr - l) <= 1e-6);
+			IF_F(std::fabs(t - b) <= 1e-6);
 
 			nx = ((x - l) / (rr - l)) * 2.0f - 1.0f;
 			ny = ((y - b) / (t - b)) * 2.0f - 1.0f;
@@ -699,14 +699,14 @@ namespace kai
 	{
 		Vector3f v = m_camPose.m_vEye - m_camPose.m_vLookAt;
 		float r = std::max(0.01f, v.norm());
-		float yaw = atan2(v.y(), v.x()) - dYaw;
-		float pitch = asin(std::clamp(v.z() / r, -0.99f, 0.99f)) + dPitch;
+		float yaw = std::atan2(v.y(), v.x()) - dYaw;
+		float pitch = std::asin(std::clamp(v.z() / r, -0.99f, 0.99f)) + dPitch;
 		pitch = std::clamp(pitch, -1.45f, 1.45f);
 
-		float cp = cos(pitch);
-		m_camPose.m_vEye.x() = m_camPose.m_vLookAt.x() + r * cp * cos(yaw);
-		m_camPose.m_vEye.y() = m_camPose.m_vLookAt.y() + r * cp * sin(yaw);
-		m_camPose.m_vEye.z() = m_camPose.m_vLookAt.z() + r * sin(pitch);
+		float cp = std::cos(pitch);
+		m_camPose.m_vEye.x() = m_camPose.m_vLookAt.x() + r * cp * std::cos(yaw);
+		m_camPose.m_vEye.y() = m_camPose.m_vLookAt.y() + r * cp * std::sin(yaw);
+		m_camPose.m_vEye.z() = m_camPose.m_vLookAt.z() + r * std::sin(pitch);
 		updateCamPose();
 	}
 

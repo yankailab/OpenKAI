@@ -227,7 +227,7 @@ int main(int argc, char **argv)
 	// A reboot restarts the sensor clock. Flushing both producer histories
 	// lets a newly started SLAM session consume the new epoch immediately.
 	imu.clear();
-	deque<d_IMUStream::IMU_DATA> remainingGyro, remainingAcc;
+	std::deque<d_IMUStream::IMU_DATA> remainingGyro, remainingAcc;
 	imu.get(remainingGyro, remainingAcc);
 	assert(remainingGyro.empty() && remainingAcc.empty());
 	const uint64_t rebootStamp = 10 * kNsPerSec;

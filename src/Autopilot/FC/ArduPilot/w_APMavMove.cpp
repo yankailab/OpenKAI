@@ -56,7 +56,7 @@ namespace kai
 
 		string n = "";
 		jKv(j, "w_APMavBase", n);
-		m_pAP = (w_APMavBase *)(pM->findModule(n));
+		m_pAP = static_cast<w_APMavBase *>(pM->findModule(n));
 		IF_Le_F(!m_pAP, "w_APMavBase not found: " + n);
 
 		return true;
@@ -201,8 +201,8 @@ namespace kai
 		message.param2 = 0;
 		message.param3 = radius;
 		message.param4 = vP.w();
-		message.x = (int32_t)(vP.x() * 1e7);
-		message.y = (int32_t)(vP.y() * 1e7);
+		message.x = static_cast<int32_t>(vP.x() * 1e7);
+		message.y = static_cast<int32_t>(vP.y() * 1e7);
 		message.z = vP.z();
 
 		m_pAP->getMavlinkStream()->add<MavCommandInt>(message, m_pAP->getMySysID(), m_pAP->getMyComID());
@@ -249,7 +249,7 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 
 		string strRC = "RC chan: ";
 		for (uint16_t *pC : m_pRCchan)

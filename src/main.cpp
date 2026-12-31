@@ -1,7 +1,8 @@
 #include "Instance/InstanceMgr.h"
 #include <csignal>
 
-using namespace kai;
+using kai::InstanceMgr;
+using std::string;
 
 static volatile std::sig_atomic_t stopRequested = 0;
 

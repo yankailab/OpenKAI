@@ -41,15 +41,15 @@ namespace kai
 	{
 	public:
 		w_AutopilotBase();
-		~w_AutopilotBase();
+		~w_AutopilotBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
-		virtual void jsonCmd(const json &j, void *pJSONbase);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
+		virtual void jsonCmd(const json &j, void *pJSONbase) override;
 
 		// general
 		virtual AP_TYPE getType(void);
@@ -69,11 +69,11 @@ namespace kai
 
 	private:
 		void updateAutopilot(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_AutopilotBase *)pInstance)->update();
-			return NULL;
+			(static_cast<w_AutopilotBase *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

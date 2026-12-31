@@ -136,7 +136,7 @@ namespace kai
 		m_pMb = modbus_new_rtu(m_port.c_str(), m_baud, 'N', 8, 1);
 		if (m_pMb == nullptr)
 		{
-			m_pMb = NULL;
+			m_pMb = nullptr;
 			LOG_E("Cannot create the libmodbus context");
 			return false;
 		}
@@ -147,7 +147,7 @@ namespace kai
 		{
 			LOG_E("Modbus connection failed");
 			modbus_free(m_pMb);
-			m_pMb = NULL;
+			m_pMb = nullptr;
 			return false;
 		}
 
@@ -276,7 +276,7 @@ namespace kai
 
 		// Read 5 holding registers from address 1
 		uint8_t rawReq[] =
-			{(uint8_t)m_slaveAddr, 0x41};
+			{static_cast<uint8_t>(m_slaveAddr), 0x41};
 		uint8_t rsp[MODBUS_TCP_MAX_ADU_LENGTH];
 
 		//	if (modbus_send_raw_request(m_pMb, rawReq, ARRAYSIZE(rawReq)) < 0)
@@ -325,13 +325,13 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 
 		string msg;
 		msg += "nDiv=" + i2str(m_nDiv);
 		msg += ", nDet=" + i2str(m_nDetection);
 		msg += ", lightSrcPwr=" + i2str(m_lightSrcPwr);
-		msg += ", tStamp=" + i2str((int)m_pT->getTfromNs());
+		msg += ", tStamp=" + i2str(static_cast<int>(m_pT->getTfromNs()));
 		pC->addMsg(msg);
 
 		NULL_(m_pPCLout);

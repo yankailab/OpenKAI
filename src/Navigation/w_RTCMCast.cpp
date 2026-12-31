@@ -200,7 +200,7 @@ namespace kai
 
 			pM->updateTo(msg);
 			pM->m_nRecv++;
-			pM->m_tIntSec = ((float)(tNow - pM->m_tLastRecv)) * kSecPerNs;
+			pM->m_tIntSec = (static_cast<float>(tNow - pM->m_tLastRecv)) * kSecPerNs;
 			pM->m_tLastRecv = tNow;
 			pM->m_tOutRecv.reStart(tNow);
 			return;
@@ -223,7 +223,7 @@ namespace kai
 
 		uint64_t tNow = getTns();
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		for (RTCM_MSG &m : m_vMsg)
 		{
 			RTCM_MSG *pM = &m;

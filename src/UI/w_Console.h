@@ -17,24 +17,24 @@ namespace kai
 	{
 	public:
 		w_Console();
-		virtual ~w_Console();
+		virtual ~w_Console() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual void stop(void);
+		virtual bool start(void) override;
+		virtual void stop(void) override;
 
 		void addMsg(const string &msg, int iLine = 1);
 		void addMsg(const string &msg, int iCol, int iX, int iLine = 0);
 
 	protected:
 		void updateConsole(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_Console *)pInstance)->update();
-			return NULL;
+			(static_cast<w_Console *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

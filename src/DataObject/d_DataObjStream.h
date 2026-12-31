@@ -18,7 +18,7 @@ namespace kai
 	{
 	public:
 		d_DataObjStream();
-		virtual ~d_DataObjStream();
+		virtual ~d_DataObjStream() override;
 
 		// Producers own each element's m_tStamp; tStamp updates only this stream.
 		void add(const vector<T> &vSrc, uint64_t tStamp = 0);

@@ -44,15 +44,15 @@ namespace kai
 	{
 	public:
 		w_APMavMission();
-		~w_APMavMission();
+		~w_APMavMission() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 		void stop(void) override;
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 		void clearMission(void);
 		void downloadMission(void);
@@ -62,36 +62,36 @@ namespace kai
 		static void sCbMavRecvMissionRequestInt(void *pMsg, void *pInst)
 		{
 			NULL_(pInst);
-			((w_APMavMission *)pInst)->cbMavRecvMissionRequestInt(pMsg);
+			(static_cast<w_APMavMission *>(pInst))->cbMavRecvMissionRequestInt(pMsg);
 		}
 
 		static void sCbMavRecvMissionAck(void *pMsg, void *pInst)
 		{
 			NULL_(pInst);
-			((w_APMavMission *)pInst)->cbMavRecvMissionAck(pMsg);
+			(static_cast<w_APMavMission *>(pInst))->cbMavRecvMissionAck(pMsg);
 		}
 
 		// Download
 		static void sCbMavRecvMissionCount(void *pMsg, void *pInst)
 		{
 			NULL_(pInst);
-			((w_APMavMission *)pInst)->cbMavRecvMissionCount(pMsg);
+			(static_cast<w_APMavMission *>(pInst))->cbMavRecvMissionCount(pMsg);
 		}
 
 		static void sCbMavRecvMissionItemInt(void *pMsg, void *pInst)
 		{
 			NULL_(pInst);
-			((w_APMavMission *)pInst)->cbMavRecvMissionItemInt(pMsg);
+			(static_cast<w_APMavMission *>(pInst))->cbMavRecvMissionItemInt(pMsg);
 		}
 
 	private:
 		void clearMavlinkCallbacks(void);
 		void updateMission(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavMission *)pInstance)->update();
-			return NULL;
+			(static_cast<w_APMavMission *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

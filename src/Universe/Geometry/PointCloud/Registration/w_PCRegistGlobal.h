@@ -11,7 +11,10 @@
 #include "../Pipeline/_PCtransform.h"
 #include "../../../../DataObject/d_PCLFrame.h"
 #include <open3d/pipelines/registration/FastGlobalRegistration.h>
-using namespace open3d::pipelines::registration;
+namespace kai
+{
+	using namespace open3d::pipelines::registration;
+}
 
 namespace kai
 {
@@ -20,23 +23,23 @@ namespace kai
 	{
 	public:
 		w_PCRegistGlobal();
-		virtual ~w_PCRegistGlobal();
+		virtual ~w_PCRegistGlobal() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 	private:
 		std::shared_ptr<Feature> preprocess(open3d::geometry::PointCloud &pc);
 		void updateRegistration(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_PCRegistGlobal *)pInstance)->update();
-			return NULL;
+			(static_cast<w_PCRegistGlobal *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

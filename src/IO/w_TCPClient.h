@@ -19,11 +19,11 @@ namespace kai
 	{
 	public:
 		w_TCPClient();
-		virtual ~w_TCPClient();
+		virtual ~w_TCPClient() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		bool open(void) override;
 		void close(void) override;

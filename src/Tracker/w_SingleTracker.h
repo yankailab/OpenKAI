@@ -18,21 +18,21 @@ namespace kai
 	{
 	public:
 		w_SingleTracker();
-		virtual ~w_SingleTracker();
+		virtual ~w_SingleTracker() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
+		virtual bool start(void) override;
 
-		void createTracker(void);
+		void createTracker(void) override;
 
 	protected:
 		void track(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_SingleTracker *)pInstance)->update();
-			return NULL;
+			(static_cast<w_SingleTracker *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

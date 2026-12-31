@@ -115,13 +115,13 @@ namespace kai
 	{
 	public:
 		w_ActuatorBase();
-		~w_ActuatorBase();
+		~w_ActuatorBase() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual void console(void *pConsole) override;
 		void jsonCmd(const json &j, void *pJSONbase) override;
 
 		void power(bool bON);
@@ -151,11 +151,11 @@ namespace kai
 		void setLastCmdTime(void);
 
 		virtual bool bCmdTimeout(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_ActuatorBase *)pInstance)->update();
-			return NULL;
+			(static_cast<w_ActuatorBase *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

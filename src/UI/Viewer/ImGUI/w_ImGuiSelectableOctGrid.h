@@ -79,7 +79,7 @@ namespace kai
 	{
 	public:
 		w_ImGuiSelectableOctGrid();
-		virtual ~w_ImGuiSelectableOctGrid();
+		virtual ~w_ImGuiSelectableOctGrid() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
@@ -97,7 +97,7 @@ namespace kai
 		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_ImGuiSelectableOctGrid *)pInstance)->update();
+			(static_cast<w_ImGuiSelectableOctGrid *>(pInstance))->update();
 			return nullptr;
 		}
 
@@ -108,7 +108,7 @@ namespace kai
 		virtual void updateUI(void);
 		static void *getUpdateUI(void *pInstance)
 		{
-			((w_ImGuiSelectableOctGrid *)pInstance)->updateUI();
+			(static_cast<w_ImGuiSelectableOctGrid *>(pInstance))->updateUI();
 			return nullptr;
 		}
 

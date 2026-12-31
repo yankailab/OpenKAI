@@ -13,7 +13,7 @@
 #define B921600 921600
 #endif
 
-using namespace std;
+
 
 constexpr int kSerialBufferSize = 512;
 
@@ -24,12 +24,12 @@ namespace kai
 	{
 	public:
 		w_SerialPort();
-		~w_SerialPort();
+		~w_SerialPort() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual void console(void *pConsole);
+		virtual void console(void *pConsole) override;
 
 		bool open(void) override;
 		void close(void) override;

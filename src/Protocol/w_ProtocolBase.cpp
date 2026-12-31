@@ -160,7 +160,7 @@ namespace kai
 		if (m_pTr)
 			m_pTr->console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		pC->addMsg("nCMD = " + i2str(m_nCMDrecv), 1);
 	}
 

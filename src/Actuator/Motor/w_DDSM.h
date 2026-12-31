@@ -22,14 +22,14 @@ namespace kai
 	{
 	public:
 		w_DDSM();
-		~w_DDSM();
+		~w_DDSM() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
 		bool start(void) override;
 		void stop(void) override;
-		virtual bool check(void);
+		virtual bool check(void) override;
 		void console(void *pConsole) override;
 		void jsonCmd(const json &j, void *pJSONbase) override;
 
@@ -48,15 +48,15 @@ namespace kai
 		void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_DDSM *)pInstance)->update();
-			return NULL;
+			(static_cast<w_DDSM *>(pInstance))->update();
+			return nullptr;
 		}
 
 		void updateR(void);
 		static void *getUpdateR(void *pInstance)
 		{
-			((w_DDSM *)pInstance)->updateR();
-			return NULL;
+			(static_cast<w_DDSM *>(pInstance))->updateR();
+			return nullptr;
 		}
 
 	protected:

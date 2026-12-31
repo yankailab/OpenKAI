@@ -570,7 +570,7 @@ namespace kai
 	{
 		NULL_(pConsole);
 		this->w_IOBase::console(pConsole);
-		((w_Console *)pConsole)->addMsg("nClients: " + i2str(nClient()), 1);
+		(static_cast<w_Console *>(pConsole))->addMsg("nClients: " + i2str(nClient()), 1);
 	}
 
 }

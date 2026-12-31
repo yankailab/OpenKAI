@@ -19,7 +19,7 @@ namespace kai
 	{
 	public:
 		d_DataObjBase();
-		virtual ~d_DataObjBase();
+		virtual ~d_DataObjBase() override;
 
 		void updateTstamp(uint64_t tStamp = 0);
 		uint64_t getTstamp(void);

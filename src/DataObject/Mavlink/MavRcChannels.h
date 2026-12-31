@@ -16,7 +16,7 @@ namespace kai
 	{
 	public:
 		uint16_t *m_pChan[19] = {
-			NULL, &m_msg.chan1_raw, &m_msg.chan2_raw, &m_msg.chan3_raw,
+			nullptr, &m_msg.chan1_raw, &m_msg.chan2_raw, &m_msg.chan3_raw,
 			&m_msg.chan4_raw, &m_msg.chan5_raw, &m_msg.chan6_raw, &m_msg.chan7_raw,
 			&m_msg.chan8_raw, &m_msg.chan9_raw, &m_msg.chan10_raw, &m_msg.chan11_raw,
 			&m_msg.chan12_raw, &m_msg.chan13_raw, &m_msg.chan14_raw, &m_msg.chan15_raw,
@@ -28,7 +28,7 @@ namespace kai
 		const MAV_MSG_TSTAMP& add(mavlink_rc_channels_t &msg, uint8_t mySysID, uint8_t myComID);
 
 		// for decode message received from IO
-		void decode(const mavlink_message_t &msg);
+		void decode(const mavlink_message_t &msg) override;
 
 		uint16_t getRC(int iChan);
 

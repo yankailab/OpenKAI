@@ -37,7 +37,7 @@ namespace kai
         bool applyConfig(const json &patch, bool live, json &errors);
         bool openSockets(const json &config, string &error);
         void closeSockets();
-        void update();
+        void update() override;
         static void *getUpdate(void *self) { static_cast<w_Airy *>(self)->update(); return nullptr; }
         void receive(int socket, int kind);
         void handleMSOP(const airy::Msop &packet, uint64_t receivedNs);

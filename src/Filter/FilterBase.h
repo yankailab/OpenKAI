@@ -54,9 +54,9 @@ namespace kai
 		}
 
 	protected:
-		T m_v;				//output
-		std::vector<T> m_vV;	//trajectory
-		int m_nW = 0;		//window length
+		T m_v;				// output
+		std::vector<T> m_vV;	// trajectory
+		int m_nW = 0;		// window length
 		T m_variance;
 	};
 

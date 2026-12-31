@@ -8,6 +8,8 @@
 #include "w_LCAlign.h"
 #include "../Universe/Geometry/PointCloud/w_PCLFile.h"
 
+#include <cmath>
+
 namespace kai
 {
 
@@ -16,7 +18,7 @@ namespace kai
 		m_vCsize = Vector2i(640, 480);
 		m_vCf = Vector2d(200.0, 200.0);
 		m_vCc = Vector2d(320, 240);
-		pthread_mutex_init(&m_mtxMat, NULL);
+		pthread_mutex_init(&m_mtxMat, nullptr);
 	}
 
 	w_LCAlign::~w_LCAlign()
@@ -188,8 +190,8 @@ namespace kai
 		IF_F(vPcam.empty());
 
 		Point2f pCam = vPcam[0];
-		int px = round(pCam.x);
-		int py = round(pCam.y);
+		int px = std::round(pCam.x);
+		int py = std::round(pCam.y);
 		IF_F(px < 0 || px >= vSizeImg.x());
 		IF_F(py < 0 || py >= vSizeImg.y());
 
@@ -284,14 +286,14 @@ namespace kai
 		NULL_(pConsole);
 		this->w_ModuleBase::console(pConsole);
 
-		w_Console *pC = (w_Console *)pConsole;
+		w_Console *pC = static_cast<w_Console *>(pConsole);
 		string msg;
 		pC->addMsg(msg);
 	}
 
 	void w_LCAlign::jsonCmd(const json &j, void *pJSONbase)
 	{
-		w_JSONBase *pJb = (w_JSONBase *)pJSONbase;
+		w_JSONBase *pJb = static_cast<w_JSONBase *>(pJSONbase);
 
 		string cmd;
 		IF_(!jKv(j, "cmd", cmd));

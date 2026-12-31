@@ -17,20 +17,20 @@ namespace kai
 	{
 	public:
 		w_VideoFile();
-		virtual ~w_VideoFile();
+		virtual ~w_VideoFile() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool start(void);
-		void close(void);
+		virtual bool start(void) override;
+		void close(void) override;
 
 	private:
-		bool open(void);
-		virtual void update(void);
+		bool open(void) override;
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_VideoFile *)pInstance)->update();
-			return NULL;
+			(static_cast<w_VideoFile *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:

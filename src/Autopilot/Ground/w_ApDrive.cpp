@@ -84,7 +84,7 @@ namespace kai
 
             string n = "";
             jKv(jEntry, "w_ActuatorBase", n);
-            m.m_pActuator = (w_ActuatorBase *)(pM->findModule(n));
+            m.m_pActuator = static_cast<w_ActuatorBase *>(pM->findModule(n));
 
             m_vM.push_back(m);
         }
@@ -161,7 +161,7 @@ namespace kai
         NULL_(pConsole);
         this->w_AutopilotBase::console(pConsole);
 
-        w_Console *pC = (w_Console *)pConsole;
+        w_Console *pC = static_cast<w_Console *>(pConsole);
         pC->addMsg("nSpd = " + f2str(m_nSpd) + ", nDir = " + f2str(m_nDir) + ", nStr = " + f2str(m_nStr));
         for (size_t i = 0; i < m_vM.size(); i++)
         {

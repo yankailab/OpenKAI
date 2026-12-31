@@ -10,7 +10,10 @@
 
 #include "../Pipeline/_PCtransform.h"
 #include "../../../../DataObject/d_PCLFrame.h"
-using namespace open3d::pipelines::registration;
+namespace kai
+{
+	using namespace open3d::pipelines::registration;
+}
 
 namespace kai
 {
@@ -25,31 +28,31 @@ namespace kai
 	{
 	public:
 		w_PCRegistICP();
-		virtual ~w_PCRegistICP();
+		virtual ~w_PCRegistICP() override;
 
 		virtual bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
 		virtual bool link(InstanceMgr *pM) override;
-		virtual bool start(void);
-		virtual bool check(void);
-		virtual void console(void *pConsole);
+		virtual bool start(void) override;
+		virtual bool check(void) override;
+		virtual void console(void *pConsole) override;
 
 	private:
 		void updateRegistration(void);
-		virtual void update(void);
+		virtual void update(void) override;
 		static void *getUpdate(void *pInstance)
 		{
-			((w_PCRegistICP *)pInstance)->update();
-			return NULL;
+			(static_cast<w_PCRegistICP *>(pInstance))->update();
+			return nullptr;
 		}
 
 	protected:
 		float m_thr = 0.02; // ICP threshold
 		PCREGIST_ICP_EST m_est = icp_p2point;
-		d_PCLFrame *m_pSrcin = NULL;
-		d_PCLFrame *m_pTgtin = NULL;
+		d_PCLFrame *m_pSrcin = nullptr;
+		d_PCLFrame *m_pTgtin = nullptr;
 		RegistrationResult m_rr;
-		_PCtransform *m_pTf = NULL;
+		_PCtransform *m_pTf = nullptr;
 		double m_lastFit = 0.0;
 	};
 
