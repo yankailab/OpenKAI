@@ -27,9 +27,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_GStreamer *)This)->update();
+			((w_GStreamer *)pInstance)->update();
 			return NULL;
 		}
 

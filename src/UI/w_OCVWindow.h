@@ -33,9 +33,9 @@ namespace kai
 	protected:
 		void updateWindow(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_OCVWindow *)This)->update();
+			((w_OCVWindow *)pInstance)->update();
 			return NULL;
 		}
 

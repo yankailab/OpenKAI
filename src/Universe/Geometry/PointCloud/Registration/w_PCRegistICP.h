@@ -37,9 +37,9 @@ namespace kai
 	private:
 		void updateRegistration(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_PCRegistICP *)This)->update();
+			((w_PCRegistICP *)pInstance)->update();
 			return NULL;
 		}
 
@@ -48,7 +48,7 @@ namespace kai
 		PCREGIST_ICP_EST m_est = icp_p2point;
 		d_PCLFrame *m_pSrcin = NULL;
 		d_PCLFrame *m_pTgtin = NULL;
-		RegistrationResult m_RR;
+		RegistrationResult m_rr;
 		_PCtransform *m_pTf = NULL;
 		double m_lastFit = 0.0;
 	};

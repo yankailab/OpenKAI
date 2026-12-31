@@ -10,8 +10,8 @@
 
 #include "../Base/w_ModuleBase.h"
 
-#define D_TYPE_FILE 0x8
-#define D_TYPE_FOLDER 0x4
+constexpr int kDirTypeFile = 0x8;
+constexpr int kDirTypeFolder = 0x4;
 
 namespace kai
 {
@@ -35,9 +35,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_FileBase *)This)->update();
+			((w_FileBase *)pInstance)->update();
 			return NULL;
 		}
 

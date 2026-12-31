@@ -18,9 +18,9 @@ namespace kai
 		m_b.init();
 		m_c.init();
 
-		m_ieCheckAlarm.init(NSEC_SEC);
-		m_ieReadStatus.init(NSEC_SEC / 10);
-		m_ieSendCMD.init(NSEC_SEC / 50);
+		m_ieCheckAlarm.init(kNsPerSec);
+		m_ieReadStatus.init(kNsPerSec / 10);
+		m_ieSendCMD.init(kNsPerSec / 50);
 
 		m_bfStatus.clearAll();
 		m_bfSet.clearAll();
@@ -35,7 +35,7 @@ namespace kai
 		IF_F(!this->w_ModuleBase::loadConfig());
 		const json &j = *m_pJ;
 
-		jKv(j, "id", m_ID);
+		jKv(j, "id", m_id);
 		jKv(j, "mode", m_mode);
 
 		jKv(j, "pOrigin", m_origin);
@@ -111,7 +111,7 @@ namespace kai
 
 	json w_ActuatorBase::actuatorConfig(void)
 	{
-		json config = {{"id", m_ID}, {"mode", m_mode}, {"pOrigin", m_origin},
+		json config = {{"id", m_id}, {"mode", m_mode}, {"pOrigin", m_origin},
 					   {"tCmdTimeoutNs", m_tCmdTimeoutNs}, {"tIntCheckAlarm", m_ieCheckAlarm.m_tInterval},
 					   {"tIntReadStatus", m_ieReadStatus.m_tInterval}, {"tIntSendCMD", m_ieSendCMD.m_tInterval}};
 		for (const auto &[key, pValue] : actuatorValues())
@@ -222,7 +222,7 @@ namespace kai
 			}
 			else
 			{
-				m_ID = pValue->get<int>();
+				m_id = pValue->get<int>();
 				setBitFlag(actuator_setID);
 			}
 			return "";
@@ -278,7 +278,7 @@ namespace kai
 		{
 			reply["config"] = actuatorConfig();
 		}
-		reply["status"] = {{"id", m_ID}, {"mode", m_mode}, {"power", m_bfSet.b(actuator_power)},
+		reply["status"] = {{"id", m_id}, {"mode", m_mode}, {"power", m_bfSet.b(actuator_power)},
 						   {"move", m_bfSet.b(actuator_move)}, {"alarm", bAlarm()}, {"complete", bComplete()},
 						   {"ready", m_bfStatus.b(actuator_ready)}, {"powered", m_bfStatus.b(actuator_powered)},
 						   {"moving", m_bfStatus.b(actuator_moving)},
@@ -320,7 +320,7 @@ namespace kai
 		j["bfClearAlarm"] = m_bfSet.b(actuator_clearAlarm);
 		j["bfMove"] = m_bfSet.b(actuator_move);
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -353,7 +353,7 @@ namespace kai
 
 	int w_ActuatorBase::getID(void)
 	{
-		return m_ID;
+		return m_id;
 	}
 
 	void w_ActuatorBase::power(bool bON)
@@ -458,7 +458,7 @@ namespace kai
 		w_Console *pC = (w_Console *)pConsole;
 		const int nD = 5;
 
-		pC->addMsg("ID: " + i2str(m_ID), 1);
+		pC->addMsg("ID: " + i2str(m_id), 1);
 
 		ACTUATOR_V *pV;
 

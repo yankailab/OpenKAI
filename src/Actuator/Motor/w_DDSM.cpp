@@ -16,7 +16,7 @@ namespace kai
 
 	w_DDSM::w_DDSM()
 	{
-		m_ID = 1;
+		m_id = 1;
 		m_mode = ddsm_speed;
 		m_p.m_vRange = Vector2f(0, 32767);
 		m_s.m_vRange = Vector2f(-330, 330);
@@ -34,7 +34,7 @@ namespace kai
 	bool w_DDSM::loadConfig(void)
 	{
 		IF_F(!w_ActuatorBase::loadConfig());
-		IF_Le_F(!validID(m_ID) || m_mode < ddsm_current || m_mode > ddsm_pos, "Invalid DDSM ID or mode");
+		IF_Le_F(!validID(m_id) || m_mode < ddsm_current || m_mode > ddsm_pos, "Invalid DDSM ID or mode");
 
 		// Only an explicit launch request can own a move without a command client.
 		const json &j = *m_pJ;
@@ -64,7 +64,7 @@ namespace kai
 		IF_F(!w_ActuatorBase::saveConfig(false));
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -126,7 +126,7 @@ namespace kai
 
 	bool w_DDSM::connected(void)
 	{
-		return m_tFeedback && getTns() - m_tFeedback < NSEC_SEC;
+		return m_tFeedback && getTns() - m_tFeedback < kNsPerSec;
 	}
 
 	uint64_t w_DDSM::serialGeneration(void)
@@ -152,14 +152,14 @@ namespace kai
 
 	void w_DDSM::sendMode(void)
 	{
-		sendFrame({uint8_t(m_ID), 0xA0, 0, 0, 0, 0, 0, 0, 0, uint8_t(m_mode)});
+		sendFrame({uint8_t(m_id), 0xA0, 0, 0, 0, 0, 0, 0, 0, uint8_t(m_mode)});
 	}
 
 	void w_DDSM::sendFrame(vector<uint8_t> data)
 	{
 		if (data[1] != 0xA0)
 		{
-			data[9] = crc8_MAXIM(data.data(), 9);
+			data[9] = crc8Maxim(data.data(), 9);
 			m_query = data[1] == 0x74;
 		}
 		m_tRequest = getTns();
@@ -173,7 +173,7 @@ namespace kai
 		const bool unconfirmedCurrent = m_mode == ddsm_current && value && m_allowNoFeedback && !connected();
 		const uint8_t ramp = speed ? std::clamp(m_a.getTarget(), 0.f, 255.f) : (unconfirmedCurrent ? 255 : 0);
 		const uint8_t hold = speed && brake ? 0xFF : 0;
-		sendFrame({uint8_t(m_ID), 0x64, uint8_t(value >> 8), uint8_t(value), 0, 0, ramp, hold, 0, 0});
+		sendFrame({uint8_t(m_id), 0x64, uint8_t(value >> 8), uint8_t(value), 0, 0, ramp, hold, 0, 0});
 	}
 
 	void w_DDSM::stopOutput(bool brake)
@@ -221,7 +221,7 @@ namespace kai
 					continue;
 				}
 			}
-			const uint8_t id = m_ID;
+			const uint8_t id = m_id;
 			const uint64_t now = getTns();
 			// Leave one serial cycle between the last addressed query and discovery.
 			if (m_findID)
@@ -231,7 +231,7 @@ namespace kai
 				sendFrame({0xC8, 0x64, 0, 0, 0, 0, 0, 0, 0, 0});
 				continue;
 			}
-			if (m_tFindID && now - m_tFindID < NSEC_SEC / 2)
+			if (m_tFindID && now - m_tFindID < kNsPerSec / 2)
 			{
 				continue;
 			}
@@ -330,18 +330,18 @@ namespace kai
 			}
 			m_rx.insert(m_rx.end(), packet.m_vB.begin(), packet.m_vB.end());
 			size_t offset = 0;
-			while (offset + DDSM_CMD_NB <= m_rx.size())
+			while (offset + kDDSMCommandBytes <= m_rx.size())
 			{
 				uint8_t *data = m_rx.data() + offset;
-				if ((!m_tFindID && data[0] != m_ID) || !validID(data[0]) ||
-					data[1] < ddsm_current || data[1] > ddsm_pos || crc8_MAXIM(data, 9) != data[9])
+				if ((!m_tFindID && data[0] != m_id) || !validID(data[0]) ||
+					data[1] < ddsm_current || data[1] > ddsm_pos || crc8Maxim(data, 9) != data[9])
 				{
 					++offset;
 					continue;
 				}
 
 				++m_rxCount;
-				m_ID = data[0];
+				m_id = data[0];
 				m_tFindID = 0;
 				m_tFeedback = packet.m_tStamp;
 				m_feedbackMode = data[1];
@@ -370,7 +370,7 @@ namespace kai
 					stopOutput();
 					power(false);
 				}
-				offset += DDSM_CMD_NB;
+				offset += kDDSMCommandBytes;
 			}
 			m_rx.erase(m_rx.begin(), m_rx.begin() + offset);
 		}
@@ -409,7 +409,7 @@ namespace kai
 			return "Position origin must be in 0–32767";
 		}
 		const json *timeout = jK(config, "tCmdTimeoutNs");
-		if (timeout && (*timeout < 250 * NSEC_MSEC || *timeout > 5 * NSEC_SEC))
+		if (timeout && (*timeout < 250 * kNsPerMs || *timeout > 5 * kNsPerSec))
 		{
 			return "Command timeout must be 250–5000 ms";
 		}
@@ -441,7 +441,7 @@ namespace kai
 			{
 				return "Use ID 1–253, excluding 200";
 			}
-			m_ID = id->get<int>();
+			m_id = id->get<int>();
 			if (cmd == "setID")
 			{
 				setBitFlag(actuator_setID);
@@ -627,7 +627,7 @@ namespace kai
 			status["complete"] = ready && m_mode == ddsm_pos && bComplete();
 			status["temperature"] = m_temperature;
 			status["errorCode"] = m_errorCode;
-			status["ageMs"] = m_tFeedback ? int64_t((getTns() - m_tFeedback) / NSEC_MSEC) : -1;
+			status["ageMs"] = m_tFeedback ? int64_t((getTns() - m_tFeedback) / kNsPerMs) : -1;
 		}
 		static_cast<w_JSONBase *>(pJSONbase)->sendJson(reply);
 #endif

@@ -12,7 +12,7 @@
 #include "../../DataObject/d_PCLFrame.h"
 #include "../../DataObject/d_BytePacketStream.h"
 
-#define BENEWAKE_BEGIN 0x59
+constexpr int kBenewakeBegin = 0x59;
 
 namespace kai
 {
@@ -59,9 +59,9 @@ namespace kai
 		bool readCMD(void);
 		void handleCMD(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_BenewakeTF *)This)->update();
+			((w_BenewakeTF *)pInstance)->update();
 			return NULL;
 		}
 

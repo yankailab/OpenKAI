@@ -72,7 +72,7 @@ namespace
 
 		void waitPasses(bool bRead, size_t previous)
 		{
-			const uint64_t deadline = getTns() + 2 * NSEC_SEC;
+			const uint64_t deadline = getTns() + 2 * kNsPerSec;
 			while (passes(bRead) <= previous && getTns() < deadline)
 			{
 				::usleep(1000);
@@ -82,7 +82,7 @@ namespace
 
 		void waitPaused(bool bRead)
 		{
-			const uint64_t deadline = getTns() + 2 * NSEC_SEC;
+			const uint64_t deadline = getTns() + 2 * kNsPerSec;
 			while (getTns() < deadline)
 			{
 				const size_t previous = passes(bRead);
@@ -165,7 +165,7 @@ namespace
 	CAN_FRAME frame(uint32_t id, uint8_t length, uint64_t tStamp, bool bExtended = false, bool bRTR = false)
 	{
 		CAN_FRAME result;
-		result.m_ID = id;
+		result.m_id = id;
 		result.m_nData = length;
 		result.m_tStamp = tStamp;
 		result.m_bExtended = bExtended;
@@ -179,7 +179,7 @@ namespace
 
 	void assertFrame(const CAN_FRAME &actual, const CAN_FRAME &expected)
 	{
-		assert(actual.m_ID == expected.m_ID);
+		assert(actual.m_id == expected.m_id);
 		assert(actual.m_nData == expected.m_nData);
 		assert(actual.m_bExtended == expected.m_bExtended);
 		assert(actual.m_bRTR == expected.m_bRTR);
@@ -276,7 +276,7 @@ namespace
 		const uint64_t generations[][2] = {{11, 12}, {0, 12}, {11, 0}};
 		for (const auto &generation : generations)
 		{
-			for (size_t partial = 1; partial < CANET_BUF_N; ++partial)
+			for (size_t partial = 1; partial < kCANETBufferSize; ++partial)
 			{
 				for (bool readBeforeReconnect : {false, true})
 				{
@@ -342,7 +342,7 @@ namespace
 			can_frame wire{};
 			assert(::read(fd[1], &wire, sizeof(wire)) == sizeof(wire));
 			const uint32_t flags = (item.m_bExtended ? CAN_EFF_FLAG : 0) | (item.m_bRTR ? CAN_RTR_FLAG : 0);
-			assert(wire.can_id == (item.m_ID | flags));
+			assert(wire.can_id == (item.m_id | flags));
 			assert(wire.len == item.m_nData);
 			assert(memcmp(wire.data, item.m_pData, item.m_nData) == 0);
 			assert(::write(fd[1], &wire, sizeof(wire)) == sizeof(wire));
@@ -490,7 +490,7 @@ namespace
 	{
 		const uint64_t started = getTns();
 		codec.stop();
-		assert(getTns() - started < NSEC_SEC);
+		assert(getTns() - started < kNsPerSec);
 		assert(codec.bStopped() && !codec.bRun());
 		assert(codec.getThread("thread")->bStopped());
 		assert(codec.getThread("threadR")->bStopped());
@@ -583,7 +583,7 @@ namespace
 		assert(::read(fd[1], &wire, sizeof(wire)) == sizeof(wire));
 		assert(wire.can_id == 0x123);
 		socketFramesOut.get(decoded);
-		assert(decoded.size() == 1 && decoded[0].m_ID == 0x456);
+		assert(decoded.size() == 1 && decoded[0].m_id == 0x456);
 		::close(fd[1]);
 
 		JsonCfg unopenedCfg;

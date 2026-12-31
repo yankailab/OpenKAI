@@ -11,9 +11,9 @@
 // 3 PAYLOAD LENGTH L
 // 4 Payload...
 
-#define PB_BEGIN 0xFE
-#define PB_N_HDR 4
-#define PB_N_BUF 2000
+constexpr int kPBBegin = 0xFE;
+constexpr int kPBHeaderSize = 4;
+constexpr int kPBBufferSize = 2000;
 
 namespace kai
 {
@@ -22,7 +22,7 @@ namespace kai
 		uint8_t m_cmd;
 		uint16_t m_nPayload;
 		uint16_t m_iB;
-		uint8_t m_pB[PB_N_BUF];
+		uint8_t m_pB[kPBBufferSize];
 
 		void clear(void)
 		{
@@ -40,16 +40,16 @@ namespace kai
 				if (m_iB == 4)
 				{
 					m_nPayload = *((uint16_t *)&m_pB[2]);
-					//m_nPayload = unpack_int16(&m_pB[2], false);
+					//m_nPayload = unpackInt16(&m_pB[2], false);
 				}
 
-				if (m_iB == m_nPayload + PB_N_HDR)
+				if (m_iB == m_nPayload + kPBHeaderSize)
 				{
 					m_cmd = m_pB[1];
 					return true;
 				}
 			}
-			else if (b == PB_BEGIN)
+			else if (b == kPBBegin)
 			{
 				m_cmd = b;
 				m_pB[0] = b;
@@ -82,16 +82,16 @@ namespace kai
 
 	private:
 		void updateW(void);
-		static void *getUpdateW(void *This)
+		static void *getUpdateW(void *pInstance)
 		{
-			((w_ProtocolBase *)This)->updateW();
+			((w_ProtocolBase *)pInstance)->updateW();
 			return NULL;
 		}
 
 		void updateR(void);
-		static void *getUpdateR(void *This)
+		static void *getUpdateR(void *pInstance)
 		{
-			((w_ProtocolBase *)This)->updateR();
+			((w_ProtocolBase *)pInstance)->updateR();
 			return NULL;
 		}
 

@@ -5,8 +5,8 @@ namespace kai
 
 	w_APMavBase::w_APMavBase()
 	{
-		m_ieSendHB.init(NSEC_SEC);
-		m_ieSendMsgInt.init(NSEC_SEC);
+		m_ieSendHB.init(kNsPerSec);
+		m_ieSendMsgInt.init(kNsPerSec);
 	}
 
 	w_APMavBase::~w_APMavBase()
@@ -26,10 +26,10 @@ namespace kai
 
 		double t;
 		if (jKv(j, "ieSendHB", t))
-			m_ieSendHB.init(t * NSEC_SEC);
+			m_ieSendHB.init(t * kNsPerSec);
 
 		if (jKv(j, "ieSendMsgInt", t))
-			m_ieSendMsgInt.init(t * NSEC_SEC);
+			m_ieSendMsgInt.init(t * kNsPerSec);
 
 		return true;
 	}
@@ -44,10 +44,10 @@ namespace kai
 		j["myComID"] = m_myComID;
 		j["targetSysID"] = m_targetSysID;
 		j["targetComID"] = m_targetComID;
-		j["ieSendHB"] = static_cast<double>(m_ieSendHB.m_tInterval) / NSEC_SEC;
-		j["ieSendMsgInt"] = static_cast<double>(m_ieSendMsgInt.m_tInterval) / NSEC_SEC;
+		j["ieSendHB"] = static_cast<double>(m_ieSendHB.m_tInterval) / kNsPerSec;
+		j["ieSendMsgInt"] = static_cast<double>(m_ieSendMsgInt.m_tInterval) / kNsPerSec;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -62,20 +62,20 @@ namespace kai
 		NULL_F(m_pMavStreamin);
 
 		const json *pJm = jK(j, "mavMsgInt");
-		IF__(!pJm || !pJm->is_object(), true);
+		OPENKAI_RETURN_IF(!pJm || !pJm->is_object(), true);
 		const json &jm = *pJm;
 
 		for (auto it = jm.begin(); it != jm.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
 			int id = 0;
-			jKv(Ji, "id", id);
+			jKv(jEntry, "id", id);
 			float tInt = 1;
-			jKv(Ji, "tInt", tInt);
+			jKv(jEntry, "tInt", tInt);
 
-			if (!m_pMavStreamin->setMsgInterval(id, tInt * NSEC_SEC))
+			if (!m_pMavStreamin->setMsgInterval(id, tInt * kNsPerSec))
 			{
 				LOG_E("Interval msg id = " + i2str(id) + " not found");
 			}
@@ -159,7 +159,7 @@ namespace kai
 		}
 		else
 		{
-			//	m_pMavStream->clGetHomePosition();
+			//	m_pMavStreamin->clGetHomePosition();
 		}
 
 		// Battery status
@@ -189,10 +189,10 @@ namespace kai
 
 		if (m_customModeFC != m_customMode)
 		{
-			mavlink_set_mode_t D{};
-			D.base_mode = MAV_MODE_FLAG_CUSTOM_MODE_ENABLED;
-			D.custom_mode = m_customMode;
-			m_pMavStreamin->add<MavSetMode>(D);
+			mavlink_set_mode_t message{};
+			message.base_mode = MAV_MODE_FLAG_CUSTOM_MODE_ENABLED;
+			message.custom_mode = m_customMode;
+			m_pMavStreamin->add<MavSetMode>(message);
 		}
 
 		uint64_t tNow = getTns();
@@ -240,19 +240,19 @@ namespace kai
 		m_pMavStreamin->add<MavMountControl>(m.m_control);
 		m_pMavStreamin->add<MavMountConfigure>(m.m_config);
 
-		mavlink_param_set_t D{};
-		D.param_type = MAV_PARAM_TYPE_INT8;
+		mavlink_param_set_t message{};
+		message.param_type = MAV_PARAM_TYPE_INT8;
 		string id;
 
-		D.param_value = m.m_config.stab_pitch;
+		message.param_value = m.m_config.stab_pitch;
 		id = "MNT_STAB_TILT";
-		strcpy(D.param_id, id.c_str());
-		m_pMavStreamin->add<MavParamSet>(D);
+		strcpy(message.param_id, id.c_str());
+		m_pMavStreamin->add<MavParamSet>(message);
 
-		D.param_value = m.m_config.stab_roll;
+		message.param_value = m.m_config.stab_roll;
 		id = "MNT_STAB_ROLL";
-		strcpy(D.param_id, id.c_str());
-		m_pMavStreamin->add<MavParamSet>(D);
+		strcpy(message.param_id, id.c_str());
+		m_pMavStreamin->add<MavParamSet>(message);
 	}
 
 	int w_APMavBase::getGPSfixType(void)

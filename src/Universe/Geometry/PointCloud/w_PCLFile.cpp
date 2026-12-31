@@ -23,15 +23,15 @@ namespace
 {
 	struct PLY_OUTPUT_FILE
 	{
-		string path;
-		int descriptor = -1;
-		FILE *stream = nullptr;
-		bool created = false;
+		string m_path;
+		int m_descriptor = -1;
+		FILE *m_stream = nullptr;
+		bool m_created = false;
 		~PLY_OUTPUT_FILE()
 		{
-			if (stream) fclose(stream);
-			else if (descriptor >= 0) close(descriptor);
-			if (created) std::remove(path.c_str());
+			if (m_stream) fclose(m_stream);
+			else if (m_descriptor >= 0) close(m_descriptor);
+			if (m_created) std::remove(m_path.c_str());
 		}
 	};
 
@@ -776,20 +776,20 @@ namespace kai
 
 			// Keep the temporary file beside the destination so rename is atomic.
 			PLY_OUTPUT_FILE output;
-			output.path = (destination.parent_path() / ".openkai-ply-XXXXXX").string();
-			output.descriptor = mkstemp(output.path.data());
-			if (output.descriptor < 0) return ioError("Cannot create temporary PLY file");
-			output.created = true;
-			output.stream = fdopen(output.descriptor, "wb");
-			if (!output.stream) return ioError("Cannot open temporary PLY stream");
+			output.m_path = (destination.parent_path() / ".openkai-ply-XXXXXX").string();
+			output.m_descriptor = mkstemp(output.m_path.data());
+			if (output.m_descriptor < 0) return ioError("Cannot create temporary PLY file");
+			output.m_created = true;
+			output.m_stream = fdopen(output.m_descriptor, "wb");
+			if (!output.m_stream) return ioError("Cannot open temporary PLY stream");
 			const string header = "ply\nformat binary_little_endian 1.0\nelement vertex " + std::to_string(points.size()) +
 				"\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n";
-			if (fwrite(header.data(), 1, header.size(), output.stream) != header.size())
+			if (fwrite(header.data(), 1, header.size(), output.m_stream) != header.size())
 				return ioError("Cannot write PLY header");
 
 			// Pack blocks without struct padding or dependence on host endianness.
-			constexpr size_t vertexBytes = 15;
-			std::array<uint8_t, vertexBytes * 4096> buffer;
+			constexpr size_t kVertexBytes = 15;
+			std::array<uint8_t, kVertexBytes * 4096> buffer;
 			size_t used = 0;
 			for (size_t i = 0; i < points.size(); ++i)
 			{
@@ -808,19 +808,19 @@ namespace kai
 				}
 				if (used == buffer.size())
 				{
-					if (fwrite(buffer.data(), 1, used, output.stream) != used) return ioError("Cannot write PLY vertices");
+					if (fwrite(buffer.data(), 1, used, output.m_stream) != used) return ioError("Cannot write PLY vertices");
 					used = 0;
 				}
 			}
-			if (used && fwrite(buffer.data(), 1, used, output.stream) != used) return ioError("Cannot write PLY vertices");
-			if (fflush(output.stream) != 0) return ioError("Cannot flush PLY file");
-			if (fsync(output.descriptor) != 0) return ioError("Cannot synchronize PLY file");
-			FILE *stream = output.stream;
-			output.stream = nullptr;
-			output.descriptor = -1; // fclose closes the descriptor even on failure.
+			if (used && fwrite(buffer.data(), 1, used, output.m_stream) != used) return ioError("Cannot write PLY vertices");
+			if (fflush(output.m_stream) != 0) return ioError("Cannot flush PLY file");
+			if (fsync(output.m_descriptor) != 0) return ioError("Cannot synchronize PLY file");
+			FILE *stream = output.m_stream;
+			output.m_stream = nullptr;
+			output.m_descriptor = -1; // fclose closes the descriptor even on failure.
 			if (fclose(stream) != 0) return ioError("Cannot close PLY file");
-			if (std::rename(output.path.c_str(), path.c_str()) != 0) return ioError("Cannot replace PLY destination");
-			output.created = false;
+			if (std::rename(output.m_path.c_str(), path.c_str()) != 0) return ioError("Cannot replace PLY destination");
+			output.m_created = false;
 			return true;
 		}
 		catch (const std::exception &e)
@@ -846,7 +846,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["vfName"] = m_vfName;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

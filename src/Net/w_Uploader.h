@@ -14,7 +14,7 @@
 #include "base64.h"
 #include "HttpClient.h"
 
-#define UPLOADER_NB 10240000
+constexpr int kUploaderBytes = 10240000;
 
 namespace kai
 {
@@ -46,9 +46,9 @@ namespace kai
 		void updateFileList(void);
 		void updateUpload(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_Uploader *)This)->update();
+			((w_Uploader *)pInstance)->update();
 			return NULL;
 		}
 
@@ -60,7 +60,7 @@ namespace kai
 
 		UPLOADER_METHOD m_method = uploader_http;
 		string m_url = "";
-		uint8_t m_pBuf[UPLOADER_NB];
+		uint8_t m_pBuf[kUploaderBytes];
 
 		// Curl etc
 		string m_cmd = "";

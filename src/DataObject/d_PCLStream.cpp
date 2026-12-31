@@ -34,7 +34,7 @@ namespace kai
 			std::shared_lock lock(m_sMutex);
 			(*m_pJ)["nBuf"] = m_nBuf;
 		}
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

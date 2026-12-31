@@ -19,12 +19,12 @@ namespace kai
 		jKv(j, "bSender", m_bSender);
 		jKv(j, "timeOutNsec", m_frame.m_timeOutNsec);
 		jKv(j, "bRawSbus", m_bRawSbus);
-		m_frame.m_nBframe = (m_bRawSbus) ? 25 : SBUS_N_BUF;
+		m_frame.m_nBframe = (m_bRawSbus) ? 25 : kSBusBufferSize;
 
 		Vector3i vRawRC = Vector3i::Zero();
 		vRawRC.setZero();
 		jKv<int>(j, "vRawRC", vRawRC);
-		for (int i = 0; i < SBUS_NCHAN; i++)
+		for (int i = 0; i < kSBusChannels; i++)
 		{
 			RC_CHANNEL *pC = &m_frame.m_pRC[i];
 			pC->m_iChan = i;
@@ -47,7 +47,7 @@ namespace kai
 		j["bRawSbus"] = m_bRawSbus;
 		j["vRawRC"] = {m_frame.m_pRC[0].m_rawL, m_frame.m_pRC[0].m_rawM, m_frame.m_pRC[0].m_rawH};
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -127,8 +127,8 @@ namespace kai
 
 			IF_CONT(!r);
 
-			IF__(m_bRawSbus, true);
-			IF__(pF->bChecksum(), true);
+			OPENKAI_RETURN_IF(m_bRawSbus, true);
+			OPENKAI_RETURN_IF(pF->bChecksum(), true);
 
 			pF->clear();
 			continue;
@@ -139,14 +139,14 @@ namespace kai
 
 	uint16_t w_SBus::raw(int iChan)
 	{
-		IF__(iChan >= SBUS_NCHAN, 0);
+		OPENKAI_RETURN_IF(iChan >= kSBusChannels, 0);
 
 		return m_frame.m_pRC[iChan].raw();
 	}
 
 	float w_SBus::v(int iChan)
 	{
-		IF__(iChan >= SBUS_NCHAN, 0);
+		OPENKAI_RETURN_IF(iChan >= kSBusChannels, 0);
 
 		return m_frame.m_pRC[iChan].v();
 	}

@@ -35,9 +35,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_PCLFile *)This)->update();
+			((w_PCLFile *)pInstance)->update();
 			return NULL;
 		}
 

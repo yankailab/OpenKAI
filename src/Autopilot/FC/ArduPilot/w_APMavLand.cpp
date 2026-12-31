@@ -26,27 +26,27 @@ namespace kai
 		jKv<float>(j, "vComplete", m_vComplete);
 		jKv(j, "zrK", m_zrK);
 
-		// uint64_t ieHdg = NSEC_SEC;
+		// uint64_t ieHdg = kNsPerSec;
 		// jKv(j,"ieHdgNs",ieHdg);//""
 		// m_ieHdgCmd.init(ieHdg);
 
 		m_pTag = nullptr;
 		m_vTags.clear();
 		const json *pJc = jK(j, "tags");
-		IF__(!pJc || !pJc->is_object(), true);
+		OPENKAI_RETURN_IF(!pJc || !pJc->is_object(), true);
 		const json &jc = *pJc;
 
 		for (auto it = jc.begin(); it != jc.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
 			AP_LAND_TAG t;
 			t.m_configKey = it.key();
-			jKv(Ji, "id", t.m_id);
-			jKv(Ji, "priority", t.m_priority);
-			jKv<float>(Ji, "vSize", t.m_vSize);
-			jKv<float>(Ji, "vKdist", t.m_vKdist);
+			jKv(jEntry, "id", t.m_id);
+			jKv(jEntry, "priority", t.m_priority);
+			jKv<float>(jEntry, "vSize", t.m_vSize);
+			jKv<float>(jEntry, "vKdist", t.m_vKdist);
 			m_vTags.push_back(t);
 		}
 
@@ -90,7 +90,7 @@ namespace kai
 			value["vKdist"] = {entry.m_vKdist[0], entry.m_vKdist[1]};
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -132,7 +132,7 @@ namespace kai
 				setHold();
 			}
 
-			ON_PAUSE;
+			OPENKAI_ON_PAUSE;
 		}
 	}
 
@@ -184,8 +184,8 @@ namespace kai
 		// IF_(abs(m_vSpd.w()) < m_vComplete.w());
 
 		setHold();
-		//		setHdg(m_vSpd.w() * DEG_2_RAD, 0, true, false);
-		m_pT->sleepT(NSEC_SEC);
+		//		setHdg(m_vSpd.w() * kRadPerDeg, 0, true, false);
+		m_pT->sleepT(kNsPerSec);
 	}
 
 	bool w_APMavLand::findTag(void)
@@ -221,7 +221,7 @@ namespace kai
 		float x = pTarget->m_vPos.x() / vDim.x();
 		float y = pTarget->m_vPos.y() / vDim.y();
 		float area = (m_vTargetBB.z() - m_vTargetBB.x()) * (m_vTargetBB.w() - m_vTargetBB.y());
-		float dTs = m_pT->getDtNs() * SEC_NSEC;
+		float dTs = m_pT->getDtNs() * kSecPerNs;
 		float fX = m_fX.update(x, dTs);
 		float fY = m_fY.update(y, dTs);
 		float fA = m_fZ.update(area, dTs);
@@ -230,8 +230,8 @@ namespace kai
 
 		// Convert normalized image position to world-relative position.
 		m_vPvar.z() = m_pTag->getDist(fA);
-		m_vPvar.x() = m_vPvar.z() * tan((fY - 0.5) * m_vFov.y() * DEG_2_RAD);
-		m_vPvar.y() = m_vPvar.z() * tan((fX - 0.5) * m_vFov.x() * DEG_2_RAD);
+		m_vPvar.x() = m_vPvar.z() * tan((fY - 0.5) * m_vFov.y() * kRadPerDeg);
+		m_vPvar.y() = m_vPvar.z() * tan((fX - 0.5) * m_vFov.x() * kRadPerDeg);
 		m_vPvar.w() = fH;
 
 		return true;
@@ -251,7 +251,7 @@ namespace kai
 	void w_APMavLand::updatePID(void)
 	{
 		uint64_t tNow = getTns();
-		float dTs = (!m_tLastPIDupdate) ? 0 : (tNow - m_tLastPIDupdate) * SEC_NSEC;
+		float dTs = (!m_tLastPIDupdate) ? 0 : (tNow - m_tLastPIDupdate) * kSecPerNs;
 		m_tLastPIDupdate = tNow;
 
 		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;

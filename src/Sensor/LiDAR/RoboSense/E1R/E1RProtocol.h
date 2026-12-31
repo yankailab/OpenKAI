@@ -53,23 +53,23 @@ namespace e1r
 
     struct Point
     {
-        float x = 0, y = 0, z = 0, range = 0;
-        uint8_t intensity = 0, attribute = 0;
+        float m_x = 0, m_y = 0, m_z = 0, m_range = 0;
+        uint8_t m_intensity = 0, m_attribute = 0;
         // The driver applies these offsets to the selected sensor or host clock.
-        uint16_t offsetUs = 0;
+        uint16_t m_offsetUs = 0;
     };
 
     struct Msop
     {
         // PktCnt starts at zero for each frame; its maximum is not specified.
-        uint16_t sequence = 0, version = 0;
-        uint8_t returnMode = 0, timeMode = 0;
-        bool frameSync = false;
-        int temperature = 0;
-        uint64_t timestampUs = 0;
-        std::array<Point, kPointCount> points{};
-        uint16_t dataLength = 0, counter = 0;
-        uint32_t dataId = 0, crc32 = 0;
+        uint16_t m_sequence = 0, m_version = 0;
+        uint8_t m_returnMode = 0, m_timeMode = 0;
+        bool m_frameSync = false;
+        int m_temperature = 0;
+        uint64_t m_timestampUs = 0;
+        std::array<Point, kPointCount> m_points{};
+        uint16_t m_dataLength = 0, m_counter = 0;
+        uint32_t m_dataId = 0, m_crc32 = 0;
     };
 
     inline bool decodeMsop(const uint8_t *p, std::size_t size, Msop &result,
@@ -81,35 +81,35 @@ namespace e1r
         if (p[30] != 0x62) return fail(error, "MSOP is not an E1R packet (LiDAR type must be 0x62)");
 
         Msop decoded;
-        decoded.sequence = u16(p + 4);
-        decoded.version = u16(p + 6);
-        decoded.returnMode = p[8];
-        decoded.timeMode = p[9];
-        if (!timestamp(p + 10, decoded.timestampUs)) return fail(error, "Invalid E1R MSOP timestamp");
-        decoded.frameSync = p[20] == 1;
-        decoded.temperature = int(p[31]) - 80;
+        decoded.m_sequence = u16(p + 4);
+        decoded.m_version = u16(p + 6);
+        decoded.m_returnMode = p[8];
+        decoded.m_timeMode = p[9];
+        if (!timestamp(p + 10, decoded.m_timestampUs)) return fail(error, "Invalid E1R MSOP timestamp");
+        decoded.m_frameSync = p[20] == 1;
+        decoded.m_temperature = int(p[31]) - 80;
 
         for (std::size_t i = 0; i < kPointCount; ++i)
         {
             const uint8_t *block = p + 32 + 12 * i;
-            Point &point = decoded.points[i];
-            point.offsetUs = u16(block);
-            point.range = float(u16(block + 2)) * 0.005f;
-            const float scale = point.range / 32768.0f;
-            point.x = float(i16(block + 4)) * scale;
-            point.y = float(i16(block + 6)) * scale;
-            point.z = float(i16(block + 8)) * scale;
-            point.intensity = block[10];
-            point.attribute = block[11];
+            Point &point = decoded.m_points[i];
+            point.m_offsetUs = u16(block);
+            point.m_range = float(u16(block + 2)) * 0.005f;
+            const float scale = point.m_range / 32768.0f;
+            point.m_x = float(i16(block + 4)) * scale;
+            point.m_y = float(i16(block + 6)) * scale;
+            point.m_z = float(i16(block + 8)) * scale;
+            point.m_intensity = block[10];
+            point.m_attribute = block[11];
         }
 
         // The manual lists E2E Profile4 trailer fields but does not specify CRC
         // coverage/initialization. Preserve them for diagnostics; do not claim
         // CRC integrity or reject firmware that leaves the trailer unpopulated.
-        decoded.dataLength = u16(p + 1188);
-        decoded.counter = u16(p + 1190);
-        decoded.dataId = u32(p + 1192);
-        decoded.crc32 = u32(p + 1196);
+        decoded.m_dataLength = u16(p + 1188);
+        decoded.m_counter = u16(p + 1190);
+        decoded.m_dataId = u32(p + 1192);
+        decoded.m_crc32 = u32(p + 1196);
         result = decoded;
         if (error) error->clear();
         return true;
@@ -137,11 +137,11 @@ namespace e1r
 
     struct Difop
     {
-        std::string sensorIp, netmask, mac, msopIp, difopIp, serial, firmware;
-        uint16_t msopLocalPort = 0, msopPort = 0, difopLocalPort = 0, difopPort = 0;
-        uint8_t frameRate = 0, returnMode = 0, timeMode = 0, timeStatus = 0, phyMode = 0;
-        uint64_t timestampUs = 0;
-        std::array<uint8_t, kDifopSize> raw{};
+        std::string m_sensorIp, m_netmask, m_mac, m_msopIp, m_difopIp, m_serial, m_firmware;
+        uint16_t m_msopLocalPort = 0, m_msopPort = 0, m_difopLocalPort = 0, m_difopPort = 0;
+        uint8_t m_frameRate = 0, m_returnMode = 0, m_timeMode = 0, m_timeStatus = 0, m_phyMode = 0;
+        uint64_t m_timestampUs = 0;
+        std::array<uint8_t, kDifopSize> m_raw{};
     };
 
     inline bool decodeDifop(const uint8_t *p, std::size_t size, Difop &result,
@@ -155,24 +155,24 @@ namespace e1r
         if (std::memcmp(p, magic, sizeof(magic))) return fail(error, "Invalid E1R DIFOP header");
 
         Difop decoded;
-        decoded.firmware = std::to_string(p[16]) + "." + std::to_string(p[17]) + "." + std::to_string(p[18]);
-        decoded.serial = hexString(p + 20, 6, false);
-        decoded.sensorIp = ipString(p + 44);
-        decoded.netmask = ipString(p + 48);
-        decoded.mac = hexString(p + 52, 6, true);
-        decoded.msopIp = ipString(p + 58);
-        decoded.msopLocalPort = u16(p + 62);
-        decoded.msopPort = u16(p + 64);
-        decoded.difopIp = ipString(p + 66);
-        decoded.difopLocalPort = u16(p + 70);
-        decoded.difopPort = u16(p + 72);
-        decoded.frameRate = p[99];
-        decoded.returnMode = p[100];
-        decoded.timeMode = p[101];
-        decoded.timeStatus = p[102];
-        if (!timestamp(p + 103, decoded.timestampUs)) return fail(error, "Invalid E1R DIFOP timestamp");
-        decoded.phyMode = p[113];
-        std::memcpy(decoded.raw.data(), p, size);
+        decoded.m_firmware = std::to_string(p[16]) + "." + std::to_string(p[17]) + "." + std::to_string(p[18]);
+        decoded.m_serial = hexString(p + 20, 6, false);
+        decoded.m_sensorIp = ipString(p + 44);
+        decoded.m_netmask = ipString(p + 48);
+        decoded.m_mac = hexString(p + 52, 6, true);
+        decoded.m_msopIp = ipString(p + 58);
+        decoded.m_msopLocalPort = u16(p + 62);
+        decoded.m_msopPort = u16(p + 64);
+        decoded.m_difopIp = ipString(p + 66);
+        decoded.m_difopLocalPort = u16(p + 70);
+        decoded.m_difopPort = u16(p + 72);
+        decoded.m_frameRate = p[99];
+        decoded.m_returnMode = p[100];
+        decoded.m_timeMode = p[101];
+        decoded.m_timeStatus = p[102];
+        if (!timestamp(p + 103, decoded.m_timestampUs)) return fail(error, "Invalid E1R DIFOP timestamp");
+        decoded.m_phyMode = p[113];
+        std::memcpy(decoded.m_raw.data(), p, size);
         result = decoded;
         if (error) error->clear();
         return true;

@@ -49,7 +49,7 @@ namespace kai
 		j["nDiv"] = m_nDiv;
 		j["fovH"] = m_fovH;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -83,7 +83,7 @@ namespace kai
 		{
 			if (!m_pBpStreamin || !m_pPCLout)
 			{
-				m_pT->sleepT(NSEC_SEC);
+				m_pT->sleepT(kNsPerSec);
 				continue;
 			}
 
@@ -134,10 +134,10 @@ namespace kai
 				}
 				else
 				{
-					IF__(m_frame.m_iB >= 16, true);
+					OPENKAI_RETURN_IF(m_frame.m_iB >= 16, true);
 				}
 			}
-			else if (b == NLINK_BEGIN)
+			else if (b == kNLINKBegin)
 			{
 				m_frame.m_header = b;
 				m_frame.m_pB[0] = b;
@@ -156,22 +156,22 @@ namespace kai
 		m_frame.reset();
 		IF_(!cs);
 
-		IF_(!m_pPCLout || rf.id >= m_vPoints.size());
+		IF_(!m_pPCLout || rf.m_id >= m_vPoints.size());
 
 		uint64_t tStamp = getTns();
-		float d = int24Value((uint8_t *)&rf.distance) * 0.001f;
-		if (rf.distanceStatus != 0)
+		float d = int24Value((uint8_t *)&rf.m_distance) * 0.001f;
+		if (rf.m_distanceStatus != 0)
 		{
 			d = -1;
 		}
-		m_vPoints[rf.id] = distancePoint(d, rf.signalStrength, rf.id, m_nDiv,
+		m_vPoints[rf.m_id] = distancePoint(d, rf.m_signalStrength, rf.m_id, m_nDiv,
 			m_fovH, m_vRange, tStamp);
 		m_pPCLout->set(m_vPoints, tStamp);
 	}
 
 	int32_t w_TOFSense::int24Value(uint8_t *pD)
 	{
-		NULL__(pD, -1);
+		OPENKAI_RETURN_IF_NULL(pD, -1);
 
 		int32_t value = pD[0] | (pD[1] << 8) | (pD[2] << 16);
 		if (value & 0x800000)

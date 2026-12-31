@@ -159,7 +159,7 @@ namespace kai
 
 		IF_F(m_pTui && !m_pTui->saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -337,9 +337,9 @@ namespace kai
 		for (const auto &cell : m_cells.m_vCell)
 		{
 			IMGUI_VIEWER_BOX box;
-			box.m_ID = cell.id();
+			box.m_id = cell.id();
 			std::array<float, 3> c, size;
-			if (!octgridCellBox(m_cells.m_header, box.m_ID, c, size)) continue;
+			if (!octgridCellBox(m_cells.m_header, box.m_id, c, size)) continue;
 			box.m_vCenter = Vector3f(c[0], c[1], c[2]);
 			box.m_vSize = Vector3f(size[0], size[1], size[2]);
 			box.m_vC = Vector4f(cell.m_vC[0] / 255.f, cell.m_vC[1] / 255.f, cell.m_vC[2] / 255.f, cell.m_vC[3] / 255.f);
@@ -652,7 +652,7 @@ namespace kai
 		}
 		else
 		{
-			float fov = std::clamp(m_camProj.m_fov, 10.0f, 140.0f) * OK_PI / 180.0;
+			float fov = std::clamp(m_camProj.m_fov, 10.0f, 140.0f) * kPI / 180.0;
 			float sy = 1.0 / tan(fov * 0.5);
 			float sx = sy * vCanvasSize.y() / std::max(1.0f, vCanvasSize.x());
 

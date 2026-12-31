@@ -60,7 +60,7 @@ namespace kai
 		j["fClass"] = m_fClass;
 		j["vClass"] = m_vClass;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

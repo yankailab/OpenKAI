@@ -14,13 +14,13 @@ namespace kai
 
 	struct GeoFenceStatus
 	{
-		bool bValid = false;
-		bool bCurrentBreach = false;
-		bool bPredictedBreach = false; // endpoint outside, or forward segment exits the polygon
-		bool bTurnRequired = false; // false also permits an outside rover progressing toward re-entry
-		float attackDeg = 0; // signed incidence from the outward normal; positive clockwise
-		float reflectedHdgDeg = 0; // navigation heading, 0 = north, 90 = east
-		float turnDeg = 0; // shortest turn to reflectedHdgDeg, positive right, negative left
+		bool m_bValid = false;
+		bool m_bCurrentBreach = false;
+		bool m_bPredictedBreach = false; // endpoint outside, or forward segment exits the polygon
+		bool m_bTurnRequired = false; // false also permits an outside rover progressing toward re-entry
+		float m_attackDeg = 0; // signed incidence from the outward normal; positive clockwise
+		float m_reflectedHdgDeg = 0; // navigation heading, 0 = north, 90 = east
+		float m_turnDeg = 0; // shortest turn to m_reflectedHdgDeg, positive right, negative left
 	};
 
 	class w_GeoFence : public w_ModuleBase
@@ -41,8 +41,8 @@ namespace kai
 		// Evaluates immediately; no fence worker tick is required before reading status.
 		void setPosHdg(const Vector2d& vP, float hdgDeg);	// lat lon
 		void setPolygon(const vector<vector<double> >& vvCoord);
-		bool bBreach(void); // current OR predicted breach; use getStatus().bTurnRequired for recovery
-		GeoFenceStatus getStatus(void); // coherent snapshot; check bValid before navigating
+		bool bBreach(void); // current OR predicted breach; use getStatus().m_bTurnRequired for recovery
+		GeoFenceStatus getStatus(void); // coherent snapshot; check m_bValid before navigating
 		void getP(Vector2d* pP, Vector2d* pPnext);
 
 	private:
@@ -50,9 +50,9 @@ namespace kai
 		virtual void updateFencePolygon(void);
 		void evaluateFencePolygon(void); // caller holds m_fenceMutex
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_GeoFence *)This)->update();
+			((w_GeoFence *)pInstance)->update();
 			return NULL;
 		}
 

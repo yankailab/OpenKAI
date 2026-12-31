@@ -70,9 +70,9 @@ namespace kai
 	private:
 		void updateAutopilot(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_AutopilotBase *)This)->update();
+			((w_AutopilotBase *)pInstance)->update();
 			return NULL;
 		}
 

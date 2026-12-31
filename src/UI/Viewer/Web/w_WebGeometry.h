@@ -38,13 +38,13 @@ namespace kai
 		void update() override;
 		struct Stream
 		{
-			webselectableoctgrid::Type type = webselectableoctgrid::Type::Points;
-			std::unique_ptr<WebSocketStream> transport;
-			std::vector<std::shared_ptr<std::vector<uint8_t>>> buffers;
+			webselectableoctgrid::Type m_type = webselectableoctgrid::Type::Points;
+			std::unique_ptr<WebSocketStream> m_transport;
+			std::vector<std::shared_ptr<std::vector<uint8_t>>> m_buffers;
 			std::vector<WebGeometryCache> m_geometry;
 			bool m_bPublished = false;
-			uint32_t sequence = 0;
-			std::atomic<size_t> bytes{0};
+			uint32_t m_sequence = 0;
+			std::atomic<size_t> m_bytes{0};
 		};
 
 		bool includes(const VIEWER_GEOMETRY_SOURCE &source, webselectableoctgrid::Type type) const;

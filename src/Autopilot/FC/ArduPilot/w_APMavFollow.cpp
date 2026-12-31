@@ -6,7 +6,7 @@ namespace kai
 	w_APMavFollow::w_APMavFollow()
 	{
 		m_tOutTargetNotFound.reStart(0);
-		m_tOutTargetNotFound.setTout(NSEC_SEC / 10);
+		m_tOutTargetNotFound.setTout(kNsPerSec / 10);
 		m_vTargetBB.setZero();
 
 		m_vPvar.setZero();
@@ -44,7 +44,7 @@ namespace kai
 		IF_F(!m_fH.init(nWmed, kTpred));
 
 		const json *pJm = jK(j, "mount");
-		IF__(!pJm || !pJm->is_object(), true);
+		OPENKAI_RETURN_IF(!pJm || !pJm->is_object(), true);
 		const json &jm = *pJm;
 
 		jKv(jm, "bEnable", m_apMount.m_bEnable);
@@ -91,7 +91,7 @@ namespace kai
 		mount["stabYaw"] = m_apMount.m_config.stab_yaw;
 		mount["mountMode"] = m_apMount.m_config.mount_mode;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -169,7 +169,7 @@ namespace kai
 				m_vSpd.setZero();
 			}
 
-			ON_PAUSE;
+			OPENKAI_ON_PAUSE;
 		}
 	}
 
@@ -287,7 +287,7 @@ namespace kai
 	bool w_APMavFollow::bTargetFresh(const BBOX_OBJ &object, uint64_t tNow) const
 	{
 		// Zero disables loss grace, while allowing the normal 100 ms capture latency.
-		uint64_t tMaxAge = m_tOutTargetNotFound.m_tOut ? m_tOutTargetNotFound.m_tOut : NSEC_SEC / 10;
+		uint64_t tMaxAge = m_tOutTargetNotFound.m_tOut ? m_tOutTargetNotFound.m_tOut : kNsPerSec / 10;
 		IF_F(!object.m_tStamp || object.m_tStamp > tNow || tNow - object.m_tStamp > tMaxAge);
 		return true;
 	}
@@ -332,7 +332,7 @@ namespace kai
 	void w_APMavFollow::updatePID(void)
 	{
 		uint64_t tNow = getTns();
-		float dTs = (m_tLastPIDupdate == 0) ? 0 : ((float)(tNow - m_tLastPIDupdate)) * SEC_NSEC;
+		float dTs = (m_tLastPIDupdate == 0) ? 0 : ((float)(tNow - m_tLastPIDupdate)) * kSecPerNs;
 		m_tLastPIDupdate = tNow;
 
 		m_vSpd.x() = (m_pPitch) ? m_pPitch->update(m_vPvar.x(), m_vPsp.x(), dTs) : 0;

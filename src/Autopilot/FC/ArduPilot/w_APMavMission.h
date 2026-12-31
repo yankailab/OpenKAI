@@ -62,49 +62,49 @@ namespace kai
 		static void sCbMavRecvMissionRequestInt(void *pMsg, void *pInst)
 		{
 			NULL_(pInst);
-			((w_APMavMission *)pInst)->CbMavRecvMissionRequestInt(pMsg);
+			((w_APMavMission *)pInst)->cbMavRecvMissionRequestInt(pMsg);
 		}
 
 		static void sCbMavRecvMissionAck(void *pMsg, void *pInst)
 		{
 			NULL_(pInst);
-			((w_APMavMission *)pInst)->CbMavRecvMissionAck(pMsg);
+			((w_APMavMission *)pInst)->cbMavRecvMissionAck(pMsg);
 		}
 
 		// Download
 		static void sCbMavRecvMissionCount(void *pMsg, void *pInst)
 		{
 			NULL_(pInst);
-			((w_APMavMission *)pInst)->CbMavRecvMissionCount(pMsg);
+			((w_APMavMission *)pInst)->cbMavRecvMissionCount(pMsg);
 		}
 
 		static void sCbMavRecvMissionItemInt(void *pMsg, void *pInst)
 		{
 			NULL_(pInst);
-			((w_APMavMission *)pInst)->CbMavRecvMissionItemInt(pMsg);
+			((w_APMavMission *)pInst)->cbMavRecvMissionItemInt(pMsg);
 		}
 
 	private:
 		void clearMavlinkCallbacks(void);
 		void updateMission(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavMission *)This)->update();
+			((w_APMavMission *)pInstance)->update();
 			return NULL;
 		}
 
 	protected:
 		// upload
 		void sendMissionCount(void);
-		void CbMavRecvMissionRequestInt(void *pMsg);
-		void CbMavRecvMissionAck(void *pMsg);
+		void cbMavRecvMissionRequestInt(void *pMsg);
+		void cbMavRecvMissionAck(void *pMsg);
 
 		// download
 		void sendMissionRequestList(void);
-		void CbMavRecvMissionCount(void *pMsg);
+		void cbMavRecvMissionCount(void *pMsg);
 		void sendMissionRequestInt(void);
-		void CbMavRecvMissionItemInt(void *pMsg);
+		void cbMavRecvMissionItemInt(void *pMsg);
 		void sendMissionAck(void);
 
 		void checkTimeOut(void);

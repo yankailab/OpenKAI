@@ -28,7 +28,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["type"] = m_type;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

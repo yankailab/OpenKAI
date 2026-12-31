@@ -26,10 +26,10 @@ namespace kai
 		IF_F(!this->Base::loadConfig());
 		const json &j = *m_pJ;
 
-		jKv(j, "p", m_P);
-		jKv(j, "i", m_I);
-		jKv(j, "iMax", m_Imax);
-		jKv(j, "d", m_D);
+		jKv(j, "p", m_p);
+		jKv(j, "i", m_i);
+		jKv(j, "iMax", m_iMax);
+		jKv(j, "d", m_d);
 
 		jKv<float>(j, "vRin", m_vRin);
 		jKv<float>(j, "vRout", m_vRout);
@@ -42,14 +42,14 @@ namespace kai
 		IF_F(!Base::saveConfig(false));
 
 		json &j = *m_pJ;
-		j["p"] = m_P;
-		j["i"] = m_I;
-		j["iMax"] = m_Imax;
-		j["d"] = m_D;
+		j["p"] = m_p;
+		j["i"] = m_i;
+		j["iMax"] = m_iMax;
+		j["d"] = m_d;
 		j["vRin"] = {m_vRin.x(), m_vRin.y()};
 		j["vRout"] = {m_vRout.x(), m_vRout.y()};
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -78,7 +78,7 @@ namespace kai
 		m_eI += m_e * dT;
 
 		// P,I,D should be of the same symbol
-		float o = m_P * m_e + m_D * (m_e - m_eOld) * ovdT + constrain(m_I * m_eI, -m_Imax, m_Imax);
+		float o = m_p * m_e + m_d * (m_e - m_eOld) * ovdT + constrain(m_i * m_eI, -m_iMax, m_iMax);
 
 		m_vOut = std::clamp(o, m_vRout.x(), m_vRout.y());
 		return m_vOut;
@@ -91,42 +91,42 @@ namespace kai
 
 	float PID::getP(void)
 	{
-		return m_P;
+		return m_p;
 	}
 
-	void PID::setP(float P)
+	void PID::setP(float p)
 	{
-		m_P = P;
+		m_p = p;
 	}
 
 	float PID::getI(void)
 	{
-		return m_I;
+		return m_i;
 	}
 
-	void PID::setI(float I)
+	void PID::setI(float i)
 	{
-		m_I = I;
+		m_i = i;
 	}
 
 	float PID::getImax(void)
 	{
-		return m_Imax;
+		return m_iMax;
 	}
 
-	void PID::setImax(float Imax)
+	void PID::setImax(float iMax)
 	{
-		m_Imax = Imax;
+		m_iMax = iMax;
 	}
 
 	float PID::getD(void)
 	{
-		return m_D;
+		return m_d;
 	}
 
-	void PID::setD(float D)
+	void PID::setD(float d)
 	{
-		m_D = D;
+		m_d = d;
 	}
 
 	Vector2f PID::getRangeIn(void)
@@ -154,7 +154,7 @@ namespace kai
 		NULL_(pConsole);
 		this->Base::console(pConsole);
 
-		((w_Console *)pConsole)->addMsg("P=" + f2str(m_P) + ", I=" + f2str(m_I) + ", iMax=" + f2str(m_Imax) + ", D=" + f2str(m_D), 1);
+		((w_Console *)pConsole)->addMsg("P=" + f2str(m_p) + ", I=" + f2str(m_i) + ", iMax=" + f2str(m_iMax) + ", D=" + f2str(m_d), 1);
 		((w_Console *)pConsole)->addMsg("v=" + f2str(m_vVar) + ", sp=" + f2str(m_vSetPoint) + ", vO=" + f2str(m_vOut), 1);
 	}
 

@@ -144,18 +144,18 @@ namespace kai
 	private:
 		std::unique_lock<std::recursive_mutex> lockScForWork(void);
 		void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_Scepter *)This)->update();
+			((w_Scepter *)pInstance)->update();
 			return NULL;
 		}
 
 		void updatePCL(void);
 		void clearScFrames(void); // caller holds m_mutexScFrame
 		void updateTPP(void);
-		static void *getTPP(void *This)
+		static void *getTPP(void *pInstance)
 		{
-			((w_Scepter *)This)->updateTPP();
+			((w_Scepter *)pInstance)->updateTPP();
 			return NULL;
 		}
 

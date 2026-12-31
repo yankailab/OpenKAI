@@ -57,7 +57,7 @@ namespace kai
 
 		bool bComplete(void)
 		{
-			return EQUAL(m_v, m_vTarget, m_vErr);
+			return OPENKAI_EQUAL(m_v, m_vTarget, m_vErr);
 		}
 
 		void set(float v)
@@ -152,15 +152,15 @@ namespace kai
 
 		virtual bool bCmdTimeout(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_ActuatorBase *)This)->update();
+			((w_ActuatorBase *)pInstance)->update();
 			return NULL;
 		}
 
 	protected:
 		std::mutex m_actuatorMutex;
-		int m_ID = 0;
+		int m_id = 0;
 		float m_origin = 0;
 		int m_mode = 0;
 		ACTUATOR_V m_p; // pos
@@ -170,7 +170,7 @@ namespace kai
 		ACTUATOR_V m_c; // current
 
 		uint64_t m_tLastCmdNs = 0;
-		uint64_t m_tCmdTimeoutNs = NSEC_SEC;
+		uint64_t m_tCmdTimeoutNs = kNsPerSec;
 		INTERVAL_EVENT m_ieCheckAlarm;
 		INTERVAL_EVENT m_ieReadStatus;
 		INTERVAL_EVENT m_ieSendCMD;

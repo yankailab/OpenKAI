@@ -109,14 +109,14 @@ namespace kai
 		w_PacketTest<w_ProtocolBase> reader(&input);
 		PROTOCOL_CMD cmd;
 		cmd.clear();
-		input.add({{{PB_BEGIN, 7, 2}, getTns()}});
+		input.add({{{kPBBegin, 7, 2}, getTns()}});
 		assert(!reader.readCommand(&cmd));
 
 		// A split header followed by a complete frame and a partial next frame.
-		input.add({{{0, 11, 12, PB_BEGIN, 8, 0, 0, PB_BEGIN, 9, 1, 0}, getTns()}});
+		input.add({{{0, 11, 12, kPBBegin, 8, 0, 0, kPBBegin, 9, 1, 0}, getTns()}});
 		assert(reader.readCommand(&cmd));
 		assert(cmd.m_cmd == 7 && cmd.m_nPayload == 2);
-		assert(cmd.m_pB[PB_N_HDR] == 11 && cmd.m_pB[PB_N_HDR + 1] == 12);
+		assert(cmd.m_pB[kPBHeaderSize] == 11 && cmd.m_pB[kPBHeaderSize + 1] == 12);
 		cmd.clear();
 		assert(reader.readCommand(&cmd));
 		assert(cmd.m_cmd == 8 && cmd.m_nPayload == 0);
@@ -125,7 +125,7 @@ namespace kai
 
 		input.add({{{42}, getTns()}});
 		assert(reader.readCommand(&cmd));
-		assert(cmd.m_cmd == 9 && cmd.m_nPayload == 1 && cmd.m_pB[PB_N_HDR] == 42);
+		assert(cmd.m_cmd == 9 && cmd.m_nPayload == 1 && cmd.m_pB[kPBHeaderSize] == 42);
 		cmd.clear();
 		assert(!reader.readCommand(&cmd));
 		assert(!reader.readCommand(&cmd));
@@ -203,11 +203,11 @@ namespace kai
 		for (const string name : {"bytesIn", "bytesOut", "mavlink"})
 			assert(instances.addDataObject(name, &cfg, &config[name]));
 		assert(instances.initAll());
-		auto *bytesIn = static_cast<d_BytePacketStream *>(instances.findDataObject("bytesIn"));
-		auto *bytesOut = static_cast<d_BytePacketStream *>(instances.findDataObject("bytesOut"));
-		auto *stream = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
+		auto *pBytesout = static_cast<d_BytePacketStream *>(instances.findDataObject("bytesIn"));
+		auto *pBytesin = static_cast<d_BytePacketStream *>(instances.findDataObject("bytesOut"));
+		auto *pMavStreamin = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
 		std::atomic<int> heartbeats{0};
-		stream->get<MavHeartbeat>()->addCbRecv(countDecodedHeartbeat, &heartbeats);
+		pMavStreamin->get<MavHeartbeat>()->addCbRecv(countDecodedHeartbeat, &heartbeats);
 		w_MavlinkWorkerHarness codec;
 		codec.setName("codec");
 		codec.setConfig(&cfg, &config["codec"]);
@@ -222,7 +222,7 @@ namespace kai
 			servo.command = MAV_CMD_DO_SET_SERVO;
 			servo.param1 = 1;
 			servo.param2 = 1200;
-			stream->add<MavCommandLong>(servo, 255, 190);
+			pMavStreamin->add<MavCommandLong>(servo, 255, 190);
 		}
 		const size_t expectedPackets = testEncoding ? 1 : 0;
 		mavlink_message_t heartbeat{};
@@ -230,16 +230,16 @@ namespace kai
 			MAV_AUTOPILOT_ARDUPILOTMEGA, 0, 99, MAV_STATE_ACTIVE);
 		uint8_t frame[MAVLINK_MAX_PACKET_LEN];
 		const size_t length = mavlink_msg_to_send_buffer(frame, &heartbeat);
-		bytesIn->add({{vector<uint8_t>(frame, frame + 4), getTns()}});
+		pBytesout->add({{vector<uint8_t>(frame, frame + 4), getTns()}});
 		const uint64_t receiveTimestamp = getTns();
-		bytesIn->add({{vector<uint8_t>(frame + 4, frame + length), receiveTimestamp}});
+		pBytesout->add({{vector<uint8_t>(frame + 4, frame + length), receiveTimestamp}});
 		assert(codec.start());
 
 		vector<BYTE_PACKET> packets;
-		const uint64_t deadline = getTns() + 2 * NSEC_SEC;
+		const uint64_t deadline = getTns() + 2 * kNsPerSec;
 		do
 		{
-			bytesOut->get(packets);
+			pBytesin->get(packets);
 			if (packets.size() == expectedPackets && heartbeats == 1)
 				break;
 			::usleep(1000);
@@ -247,9 +247,9 @@ namespace kai
 		// Leave both workers running through idle polls to catch replay and cursor mixups.
 		::usleep(50000);
 		codec.joinWorkers();
-		bytesOut->get(packets);
+		pBytesin->get(packets);
 		assert(packets.size() == expectedPackets && heartbeats == 1);
-		assert(stream->get<MavHeartbeat>()->get().custom_mode == 99);
+		assert(pMavStreamin->get<MavHeartbeat>()->get().custom_mode == 99);
 		assert(codec.receiveCursor() == receiveTimestamp);
 		assert((codec.sendCursor() > 0) == testEncoding);
 		for (size_t i = 0; i < packets.size(); ++i)

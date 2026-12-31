@@ -10,7 +10,7 @@
 
 #include "w_IOBase.h"
 
-#define N_TCP_BUF 512
+constexpr int kTCPBufferSize = 512;
 
 namespace kai
 {

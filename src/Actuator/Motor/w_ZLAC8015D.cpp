@@ -9,7 +9,7 @@ namespace kai
 
 	w_ZLAC8015D::w_ZLAC8015D()
 	{
-		m_ID = 1;
+		m_id = 1;
 	}
 
 	w_ZLAC8015D::~w_ZLAC8015D()
@@ -33,7 +33,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["iMode"] = m_iMode;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -94,16 +94,16 @@ namespace kai
 	// bool w_ZLAC8015D::power(bool bON)
 	// {
 	// 	IF_F(!check());
-	// 	IF__(bON == m_bPower, true);
+	// 	OPENKAI_RETURN_IF(bON == m_bPower, true);
 
 	// 	if (bON)
 	// 	{
-	// 		IF_F(m_pMB->writeRegister(m_ID, 0x200E, 0x08) != 1);
+	// 		IF_F(m_pMB->writeRegister(m_id, 0x200E, 0x08) != 1);
 	// 		m_bPower = true;
 	// 	}
 	// 	else
 	// 	{
-	// 		IF_F(m_pMB->writeRegister(m_ID, 0x200E, 0x07) != 1);
+	// 		IF_F(m_pMB->writeRegister(m_id, 0x200E, 0x07) != 1);
 	// 		m_bPower = false;
 	// 	}
 
@@ -121,7 +121,7 @@ namespace kai
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeRegister(m_ID, 0x200D, m_iMode) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x200D, m_iMode) != 1);
 
 		return true;
 	}
@@ -130,8 +130,8 @@ namespace kai
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeRegister(m_ID, 0x2080, (int)m_a.getTarget()) != 1);
-		IF_F(m_pMB->writeRegister(m_ID, 0x2081, (int)m_a.getTarget()) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2080, (int)m_a.getTarget()) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2081, (int)m_a.getTarget()) != 1);
 
 		return true;
 	}
@@ -140,8 +140,8 @@ namespace kai
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeRegister(m_ID, 0x2082, (int)m_b.getTarget()) != 1);
-		IF_F(m_pMB->writeRegister(m_ID, 0x2083, (int)m_b.getTarget()) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2082, (int)m_b.getTarget()) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2083, (int)m_b.getTarget()) != 1);
 
 		return true;
 	}
@@ -150,8 +150,8 @@ namespace kai
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeRegister(m_ID, 0x2088, (int)m_s.getTarget()) != 1);
-		IF_F(m_pMB->writeRegister(m_ID, 0x2089, (int)m_s.getTarget()) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2088, (int)m_s.getTarget()) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2089, (int)m_s.getTarget()) != 1);
 
 		return true;
 	}
@@ -160,7 +160,7 @@ namespace kai
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeBit(m_ID, 3, true) != 1);
+		IF_F(m_pMB->writeBit(m_id, 3, true) != 1);
 		return true;
 	}
 
@@ -169,7 +169,7 @@ namespace kai
 		IF_F(!check());
 
 		uint16_t b;
-		int r = m_pMB->readRegisters(m_ID, 12, 1, &b);
+		int r = m_pMB->readRegisters(m_id, 12, 1, &b);
 		IF_F(r != 1);
 
 		return (b == 1) ? true : false;
@@ -178,20 +178,20 @@ namespace kai
 	bool w_ZLAC8015D::readStatus(void)
 	{
 		IF_F(!check());
-		IF__(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
+		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
 
 		uint16_t pB[2];
 		int r;
 		int16_t p;
 
 		// TODO: to two channels
-		r = m_pMB->readRegisters(m_ID, 0x20AB, 1, pB);
+		r = m_pMB->readRegisters(m_id, 0x20AB, 1, pB);
 		IF_F(r != 1);
-		//	int p = MAKE32(pB[0], pB[1]);
+		//	int p = OPENKAI_MAKE32(pB[0], pB[1]);
 		p = pB[0];
 		m_p.set(p);
 
-		r = m_pMB->readRegisters(m_ID, 0x20AC, 1, pB);
+		r = m_pMB->readRegisters(m_id, 0x20AC, 1, pB);
 		IF_F(r != 1);
 		p = pB[0];
 		m_p.set(p);
@@ -202,9 +202,9 @@ namespace kai
 	bool w_ZLAC8015D::clearAlarm(void)
 	{
 		IF_F(!check());
-		IF__(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
+		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
 
-		int r = m_pMB->writeRegister(m_ID, 0x2031, 0x06); // clear alarm
+		int r = m_pMB->writeRegister(m_id, 0x2031, 0x06); // clear alarm
 		IF_F(r != 1);
 
 		return true;

@@ -70,7 +70,7 @@ namespace kai
 		j["tOutUSec"] = m_tOutUSec;
 		j["modbusType"] = m_type;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -105,7 +105,7 @@ namespace kai
 
 	bool w_Modbus::openLocked(void)
 	{
-		IF__(m_bOpened, true);
+		OPENKAI_RETURN_IF(m_bOpened, true);
 		IF_F(!validConfigLocked());
 
 		if (m_type == "RTU")
@@ -204,7 +204,7 @@ namespace kai
 				}
 			}
 			if (retry)
-				m_pT->sleepT(NSEC_SEC);
+				m_pT->sleepT(kNsPerSec);
 			else
 				m_pT->autoFPS();
 		}
@@ -360,8 +360,8 @@ namespace kai
 	int w_Modbus::readInputBits(int iSlave, int addr, int nB, uint8_t *pB)
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
-		IF__(!checkLocked(), -1);
-		NULL__(pB, -1);
+		OPENKAI_RETURN_IF(!checkLocked(), -1);
+		OPENKAI_RETURN_IF_NULL(pB, -1);
 
 		int r = -1;
 
@@ -384,8 +384,8 @@ namespace kai
 	int w_Modbus::readRegisters(int iSlave, int addr, int nRegister, uint16_t *pB)
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
-		IF__(!checkLocked(), -1);
-		NULL__(pB, -1);
+		OPENKAI_RETURN_IF(!checkLocked(), -1);
+		OPENKAI_RETURN_IF_NULL(pB, -1);
 
 		int r = -1;
 
@@ -408,7 +408,7 @@ namespace kai
 	int w_Modbus::writeBit(int iSlave, int addr, bool bStatus)
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
-		IF__(!checkLocked(), -1);
+		OPENKAI_RETURN_IF(!checkLocked(), -1);
 
 		int r = -1;
 
@@ -432,7 +432,7 @@ namespace kai
 	int w_Modbus::writeRegister(int iSlave, int addr, int v)
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
-		IF__(!checkLocked(), -1);
+		OPENKAI_RETURN_IF(!checkLocked(), -1);
 
 		int r = -1;
 
@@ -456,8 +456,8 @@ namespace kai
 	int w_Modbus::writeRegisters(int iSlave, int addr, int nRegister, uint16_t *pB)
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
-		IF__(!checkLocked(), -1);
-		NULL__(pB, -1);
+		OPENKAI_RETURN_IF(!checkLocked(), -1);
+		OPENKAI_RETURN_IF_NULL(pB, -1);
 
 		int r = -1;
 
@@ -479,8 +479,8 @@ namespace kai
 	int w_Modbus::sendRawRequest(uint8_t *pB, int nB)
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
-		IF__(!checkLocked(), -1);
-		NULL__(pB, -1);
+		OPENKAI_RETURN_IF(!checkLocked(), -1);
+		OPENKAI_RETURN_IF_NULL(pB, -1);
 
 		int r = modbus_send_raw_request(m_pMb, pB, nB);
 		if (r == -1)
@@ -497,8 +497,8 @@ namespace kai
 	int w_Modbus::sendRawRequest(int iSlave, uint8_t *pB, int nB)
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
-		IF__(!checkLocked(), -1);
-		NULL__(pB, -1);
+		OPENKAI_RETURN_IF(!checkLocked(), -1);
+		OPENKAI_RETURN_IF_NULL(pB, -1);
 
 		int r = -1;
 

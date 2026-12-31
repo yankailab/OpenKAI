@@ -29,9 +29,9 @@ namespace kai
 		void updateResetCounter(void);
 		bool bNaN(void);
 		bool updateVisionEstimate(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavVisionEstimate *)This)->update();
+			((w_APMavVisionEstimate *)pInstance)->update();
 			return NULL;
 		}
 
@@ -57,8 +57,8 @@ namespace kai
 		bool m_bNaN = false;
 		bool m_bPos = true;
 		bool m_bSpd = true;
-		mavlink_vision_position_estimate_t m_Dpos;
-		mavlink_vision_speed_estimate_t m_Dspd;
+		mavlink_vision_position_estimate_t m_dPos;
+		mavlink_vision_speed_estimate_t m_dSpd;
 	};
 
 }

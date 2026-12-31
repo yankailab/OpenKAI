@@ -29,16 +29,16 @@ namespace kai
 
 	private:
 		void updateW(void);
-		static void *getUpdateW(void *This)
+		static void *getUpdateW(void *pInstance)
 		{
-			((w_Mavlink *)This)->updateW();
+			((w_Mavlink *)pInstance)->updateW();
 			return NULL;
 		}
 
 		void updateR(void);
-		static void *getUpdateR(void *This)
+		static void *getUpdateR(void *pInstance)
 		{
-			((w_Mavlink *)This)->updateR();
+			((w_Mavlink *)pInstance)->updateR();
 			return NULL;
 		}
 

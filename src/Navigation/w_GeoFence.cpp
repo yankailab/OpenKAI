@@ -58,7 +58,7 @@ namespace kai
 			j["vPolygon"] = m_vPolygon;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -96,14 +96,14 @@ namespace kai
 			j["cmd"] = "geoFence";
 			j["vP"] = {m_vP.x(), m_vP.y()}; // lat lon
 			j["vPnext"] = {m_vPnext.x(), m_vPnext.y()};
-			j["bValid"] = m_status.bValid;
-			j["bBreach"] = m_status.bCurrentBreach || m_status.bPredictedBreach;
-			j["bCurrentBreach"] = m_status.bCurrentBreach;
-			j["bPredictedBreach"] = m_status.bPredictedBreach;
-			j["bTurnRequired"] = m_status.bTurnRequired;
-			j["attackDeg"] = m_status.attackDeg;
-			j["reflectedHdgDeg"] = m_status.reflectedHdgDeg;
-			j["turnDeg"] = m_status.turnDeg;
+			j["bValid"] = m_status.m_bValid;
+			j["bBreach"] = m_status.m_bCurrentBreach || m_status.m_bPredictedBreach;
+			j["bCurrentBreach"] = m_status.m_bCurrentBreach;
+			j["bPredictedBreach"] = m_status.m_bPredictedBreach;
+			j["bTurnRequired"] = m_status.m_bTurnRequired;
+			j["attackDeg"] = m_status.m_attackDeg;
+			j["reflectedHdgDeg"] = m_status.m_reflectedHdgDeg;
+			j["turnDeg"] = m_status.m_turnDeg;
 		}
 		pJb->sendJson(j);
 	}
@@ -127,7 +127,7 @@ namespace kai
 	bool w_GeoFence::bBreach(void)
 	{
 		const GeoFenceStatus status = getStatus();
-		return status.bCurrentBreach || status.bPredictedBreach;
+		return status.m_bCurrentBreach || status.m_bPredictedBreach;
 	}
 
 	GeoFenceStatus w_GeoFence::getStatus(void)
@@ -157,8 +157,8 @@ namespace kai
 
 		w_Console *pC = (w_Console *)pConsole;
 		std::lock_guard<std::mutex> lock(m_fenceMutex);
-		pC->addMsg("bValid: " + i2str(m_status.bValid));
-		pC->addMsg("bBreach: " + i2str(m_status.bCurrentBreach || m_status.bPredictedBreach));
+		pC->addMsg("bValid: " + i2str(m_status.m_bValid));
+		pC->addMsg("bBreach: " + i2str(m_status.m_bCurrentBreach || m_status.m_bPredictedBreach));
 		pC->addMsg("nPolygonVertices:" + i2str(m_vPolygon.size()));
 		pC->addMsg("vP: (" + lf2str(m_vP.x(), 7) + ", " + lf2str(m_vP.y(), 7) + ")");
 		pC->addMsg("hdg: " + f2str(m_hdg));
@@ -189,7 +189,7 @@ namespace kai
 				setPolygon(polygon);
 			}
 
-			const bool bSuccess = type == "polygon" && getStatus().bValid && saveConfig(true);
+			const bool bSuccess = type == "polygon" && getStatus().m_bValid && saveConfig(true);
 
 			NULL_(pJb);
 			json jr = json::object();
@@ -314,8 +314,8 @@ namespace kai
 
 		struct FenceHit
 		{
-			double t;
-			Vector2d outward;
+			double m_t;
+			Vector2d m_outward;
 		};
 	}
 
@@ -362,10 +362,10 @@ namespace kai
 		const Vector2d p0 = Vector2d::Zero();
 		const Vector2d p1 = direction * m_estD;
 		m_vPnext = localMetersToGeo(p1, m_vP);
-		m_status.bValid = true;
-		m_status.bCurrentBreach = !pointInPolygonOrOnEdge(poly, p0);
-		m_status.bPredictedBreach = !pointInPolygonOrOnEdge(poly, p1);
-		m_status.reflectedHdgDeg = static_cast<float>(heading);
+		m_status.m_bValid = true;
+		m_status.m_bCurrentBreach = !pointInPolygonOrOnEdge(poly, p0);
+		m_status.m_bPredictedBreach = !pointInPolygonOrOnEdge(poly, p1);
+		m_status.m_reflectedHdgDeg = static_cast<float>(heading);
 
 		// Inspect crossings as well as the endpoint: a concave fence may be exited and
 		// re-entered within one prediction segment. Keep both edges at a corner hit.
@@ -384,22 +384,22 @@ namespace kai
 			const Vector2d outward = winding * Vector2d(edge.y(), -edge.x()).normalized();
 			hits.push_back({std::max(0.0, std::min(1.0, t)), outward});
 		}
-		std::sort(hits.begin(), hits.end(), [](const FenceHit &a, const FenceHit &b) { return a.t < b.t; });
+		std::sort(hits.begin(), hits.end(), [](const FenceHit &a, const FenceHit &b) { return a.m_t < b.m_t; });
 
 		Vector2d outward = Vector2d::Zero();
 		bool exits = false;
 		for (size_t i = 0; i < hits.size();)
 		{
 			size_t next = i + 1;
-			while (next < hits.size() && std::abs(hits[next].t - hits[i].t) < kEps)
+			while (next < hits.size() && std::abs(hits[next].m_t - hits[i].m_t) < kEps)
 				++next;
-			const double end = next < hits.size() ? hits[next].t : 1.0;
-			const Vector2d sample = p1 * ((hits[i].t + end) * 0.5);
-			if (end - hits[i].t > kEps && !pointInPolygonOrOnEdge(poly, sample))
+			const double end = next < hits.size() ? hits[next].m_t : 1.0;
+			const Vector2d sample = p1 * ((hits[i].m_t + end) * 0.5);
+			if (end - hits[i].m_t > kEps && !pointInPolygonOrOnEdge(poly, sample))
 			{
 				for (size_t j = i; j < next; ++j)
-					if (direction.dot(hits[j].outward) > kEps)
-						outward += hits[j].outward;
+					if (direction.dot(hits[j].m_outward) > kEps)
+						outward += hits[j].m_outward;
 				if (outward.norm() > kEps)
 				{
 					exits = true;
@@ -409,15 +409,15 @@ namespace kai
 			}
 			i = next;
 		}
-		m_status.bPredictedBreach = m_status.bPredictedBreach || exits;
+		m_status.m_bPredictedBreach = m_status.m_bPredictedBreach || exits;
 
 		Vector2d reflected = direction;
 		if (exits)
 		{
-			m_status.bTurnRequired = true;
+			m_status.m_bTurnRequired = true;
 			reflected = direction - 2.0 * direction.dot(outward) * outward;
 		}
-		else if (m_status.bCurrentBreach)
+		else if (m_status.m_bCurrentBreach)
 		{
 			// A short prediction may remain outside even when heading safely toward the
 			// fence. Permit progress toward the nearest boundary, otherwise turn inward.
@@ -428,10 +428,10 @@ namespace kai
 			outward = winding * Vector2d(edge.y(), -edge.x()).normalized();
 			reflected = nearest.normalized();
 			const bool approaches = direction.dot(reflected) > kEps &&
-				(!m_status.bPredictedBreach || distanceToPolygon(poly, p1) < distance - kBoundaryEpsM);
-			m_status.bTurnRequired = !approaches;
+				(!m_status.m_bPredictedBreach || distanceToPolygon(poly, p1) < distance - kBoundaryEpsM);
+			m_status.m_bTurnRequired = !approaches;
 		}
-		else if (m_status.bPredictedBreach)
+		else if (m_status.m_bPredictedBreach)
 		{
 			// Numerical fallback at an edge: use its inward normal if no crossing was found.
 			size_t nearestEdge = 0;
@@ -439,14 +439,14 @@ namespace kai
 			const Vector2d edge = poly[(nearestEdge + 1) % poly.size()] - poly[nearestEdge];
 			outward = winding * Vector2d(edge.y(), -edge.x()).normalized();
 			reflected = -outward;
-			m_status.bTurnRequired = true;
+			m_status.m_bTurnRequired = true;
 		}
 
 		if (outward.norm() > kEps)
 		{
-			m_status.attackDeg = static_cast<float>(signedAngleDeg(heading - vectorToHeadingDeg(outward)));
-			m_status.reflectedHdgDeg = static_cast<float>(vectorToHeadingDeg(reflected));
-			m_status.turnDeg = static_cast<float>(signedAngleDeg(m_status.reflectedHdgDeg - heading));
+			m_status.m_attackDeg = static_cast<float>(signedAngleDeg(heading - vectorToHeadingDeg(outward)));
+			m_status.m_reflectedHdgDeg = static_cast<float>(vectorToHeadingDeg(reflected));
+			m_status.m_turnDeg = static_cast<float>(signedAngleDeg(m_status.m_reflectedHdgDeg - heading));
 		}
 	}
 

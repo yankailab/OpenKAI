@@ -11,7 +11,7 @@
 #include "../Base/w_ModuleBase.h"
 #include "../UI/w_Console.h"
 
-#define ADIO_MAX_PORT 128
+constexpr int kADIOMaxPort = 128;
 
 namespace kai
 {

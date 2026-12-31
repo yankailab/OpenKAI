@@ -51,7 +51,7 @@ namespace kai
         // Serialize preview enable/disable with callback add/reset/snapshot calls.
         mutable std::mutex m_imuPreviewMutex;
         bool m_bIMUpreview = false;
-        string m_SN;
+        string m_sn;
         int m_accelFPS = 0;
         int m_gyroFPS = 0;
         int m_tOutMs = 1000;

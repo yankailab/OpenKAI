@@ -3,7 +3,7 @@
 
 #include "w_APMavBase.h"
 
-#define AP_COPTER_N_CUSTOM_MODE 27
+constexpr int kAPCopterCustomModes = 27;
 
 namespace kai
 {
@@ -36,7 +36,7 @@ namespace kai
 		AP_COPTER_AUTOROTATE = 26	 // Autonomous autorotation
 	};
 
-	const string AP_COPTER_CUSTOM_MODE_NAME[28] =
+	const string kAPCopterCustomModeName[28] =
 		{"STABILIZE", "ACRO", "ALT_HOLD", "AUTO", "GUIDED", "LOITER", "RTL", "CIRCLE",
 		 "?", "LAND", "?", "DRIFT", "?", "SPORT", "FLIP", "AUTOTUNE", "POSHOLD",
 		 "BRAKE", "THROW", "AVOID_ADSB", "GUIDED_NOGPS", "SMART_RTL", "FLOWHOLD",
@@ -66,9 +66,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavCopter *)This)->update();
+			((w_APMavCopter *)pInstance)->update();
 			return NULL;
 		}
 

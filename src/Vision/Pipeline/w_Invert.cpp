@@ -29,7 +29,7 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

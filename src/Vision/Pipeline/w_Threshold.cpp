@@ -25,25 +25,25 @@ namespace kai
 
 		m_vFilter.clear();
 		const json *pJF = jK(j, "filters");
-		IF__(!pJF || !pJF->is_object(), true);
+		OPENKAI_RETURN_IF(!pJF || !pJF->is_object(), true);
 		const json &jF = *pJF;
 
 		for (auto it = jF.begin(); it != jF.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
 			IMG_THRESHOLD t;
 			t.init();
 			t.m_name = it.key();
-			jKv(Ji, "type", t.m_type);
-			jKv(Ji, "vMax", t.m_vMax);
-			jKv(Ji, "bAutoThr", t.m_bAutoThr);
-			jKv(Ji, "thr", t.m_thr);
-			jKv(Ji, "method", t.m_method);
-			jKv(Ji, "thrType", t.m_thrType);
-			jKv(Ji, "blockSize", t.m_blockSize);
-			jKv(Ji, "c", t.m_C);
+			jKv(jEntry, "type", t.m_type);
+			jKv(jEntry, "vMax", t.m_vMax);
+			jKv(jEntry, "bAutoThr", t.m_bAutoThr);
+			jKv(jEntry, "thr", t.m_thr);
+			jKv(jEntry, "method", t.m_method);
+			jKv(jEntry, "thrType", t.m_thrType);
+			jKv(jEntry, "blockSize", t.m_blockSize);
+			jKv(jEntry, "c", t.m_c);
 
 			m_vFilter.push_back(t);
 		}
@@ -66,10 +66,10 @@ namespace kai
 			jFilter["method"] = filter.m_method;
 			jFilter["thrType"] = filter.m_thrType;
 			jFilter["blockSize"] = filter.m_blockSize;
-			jFilter["c"] = filter.m_C;
+			jFilter["c"] = filter.m_c;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -134,7 +134,7 @@ namespace kai
 									  pI->m_method,
 									  pI->m_thrType,
 									  pI->m_blockSize,
-									  pI->m_C);
+									  pI->m_c);
 			}
 			else if (pI->m_type == img_thr)
 			{

@@ -201,7 +201,7 @@ namespace kai
                         if (m_lastError != previousError) LOG_E(m_lastError);
                         // Retry without holding state locked; stop() wakes this wait.
                         lock.unlock();
-                        m_pT->sleepT(NSEC_SEC);
+                        m_pT->sleepT(kNsPerSec);
                         continue;
                     }
                 }
@@ -234,7 +234,7 @@ namespace kai
     {
         for (unsigned batch = 0; batch < 256; ++batch)
         {
-            uint8_t bytes[livox1::MaxPacketSize];
+            uint8_t bytes[livox1::kMaxPacketSize];
             sockaddr_in source{};
             socklen_t size = sizeof(source);
             const ssize_t length = recvfrom(m_sockets[channel], bytes, sizeof(bytes), MSG_TRUNC,
@@ -298,34 +298,34 @@ namespace kai
         for (auto it = m_pending.begin(); it != m_pending.end();)
         {
             auto &pending = it->second;
-            const uint64_t interval = pending.switching ? m_timeoutNs : 500 * NSEC_MSEC;
-            if (now - pending.sent < interval) { ++it; continue; }
-            const uint8_t set = pending.bytes[9], id = pending.bytes[10];
-            if (pending.attempts >= 3 || pending.switching)
+            const uint64_t interval = pending.m_switching ? m_timeoutNs : 500 * kNsPerMs;
+            if (now - pending.m_sent < interval) { ++it; continue; }
+            const uint8_t set = pending.m_bytes[9], id = pending.m_bytes[10];
+            if (pending.m_attempts >= 3 || pending.m_switching)
             {
                 ++m_commandErrors;
                 const string error = "Livox1 command " + std::to_string(set) + ":" + std::to_string(id) + " timed out";
                 if (set == 0 && (id == livox1::Handshake || id == livox1::DeviceInfo || id == livox1::Heartbeat))
                 { reconnect(error + "; waiting for its broadcast"); return; }
-                if (pending.setting) m_configFailed = true;
+                if (pending.m_setting) m_configFailed = true;
                 m_lastError = error;
                 it = m_pending.erase(it); continue;
             }
-            ++pending.attempts; ++m_commandRetries; pending.sent = now;
+            ++pending.m_attempts; ++m_commandRetries; pending.m_sent = now;
             if (set == 0 && id == livox1::Handshake)
             {
                 // Released SDKs use ACK for the handshake request, whereas the
                 // written protocol specifies CMD. Retry the documented form.
-                vector<uint8_t> payload(pending.bytes.begin() + 11, pending.bytes.end() - 4);
-                pending.bytes = livox1::makeCommand(set, id, livox1::Request, it->first, payload);
+                vector<uint8_t> payload(pending.m_bytes.begin() + 11, pending.m_bytes.end() - 4);
+                pending.m_bytes = livox1::makeCommand(set, id, livox1::Request, it->first, payload);
             }
-            sendDatagram(pending.bytes); ++it;
+            sendDatagram(pending.m_bytes); ++it;
         }
-        if (m_state != State::Handshaking && (!m_lastHeartbeat || now - m_lastHeartbeat >= NSEC_SEC))
+        if (m_state != State::Handshaking && (!m_lastHeartbeat || now - m_lastHeartbeat >= kNsPerSec))
         {
             bool waiting = false;
             for (const auto &entry : m_pending)
-                waiting |= entry.second.bytes[9] == 0 && entry.second.bytes[10] == livox1::Heartbeat;
+                waiting |= entry.second.m_bytes[9] == 0 && entry.second.m_bytes[10] == livox1::Heartbeat;
             if (!waiting) sendCommand(0, livox1::Heartbeat);
             m_lastHeartbeat = now;
         }
@@ -338,10 +338,10 @@ namespace kai
         do { ++m_sequence; } while (m_pending.count(m_sequence));
         const uint8_t type = set == 0 && id == livox1::Handshake ? livox1::Ack : livox1::Request;
         PendingCommand pending;
-        pending.bytes = livox1::makeCommand(set, id, type, m_sequence, payload);
-        pending.sent = getTns(); pending.setting = setting; pending.key = key;
+        pending.m_bytes = livox1::makeCommand(set, id, type, m_sequence, payload);
+        pending.m_sent = getTns(); pending.m_setting = setting; pending.m_key = key;
         m_pending.emplace(m_sequence, pending);
-        sendDatagram(pending.bytes);
+        sendDatagram(pending.m_bytes);
     }
 
     void w_Livox1::sendHandshake()
@@ -433,7 +433,7 @@ namespace kai
     void w_Livox1::finishConfiguration()
     {
         if (m_state != State::Configuring || m_configFailed) return;
-        for (const auto &entry : m_pending) if (entry.second.setting) return;
+        for (const auto &entry : m_pending) if (entry.second.m_setting) return;
         if (!m_samplingSent)
         {
             m_samplingSent = true;
@@ -450,7 +450,7 @@ namespace kai
         if (!livox1::validCommand(bytes, length)) { ++m_invalidPackets; return; }
         const uint8_t set = bytes[9], id = bytes[10];
         const uint8_t *payload = bytes + 11;
-        const size_t payloadSize = length - livox1::CommandOverhead;
+        const size_t payloadSize = length - livox1::kCommandOverhead;
         if (bytes[4] == livox1::Message && set == 0 && id == livox1::Abnormal)
         {
             if (payloadSize != 4) { ++m_invalidPackets; return; }
@@ -458,7 +458,7 @@ namespace kai
         }
         if (bytes[4] != livox1::Ack || !payloadSize) return;
         auto found = m_pending.find(livox1::u16(bytes + 5));
-        if (found == m_pending.end() || found->second.bytes[9] != set || found->second.bytes[10] != id) return;
+        if (found == m_pending.end() || found->second.m_bytes[9] != set || found->second.m_bytes[10] != id) return;
         size_t expected = 1;
         if (set == 0 && id == livox1::DeviceInfo) expected = 5;
         else if (set == 0 && id == livox1::Heartbeat) expected = 7;
@@ -469,20 +469,20 @@ namespace kai
         if (set == 0 && id == livox1::Heartbeat && !payload[0] && payload[1] > 4)
         { ++m_invalidPackets; return; }
         if (set == 0 && id == livox1::ReadParameter && !payload[0] &&
-            (livox1::u16(payload + 4) != (found->second.key == "lvxHighSensitivity" ? 1 : 2) ||
+            (livox1::u16(payload + 4) != (found->second.m_key == "lvxHighSensitivity" ? 1 : 2) ||
              livox1::u16(payload + 6) != 1 || payload[8] > 1))
         { ++m_invalidPackets; return; }
         m_lastRx = getTns();
         if (set == 1 && id == livox1::WorkMode && payload[0] == 2)
-        { found->second.switching = true; found->second.sent = m_lastRx; return; }
+        { found->second.m_switching = true; found->second.m_sent = m_lastRx; return; }
         const PendingCommand pending = found->second;
         m_pending.erase(found);
         if (payload[0] || (set == 0 && (id == livox1::WriteParameter || id == livox1::ReadParameter) && payload[3]))
         {
             ++m_commandErrors;
-            if (pending.setting) m_configFailed = true;
+            if (pending.m_setting) m_configFailed = true;
             m_lastError = "LiDAR rejected command " + std::to_string(set) + ":" + std::to_string(id) +
-                " (" + pending.key + "), code " + std::to_string(payload[0]);
+                " (" + pending.m_key + "), code " + std::to_string(payload[0]);
             if (set == 0 && (id == livox1::Handshake || id == livox1::DeviceInfo || id == livox1::Heartbeat)) reconnect(m_lastError);
             return;
         }
@@ -503,25 +503,25 @@ namespace kai
             m_observed["feature"] = payload[2]; m_observed["statusCode"] = livox1::u32(payload + 3);
             for (auto it = m_pending.begin(); it != m_pending.end();)
             {
-                if (it->second.switching && m_workState == m_lvxCfg.m_workMode)
+                if (it->second.m_switching && m_workState == m_lvxCfg.m_workMode)
                 { m_observed["lvxWorkMode"] = m_workState; it = m_pending.erase(it); }
                 else ++it;
             }
         }
-        else if (!pending.key.empty())
+        else if (!pending.m_key.empty())
         {
             const bool query = (set == 1 && (id == livox1::GetFan || id == livox1::GetReturn || id == livox1::GetImu)) ||
                 (set == 0 && id == livox1::ReadParameter);
-            const json desired = configValues().at(pending.key);
+            const json desired = configValues().at(pending.m_key);
             if (query)
             {
                 const uint8_t value = set == 0 ? payload[8] : payload[1];
-                const uint8_t maxValue = pending.key == "lvxReturnMode" ? (m_lvxDevType == livox1::Avia ? 3 : 2) : 1;
+                const uint8_t maxValue = pending.m_key == "lvxReturnMode" ? (m_lvxDevType == livox1::Avia ? 3 : 2) : 1;
                 if (value > maxValue) { ++m_invalidPackets; m_configFailed = true; m_lastError = "Invalid setting readback from LiDAR"; return; }
-                m_observed[pending.key] = desired.is_boolean() ? json(bool(value)) : json(value);
-                if (m_observed.at(pending.key) != desired) setLvxValue(pending.key);
+                m_observed[pending.m_key] = desired.is_boolean() ? json(bool(value)) : json(value);
+                if (m_observed.at(pending.m_key) != desired) setLvxValue(pending.m_key);
             }
-            else m_observed[pending.key] = desired;
+            else m_observed[pending.m_key] = desired;
         }
         if (m_state == State::Initializing && m_firmwareKnown && m_workState > 0 && m_workState < 4)
             configureDevice();
@@ -557,8 +557,8 @@ namespace kai
         // multiply in a wider floating representation to avoid signed overflow
         // even for malformed extreme offsets. Reject results outside our clock.
         const long double elapsed = static_cast<long double>(now - m_ppsAnchorHost);
-        const long double seconds = std::round((elapsed - (static_cast<long double>(offset) - m_ppsAnchorOffset)) / NSEC_SEC);
-        const long double mapped = NSEC_SEC + seconds * NSEC_SEC + offset;
+        const long double seconds = std::round((elapsed - (static_cast<long double>(offset) - m_ppsAnchorOffset)) / kNsPerSec);
+        const long double mapped = kNsPerSec + seconds * kNsPerSec + offset;
         return mapped > 0 && mapped < static_cast<long double>(UINT64_MAX - 1000000ULL) ? uint64_t(mapped) : 0;
     }
 
@@ -583,13 +583,13 @@ namespace kai
             {
                 livox1::Point raw;
                 if (!livox1::decodePoint(bytes + 18 + i * stride, type, echo, raw)) continue;
-                const Vector3f position(raw.x, raw.y, raw.z);
+                const Vector3f position(raw.m_x, raw.m_y, raw.m_z);
                 const float distance2 = position.squaredNorm();
                 if (!position.allFinite() || distance2 <= 0 || distance2 < m_vRangeD.x() * m_vRangeD.x() ||
                     distance2 > m_vRangeD.y() * m_vRangeD.y()) continue;
                 GEOMETRY_POINT point;
                 point.m_vP = pose * position;
-                point.m_vC = m_bReflectivity ? Vector3f::Constant(raw.reflectivity / 255.0f) : m_vColorDefault;
+                point.m_vC = m_bReflectivity ? Vector3f::Constant(raw.m_reflectivity / 255.0f) : m_vColorDefault;
                 point.m_tStamp = livox1::pointTime(stamp, m_lvxDevType, type, i * echoes + echo);
                 points.push_back(point); ++m_points;
             }
@@ -609,7 +609,7 @@ namespace kai
         if (m_tIMU && stamp <= m_tIMU)
         {
             ++m_outOfOrderPackets;
-            if (m_tIMU - stamp < NSEC_SEC) return;
+            if (m_tIMU - stamp < kNsPerSec) return;
             if (m_bIMUpreview) m_imuPreview.reset();
             if (m_pIMUout) m_pIMUout->clear();
         }
@@ -621,7 +621,7 @@ namespace kai
             if (m_bIMUstab)
             {
                 const auto preview = m_imuPreview.snapshot();
-                if (preview.orientationValid && m_pTf) m_pTf->setAngles(preview.rpy.x(), preview.rpy.y(), 0.0);
+                if (preview.m_orientationValid && m_pTf) m_pTf->setAngles(preview.m_rpy.x(), preview.m_rpy.y(), 0.0);
             }
         }
     }
@@ -659,7 +659,7 @@ namespace kai
             {"lvxWorkMode", m_lvxCfg.m_workMode}, {"lvxIMUdataEn", m_lvxCfg.m_imuDataEn},
             {"lvxSampling", m_lvxCfg.m_sampling}, {"lvxFan", m_lvxCfg.m_fan}, {"lvxHighSensitivity", m_lvxCfg.m_highSensitivity},
             {"bIMUpreview", m_bIMUpreview}, {"bIMUstab", m_bIMUstab}, {"bReflectivity", m_bReflectivity},
-            {"tOutSec", m_timeoutNs / NSEC_SEC},
+            {"tOutSec", m_timeoutNs / kNsPerSec},
             {"vColorDefault", {m_vColorDefault.x(), m_vColorDefault.y(), m_vColorDefault.z()}},
             {"vRangeD", {m_vRangeD.x(), m_vRangeD.y()}}};
     }
@@ -765,7 +765,7 @@ namespace kai
         m_lvxCfg.m_imuDataEn = next.at("lvxIMUdataEn"); m_lvxCfg.m_sampling = next.at("lvxSampling"); m_lvxCfg.m_fan = next.at("lvxFan");
         m_lvxCfg.m_highSensitivity = next.at("lvxHighSensitivity");
         m_bIMUpreview = next.at("bIMUpreview"); m_bIMUstab = next.at("bIMUstab"); m_bReflectivity = next.at("bReflectivity");
-        m_timeoutNs = next.at("tOutSec").get<uint64_t>() * NSEC_SEC;
+        m_timeoutNs = next.at("tOutSec").get<uint64_t>() * kNsPerSec;
         for (int i = 0; i < 3; ++i) m_vColorDefault[i] = next.at("vColorDefault")[i];
         for (int i = 0; i < 2; ++i) m_vRangeD[i] = next.at("vRangeD")[i];
         if (before != next)
@@ -800,7 +800,7 @@ namespace kai
                 // configuration. Old sequence numbers can no longer ACK newer
                 // desired values or resend superseded payloads.
                 for (auto it = m_pending.begin(); it != m_pending.end();)
-                    if (it->second.setting) it = m_pending.erase(it); else ++it;
+                    if (it->second.m_setting) it = m_pending.erase(it); else ++it;
                 m_lastError.clear(); configureDevice();
             }
         }
@@ -814,12 +814,12 @@ namespace kai
         const uint64_t now = getTns();
         const bool open = m_state != State::Discovering && m_state != State::Handshaking;
         const bool enabled = m_lvxCfg.m_imuDataEn && supportsSetting("lvxIMUdataEn");
-        const bool available = m_bIMUpreview && open && enabled && sample.tGyro && m_lastIMUrx && now - m_lastIMUrx < NSEC_SEC / 2;
+        const bool available = m_bIMUpreview && open && enabled && sample.m_tGyro && m_lastIMUrx && now - m_lastIMUrx < kNsPerSec / 2;
         return {{"enabled", enabled}, {"previewEnabled", m_bIMUpreview}, {"deviceOpen", open}, {"available", available},
-            {"tGyro", std::to_string(sample.tGyro)}, {"tAcc", std::to_string(sample.tAcc)}, {"tFusion", std::to_string(sample.tFusion)},
-            {"gyro", {sample.gyro.x(), sample.gyro.y(), sample.gyro.z()}}, {"acc", {sample.acc.x(), sample.acc.y(), sample.acc.z()}},
-            {"quaternion", {sample.quaternion.w(), sample.quaternion.x(), sample.quaternion.y(), sample.quaternion.z()}},
-            {"rpy", {sample.rpy.x(), sample.rpy.y(), sample.rpy.z()}}, {"fusion", true}, {"orientationValid", available && sample.orientationValid}};
+            {"tGyro", std::to_string(sample.m_tGyro)}, {"tAcc", std::to_string(sample.m_tAcc)}, {"tFusion", std::to_string(sample.m_tFusion)},
+            {"gyro", {sample.m_gyro.x(), sample.m_gyro.y(), sample.m_gyro.z()}}, {"acc", {sample.m_acc.x(), sample.m_acc.y(), sample.m_acc.z()}},
+            {"quaternion", {sample.m_quaternion.w(), sample.m_quaternion.x(), sample.m_quaternion.y(), sample.m_quaternion.z()}},
+            {"rpy", {sample.m_rpy.x(), sample.m_rpy.y(), sample.m_rpy.z()}}, {"fusion", true}, {"orientationValid", available && sample.m_orientationValid}};
     }
 
     void w_Livox1::console(void *console)
@@ -852,7 +852,7 @@ namespace kai
                 }
                 else if (command == "saveConfig") reply["bSuccess"] = saveConfig(true);
                 size_t setting = 0;
-                for (const auto &entry : m_pending) setting += entry.second.setting;
+                for (const auto &entry : m_pending) setting += entry.second.m_setting;
                 const bool open = m_state != State::Discovering && m_state != State::Handshaking;
                 const char *state = m_state == State::Discovering ? "discovering" : m_state == State::Handshaking ? "handshaking" :
                     m_state == State::Initializing ? "initializing" : m_state == State::Configuring ? "configuring" : "connected";

@@ -12,13 +12,13 @@
 #include "../../DataObject/d_PCLFrame.h"
 #include "../../DataObject/d_BytePacketStream.h"
 
-#define NLINK_BEGIN 0x57
+constexpr int kNLINKBegin = 0x57;
 
 namespace kai
 {
 	typedef struct
 	{
-		uint8_t byteArray[3];
+		uint8_t m_byteArray[3];
 	} NInt24;
 
 	struct NLINK_FRAME
@@ -46,15 +46,15 @@ namespace kai
 
 	struct TOFSENSE_SENSOR
 	{
-		uint8_t header[2];
-		uint8_t reserved0;
-		uint8_t id;
-		uint32_t systemTime;
-		NInt24 distance;
-		uint8_t distanceStatus;
-		uint16_t signalStrength;
-		uint8_t reserved1;
-		uint8_t checkSum;
+		uint8_t m_header[2];
+		uint8_t m_reserved0;
+		uint8_t m_id;
+		uint32_t m_systemTime;
+		NInt24 m_distance;
+		uint8_t m_distanceStatus;
+		uint16_t m_signalStrength;
+		uint8_t m_reserved1;
+		uint8_t m_checkSum;
 	};
 
 	class w_TOFSense : public w_ModuleBase
@@ -77,9 +77,9 @@ namespace kai
 		bool readCMD(void);
 		void handleCMD(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_TOFSense *)This)->update();
+			((w_TOFSense *)pInstance)->update();
 			return NULL;
 		}
 

@@ -38,12 +38,12 @@ namespace kai
 		j["nCr"] = m_nCr;
 		j["nCw"] = m_nCw;
 		j["vPWM"] = json::array();
-		for (int i = 0; i < m_nCw && i < PWMIO_N_CHAN; ++i)
+		for (int i = 0; i < m_nCw && i < kPWMIOChannels; ++i)
 		{
 			j["vPWM"].push_back(m_pCw[i].m_raw);
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -70,7 +70,7 @@ namespace kai
 		IF_(!check());
 
 		uint8_t pB[256];
-		pB[0] = PB_BEGIN;  // start mark
+		pB[0] = kPBBegin;  // start mark
 		pB[1] = 0;		   // cmd
 		pB[2] = m_nCr * 2; // payload len
 
@@ -83,7 +83,7 @@ namespace kai
 		}
 
 		NULL_(m_pBpStreamout);
-		m_pBpStreamout->add({{vector<uint8_t>(pB, pB + PB_N_HDR + m_nCw * 2), getTns()}});
+		m_pBpStreamout->add({{vector<uint8_t>(pB, pB + kPBHeaderSize + m_nCw * 2), getTns()}});
 	}
 
 	void w_PWMIO::updateR(void)
@@ -109,14 +109,14 @@ namespace kai
 	{
 		switch (cmd.m_cmd)
 		{
-		case ARDU_CMD_HB:
+		case kArduCmdHB:
 			for (int i = 0; i < m_nCr; i++)
 			{
 				int iB = i * 2;
 				if (iB >= cmd.m_nPayload)
 					break;
 
-				uint16_t v = *((uint16_t *)(&cmd.m_pB[PB_N_HDR + iB]));
+				uint16_t v = *((uint16_t *)(&cmd.m_pB[kPBHeaderSize + iB]));
 				m_pCr[i].set(v);
 			}
 			break;
@@ -133,7 +133,7 @@ namespace kai
 
 	uint16_t w_PWMIO::getRaw(int iChan)
 	{
-		IF__(iChan > m_nCr, 0);
+		OPENKAI_RETURN_IF(iChan > m_nCr, 0);
 		return m_pCr[iChan].raw();
 	}
 

@@ -43,15 +43,15 @@ namespace kai
         jKv(j, "bAE", m_xdCtrl.m_bAE);
         jKv(j, "preDist", m_xdCtrl.m_preDist);
 
-        jKv(j, "dTdnMethod", m_xdCtrl.m_DtdnMethod);
-        jKv(j, "dTdnLev", m_xdCtrl.m_DtdnLev);
-        jKv(j, "dSdnMethod", m_xdCtrl.m_DsdnMethod);
-        jKv(j, "dSdnLev", m_xdCtrl.m_DsdnLev);
+        jKv(j, "dTdnMethod", m_xdCtrl.m_dTdnMethod);
+        jKv(j, "dTdnLev", m_xdCtrl.m_dTdnLev);
+        jKv(j, "dSdnMethod", m_xdCtrl.m_dSdnMethod);
+        jKv(j, "dSdnLev", m_xdCtrl.m_dSdnLev);
 
-        jKv(j, "gTdnMethod", m_xdCtrl.m_GtdnMethod);
-        jKv(j, "gTdnLev", m_xdCtrl.m_GtdnLev);
-        jKv(j, "gSdnMethod", m_xdCtrl.m_GsdnMethod);
-        jKv(j, "gSdnLev", m_xdCtrl.m_GsdnLev);
+        jKv(j, "gTdnMethod", m_xdCtrl.m_gTdnMethod);
+        jKv(j, "gTdnLev", m_xdCtrl.m_gTdnLev);
+        jKv(j, "gSdnMethod", m_xdCtrl.m_gSdnMethod);
+        jKv(j, "gSdnLev", m_xdCtrl.m_gSdnLev);
 
         jKv(j, "dFlyPixLev", m_xdCtrl.m_dFlyPixLev);
 
@@ -76,17 +76,17 @@ namespace kai
         j["rgbFmt"] = m_xdCtrl.m_rgbFmt;
         j["bAE"] = m_xdCtrl.m_bAE;
         j["preDist"] = m_xdCtrl.m_preDist;
-        j["dTdnMethod"] = m_xdCtrl.m_DtdnMethod;
-        j["dTdnLev"] = m_xdCtrl.m_DtdnLev;
-        j["dSdnMethod"] = m_xdCtrl.m_DsdnMethod;
-        j["dSdnLev"] = m_xdCtrl.m_DsdnLev;
-        j["gTdnMethod"] = m_xdCtrl.m_GtdnMethod;
-        j["gTdnLev"] = m_xdCtrl.m_GtdnLev;
-        j["gSdnMethod"] = m_xdCtrl.m_GsdnMethod;
-        j["gSdnLev"] = m_xdCtrl.m_GsdnLev;
+        j["dTdnMethod"] = m_xdCtrl.m_dTdnMethod;
+        j["dTdnLev"] = m_xdCtrl.m_dTdnLev;
+        j["dSdnMethod"] = m_xdCtrl.m_dSdnMethod;
+        j["dSdnLev"] = m_xdCtrl.m_dSdnLev;
+        j["gTdnMethod"] = m_xdCtrl.m_gTdnMethod;
+        j["gTdnLev"] = m_xdCtrl.m_gTdnLev;
+        j["gSdnMethod"] = m_xdCtrl.m_gSdnMethod;
+        j["gSdnLev"] = m_xdCtrl.m_gSdnLev;
         j["dFlyPixLev"] = m_xdCtrl.m_dFlyPixLev;
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 
@@ -99,7 +99,7 @@ namespace kai
 
     bool w_XDynamics::open(void)
     {
-        IF__(m_bOpened, true);
+        OPENKAI_RETURN_IF(m_bOpened, true);
         int res = XD_SUCCESS;
 
         m_xdHDL.init();
@@ -198,14 +198,14 @@ namespace kai
         }
 
         // denoise
-        pStream->PP_SetDepthDenoise((XDYN_PP_TDENOISE_METHOD)m_xdCtrl.m_DtdnMethod,
-                                    (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_DtdnLev,
-                                    (XDYN_PP_SDENOISE_METHOD)m_xdCtrl.m_DsdnMethod,
-                                    (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_DsdnLev);
-        pStream->PP_SetGrayDenoise((XDYN_PP_TDENOISE_METHOD)m_xdCtrl.m_DtdnMethod,
-                                   (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_DtdnLev,
-                                   (XDYN_PP_SDENOISE_METHOD)m_xdCtrl.m_DsdnMethod,
-                                   (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_DsdnLev);
+        pStream->PP_SetDepthDenoise((XDYN_PP_TDENOISE_METHOD)m_xdCtrl.m_dTdnMethod,
+                                    (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_dTdnLev,
+                                    (XDYN_PP_SDENOISE_METHOD)m_xdCtrl.m_dSdnMethod,
+                                    (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_dSdnLev);
+        pStream->PP_SetGrayDenoise((XDYN_PP_TDENOISE_METHOD)m_xdCtrl.m_dTdnMethod,
+                                   (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_dTdnLev,
+                                   (XDYN_PP_SDENOISE_METHOD)m_xdCtrl.m_dSdnMethod,
+                                   (XDYN_PP_DENOISE_LEVEL)m_xdCtrl.m_dSdnLev);
         pStream->PP_SetDeFlyPixel(m_xdCtrl.m_dFlyPixLev);
         pStream->ConfigPPParam();
         if (res != XD_SUCCESS)
@@ -286,7 +286,7 @@ namespace kai
                 if (!open())
                 {
                     LOG_E("Cannot open");
-                    m_pT->sleepT(NSEC_SEC);
+                    m_pT->sleepT(kNsPerSec);
                     continue;
                 }
             }
@@ -396,11 +396,11 @@ namespace kai
         sitrpGetVersion(cDllVerion);
         LOG_I("Get rgbd hdl version: " + string(cDllVerion));
 
-        sitrpSetTofIntrinsicMat(m_xdHDL.m_RP.fTofIntrinsicMatrix, regParams->fTofIntrinsicMatrix, RP_INTRINSIC_MATRIX_LEN, &puiInitSuccFlag, FALSE);
-        sitrpSetRgbIntrinsicMat(m_xdHDL.m_RP.fRgbIntrinsicMatrix, regParams->fRgbIntrinsicMatrix, RP_INTRINSIC_MATRIX_LEN, &puiInitSuccFlag, FALSE);
-        sitrpSetTranslationMat(m_xdHDL.m_RP.fTranslationMatrix, regParams->fTranslationMatrix, RP_TRANSLATION_MATRIX_LEN, &puiInitSuccFlag, FALSE);
-        sitrpSetRotationMat(m_xdHDL.m_RP.fRotationMatrix, regParams->fRotationMatrix, RP_ROTATION_MATRIX_LEN, &puiInitSuccFlag, FALSE);
-        sitrpSetRgbPos(&(m_xdHDL.m_RP.bIsRgbCameraLeft), regParams->bIsRgbCameraLeft, &puiInitSuccFlag, FALSE);
+        sitrpSetTofIntrinsicMat(m_xdHDL.m_rp.fTofIntrinsicMatrix, regParams->fTofIntrinsicMatrix, RP_INTRINSIC_MATRIX_LEN, &puiInitSuccFlag, FALSE);
+        sitrpSetRgbIntrinsicMat(m_xdHDL.m_rp.fRgbIntrinsicMatrix, regParams->fRgbIntrinsicMatrix, RP_INTRINSIC_MATRIX_LEN, &puiInitSuccFlag, FALSE);
+        sitrpSetTranslationMat(m_xdHDL.m_rp.fTranslationMatrix, regParams->fTranslationMatrix, RP_TRANSLATION_MATRIX_LEN, &puiInitSuccFlag, FALSE);
+        sitrpSetRotationMat(m_xdHDL.m_rp.fRotationMatrix, regParams->fRotationMatrix, RP_ROTATION_MATRIX_LEN, &puiInitSuccFlag, FALSE);
+        sitrpSetRgbPos(&(m_xdHDL.m_rp.bIsRgbCameraLeft), regParams->bIsRgbCameraLeft, &puiInitSuccFlag, FALSE);
 
         m_xdHDL.m_dyn.usInDepthWidth = tofW;
         m_xdHDL.m_dyn.usInDepthHeight = tofH;
@@ -418,7 +418,7 @@ namespace kai
         m_xdHDL.m_dyn.ucEnableRGBDPCL = 1;
         m_xdHDL.m_dyn.ucThConfidence = 25;
 
-        m_xdHDL.m_pHDL = sitrpInit(&puiInitSuccFlag, &m_xdHDL.m_RP, &m_xdHDL.m_dyn, FALSE, FALSE);
+        m_xdHDL.m_pHDL = sitrpInit(&puiInitSuccFlag, &m_xdHDL.m_rp, &m_xdHDL.m_dyn, FALSE, FALSE);
         if (puiInitSuccFlag > RP_ARITH_SUCCESS)
         {
             LOG_E("Algorithm initialize fail, puiInitSuccFlag: " + i2str(puiInitSuccFlag));

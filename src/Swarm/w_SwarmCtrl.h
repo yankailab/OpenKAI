@@ -21,9 +21,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_SwarmCtrl *)This)->update();
+			((w_SwarmCtrl *)pInstance)->update();
 			return NULL;
 		}
 

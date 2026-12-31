@@ -36,7 +36,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["iID"] = m_iID;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

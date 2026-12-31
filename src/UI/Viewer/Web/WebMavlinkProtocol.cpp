@@ -9,7 +9,7 @@ namespace kai::webmavlink
 	{
 		json envelope(const char *type)
 		{
-			return {{"protocol", Protocol}, {"version", Version}, {"type", type}};
+			return {{"protocol", kProtocol}, {"version", kVersion}, {"type", type}};
 		}
 		json age(uint64_t timestamp, uint64_t now, uint64_t staleAfterMs)
 		{

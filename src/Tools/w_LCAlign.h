@@ -34,7 +34,7 @@ namespace kai
 		virtual bool saveConfig(bool bExport) override;
 
 		void updateMatrices(void);
-		bool L2C(const Vector2i &vSizeImg, const Vector3f &vPi, Vector2i &vPo);
+		bool lidarToCamera(const Vector2i &vSizeImg, const Vector3f &vPi, Vector2i &vPo);
 
 		Vector2d getCamFocal(void);
 		Vector2d getCamCenter(void);
@@ -51,9 +51,9 @@ namespace kai
 	private:
 		virtual void updateCalib(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_LCAlign *)This)->update();
+			((w_LCAlign *)pInstance)->update();
 			return NULL;
 		}
 

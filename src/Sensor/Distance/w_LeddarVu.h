@@ -12,7 +12,7 @@
 #include "../../Base/w_ModuleBase.h"
 #include "../../DataObject/d_PCLFrame.h"
 
-#define LEDDAR_MAX_DETECTIONS 16
+constexpr int kLEDDARMaxDetections = 16;
 
 namespace kai
 {
@@ -34,9 +34,9 @@ namespace kai
 		bool updateLidar(void);
 		bool updateLidarFast(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_LeddarVu *)This)->update();
+			((w_LeddarVu *)pInstance)->update();
 			return NULL;
 		}
 

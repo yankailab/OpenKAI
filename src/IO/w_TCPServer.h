@@ -12,8 +12,8 @@
 #include "../IO/w_IOBase.h"
 #include "w_TCPClient.h"
 
-#define N_LISTEN 1
-#define N_SOCKET 1
+constexpr int kListenBacklog = 1;
+constexpr int kSocketCount = 1;
 
 namespace kai
 {
@@ -34,20 +34,20 @@ namespace kai
 		void cleanupClient(void);
 		bool handler(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_TCPServer *)This)->update();
+			((w_TCPServer *)pInstance)->update();
 			return NULL;
 		}
 
 	protected:
 		uint16_t m_listenPort = 8888;
-		int m_nListen = N_LISTEN;
+		int m_nListen = kListenBacklog;
 
 		int m_socket = -1;
 		struct sockaddr_in m_serverAddr{};
 		list<w_TCPClient *> m_lClient;
-		unsigned int m_nSocket = N_SOCKET;
+		unsigned int m_nSocket = kSocketCount;
 	};
 
 }

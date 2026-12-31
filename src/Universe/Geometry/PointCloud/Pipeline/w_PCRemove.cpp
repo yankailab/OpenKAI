@@ -49,7 +49,7 @@ namespace kai
 		j["nP"] = m_nP;
 		j["r"] = m_r;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

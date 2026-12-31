@@ -28,9 +28,9 @@ namespace kai
 	private:
 		void detect(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_ArUco *)This)->update();
+			((w_ArUco *)pInstance)->update();
 			return NULL;
 		}
 

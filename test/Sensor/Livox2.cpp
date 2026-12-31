@@ -33,7 +33,7 @@ namespace kai
         static vector<LIVOX2_CMD> pendingCommands(w_Livox2 &driver)
         {
             vector<LIVOX2_CMD> result;
-            for (const auto &pending : driver.m_pending) result.push_back(pending.second.command);
+            for (const auto &pending : driver.m_pending) result.push_back(pending.second.m_command);
             return result;
         }
         static void ack(w_Livox2 &driver, const LIVOX2_CMD &reply) { driver.handleCtrlCmdAck(reply); }
@@ -46,7 +46,7 @@ namespace kai
         static void commandPort(w_Livox2 &driver, uint16_t port) { driver.m_lvxCmdPort = port; }
         static void service(w_Livox2 &driver, uint64_t now) { driver.service(now); }
         static void timers(w_Livox2 &driver, uint64_t now) { driver.m_lastRx = driver.m_lastQuery = now; }
-        static uint64_t sent(w_Livox2 &driver) { return driver.m_pending.begin()->second.sent; }
+        static uint64_t sent(w_Livox2 &driver) { return driver.m_pending.begin()->second.m_sent; }
         static void receiveQuery(w_Livox2 &driver) { driver.receive(w_Livox2::Query); }
         static json transport(w_Livox2 &driver)
         {
@@ -70,8 +70,8 @@ namespace
 
     struct Datagram
     {
-        vector<uint8_t> bytes;
-        sockaddr_in source{};
+        vector<uint8_t> m_bytes;
+        sockaddr_in m_source{};
     };
 
     class UdpEndpoint
@@ -118,12 +118,12 @@ namespace
         {
             pollfd descriptor{m_fd, POLLIN, 0};
             assert(::poll(&descriptor, 1, 2000) == 1 && (descriptor.revents & POLLIN));
-            Datagram datagram; datagram.bytes.resize(65536);
-            socklen_t size = sizeof(datagram.source);
-            const ssize_t received = ::recvfrom(m_fd, datagram.bytes.data(), datagram.bytes.size(), 0,
-                reinterpret_cast<sockaddr *>(&datagram.source), &size);
+            Datagram datagram; datagram.m_bytes.resize(65536);
+            socklen_t size = sizeof(datagram.m_source);
+            const ssize_t received = ::recvfrom(m_fd, datagram.m_bytes.data(), datagram.m_bytes.size(), 0,
+                reinterpret_cast<sockaddr *>(&datagram.m_source), &size);
             assert(received >= 0);
-            datagram.bytes.resize(size_t(received)); return datagram;
+            datagram.m_bytes.resize(size_t(received)); return datagram;
         }
         bool empty() const
         {
@@ -137,25 +137,25 @@ namespace
 
     struct DriverFixture
     {
-        JsonCfg config;
-        d_PCLStream cloud;
-        d_IMUStream imu;
-        w_Livox2 driver;
-        uint16_t commandPort, statePort, pointPort, imuPort;
+        JsonCfg m_config;
+        d_PCLStream m_cloud;
+        d_IMUStream m_imu;
+        w_Livox2 m_driver;
+        uint16_t m_commandPort, m_statePort, m_pointPort, m_imuPort;
 
         explicit DriverFixture(uint16_t queryPort, const char *hostIP = "0.0.0.0")
         {
             // Reserve all ports together so the kernel cannot choose one twice.
             UdpEndpoint command, state, point, inertial;
-            commandPort = command.port(); statePort = state.port();
-            pointPort = point.port(); imuPort = inertial.port();
-            config.setJson({{"name", "livox-local-test"}, {"class", "w_Livox2"},
+            m_commandPort = command.port(); m_statePort = state.port();
+            m_pointPort = point.port(); m_imuPort = inertial.port();
+            m_config.setJson({{"name", "livox-local-test"}, {"class", "w_Livox2"},
                 {"lvxIP", "127.0.0.2"}, {"lvxHostIP", hostIP}, {"lvxPortQuery", queryPort},
-                {"lvxHostPortCmd", commandPort}, {"lvxHostPortState", statePort},
-                {"lvxHostPortPCL", pointPort}, {"lvxHostPortIMU", imuPort}});
-            driver.Base::setConfig(&config, config.getJson());
-            assert(driver.loadConfig());
-            Access::outputs(driver, cloud, imu);
+                {"lvxHostPortCmd", m_commandPort}, {"lvxHostPortState", m_statePort},
+                {"lvxHostPortPCL", m_pointPort}, {"lvxHostPortIMU", m_imuPort}});
+            m_driver.Base::setConfig(&m_config, m_config.getJson());
+            assert(m_driver.loadConfig());
+            Access::outputs(m_driver, m_cloud, m_imu);
         }
     };
 
@@ -171,13 +171,13 @@ namespace
     {
         command.calcCRC();
         const auto *bytes = reinterpret_cast<const uint8_t *>(&command);
-        return vector<uint8_t>(bytes, bytes + command.length);
+        return vector<uint8_t>(bytes, bytes + command.m_length);
     }
 
     bool hostCommand(const vector<uint8_t> &bytes, LIVOX2_CMD &command)
     {
         if (bytes.size() < 24 || bytes.size() > 1368 || bytes[0] != 0xaa || bytes[1] != 0 ||
-            livox2::u16(bytes.data() + 2) != bytes.size() || bytes[10] != LVX2_CMD_REQ || bytes[11] != 0)
+            livox2::u16(bytes.data() + 2) != bytes.size() || bytes[10] != kLvx2CmdReq || bytes[11] != 0)
             return false;
         if (CRC::Calculate(bytes.data(), 18, CRC::CRC_16_CCITTFALSE()) != livox2::u16(bytes.data() + 18) ||
             (bytes.size() == 24 ? 0 : CRC::Calculate(bytes.data() + 24, bytes.size() - 24, CRC::CRC_32())) !=
@@ -220,16 +220,16 @@ namespace
         assert(livox2::pointTime(100, 4750, 96, 1) == 5100);
         assert(livox2::pointTime(100, 4750, 1, 0) == 100);
 
-        command.init(LVX2_CMD_GET, LVX2_CMD_ACK, 42); command.sender_type = 1;
+        command.init(kLvx2CmdGet, kLvx2CmdAck, 42); command.m_senderType = 1;
         command.addData(uint8_t(0)); command.addData(uint16_t(0)); command.calcCRC();
-        bytes.assign(reinterpret_cast<uint8_t *>(&command), reinterpret_cast<uint8_t *>(&command) + command.length);
+        bytes.assign(reinterpret_cast<uint8_t *>(&command), reinterpret_cast<uint8_t *>(&command) + command.m_length);
         LIVOX2_CMD received;
-        assert(Livox2TestAccess::command(driver, bytes, received)); assert(received.seq_num == 42);
+        assert(Livox2TestAccess::command(driver, bytes, received)); assert(received.m_seqNum == 42);
         for (size_t size = 0; size < bytes.size(); ++size) assert(!livox2::validCommand(bytes.data(), size));
         bytes[12] ^= 1; assert(!Livox2TestAccess::command(driver, bytes, received));
-        command.init(LVX2_CMD_DISCOVER, LVX2_CMD_REQ, 1);
-        for (const char c : command.rsvd) assert(c == 0);
-        for (int i = 0; i < LVX2_N_DATA; ++i) command.addData(uint8_t(0));
+        command.init(kLvx2CmdDiscover, kLvx2CmdReq, 1);
+        for (const char c : command.m_rsvd) assert(c == 0);
+        for (int i = 0; i < kLvx2DataSize; ++i) command.addData(uint8_t(0));
         bool bounded = false; try { command.addData(uint8_t(0)); } catch (const std::length_error &) { bounded = true; }
         assert(bounded);
     }
@@ -362,7 +362,7 @@ namespace
         auto state = Access::snapshot(driver);
         assert(state.at("enabled") == true && state.at("previewEnabled") == false);
         assert(state.at("available") == false && state.at("orientationValid") == false);
-        assert(state.at("tGyro") == "0" && Access::previewState(driver).tGyro == 0);
+        assert(state.at("tGyro") == "0" && Access::previewState(driver).m_tGyro == 0);
 
         json errors;
         const auto before = Access::values(driver);
@@ -398,7 +398,7 @@ namespace
         assert(state.at("orientationValid") == false && state.at("tGyro") == "0");
         imu.get(gyro, acc); assert(gyro.size() == 5 && acc.size() == 5);
         assert(gyro.back().m_t == stamp + 20000000 && std::abs(acc.back().m_v.z() - 9.80665f) < 1e-5f);
-        assert(Access::previewState(driver).tGyro == active.tGyro);
+        assert(Access::previewState(driver).m_tGyro == active.m_tGyro);
         assert(Access::config(driver, {{"lvxIMUdataEn", 0}}, errors));
         assert(Access::config(driver, {{"lvxIMUdataEn", 1}}, errors));
         Access::imu(driver, imuPacket(driver, stamp + 25000000));
@@ -406,13 +406,13 @@ namespace
         imu.get(gyro, acc); assert(gyro.size() == 1 && gyro.front().m_t == 1000000000);
         driver.stop();
         const auto dormant = Access::previewState(driver);
-        assert(dormant.tGyro == active.tGyro && dormant.tFusion == active.tFusion);
-        assert(dormant.orientationValid && dormant.quaternion.coeffs() == active.quaternion.coeffs());
+        assert(dormant.m_tGyro == active.m_tGyro && dormant.m_tFusion == active.m_tFusion);
+        assert(dormant.m_orientationValid && dormant.m_quaternion.coeffs() == active.m_quaternion.coeffs());
 
         assert(Access::config(driver, {{"bIMUpreview", true}}, errors));
         state = Access::snapshot(driver);
         assert(state.at("tGyro") == "0" && state.at("orientationValid") == false);
-        assert(Access::previewState(driver).tFusion == 0);
+        assert(Access::previewState(driver).m_tFusion == 0);
         imu.get(gyro, acc); assert(gyro.size() == 1 && acc.size() == 1);
         Access::connected(driver);
         Access::imu(driver, imuPacket(driver, 1005000000));
@@ -490,7 +490,7 @@ namespace
     {
         UdpEndpoint sink("127.0.0.2");
         DriverFixture fixture(sink.port());
-        w_Livox2 &driver = fixture.driver;
+        w_Livox2 &driver = fixture.m_driver;
         assert(Access::open(driver));
         Access::commandPort(driver, sink.port());
         const json before = Livox2TestAccess::values(driver); json errors;
@@ -505,16 +505,16 @@ namespace
         Livox2TestAccess::queue(driver, kKeyDetectMode, 1); const uint32_t old = Livox2TestAccess::sequence(driver);
         Livox2TestAccess::queue(driver, kKeyDetectMode, 0); assert(Livox2TestAccess::pending(driver) == 1);
         const uint32_t latest = Livox2TestAccess::sequence(driver); assert(latest != old);
-        LIVOX2_CMD ack; ack.init(LVX2_CMD_SET, LVX2_CMD_ACK, old); ack.addData(uint8_t(0)); ack.addData(uint16_t(0));
+        LIVOX2_CMD ack; ack.init(kLvx2CmdSet, kLvx2CmdAck, old); ack.addData(uint8_t(0)); ack.addData(uint16_t(0));
         Livox2TestAccess::ack(driver, ack); assert(Livox2TestAccess::pending(driver) == 1); // stale ACK ignored
-        ack.seq_num = latest; ack.data[0] = 0x20;
+        ack.m_seqNum = latest; ack.m_data[0] = 0x20;
         Livox2TestAccess::ack(driver, ack); assert(Livox2TestAccess::failed(driver)); assert(Livox2TestAccess::pending(driver) == 0);
         assert(Livox2TestAccess::config(driver, {{"lvxDetectMode", 0}}, errors)); // retry identical desired value
         assert(Livox2TestAccess::pending(driver) == 6); // full config must be acknowledged
         for (const auto &pending : Livox2TestAccess::pendingCommands(driver))
         {
-            ack.seq_num = pending.seq_num;
-            ack.data[0] = livox2::u16(pending.data + 4) == kKeyDetectMode ? 0x20 : 0;
+            ack.m_seqNum = pending.m_seqNum;
+            ack.m_data[0] = livox2::u16(pending.m_data + 4) == kKeyDetectMode ? 0x20 : 0;
             Livox2TestAccess::ack(driver, ack);
         }
         assert(Livox2TestAccess::failed(driver)); assert(Livox2TestAccess::pending(driver) == 0);
@@ -524,8 +524,8 @@ namespace
         bool retriesFailedKey = false;
         for (const auto &pending : recovery)
         {
-            retriesFailedKey |= livox2::u16(pending.data + 4) == kKeyDetectMode;
-            ack.seq_num = pending.seq_num; ack.data[0] = 0;
+            retriesFailedKey |= livox2::u16(pending.m_data + 4) == kKeyDetectMode;
+            ack.m_seqNum = pending.m_seqNum; ack.m_data[0] = 0;
             Livox2TestAccess::ack(driver, ack);
         }
         assert(retriesFailedKey && !Livox2TestAccess::failed(driver) && Livox2TestAccess::pending(driver) == 0);
@@ -537,7 +537,7 @@ namespace
 
     LIVOX2_CMD discoveryReply(uint32_t sequence, uint16_t commandPort, const char *ip = "127.0.0.2")
     {
-        LIVOX2_CMD reply; reply.init(LVX2_CMD_DISCOVER, LVX2_CMD_ACK, sequence); reply.sender_type = 1;
+        LIVOX2_CMD reply; reply.init(kLvx2CmdDiscover, kLvx2CmdAck, sequence); reply.m_senderType = 1;
         vector<uint8_t> payload(24);
         payload[1] = 9;
         memcpy(payload.data() + 2, "LOCALHOST-MID360", 15);
@@ -550,39 +550,39 @@ namespace
     {
         UdpEndpoint query("127.0.0.2"), commands("127.0.0.2"), sensor("127.0.0.2"), other("127.0.0.3");
         DriverFixture fixture(query.port());
-        w_Livox2 &driver = fixture.driver;
+        w_Livox2 &driver = fixture.m_driver;
         assert(driver.start());
         const auto discovery = query.receive();
         LIVOX2_CMD request;
-        assert(hostCommand(discovery.bytes, request));
-        assert(request.cmd_id == LVX2_CMD_DISCOVER && request.cmd_type == LVX2_CMD_REQ);
-        assert(discovery.source.sin_addr.s_addr == inet_addr("127.0.0.1"));
+        assert(hostCommand(discovery.m_bytes, request));
+        assert(request.m_cmdId == kLvx2CmdDiscover && request.m_cmdType == kLvx2CmdReq);
+        assert(discovery.m_source.sin_addr.s_addr == inet_addr("127.0.0.1"));
 
         // Both the UDP sender and the advertised address must identify this sensor.
-        other.send(wire(discoveryReply(request.seq_num, commands.port())), discovery.source);
-        query.send(wire(discoveryReply(request.seq_num, commands.port(), "127.0.0.3")), discovery.source);
+        other.send(wire(discoveryReply(request.m_seqNum, commands.port())), discovery.m_source);
+        query.send(wire(discoveryReply(request.m_seqNum, commands.port(), "127.0.0.3")), discovery.m_source);
         std::this_thread::sleep_for(std::chrono::milliseconds(40));
         assert(Access::transport(driver).at("state") == lvxState_deviceQuery);
         // Mid-360 discovery ACKs arrive by broadcast, requiring a wildcard query bind.
-        query.broadcast(wire(discoveryReply(request.seq_num, commands.port())), ntohs(discovery.source.sin_port));
+        query.broadcast(wire(discoveryReply(request.m_seqNum, commands.port())), ntohs(discovery.m_source.sin_port));
 
         bool receivedHostConfig = false;
         for (int count = 0; count < 6; ++count)
         {
             const auto outgoing = commands.receive();
             LIVOX2_CMD command;
-            assert(hostCommand(outgoing.bytes, command));
-            assert(command.cmd_id == LVX2_CMD_SET && command.cmd_type == LVX2_CMD_REQ);
-            assert(ntohs(outgoing.source.sin_port) == fixture.commandPort);
-            if (livox2::u16(command.data) == 3)
+            assert(hostCommand(outgoing.m_bytes, command));
+            assert(command.m_cmdId == kLvx2CmdSet && command.m_cmdType == kLvx2CmdReq);
+            assert(ntohs(outgoing.m_source.sin_port) == fixture.m_commandPort);
+            if (livox2::u16(command.m_data) == 3)
             {
-                const uint16_t ports[] = {fixture.statePort, fixture.pointPort, fixture.imuPort};
+                const uint16_t ports[] = {fixture.m_statePort, fixture.m_pointPort, fixture.m_imuPort};
                 const uint16_t sourcePorts[] = {56200, 56300, 56400};
                 const uint16_t keys[] = {kKeyStateInfoHostIpCfg, kKeyLidarPointDataHostIpCfg, kKeyLidarImuHostIpCfg};
-                assert(command.length == 64);
+                assert(command.m_length == 64);
                 for (int i = 0; i < 3; ++i)
                 {
-                    const uint8_t *entry = command.data + 4 + i * 12;
+                    const uint8_t *entry = command.m_data + 4 + i * 12;
                     assert(livox2::u16(entry) == keys[i] && livox2::u16(entry + 2) == 8);
                     assert(livox2::u32(entry + 4) == inet_addr("127.0.0.1"));
                     assert(livox2::u16(entry + 8) == ports[i]);
@@ -590,9 +590,9 @@ namespace
                 }
                 receivedHostConfig = true;
             }
-            LIVOX2_CMD ack; ack.init(command.cmd_id, LVX2_CMD_ACK, command.seq_num); ack.sender_type = 1;
+            LIVOX2_CMD ack; ack.init(command.m_cmdId, kLvx2CmdAck, command.m_seqNum); ack.m_senderType = 1;
             ack.addData(uint8_t(0)); ack.addData(uint16_t(0));
-            commands.send(wire(ack), outgoing.source);
+            commands.send(wire(ack), outgoing.m_source);
         }
         assert(receivedHostConfig);
         await([&] { return Access::transport(driver).at("state") == lvxState_work; });
@@ -601,68 +601,68 @@ namespace
         auto point = packet(1, 1, stamp, false);
         const LivoxLidarCartesianHighRawPoint raw{1000, 0, 0, 255, 0};
         memcpy(point.data() + 36, &raw, sizeof(raw));
-        other.send(point, fixture.pointPort);
-        sensor.send(imuBytes(stamp), fixture.pointPort); // Wrong data type for this port.
-        sensor.send({1, 2, 3}, fixture.pointPort);
+        other.send(point, fixture.m_pointPort);
+        sensor.send(imuBytes(stamp), fixture.m_pointPort); // Wrong data type for this port.
+        sensor.send({1, 2, 3}, fixture.m_pointPort);
         auto oversized = packet(1, 96, stamp, false);
         oversized.resize(8192); // Its valid 1380-byte prefix must not survive datagram truncation.
-        sensor.send(oversized, fixture.pointPort);
-        sensor.send(point, fixture.pointPort);
+        sensor.send(oversized, fixture.m_pointPort);
+        sensor.send(point, fixture.m_pointPort);
         put(point, 28, stamp + 100000000, 8);
-        sensor.send(point, fixture.pointPort);
+        sensor.send(point, fixture.m_pointPort);
         await([&] { return Access::transport(driver).at("pointPackets") == 2; });
         vector<GEOMETRY_POINT> actual;
-        assert(fixture.cloud.get(actual, 0) > 0 && actual.size() == 2);
+        assert(fixture.m_cloud.get(actual, 0) > 0 && actual.size() == 2);
         assert(actual[0].m_tStamp == stamp && actual[1].m_tStamp == stamp + 100000000);
         assert((actual[0].m_vP - Vector3f(1, 0, 0)).norm() < 1e-5f);
 
-        other.send(imuBytes(stamp), fixture.imuPort);
-        sensor.send(point, fixture.imuPort);
-        sensor.send(imuBytes(stamp), fixture.imuPort);
+        other.send(imuBytes(stamp), fixture.m_imuPort);
+        sensor.send(point, fixture.m_imuPort);
+        sensor.send(imuBytes(stamp), fixture.m_imuPort);
         await([&] { return Access::transport(driver).at("imuSamples") == 1; });
         deque<d_IMUStream::IMU_DATA> gyro, acc;
-        fixture.imu.get(gyro, acc);
+        fixture.m_imu.get(gyro, acc);
         assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_t == stamp);
         assert(std::abs(acc[0].m_v.z() - 9.80665f) < 1e-5f);
         assert(Access::transport(driver).at("outOfOrderPackets") == 0);
         assert(Access::transport(driver).at("invalidPackets").get<unsigned>() >= 4);
 
-        LIVOX2_CMD push; push.init(LVX2_CMD_PUSH, LVX2_CMD_REQ, 0); push.sender_type = 1;
+        LIVOX2_CMD push; push.init(kLvx2CmdPush, kLvx2CmdReq, 0); push.m_senderType = 1;
         push.addData(uint16_t(1)); push.addData(uint16_t(0));
         push.addData(uint16_t(kKeyPclDataType)); push.addData(uint16_t(1)); push.addData(uint8_t(3));
-        sensor.send(wire(push), fixture.statePort);
+        sensor.send(wire(push), fixture.m_statePort);
         await([&] { return Access::transport(driver).at("observed").value("lvxPCLdataType", 0) == 3; });
 
         // Saving preserves automatic host selection, so moving to another NIC still works.
         assert(driver.saveConfig(false));
-        assert(fixture.config.getJson()->at("lvxHostIP") == "0.0.0.0");
+        assert(fixture.m_config.getJson()->at("lvxHostIP") == "0.0.0.0");
         driver.stop(); driver.stop();
         const auto stopped = Access::transport(driver);
         assert(stopped.at("closed") == true && stopped.at("pending") == 0);
         assert(driver.start());
-        fixture.imu.get(gyro, acc); assert(gyro.empty() && acc.empty());
+        fixture.m_imu.get(gyro, acc); assert(gyro.empty() && acc.empty());
         const auto restarted = query.receive();
-        assert(hostCommand(restarted.bytes, request));
-        assert(request.cmd_id == LVX2_CMD_DISCOVER);
+        assert(hostCommand(restarted.m_bytes, request));
+        assert(request.m_cmdId == kLvx2CmdDiscover);
         assert(Access::transport(driver).at("state") == lvxState_deviceQuery);
         driver.stop();
-        UdpEndpoint releasedCommand("127.0.0.1", fixture.commandPort);
-        UdpEndpoint releasedState("127.0.0.1", fixture.statePort);
-        UdpEndpoint releasedPoint("127.0.0.1", fixture.pointPort);
-        UdpEndpoint releasedImu("127.0.0.1", fixture.imuPort);
+        UdpEndpoint releasedCommand("127.0.0.1", fixture.m_commandPort);
+        UdpEndpoint releasedState("127.0.0.1", fixture.m_statePort);
+        UdpEndpoint releasedPoint("127.0.0.1", fixture.m_pointPort);
+        UdpEndpoint releasedImu("127.0.0.1", fixture.m_imuPort);
     }
 
     void testNetworkValidationAndBindFailure()
     {
         UdpEndpoint query("127.0.0.2");
         DriverFixture fixture(query.port(), "127.0.0.1");
-        w_Livox2 &driver = fixture.driver;
+        w_Livox2 &driver = fixture.m_driver;
         const json before = Access::values(driver);
         const json invalid[] = {
             {{"lvxIP", "0.0.0.0"}}, {{"lvxIP", "255.255.255.255"}}, {{"lvxIP", "239.1.2.3"}},
             {{"lvxHostIP", "not-an-ip"}}, {{"lvxPortQuery", 0}}, {{"lvxHostPortCmd", 65536}},
             {{"lvxHostPortPCL", 123.5}}, {{"receiveBufferBytes", -1}},
-            {{"lvxHostPortPCL", fixture.imuPort}},
+            {{"lvxHostPortPCL", fixture.m_imuPort}},
         };
         for (const auto &patch : invalid)
         {
@@ -675,15 +675,15 @@ namespace
         assert(Access::values(driver) == before);
 
         // Fail after several sockets have opened; every earlier socket must be closed.
-        UdpEndpoint occupied("127.0.0.1", fixture.pointPort);
+        UdpEndpoint occupied("127.0.0.1", fixture.m_pointPort);
         assert(driver.start());
         await([&] { return !Access::transport(driver).at("error").get<string>().empty(); });
         assert(driver.bRun());
         assert(Access::transport(driver).at("closed") == true);
         assert(query.empty());
         {
-            UdpEndpoint releasedCommand("127.0.0.1", fixture.commandPort);
-            UdpEndpoint releasedState("127.0.0.1", fixture.statePort);
+            UdpEndpoint releasedCommand("127.0.0.1", fixture.m_commandPort);
+            UdpEndpoint releasedState("127.0.0.1", fixture.m_statePort);
         }
         // Leave the port occupied through another attempt, then recover without start().
         std::this_thread::sleep_for(std::chrono::milliseconds(1100));
@@ -691,13 +691,13 @@ namespace
         assert(Access::transport(driver).at("commandErrors") == 0);
         occupied.close();
         LIVOX2_CMD request;
-        assert(hostCommand(query.receive().bytes, request));
-        assert(request.cmd_id == LVX2_CMD_DISCOVER);
+        assert(hostCommand(query.receive().m_bytes, request));
+        assert(request.m_cmdId == kLvx2CmdDiscover);
         assert(Access::transport(driver).at("error") == "");
         driver.stop();
 
         // Stopping during retry interrupts the delay and leaves the driver restartable.
-        UdpEndpoint blockedAgain("127.0.0.1", fixture.pointPort);
+        UdpEndpoint blockedAgain("127.0.0.1", fixture.m_pointPort);
         assert(driver.start());
         await([&] { return !Access::transport(driver).at("error").get<string>().empty(); });
         const auto stopping = std::chrono::steady_clock::now();
@@ -706,8 +706,8 @@ namespace
         assert(Access::transport(driver).at("closed") == true);
         blockedAgain.close();
         assert(driver.start());
-        assert(hostCommand(query.receive().bytes, request));
-        assert(request.cmd_id == LVX2_CMD_DISCOVER);
+        assert(hostCommand(query.receive().m_bytes, request));
+        assert(request.m_cmdId == kLvx2CmdDiscover);
         driver.stop();
     }
 
@@ -715,25 +715,25 @@ namespace
     {
         UdpEndpoint sensor("127.0.0.2");
         DriverFixture fixture(sensor.port());
-        w_Livox2 &driver = fixture.driver;
+        w_Livox2 &driver = fixture.m_driver;
         assert(Access::open(driver));
         Access::commandPort(driver, sensor.port());
         Access::connected(driver);
         Access::queue(driver, kKeyDetectMode, 1);
         const auto original = sensor.receive();
         LIVOX2_CMD command;
-        assert(hostCommand(original.bytes, command));
+        assert(hostCommand(original.m_bytes, command));
         const uint64_t sent = Access::sent(driver);
         Access::timers(driver, sent);
-        Access::service(driver, sent + 499 * NSEC_MSEC);
+        Access::service(driver, sent + 499 * kNsPerMs);
         assert(sensor.empty() && Access::pending(driver) == 1);
         for (int attempt = 1; attempt <= 2; ++attempt)
         {
-            Access::service(driver, sent + attempt * 500 * NSEC_MSEC);
-            assert(sensor.receive().bytes == original.bytes); // Retries retain sequence and payload.
+            Access::service(driver, sent + attempt * 500 * kNsPerMs);
+            assert(sensor.receive().m_bytes == original.m_bytes); // Retries retain sequence and payload.
             assert(Access::pending(driver) == 1 && !Access::failed(driver));
         }
-        Access::service(driver, sent + 1500 * NSEC_MSEC);
+        Access::service(driver, sent + 1500 * kNsPerMs);
         assert(sensor.empty() && Access::pending(driver) == 0 && Access::failed(driver));
         assert(Access::transport(driver).at("commandRetries") == 2);
         assert(Access::transport(driver).at("commandErrors") == 1);
@@ -743,12 +743,12 @@ namespace
         assert(Access::open(driver));
         const uint64_t now = getTns();
         Access::service(driver, now);
-        assert(hostCommand(sensor.receive().bytes, command) && command.cmd_id == LVX2_CMD_DISCOVER);
-        const uint32_t sequence = command.seq_num;
-        Access::service(driver, now + 500 * NSEC_MSEC);
+        assert(hostCommand(sensor.receive().m_bytes, command) && command.m_cmdId == kLvx2CmdDiscover);
+        const uint32_t sequence = command.m_seqNum;
+        Access::service(driver, now + 500 * kNsPerMs);
         assert(sensor.empty());
-        Access::service(driver, now + NSEC_SEC);
-        assert(hostCommand(sensor.receive().bytes, command) && command.seq_num != sequence);
+        Access::service(driver, now + kNsPerSec);
+        assert(hostCommand(sensor.receive().m_bytes, command) && command.m_seqNum != sequence);
 
         // A transport timeout clears the old clock epoch, pending commands and IMU history.
         json errors;
@@ -759,21 +759,21 @@ namespace
         Access::points(driver, points(driver, 1, 10000000000ULL));
         Access::imu(driver, imuPacket(driver, 10000000000ULL));
         Access::timers(driver, now);
-        Access::service(driver, now + NSEC_SEC + 1);
+        Access::service(driver, now + kNsPerSec + 1);
         const auto reconnect = sensor.receive();
-        assert(hostCommand(reconnect.bytes, command) && command.cmd_id == LVX2_CMD_DISCOVER);
+        assert(hostCommand(reconnect.m_bytes, command) && command.m_cmdId == kLvx2CmdDiscover);
         const auto reset = Access::transport(driver);
         assert(reset.at("state") == lvxState_deviceQuery && reset.at("pending") == 0);
         assert(!Access::failed(driver));
-        deque<d_IMUStream::IMU_DATA> gyro, acc; fixture.imu.get(gyro, acc);
+        deque<d_IMUStream::IMU_DATA> gyro, acc; fixture.m_imu.get(gyro, acc);
         assert(gyro.empty() && acc.empty());
-        vector<GEOMETRY_POINT> cloud; fixture.cloud.get(cloud, 0); assert(cloud.empty());
+        vector<GEOMETRY_POINT> cloud; fixture.m_cloud.get(cloud, 0); assert(cloud.empty());
 
-        sensor.send(wire(discoveryReply(command.seq_num, sensor.port())), reconnect.source);
+        sensor.send(wire(discoveryReply(command.m_seqNum, sensor.port())), reconnect.m_source);
         Access::receiveQuery(driver);
         assert(Access::transport(driver).at("state") == lvxState_init && Access::pending(driver) == 6);
         for (int i = 0; i < 6; ++i)
-            assert(hostCommand(sensor.receive().bytes, command) && command.cmd_id == LVX2_CMD_SET);
+            assert(hostCommand(sensor.receive().m_bytes, command) && command.m_cmdId == kLvx2CmdSet);
     }
 }
 int main()

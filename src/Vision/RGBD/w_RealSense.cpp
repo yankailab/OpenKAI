@@ -15,7 +15,7 @@ namespace kai
 
         uint64_t frameNs(const rs2::frame &frame)
         {
-            const double ns = frame.get_timestamp() * NSEC_MSEC;
+            const double ns = frame.get_timestamp() * kNsPerMs;
             if (!std::isfinite(ns) || ns <= 0 || ns >= static_cast<double>(UINT64_MAX)) return 0;
             return static_cast<uint64_t>(ns);
         }
@@ -57,7 +57,7 @@ namespace kai
     {
         std::lock_guard<std::recursive_mutex> lock(m_deviceMutex);
         std::lock_guard<std::mutex> previewLock(m_imuPreviewMutex);
-        return {{"sn", m_SN}, {"devFPS", m_devFPS}, {"devFPSd", m_devFPSd},
+        return {{"sn", m_sn}, {"devFPS", m_devFPS}, {"devFPSd", m_devFPSd},
             {"accelFPS", m_accelFPS}, {"gyroFPS", m_gyroFPS}, {"tOutMs", m_tOutMs},
             {"vSizeRGB", {m_vSizeRGB.x(), m_vSizeRGB.y()}}, {"vSizeD", {m_vSizeD.x(), m_vSizeD.y()}},
             {"vRangeD", {m_vRangeD.x(), m_vRangeD.y()}}, {"dOfs", m_dOfs},
@@ -69,7 +69,7 @@ namespace kai
 
     void w_RealSense::setConfigValues(const json &j)
     {
-        m_SN = j.at("sn").get<string>();
+        m_sn = j.at("sn").get<string>();
         m_devFPS = j.at("devFPS"); m_devFPSd = j.at("devFPSd");
         m_accelFPS = j.at("accelFPS"); m_gyroFPS = j.at("gyroFPS"); m_tOutMs = j.at("tOutMs");
         m_vSizeRGB = Vector2i(j.at("vSizeRGB")[0].get<int>(), j.at("vSizeRGB")[1].get<int>());
@@ -342,7 +342,7 @@ namespace kai
         {
             rs2::config config;
             config.disable_all_streams();
-            if (!m_SN.empty()) config.enable_device(m_SN);
+            if (!m_sn.empty()) config.enable_device(m_sn);
             if (m_bDepth) config.enable_stream(RS2_STREAM_DEPTH, m_vSizeD.x(), m_vSizeD.y(), RS2_FORMAT_Z16, m_devFPSd);
             if (m_bRGB) config.enable_stream(RS2_STREAM_COLOR, m_vSizeRGB.x(), m_vSizeRGB.y(), RS2_FORMAT_BGR8, m_devFPS);
             if (m_bIR) config.enable_stream(RS2_STREAM_INFRARED, 1, m_vSizeD.x(), m_vSizeD.y(), RS2_FORMAT_Y8, m_devFPSd);
@@ -466,7 +466,7 @@ namespace kai
                 if (!m_bOpened) retry = !open();
                 else
                 {
-                    const uint64_t now = steadyNs(), timeout = uint64_t(m_tOutMs) * NSEC_MSEC;
+                    const uint64_t now = steadyNs(), timeout = uint64_t(m_tOutMs) * kNsPerMs;
                     // A callback can publish a newer time after 'now' is read.
                     // Guard subtraction so that race cannot underflow into a timeout.
                     const auto expired = [now, timeout](uint64_t last) { return now > last && now - last > timeout; };
@@ -477,7 +477,7 @@ namespace kai
                     }
                 }
             }
-            if (retry) m_pT->sleepT(NSEC_SEC);
+            if (retry) m_pT->sleepT(kNsPerSec);
             m_pT->autoFPS();
         }
     }
@@ -588,19 +588,19 @@ namespace kai
         if (m_bIMUpreview) sample = m_imuPreview.snapshot();
         const uint64_t now = steadyNs();
         const auto fresh = [now](uint64_t last) {
-            return last && (last >= now || now - last <= NSEC_SEC / 2);
+            return last && (last >= now || now - last <= kNsPerSec / 2);
         };
-        const bool available = m_bIMUpreview && m_bOpened && m_bIMU && sample.tGyro && sample.tAcc &&
+        const bool available = m_bIMUpreview && m_bOpened && m_bIMU && sample.m_tGyro && sample.m_tAcc &&
             fresh(m_lastGyro.load()) && fresh(m_lastAccel.load());
         return {{"enabled", m_bIMU}, {"previewEnabled", m_bIMUpreview}, {"deviceOpen", m_bOpened}, {"available", available},
             // Strings preserve capture-clock nanoseconds beyond JS integer precision.
-            {"tGyro", std::to_string(sample.tGyro)}, {"tAcc", std::to_string(sample.tAcc)},
-            {"tFusion", std::to_string(sample.tFusion)},
-            {"gyro", {sample.gyro.x(), sample.gyro.y(), sample.gyro.z()}},
-            {"acc", {sample.acc.x(), sample.acc.y(), sample.acc.z()}},
-            {"quaternion", {sample.quaternion.w(), sample.quaternion.x(), sample.quaternion.y(), sample.quaternion.z()}},
-            {"rpy", {sample.rpy.x(), sample.rpy.y(), sample.rpy.z()}},
-            {"fusion", m_bIMUpreview}, {"orientationValid", available && sample.orientationValid}};
+            {"tGyro", std::to_string(sample.m_tGyro)}, {"tAcc", std::to_string(sample.m_tAcc)},
+            {"tFusion", std::to_string(sample.m_tFusion)},
+            {"gyro", {sample.m_gyro.x(), sample.m_gyro.y(), sample.m_gyro.z()}},
+            {"acc", {sample.m_acc.x(), sample.m_acc.y(), sample.m_acc.z()}},
+            {"quaternion", {sample.m_quaternion.w(), sample.m_quaternion.x(), sample.m_quaternion.y(), sample.m_quaternion.z()}},
+            {"rpy", {sample.m_rpy.x(), sample.m_rpy.y(), sample.m_rpy.z()}},
+            {"fusion", m_bIMUpreview}, {"orientationValid", available && sample.m_orientationValid}};
     }
 
     void w_RealSense::console(void *pConsole)

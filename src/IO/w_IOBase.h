@@ -76,7 +76,7 @@ namespace kai
 		std::atomic<uint64_t> m_connectionGeneration{0};
 
 		d_BytePacketStream* m_pBpStreamin = nullptr;	// read from this and write it out to the device
-		uint64_t m_tLastBpStreamIn = 0;				// the last tStamp of the packet from m_pBpStreamIn's element written to the device, not the tStamp for d_BytePacketStream itself.
+		uint64_t m_tLastBpStreamIn = 0;				// the last tStamp of the packet from m_pBpStreamin's element written to the device, not the tStamp for d_BytePacketStream itself.
 
 		d_BytePacketStream* m_pBpStreamout = nullptr;	// read from device and put into this
 

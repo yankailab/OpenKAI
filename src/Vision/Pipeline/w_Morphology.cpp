@@ -25,24 +25,24 @@ namespace kai
 
 		m_vFilter.clear();
 		const json *pJF = jK(j, "filters");
-		IF__(!pJF || !pJF->is_object(), true);
+		OPENKAI_RETURN_IF(!pJF || !pJF->is_object(), true);
 		const json &jF = *pJF;
 
 		for (auto it = jF.begin(); it != jF.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
 			IMG_MORPH m;
 			m.init();
 			m.m_name = it.key();
-			jKv(Ji, "morphOp", m.m_morphOp);
-			jKv(Ji, "nItr", m.m_nItr);
-			jKv(Ji, "kShape", m.m_kShape);
-			jKv(Ji, "kW", m.m_kW);
-			jKv(Ji, "kH", m.m_kH);
-			jKv(Ji, "aX", m.m_aX);
-			jKv(Ji, "aY", m.m_aY);
+			jKv(jEntry, "morphOp", m.m_morphOp);
+			jKv(jEntry, "nItr", m.m_nItr);
+			jKv(jEntry, "kShape", m.m_kShape);
+			jKv(jEntry, "kW", m.m_kW);
+			jKv(jEntry, "kH", m.m_kH);
+			jKv(jEntry, "aX", m.m_aX);
+			jKv(jEntry, "aY", m.m_aY);
 			m.updateKernel();
 
 			m_vFilter.push_back(m);
@@ -68,7 +68,7 @@ namespace kai
 			jFilter["aY"] = filter.m_aY;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

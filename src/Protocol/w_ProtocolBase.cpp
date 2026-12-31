@@ -30,7 +30,7 @@ namespace kai
 
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

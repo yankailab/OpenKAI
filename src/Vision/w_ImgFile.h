@@ -26,9 +26,9 @@ namespace kai
 	private:
 		bool open(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_ImgFile *)This)->update();
+			((w_ImgFile *)pInstance)->update();
 			return NULL;
 		}
 

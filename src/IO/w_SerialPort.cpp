@@ -44,7 +44,7 @@ namespace kai
 		j["hardwareControl"] = m_hardwareControl;
 		j["dropOnReconnect"] = m_dropOnReconnect;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -108,7 +108,7 @@ namespace kai
 
 	void w_SerialPort::waitForWrite(uint64_t stamp, uint64_t generation)
 	{
-		const uint64_t deadline = getTns() + 250 * NSEC_MSEC;
+		const uint64_t deadline = getTns() + 250 * kNsPerMs;
 		while (m_lastWritten < stamp && openGeneration() == generation && m_pT->bRun())
 		{
 			if (getTns() >= deadline)
@@ -196,7 +196,7 @@ namespace kai
 			return;
 		}
 
-		uint8_t pB[N_SERIAL_BUF];
+		uint8_t pB[kSerialBufferSize];
 		while (bOpen())
 		{
 			if (m_pTr && !m_pTr->bRun())

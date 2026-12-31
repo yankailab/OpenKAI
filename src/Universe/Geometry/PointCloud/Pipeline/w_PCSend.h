@@ -44,7 +44,7 @@ namespace kai
 		vector<GEOMETRY_POINT> m_vPoints;
 		vector<uint8_t> m_vPacket;
 		int m_nB = 2000;
-		uint64_t m_tInt = NSEC_SEC / 10;
+		uint64_t m_tInt = kNsPerSec / 10;
 	};
 }
 #endif

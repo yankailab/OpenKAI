@@ -77,9 +77,9 @@ bool jKv(const json &j, const string &key, T2 &v, bool bLog = false)
 }
 
 // Copy only supplied coefficients, preserving defaults for short config arrays.
-template <typename T1, typename Scalar, int N, int Options, int MaxRows, int MaxCols>
+template <typename T1, typename Scalar, int rowCount, int options, int maxRows, int maxCols>
 bool jKv(const json &j, const string &key,
-		 Eigen::Matrix<Scalar, N, 1, Options, MaxRows, MaxCols> &v, bool bLog = false)
+		 Eigen::Matrix<Scalar, rowCount, 1, options, maxRows, maxCols> &v, bool bLog = false)
 {
 	vector<T1> values;
 	IF_F(!jKv(j, key, values, bLog));

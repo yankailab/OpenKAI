@@ -34,16 +34,16 @@ namespace kai
 
 	private:
 		void updateW(void);
-		static void *getUpdateW(void *This)
+		static void *getUpdateW(void *pInstance)
 		{
-			((w_JSONBase *)This)->updateW();
+			((w_JSONBase *)pInstance)->updateW();
 			return NULL;
 		}
 
 		void updateR(void);
-		static void *getUpdateR(void *This)
+		static void *getUpdateR(void *pInstance)
 		{
-			((w_JSONBase *)This)->updateR();
+			((w_JSONBase *)pInstance)->updateR();
 			return NULL;
 		}
 

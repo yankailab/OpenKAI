@@ -253,7 +253,7 @@ def generate():
     constants = {}
     for text in files.values():
         constants.update(dict(re.findall(r'^[ \t]*#define[ \t]+(\w+)[ \t]+([^\n\\]+)', text, re.M)))
-        constants.update(dict(re.findall(r'\b(?:const|constexpr)\s+(?:int|float|double|uint\d+_t)\s+(\w+)\s*=\s*([^;]+);', text)))
+        constants.update(dict(re.findall(r'\b(?:const|constexpr)\s+(?:int|long|float|double|uint\d+_t)\s+(\w+)\s*=\s*([^;]+);', text)))
     classes, records, all_methods = {}, {}, []
     variants = {}
     for path, text in files.items():

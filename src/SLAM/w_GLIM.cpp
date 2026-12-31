@@ -278,7 +278,7 @@ namespace kai
 		parameters["bMapping"] = m_bMapping;
 		parameters["nMinPoints"] = m_nMinPoints;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -411,7 +411,7 @@ namespace kai
 		const uint64_t previousFrame = m_tStampLastFrame;
 		if (readPointCloud(m_vInputPoints, stamp))
 		{
-			if (previousFrame) m_frameIntervalMs = (stamp - previousFrame) / double(NSEC_MSEC);
+			if (previousFrame) m_frameIntervalMs = (stamp - previousFrame) / double(kNsPerMs);
 			auto raw = std::make_shared<glim::RawPoints>();
 			raw->stamp = nsec2sec<double>(stamp);
 			raw->points.reserve(m_vInputPoints.size());
@@ -484,7 +484,7 @@ namespace kai
 		recordStage(4);
 		publishMap();
 		recordStage(5);
-		m_processingMs = (getTns() - started) / double(NSEC_MSEC);
+		m_processingMs = (getTns() - started) / double(kNsPerMs);
 	}
 
 	void w_GLIM::insertMappingFrames(const vector<glim::EstimationFrame::ConstPtr> &frames)
@@ -494,12 +494,12 @@ namespace kai
 			IF_CONT(!frame);
 			m_activeFrames.erase(frame->id);
 			// Replace preview poses with the smoother's final marginalized poses.
-			for (auto &live : m_liveFrames) if (live.preview->id == frame->id)
+			for (auto &live : m_liveFrames) if (live.m_preview->id == frame->id)
 			{
 				auto refined = frame->clone_wo_points();
-				refined->frame = frame->frame ? frame->frame : live.preview->frame;
-				live.preview = refined;
-				live.source.reset();
+				refined->frame = frame->frame ? frame->frame : live.m_preview->frame;
+				live.m_preview = refined;
+				live.m_source.reset();
 				break;
 			}
 			if (m_subMapping) m_subMapping->insert_frame(frame);
@@ -523,7 +523,7 @@ namespace kai
 		refreshSubmapPoses();
 		if (!submap->odom_frames.empty())
 			m_submapStamp = std::max(m_submapStamp, submap->odom_frames.back()->stamp);
-		while (!m_liveFrames.empty() && m_liveFrames.front().preview->stamp <= m_submapStamp)
+		while (!m_liveFrames.empty() && m_liveFrames.front().m_preview->stamp <= m_submapStamp)
 			m_liveFrames.pop_front();
 	}
 
@@ -599,7 +599,7 @@ namespace kai
 		size_t total = 0;
 		for (const auto &submap : m_submaps) if (submap->frame) total += submap->frame->size();
 		if (includeLive)
-			for (const auto &live : m_liveFrames) if (live.preview->frame) total += live.preview->frame->size();
+			for (const auto &live : m_liveFrames) if (live.m_preview->frame) total += live.m_preview->frame->size();
 		const size_t stride = limit ? std::max(size_t(1), (total + limit - 1) / limit) : 1;
 		points.clear();
 		points.reserve(limit ? std::min(total, limit) : total);
@@ -631,13 +631,13 @@ namespace kai
 		{
 			// The fixed-lag smoother revises active poses on every insertion.
 			// Follow those revisions immediately without retaining backend raw clouds.
-			if (auto source = live.source.lock())
+			if (auto source = live.m_source.lock())
 			{
-				live.preview->T_world_imu = source->T_world_imu;
-				live.preview->T_world_lidar = source->T_world_lidar;
-				live.preview->frame_id = source->frame_id;
+				live.m_preview->T_world_imu = source->T_world_imu;
+				live.m_preview->T_world_lidar = source->T_world_lidar;
+				live.m_preview->frame_id = source->frame_id;
 			}
-			append(live.preview->frame, correction * live.preview->T_world_sensor(), Vector3f(0.3f, 0.95f, 0.7f));
+			append(live.m_preview->frame, correction * live.m_preview->T_world_sensor(), Vector3f(0.3f, 0.95f, 0.7f));
 		}
 	}
 
@@ -760,9 +760,9 @@ namespace kai
 			{"imuSamples", m_imuSamples}, {"maxIMUgapNs", m_maxIMUgapNs},
 			{"frameIntervalMs", m_frameIntervalMs}, {"processingMs", m_processingMs},
 			{"updates", m_updates}, {"inputPoints", m_inputPoints}, {"registrationPoints", m_registrationPoints},
-			{"workMs", {{"imu", m_stageTimeNs[0] / double(NSEC_MSEC)}, {"input", m_stageTimeNs[1] / double(NSEC_MSEC)},
-				{"preprocess", m_stageTimeNs[2] / double(NSEC_MSEC)}, {"odometry", m_stageTimeNs[3] / double(NSEC_MSEC)},
-				{"mapping", m_stageTimeNs[4] / double(NSEC_MSEC)}, {"publishMap", m_stageTimeNs[5] / double(NSEC_MSEC)}}},
+			{"workMs", {{"imu", m_stageTimeNs[0] / double(kNsPerMs)}, {"input", m_stageTimeNs[1] / double(kNsPerMs)},
+				{"preprocess", m_stageTimeNs[2] / double(kNsPerMs)}, {"odometry", m_stageTimeNs[3] / double(kNsPerMs)},
+				{"mapping", m_stageTimeNs[4] / double(kNsPerMs)}, {"publishMap", m_stageTimeNs[5] / double(kNsPerMs)}}},
 			{"session", std::to_string(m_session)}, {"submapTimestampNs", std::to_string(m_tSubmapUpdated)},
 			{"canSavePointCloud", !m_submaps.empty() || !m_liveFrames.empty()},
 			{"mapPoints", m_bPublishLiveMap ? m_mapPoints : m_submapPoints}, {"submaps", m_submaps.size()}, {"liveFrames", m_liveFrames.size()},

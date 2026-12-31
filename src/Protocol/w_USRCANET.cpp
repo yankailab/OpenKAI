@@ -35,7 +35,7 @@ namespace kai
 		IF_F(!w_ModuleBase::saveConfig(false));
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -217,9 +217,9 @@ namespace kai
 		{
 			// The stream timestamp can be newer than its individual frames.
 			m_tLastCANframeIn = std::max(m_tLastCANframeIn, f.m_tStamp);
-			IF_CONT(f.m_nData > 8 || f.m_ID > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));
+			IF_CONT(f.m_nData > 8 || f.m_id > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));
 
-			vector<uint8_t> vBytes(CANET_BUF_N, 0);
+			vector<uint8_t> vBytes(kCANETBufferSize, 0);
 			vBytes[0] = f.m_nData;
 			if (f.m_bExtended)
 			{
@@ -231,15 +231,15 @@ namespace kai
 			}
 
 			// USR CANET identifiers use network (big-endian) byte order.
-			vBytes[1] = (f.m_ID >> 24) & 0xFF;
-			vBytes[2] = (f.m_ID >> 16) & 0xFF;
-			vBytes[3] = (f.m_ID >> 8) & 0xFF;
-			vBytes[4] = f.m_ID & 0xFF;
+			vBytes[1] = (f.m_id >> 24) & 0xFF;
+			vBytes[2] = (f.m_id >> 16) & 0xFF;
+			vBytes[3] = (f.m_id >> 8) & 0xFF;
+			vBytes[4] = f.m_id & 0xFF;
 			memcpy(&vBytes[5], f.m_pData, f.m_nData);
 			m_pBpStreamout->add({{vBytes, getTns()}});
 			bSent = true;
 
-			LOG_I("Sent: id=" + i2str(f.m_ID) + ", len=" + i2str(f.m_nData));
+			LOG_I("Sent: id=" + i2str(f.m_id) + ", len=" + i2str(f.m_nData));
 		}
 		return bSent;
 	}
@@ -264,27 +264,27 @@ namespace kai
 
 			// Decode before the next packet can introduce a connection boundary.
 			size_t nConsumed = 0;
-			while (m_vFrameBytes.size() - nConsumed >= CANET_BUF_N)
+			while (m_vFrameBytes.size() - nConsumed >= kCANETBufferSize)
 			{
 				const uint8_t *pB = m_vFrameBytes.data() + nConsumed;
-				nConsumed += CANET_BUF_N;
+				nConsumed += kCANETBufferSize;
 
 				CAN_FRAME f;
 				f.m_bExtended = (pB[0] & (1 << 7)) != 0;
 				f.m_bRTR = (pB[0] & (1 << 6)) != 0;
 				f.m_nData = pB[0] & 0x0F;
-				f.m_ID = (uint32_t(pB[1]) << 24) | (uint32_t(pB[2]) << 16) |
+				f.m_id = (uint32_t(pB[1]) << 24) | (uint32_t(pB[2]) << 16) |
 					(uint32_t(pB[3]) << 8) | uint32_t(pB[4]);
 				// Every record occupies 13 bytes, even if its control byte is invalid.
 				IF_CONT((pB[0] & 0x30) || f.m_nData > 8 ||
-					f.m_ID > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));
+					f.m_id > (f.m_bExtended ? 0x1FFFFFFFU : 0x7FFU));
 
 				memcpy(f.m_pData, &pB[5], f.m_nData);
 				m_tLastCANframeOut = std::max(getTns(), m_tLastCANframeOut + 1);
 				f.m_tStamp = m_tLastCANframeOut;
 				vFrames.push_back(f);
 
-				LOG_I("Recv: id=" + i2str(f.m_ID) + ", len=" + i2str(f.m_nData));
+				LOG_I("Recv: id=" + i2str(f.m_id) + ", len=" + i2str(f.m_nData));
 			}
 
 			if (nConsumed > 0)

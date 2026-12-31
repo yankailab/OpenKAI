@@ -43,9 +43,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_ZLAC8015D *)This)->update();
+			((w_ZLAC8015D *)pInstance)->update();
 			return NULL;
 		}
 

@@ -79,7 +79,7 @@ namespace kai
 		addr["resPos"] = m_addr.m_resPos;
 		addr["saveData"] = m_addr.m_saveData;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -155,8 +155,8 @@ namespace kai
 		IF_F(!check());
 
 		uint16_t pB[2];
-		pB[0] = HIGH16(dpr);
-		pB[1] = LOW16(dpr);
+		pB[0] = OPENKAI_HIGH16(dpr);
+		pB[1] = OPENKAI_LOW16(dpr);
 		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setDPR, 2, pB) != 2);
 		m_pT->sleepT(m_cmdInt);
 
@@ -174,8 +174,8 @@ namespace kai
 		int32_t ds = abs(step);
 
 		uint16_t pB[2];
-		pB[0] = HIGH16(ds);
-		pB[1] = LOW16(ds);
+		pB[0] = OPENKAI_HIGH16(ds);
+		pB[1] = OPENKAI_LOW16(ds);
 		IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setDist, 2, pB) != 2);
 		m_pT->sleepT(m_cmdInt);
 
@@ -290,8 +290,8 @@ namespace kai
 		{
 			uint16_t pB[2];
 			int32_t ds = abs(m_dInit);
-			pB[0] = HIGH16(ds);
-			pB[1] = LOW16(ds);
+			pB[0] = OPENKAI_HIGH16(ds);
+			pB[1] = OPENKAI_LOW16(ds);
 			IF_F(m_pMB->writeRegisters(m_iSlave, m_addr.m_setDist, 2, pB) != 2);
 			m_pT->sleepT(m_cmdInt);
 
@@ -337,7 +337,7 @@ namespace kai
 	bool w_HYMCURS485::readStatus(void)
 	{
 		IF_F(!check());
-		IF__(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
+		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
 
 		uint16_t pB[2];
 		int r = m_pMB->readRegisters(m_iSlave, m_addr.m_readStat, 2, pB);
@@ -345,7 +345,7 @@ namespace kai
 		m_pT->sleepT(m_cmdInt);
 
 		ACTUATOR_V *pP = pos();
-		//	int p = MAKE32(pB[0], pB[1]);
+		//	int p = OPENKAI_MAKE32(pB[0], pB[1]);
 		int16_t p = pB[1];
 		pP->set(p);
 

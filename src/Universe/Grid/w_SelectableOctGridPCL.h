@@ -12,19 +12,19 @@ namespace kai
 	// low word first, both in memory and on the wire.
 	struct SELECTABLE_OCTGRID_CELL
 	{
-		uint8_t m_ID[16] = {};
+		uint8_t m_id[16] = {};
 		uint8_t m_vC[4] = {0, 0, 0, 255}; // RGBA8
 
 		void setID(const UUID128 &id)
 		{
 			for (unsigned i = 0; i < 16; ++i)
-				m_ID[i] = uint8_t(id.m_uint64[i / 8] >> (8 * (i % 8)));
+				m_id[i] = uint8_t(id.m_uint64[i / 8] >> (8 * (i % 8)));
 		}
 		UUID128 id() const
 		{
 			UUID128 result(0);
 			for (unsigned i = 0; i < 16; ++i)
-				result.m_uint64[i / 8] |= uint64_t(m_ID[i]) << (8 * (i % 8));
+				result.m_uint64[i / 8] |= uint64_t(m_id[i]) << (8 * (i % 8));
 			return result;
 		}
 	};
@@ -86,9 +86,9 @@ namespace kai
 		json cellSelectionJSON(void);
 		SELECTABLE_OCTGRID_HEADER gridHeader(void) const;
 		void update(void) override;
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_SelectableOctGridPCL *)This)->update();
+			((w_SelectableOctGridPCL *)pInstance)->update();
 			return NULL;
 		}
 

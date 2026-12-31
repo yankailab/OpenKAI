@@ -43,7 +43,7 @@ namespace kai
 		j["minHistD"] = m_minHistD;
 		j["bMeasure"] = m_bMeasure;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -109,15 +109,15 @@ namespace kai
 
 	float w_D2RGB::d(const Vector4i &bb)
 	{
-		NULL__(m_pDin, -1);
+		OPENKAI_RETURN_IF_NULL(m_pDin, -1);
 		Mat mDepth;
 		m_pDin->get(mDepth);
-		IF__(mDepth.empty() || mDepth.type() != CV_32FC1, -1);
-		IF__(m_nHistLev <= 0 || m_iHistFrom < 0 || m_iHistFrom >= m_nHistLev, -1);
-		IF__(!m_vRangeD.allFinite() || m_vRangeD.x() >= m_vRangeD.y(), -1);
+		OPENKAI_RETURN_IF(mDepth.empty() || mDepth.type() != CV_32FC1, -1);
+		OPENKAI_RETURN_IF(m_nHistLev <= 0 || m_iHistFrom < 0 || m_iHistFrom >= m_nHistLev, -1);
+		OPENKAI_RETURN_IF(!m_vRangeD.allFinite() || m_vRangeD.x() >= m_vRangeD.y(), -1);
 
 		Rect r = bb2Rect(bb) & Rect(0, 0, mDepth.cols, mDepth.rows);
-		IF__(r.empty(), -1);
+		OPENKAI_RETURN_IF(r.empty(), -1);
 		Mat mRoi = mDepth(r);
 		Vector2f vRangeD = m_vRangeD;
 		vector<int> vHistLev = {m_nHistLev};

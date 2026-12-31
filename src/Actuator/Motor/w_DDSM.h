@@ -5,7 +5,7 @@
 #include "../../DataObject/d_BytePacketStream.h"
 #include "../../Utility/util.h"
 
-#define DDSM_CMD_NB 10
+constexpr int kDDSMCommandBytes = 10;
 
 namespace kai
 {
@@ -46,16 +46,16 @@ namespace kai
 		void stopOutput(bool brake = false);
 		void readCMD(void);
 		void update(void) override;
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_DDSM *)This)->update();
+			((w_DDSM *)pInstance)->update();
 			return NULL;
 		}
 
 		void updateR(void);
-		static void *getUpdateR(void *This)
+		static void *getUpdateR(void *pInstance)
 		{
-			((w_DDSM *)This)->updateR();
+			((w_DDSM *)pInstance)->updateR();
 			return NULL;
 		}
 

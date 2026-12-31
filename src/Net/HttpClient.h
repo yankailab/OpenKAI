@@ -10,28 +10,28 @@
 #include <event2/keyvalq_struct.h>
 
 // (default)
-#define HTTP_CONTENT_TYPE_URL_ENCODED "application/json"
+constexpr char kHTTPContentTypeURLEncoded[] = "application/json";
 // (use for files: picture, mp3, tar-file etc.)
-#define HTTP_CONTENT_TYPE_FORM_DATA "multipart/form-data"
+constexpr char kHTTPContentTypeFormData[] = "multipart/form-data";
 // (use for plain text)
-#define HTTP_CONTENT_TYPE_TEXT_PLAIN "text/plain"
+constexpr char kHTTPContentTypeTextPlain[] = "text/plain";
 
-#define REQUEST_POST_FLAG 2
-#define REQUEST_GET_FLAG 3
+constexpr int kRequestPostFlag = 2;
+constexpr int kRequestGetFlag = 3;
 
 namespace kai
 {
 
 	struct HttpRequestGet
 	{
-		struct evhttp_uri *uri;
-		struct event_base *base;
-		struct evhttp_connection *cn;
-		struct evhttp_request *req;
-		char **image;
-		size_t imagesize;
-		char *content_type;
-		char *post_data;
+		struct evhttp_uri *m_uri;
+		struct event_base *m_base;
+		struct evhttp_connection *m_cn;
+		struct evhttp_request *m_req;
+		char **m_image;
+		size_t m_imageSize;
+		char *m_contentType;
+		char *m_postData;
 	};
 
 	// struct http_request_post {
@@ -51,11 +51,11 @@ namespace kai
 
 		int init();
 		int uninit();
-		int get_image(const char *url, char **image, size_t &imagesize);
-		int post_imageinfo(const char *url, const char *databuffer);
+		int getImage(const char *url, char **image, size_t &imagesize);
+		int postImageInfo(const char *url, const char *databuffer);
 
 	private:
-		struct event_base *_base;
+		struct event_base *m_base;
 	};
 
 }

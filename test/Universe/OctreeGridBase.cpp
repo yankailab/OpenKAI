@@ -11,12 +11,12 @@ class w_ScalarGrid : public w_OctreeGridBase
 {
 public:
     using w_OctreeGridBase::visitCells;
-    OCTGRID_CELL<double> root;
-    ~w_ScalarGrid() override { root.release(); }
+    OCTGRID_CELL<double> m_root;
+    ~w_ScalarGrid() override { m_root.release(); }
 
     OCTGRID_CELL<double> *addCell(const Vector3f &position, int depth = -1)
     {
-        return visitCells(&root, position, depth, true, [](OCTGRID_CELL<double> *) { return true; });
+        return visitCells(&m_root, position, depth, true, [](OCTGRID_CELL<double> *) { return true; });
     }
 };
 
@@ -51,7 +51,7 @@ void testOctreeGridBase()
     // Captured visitors and typed child creation work across translation units.
     const double sample = 2.5;
     unsigned visits = 0;
-    auto *visited = grid.visitCells(&grid.root, Vector3f(4, 4, 4), 2, true,
+    auto *visited = grid.visitCells(&grid.m_root, Vector3f(4, 4, 4), 2, true,
         [&](OCTGRID_CELL<double> *cell)
         {
             *cell->addT() += sample;
@@ -59,17 +59,17 @@ void testOctreeGridBase()
             return true;
         });
     assert(visited && visited->getLevel() == 2 && visits == 3);
-    assert(grid.getCell(&grid.root, pathID({7, 7})) == visited);
-    assert(*grid.root.getT() == sample && *grid.root.getChild(7)->getT() == sample);
+    assert(grid.getCell(&grid.m_root, pathID({7, 7})) == visited);
+    assert(*grid.m_root.getT() == sample && *grid.m_root.getChild(7)->getT() == sample);
     visits = 0;
-    assert(!grid.visitCells(&grid.root, Vector3f(-4, -4, -4), 3, true,
+    assert(!grid.visitCells(&grid.m_root, Vector3f(-4, -4, -4), 3, true,
         [&](OCTGRID_CELL<double> *cell) { ++visits; return cell->getLevel() < 1; }));
-    assert(visits == 2 && grid.root.getChild(0) && !grid.root.getChild(0)->getChild(0));
-    assert(grid.getCell(&grid.root, UUID128(1)) == grid.root.getChild(0));
-    assert(!grid.visitCells(&grid.root, Vector3f(6, 0, 0), 3, true,
+    assert(visits == 2 && grid.m_root.getChild(0) && !grid.m_root.getChild(0)->getChild(0));
+    assert(grid.getCell(&grid.m_root, UUID128(1)) == grid.m_root.getChild(0));
+    assert(!grid.visitCells(&grid.m_root, Vector3f(6, 0, 0), 3, true,
         [&](OCTGRID_CELL<double> *) { ++visits; return true; }));
     assert(visits == 2); // An invalid point must never invoke the visitor.
-    grid.root.release();
+    grid.m_root.release();
 
     settings["vPorigin"] = {1, -2, 3};
     settings["vRootCellSize"] = {8, 16, 32};
@@ -81,34 +81,34 @@ void testOctreeGridBase()
     const Vector3f corner(5, 6, 19);
     auto *leaf = restored.addCell(corner);
     assert(leaf && leaf->getLevel() == 40 && !leaf->getT());
-    assert(restored.getCell(&restored.root, leaf->m_ID) == leaf);
-    assert(restored.getCell(&restored.root, corner) == leaf);
+    assert(restored.getCell(&restored.m_root, leaf->m_id) == leaf);
+    assert(restored.getCell(&restored.m_root, corner) == leaf);
     assert(!leaf->addChild(0)); // IDs have exactly forty path segments.
-    assert(!restored.root.addChild(N_OCT));
+    assert(!restored.m_root.addChild(kOctants));
     for (unsigned depth = 0; depth <= 40; ++depth)
     {
-        auto *cell = restored.getCell(&restored.root, pathID(vector<unsigned>(depth, 7)));
+        auto *cell = restored.getCell(&restored.m_root, pathID(vector<unsigned>(depth, 7)));
         assert(cell && cell->getLevel() == int(depth) && !cell->getT());
-        assert(restored.getCell(&restored.root, corner, depth) == cell);
+        assert(restored.getCell(&restored.m_root, corner, depth) == cell);
     }
     *leaf->addT() = 12.5;
-    const UUID128 leafID = leaf->m_ID;
-    assert(*restored.getCell(&restored.root, leafID)->getT() == 12.5);
+    const UUID128 leafID = leaf->m_id;
+    assert(*restored.getCell(&restored.m_root, leafID)->getT() == 12.5);
     leaf->release();
     assert(leaf->getLevel() == 40 && leaf->m_pParent && !leaf->getT());
-    assert(restored.getCell(&restored.root, leafID) == leaf);
+    assert(restored.getCell(&restored.m_root, leafID) == leaf);
 
     const float nan = std::numeric_limits<float>::quiet_NaN();
     const float inf = std::numeric_limits<float>::infinity();
     for (const auto &position : {Vector3f(nan, 0, 0), Vector3f(0, inf, 0), Vector3f(5.01f, 6, 19)})
     {
         assert(!restored.addCell(position));
-        assert(!restored.getCell(&restored.root, position));
+        assert(!restored.getCell(&restored.m_root, position));
     }
-    assert(!restored.getCell(&restored.root, UUID128(1 << 6)));
-    assert(!restored.getCell(&restored.root, UUID128(0, uint64_t(1) << 63)));
-    restored.root.deleteChild(7);
-    assert(!restored.getCell(&restored.root, leafID));
+    assert(!restored.getCell(&restored.m_root, UUID128(1 << 6)));
+    assert(!restored.getCell(&restored.m_root, UUID128(0, uint64_t(1) << 63)));
+    restored.m_root.deleteChild(7);
+    assert(!restored.getCell(&restored.m_root, leafID));
 
     // IDs and lookup also work for payloads with nontrivial lifetime, at word boundaries.
     OCTGRID_CELL<string> textRoot;
@@ -116,11 +116,11 @@ void testOctreeGridBase()
     vector<unsigned> path;
     for (unsigned depth = 0; depth < 40; ++depth)
     {
-        const unsigned child = (depth * 5 + 3) % N_OCT;
+        const unsigned child = (depth * 5 + 3) % kOctants;
         path.push_back(child);
         textCell = textCell->addChild(child);
         assert(textCell && restored.getCell(&textRoot, pathID(path)) == textCell);
-        assert(octgridCellChild(textCell->m_ID, depth) == child);
+        assert(octgridCellChild(textCell->m_id, depth) == child);
     }
     *textCell->addT() = "label";
     assert(*restored.getCell(&textRoot, pathID(path))->getT() == "label");

@@ -13,7 +13,7 @@ namespace kai
 		struct timespec ts;
 		clock_gettime(CLOCK_BOOTTIME, &ts);
 
-		return (uint64_t)ts.tv_sec * MSEC_SEC + ts.tv_nsec / NSEC_MSEC;
+		return (uint64_t)ts.tv_sec * kMsPerSec + ts.tv_nsec / kNsPerMs;
 	}
 
 	inline uint64_t getTns(void)
@@ -21,7 +21,7 @@ namespace kai
 		struct timespec ts;
 		clock_gettime(CLOCK_MONOTONIC, &ts);
 
-		return (uint64_t)ts.tv_sec * NSEC_SEC + ts.tv_nsec;
+		return (uint64_t)ts.tv_sec * kNsPerSec + ts.tv_nsec;
 	}
 
 	inline bool bExpired(uint64_t tStamp, uint64_t tExpire)
@@ -33,10 +33,10 @@ namespace kai
 	{
 		time_t timer;
 		char buffer[26];
-		struct tm *tm_info;
+		struct tm *tmInfo;
 		time(&timer);
-		tm_info = localtime(&timer);
-		strftime(buffer, 26, "%Y-%m-%d_%H-%M-%S", tm_info);
+		tmInfo = localtime(&timer);
+		strftime(buffer, 26, "%Y-%m-%d_%H-%M-%S", tmInfo);
 		puts(buffer);
 
 		string str = buffer;
@@ -46,13 +46,13 @@ namespace kai
 	template <typename T>
 	inline T nsec2sec(uint64_t nsec)
 	{
-		return ((T)nsec) * SEC_NSEC;
+		return ((T)nsec) * kSecPerNs;
 	}
 
 	template <typename T>
 	inline uint64_t sec2nsec(T sec)
 	{
-		return (uint64_t)(sec * NSEC_SEC);
+		return (uint64_t)(sec * kNsPerSec);
 	}
 
 }

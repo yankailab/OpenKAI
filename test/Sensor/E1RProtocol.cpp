@@ -66,23 +66,23 @@ namespace
         std::string error = "previous error";
         assert(decodeMsop(bytes.data(), bytes.size(), decoded, &error));
         assert(error.empty());
-        assert(decoded.sequence == 0x1234 && decoded.version == 0x0102);
-        assert(decoded.returnMode == 4 && decoded.timeMode == 3 && decoded.frameSync);
-        assert(decoded.temperature == 25);
-        assert(decoded.timestampUs == 4328719365999990ULL);
-        assert(std::fabs(decoded.points[0].range - 5.1f) < 0.00001f);
-        assert(std::fabs(decoded.points[0].x - 2.55f) < 0.00001f);
-        assert(std::fabs(decoded.points[0].y + 5.1f) < 0.00001f);
-        assert(std::fabs(decoded.points[0].z - 5.09984436f) < 0.00001f);
-        assert(decoded.points[0].offsetUs == 258);
-        assert(decoded.points[0].intensity == 255 && decoded.points[0].attribute == 2);
-        assert(decoded.points[1].range == 0 && decoded.points[1].x == 0);
-        assert(decoded.points[95].offsetUs == 65535);
-        assert(decoded.points[95].x == -1.0f / 32768);
-        assert(decoded.points[95].y == -32767.0f / 32768);
-        assert(decoded.points[95].intensity == 42 && decoded.points[95].attribute == 1);
-        assert(decoded.dataLength == 1200 && decoded.counter == 0xabcd);
-        assert(decoded.dataId == 0xe5c && decoded.crc32 == 0xdeadbeef);
+        assert(decoded.m_sequence == 0x1234 && decoded.m_version == 0x0102);
+        assert(decoded.m_returnMode == 4 && decoded.m_timeMode == 3 && decoded.m_frameSync);
+        assert(decoded.m_temperature == 25);
+        assert(decoded.m_timestampUs == 4328719365999990ULL);
+        assert(std::fabs(decoded.m_points[0].m_range - 5.1f) < 0.00001f);
+        assert(std::fabs(decoded.m_points[0].m_x - 2.55f) < 0.00001f);
+        assert(std::fabs(decoded.m_points[0].m_y + 5.1f) < 0.00001f);
+        assert(std::fabs(decoded.m_points[0].m_z - 5.09984436f) < 0.00001f);
+        assert(decoded.m_points[0].m_offsetUs == 258);
+        assert(decoded.m_points[0].m_intensity == 255 && decoded.m_points[0].m_attribute == 2);
+        assert(decoded.m_points[1].m_range == 0 && decoded.m_points[1].m_x == 0);
+        assert(decoded.m_points[95].m_offsetUs == 65535);
+        assert(decoded.m_points[95].m_x == -1.0f / 32768);
+        assert(decoded.m_points[95].m_y == -32767.0f / 32768);
+        assert(decoded.m_points[95].m_intensity == 42 && decoded.m_points[95].m_attribute == 1);
+        assert(decoded.m_dataLength == 1200 && decoded.m_counter == 0xabcd);
+        assert(decoded.m_dataId == 0xe5c && decoded.m_crc32 == 0xdeadbeef);
 
         // Do not assume the incoming buffer has any particular alignment.
         auto unaligned = bytes; unaligned.insert(unaligned.begin(), 0xff);
@@ -99,23 +99,23 @@ namespace
         auto bad = bytes; bad[30] = 0x61;
         assert(!decodeMsop(bad.data(), bad.size(), decoded));
         bad = bytes; put(bad, 16, 1000000, 4);
-        decoded.sequence = 9;
+        decoded.m_sequence = 9;
         assert(!decodeMsop(bad.data(), bad.size(), decoded));
-        assert(decoded.sequence == 9); // Failed decoding is transactional.
+        assert(decoded.m_sequence == 9); // Failed decoding is transactional.
         bad = bytes; put(bad, 10, 0xffffffffffffULL, 6);
         assert(!decodeMsop(bad.data(), bad.size(), decoded));
         bad = bytes;
         put(bad, 10, UINT64_MAX / 1000000, 6);
         put(bad, 16, UINT64_MAX % 1000000, 4);
         assert(decodeMsop(bad.data(), bad.size(), decoded));
-        assert(decoded.timestampUs == UINT64_MAX && decoded.points[95].offsetUs == 65535);
+        assert(decoded.m_timestampUs == UINT64_MAX && decoded.m_points[95].m_offsetUs == 65535);
         auto edge = bytes; put(edge, 10, 0, 6); put(edge, 16, 0, 4);
         put(edge, 4, 0, 2); edge[31] = 0;
         assert(decodeMsop(edge.data(), edge.size(), decoded));
-        assert(decoded.timestampUs == 0 && decoded.sequence == 0 && decoded.temperature == -80);
+        assert(decoded.m_timestampUs == 0 && decoded.m_sequence == 0 && decoded.m_temperature == -80);
         put(edge, 4, 65535, 2); edge[31] = 255;
         assert(decodeMsop(edge.data(), edge.size(), decoded));
-        assert(decoded.sequence == 65535 && decoded.temperature == 175);
+        assert(decoded.m_sequence == 65535 && decoded.m_temperature == 175);
     }
 
     void testDifop()
@@ -125,16 +125,16 @@ namespace
         std::string error;
         assert(decodeDifop(bytes.data(), bytes.size(), decoded, &error));
         assert(error.empty());
-        assert(decoded.sensorIp == "192.168.1.200" && decoded.netmask == "255.255.0.0");
-        assert(decoded.msopIp == "192.168.1.102" && decoded.difopIp == "239.1.2.3");
-        assert(decoded.mac == "02:10:20:30:40:FF" && decoded.serial == "0001ABCDEFFF");
-        assert(decoded.firmware == "1.10.3");
-        assert(decoded.msopLocalPort == 6699 && decoded.msopPort == 0x2345);
-        assert(decoded.difopLocalPort == 7788 && decoded.difopPort == 0x3456);
-        assert(decoded.frameRate == 10 && decoded.returnMode == 4);
-        assert(decoded.timeMode == 2 && decoded.timeStatus == 1 && decoded.phyMode == 2);
-        assert(decoded.timestampUs == 4328719365123456ULL);
-        assert(std::memcmp(decoded.raw.data(), bytes.data(), bytes.size()) == 0);
+        assert(decoded.m_sensorIp == "192.168.1.200" && decoded.m_netmask == "255.255.0.0");
+        assert(decoded.m_msopIp == "192.168.1.102" && decoded.m_difopIp == "239.1.2.3");
+        assert(decoded.m_mac == "02:10:20:30:40:FF" && decoded.m_serial == "0001ABCDEFFF");
+        assert(decoded.m_firmware == "1.10.3");
+        assert(decoded.m_msopLocalPort == 6699 && decoded.m_msopPort == 0x2345);
+        assert(decoded.m_difopLocalPort == 7788 && decoded.m_difopPort == 0x3456);
+        assert(decoded.m_frameRate == 10 && decoded.m_returnMode == 4);
+        assert(decoded.m_timeMode == 2 && decoded.m_timeStatus == 1 && decoded.m_phyMode == 2);
+        assert(decoded.m_timestampUs == 4328719365123456ULL);
+        assert(std::memcmp(decoded.m_raw.data(), bytes.data(), bytes.size()) == 0);
         for (std::size_t size = 0; size < bytes.size(); ++size)
             assert(!decodeDifop(bytes.data(), size, decoded));
         assert(!decodeDifop(nullptr, 256, decoded));
@@ -146,13 +146,13 @@ namespace
         }
         auto bad = bytes; put(bad, 109, 1000000, 4);
         assert(!decodeDifop(bad.data(), bad.size(), decoded));
-        assert(decoded.sensorIp == "192.168.1.200");
+        assert(decoded.m_sensorIp == "192.168.1.200");
         bad = bytes; put(bad, 103, 0xffffffffffffULL, 6);
         assert(!decodeDifop(bad.data(), bad.size(), decoded));
         // Unknown enum values are telemetry, not a reason to lose the packet.
         bytes[99] = bytes[100] = bytes[101] = bytes[102] = bytes[113] = 255;
         assert(decodeDifop(bytes.data(), bytes.size(), decoded));
-        assert(decoded.phyMode == 255 && decoded.timeMode == 255);
+        assert(decoded.m_phyMode == 255 && decoded.m_timeMode == 255);
     }
 }
 

@@ -341,7 +341,7 @@ namespace kai
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
 		json j = {
-			{"sn", m_SN}, {"bNetDevEnum", m_bNetDevEnum}, {"tOutMs", m_tOutMs},
+			{"sn", m_sn}, {"bNetDevEnum", m_bNetDevEnum}, {"tOutMs", m_tOutMs},
 			{"bRGB", m_bRGB}, {"bDepth", m_bDepth}, {"bIMU", m_bIMU},
 			{"bPCL", m_bPCL}, {"bPCLrgb", m_bPCLrgb},
 			{"devFPS", m_devFPS}, {"devFPSd", m_devFPSd},
@@ -654,7 +654,7 @@ namespace kai
 	void w_Orbbec::setStreamConfig(const json &j)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		m_SN = j.at("sn").get<string>();
+		m_sn = j.at("sn").get<string>();
 		m_bNetDevEnum = j.at("bNetDevEnum").get<bool>();
 		m_tOutMs = j.at("tOutMs").get<uint32_t>();
 		m_bRGB = j.at("bRGB").get<bool>(); m_bDepth = j.at("bDepth").get<bool>();
@@ -2660,14 +2660,14 @@ namespace kai
 			(*m_pJ)[field.key()] = field.value();
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
 	bool w_Orbbec::open(void)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		IF__(m_bOpened, true);
+		OPENKAI_RETURN_IF(m_bOpened, true);
 
 		try
 		{
@@ -2675,13 +2675,13 @@ namespace kai
 			shared_ptr<ob::DeviceList> pDL = m_ctx.queryDeviceList();
 			NULL_F(pDL);
 			IF_F(pDL->getCount() == 0);
-			if (m_SN.empty())
+			if (m_sn.empty())
 			{
 				m_spDev = pDL->getDevice(0);
 			}
 			else
 			{
-				m_spDev = pDL->getDeviceBySN(m_SN.c_str());
+				m_spDev = pDL->getDeviceBySN(m_sn.c_str());
 			}
 
 			// Apply configured device options before starting any streams.
@@ -2731,12 +2731,12 @@ namespace kai
 				m_spAccel->start(accel, [pIMUout = m_pIMUout](shared_ptr<ob::Frame> frame) {
 					if (!pIMUout || !frame) return;
 					const auto v = frame->as<ob::AccelFrame>()->value(); // m/s^2
-					pIMUout->addAcc({v.x, v.y, v.z}, frame->getTimeStampUs() * NSEC_USEC);
+					pIMUout->addAcc({v.x, v.y, v.z}, frame->getTimeStampUs() * kNsPerUs);
 				});
 				m_spGyro->start(gyro, [pIMUout = m_pIMUout](shared_ptr<ob::Frame> frame) {
 					if (!pIMUout || !frame) return;
 					const auto v = frame->as<ob::GyroFrame>()->value(); // rad/s
-					pIMUout->addGyro({v.x, v.y, v.z}, frame->getTimeStampUs() * NSEC_USEC);
+					pIMUout->addGyro({v.x, v.y, v.z}, frame->getTimeStampUs() * kNsPerUs);
 				});
 			}
 
@@ -2815,7 +2815,7 @@ namespace kai
 			if (!open())
 			{
 				LOG_E("Cannot open Orbbec");
-				m_pT->sleepT(NSEC_SEC);
+				m_pT->sleepT(kNsPerSec);
 				continue;
 			}
 
@@ -2835,7 +2835,7 @@ namespace kai
 		{
 			std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
 			IF_F(!check() || !m_bOpened);
-			IF__(!m_bRGB && !m_bDepth, true);
+			OPENKAI_RETURN_IF(!m_bRGB && !m_bDepth, true);
 			IF_F(!m_spPipe);
 			pipeline = m_spPipe;
 			timeout = m_tOutMs;
@@ -2848,12 +2848,12 @@ namespace kai
 		catch (const ob::Error &e)
 		{
 			std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-			IF__(pipeline != m_spPipe, true); // Stream changed during the wait.
+			OPENKAI_RETURN_IF(pipeline != m_spPipe, true); // Stream changed during the wait.
 			LOG_E(e.what());
 			return false;
 		}
 		std::lock_guard<std::recursive_mutex> lock(m_mtxDevice);
-		IF__(pipeline != m_spPipe, true);
+		OPENKAI_RETURN_IF(pipeline != m_spPipe, true);
 		NULL_F(spFS);
 
 		shared_ptr<ob::Frame> spFrameRGB;
@@ -2959,7 +2959,7 @@ namespace kai
 		IF_(format != OB_FORMAT_POINT && format != OB_FORMAT_RGB_POINT);
 
 		// The SDK scale converts point coordinates to millimeters.
-		const float s_b = spFrame->as<ob::PointsFrame>()->getCoordinateValueScale() * scale;
+		const float pointScale = spFrame->as<ob::PointsFrame>()->getCoordinateValueScale() * scale;
 		const uint64_t tDNs = frameTsNs(spFrame);
 
 		vector<GEOMETRY_POINT> vPCL;
@@ -2969,7 +2969,7 @@ namespace kai
 			const size_t nP = spFrame->getDataSize() / sizeof(OBColorPoint);
 			vPCL.reserve(nP);
 			const auto *pts = reinterpret_cast<const OBColorPoint *>(spFrame->getData());
-			constexpr float c_b = 1.0f / 255.0f;
+			constexpr float kColorScale = 1.0f / 255.0f;
 
 			for (size_t i = 0; i < nP; ++i)
 			{
@@ -2977,9 +2977,9 @@ namespace kai
 				IF_CONT(!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z));
 				IF_CONT(p.z <= 0);
 
-				const Vector3f vP(p.x * s_b, p.y * s_b, p.z * s_b);
+				const Vector3f vP(p.x * pointScale, p.y * pointScale, p.z * pointScale);
 				// The filter preserves the configured BGR stream's channel order.
-				const Vector3f vC(p.b * c_b, p.g * c_b, p.r * c_b);
+				const Vector3f vC(p.b * kColorScale, p.g * kColorScale, p.r * kColorScale);
 				vPCL.push_back({vP, vC, tDNs});
 			}
 		}
@@ -2996,7 +2996,7 @@ namespace kai
 				IF_CONT(!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z));
 				IF_CONT(p.z <= 0);
 
-				const Vector3f vP(p.x * s_b, p.y * s_b, p.z * s_b);
+				const Vector3f vP(p.x * pointScale, p.y * pointScale, p.z * pointScale);
 				vPCL.push_back({vP, vC, tDNs});
 			}
 		}

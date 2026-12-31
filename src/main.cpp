@@ -3,12 +3,12 @@
 
 using namespace kai;
 
-static volatile std::sig_atomic_t g_stopRequested = 0;
+static volatile std::sig_atomic_t stopRequested = 0;
 
 void signalHandler(int signal)
 {
 	// Defer cleanup to the main thread; it is not signal-safe.
-	g_stopRequested = signal;
+	stopRequested = signal;
 }
 
 int main(int argc, char *argv[])
@@ -53,19 +53,19 @@ int main(int argc, char *argv[])
 		freopen("/dev/null", "w", stderr);
 	}
 
-	if (g_stopRequested || !pMgr->createAll())
+	if (stopRequested || !pMgr->createAll())
 		goto exit;
 
-	if (g_stopRequested || !pMgr->initAll())
+	if (stopRequested || !pMgr->initAll())
 		goto exit;
 
-	if (g_stopRequested || !pMgr->linkAll())
+	if (stopRequested || !pMgr->linkAll())
 		goto exit;
 
-	if (g_stopRequested || !pMgr->startAll())
+	if (stopRequested || !pMgr->startAll())
 		goto exit;
 
-	while (!g_stopRequested && !pMgr->bComplete())
+	while (!stopRequested && !pMgr->bComplete())
 	{
 		sleep(1);
 	}
@@ -77,7 +77,7 @@ exit:
 		delete pMgr;
 	}
 
-	if (g_stopRequested)
-		printf("\n%s\n", g_stopRequested == SIGTERM ? "SIGTERM" : "SIGINT");
+	if (stopRequested)
+		printf("\n%s\n", stopRequested == SIGTERM ? "SIGTERM" : "SIGINT");
 	return 0;
 }

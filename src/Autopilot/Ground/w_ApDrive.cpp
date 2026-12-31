@@ -58,7 +58,7 @@ namespace kai
             }
         }
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 
@@ -69,21 +69,21 @@ namespace kai
 
         m_vM.clear();
         const json *pJM = jK(j, "motors");
-        IF__(!pJM || !pJM->is_object(), true);
+        OPENKAI_RETURN_IF(!pJM || !pJM->is_object(), true);
         const json &jM = *pJM;
 
         for (auto it = jM.begin(); it != jM.end(); it++)
         {
-            const json &Ji = it.value();
-            IF_CONT(!Ji.is_object());
+            const json &jEntry = it.value();
+            IF_CONT(!jEntry.is_object());
 
             DRIVE_MOTOR m;
             m.m_configKey = it.key();
-            jKv(Ji, "kSpd", m.m_kSpd);
-            jKv(Ji, "kStr", m.m_kStr);
+            jKv(jEntry, "kSpd", m.m_kSpd);
+            jKv(jEntry, "kStr", m.m_kStr);
 
             string n = "";
-            jKv(Ji, "w_ActuatorBase", n);
+            jKv(jEntry, "w_ActuatorBase", n);
             m.m_pActuator = (w_ActuatorBase *)(pM->findModule(n));
 
             m_vM.push_back(m);
@@ -151,7 +151,7 @@ namespace kai
 
     float w_ApDrive::getMotorSpeed(int iM)
     {
-        IF__(iM < 0 || static_cast<size_t>(iM) >= m_vM.size(), 0.0);
+        OPENKAI_RETURN_IF(iM < 0 || static_cast<size_t>(iM) >= m_vM.size(), 0.0);
 
         return m_vM[iM].m_spd;
     }

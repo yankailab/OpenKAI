@@ -20,7 +20,7 @@ namespace
 		using w_SporSensor::controlSchema;
 		using w_SporSensor::publishFrame;
 
-		void output(d_PCLFrame *frame) { m_pPCLout = frame; }
+		void output(d_PCLFrame *pFrameout) { m_pPCLout = pFrameout; }
 
 		void configure(const json &values)
 		{
@@ -36,10 +36,10 @@ namespace
 	class w_ReplyTransport : public w_JSONBase
 	{
 	public:
-		vector<json> replies;
+		vector<json> m_replies;
 		bool sendJson(const json &reply) override
 		{
-			replies.push_back(reply);
+			m_replies.push_back(reply);
 			return true;
 		}
 	};
@@ -305,10 +305,10 @@ namespace
 		sensor.setName("scanner");
 		w_ReplyTransport transport;
 		auto command = [&](const json &request) {
-			const auto count = transport.replies.size();
+			const auto count = transport.m_replies.size();
 			sensor.jsonCmd(request, &transport);
-			assert(transport.replies.size() == count + 1);
-			const auto &reply = transport.replies.back();
+			assert(transport.m_replies.size() == count + 1);
+			const auto &reply = transport.m_replies.back();
 			assert(reply["cmd"] == request["cmd"]);
 			assert(reply["module"] == "scanner");
 			if (request.contains("requestId"))
@@ -339,10 +339,10 @@ namespace
 			assert(reply["bSuccess"] == false && reply.contains("error"));
 			assert(reply["deviceOpen"] == false);
 		}
-		const auto count = transport.replies.size();
+		const auto count = transport.m_replies.size();
 		sensor.jsonCmd({{"cmd", "unsupportedAction"}}, &transport);
 		sensor.jsonCmd({{"cmd", 1}}, &transport);
-		assert(transport.replies.size() == count);
+		assert(transport.m_replies.size() == count);
 	}
 }
 

@@ -47,7 +47,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["tConfidenceTimeoutNs"] = m_tConfidenceTimeoutNs;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

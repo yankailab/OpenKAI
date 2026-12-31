@@ -77,37 +77,37 @@ namespace
     {
         auto bytes = difop(); Difop d; std::string error = "old error";
         assert(decodeDifop(bytes.data(), bytes.size(), d, &error)); assert(error.empty());
-        assert(d.sensorIp == "192.168.1.200" && d.destinationIp == "192.168.1.102");
-        assert(d.mac == "40:2C:76:08:4A:CC" && d.serial == "12345678ABCD");
-        assert(d.msopPort == 6699 && d.difopPort == 7788 && d.rpm == 600 && d.motorSpeed == 600);
-        assert(d.mainFirmware == "01:00:00:00:02" && d.baseFirmware == "03:00:00:00:00");
-        assert(d.appFirmware == "04:00:00:00:00" && d.motorFirmware == "05:00:00:00:00");
-        assert(d.timestampNs == 4328719365123456000ULL && d.timeMode == 3 && d.timeStatus == 1);
-        assert(d.returnMode == 3 && d.calibration.valid && d.calibration.installMode == 0);
-        assert(d.calibration.vertical[95] == 950 && d.calibration.horizontal[1] == -174);
-        assert(d.calibration.rings[95] == 95 && d.calibration.rings[0] == 0);
-        assert(d.mainVoltage == 12 && d.inputVoltage == 24 && std::abs(d.baseVoltage - 12.1) < 1e-9);
-        assert(std::abs(d.temperature - 25.67) < 1e-9);
-        assert(d.imuCalibrationValid && d.imuQuaternion[3] == 1);
-        assert(std::abs(d.imuTranslation[1] + .02) < 1e-8);
-        assert(std::memcmp(d.raw.data(), bytes.data(), bytes.size()) == 0);
-        const auto saved = d.calibration;
+        assert(d.m_sensorIp == "192.168.1.200" && d.m_destinationIp == "192.168.1.102");
+        assert(d.m_mac == "40:2C:76:08:4A:CC" && d.m_serial == "12345678ABCD");
+        assert(d.m_msopPort == 6699 && d.m_difopPort == 7788 && d.m_rpm == 600 && d.m_motorSpeed == 600);
+        assert(d.m_mainFirmware == "01:00:00:00:02" && d.m_baseFirmware == "03:00:00:00:00");
+        assert(d.m_appFirmware == "04:00:00:00:00" && d.m_motorFirmware == "05:00:00:00:00");
+        assert(d.m_timestampNs == 4328719365123456000ULL && d.m_timeMode == 3 && d.m_timeStatus == 1);
+        assert(d.m_returnMode == 3 && d.m_calibration.m_valid && d.m_calibration.m_installMode == 0);
+        assert(d.m_calibration.m_vertical[95] == 950 && d.m_calibration.m_horizontal[1] == -174);
+        assert(d.m_calibration.m_rings[95] == 95 && d.m_calibration.m_rings[0] == 0);
+        assert(d.m_mainVoltage == 12 && d.m_inputVoltage == 24 && std::abs(d.m_baseVoltage - 12.1) < 1e-9);
+        assert(std::abs(d.m_temperature - 25.67) < 1e-9);
+        assert(d.m_imuCalibrationValid && d.m_imuQuaternion[3] == 1);
+        assert(std::abs(d.m_imuTranslation[1] + .02) < 1e-8);
+        assert(std::memcmp(d.m_raw.data(), bytes.data(), bytes.size()) == 0);
+        const auto saved = d.m_calibration;
         for (size_t size = 0; size < bytes.size(); ++size) assert(!decodeDifop(bytes.data(), size, d));
         assert(!decodeDifop(nullptr, 1248, d) && !decodeDifop(bytes.data(), 1249, d));
         for (const unsigned offset : {0u,7u,1246u,1247u})
         { auto bad = bytes; bad[offset] ^= 1; assert(!decodeDifop(bad.data(), bad.size(), d)); }
         auto bad = bytes; bad[468] = 2; assert(!decodeDifop(bad.data(), bad.size(), d));
-        assert(d.calibration == saved); // Invalid calibration never replaces the last good one.
+        assert(d.m_calibration == saved); // Invalid calibration never replaces the last good one.
         bad = bytes; put(bad, 469, 9001, 2); assert(!decodeDifop(bad.data(), bad.size(), d));
         bad = bytes; put(bad, 309, 1000000, 4); assert(!decodeDifop(bad.data(), bad.size(), d));
         bad = bytes; put(bad, 303, 0xffffffffffffULL, 6); assert(!decodeDifop(bad.data(), bad.size(), d));
         bad = bytes; put(bad, 34, 36001, 2); assert(!decodeDifop(bad.data(), bad.size(), d));
         bad = bytes; std::fill(bad.begin() + 468, bad.begin() + 1044, 0);
-        assert(decodeDifop(bad.data(), bad.size(), d) && !d.calibration.valid);
+        assert(decodeDifop(bad.data(), bad.size(), d) && !d.m_calibration.m_valid);
         bad = bytes; floatAt(bad, 1092, std::numeric_limits<float>::quiet_NaN());
-        assert(decodeDifop(bad.data(), bad.size(), d) && !d.imuCalibrationValid);
+        assert(decodeDifop(bad.data(), bad.size(), d) && !d.m_imuCalibrationValid);
         bad = bytes; bad[289] = 1;
-        assert(decodeDifop(bad.data(), bad.size(), d) && d.calibration != saved);
+        assert(decodeDifop(bad.data(), bad.size(), d) && d.m_calibration != saved);
     }
 
     void testMsop()
@@ -115,86 +115,86 @@ namespace
         auto calibrationBytes = difop(); Difop d;
         assert(decodeDifop(calibrationBytes.data(), calibrationBytes.size(), d));
         auto bytes = msop(); Msop m; std::string error;
-        assert(decodeMsop(bytes.data(), bytes.size(), d.calibration, m, &error));
-        assert(m.sequence == 0x1234 && m.sequenceValid && m.lidarType == 0x31 && m.model == 2 && !m.dual);
-        assert(m.timestampNs == 2000100000ULL && m.temperature == 20 && m.topTemperature == -3);
+        assert(decodeMsop(bytes.data(), bytes.size(), d.m_calibration, m, &error));
+        assert(m.m_sequence == 0x1234 && m.m_sequenceValid && m.m_lidarType == 0x31 && m.m_model == 2 && !m.m_dual);
+        assert(m.m_timestampNs == 2000100000ULL && m.m_temperature == 20 && m.m_topTemperature == -3);
         const double radial = std::sqrt(.0075 * .0075 + .00664 * .00664);
-        assert(std::abs(m.points[0].x) < 1e-6 && std::abs(m.points[0].y + 1 + radial) < 1e-6);
-        assert(std::abs(m.points[0].z - .04532) < 1e-6 && m.points[0].range == 1);
-        assert(m.points[0].feature == 3 && m.points[0].intensity == 123);
-        assert(m.points[48].channel == 48 && m.points[48].ring == 48 && m.points[48].offsetNs == 41888);
-        assert(m.points[8].offsetNs == 5712 && m.points[96].offsetNs == 111080);
-        assert(m.points[383].offsetNs == 426536);
+        assert(std::abs(m.m_points[0].m_x) < 1e-6 && std::abs(m.m_points[0].m_y + 1 + radial) < 1e-6);
+        assert(std::abs(m.m_points[0].m_z - .04532) < 1e-6 && m.m_points[0].m_range == 1);
+        assert(m.m_points[0].m_feature == 3 && m.m_points[0].m_intensity == 123);
+        assert(m.m_points[48].m_channel == 48 && m.m_points[48].m_ring == 48 && m.m_points[48].m_offsetNs == 41888);
+        assert(m.m_points[8].m_offsetNs == 5712 && m.m_points[96].m_offsetNs == 111080);
+        assert(m.m_points[383].m_offsetNs == 426536);
         // Encoder-clockwise yaw, horizontal calibration, lens and vertical angles are applied independently.
         const double azimuth = (9000 - 174) * kPi / 18000;
         const double elevation = 10 * kPi / 18000;
-        assert(std::abs(m.points[1].x - std::cos(elevation) * std::cos(azimuth)) < 1e-6);
-        assert(std::abs(m.points[1].z - (std::sin(elevation) + .04532)) < 1e-6);
+        assert(std::abs(m.m_points[1].m_x - std::cos(elevation) * std::cos(azimuth)) < 1e-6);
+        assert(std::abs(m.m_points[1].m_z - (std::sin(elevation) + .04532)) < 1e-6);
         auto unaligned = bytes; unaligned.insert(unaligned.begin(), 0);
-        assert(decodeMsop(unaligned.data() + 1, bytes.size(), d.calibration, m));
-        for (size_t size = 0; size < bytes.size(); ++size) assert(!decodeMsop(bytes.data(), size, d.calibration, m));
-        assert(!decodeMsop(nullptr, 1248, d.calibration, m) && !decodeMsop(bytes.data(), 1249, d.calibration, m));
+        assert(decodeMsop(unaligned.data() + 1, bytes.size(), d.m_calibration, m));
+        for (size_t size = 0; size < bytes.size(); ++size) assert(!decodeMsop(bytes.data(), size, d.m_calibration, m));
+        assert(!decodeMsop(nullptr, 1248, d.m_calibration, m) && !decodeMsop(bytes.data(), 1249, d.m_calibration, m));
         for (const unsigned offset : {0u,3u,42u,43u,1078u,1230u,1231u})
-        { auto bad = bytes; bad[offset] ^= 1; assert(!decodeMsop(bad.data(), bad.size(), d.calibration, m)); }
-        auto bad = bytes; bad[31] = 0x62; assert(!decodeMsop(bad.data(), bad.size(), d.calibration, m));
-        bad = bytes; bad[32] = 3; assert(!decodeMsop(bad.data(), bad.size(), d.calibration, m));
-        bad = bytes; bad[16] = 1; assert(!decodeMsop(bad.data(), bad.size(), d.calibration, m));
-        bad = bytes; put(bad, 44, 36000, 2); assert(!decodeMsop(bad.data(), bad.size(), d.calibration, m));
-        bad = bytes; put(bad, 26, 1000000, 4); assert(!decodeMsop(bad.data(), bad.size(), d.calibration, m));
+        { auto bad = bytes; bad[offset] ^= 1; assert(!decodeMsop(bad.data(), bad.size(), d.m_calibration, m)); }
+        auto bad = bytes; bad[31] = 0x62; assert(!decodeMsop(bad.data(), bad.size(), d.m_calibration, m));
+        bad = bytes; bad[32] = 3; assert(!decodeMsop(bad.data(), bad.size(), d.m_calibration, m));
+        bad = bytes; bad[16] = 1; assert(!decodeMsop(bad.data(), bad.size(), d.m_calibration, m));
+        bad = bytes; put(bad, 44, 36000, 2); assert(!decodeMsop(bad.data(), bad.size(), d.m_calibration, m));
+        bad = bytes; put(bad, 26, 1000000, 4); assert(!decodeMsop(bad.data(), bad.size(), d.m_calibration, m));
         bad = bytes; put(bad, 20, UINT64_MAX / 1000000000, 6); put(bad, 26, (UINT64_MAX % 1000000000) / 1000, 4);
-        assert(decodeMsop(bad.data(), bad.size(), d.calibration, m));
-        assert(m.timestampNs == UINT64_MAX - UINT64_MAX % 1000);
-        assert(m.points[383].offsetNs == 426536); // Clock selection and addition belong to the driver.
+        assert(decodeMsop(bad.data(), bad.size(), d.m_calibration, m));
+        assert(m.m_timestampNs == UINT64_MAX - UINT64_MAX % 1000);
+        assert(m.m_points[383].m_offsetNs == 426536); // Clock selection and addition belong to the driver.
         Calibration empty; assert(!decodeMsop(bytes.data(), bytes.size(), empty, m));
-        bad = bytes; bad[31] = 0x10; assert(decodeMsop(bad.data(), bad.size(), d.calibration, m));
-        put(bad, 12, 65535, 4); assert(decodeMsop(bad.data(), bad.size(), d.calibration, m) && m.sequenceValid);
-        put(bad, 12, 65536, 4); assert(decodeMsop(bad.data(), bad.size(), d.calibration, m) && !m.sequenceValid);
+        bad = bytes; bad[31] = 0x10; assert(decodeMsop(bad.data(), bad.size(), d.m_calibration, m));
+        put(bad, 12, 65535, 4); assert(decodeMsop(bad.data(), bad.size(), d.m_calibration, m) && m.m_sequenceValid);
+        put(bad, 12, 65536, 4); assert(decodeMsop(bad.data(), bad.size(), d.m_calibration, m) && !m.m_sequenceValid);
     }
 
     void testModelsAndReturns()
     {
         Difop d; const auto db = difop(); assert(decodeDifop(db.data(), db.size(), d));
         Msop m; auto bytes = msop(2, 3);
-        assert(decodeMsop(bytes.data(), bytes.size(), d.calibration, m) && m.dual);
-        assert(m.points[0].offsetNs == m.points[96].offsetNs); // Both returns describe the same firing.
-        assert(m.points[48].offsetNs == m.points[144].offsetNs);
-        assert(m.points[192].offsetNs == 111080 && m.points[383].offsetNs == 204376);
+        assert(decodeMsop(bytes.data(), bytes.size(), d.m_calibration, m) && m.m_dual);
+        assert(m.m_points[0].m_offsetNs == m.m_points[96].m_offsetNs); // Both returns describe the same firing.
+        assert(m.m_points[48].m_offsetNs == m.m_points[144].m_offsetNs);
+        assert(m.m_points[192].m_offsetNs == 111080 && m.m_points[383].m_offsetNs == 204376);
         bytes = msop(1);
-        assert(decodeMsop(bytes.data(), bytes.size(), d.calibration, m));
-        assert(m.points[4].offsetNs == 7616 && m.points[48].channel == 0 && m.points[48].offsetNs == 111080);
-        assert(m.points[383].offsetNs == 874664);
-        bytes = msop(1, 3); assert(decodeMsop(bytes.data(), bytes.size(), d.calibration, m));
-        assert(m.points[0].offsetNs == m.points[48].offsetNs && m.points[96].offsetNs == 111080);
-        bytes = msop(2); d.calibration.installMode = 1;
-        assert(decodeMsop(bytes.data(), bytes.size(), d.calibration, m));
-        assert(m.points[8].offsetNs == 11424 && m.points[383].offsetNs == 432248);
-        d.calibration.installMode = 2;
-        assert(decodeMsop(bytes.data(), bytes.size(), d.calibration, m));
-        assert(m.points[8].offsetNs == 7616 && m.points[383].offsetNs == 430344);
-        d.calibration.installMode = 4;
-        assert(!decodeMsop(bytes.data(), bytes.size(), d.calibration, m));
-        d.calibration.installMode = 0;
+        assert(decodeMsop(bytes.data(), bytes.size(), d.m_calibration, m));
+        assert(m.m_points[4].m_offsetNs == 7616 && m.m_points[48].m_channel == 0 && m.m_points[48].m_offsetNs == 111080);
+        assert(m.m_points[383].m_offsetNs == 874664);
+        bytes = msop(1, 3); assert(decodeMsop(bytes.data(), bytes.size(), d.m_calibration, m));
+        assert(m.m_points[0].m_offsetNs == m.m_points[48].m_offsetNs && m.m_points[96].m_offsetNs == 111080);
+        bytes = msop(2); d.m_calibration.m_installMode = 1;
+        assert(decodeMsop(bytes.data(), bytes.size(), d.m_calibration, m));
+        assert(m.m_points[8].m_offsetNs == 11424 && m.m_points[383].m_offsetNs == 432248);
+        d.m_calibration.m_installMode = 2;
+        assert(decodeMsop(bytes.data(), bytes.size(), d.m_calibration, m));
+        assert(m.m_points[8].m_offsetNs == 7616 && m.m_points[383].m_offsetNs == 430344);
+        d.m_calibration.m_installMode = 4;
+        assert(!decodeMsop(bytes.data(), bytes.size(), d.m_calibration, m));
+        d.m_calibration.m_installMode = 0;
         for (unsigned block = 0; block < 8; ++block) put(bytes, 44 + block * 148, (35980 + 40 * (block / 2)) % 36000, 2);
-        assert(decodeMsop(bytes.data(), bytes.size(), d.calibration, m));
-        assert(m.points[0].x > 0 && m.points[0].y > 0);
-        assert(m.points[96].x > 0 && m.points[96].y < 0 && m.points[96].offsetNs == 111080);
+        assert(decodeMsop(bytes.data(), bytes.size(), d.m_calibration, m));
+        assert(m.m_points[0].m_x > 0 && m.m_points[0].m_y > 0);
+        assert(m.m_points[96].m_x > 0 && m.m_points[96].m_y < 0 && m.m_points[96].m_offsetNs == 111080);
         // A configured 90-degree blind interval delays the next firing by 25ms at 600rpm.
-        d.calibration.fovStart = 9000; d.calibration.fovEnd = 36000;
+        d.m_calibration.m_fovStart = 9000; d.m_calibration.m_fovEnd = 36000;
         for (unsigned block = 0; block < 8; ++block) put(bytes, 44 + block * 148, block < 2 ? 35980 : 9000 + (block / 2 - 1) * 40, 2);
-        assert(decodeMsop(bytes.data(), bytes.size(), d.calibration, m));
-        assert(m.points[96].offsetNs == 25000000);
+        assert(decodeMsop(bytes.data(), bytes.size(), d.m_calibration, m));
+        assert(m.m_points[96].m_offsetNs == 25000000);
     }
 
     void testImu()
     {
         auto bytes = imu(); Imu decoded;
         assert(decodeImu(bytes.data(), bytes.size(), decoded));
-        assert(decoded.sequence == 66797 && decoded.timestampNs == 336489352000ULL);
-        assert(decoded.outputRate == 3 && decoded.accelRange == 1 && decoded.gyroRange == 1);
-        assert(decoded.temperatureRaw == 3737);
-        assert(std::abs(decoded.acceleration[2] + 9.80665) < 1e-10);
-        assert(std::abs(decoded.angularVelocity[0] + 250 * kPi / 180) < 1e-10);
-        assert(std::abs(decoded.angularVelocity[1] - 125 * kPi / 180) < 1e-10);
+        assert(decoded.m_sequence == 66797 && decoded.m_timestampNs == 336489352000ULL);
+        assert(decoded.m_outputRate == 3 && decoded.m_accelRange == 1 && decoded.m_gyroRange == 1);
+        assert(decoded.m_temperatureRaw == 3737);
+        assert(std::abs(decoded.m_acceleration[2] + 9.80665) < 1e-10);
+        assert(std::abs(decoded.m_angularVelocity[0] + 250 * kPi / 180) < 1e-10);
+        assert(std::abs(decoded.m_angularVelocity[1] - 125 * kPi / 180) < 1e-10);
         for (size_t size = 0; size < bytes.size(); ++size) assert(!decodeImu(bytes.data(), size, decoded));
         assert(!decodeImu(nullptr, 51, decoded) && !decodeImu(bytes.data(), 52, decoded));
         for (const unsigned offset : {0u,3u,49u,50u})
@@ -207,7 +207,7 @@ namespace
         {
             bytes[43] = bytes[44] = static_cast<uint8_t>(scale);
             assert(decodeImu(bytes.data(), bytes.size(), decoded));
-            assert(std::abs(decoded.acceleration[2] + (2u << scale) * 9.80665 / 4) < 1e-10);
+            assert(std::abs(decoded.m_acceleration[2] + (2u << scale) * 9.80665 / 4) < 1e-10);
         }
     }
 
@@ -215,7 +215,7 @@ namespace
     {
         std::ifstream calibrationFile(directory + "/7788.bin", std::ios::binary);
         std::vector<uint8_t> raw((std::istreambuf_iterator<char>(calibrationFile)), {});
-        Difop d; assert(decodeDifop(raw.data(), raw.size(), d) && d.calibration.valid);
+        Difop d; assert(decodeDifop(raw.data(), raw.size(), d) && d.m_calibration.m_valid);
         std::ifstream packets(directory + "/packets.bin", std::ios::binary);
         assert(packets.good()); uint8_t header[12]; size_t msopCount = 0, imuCount = 0, difopCount = 0;
         while (packets.read(reinterpret_cast<char *>(header), 12))
@@ -224,7 +224,7 @@ namespace
             const unsigned size = header[10] | (unsigned(header[11]) << 8);
             std::vector<uint8_t> packet(size);
             assert(packets.read(reinterpret_cast<char *>(packet.data()), size));
-            if (port == 6699) { Msop m; assert(decodeMsop(packet.data(), size, d.calibration, m)); ++msopCount; }
+            if (port == 6699) { Msop m; assert(decodeMsop(packet.data(), size, d.m_calibration, m)); ++msopCount; }
             else if (port == 7788) { assert(decodeDifop(packet.data(), size, d)); ++difopCount; }
             else if (port == 6688) { Imu i; assert(decodeImu(packet.data(), size, i)); ++imuCount; }
         }

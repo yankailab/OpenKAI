@@ -33,7 +33,7 @@ namespace kai
         j["vChessBoardSize"] = {m_vChessBoardSize.x(), m_vChessBoardSize.y()};
         j["squareSize"] = m_squareSize;
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 

@@ -50,7 +50,7 @@ namespace kai
 
 	bool MavMsgBase::bOnTime(void)
 	{
-		IF__(m_tActualInterval < m_tDesiredInterval + m_tIntervalDelayAllowed, true);
+		OPENKAI_RETURN_IF(m_tActualInterval < m_tDesiredInterval + m_tIntervalDelayAllowed, true);
 
 		return false;
 	}
@@ -90,7 +90,7 @@ namespace kai
 
 		for (MavCallback c : m_vCbRecv)
 		{
-			IF__((c.m_pCbRecv == pCb) && (c.m_pCbInst == pInst), true);
+			OPENKAI_RETURN_IF((c.m_pCbRecv == pCb) && (c.m_pCbInst == pInst), true);
 		}
 
 		MavCallback cb;

@@ -93,7 +93,7 @@ namespace kai
 			j["nMsgQueue"] = m_nMsgQueue;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -123,7 +123,7 @@ namespace kai
 			IF_CONT(pM->bOnTime());
 
 			// MAV_CMD_SET_MESSAGE_INTERVAL uses microseconds on the wire.
-			clSetMessageInterval(pM->getID(), ((float)pM->getDesiredInterval()) * USEC_NSEC, 0);
+			clSetMessageInterval(pM->getID(), ((float)pM->getDesiredInterval()) * kUsPerNs, 0);
 		}
 	}
 
@@ -175,7 +175,7 @@ namespace kai
 
 		vMsg.clear();
 		uint64_t tLatest = tStampFrom;
-		IF__(m_tLastQueued <= tStampFrom, tLatest);
+		OPENKAI_RETURN_IF(m_tLastQueued <= tStampFrom, tLatest);
 		size_t iMsg = m_iMqSet;
 		for (size_t n = 0; n < m_vMsgQueue.size(); ++n)
 		{
@@ -195,109 +195,109 @@ namespace kai
 	// CMD_LONG
 	void d_MavlinkStream::clComponentArmDisarm(bool bArm, uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_COMPONENT_ARM_DISARM;
-		D.confirmation = 0;
-		D.param1 = (bArm) ? 1 : 0;
-		D.param2 = 0;
-		D.param3 = 0;
-		D.param4 = 0;
-		D.param5 = 0;
-		D.param6 = 0;
-		D.param7 = 0;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_COMPONENT_ARM_DISARM;
+		message.confirmation = 0;
+		message.param1 = (bArm) ? 1 : 0;
+		message.param2 = 0;
+		message.param3 = 0;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = 0;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I("cmdLongComponentArmDisarm: " + i2str(bArm));
 	}
 
 	void d_MavlinkStream::clDoFlightTermination(bool bTerminate, uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_DO_FLIGHTTERMINATION;
-		D.confirmation = 0;
-		D.param1 = (bTerminate) ? 1 : 0;
-		D.param2 = 0;
-		D.param3 = 0;
-		D.param4 = 0;
-		D.param5 = 0;
-		D.param6 = 0;
-		D.param7 = 0;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_DO_FLIGHTTERMINATION;
+		message.confirmation = 0;
+		message.param1 = (bTerminate) ? 1 : 0;
+		message.param2 = 0;
+		message.param3 = 0;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = 0;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I("cmdLongFlightTermination: " + i2str(bTerminate));
 	}
 
 	void d_MavlinkStream::clDoSetMode(int mode, uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_DO_SET_MODE;
-		D.confirmation = 0;
-		D.param1 = mode;
-		D.param2 = 0;
-		D.param3 = 0;
-		D.param4 = 0;
-		D.param5 = 0;
-		D.param6 = 0;
-		D.param7 = 0;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_DO_SET_MODE;
+		message.confirmation = 0;
+		message.param1 = mode;
+		message.param2 = 0;
+		message.param3 = 0;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = 0;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I("cmdLongDoSetMode: " + i2str(mode));
 	}
 
 	void d_MavlinkStream::clNavSetYawSpeed(float yaw, float speed, float yawMode, uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_NAV_SET_YAW_SPEED;
-		D.confirmation = 0;
-		D.param1 = yaw;
-		D.param2 = speed;
-		D.param3 = yawMode;
-		D.param4 = 0;
-		D.param5 = 0;
-		D.param6 = 0;
-		D.param7 = 0;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_NAV_SET_YAW_SPEED;
+		message.confirmation = 0;
+		message.param1 = yaw;
+		message.param2 = speed;
+		message.param3 = yawMode;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = 0;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I("cmdLongDoSetPositionYawTrust: yaw=" + f2str(yaw) + ", speed=" + f2str(speed) + ", yawMode=" + f2str(yawMode));
 	}
 
-	void d_MavlinkStream::clDoSetServo(int iServo, int PWM, uint8_t mySysID, uint8_t myComID)
+	void d_MavlinkStream::clDoSetServo(int iServo, int pwm, uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_DO_SET_SERVO;
-		D.confirmation = 0;
-		D.param1 = iServo;
-		D.param2 = (float)PWM;
-		D.param3 = 0;
-		D.param4 = 0;
-		D.param5 = 0;
-		D.param6 = 0;
-		D.param7 = 0;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_DO_SET_SERVO;
+		message.confirmation = 0;
+		message.param1 = iServo;
+		message.param2 = (float)pwm;
+		message.param3 = 0;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = 0;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I(
-			"cmdLongDoSetServo: servo=" + i2str((int)iServo) + " pwm=" + i2str(PWM));
+			"cmdLongDoSetServo: servo=" + i2str((int)iServo) + " pwm=" + i2str(pwm));
 	}
 
 	void d_MavlinkStream::clDoSetRelay(int iRelay, bool bRelay, uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_DO_SET_RELAY;
-		D.confirmation = 0;
-		D.param1 = iRelay;
-		D.param2 = (bRelay) ? 1.0 : 0.0;
-		D.param3 = 0;
-		D.param4 = 0;
-		D.param5 = 0;
-		D.param6 = 0;
-		D.param7 = 0;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_DO_SET_RELAY;
+		message.confirmation = 0;
+		message.param1 = iRelay;
+		message.param2 = (bRelay) ? 1.0 : 0.0;
+		message.param3 = 0;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = 0;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I(
 			"cmdLongDoSetRelay: relay=" + i2str((int)iRelay) + " relay=" + i2str((int)bRelay));
@@ -305,90 +305,90 @@ namespace kai
 
 	void d_MavlinkStream::clDoSetHome(bool bUseCurrent, float r, float p, float y, float lat, float lon, float alt, uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_DO_SET_HOME;
-		D.confirmation = 0;
-		D.param1 = (bUseCurrent) ? 1 : 0;
-		D.param2 = r;
-		D.param3 = p;
-		D.param4 = y;
-		D.param5 = lat;
-		D.param6 = lon;
-		D.param7 = alt;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_DO_SET_HOME;
+		message.confirmation = 0;
+		message.param1 = (bUseCurrent) ? 1 : 0;
+		message.param2 = r;
+		message.param3 = p;
+		message.param4 = y;
+		message.param5 = lat;
+		message.param6 = lon;
+		message.param7 = alt;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I("cmdLongSetHome");
 	}
 
 	void d_MavlinkStream::clGetHomePosition(uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_GET_HOME_POSITION;
-		D.confirmation = 0;
-		D.param1 = 0;
-		D.param2 = 0;
-		D.param3 = 0;
-		D.param4 = 0;
-		D.param5 = 0;
-		D.param6 = 0;
-		D.param7 = 0;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_GET_HOME_POSITION;
+		message.confirmation = 0;
+		message.param1 = 0;
+		message.param2 = 0;
+		message.param3 = 0;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = 0;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I("cmdLongGetHomePosition");
 	}
 
 	void d_MavlinkStream::clNavTakeoff(float alt, uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_NAV_TAKEOFF;
-		D.confirmation = 0;
-		D.param1 = 0;
-		D.param2 = 0;
-		D.param3 = 0;
-		D.param4 = 0;
-		D.param5 = 0;
-		D.param6 = 0;
-		D.param7 = alt;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_NAV_TAKEOFF;
+		message.confirmation = 0;
+		message.param1 = 0;
+		message.param2 = 0;
+		message.param3 = 0;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = alt;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I("cmdNavTakeoff");
 	}
 
 	void d_MavlinkStream::clNavRTL(uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_NAV_RETURN_TO_LAUNCH;
-		D.confirmation = 0;
-		D.param1 = 0;
-		D.param2 = 0;
-		D.param3 = 0;
-		D.param4 = 0;
-		D.param5 = 0;
-		D.param6 = 0;
-		D.param7 = 0;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_NAV_RETURN_TO_LAUNCH;
+		message.confirmation = 0;
+		message.param1 = 0;
+		message.param2 = 0;
+		message.param3 = 0;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = 0;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I("cmdNavRTL");
 	}
 
 	void d_MavlinkStream::clSetMessageInterval(float id, float interval, float responseTarget, uint8_t mySysID, uint8_t myComID)
 	{
-		mavlink_command_long_t D{};
-		D.command = MAV_CMD_SET_MESSAGE_INTERVAL;
-		D.confirmation = 0;
-		D.param1 = id;
-		D.param2 = interval;
-		D.param3 = 0;
-		D.param4 = 0;
-		D.param5 = 0;
-		D.param6 = 0;
-		D.param7 = responseTarget;
+		mavlink_command_long_t message{};
+		message.command = MAV_CMD_SET_MESSAGE_INTERVAL;
+		message.confirmation = 0;
+		message.param1 = id;
+		message.param2 = interval;
+		message.param3 = 0;
+		message.param4 = 0;
+		message.param5 = 0;
+		message.param6 = 0;
+		message.param7 = responseTarget;
 
-		add<MavCommandLong>(D, mySysID, myComID);
+		add<MavCommandLong>(message, mySysID, myComID);
 
 		LOG_I("cmdSetMessageTarget id = " + i2str((int)id) + ", interval = " + i2str((int)interval) + ", responseTarget = " + i2str((int)responseTarget));
 	}

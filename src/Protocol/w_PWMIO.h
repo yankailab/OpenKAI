@@ -4,10 +4,10 @@
 #include "w_ProtocolBase.h"
 #include "../Utility/RC.h"
 
-#define ARDU_CMD_PWM 0
-#define ARDU_CMD_HB 1
+constexpr int kArduCmdPWM = 0;
+constexpr int kArduCmdHB = 1;
 
-#define PWMIO_N_CHAN 16
+constexpr int kPWMIOChannels = 16;
 
 namespace kai
 {
@@ -32,25 +32,25 @@ namespace kai
 
 	private:
 		void updateW(void);
-		static void *getUpdateW(void *This)
+		static void *getUpdateW(void *pInstance)
 		{
-			((w_PWMIO *)This)->updateW();
+			((w_PWMIO *)pInstance)->updateW();
 			return NULL;
 		}
 
 		void updateR(void);
-		static void *getUpdateR(void *This)
+		static void *getUpdateR(void *pInstance)
 		{
-			((w_PWMIO *)This)->updateR();
+			((w_PWMIO *)pInstance)->updateR();
 			return NULL;
 		}
 
 	protected:
 		uint8_t m_nCr = 8;
-		RC_CHANNEL m_pCr[PWMIO_N_CHAN];
+		RC_CHANNEL m_pCr[kPWMIOChannels];
 
 		uint8_t m_nCw = 8;
-		RC_CHANNEL m_pCw[PWMIO_N_CHAN];
+		RC_CHANNEL m_pCw[kPWMIOChannels];
 	};
 
 }

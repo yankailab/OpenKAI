@@ -28,13 +28,13 @@ namespace kai
 		virtual void reset(void);
 
 		float getP(void);
-		void setP(float P);
+		void setP(float p);
 		float getI(void);
-		void setI(float I);
+		void setI(float i);
 		float getImax(void);
-		void setImax(float Imax);
+		void setImax(float iMax);
 		float getD(void);
-		void setD(float D);
+		void setD(float d);
 
 		Vector2f getRangeIn(void);
 		void setRangeIn(const Vector2f &vRin);
@@ -43,10 +43,10 @@ namespace kai
 		void setRangeOut(const Vector2f &vRout);
 
 	protected:
-		float m_P = 0;
-		float m_I = 0;
-		float m_Imax = 0;
-		float m_D = 0;
+		float m_p = 0;
+		float m_i = 0;
+		float m_iMax = 0;
+		float m_d = 0;
 
 		float m_vVar;
 		float m_vSetPoint;

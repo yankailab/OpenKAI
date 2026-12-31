@@ -5,7 +5,7 @@
 #include "../../../Vision/RGBD/w_RGBDBase.h"
 #include "w_APMavBase.h"
 
-#define N_DEPTH_ROI 16
+constexpr int kDepthROIs = 16;
 
 namespace kai
 {
@@ -41,7 +41,7 @@ namespace kai
 		w_RGBDBase *m_pDV = nullptr;
 
 		int m_nROI = 0;
-		DEPTH_ROI m_pROI[N_DEPTH_ROI];
+		DEPTH_ROI m_pROI[kDepthROIs];
 	};
 
 }

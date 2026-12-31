@@ -32,7 +32,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["iData"] = m_iData;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -95,7 +95,7 @@ namespace kai
 		uint16_t pB[2];
 		pB[0] = 1 << 7;
 		pB[1] = 0;
-		return (m_pMB->writeRegisters(m_ID, 125, 1, pB) == 1);
+		return (m_pMB->writeRegisters(m_id, 125, 1, pB) == 1);
 	}
 
 	bool w_OrientalMotor::readStatus(void)
@@ -104,11 +104,11 @@ namespace kai
 
 		uint16_t pB[18];
 		int nB = 6;
-		int nR = m_pMB->readRegisters(m_ID, 204, nB, pB);
+		int nR = m_pMB->readRegisters(m_id, 204, nB, pB);
 		IF_F(nR != nB);
 
-		int32_t p = MAKE32(pB[0], pB[1]);
-		int32_t s = MAKE32(pB[4], pB[5]);
+		int32_t p = OPENKAI_MAKE32(pB[0], pB[1]);
+		int32_t s = OPENKAI_MAKE32(pB[4], pB[5]);
 
 		m_p.set(p);
 		m_s.set(s);
@@ -136,24 +136,24 @@ namespace kai
 		pB[2] = 0;
 		pB[3] = 1;
 		// 92
-		pB[4] = HIGH16(step);
-		pB[5] = LOW16(step);
-		pB[6] = HIGH16(speed);
-		pB[7] = LOW16(speed);
+		pB[4] = OPENKAI_HIGH16(step);
+		pB[5] = OPENKAI_LOW16(step);
+		pB[6] = OPENKAI_HIGH16(speed);
+		pB[7] = OPENKAI_LOW16(speed);
 
 		// 96
-		pB[8] = HIGH16(accel);
-		pB[9] = LOW16(accel);
-		pB[10] = HIGH16(brake);
-		pB[11] = LOW16(brake);
-		pB[12] = HIGH16(current);
-		pB[13] = LOW16(current);
+		pB[8] = OPENKAI_HIGH16(accel);
+		pB[9] = OPENKAI_LOW16(accel);
+		pB[10] = OPENKAI_HIGH16(brake);
+		pB[11] = OPENKAI_LOW16(brake);
+		pB[12] = OPENKAI_HIGH16(current);
+		pB[13] = OPENKAI_LOW16(current);
 		pB[14] = 0;
 		pB[15] = 1;
 		pB[16] = 0;
 		pB[17] = 0;
 
-		return (m_pMB->writeRegisters(m_ID, 88, 18, pB) == 18);
+		return (m_pMB->writeRegisters(m_id, 88, 18, pB) == 18);
 	}
 
 	bool w_OrientalMotor::setSpeed(void)
@@ -183,24 +183,24 @@ namespace kai
 		pB[2] = 0;
 		pB[3] = dMode;
 		// 92
-		pB[4] = HIGH16(step);
-		pB[5] = LOW16(step);
-		pB[6] = HIGH16(speed);
-		pB[7] = LOW16(speed);
+		pB[4] = OPENKAI_HIGH16(step);
+		pB[5] = OPENKAI_LOW16(step);
+		pB[6] = OPENKAI_HIGH16(speed);
+		pB[7] = OPENKAI_LOW16(speed);
 
 		// 96
-		pB[8] = HIGH16(accel);
-		pB[9] = LOW16(accel);
-		pB[10] = HIGH16(brake);
-		pB[11] = LOW16(brake);
-		pB[12] = HIGH16(current);
-		pB[13] = LOW16(current);
+		pB[8] = OPENKAI_HIGH16(accel);
+		pB[9] = OPENKAI_LOW16(accel);
+		pB[10] = OPENKAI_HIGH16(brake);
+		pB[11] = OPENKAI_LOW16(brake);
+		pB[12] = OPENKAI_HIGH16(current);
+		pB[13] = OPENKAI_LOW16(current);
 		pB[14] = 0;
 		pB[15] = 1;
 		pB[16] = 0;
 		pB[17] = 0;
 
-		return (m_pMB->writeRegisters(m_ID, 88, 18, pB) == 18);
+		return (m_pMB->writeRegisters(m_id, 88, 18, pB) == 18);
 	}
 
 }

@@ -37,7 +37,7 @@ namespace kai
 		j["alpha"] = m_alpha;
 		j["beta"] = m_beta;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

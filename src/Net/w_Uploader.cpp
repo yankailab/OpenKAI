@@ -50,7 +50,7 @@ namespace kai
 		j["cmd"] = m_cmd;
 		j["bConfirmCmdResult"] = m_bConfirmCmdResult;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -155,7 +155,7 @@ namespace kai
 		FILE *fp = fopen(fName.c_str(), "r");
 		IF_F(!fp);
 
-		size_t nB = fread(m_pBuf, 1, UPLOADER_NB, fp);
+		size_t nB = fread(m_pBuf, 1, kUploaderBytes, fp);
 		fclose(fp);
 
 		string strEnc = base64_encode(m_pBuf, nB, false);
@@ -177,7 +177,7 @@ namespace kai
 		// JO(o, "status", (double)3);
 		// string jsonStr = picojson::value(o).serialize();
 
-		// m_httpC.post_imageinfo(m_url.c_str(), jsonStr.c_str());
+		// m_httpC.postImageInfo(m_url.c_str(), jsonStr.c_str());
 
 		return true;
 	}
@@ -185,7 +185,7 @@ namespace kai
 	bool w_Uploader::addFile(const string &fName)
 	{
 		IF_F(fName.empty());
-		IF__(bFileInList(fName), true);
+		OPENKAI_RETURN_IF(bFileInList(fName), true);
 
 		m_vFiles.push_back(fName);
 		return true;
@@ -195,7 +195,7 @@ namespace kai
 	{
 		for (string f : m_vFiles)
 		{
-			IF__(f == fName, true);
+			OPENKAI_RETURN_IF(f == fName, true);
 		}
 
 		return false;

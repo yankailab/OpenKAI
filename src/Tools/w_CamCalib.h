@@ -21,9 +21,9 @@ namespace kai
 
 	protected:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_CamCalib *)This)->update();
+			((w_CamCalib *)pInstance)->update();
 			return NULL;
 		}
 

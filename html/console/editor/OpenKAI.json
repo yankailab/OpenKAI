@@ -3,7 +3,7 @@
   "title": "OpenKAI editor class catalog",
   "description": "Source-derived editor metadata; not a JSON Schema validator. See SCHEMA.md.",
   "generator": "tools/generate-schema.py",
-  "sourceDigest": "4baadf0bd009bf95fcf14f005b72b08ba77e3393e45e4e58ab5457a5da3c56c5",
+  "sourceDigest": "e3f018119ce30c97f1b34f897a71560c4142193f2df332e8cabcadc42a90764a",
   "categories": [
     "Actuator",
     "Actuator/Articulated",
@@ -69,7 +69,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m_ID",
+          "cppVariable": "m_id",
           "cppType": "int",
           "default": 0
         },
@@ -592,7 +592,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m_ID",
+          "cppVariable": "m_id",
           "cppType": "int",
           "default": 1
         },
@@ -1144,7 +1144,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m_ID",
+          "cppVariable": "m_id",
           "cppType": "int",
           "default": 0
         },
@@ -1941,7 +1941,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m_ID",
+          "cppVariable": "m_id",
           "cppType": "int",
           "default": 0
         },
@@ -2494,7 +2494,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m_ID",
+          "cppVariable": "m_id",
           "cppType": "int",
           "default": 0
         },
@@ -3074,7 +3074,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m_ID",
+          "cppVariable": "m_id",
           "cppType": "int",
           "default": 0
         },
@@ -3649,7 +3649,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m_ID",
+          "cppVariable": "m_id",
           "cppType": "int",
           "default": 1
         },
@@ -4260,7 +4260,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m_ID",
+          "cppVariable": "m_id",
           "cppType": "int",
           "default": 1
         },
@@ -4825,7 +4825,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m_ID",
+          "cppVariable": "m_id",
           "cppType": "int",
           "default": 1
         },
@@ -5390,7 +5390,7 @@
           "declaredIn": "w_ActuatorBase",
           "source": "src/Actuator/w_ActuatorBase.cpp:38",
           "typeEvidence": "declaration",
-          "cppVariable": "m_ID",
+          "cppVariable": "m_id",
           "cppType": "int",
           "default": 1
         },
@@ -10219,7 +10219,7 @@
           "declaredIn": "PID",
           "source": "src/Control/PID.cpp:32",
           "typeEvidence": "declaration",
-          "cppVariable": "m_D",
+          "cppVariable": "m_d",
           "cppType": "float",
           "default": 0
         },
@@ -10231,7 +10231,7 @@
           "declaredIn": "PID",
           "source": "src/Control/PID.cpp:30",
           "typeEvidence": "declaration",
-          "cppVariable": "m_I",
+          "cppVariable": "m_i",
           "cppType": "float",
           "default": 0
         },
@@ -10243,7 +10243,7 @@
           "declaredIn": "PID",
           "source": "src/Control/PID.cpp:31",
           "typeEvidence": "declaration",
-          "cppVariable": "m_Imax",
+          "cppVariable": "m_iMax",
           "cppType": "float",
           "default": 0
         },
@@ -10255,7 +10255,7 @@
           "declaredIn": "PID",
           "source": "src/Control/PID.cpp:29",
           "typeEvidence": "declaration",
-          "cppVariable": "m_P",
+          "cppVariable": "m_p",
           "cppType": "float",
           "default": 0
         },
@@ -30284,7 +30284,7 @@
           "declaredIn": "w_HiKThermal",
           "source": "src/Vision/w_HiKThermal.cpp:30",
           "typeEvidence": "declaration",
-          "cppVariable": "m_SN",
+          "cppVariable": "m_sn",
           "cppType": "string",
           "default": ""
         },
@@ -34716,7 +34716,7 @@
           "declaredIn": "w_Threshold",
           "source": "src/Vision/Pipeline/w_Threshold.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "t.m_C",
+          "cppVariable": "t.m_c",
           "cppType": "double"
         },
         {
@@ -36923,7 +36923,7 @@
           "source": "src/Vision/RGBD/w_RealSense.cpp:60",
           "declaredIn": "w_RealSense",
           "extraction": "audited-adapter",
-          "cppVariable": "m_SN",
+          "cppVariable": "m_sn",
           "cppType": "string",
           "typeEvidence": "declaration"
         },
@@ -39375,7 +39375,7 @@
           "declaredIn": "w_XDynamics",
           "source": "src/Vision/RGBD/w_XDynamics.cpp:49",
           "typeEvidence": "declaration",
-          "cppVariable": "m_xdCtrl.m_DsdnLev",
+          "cppVariable": "m_xdCtrl.m_dSdnLev",
           "cppType": "uint8_t",
           "default": 0
         },
@@ -39387,7 +39387,7 @@
           "declaredIn": "w_XDynamics",
           "source": "src/Vision/RGBD/w_XDynamics.cpp:48",
           "typeEvidence": "declaration",
-          "cppVariable": "m_xdCtrl.m_DsdnMethod",
+          "cppVariable": "m_xdCtrl.m_dSdnMethod",
           "cppType": "uint8_t",
           "default": 0
         },
@@ -39399,7 +39399,7 @@
           "declaredIn": "w_XDynamics",
           "source": "src/Vision/RGBD/w_XDynamics.cpp:47",
           "typeEvidence": "declaration",
-          "cppVariable": "m_xdCtrl.m_DtdnLev",
+          "cppVariable": "m_xdCtrl.m_dTdnLev",
           "cppType": "uint8_t",
           "default": 0
         },
@@ -39411,7 +39411,7 @@
           "declaredIn": "w_XDynamics",
           "source": "src/Vision/RGBD/w_XDynamics.cpp:46",
           "typeEvidence": "declaration",
-          "cppVariable": "m_xdCtrl.m_DtdnMethod",
+          "cppVariable": "m_xdCtrl.m_dTdnMethod",
           "cppType": "uint8_t",
           "default": 0
         },
@@ -39423,7 +39423,7 @@
           "declaredIn": "w_XDynamics",
           "source": "src/Vision/RGBD/w_XDynamics.cpp:54",
           "typeEvidence": "declaration",
-          "cppVariable": "m_xdCtrl.m_GsdnLev",
+          "cppVariable": "m_xdCtrl.m_gSdnLev",
           "cppType": "uint8_t",
           "default": 0
         },
@@ -39435,7 +39435,7 @@
           "declaredIn": "w_XDynamics",
           "source": "src/Vision/RGBD/w_XDynamics.cpp:53",
           "typeEvidence": "declaration",
-          "cppVariable": "m_xdCtrl.m_GsdnMethod",
+          "cppVariable": "m_xdCtrl.m_gSdnMethod",
           "cppType": "uint8_t",
           "default": 0
         },
@@ -39447,7 +39447,7 @@
           "declaredIn": "w_XDynamics",
           "source": "src/Vision/RGBD/w_XDynamics.cpp:52",
           "typeEvidence": "declaration",
-          "cppVariable": "m_xdCtrl.m_GtdnLev",
+          "cppVariable": "m_xdCtrl.m_gTdnLev",
           "cppType": "uint8_t",
           "default": 0
         },
@@ -39459,7 +39459,7 @@
           "declaredIn": "w_XDynamics",
           "source": "src/Vision/RGBD/w_XDynamics.cpp:51",
           "typeEvidence": "declaration",
-          "cppVariable": "m_xdCtrl.m_GtdnMethod",
+          "cppVariable": "m_xdCtrl.m_gTdnMethod",
           "cppType": "uint8_t",
           "default": 0
         },

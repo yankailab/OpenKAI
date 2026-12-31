@@ -25,23 +25,23 @@ namespace kai
 
 		m_vFilter.clear();
 		const json *pJF = jK(j, "filters");
-		IF__(!pJF || !pJF->is_object(), true);
+		OPENKAI_RETURN_IF(!pJF || !pJF->is_object(), true);
 		const json &jF = *pJF;
 
 		for (auto it = jF.begin(); it != jF.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
 			IMG_ERODE e;
 			e.init();
 			e.m_name = it.key();
-			jKv(Ji, "nItr", e.m_nItr);
-			jKv(Ji, "kShape", e.m_kShape);
-			jKv(Ji, "kW", e.m_kW);
-			jKv(Ji, "kH", e.m_kH);
-			jKv(Ji, "aX", e.m_aX);
-			jKv(Ji, "aY", e.m_aY);
+			jKv(jEntry, "nItr", e.m_nItr);
+			jKv(jEntry, "kShape", e.m_kShape);
+			jKv(jEntry, "kW", e.m_kW);
+			jKv(jEntry, "kH", e.m_kH);
+			jKv(jEntry, "aX", e.m_aX);
+			jKv(jEntry, "aY", e.m_aY);
 			e.updateKernel();
 
 			m_vFilter.push_back(e);
@@ -66,7 +66,7 @@ namespace kai
 			jFilter["aY"] = filter.m_aY;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

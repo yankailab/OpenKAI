@@ -36,7 +36,7 @@ namespace kai
         IF_F(!Base::saveConfig(false));
         IF_F(m_pT && !m_pT->saveConfig(false));
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 
@@ -49,7 +49,7 @@ namespace kai
             (*m_pJ)[name] = json::object();
             pJ = &(*m_pJ)[name];
         }
-        IF_Le__(!pJ->is_object(), "JSON is not an object: " + name, nullptr);
+        OPENKAI_LOG_RETURN_IF(!pJ->is_object(), "JSON is not an object: " + name, nullptr);
 
         w_Thread *pT = new w_Thread();
         pT->setName(name);

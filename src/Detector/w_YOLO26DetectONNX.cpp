@@ -54,7 +54,7 @@ namespace kai
 		j["scale"] = m_scale;
 		j["nThread"] = m_nThread;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -326,8 +326,8 @@ namespace kai
 	{
 		int col = mSrc.cols;
 		int row = mSrc.rows;
-		int _max = MAX(col, row);
-		cv::Mat mResult = Mat::zeros(_max, _max, CV_8UC3);
+		int maxSide = MAX(col, row);
+		cv::Mat mResult = Mat::zeros(maxSide, maxSide, CV_8UC3);
 		mSrc.copyTo(mResult(Rect(0, 0, col, row)));
 		return mResult;
 	}

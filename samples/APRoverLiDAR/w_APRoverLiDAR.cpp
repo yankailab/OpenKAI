@@ -87,7 +87,7 @@ namespace kai
 		j["bEmergencyActiveLow"] = m_bEmergencyActiveLow;
 		j["bBumperActiveLow"] = m_bBumperActiveLow;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -144,7 +144,7 @@ namespace kai
 				if (updateCtrl())
 					updateDrive();
 			}
-			ON_PAUSE;
+			OPENKAI_ON_PAUSE;
 		}
 		onPause();
 	}
@@ -178,11 +178,11 @@ namespace kai
 	bool w_APRoverLiDAR::getNavigation(Vector4d &position)
 	{
 		NULL_F(m_pAP);
-		auto *stream = m_pAP->getMavlinkStream();
-		NULL_F(stream);
+		auto *pMavStreamin = m_pAP->getMavlinkStream();
+		NULL_F(pMavStreamin);
 		mavlink_global_position_int_t msg{};
 		uint64_t timestamp = 0;
-		IF_F(!stream->snapshot<MavGlobalPositionINT>(msg, timestamp));
+		IF_F(!pMavStreamin->snapshot<MavGlobalPositionINT>(msg, timestamp));
 		IF_F(getTns() - timestamp > m_tOutNav || msg.hdg >= 36000);
 		// GLOBAL_POSITION_INT uses centidegrees; UINT16_MAX means unknown heading.
 		position = Vector4d(msg.lat * 1e-7, msg.lon * 1e-7, msg.alt * 1e-3, msg.hdg * 1e-2);
@@ -220,7 +220,7 @@ namespace kai
 			return true;
 		}
 		const auto fence = m_pGfence->getStatus();
-		if (m_dMode == apLiDAR_modeAuto && (!navigationValid || !fence.bValid))
+		if (m_dMode == apLiDAR_modeAuto && (!navigationValid || !fence.m_bValid))
 		{
 			stopControl(true);
 			return true;
@@ -299,11 +299,11 @@ namespace kai
 			m_bumperState = bumperClear;
 		}
 
-		if (fence.bTurnRequired)
+		if (fence.m_bTurnRequired)
 		{
 			if (!m_bFenceTurning)
 			{
-				m_fenceTurnDir = fence.turnDeg < 0 ? -1.0f : 1.0f;
+				m_fenceTurnDir = fence.m_turnDeg < 0 ? -1.0f : 1.0f;
 				m_bFenceTurning = true;
 			}
 			setSteerSpeed(m_fenceTurnDir * m_steerTurn, 0);
@@ -333,11 +333,11 @@ namespace kai
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_ctrlMutex);
 		NULL_(m_pAP);
-		auto *stream = m_pAP->getMavlinkStream();
-		NULL_(stream);
+		auto *pMavStreamin = m_pAP->getMavlinkStream();
+		NULL_(pMavStreamin);
 		mavlink_button_change_t msg{};
 		uint64_t timestamp = 0;
-		if (stream->snapshot<MavButtonChange>(msg, timestamp))
+		if (pMavStreamin->snapshot<MavButtonChange>(msg, timestamp))
 		{
 			const bool emergencyWasPressed = m_bEmergencyBtn;
 			// ArduPilot reports raw pin levels, including pull-ups, not logical presses.
@@ -450,7 +450,7 @@ namespace kai
 			if (bSuccess)
 			{
 				m_pGfence->setPosHdg(Vector2d(position.x(), position.y()), position.w());
-				bSuccess = m_pGfence->getStatus().bValid;
+				bSuccess = m_pGfence->getStatus().m_bValid;
 			}
 			if (bSuccess)
 			{

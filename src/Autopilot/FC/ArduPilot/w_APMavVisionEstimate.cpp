@@ -13,9 +13,9 @@ namespace kai
 
 		m_vAxisRPY = Vector3i(0, 1, 2);
 
-		m_Dspd.x = 0;
-		m_Dspd.y = 0;
-		m_Dspd.z = 0;
+		m_dSpd.x = 0;
+		m_dSpd.y = 0;
+		m_dSpd.z = 0;
 	}
 
 	w_APMavVisionEstimate::~w_APMavVisionEstimate()
@@ -69,7 +69,7 @@ namespace kai
 		}
 		j["mTsensor2aero"] = values;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -158,14 +158,14 @@ namespace kai
 		IF_F(!check());
 
 		// Vector3f v = m_pNav->t();
-		// IF__(isnan(v.x()), true);
-		// IF__(isnan(v.y()), true);
-		// IF__(isnan(v.z()), true);
+		// OPENKAI_RETURN_IF(isnan(v.x()), true);
+		// OPENKAI_RETURN_IF(isnan(v.y()), true);
+		// OPENKAI_RETURN_IF(isnan(v.z()), true);
 
 		// v = m_pNav->v();
-		// IF__(isnan(v.x()), true);
-		// IF__(isnan(v.y()), true);
-		// IF__(isnan(v.z()), true);
+		// OPENKAI_RETURN_IF(isnan(v.x()), true);
+		// OPENKAI_RETURN_IF(isnan(v.y()), true);
+		// OPENKAI_RETURN_IF(isnan(v.z()), true);
 
 		return false;
 	}
@@ -206,15 +206,15 @@ namespace kai
 		// 				  m_covTwist, 0,
 		// 				  m_covTwist};
 
-		// m_Dpos.x = mTaeroPoseAeroRef(0, 3);
-		// m_Dpos.y = mTaeroPoseAeroRef(1, 3);
-		// m_Dpos.z = mTaeroPoseAeroRef(2, 3);
-		// m_Dpos.roll = vRPY(0);
-		// m_Dpos.pitch = vRPY(1);
-		// m_Dpos.yaw = vRPY(2);
-		// memcpy(m_Dpos.covariance, vCov, sizeof(float) * 21);
-		// m_Dpos.reset_counter = m_iReset;
-		// m_pAP->getMavlinkStream()->add<MavVisionPositionEstimate>(m_Dpos);
+		// m_dPos.x = mTaeroPoseAeroRef(0, 3);
+		// m_dPos.y = mTaeroPoseAeroRef(1, 3);
+		// m_dPos.z = mTaeroPoseAeroRef(2, 3);
+		// m_dPos.roll = vRPY(0);
+		// m_dPos.pitch = vRPY(1);
+		// m_dPos.yaw = vRPY(2);
+		// memcpy(m_dPos.covariance, vCov, sizeof(float) * 21);
+		// m_dPos.reset_counter = m_iReset;
+		// m_pAP->getMavlinkStream()->add<MavVisionPositionEstimate>(m_dPos);
 	}
 
 	void w_APMavVisionEstimate::sendSpeedEstimate(void)
@@ -231,12 +231,12 @@ namespace kai
 		// 				  0, m_covPose, 0,
 		// 				  0, 0, m_covPose};
 
-		// m_Dspd.x = V_aeroRef_aeroBody(0, 3);
-		// m_Dspd.y = V_aeroRef_aeroBody(1, 3);
-		// m_Dspd.z = V_aeroRef_aeroBody(2, 3);
-		// memcpy(m_Dspd.covariance, vCov2, sizeof(float) * 9);
-		// m_Dpos.reset_counter = m_iReset;
-		// m_pAP->getMavlinkStream()->add<MavVisionSpeedEstimate>(m_Dspd);
+		// m_dSpd.x = V_aeroRef_aeroBody(0, 3);
+		// m_dSpd.y = V_aeroRef_aeroBody(1, 3);
+		// m_dSpd.z = V_aeroRef_aeroBody(2, 3);
+		// memcpy(m_dSpd.covariance, vCov2, sizeof(float) * 9);
+		// m_dPos.reset_counter = m_iReset;
+		// m_pAP->getMavlinkStream()->add<MavVisionSpeedEstimate>(m_dSpd);
 	}
 
 	void w_APMavVisionEstimate::console(void *pConsole)
@@ -246,13 +246,13 @@ namespace kai
 
 		w_Console *pC = (w_Console *)pConsole;
 		string msg;
-		msg = "vPos = (" + f2str(m_Dpos.x, 3) + ", " + f2str(m_Dpos.y, 3) + ", " + f2str(m_Dpos.z, 3) + ")";
+		msg = "vPos = (" + f2str(m_dPos.x, 3) + ", " + f2str(m_dPos.y, 3) + ", " + f2str(m_dPos.z, 3) + ")";
 		pC->addMsg(msg, 1);
 
-		msg = "vYPR = (" + f2str(m_Dpos.roll, 3) + ", " + f2str(m_Dpos.pitch, 3) + ", " + f2str(m_Dpos.yaw, 3) + ")";
+		msg = "vYPR = (" + f2str(m_dPos.roll, 3) + ", " + f2str(m_dPos.pitch, 3) + ", " + f2str(m_dPos.yaw, 3) + ")";
 		pC->addMsg(msg, 1);
 
-		msg = "vSpd = (" + f2str(m_Dspd.x, 3) + ", " + f2str(m_Dspd.y, 3) + ", " + f2str(m_Dspd.z, 3) + ")";
+		msg = "vSpd = (" + f2str(m_dSpd.x, 3) + ", " + f2str(m_dSpd.y, 3) + ", " + f2str(m_dSpd.z, 3) + ")";
 		pC->addMsg(msg, 1);
 
 		msg = "iReset = " + i2str(m_iReset);

@@ -42,7 +42,7 @@ namespace kai
 		j["addr"] = m_strAddr;
 		j["port"] = m_port;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -133,7 +133,7 @@ namespace kai
 			return;
 		}
 
-		uint8_t pB[N_TCP_BUF];
+		uint8_t pB[kTCPBufferSize];
 		while (bOpen())
 		{
 			if (m_pTr && !m_pTr->bRun())

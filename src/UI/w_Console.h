@@ -31,9 +31,9 @@ namespace kai
 	protected:
 		void updateConsole(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_Console *)This)->update();
+			((w_Console *)pInstance)->update();
 			return NULL;
 		}
 

@@ -51,7 +51,7 @@ namespace kai
 		j["nListen"] = m_nListen;
 		j["nSocket"] = m_nSocket;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -67,7 +67,7 @@ namespace kai
 		{
 			if (!handler())
 			{
-				m_pT->sleepT(NSEC_SEC);
+				m_pT->sleepT(kNsPerSec);
 			}
 		}
 	}
@@ -131,7 +131,7 @@ namespace kai
 
 	bool w_TCPServer::setup(void)
 	{
-		IF__(m_socket >= 0, true);
+		OPENKAI_RETURN_IF(m_socket >= 0, true);
 
 		// Create socket
 		const int fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -158,7 +158,7 @@ namespace kai
 
 	w_TCPClient *w_TCPServer::getFirstSocket(void)
 	{
-		IF__(m_lClient.empty(), nullptr);
+		OPENKAI_RETURN_IF(m_lClient.empty(), nullptr);
 
 		return m_lClient.front();
 	}

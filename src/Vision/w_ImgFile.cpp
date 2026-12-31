@@ -35,7 +35,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["file"] = m_file;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -73,7 +73,7 @@ namespace kai
 			{
 				if (!open())
 				{
-					m_pT->sleepT(NSEC_SEC);
+					m_pT->sleepT(kNsPerSec);
 					continue;
 				}
 			}

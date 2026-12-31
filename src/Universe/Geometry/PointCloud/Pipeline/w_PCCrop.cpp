@@ -31,19 +31,19 @@ namespace kai
 
 		for (auto it = jF.begin(); it != jF.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
 			POINTCLOUD_VOL v;
 			v.init();
 			v.m_name = it.key();
-			jKv(Ji, "type", (int&)v.m_type);
-			jKv(Ji, "bInside", v.m_bInside);
-			jKv<float>(Ji, "vX", v.m_vX);
-			jKv<float>(Ji, "vY", v.m_vY);
-			jKv<float>(Ji, "vZ", v.m_vZ);
-			jKv<float>(Ji, "vC", v.m_vC);
-			jKv<float>(Ji, "vR", v.m_vR);
+			jKv(jEntry, "type", (int&)v.m_type);
+			jKv(jEntry, "bInside", v.m_bInside);
+			jKv<float>(jEntry, "vX", v.m_vX);
+			jKv<float>(jEntry, "vY", v.m_vY);
+			jKv<float>(jEntry, "vZ", v.m_vZ);
+			jKv<float>(jEntry, "vC", v.m_vC);
+			jKv<float>(jEntry, "vR", v.m_vR);
 			m_vFilter.push_back(v);
 		}
 
@@ -103,7 +103,7 @@ namespace kai
 			}
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

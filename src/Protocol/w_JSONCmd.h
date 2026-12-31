@@ -36,17 +36,17 @@ namespace kai
 		void sendHeartbeat(void);
 		void sendConfig(void);
 		void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_JSONCmd *)This)->update();
+			((w_JSONCmd *)pInstance)->update();
 			return NULL;
 		}
 
 		// UI handler
 		void updateR(void);
-		static void *getUpdateR(void *This)
+		static void *getUpdateR(void *pInstance)
 		{
-			((w_JSONCmd *)This)->updateR();
+			((w_JSONCmd *)pInstance)->updateR();
 			return NULL;
 		}
 

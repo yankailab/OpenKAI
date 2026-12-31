@@ -171,9 +171,9 @@ namespace kai
         sockaddr_in remote{};
         remote.sin_family = AF_INET; remote.sin_addr.s_addr = m_lvxIP; remote.sin_port = htons(port);
         ssize_t sent;
-        do { sent = sendto(m_sockets[channel], &cmd, cmd.length, 0,
+        do { sent = sendto(m_sockets[channel], &cmd, cmd.m_length, 0,
             reinterpret_cast<sockaddr *>(&remote), sizeof(remote)); } while (sent < 0 && errno == EINTR);
-        if (sent == cmd.length) return true;
+        if (sent == cmd.m_length) return true;
         ++m_commandErrors;
         m_lastError = "Livox UDP send: " + string(sent < 0 ? strerror(errno) : "incomplete datagram");
         return false;
@@ -196,7 +196,7 @@ namespace kai
                         if (m_lastError != previousError) LOG_E(m_lastError);
                         // Retry without holding state locked; stop() wakes this wait.
                         lock.unlock();
-                        m_pT->sleepT(NSEC_SEC);
+                        m_pT->sleepT(kNsPerSec);
                         continue;
                     }
                 }
@@ -230,7 +230,7 @@ namespace kai
     {
         for (unsigned i = 0; i < 256; ++i)
         {
-            uint8_t bytes[LVX2_N_BUF];
+            uint8_t bytes[kLvx2BufferSize];
             sockaddr_in source{};
             socklen_t size = sizeof(source);
             const ssize_t length = recvfrom(m_sockets[channel], bytes, sizeof(bytes), MSG_TRUNC,
@@ -249,7 +249,7 @@ namespace kai
             {
                 LIVOX2_DATA data;
                 if (!recvLivoxData(bytes, size_t(length), &data)) continue;
-                if ((data.data_type == kLivoxLidarImuData) != (channel == Imu)) { ++m_invalidPackets; continue; }
+                if ((data.m_dataType == kLivoxLidarImuData) != (channel == Imu)) { ++m_invalidPackets; continue; }
                 if (channel == PointCloud) handlePointCloudData(data);
                 else handleIMUdata(data);
             }
@@ -269,7 +269,7 @@ namespace kai
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         if (!cmd || !livox2::validCommand(bytes, length, parity))
         { ++m_invalidPackets; return false; }
-        static_assert(offsetof(LIVOX2_CMD, data) == LVX2_CMD_N_HDR, "Livox command layout");
+        static_assert(offsetof(LIVOX2_CMD, m_data) == kLvx2CommandHeaderSize, "Livox command layout");
         memset(cmd, 0, sizeof(*cmd));
         memcpy(cmd, bytes, length);
         return true;
@@ -281,13 +281,13 @@ namespace kai
         if (!data || !livox2::validData(bytes, length, parity))
         { ++m_invalidPackets; return false; }
         const uint8_t *p = bytes;
-        data->version = p[0]; data->length = livox2::u16(p + 1);
-        data->time_interval = livox2::u16(p + 3); data->dot_num = livox2::u16(p + 5);
-        data->udp_cnt = livox2::u16(p + 7); data->frame_cnt = p[9];
-        data->data_type = p[10]; data->time_type = p[11];
-        memcpy(data->rsvd, p + 12, 12); data->crc32 = livox2::u32(p + 24);
-        memcpy(data->timestamp, p + 28, 8);
-        memcpy(data->data, p + 36, data->length - 36);
+        data->m_version = p[0]; data->m_length = livox2::u16(p + 1);
+        data->m_timeInterval = livox2::u16(p + 3); data->m_dotNum = livox2::u16(p + 5);
+        data->m_udpCnt = livox2::u16(p + 7); data->m_frameCnt = p[9];
+        data->m_dataType = p[10]; data->m_timeType = p[11];
+        memcpy(data->m_rsvd, p + 12, 12); data->m_crc32 = livox2::u32(p + 24);
+        memcpy(data->m_timestamp, p + 28, 8);
+        memcpy(data->m_data, p + 36, data->m_length - 36);
         return true;
     }
 
@@ -307,33 +307,33 @@ namespace kai
         }
         if (m_lvxState == lvxState_deviceQuery)
         {
-            if (!m_lastDiscovery || now - m_lastDiscovery >= NSEC_SEC)
+            if (!m_lastDiscovery || now - m_lastDiscovery >= kNsPerSec)
             { sendDeviceQuery(); m_lastDiscovery = now; }
             return;
         }
         for (auto it = m_pending.begin(); it != m_pending.end();)
         {
             auto &pending = it->second;
-            if (now - pending.sent < 500 * NSEC_MSEC) { ++it; continue; }
-            if (pending.attempts >= 3)
+            if (now - pending.m_sent < 500 * kNsPerMs) { ++it; continue; }
+            if (pending.m_attempts >= 3)
             {
                 ++m_commandErrors;
-                if (pending.command.cmd_id == LVX2_CMD_SET) m_configFailed = true;
-                m_lastError = "LiDAR command " + std::to_string(pending.command.cmd_id) + " timed out after 3 attempts";
+                if (pending.m_command.m_cmdId == kLvx2CmdSet) m_configFailed = true;
+                m_lastError = "LiDAR command " + std::to_string(pending.m_command.m_cmdId) + " timed out after 3 attempts";
                 it = m_pending.erase(it); continue;
             }
-            ++pending.attempts; ++m_commandRetries; pending.sent = now;
-            sendDatagram(Command, m_lvxCmdPort, pending.command);
+            ++pending.m_attempts; ++m_commandRetries; pending.m_sent = now;
+            sendDatagram(Command, m_lvxCmdPort, pending.m_command);
             ++it;
         }
-        if (m_pending.empty() && now - m_lastQuery >= 2 * NSEC_SEC)
+        if (m_pending.empty() && now - m_lastQuery >= 2 * kNsPerSec)
         { getLvxConfig(); m_lastQuery = now; }
     }
 
     void w_Livox2::sendDeviceQuery()
     {
         LIVOX2_CMD cmd;
-        cmd.init(LVX2_CMD_DISCOVER, LVX2_CMD_REQ, ++m_sequence); cmd.calcCRC();
+        cmd.init(kLvx2CmdDiscover, kLvx2CmdReq, ++m_sequence); cmd.calcCRC();
         sendDatagram(Query, m_queryPort, cmd);
     }
 
@@ -341,15 +341,15 @@ namespace kai
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         if (m_lvxState != lvxState_deviceQuery) return;
-        if (cmd.cmd_id != LVX2_CMD_DISCOVER || cmd.cmd_type != LVX2_CMD_ACK || cmd.length < 48 || cmd.data[0]) return;
+        if (cmd.m_cmdId != kLvx2CmdDiscover || cmd.m_cmdType != kLvx2CmdAck || cmd.m_length < 48 || cmd.m_data[0]) return;
         uint32_t address;
-        memcpy(&address, cmd.data + 18, 4);
-        if (address != m_lvxIP || !livox2::u16(cmd.data + 22)) return;
-        const string serial(reinterpret_cast<const char *>(cmd.data + 2), strnlen(reinterpret_cast<const char *>(cmd.data + 2), 16));
+        memcpy(&address, cmd.m_data + 18, 4);
+        if (address != m_lvxIP || !livox2::u16(cmd.m_data + 22)) return;
+        const string serial(reinterpret_cast<const char *>(cmd.m_data + 2), strnlen(reinterpret_cast<const char *>(cmd.m_data + 2), 16));
         if (!m_lvxSN.empty() && serial != m_lvxSN) return;
         m_detectedSN = serial;
-        m_lvxCmdPort = livox2::u16(cmd.data + 22);
-        m_lvxDevType = cmd.data[1];
+        m_lvxCmdPort = livox2::u16(cmd.m_data + 22);
+        m_lvxDevType = cmd.m_data[1];
         m_lastRx = getTns();
         // The sensor advertises its command endpoint; do not assume a fixed model-specific port.
         m_lvxState = lvxState_init;
@@ -364,9 +364,9 @@ namespace kai
     void w_Livox2::sendCommand(LIVOX2_CMD cmd)
     {
         if (m_sockets[Command] < 0 || !m_lvxCmdPort) return;
-        cmd.seq_num = ++m_sequence; cmd.calcCRC();
+        cmd.m_seqNum = ++m_sequence; cmd.calcCRC();
         const uint64_t now = getTns();
-        m_pending.emplace(cmd.seq_num, PendingCommand{cmd, now, 1});
+        m_pending.emplace(cmd.m_seqNum, PendingCommand{cmd, now, 1});
         sendDatagram(Command, m_lvxCmdPort, cmd);
     }
 
@@ -375,13 +375,13 @@ namespace kai
         // A newer browser edit supersedes retries of an older value.
         for (auto it = m_pending.begin(); it != m_pending.end();)
         {
-            const auto &old = it->second.command;
-            if (old.cmd_id == LVX2_CMD_SET && old.length == 33 && livox2::u16(old.data + 4) == key)
+            const auto &old = it->second.m_command;
+            if (old.m_cmdId == kLvx2CmdSet && old.m_length == 33 && livox2::u16(old.m_data + 4) == key)
                 it = m_pending.erase(it);
             else ++it;
         }
         LIVOX2_CMD cmd;
-        cmd.init(LVX2_CMD_SET, LVX2_CMD_REQ, 0);
+        cmd.init(kLvx2CmdSet, kLvx2CmdReq, 0);
         cmd.addData(uint16_t(1)); cmd.addData(uint16_t(0));
         cmd.addData(key); cmd.addData(uint16_t(1)); cmd.addData(value);
         sendCommand(cmd);
@@ -390,7 +390,7 @@ namespace kai
     void w_Livox2::setLvxHost()
     {
         LIVOX2_CMD cmd;
-        cmd.init(LVX2_CMD_SET, LVX2_CMD_REQ, 0);
+        cmd.init(kLvx2CmdSet, kLvx2CmdReq, 0);
         cmd.addData(uint16_t(3)); cmd.addData(uint16_t(0));
         const uint16_t keys[] = {kKeyStateInfoHostIpCfg, kKeyLidarPointDataHostIpCfg, kKeyLidarImuHostIpCfg};
         const uint16_t ports[] = {m_lvxCfg.m_hostPortState, m_lvxCfg.m_hostPortPCL, m_lvxCfg.m_hostPortIMU};
@@ -421,7 +421,7 @@ namespace kai
             kKeyLidarPointDataHostIpCfg, kKeyLidarImuHostIpCfg, kKeyDetectMode, kKeyWorkMode, kKeyImuDataEn,
             kKeyCurWorkState, kKeyLidarDiagStatus};
         LIVOX2_CMD cmd;
-        cmd.init(LVX2_CMD_GET, LVX2_CMD_REQ, 0);
+        cmd.init(kLvx2CmdGet, kLvx2CmdReq, 0);
         cmd.addData(uint16_t(sizeof(keys) / sizeof(keys[0]))); cmd.addData(uint16_t(0));
         for (const auto key : keys) cmd.addData(key);
         sendCommand(cmd);
@@ -430,24 +430,24 @@ namespace kai
     void w_Livox2::handleCtrlCmdAck(const LIVOX2_CMD &cmd)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (cmd.cmd_id == LVX2_CMD_PUSH) { handlePushCmd(cmd); return; }
-        if (cmd.cmd_type != LVX2_CMD_ACK || cmd.length < 27) return;
-        auto found = m_pending.find(cmd.seq_num);
-        if (found == m_pending.end() || found->second.command.cmd_id != cmd.cmd_id) return;
+        if (cmd.m_cmdId == kLvx2CmdPush) { handlePushCmd(cmd); return; }
+        if (cmd.m_cmdType != kLvx2CmdAck || cmd.m_length < 27) return;
+        auto found = m_pending.find(cmd.m_seqNum);
+        if (found == m_pending.end() || found->second.m_command.m_cmdId != cmd.m_cmdId) return;
         m_pending.erase(found);
         m_lastRx = getTns();
-        if (cmd.data[0])
+        if (cmd.m_data[0])
         {
             ++m_commandErrors;
-            if (cmd.cmd_id == LVX2_CMD_SET) m_configFailed = true;
-            m_lastError = "LiDAR returned code " + std::to_string(cmd.data[0]) + " for command " + std::to_string(cmd.cmd_id);
-            if (cmd.cmd_id == LVX2_CMD_SET) m_lastError += ", key " + std::to_string(livox2::u16(cmd.data + 1));
+            if (cmd.m_cmdId == kLvx2CmdSet) m_configFailed = true;
+            m_lastError = "LiDAR returned code " + std::to_string(cmd.m_data[0]) + " for command " + std::to_string(cmd.m_cmdId);
+            if (cmd.m_cmdId == kLvx2CmdSet) m_lastError += ", key " + std::to_string(livox2::u16(cmd.m_data + 1));
             return;
         }
-        if (cmd.cmd_id == LVX2_CMD_GET)
-            handleInfo(cmd.data + 3, cmd.length - 27, livox2::u16(cmd.data + 1));
+        if (cmd.m_cmdId == kLvx2CmdGet)
+            handleInfo(cmd.m_data + 3, cmd.m_length - 27, livox2::u16(cmd.m_data + 1));
         bool setting = false;
-        for (const auto &entry : m_pending) setting |= entry.second.command.cmd_id == LVX2_CMD_SET;
+        for (const auto &entry : m_pending) setting |= entry.second.m_command.m_cmdId == kLvx2CmdSet;
         if (!setting && !m_configFailed) m_lvxState = lvxState_work;
     }
 
@@ -487,42 +487,42 @@ namespace kai
     void w_Livox2::handlePushCmd(const LIVOX2_CMD &cmd)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (cmd.cmd_id != LVX2_CMD_PUSH || cmd.length < 28) return;
-        handleInfo(cmd.data + 4, cmd.length - 28, livox2::u16(cmd.data));
+        if (cmd.m_cmdId != kLvx2CmdPush || cmd.m_length < 28) return;
+        handleInfo(cmd.m_data + 4, cmd.m_length - 28, livox2::u16(cmd.m_data));
         if (m_lvxState != lvxState_deviceQuery) m_lastRx = getTns();
     }
 
     void w_Livox2::handlePointCloudData(const LIVOX2_DATA &data)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (!m_pPCLout || data.data_type == kLivoxLidarImuData) return;
-        const uint64_t stamp = livox2::u64(data.timestamp);
+        if (!m_pPCLout || data.m_dataType == kLivoxLidarImuData) return;
+        const uint64_t stamp = livox2::u64(data.m_timestamp);
         m_lastRx = getTns();
         ++m_pointPackets;
         if (m_tLastPCL && stamp <= m_tLastPCL) ++m_outOfOrderPackets;
         m_tLastPCL = stamp;
-        const size_t stride = livox2::pointSize(data.data_type);
+        const size_t stride = livox2::pointSize(data.m_dataType);
         vector<GEOMETRY_POINT> points;
-        points.reserve(data.dot_num);
+        points.reserve(data.m_dotNum);
         const Isometry3f pose = m_pTf ? m_pTf->getPoseCombinedf() : Isometry3f::Identity();
-        for (size_t i = 0; i < data.dot_num; ++i)
+        for (size_t i = 0; i < data.m_dotNum; ++i)
         {
-            const uint8_t *bytes = data.data + i * stride;
+            const uint8_t *bytes = data.m_data + i * stride;
             Vector3f position;
             uint8_t reflectivity;
-            if (data.data_type == kLivoxLidarCartesianCoordinateHighData)
+            if (data.m_dataType == kLivoxLidarCartesianCoordinateHighData)
             {
                 LivoxLidarCartesianHighRawPoint point; memcpy(&point, bytes, sizeof(point));
                 position = Vector3f(point.x, point.y, point.z) * 0.001f;
                 reflectivity = point.reflectivity;
             }
-            else if (data.data_type == kLivoxLidarCartesianCoordinateLowData)
+            else if (data.m_dataType == kLivoxLidarCartesianCoordinateLowData)
             {
                 LivoxLidarCartesianLowRawPoint point; memcpy(&point, bytes, sizeof(point));
                 position = Vector3f(point.x, point.y, point.z) * 0.01f;
                 reflectivity = point.reflectivity;
             }
-            else if (data.data_type == kLivoxLidarSphericalCoordinateData)
+            else if (data.m_dataType == kLivoxLidarSphericalCoordinateData)
             {
                 LivoxLidarSpherPoint point; memcpy(&point, bytes, sizeof(point));
                 if (point.theta > 18000 || point.phi > 36000) continue;
@@ -539,7 +539,7 @@ namespace kai
             GEOMETRY_POINT point;
             point.m_vP = pose * position;
             point.m_vC = m_bReflectivity ? Vector3f::Constant(reflectivity / 255.0f) : m_vColorDefault;
-            point.m_tStamp = livox2::pointTime(stamp, data.time_interval, data.dot_num, i);
+            point.m_tStamp = livox2::pointTime(stamp, data.m_timeInterval, data.m_dotNum, i);
             points.push_back(point); ++m_points;
         }
         m_pPCLout->add(points);
@@ -555,19 +555,19 @@ namespace kai
     void w_Livox2::handleIMUdata(const LIVOX2_DATA &data)
     {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (!m_lvxCfg.m_imuDataEn || data.data_type != kLivoxLidarImuData) return;
-        const uint64_t first = livox2::u64(data.timestamp);
-        for (size_t i = 0; i < data.dot_num; ++i)
+        if (!m_lvxCfg.m_imuDataEn || data.m_dataType != kLivoxLidarImuData) return;
+        const uint64_t first = livox2::u64(data.m_timestamp);
+        for (size_t i = 0; i < data.m_dotNum; ++i)
         {
-            LivoxLidarImuRawPoint imu; memcpy(&imu, data.data + i * sizeof(imu), sizeof(imu));
-            const uint64_t stamp = livox2::pointTime(first, data.time_interval, data.dot_num, i);
+            LivoxLidarImuRawPoint imu; memcpy(&imu, data.m_data + i * sizeof(imu), sizeof(imu));
+            const uint64_t stamp = livox2::pointTime(first, data.m_timeInterval, data.m_dotNum, i);
             const Vector3f acc = Vector3f(imu.acc_x, imu.acc_y, imu.acc_z) * 9.80665f;
             const Vector3f gyro(imu.gyro_x, imu.gyro_y, imu.gyro_z);
             if (!acc.allFinite() || !gyro.allFinite()) { ++m_invalidPackets; continue; }
             if (m_tIMU && stamp <= m_tIMU)
             {
                 ++m_outOfOrderPackets;
-                if (m_tIMU - stamp < NSEC_SEC) continue;
+                if (m_tIMU - stamp < kNsPerSec) continue;
                 if (m_bIMUpreview) m_imuPreview.reset();
                 if (m_pIMUout) m_pIMUout->clear();
             }
@@ -579,9 +579,9 @@ namespace kai
                 if (m_bIMUstab)
                 {
                     const auto preview = m_imuPreview.snapshot();
-                    if (preview.orientationValid && m_pTf)
+                    if (preview.m_orientationValid && m_pTf)
                     {
-                        m_pTf->setAngles(preview.rpy.x(), preview.rpy.y(), 0.0);
+                        m_pTf->setAngles(preview.m_rpy.x(), preview.m_rpy.y(), 0.0);
                     }
                 }
             }
@@ -615,7 +615,7 @@ namespace kai
             {"lvxDetectMode", m_lvxCfg.m_detectMode}, {"lvxWorkModeAfterBoot", m_lvxCfg.m_workModeAfterBoot},
             {"lvxWorkMode", m_lvxCfg.m_workMode}, {"lvxIMUdataEn", m_lvxCfg.m_imuDataEn},
             {"bIMUpreview", m_bIMUpreview}, {"bIMUstab", m_bIMUstab}, {"bReflectivity", m_bReflectivity},
-            {"tOutSec", m_timeoutNs / NSEC_SEC},
+            {"tOutSec", m_timeoutNs / kNsPerSec},
             {"vColorDefault", {m_vColorDefault.x(), m_vColorDefault.y(), m_vColorDefault.z()}},
             {"vRangeD", {m_vRangeD.x(), m_vRangeD.y()}}};
     }
@@ -712,7 +712,7 @@ namespace kai
         m_lvxCfg.m_detectMode = next.at("lvxDetectMode"); m_lvxCfg.m_workMode = next.at("lvxWorkMode");
         m_lvxCfg.m_imuDataEn = next.at("lvxIMUdataEn"); m_lvxCfg.m_frameRate = next.at("lvxFrameRate"); m_lvxCfg.m_workModeAfterBoot = next.at("lvxWorkModeAfterBoot");
         m_bIMUpreview = next.at("bIMUpreview"); m_bIMUstab = next.at("bIMUstab"); m_bReflectivity = next.at("bReflectivity");
-        m_timeoutNs = next.at("tOutSec").get<uint64_t>() * NSEC_SEC;
+        m_timeoutNs = next.at("tOutSec").get<uint64_t>() * kNsPerSec;
         for (int i = 0; i < 3; ++i) m_vColorDefault[i] = next.at("vColorDefault")[i];
         for (int i = 0; i < 2; ++i) m_vRangeD[i] = next.at("vRangeD")[i];
         if (before != next)
@@ -748,7 +748,7 @@ namespace kai
                 // ALL desired settings before reporting configuration success.
                 // This also prevents an unrelated edit from hiding a failure.
                 for (auto it = m_pending.begin(); it != m_pending.end();)
-                    if (it->second.command.cmd_id == LVX2_CMD_SET) it = m_pending.erase(it);
+                    if (it->second.m_command.m_cmdId == kLvx2CmdSet) it = m_pending.erase(it);
                     else ++it;
                 m_configFailed = false; m_lastError.clear(); m_lvxState = lvxState_init;
                 configureDevice();
@@ -771,12 +771,12 @@ namespace kai
         if (m_bIMUpreview) sample = m_imuPreview.snapshot();
         const uint64_t now = getTns();
         const bool open = m_lvxState != lvxState_deviceQuery;
-        const bool available = m_bIMUpreview && open && m_lvxCfg.m_imuDataEn && sample.tGyro && m_lastIMUrx && now - m_lastIMUrx < NSEC_SEC / 2;
+        const bool available = m_bIMUpreview && open && m_lvxCfg.m_imuDataEn && sample.m_tGyro && m_lastIMUrx && now - m_lastIMUrx < kNsPerSec / 2;
         return {{"enabled", bool(m_lvxCfg.m_imuDataEn)}, {"previewEnabled", m_bIMUpreview}, {"deviceOpen", open}, {"available", available},
-            {"tGyro", std::to_string(sample.tGyro)}, {"tAcc", std::to_string(sample.tAcc)}, {"tFusion", std::to_string(sample.tFusion)},
-            {"gyro", {sample.gyro.x(), sample.gyro.y(), sample.gyro.z()}}, {"acc", {sample.acc.x(), sample.acc.y(), sample.acc.z()}},
-            {"quaternion", {sample.quaternion.w(), sample.quaternion.x(), sample.quaternion.y(), sample.quaternion.z()}},
-            {"rpy", {sample.rpy.x(), sample.rpy.y(), sample.rpy.z()}}, {"fusion", true}, {"orientationValid", available && sample.orientationValid}};
+            {"tGyro", std::to_string(sample.m_tGyro)}, {"tAcc", std::to_string(sample.m_tAcc)}, {"tFusion", std::to_string(sample.m_tFusion)},
+            {"gyro", {sample.m_gyro.x(), sample.m_gyro.y(), sample.m_gyro.z()}}, {"acc", {sample.m_acc.x(), sample.m_acc.y(), sample.m_acc.z()}},
+            {"quaternion", {sample.m_quaternion.w(), sample.m_quaternion.x(), sample.m_quaternion.y(), sample.m_quaternion.z()}},
+            {"rpy", {sample.m_rpy.x(), sample.m_rpy.y(), sample.m_rpy.z()}}, {"fusion", true}, {"orientationValid", available && sample.m_orientationValid}};
     }
 
     void w_Livox2::console(void *console)
@@ -809,7 +809,7 @@ namespace kai
                 }
                 else if (command == "saveConfig") reply["bSuccess"] = saveConfig(true);
                 size_t setting = 0;
-                for (const auto &entry : m_pending) setting += entry.second.command.cmd_id == LVX2_CMD_SET;
+                for (const auto &entry : m_pending) setting += entry.second.m_command.m_cmdId == kLvx2CmdSet;
                 reply["config"] = configValues(); reply["schema"] = controlSchema();
                 reply["deviceOpen"] = m_lvxState != lvxState_deviceQuery;
                 reply["status"] = {{"state", m_lvxState == lvxState_deviceQuery ? "discovering" : m_lvxState == lvxState_init ? "configuring" : "connected"},

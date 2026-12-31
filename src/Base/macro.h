@@ -65,7 +65,7 @@
     {                   \
         return nullptr; \
     }
-#define IF__(x, y) \
+#define OPENKAI_RETURN_IF(x, y) \
     if (x)         \
     {              \
         return y;  \
@@ -83,7 +83,7 @@
         return;      \
     }
 
-#define IF_Le__(x, y, z) \
+#define OPENKAI_LOG_RETURN_IF(x, y, z) \
     if (x)               \
     {                    \
         LOG_E(y);        \
@@ -112,7 +112,7 @@
     {                   \
         return nullptr; \
     }
-#define NULL__(x, y)  \
+#define OPENKAI_RETURN_IF_NULL(x, y)  \
     if (x == nullptr) \
     {                 \
         return y;     \
@@ -130,7 +130,7 @@
         delete x;    \
         x = nullptr; \
     }
-#define SWAP(x, y, t) \
+#define OPENKAI_SWAP(x, y, t) \
     {                 \
         t = x;        \
         x = y;        \

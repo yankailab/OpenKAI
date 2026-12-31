@@ -45,11 +45,11 @@ namespace kai
         enum class State { Discovering, Handshaking, Initializing, Configuring, Connected };
         struct PendingCommand
         {
-            vector<uint8_t> bytes;
-            uint64_t sent = 0;
-            unsigned attempts = 1;
-            bool setting = false, switching = false;
-            string key;
+            vector<uint8_t> m_bytes;
+            uint64_t m_sent = 0;
+            unsigned m_attempts = 1;
+            bool m_setting = false, m_switching = false;
+            string m_key;
         };
         bool openSockets(string &error);
         void closeSockets();
@@ -96,7 +96,7 @@ namespace kai
         bool m_firmwareKnown = false, m_configFailed = false, m_samplingSent = false;
         uint16_t m_sequence = 0;
         std::map<uint16_t, PendingCommand> m_pending;
-        uint64_t m_timeoutNs = 10 * NSEC_SEC;
+        uint64_t m_timeoutNs = 10 * kNsPerSec;
         uint64_t m_lastRx = 0;
         uint64_t m_lastHeartbeat = 0;
         string m_lastError;

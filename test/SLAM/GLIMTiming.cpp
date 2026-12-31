@@ -45,42 +45,42 @@ namespace
 			value.m_tStamp = stamp;
 			return value;
 		};
-		const uint64_t begin = 10 * NSEC_SEC;
+		const uint64_t begin = 10 * kNsPerSec;
 		vector<GEOMETRY_POINT> points;
 		uint64_t stamp = 0;
-		stream.add({point(begin), point(begin + 10 * NSEC_MSEC),
-			point(0), point(begin + 50 * NSEC_MSEC)}, 1000);
+		stream.add({point(begin), point(begin + 10 * kNsPerMs),
+			point(0), point(begin + 50 * kNsPerMs)}, 1000);
 		assert(reader.readPointCloud(points, stamp));
 		assert(points.size() == 3 && stamp == begin);
 		assert(!reader.readPointCloud(points, stamp));
 
 		// The ring still retains the first batch, but each capture is consumed once.
-		stream.add({point(begin + 60 * NSEC_MSEC), point(begin + 110 * NSEC_MSEC),
-			point(begin + 120 * NSEC_MSEC)}, 2000);
+		stream.add({point(begin + 60 * kNsPerMs), point(begin + 110 * kNsPerMs),
+			point(begin + 120 * kNsPerMs)}, 2000);
 		assert(!reader.readPointCloud(points, stamp)); // consumer scan cadence
 		reader.allowPointRead();
 		assert(reader.readPointCloud(points, stamp));
-		assert(points.size() == 3 && stamp == begin + 60 * NSEC_MSEC);
+		assert(points.size() == 3 && stamp == begin + 60 * kNsPerMs);
 
 		// A slow consumer takes the latest retained scan window, in timestamp order.
 		vector<GEOMETRY_POINT> batch;
 		for (uint64_t offset = 200; offset < 400; offset += 10)
-			batch.push_back(point(begin + offset * NSEC_MSEC));
+			batch.push_back(point(begin + offset * kNsPerMs));
 		stream.add(batch, 3000);
 		reader.allowPointRead();
 		assert(reader.readPointCloud(points, stamp));
-		assert(points.size() == 8 && stamp == begin + 320 * NSEC_MSEC);
+		assert(points.size() == 8 && stamp == begin + 320 * kNsPerMs);
 		assert(stream.clear(20));
 		reader.reset();
 		stream.add(batch, 3500);
 		assert(reader.readPointCloud(points, stamp));
-		assert(points.size() == 11 && stamp == begin + 290 * NSEC_MSEC);
+		assert(points.size() == 11 && stamp == begin + 290 * kNsPerMs);
 		stream.updateTstamp(4000);
 		reader.allowPointRead();
 		assert(!reader.readPointCloud(points, stamp));
 
 		// A reset is visible even while the ring retains larger old-epoch stamps.
-		stream.add({point(NSEC_SEC), point(NSEC_SEC + 10 * NSEC_MSEC)}, 5000);
+		stream.add({point(kNsPerSec), point(kNsPerSec + 10 * kNsPerMs)}, 5000);
 		reader.allowPointRead();
 		bool rejected = false;
 		try { reader.readPointCloud(points, stamp); }
@@ -88,7 +88,7 @@ namespace
 		assert(rejected);
 		reader.reset();
 		assert(reader.readPointCloud(points, stamp));
-		assert(points.size() == 2 && stamp == NSEC_SEC);
+		assert(points.size() == 2 && stamp == kNsPerSec);
 
 		assert(stream.clear());
 		reader.allowPointRead();
@@ -104,10 +104,10 @@ namespace
 		frame[0].m_vP = frame[1].m_vP = Vector3f(1, 2, 3);
 		vector<GEOMETRY_POINT> output;
 		uint64_t stamp = 0;
-		for (uint64_t capture = NSEC_SEC; capture < NSEC_SEC + 100 * NSEC_MSEC; capture += 33 * NSEC_MSEC)
+		for (uint64_t capture = kNsPerSec; capture < kNsPerSec + 100 * kNsPerMs; capture += 33 * kNsPerMs)
 		{
 			frame[0].m_tStamp = frame[1].m_tStamp = capture;
-			stream.set(frame, capture + 10 * NSEC_SEC);
+			stream.set(frame, capture + 10 * kNsPerSec);
 			assert(reader.readPointCloud(output, stamp));
 			assert(output.size() == 2 && stamp == capture);
 		}
@@ -133,7 +133,7 @@ namespace
 		// not make IMU coverage depend on invalid samples outside the scan.
 		GEOMETRY_POINT invalid = points.front();
 		invalid.m_vP.x() = std::numeric_limits<float>::quiet_NaN();
-		invalid.m_tStamp = stamp + NSEC_SEC;
+		invalid.m_tStamp = stamp + kNsPerSec;
 		points.insert(points.begin() + 5, invalid);
 		invalid.m_vP = Vector3f(200, 0, 0);
 		points.push_back(invalid);
@@ -211,15 +211,15 @@ int main(int argc, char **argv)
 
 	// Publication timestamps belong to the host clock; capture time still anchors
 	// rolling-scan offsets even when it precedes the publication by a large amount.
-	points.add(cloud(begin + NSEC_SEC), begin + 30 * NSEC_SEC);
-	for (uint64_t t = end + 1; t <= begin + NSEC_SEC + 110 * NSEC_MSEC; t += 5 * NSEC_MSEC)
+	points.add(cloud(begin + kNsPerSec), begin + 30 * kNsPerSec);
+	for (uint64_t t = end + 1; t <= begin + kNsPerSec + 110 * kNsPerMs; t += 5 * kNsPerMs)
 		sample(imu, t);
 	// The old cloud remains in the ring during packet streaming. None of those
 	// captures may be inserted again into the estimator.
 	slam.allowPointRead();
 	slam.updateSLAM();
 	assert(arrivals == 2 && raw && raw->size() == 400);
-	assert(std::abs(raw->stamp - nsec2sec<double>(begin + NSEC_SEC)) < 1e-6);
+	assert(std::abs(raw->stamp - nsec2sec<double>(begin + kNsPerSec)) < 1e-6);
 	glim::PreprocessCallbacks::on_raw_points_received.remove(rawCallback);
 	glim::PreprocessCallbacks::on_filtering_finished.remove(filteredCallback);
 	slam.stopTracking();
@@ -230,7 +230,7 @@ int main(int argc, char **argv)
 	deque<d_IMUStream::IMU_DATA> remainingGyro, remainingAcc;
 	imu.get(remainingGyro, remainingAcc);
 	assert(remainingGyro.empty() && remainingAcc.empty());
-	const uint64_t rebootStamp = 10 * NSEC_SEC;
+	const uint64_t rebootStamp = 10 * kNsPerSec;
 	sample(imu, rebootStamp);
 	sample(imu, rebootStamp + 5000000);
 	assert(slam.startTracking());

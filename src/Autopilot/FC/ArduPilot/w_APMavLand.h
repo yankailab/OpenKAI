@@ -44,9 +44,9 @@ namespace kai
 		virtual AP_LAND_TAG* getTag(int id);
 		virtual bool findTag(void);
 		virtual void updateMove(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavLand *)This)->update();
+			((w_APMavLand *)pInstance)->update();
 			return NULL;
 		}
 

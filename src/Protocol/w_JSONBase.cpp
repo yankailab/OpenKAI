@@ -20,7 +20,7 @@ namespace kai
         jKv(j, "msgFinishSend", m_msgFinishSend);
         jKv(j, "msgFinishRecv", m_msgFinishRecv);
 
-        uint64_t v = NSEC_SEC;
+        uint64_t v = kNsPerSec;
         jKv(j, "ieSendHB", v);
         m_ieSendHB.init(v);
 
@@ -36,7 +36,7 @@ namespace kai
         j["msgFinishRecv"] = m_msgFinishRecv;
         j["ieSendHB"] = m_ieSendHB.m_tInterval;
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 

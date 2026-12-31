@@ -9,7 +9,7 @@ namespace kai
 
 	w_ZDMotor::w_ZDMotor()
 	{
-		m_ID = 1;
+		m_id = 1;
 	}
 
 	w_ZDMotor::~w_ZDMotor()
@@ -33,7 +33,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["iMode"] = m_iMode;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -96,16 +96,16 @@ namespace kai
 	bool w_ZDMotor::setPower(bool bON)
 	{
 		// IF_F(!check());
-		// IF__(bON == m_bPower, true);
+		// OPENKAI_RETURN_IF(bON == m_bPower, true);
 
 		// if (bON)
 		// {
-		// 	IF_F(m_pMB->writeRegister(m_ID, 0x2031, 0x08) != 1);
+		// 	IF_F(m_pMB->writeRegister(m_id, 0x2031, 0x08) != 1);
 		// 	m_bPower = true;
 		// }
 		// else
 		// {
-		// 	IF_F(m_pMB->writeRegister(m_ID, 0x2031, 0x07) != 1);
+		// 	IF_F(m_pMB->writeRegister(m_id, 0x2031, 0x07) != 1);
 		// 	m_bPower = false;
 		// }
 
@@ -123,7 +123,7 @@ namespace kai
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeRegister(m_ID, 0x2032, m_iMode) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2032, m_iMode) != 1);
 
 		return true;
 	}
@@ -133,7 +133,7 @@ namespace kai
 		IF_F(!check());
 
 		uint16_t v = m_a.getTarget();
-		IF_F(m_pMB->writeRegister(m_ID, 0x2037, v) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2037, v) != 1);
 
 		return true;
 	}
@@ -143,7 +143,7 @@ namespace kai
 		IF_F(!check());
 
 		uint16_t v = m_b.getTarget();
-		IF_F(m_pMB->writeRegister(m_ID, 0x2038, v) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2038, v) != 1);
 
 		return true;
 	}
@@ -154,8 +154,8 @@ namespace kai
 
 		uint16_t v = m_s.getTarget();
 		int16_t d = (v >= 0) ? 1 : 2;
-		IF_F(m_pMB->writeRegister(m_ID, 0x2000, d) != 1);
-		IF_F(m_pMB->writeRegister(m_ID, 0x2001, abs(v)) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2000, d) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2001, abs(v)) != 1);
 
 		return true;
 	}
@@ -164,7 +164,7 @@ namespace kai
 	{
 		IF_F(!check());
 
-		IF_F(m_pMB->writeBit(m_ID, 3, true) != 1);
+		IF_F(m_pMB->writeBit(m_id, 3, true) != 1);
 		return true;
 	}
 
@@ -173,7 +173,7 @@ namespace kai
 		IF_F(!check());
 
 		uint16_t b;
-		int r = m_pMB->readRegisters(m_ID, 12, 1, &b);
+		int r = m_pMB->readRegisters(m_id, 12, 1, &b);
 		IF_F(r != 1);
 
 		return (b == 1) ? true : false;
@@ -182,13 +182,13 @@ namespace kai
 	bool w_ZDMotor::readStatus(void)
 	{
 		IF_F(!check());
-		IF__(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
+		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()), true);
 
 		uint16_t pB[2];
-		int r = m_pMB->readRegisters(m_ID, 0x202C, 1, pB);
+		int r = m_pMB->readRegisters(m_id, 0x202C, 1, pB);
 		IF_F(r != 1);
 
-		//	int p = MAKE32(pB[0], pB[1]);
+		//	int p = OPENKAI_MAKE32(pB[0], pB[1]);
 		int16_t p = pB[0];
 		m_p.set(p);
 
@@ -198,9 +198,9 @@ namespace kai
 	bool w_ZDMotor::clearAlarm(void)
 	{
 		IF_F(!check());
-		//		IF__(!m_ieReadStatus.update(m_pT->getTfromNs()));
+		//		OPENKAI_RETURN_IF(!m_ieReadStatus.update(m_pT->getTfromNs()));
 
-		IF_F(m_pMB->writeRegister(m_ID, 0x2000, 0x07) != 1);
+		IF_F(m_pMB->writeRegister(m_id, 0x2000, 0x07) != 1);
 
 		return true;
 	}

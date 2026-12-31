@@ -42,9 +42,9 @@ namespace kai
 
     private:
         void update(void) override;
-        static void *getUpdate(void *This)
+        static void *getUpdate(void *pInstance)
         {
-            static_cast<w_YOLO26DepthEstONNX *>(This)->update();
+            static_cast<w_YOLO26DepthEstONNX *>(pInstance)->update();
             return nullptr;
         }
 
@@ -56,9 +56,9 @@ namespace kai
         uint64_t m_pendingStamp = 0;
 
         void updateTPP(void);
-        static void *getTPP(void *This)
+        static void *getTPP(void *pInstance)
         {
-            static_cast<w_YOLO26DepthEstONNX *>(This)->updateTPP();
+            static_cast<w_YOLO26DepthEstONNX *>(pInstance)->updateTPP();
             return nullptr;
         }
 

@@ -25,7 +25,7 @@ namespace kai
 		m_vJcfg.push_back(jCfg);
 
 		const json *pJapp = jK(*jCfg.getJson(), "APP");
-		IF__(!pJapp || !pJapp->is_object(), true);
+		OPENKAI_RETURN_IF(!pJapp || !pJapp->is_object(), true);
 
 		vector<string> vJsonFiles;
 		jKv(*pJapp, "vInclude", vJsonFiles);
@@ -247,7 +247,7 @@ namespace kai
 
 		for (w_ModuleBase *pM : m_vModules)
 		{
-			IF__(name == pM->getName(), pM);
+			OPENKAI_RETURN_IF(name == pM->getName(), pM);
 		}
 
 		return nullptr;
@@ -259,7 +259,7 @@ namespace kai
 
 		for (d_DataObjBase *pD : m_vDataStreams)
 		{
-			IF__(name == pD->getName(), pD);
+			OPENKAI_RETURN_IF(name == pD->getName(), pD);
 		}
 
 		return nullptr;
@@ -317,7 +317,7 @@ namespace kai
 	bool InstanceMgr::bStdErr(void)
 	{
 		const json *pJ = findJson("APP");
-		IF__(!pJ, true);
+		OPENKAI_RETURN_IF(!pJ, true);
 
 		bool bStdErr = true;
 		jKv(*pJ, "bStdErr", bStdErr);

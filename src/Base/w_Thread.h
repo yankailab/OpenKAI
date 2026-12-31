@@ -29,7 +29,7 @@ namespace kai
 
 		bool loadConfig(void) override;
 		bool saveConfig(bool bExport) override;
-		virtual bool startThread(void *(*__start_routine)(void *), void *__restrict __arg);
+		virtual bool startThread(void *(*startRoutine)(void *), void *__restrict arg);
 		virtual void console(void *pConsole);
 
 		bool bStopped(void);
@@ -67,10 +67,10 @@ namespace kai
 
 		uint64_t m_tFromNs = 0;
 		uint64_t m_tToNs = 0;
-		uint64_t m_targetFPS = DEFAULT_FPS;
-		uint64_t m_targetTns = NSEC_SEC / m_targetFPS;
+		uint64_t m_targetFPS = kDefaultFPS;
+		uint64_t m_targetTns = kNsPerSec / m_targetFPS;
 		uint64_t m_dTns = 1;
-		uint64_t m_FPS = 0;
+		uint64_t m_fps = 0;
 		bool m_bSkipSleep = false;
 
 		uint64_t m_iUpdate = 0;	// update counter, incremented when dependent data is updated

@@ -38,7 +38,7 @@ namespace kai
 
         // Device settings are observed through DIFOP. The Airy sensor's web
         // interface is the documented configuration interface, not DIFOP input.
-        const std::pair<const char *, const char *> deviceFields[] = {
+        const std::pair<const char *, const char *> kDeviceFields[] = {
             {"deviceSensorIP", "sensorIp"}, {"deviceDestinationIP", "destinationIp"}, {"deviceMAC", "mac"},
             {"deviceMSOPport", "msopPort"}, {"deviceDIFOPport", "difopPort"},
             {"deviceRPM", "rpm"}, {"deviceMotorSpeed", "motorSpeed"}, {"deviceReturnMode", "returnMode"},
@@ -194,7 +194,7 @@ namespace kai
             if (!socketsReady)
             {
                 // Retry unavailable interfaces/ports without delaying stop().
-                m_pT->sleepT(NSEC_SEC);
+                m_pT->sleepT(kNsPerSec);
                 continue;
             }
             const int ready = poll(sockets, 3, 10);
@@ -213,7 +213,7 @@ namespace kai
                 }
             const uint64_t now = getTns();
             const uint64_t last = std::max({m_lastMSOP, m_lastDIFOP, m_lastIMU});
-            if (last && now - last >= m_config.at("tOutSec").get<uint64_t>() * NSEC_SEC && !m_timedOut)
+            if (last && now - last >= m_config.at("tOutSec").get<uint64_t>() * kNsPerSec && !m_timedOut)
             {
                 m_timedOut = true;
                 m_haveSequence = m_havePacket = false;
@@ -253,7 +253,7 @@ namespace kai
             {
                 if (kind == 0)
                 {
-                    if (!m_calibration.valid && airy::validMsopHeader(bytes, static_cast<size_t>(length)))
+                    if (!m_calibration.m_valid && airy::validMsopHeader(bytes, static_cast<size_t>(length)))
                     { valid = true; ++m_uncalibratedPackets; m_lastMSOP = now; }
                     else
                     {
@@ -297,19 +297,19 @@ namespace kai
 
     void w_Airy::handleMSOP(const airy::Msop &packet, uint64_t receivedNs)
     {
-        if (!m_calibration.valid) { ++m_uncalibratedPackets; return; }
+        if (!m_calibration.m_valid) { ++m_uncalibratedPackets; return; }
         const bool sensorTime = m_config.at("bUseSensorTime");
-        const uint64_t packetNs = sensorTime ? packet.timestampNs : receivedNs;
+        const uint64_t packetNs = sensorTime ? packet.m_timestampNs : receivedNs;
         uint32_t maxOffset = 0;
-        for (const auto &point : packet.points) maxOffset = std::max(maxOffset, point.offsetNs);
+        for (const auto &point : packet.m_points) maxOffset = std::max(maxOffset, point.m_offsetNs);
         if (packetNs > std::numeric_limits<uint64_t>::max() - maxOffset)
         { ++m_invalidPackets; return; }
         ++m_pointPackets;
         if (m_lastMSOP && receivedNs > m_lastMSOP && receivedNs - m_lastMSOP >=
-            m_config.at("tOutSec").get<uint64_t>() * NSEC_SEC)
+            m_config.at("tOutSec").get<uint64_t>() * kNsPerSec)
             m_haveSequence = m_havePacket = false;
         m_lastMSOP = receivedNs;
-        const bool clockReset = m_havePacket && m_lastPacketNs > packet.timestampNs && m_lastPacketNs - packet.timestampNs >= NSEC_SEC;
+        const bool clockReset = m_havePacket && m_lastPacketNs > packet.m_timestampNs && m_lastPacketNs - packet.m_timestampNs >= kNsPerSec;
         if (clockReset)
         {
             m_haveSequence = m_havePacket = false;
@@ -318,45 +318,45 @@ namespace kai
             resetIMUpreview();
             if (m_pIMUout) m_pIMUout->clear();
         }
-        if (m_observed.contains("model") && (m_observed.at("model") != packet.model ||
-            m_observed.at("msopReturnMode") != packet.returnMode))
+        if (m_observed.contains("model") && (m_observed.at("model") != packet.m_model ||
+            m_observed.at("msopReturnMode") != packet.m_returnMode))
             m_haveSequence = m_havePacket = false;
         // Sequence and capture-time diagnostics never discard decoded points.
-        bool outOfOrder = m_havePacket && packet.timestampNs < m_lastPacketNs;
+        bool outOfOrder = m_havePacket && packet.m_timestampNs < m_lastPacketNs;
         bool advanceSequence = true;
-        if (m_haveSequence && packet.sequenceValid)
+        if (m_haveSequence && packet.m_sequenceValid)
         {
             // Airy's 32-bit wire field contains a counter modulo 65536.
-            const uint32_t delta = (packet.sequence - m_lastSequence) & 0xffff;
+            const uint32_t delta = (packet.m_sequence - m_lastSequence) & 0xffff;
             if (!delta || delta > 0x8000) { outOfOrder = true; advanceSequence = false; }
             else if (delta > 1) m_droppedPackets += delta - 1;
         }
         if (outOfOrder) ++m_outOfOrderPackets;
         if (advanceSequence)
         {
-            m_lastSequence = packet.sequence;
-            m_haveSequence = packet.sequenceValid;
+            m_lastSequence = packet.m_sequence;
+            m_haveSequence = packet.m_sequenceValid;
         }
-        m_observed["temperatureC"] = packet.temperature;
-        m_observed["topTemperatureC"] = packet.topTemperature;
-        m_observed["model"] = packet.model;
-        m_observed["msopReturnMode"] = packet.returnMode;
-        m_observed["dualReturn"] = packet.dual;
-        m_lastPacketNs = m_havePacket ? std::max(m_lastPacketNs, packet.timestampNs) : packet.timestampNs;
+        m_observed["temperatureC"] = packet.m_temperature;
+        m_observed["topTemperatureC"] = packet.m_topTemperature;
+        m_observed["model"] = packet.m_model;
+        m_observed["msopReturnMode"] = packet.m_returnMode;
+        m_observed["dualReturn"] = packet.m_dual;
+        m_lastPacketNs = m_havePacket ? std::max(m_lastPacketNs, packet.m_timestampNs) : packet.m_timestampNs;
         m_havePacket = true;
         const float minimum = m_config.at("vRangeD")[0], maximum = m_config.at("vRangeD")[1];
         const bool reflectivity = m_config.at("bReflectivity");
         const Vector3f color(m_config.at("vColorDefault")[0], m_config.at("vColorDefault")[1], m_config.at("vColorDefault")[2]);
         const Isometry3f pose = m_pTf ? m_pTf->getPoseCombinedf() : Isometry3f::Identity();
         vector<GEOMETRY_POINT> points;
-        points.reserve(packet.points.size());
-        for (const auto &sample : packet.points)
+        points.reserve(packet.m_points.size());
+        for (const auto &sample : packet.m_points)
         {
-            if (sample.range <= 0 || sample.range < minimum || sample.range > maximum) continue;
+            if (sample.m_range <= 0 || sample.m_range < minimum || sample.m_range > maximum) continue;
             GEOMETRY_POINT point;
-            point.m_vP = pose * Vector3f(sample.x, sample.y, sample.z);
-            point.m_vC = reflectivity ? Vector3f::Constant(sample.intensity / 255.0f) : color;
-            point.m_tStamp = packetNs + sample.offsetNs;
+            point.m_vP = pose * Vector3f(sample.m_x, sample.m_y, sample.m_z);
+            point.m_vC = reflectivity ? Vector3f::Constant(sample.m_intensity / 255.0f) : color;
+            point.m_tStamp = packetNs + sample.m_offsetNs;
             points.push_back(point);
         }
         m_points += points.size();
@@ -367,38 +367,38 @@ namespace kai
     {
         ++m_difopPackets;
         m_lastDIFOP = receivedNs;
-        m_calibration = packet.calibration;
-        m_observed.update({{"sensorIp", packet.sensorIp}, {"destinationIp", packet.destinationIp}, {"mac", packet.mac},
-            {"msopPort", packet.msopPort}, {"difopPort", packet.difopPort}, {"rpm", packet.rpm}, {"motorSpeed", packet.motorSpeed},
-            {"serial", packet.serial}, {"mainFirmware", packet.mainFirmware}, {"baseFirmware", packet.baseFirmware},
-            {"appFirmware", packet.appFirmware}, {"motorFirmware", packet.motorFirmware},
-            {"returnMode", packet.returnMode}, {"timeMode", packet.timeMode}, {"timeStatus", packet.timeStatus},
-            {"timestampNs", std::to_string(packet.timestampNs)}, {"mainVoltage", packet.mainVoltage},
-            {"inputVoltage", packet.inputVoltage}, {"baseVoltage", packet.baseVoltage}, {"temperatureC", packet.temperature},
-            {"installMode", packet.calibration.installMode}, {"fovStart", packet.calibration.fovStart / 100.0},
-            {"fovEnd", packet.calibration.fovEnd / 100.0}, {"imuQuaternion", packet.imuQuaternion},
-            {"imuTranslation", packet.imuTranslation}, {"imuCalibrationValid", packet.imuCalibrationValid}});
+        m_calibration = packet.m_calibration;
+        m_observed.update({{"sensorIp", packet.m_sensorIp}, {"destinationIp", packet.m_destinationIp}, {"mac", packet.m_mac},
+            {"msopPort", packet.m_msopPort}, {"difopPort", packet.m_difopPort}, {"rpm", packet.m_rpm}, {"motorSpeed", packet.m_motorSpeed},
+            {"serial", packet.m_serial}, {"mainFirmware", packet.m_mainFirmware}, {"baseFirmware", packet.m_baseFirmware},
+            {"appFirmware", packet.m_appFirmware}, {"motorFirmware", packet.m_motorFirmware},
+            {"returnMode", packet.m_returnMode}, {"timeMode", packet.m_timeMode}, {"timeStatus", packet.m_timeStatus},
+            {"timestampNs", std::to_string(packet.m_timestampNs)}, {"mainVoltage", packet.m_mainVoltage},
+            {"inputVoltage", packet.m_inputVoltage}, {"baseVoltage", packet.m_baseVoltage}, {"temperatureC", packet.m_temperature},
+            {"installMode", packet.m_calibration.m_installMode}, {"fovStart", packet.m_calibration.m_fovStart / 100.0},
+            {"fovEnd", packet.m_calibration.m_fovEnd / 100.0}, {"imuQuaternion", packet.m_imuQuaternion},
+            {"imuTranslation", packet.m_imuTranslation}, {"imuCalibrationValid", packet.m_imuCalibrationValid}});
     }
 
     void w_Airy::handleIMU(const airy::Imu &packet, uint64_t receivedNs)
     {
         ++m_imuPackets;
         m_lastIMU = receivedNs;
-        const uint64_t stamp = std::max<uint64_t>(m_config.at("bUseSensorTime").get<bool>() ? packet.timestampNs : receivedNs, 1);
+        const uint64_t stamp = std::max<uint64_t>(m_config.at("bUseSensorTime").get<bool>() ? packet.m_timestampNs : receivedNs, 1);
         if (m_lastIMUstamp && stamp <= m_lastIMUstamp)
         {
-            if (m_lastIMUstamp - stamp < NSEC_SEC) { ++m_imuOutOfOrder; return; }
+            if (m_lastIMUstamp - stamp < kNsPerSec) { ++m_imuOutOfOrder; return; }
             if (m_pIMUout) m_pIMUout->clear();
             resetIMUpreview();
             ++m_clockResets;
         }
         m_latestIMU = packet;
         m_lastIMUstamp = stamp;
-        const Vector3f gyro(packet.angularVelocity[0], packet.angularVelocity[1], packet.angularVelocity[2]);
-        const Vector3f acc(packet.acceleration[0], packet.acceleration[1], packet.acceleration[2]);
+        const Vector3f gyro(packet.m_angularVelocity[0], packet.m_angularVelocity[1], packet.m_angularVelocity[2]);
+        const Vector3f acc(packet.m_acceleration[0], packet.m_acceleration[1], packet.m_acceleration[2]);
         if (m_bIMUpreview)
         {
-            if (m_previewStamp && stamp - m_previewStamp > NSEC_SEC / 2) resetIMUpreview();
+            if (m_previewStamp && stamp - m_previewStamp > kNsPerSec / 2) resetIMUpreview();
             if (!acc.allFinite() || !gyro.allFinite() || !std::isfinite(acc.squaredNorm()) || acc.squaredNorm() < 1e-12f)
                 resetIMUpreview();
             else
@@ -431,27 +431,27 @@ namespace kai
     json w_Airy::imuValues() const
     {
         const uint64_t now = getTns(), last = std::max({m_lastMSOP, m_lastDIFOP, m_lastIMU});
-        const bool open = m_started && last && now - last < m_config.at("tOutSec").get<uint64_t>() * NSEC_SEC;
-        const bool rawAvailable = open && m_lastIMU && now - m_lastIMU < NSEC_SEC;
+        const bool open = m_started && last && now - last < m_config.at("tOutSec").get<uint64_t>() * kNsPerSec;
+        const bool rawAvailable = open && m_lastIMU && now - m_lastIMU < kNsPerSec;
         const bool available = m_bIMUpreview && rawAvailable;
         json values = {{"enabled", m_config.at("bIMUoutput")}, {"previewEnabled", m_bIMUpreview},
             {"available", available}, {"rawAvailable", rawAvailable}, {"deviceOpen", open},
-            {"timestampNs", std::to_string(m_lastIMUstamp)}, {"sensorTimestampNs", std::to_string(m_latestIMU.timestampNs)},
+            {"timestampNs", std::to_string(m_lastIMUstamp)}, {"sensorTimestampNs", std::to_string(m_latestIMU.m_timestampNs)},
             {"tGyro", std::to_string(m_lastIMUstamp)}, {"tAcc", std::to_string(m_lastIMUstamp)}, {"tFusion", "0"},
-            {"gyro", m_latestIMU.angularVelocity}, {"acc", m_latestIMU.acceleration},
+            {"gyro", m_latestIMU.m_angularVelocity}, {"acc", m_latestIMU.m_acceleration},
             {"quaternion", {1.0, 0.0, 0.0, 0.0}}, {"rpy", {0.0, 0.0, 0.0}}, {"orientationValid", false},
             {"gyroUnits", "rad/s"}, {"accUnits", "m/s²"}, {"axes", "raw sensor IMU frame"},
-            {"outputRate", m_latestIMU.outputRate}, {"accelRange", m_latestIMU.accelRange},
-            {"gyroRange", m_latestIMU.gyroRange}, {"temperatureRaw", m_latestIMU.temperatureRaw},
+            {"outputRate", m_latestIMU.m_outputRate}, {"accelRange", m_latestIMU.m_accelRange},
+            {"gyroRange", m_latestIMU.m_gyroRange}, {"temperatureRaw", m_latestIMU.m_temperatureRaw},
             {"fusion", m_bIMUpreview}, {"orientationFrame", "gravity-aligned preview; yaw is relative and may drift"}};
         if (!m_bIMUpreview) return values;
         const auto preview = m_imuPreview.snapshot();
-        const Quaterniond orientation = (preview.quaternion * m_imuLeveling).normalized();
+        const Quaterniond orientation = (preview.m_quaternion * m_imuLeveling).normalized();
         const Vector3d rpy = orientation.toRotationMatrix().canonicalEulerAngles(2, 1, 0).reverse();
-        values["tFusion"] = std::to_string(preview.tFusion);
+        values["tFusion"] = std::to_string(preview.m_tFusion);
         values["quaternion"] = {orientation.w(), orientation.x(), orientation.y(), orientation.z()};
         values["rpy"] = {rpy.x(), rpy.y(), rpy.z()};
-        values["orientationValid"] = available && m_haveIMUleveling && preview.orientationValid;
+        values["orientationValid"] = available && m_haveIMUleveling && preview.m_orientationValid;
         return values;
     }
 
@@ -478,7 +478,7 @@ namespace kai
     json w_Airy::configValues() const
     {
         json values = m_config;
-        for (const auto &field : deviceFields) values[field.first] = m_observed.value(field.second, json());
+        for (const auto &field : kDeviceFields) values[field.first] = m_observed.value(field.second, json());
         return values;
     }
 
@@ -504,7 +504,7 @@ namespace kai
             {"description", "When disabled, timestamp packets with host monotonic receive time, retaining per-point offsets."}};
         schema["vRangeD"] = {{"type", "range"}, {"label", "Distance range (m)"}, {"category", "Point cloud"}, {"length", 2}, {"min", 0}, {"max", 81.915}};
         schema["vColorDefault"] = {{"type", "array"}, {"label", "Default RGB color"}, {"category", "Point cloud"}, {"length", 3}, {"min", 0}, {"max", 1}};
-        for (const auto &field : deviceFields)
+        for (const auto &field : kDeviceFields)
             schema[field.first] = {{"type", "string"}, {"label", field.second}, {"category", "Sensor (DIFOP)"}, {"readOnly", true},
                 {"description", "Observed sensor value. Configure hardware settings through the Airy built-in web interface; DIFOP is output-only."}};
         return schema;
@@ -582,22 +582,22 @@ namespace kai
     json w_Airy::statusValues() const
     {
         const uint64_t now = getTns(), last = std::max({m_lastMSOP, m_lastDIFOP, m_lastIMU});
-        const uint64_t timeout = m_config.at("tOutSec").get<uint64_t>() * NSEC_SEC;
+        const uint64_t timeout = m_config.at("tOutSec").get<uint64_t>() * kNsPerSec;
         const bool connected = m_started && last && now - last < timeout;
-        const bool streaming = connected && m_calibration.valid && m_lastMSOP && now - m_lastMSOP < timeout;
+        const bool streaming = connected && m_calibration.m_valid && m_lastMSOP && now - m_lastMSOP < timeout;
         const string state = !m_lastError.empty() ? "error" : !m_started ? "stopped" : streaming ? "streaming" :
-            connected ? (m_lastMSOP && !m_calibration.valid ? "waiting for calibration" : "device information only") : last ? "disconnected" : "waiting";
+            connected ? (m_lastMSOP && !m_calibration.m_valid ? "waiting for calibration" : "device information only") : last ? "disconnected" : "waiting";
         return {{"state", state}, {"deviceOpen", connected}, {"sourceIP", m_selectedIP},
             {"pointPackets", m_pointPackets}, {"difopPackets", m_difopPackets}, {"points", m_points},
-            {"calibrationReady", m_calibration.valid}, {"uncalibratedPackets", m_uncalibratedPackets},
+            {"calibrationReady", m_calibration.m_valid}, {"uncalibratedPackets", m_uncalibratedPackets},
             {"imuPackets", m_imuPackets}, {"imuSamples", m_imuSamples}, {"imuOutOfOrder", m_imuOutOfOrder}, {"imu", imuValues()},
-            {"lastIMUageMs", m_lastIMU ? json((now - m_lastIMU) / NSEC_MSEC) : json()},
+            {"lastIMUageMs", m_lastIMU ? json((now - m_lastIMU) / kNsPerMs) : json()},
             {"droppedPackets", m_droppedPackets},
             {"invalidPackets", m_invalidPackets}, {"outOfOrderPackets", m_outOfOrderPackets},
             {"clockResets", m_clockResets},
-            {"lastPacketAgeMs", last ? json((now - last) / NSEC_MSEC) : json()},
-            {"lastMSOPageMs", m_lastMSOP ? json((now - m_lastMSOP) / NSEC_MSEC) : json()},
-            {"lastDIFOPageMs", m_lastDIFOP ? json((now - m_lastDIFOP) / NSEC_MSEC) : json()},
+            {"lastPacketAgeMs", last ? json((now - last) / kNsPerMs) : json()},
+            {"lastMSOPageMs", m_lastMSOP ? json((now - m_lastMSOP) / kNsPerMs) : json()},
+            {"lastDIFOPageMs", m_lastDIFOP ? json((now - m_lastDIFOP) / kNsPerMs) : json()},
             {"deviceControlSupported", false}, {"lastError", m_lastError}, {"observed", m_observed}};
     }
 

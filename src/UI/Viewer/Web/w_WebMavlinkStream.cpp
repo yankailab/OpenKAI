@@ -51,7 +51,7 @@ namespace kai
 		j["nClientMax"] = m_maxClients;
 		j["staleAfterMs"] = m_staleAfterMs;
 		j["scene"] = m_scene;
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -108,7 +108,7 @@ namespace kai
 			{
 				std::string error;
 				listening = m_http->start(m_host, uint16_t(m_port), m_root,
-					WebSocketStream::routes({{webmavlink::Endpoint, m_transport.get()}}), &error, 32, mounts);
+					WebSocketStream::routes({{webmavlink::kEndpoint, m_transport.get()}}), &error, 32, mounts);
 				if (!listening)
 				{
 					LOG_E("HTTP initialization failed; retrying: " + error);

@@ -45,7 +45,7 @@ namespace kai
         d_RadarObjStream *m_pRadarout = nullptr;
         int m_sensorId = 0;
         uint64_t m_cursor = 0, m_lastTx = 0, m_lastRx = 0, m_lastState = 0;
-        uint64_t m_timeoutNs = 3 * NSEC_SEC, m_scanTimeoutNs = 250000000;
+        uint64_t m_timeoutNs = 3 * kNsPerSec, m_scanTimeoutNs = 250000000;
         RADAR_SCAN m_scan;
         bool m_assembling = false;
         std::set<uint8_t> m_seen;
@@ -55,10 +55,10 @@ namespace kai
         uint64_t m_frames = 0, m_scans = 0, m_incomplete = 0, m_invalid = 0, m_duplicates = 0, m_orphans = 0;
         struct Write
         {
-            CAN_FRAME frame;
-            uint32_t replyId = 0;
-            json expected;
-            int parameter = -1;
+            CAN_FRAME m_frame;
+            uint32_t m_replyId = 0;
+            json m_expected;
+            int m_parameter = -1;
         };
         std::deque<Write> m_writes;
         uint64_t m_writeStamp = 0, m_parameterStamp = 0;

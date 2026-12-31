@@ -11,8 +11,8 @@ namespace kai
 {
     struct AiryTestAccess
     {
-        static void output(w_Airy &driver, d_PCLStream &cloud, d_IMUStream *imu = nullptr)
-        { driver.m_pPCLout = &cloud; driver.m_pIMUout = imu; }
+        static void output(w_Airy &driver, d_PCLStream &cloud, d_IMUStream *pIMUout = nullptr)
+        { driver.m_pPCLout = &cloud; driver.m_pIMUout = pIMUout; }
         static void packet(w_Airy &driver, const airy::Msop &packet, uint64_t received = 100000000000ULL)
         { driver.handleMSOP(packet, received); }
         static void info(w_Airy &driver, const airy::Difop &packet) { driver.handleDIFOP(packet, getTns()); }
@@ -151,17 +151,17 @@ namespace
     airy::Msop packet(uint32_t sequence, uint64_t timestampNs, size_t count = airy::kPointCount)
     {
         airy::Msop result;
-        result.sequence = sequence;
-        result.timestampNs = timestampNs;
-        result.sequenceValid = true;
-        result.model = 2;
-        result.returnMode = 0;
-        for (size_t i = 0; i < result.points.size(); ++i)
+        result.m_sequence = sequence;
+        result.m_timestampNs = timestampNs;
+        result.m_sequenceValid = true;
+        result.m_model = 2;
+        result.m_returnMode = 0;
+        for (size_t i = 0; i < result.m_points.size(); ++i)
         {
-            auto &point = result.points[i];
-            point.offsetNs = static_cast<uint32_t>(i / 48 * 10000 + i % 48 * 100);
-            point.x = point.range = i < count ? 1.0f : 0.0f;
-            point.intensity = 128;
+            auto &point = result.m_points[i];
+            point.m_offsetNs = static_cast<uint32_t>(i / 48 * 10000 + i % 48 * 100);
+            point.m_x = point.m_range = i < count ? 1.0f : 0.0f;
+            point.m_intensity = 128;
         }
         return result;
     }
@@ -169,12 +169,12 @@ namespace
     airy::Difop calibration()
     {
         airy::Difop result;
-        result.calibration.valid = true;
-        result.calibration.installMode = 0;
-        result.calibration.vertical[0] = 100;
-        result.rpm = 600;
-        result.sensorIp = "192.168.1.200";
-        result.destinationIp = "192.168.1.102";
+        result.m_calibration.m_valid = true;
+        result.m_calibration.m_installMode = 0;
+        result.m_calibration.m_vertical[0] = 100;
+        result.m_rpm = 600;
+        result.m_sensorIp = "192.168.1.200";
+        result.m_destinationIp = "192.168.1.102";
         return result;
     }
 
@@ -204,13 +204,13 @@ namespace
         Access::info(driver, info);
         assert(cloud.get(points, 0) == update && points.size() == 384);
         auto changed = info;
-        changed.calibration.horizontal[1] = 200;
+        changed.m_calibration.m_horizontal[1] = 200;
         Access::info(driver, changed); // Stored points survive a calibration update.
         assert(cloud.get(points, 0) == update && points.size() == 384);
         Access::packet(driver, packet(11, 1001000000));
         cloud.get(points, 0);
         assert(points.size() == 768);
-        changed.calibration.valid = false;
+        changed.m_calibration.m_valid = false;
         Access::info(driver, changed); // Do not keep using a stale table.
         assert(!Access::status(driver).at("calibrationReady").get<bool>());
         Access::packet(driver, packet(12, 1002000000));
@@ -247,7 +247,7 @@ namespace
         Access::output(dual, cloud);
         Access::info(dual, calibration());
         auto returns = packet(1, 2000000000);
-        returns.dual = true;
+        returns.m_dual = true;
         Access::packet(dual, returns);
         cloud.get(points, 0);
         assert(points.size() == 384);
@@ -292,9 +292,9 @@ namespace
         driver.m_transform.setTranslation(1, 2, 3);
         driver.m_transform.setRotation(0, 0, 0.5, 0.5);
         auto data = packet(1, 1000000000, 5);
-        data.points[0].x = data.points[0].range = 0.5f;
-        data.points[2].x = data.points[2].range = 10.0f;
-        data.points[3].x = data.points[3].range = 11.0f;
+        data.m_points[0].m_x = data.m_points[0].m_range = 0.5f;
+        data.m_points[2].m_x = data.m_points[2].m_range = 10.0f;
+        data.m_points[3].m_x = data.m_points[3].m_range = 11.0f;
         Access::packet(driver, data);
         vector<GEOMETRY_POINT> points;
         cloud.get(points, 0);
@@ -341,23 +341,23 @@ namespace
         d_IMUStream imu;
         Access::output(driver, cloud, &imu);
         airy::Imu data;
-        data.timestampNs = 5000000000;
-        data.angularVelocity = {{.1, -.2, .3}};
-        data.acceleration = {{1, 2, -9.80665}};
+        data.m_timestampNs = 5000000000;
+        data.m_angularVelocity = {{.1, -.2, .3}};
+        data.m_acceleration = {{1, 2, -9.80665}};
         Access::imu(driver, data);
         deque<d_IMUStream::IMU_DATA> gyro, acc;
         imu.get(gyro, acc);
-        assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_t == data.timestampNs);
+        assert(gyro.size() == 1 && acc.size() == 1 && gyro[0].m_t == data.m_timestampNs);
         assert((gyro[0].m_v - Vector3f(.1f, -.2f, .3f)).norm() < 1e-6f);
         assert((acc[0].m_v - Vector3f(1, 2, -9.80665f)).norm() < 1e-6f);
         Access::imu(driver, data);
         assert(Access::status(driver).at("imuOutOfOrder") == 1);
-        data.timestampNs = 1000000000; Access::imu(driver, data);
+        data.m_timestampNs = 1000000000; Access::imu(driver, data);
         imu.get(gyro, acc);
         assert(gyro.size() == 1 && gyro[0].m_t == 1000000000);
         assert(Access::status(driver).at("clockResets") == 1);
         configure(driver, {{"bIMUoutput", false}});
-        data.timestampNs += 1000000; Access::imu(driver, data);
+        data.m_timestampNs += 1000000; Access::imu(driver, data);
         imu.get(gyro, acc); assert(gyro.empty() && acc.empty());
         assert(Access::status(driver).at("imuPackets") == 4 && Access::status(driver).at("imuSamples") == 2);
         configure(driver, {{"bIMUoutput", true}, {"bUseSensorTime", false}});
@@ -384,8 +384,8 @@ namespace
         driver.m_transform.setRotation(0, 0, 0.5, 0.5);
         const auto mount = driver.m_transform.getPose().matrix().eval();
         airy::Imu data;
-        data.timestampNs = 1000000000;
-        data.acceleration = {{0, 0, -9.80665}};
+        data.m_timestampNs = 1000000000;
+        data.m_acceleration = {{0, 0, -9.80665}};
         const auto sample = [&] {
             Access::imu(driver, data, getTns());
             return Access::imuValues(driver);
@@ -396,20 +396,20 @@ namespace
         };
         json values = sample();
         assert(values.at("available") == true && values.at("orientationValid") == false);
-        data.timestampNs += 5000000;
+        data.m_timestampNs += 5000000;
         values = sample();
         assert(values.at("fusion") == true && values.at("orientationValid") == true);
         const Quaterniond initial = quaternion(values);
         assert(std::abs(initial.norm() - 1) < 1e-10);
         assert((initial * Vector3d(0, 0, -1) - Vector3d::UnitZ()).norm() < 1e-6);
-        assert(values.at("tGyro") == std::to_string(data.timestampNs));
+        assert(values.at("tGyro") == std::to_string(data.m_timestampNs));
         assert(values.at("tAcc") == values.at("tGyro") && values.at("tFusion") == values.at("tGyro"));
         assert(values.at("acc")[2] == -9.80665); // Graphs retain raw sensor axes.
 
         // Integrate one second of known angular velocity using capture times,
         // regardless of how quickly the test/browser reads the preview.
-        data.angularVelocity = {{0, 0, 1}};
-        for (unsigned i = 0; i < 200; ++i) { data.timestampNs += 5000000; values = sample(); }
+        data.m_angularVelocity = {{0, 0, 1}};
+        for (unsigned i = 0; i < 200; ++i) { data.m_timestampNs += 5000000; values = sample(); }
         const Quaterniond after = quaternion(values);
         const Quaterniond relative = initial.conjugate() * after;
         assert(std::abs(2 * std::atan2(relative.z(), relative.w()) - 1.0) < 0.01);
@@ -422,8 +422,8 @@ namespace
 
         configure(driver, {{"bIMUoutput", false}});
         assert(Access::imuValues(driver).at("orientationValid") == true);
-        assert(Access::imuValues(driver).at("tGyro") == std::to_string(data.timestampNs));
-        for (unsigned i = 0; i < 20; ++i) { data.timestampNs += 5000000; values = sample(); }
+        assert(Access::imuValues(driver).at("tGyro") == std::to_string(data.m_timestampNs));
+        for (unsigned i = 0; i < 20; ++i) { data.m_timestampNs += 5000000; values = sample(); }
         assert(values.at("enabled") == false && values.at("available") == true && values.at("orientationValid") == true);
         assert(std::abs((after.conjugate() * quaternion(values)).angularDistance(Quaterniond::Identity()) - 0.1) < 0.01);
         imu.get(gyro, acc); assert(gyro.empty() && acc.empty());
@@ -431,15 +431,15 @@ namespace
 
         // Reconnects, clock resets and long gaps reseed gravity without a giant
         // gyro integration step. Zero acceleration cannot claim a valid pose.
-        data.timestampNs += 600000000; values = sample();
+        data.m_timestampNs += 600000000; values = sample();
         assert(values.at("orientationValid") == false);
-        data.timestampNs += 5000000; values = sample();
+        data.m_timestampNs += 5000000; values = sample();
         assert(values.at("orientationValid") == true);
-        data.timestampNs = 1000000000; values = sample();
+        data.m_timestampNs = 1000000000; values = sample();
         assert(values.at("orientationValid") == false);
-        data.timestampNs += 5000000; values = sample();
+        data.m_timestampNs += 5000000; values = sample();
         assert(values.at("orientationValid") == true);
-        data.acceleration = {{0, 0, 0}}; data.timestampNs += 5000000; values = sample();
+        data.m_acceleration = {{0, 0, 0}}; data.m_timestampNs += 5000000; values = sample();
         assert(values.at("orientationValid") == false);
         driver.clear();
         values = Access::imuValues(driver);
@@ -465,11 +465,11 @@ namespace
         const uint64_t cloudUpdate = cloud.get(points, 0);
         const size_t storedPoints = points.size();
         airy::Imu data;
-        data.timestampNs = 1000000000;
-        data.acceleration = {{0, 0, -9.80665}};
-        data.angularVelocity = {{0, 0, 1}};
+        data.m_timestampNs = 1000000000;
+        data.m_acceleration = {{0, 0, -9.80665}};
+        data.m_angularVelocity = {{0, 0, 1}};
         const auto sample = [&] {
-            data.timestampNs += 5000000;
+            data.m_timestampNs += 5000000;
             Access::imu(driver, data, getTns());
             return Access::imuValues(driver);
         };
@@ -506,8 +506,8 @@ namespace
         configure(driver, {{"bIMUpreview", true}});
         assert(Access::imuValues(driver).at("orientationValid") == false);
         assert(Access::imuValues(driver).at("tFusion") == "0");
-        data.acceleration = {{0, 0, 9.80665}};
-        data.angularVelocity = {{0, 0, 0}};
+        data.m_acceleration = {{0, 0, 9.80665}};
+        data.m_angularVelocity = {{0, 0, 0}};
         values = sample(); assert(values.at("orientationValid") == false);
         values = sample(); assert(values.at("orientationValid") == true);
         const auto &q = values.at("quaternion");

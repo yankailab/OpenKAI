@@ -11,11 +11,11 @@ namespace kai
 	namespace webglim
 	{
 		// Dedicated accumulating-submap protocol, unrelated to geometry snapshots.
-		constexpr uint32_t Magic = 0x334d4c47; // LE bytes "GLM3"
-		constexpr uint32_t Version = 3;
-		constexpr uint32_t HeaderBytes = 56;
-		constexpr uint32_t MaxChunkPoints = 65536;
-		constexpr uint32_t MaxSubmapPoints = 10000000;
+		constexpr uint32_t kMagic = 0x334d4c47; // LE bytes "GLM3"
+		constexpr uint32_t kVersion = 3;
+		constexpr uint32_t kHeaderBytes = 56;
+		constexpr uint32_t kMaxChunkPoints = 65536;
+		constexpr uint32_t kMaxSubmapPoints = 10000000;
 		// Binary chunk header, all little-endian:
 		// u32 magic,version,kind=1,headerBytes; u64 session,id,timestampNs;
 		// u32 totalPoints,offsetPoints,countPoints,reserved=0; float32 xyz[].

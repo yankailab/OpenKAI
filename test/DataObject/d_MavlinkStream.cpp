@@ -50,9 +50,9 @@ namespace
 		encoded.msgid = 0xFFFFFF;
 		assert(!stream.decode(encoded));
 		assert(received == 1);
-		assert(stream.setMsgInterval(MAVLINK_MSG_ID_ATTITUDE, NSEC_SEC / 10));
-		assert(stream.get<MavAttitude>()->getDesiredInterval() == NSEC_SEC / 10);
-		assert(!stream.setMsgInterval(-1, NSEC_SEC));
+		assert(stream.setMsgInterval(MAVLINK_MSG_ID_ATTITUDE, kNsPerSec / 10));
+		assert(stream.get<MavAttitude>()->getDesiredInterval() == kNsPerSec / 10);
+		assert(!stream.setMsgInterval(-1, kNsPerSec));
 	}
 
 	void testEncodedSnapshots(void)
@@ -101,7 +101,7 @@ namespace
 	void testIntervalRouting(void)
 	{
 		d_MavlinkStream stream;
-		assert(stream.setMsgInterval(MAVLINK_MSG_ID_ATTITUDE, NSEC_SEC / 10));
+		assert(stream.setMsgInterval(MAVLINK_MSG_ID_ATTITUDE, kNsPerSec / 10));
 		stream.sendSetMsgInterval();
 
 		Messages queued;
@@ -153,27 +153,27 @@ namespace
 	void testConcurrentQueue(void)
 	{
 		d_MavlinkStream stream;
-		constexpr unsigned producers = 4;
-		constexpr unsigned perProducer = 200;
+		constexpr unsigned kProducers = 4;
+		constexpr unsigned kPerProducer = 200;
 		std::atomic<bool> start{false};
 		std::atomic<unsigned> done{0};
 		vector<std::thread> workers;
-		for (unsigned p = 0; p < producers; ++p)
+		for (unsigned p = 0; p < kProducers; ++p)
 		{
 			workers.emplace_back([&, p] {
 				while (!start.load()) std::this_thread::yield();
-				for (unsigned i = 0; i < perProducer; ++i)
+				for (unsigned i = 0; i < kPerProducer; ++i)
 				{
 					if (p % 2 == 0)
 					{
 						mavlink_heartbeat_t heartbeat{};
-						heartbeat.custom_mode = p * perProducer + i;
+						heartbeat.custom_mode = p * kPerProducer + i;
 						stream.add<MavHeartbeat>(heartbeat, p + 1, 190);
 					}
 					else
 					{
 						mavlink_command_long_t command{};
-						command.param1 = p * perProducer + i;
+						command.param1 = p * kPerProducer + i;
 						stream.add<MavCommandLong>(command, p + 1, 190);
 					}
 				}
@@ -184,13 +184,13 @@ namespace
 		{
 			workers.emplace_back([&] {
 				while (!start.load()) std::this_thread::yield();
-				vector<unsigned> counts(producers, 0);
+				vector<unsigned> counts(kProducers, 0);
 				uint64_t cursor = 0;
 				Messages messages;
 				bool finished = false;
 				while (!finished)
 				{
-					finished = done.load() == producers;
+					finished = done.load() == kProducers;
 					const uint64_t next = stream.getEncodedMsgs(messages, cursor);
 					assert(next >= cursor);
 					assert(messages.empty() || next > cursor);
@@ -198,7 +198,7 @@ namespace
 					for (const auto &encoded : messages)
 					{
 						const unsigned p = encoded.sysid - 1;
-						assert(p < producers && encoded.compid == 190);
+						assert(p < kProducers && encoded.compid == 190);
 						unsigned value;
 						if (encoded.msgid == MAVLINK_MSG_ID_HEARTBEAT)
 						{
@@ -207,12 +207,12 @@ namespace
 							value = heartbeat.custom_mode;
 						}
 						else value = command(encoded).param1;
-						assert(value == p * perProducer + counts[p]);
+						assert(value == p * kPerProducer + counts[p]);
 						++counts[p];
 					}
 					std::this_thread::yield();
 				}
-				for (unsigned count : counts) assert(count == perProducer);
+				for (unsigned count : counts) assert(count == kPerProducer);
 			});
 		}
 		start = true;

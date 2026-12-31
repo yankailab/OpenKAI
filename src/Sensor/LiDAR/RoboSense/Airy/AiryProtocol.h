@@ -89,33 +89,33 @@ namespace airy
 
     struct Calibration
     {
-        bool valid = false;
-        uint8_t installMode = 0xff; // 0: normal, 1: side, 2: Airy M; 0xff: legacy M schedule.
-        uint16_t rpm = 600, fovStart = 0, fovEnd = 36000;
-        std::array<int16_t, 96> vertical{}, horizontal{}; // Signed hundredths of a degree.
-        std::array<uint16_t, 96> rings{};
+        bool m_valid = false;
+        uint8_t m_installMode = 0xff; // 0: normal, 1: side, 2: Airy M; 0xff: legacy M schedule.
+        uint16_t m_rpm = 600, m_fovStart = 0, m_fovEnd = 36000;
+        std::array<int16_t, 96> m_vertical{}, m_horizontal{}; // Signed hundredths of a degree.
+        std::array<uint16_t, 96> m_rings{};
         bool operator==(const Calibration &other) const
         {
-            return valid == other.valid && installMode == other.installMode && rpm == other.rpm &&
-                fovStart == other.fovStart && fovEnd == other.fovEnd &&
-                vertical == other.vertical && horizontal == other.horizontal;
+            return m_valid == other.m_valid && m_installMode == other.m_installMode && m_rpm == other.m_rpm &&
+                m_fovStart == other.m_fovStart && m_fovEnd == other.m_fovEnd &&
+                m_vertical == other.m_vertical && m_horizontal == other.m_horizontal;
         }
         bool operator!=(const Calibration &other) const { return !(*this == other); }
     };
 
     struct Difop
     {
-        Calibration calibration;
-        std::string sensorIp, destinationIp, mac, serial;
-        std::string mainFirmware, baseFirmware, appFirmware, motorFirmware;
-        uint16_t msopPort = 0, difopPort = 0, rpm = 0, motorSpeed = 0;
-        uint8_t returnMode = 0, timeMode = 0, timeStatus = 0;
-        uint64_t timestampNs = 0;
-        double mainVoltage = 0, inputVoltage = 0, baseVoltage = 0, temperature = 0;
-        std::array<double, 4> imuQuaternion{}; // Raw DIFOP XYZW, convention not specified by the manual.
-        std::array<double, 3> imuTranslation{};
-        bool imuCalibrationValid = false;
-        std::array<uint8_t, kDifopSize> raw{};
+        Calibration m_calibration;
+        std::string m_sensorIp, m_destinationIp, m_mac, m_serial;
+        std::string m_mainFirmware, m_baseFirmware, m_appFirmware, m_motorFirmware;
+        uint16_t m_msopPort = 0, m_difopPort = 0, m_rpm = 0, m_motorSpeed = 0;
+        uint8_t m_returnMode = 0, m_timeMode = 0, m_timeStatus = 0;
+        uint64_t m_timestampNs = 0;
+        double m_mainVoltage = 0, m_inputVoltage = 0, m_baseVoltage = 0, m_temperature = 0;
+        std::array<double, 4> m_imuQuaternion{}; // Raw DIFOP XYZW, convention not specified by the manual.
+        std::array<double, 3> m_imuTranslation{};
+        bool m_imuCalibrationValid = false;
+        std::array<uint8_t, kDifopSize> m_raw{};
     };
 
     inline bool decodeDifop(const uint8_t *p, std::size_t size, Difop &result, std::string *error = nullptr)
@@ -125,27 +125,27 @@ namespace airy
         if (std::memcmp(p, magic, 8) || p[1246] != 0x0f || p[1247] != 0xf0)
             return fail(error, "Invalid Airy DIFOP header or tail");
         Difop decoded;
-        decoded.rpm = u16(p + 8);
-        decoded.sensorIp = ipString(p + 10); decoded.destinationIp = ipString(p + 14);
-        decoded.mac = hexString(p + 18, 6, true);
-        decoded.msopPort = u16(p + 24); decoded.difopPort = u16(p + 28);
-        decoded.mainFirmware = hexString(p + 40, 5, true);
-        decoded.baseFirmware = hexString(p + 45, 5, true);
-        decoded.appFirmware = hexString(p + 50, 5, true);
-        decoded.motorFirmware = hexString(p + 55, 5, true);
-        decoded.serial = hexString(p + 292, 6);
-        decoded.returnMode = p[300]; decoded.timeMode = p[301]; decoded.timeStatus = p[302];
-        if (!timestamp(p + 303, decoded.timestampNs)) return fail(error, "Invalid Airy DIFOP timestamp");
-        decoded.motorSpeed = u16(p + 373);
-        decoded.mainVoltage = u16(p + 1044) * 0.01;
-        decoded.inputVoltage = u16(p + 1066) * 0.01;
-        decoded.baseVoltage = u16(p + 1068) * 0.01;
-        decoded.temperature = u16(p + 1080) * 0.01;
-        Calibration &calibration = decoded.calibration;
-        calibration.installMode = p[289];
-        calibration.rpm = decoded.rpm;
-        calibration.fovStart = u16(p + 32); calibration.fovEnd = u16(p + 34);
-        if (calibration.fovStart > 36000 || calibration.fovEnd > 36000)
+        decoded.m_rpm = u16(p + 8);
+        decoded.m_sensorIp = ipString(p + 10); decoded.m_destinationIp = ipString(p + 14);
+        decoded.m_mac = hexString(p + 18, 6, true);
+        decoded.m_msopPort = u16(p + 24); decoded.m_difopPort = u16(p + 28);
+        decoded.m_mainFirmware = hexString(p + 40, 5, true);
+        decoded.m_baseFirmware = hexString(p + 45, 5, true);
+        decoded.m_appFirmware = hexString(p + 50, 5, true);
+        decoded.m_motorFirmware = hexString(p + 55, 5, true);
+        decoded.m_serial = hexString(p + 292, 6);
+        decoded.m_returnMode = p[300]; decoded.m_timeMode = p[301]; decoded.m_timeStatus = p[302];
+        if (!timestamp(p + 303, decoded.m_timestampNs)) return fail(error, "Invalid Airy DIFOP timestamp");
+        decoded.m_motorSpeed = u16(p + 373);
+        decoded.m_mainVoltage = u16(p + 1044) * 0.01;
+        decoded.m_inputVoltage = u16(p + 1066) * 0.01;
+        decoded.m_baseVoltage = u16(p + 1068) * 0.01;
+        decoded.m_temperature = u16(p + 1080) * 0.01;
+        Calibration &calibration = decoded.m_calibration;
+        calibration.m_installMode = p[289];
+        calibration.m_rpm = decoded.m_rpm;
+        calibration.m_fovStart = u16(p + 32); calibration.m_fovEnd = u16(p + 34);
+        if (calibration.m_fovStart > 36000 || calibration.m_fovEnd > 36000)
             return fail(error, "Invalid Airy field-of-view angles");
         bool nonzero = false;
         for (std::size_t channel = 0; channel < 96; ++channel)
@@ -153,29 +153,29 @@ namespace airy
             const uint8_t *v = p + 468 + channel * 3, *h = p + 756 + channel * 3;
             if (v[0] > 1 || h[0] > 1 || u16(v + 1) > 9000 || u16(h + 1) > 18000)
                 return fail(error, "Invalid Airy channel calibration");
-            calibration.vertical[channel] = static_cast<int16_t>((v[0] ? -1 : 1) * int(u16(v + 1)));
-            calibration.horizontal[channel] = static_cast<int16_t>((h[0] ? -1 : 1) * int(u16(h + 1)));
-            nonzero |= calibration.vertical[channel] != 0 || calibration.horizontal[channel] != 0;
+            calibration.m_vertical[channel] = static_cast<int16_t>((v[0] ? -1 : 1) * int(u16(v + 1)));
+            calibration.m_horizontal[channel] = static_cast<int16_t>((h[0] ? -1 : 1) * int(u16(h + 1)));
+            nonzero |= calibration.m_vertical[channel] != 0 || calibration.m_horizontal[channel] != 0;
         }
-        calibration.valid = nonzero;
+        calibration.m_valid = nonzero;
         for (std::size_t channel = 0; channel < 96; ++channel)
             for (std::size_t other = 0; other < 96; ++other)
-                calibration.rings[channel] += calibration.vertical[other] < calibration.vertical[channel];
+                calibration.m_rings[channel] += calibration.m_vertical[other] < calibration.m_vertical[channel];
         double norm = 0;
         bool finite = true;
         for (std::size_t i = 0; i < 4; ++i)
         {
-            decoded.imuQuaternion[i] = f32(p + 1092 + 4 * i);
-            finite &= std::isfinite(decoded.imuQuaternion[i]);
-            norm += decoded.imuQuaternion[i] * decoded.imuQuaternion[i];
+            decoded.m_imuQuaternion[i] = f32(p + 1092 + 4 * i);
+            finite &= std::isfinite(decoded.m_imuQuaternion[i]);
+            norm += decoded.m_imuQuaternion[i] * decoded.m_imuQuaternion[i];
         }
         for (std::size_t i = 0; i < 3; ++i)
         {
-            decoded.imuTranslation[i] = f32(p + 1108 + 4 * i);
-            finite &= std::isfinite(decoded.imuTranslation[i]);
+            decoded.m_imuTranslation[i] = f32(p + 1108 + 4 * i);
+            finite &= std::isfinite(decoded.m_imuTranslation[i]);
         }
-        decoded.imuCalibrationValid = finite && norm > 0.5 && norm < 1.5;
-        std::memcpy(decoded.raw.data(), p, size);
+        decoded.m_imuCalibrationValid = finite && norm > 0.5 && norm < 1.5;
+        std::memcpy(decoded.m_raw.data(), p, size);
         result = decoded;
         if (error) error->clear();
         return true;
@@ -183,23 +183,23 @@ namespace airy
 
     struct Point
     {
-        float x = 0, y = 0, z = 0, range = 0;
-        uint8_t intensity = 0;
-        uint8_t feature = 0;
-        uint8_t channel = 0;
-        uint16_t ring = 0;
+        float m_x = 0, m_y = 0, m_z = 0, m_range = 0;
+        uint8_t m_intensity = 0;
+        uint8_t m_feature = 0;
+        uint8_t m_channel = 0;
+        uint16_t m_ring = 0;
         // The driver applies these offsets to the selected sensor or host clock.
-        uint32_t offsetNs = 0;
+        uint32_t m_offsetNs = 0;
     };
     struct Msop
     {
-        uint32_t sequence = 0;
-        bool sequenceValid = false;
-        uint64_t timestampNs = 0;
-        uint8_t model = 0, returnMode = 0, lidarType = 0;
-        bool dual = false;
-        float temperature = 0, topTemperature = 0;
-        std::array<Point, kPointCount> points{};
+        uint32_t m_sequence = 0;
+        bool m_sequenceValid = false;
+        uint64_t m_timestampNs = 0;
+        uint8_t m_model = 0, m_returnMode = 0, m_lidarType = 0;
+        bool m_dual = false;
+        float m_temperature = 0, m_topTemperature = 0;
+        std::array<Point, kPointCount> m_points{};
     };
 
     inline bool validMsopHeader(const uint8_t *p, std::size_t size)
@@ -234,16 +234,16 @@ namespace airy
         if (p[16] != 0) return fail(error, "Airy packet is not point-cloud data");
         if (p[32] != 1 && p[32] != 2) return fail(error, "Unsupported Airy channel model (expected 48 or 96 beams)");
         if (p[1230] != 0x00 || p[1231] != 0xff) return fail(error, "Invalid Airy MSOP tail");
-        if (!calibration.valid) return fail(error, "Airy channel calibration is not available; wait for DIFOP");
-        if (calibration.installMode > 2 && calibration.installMode != 0xff)
+        if (!calibration.m_valid) return fail(error, "Airy channel calibration is not available; wait for DIFOP");
+        if (calibration.m_installMode > 2 && calibration.m_installMode != 0xff)
             return fail(error, "Unsupported Airy installation mode");
         Msop decoded;
-        decoded.sequence = u32(p + 12);
-        decoded.sequenceValid = decoded.sequence <= 65535;
-        decoded.model = p[32]; decoded.lidarType = p[31]; decoded.returnMode = p[17];
-        decoded.dual = decoded.returnMode == 3;
-        decoded.temperature = temperature(p + 38); decoded.topTemperature = temperature(p + 40);
-        if (!timestamp(p + 20, decoded.timestampNs)) return fail(error, "Invalid Airy MSOP timestamp");
+        decoded.m_sequence = u32(p + 12);
+        decoded.m_sequenceValid = decoded.m_sequence <= 65535;
+        decoded.m_model = p[32]; decoded.m_lidarType = p[31]; decoded.m_returnMode = p[17];
+        decoded.m_dual = decoded.m_returnMode == 3;
+        decoded.m_temperature = temperature(p + 38); decoded.m_topTemperature = temperature(p + 40);
+        if (!timestamp(p + 20, decoded.m_timestampNs)) return fail(error, "Invalid Airy MSOP timestamp");
         std::array<uint16_t, kBlockCount> azimuths{};
         for (std::size_t block = 0; block < kBlockCount; ++block)
         {
@@ -253,12 +253,12 @@ namespace airy
             azimuths[block] = u16(b + 2);
         }
 
-        const unsigned channelBlocks = decoded.model == 2 ? 2 : 1;
-        const unsigned groupBlocks = channelBlocks * (decoded.dual ? 2 : 1);
-        const double rotations = (calibration.rpm ? calibration.rpm : 600) / 60.0;
+        const unsigned channelBlocks = decoded.m_model == 2 ? 2 : 1;
+        const unsigned groupBlocks = channelBlocks * (decoded.m_dual ? 2 : 1);
+        const double rotations = (calibration.m_rpm ? calibration.m_rpm : 600) / 60.0;
         const int nominalStep = static_cast<int>(std::lround(36000.0 * rotations * kFiringPeriodNs * 1e-9));
-        unsigned fovSpan = calibration.fovEnd > calibration.fovStart ? calibration.fovEnd - calibration.fovStart :
-            calibration.fovEnd + 36000 - calibration.fovStart;
+        unsigned fovSpan = calibration.m_fovEnd > calibration.m_fovStart ? calibration.m_fovEnd - calibration.m_fovStart :
+            calibration.m_fovEnd + 36000 - calibration.m_fovStart;
         if (fovSpan == 0) fovSpan = 36000;
         const double blindNs = (36000 - fovSpan) * 1e9 / (36000.0 * rotations);
         const double radialCenter = std::sqrt(0.0075 * 0.0075 + 0.00664 * 0.00664);
@@ -283,30 +283,30 @@ namespace airy
                 const unsigned block = group + local;
                 for (unsigned lane = 0; lane < 48; ++lane)
                 {
-                    const unsigned channel = lane + (decoded.model == 2 && block % 2 ? 48 : 0);
-                    const uint32_t firing = firingOffsetNs(decoded.model, calibration.installMode, channel);
+                    const unsigned channel = lane + (decoded.m_model == 2 && block % 2 ? 48 : 0);
+                    const uint32_t firing = firingOffsetNs(decoded.m_model, calibration.m_installMode, channel);
                     const uint64_t offset = groupOffset + firing;
                     if (offset > UINT32_MAX)
                     {
                         return fail(error, "Airy point time offset overflow");
                     }
                     const uint8_t *raw = p + 42 + block * 148 + 4 + lane * 3;
-                    Point &point = decoded.points[block * 48 + lane];
+                    Point &point = decoded.m_points[block * 48 + lane];
                     const uint16_t packedDistance = u16(raw);
-                    point.range = (packedDistance & 0x3fff) * 0.005f;
-                    point.intensity = raw[2]; point.feature = uint8_t(packedDistance >> 14);
-                    point.channel = static_cast<uint8_t>(channel);
-                    point.ring = calibration.rings[channel];
-                    point.offsetNs = static_cast<uint32_t>(offset);
+                    point.m_range = (packedDistance & 0x3fff) * 0.005f;
+                    point.m_intensity = raw[2]; point.m_feature = uint8_t(packedDistance >> 14);
+                    point.m_channel = static_cast<uint8_t>(channel);
+                    point.m_ring = calibration.m_rings[channel];
+                    point.m_offsetNs = static_cast<uint32_t>(offset);
                     // Encoder angles increase clockwise. Keep the sensor's
                     // right-handed XYZ frame, including its optical-center offset.
                     const int encoder = azimuths[block] + static_cast<int>(double(step) * firing / kFiringPeriodNs);
-                    const double azimuth = (encoder + calibration.horizontal[channel]) * kPi / 18000.0;
-                    const double elevation = calibration.vertical[channel] * kPi / 18000.0;
+                    const double azimuth = (encoder + calibration.m_horizontal[channel]) * kPi / 18000.0;
+                    const double elevation = calibration.m_vertical[channel] * kPi / 18000.0;
                     const double encoderRadians = encoder * kPi / 18000.0;
-                    point.x = float(point.range * std::cos(elevation) * std::cos(azimuth) + radialCenter * std::cos(encoderRadians));
-                    point.y = float(-point.range * std::cos(elevation) * std::sin(azimuth) - radialCenter * std::sin(encoderRadians));
-                    point.z = float(point.range * std::sin(elevation) + 0.04532);
+                    point.m_x = float(point.m_range * std::cos(elevation) * std::cos(azimuth) + radialCenter * std::cos(encoderRadians));
+                    point.m_y = float(-point.m_range * std::cos(elevation) * std::sin(azimuth) - radialCenter * std::sin(encoderRadians));
+                    point.m_z = float(point.m_range * std::sin(elevation) + 0.04532);
                 }
             }
             groupOffset += elapsed;
@@ -318,11 +318,11 @@ namespace airy
 
     struct Imu
     {
-        uint64_t timestampNs = 0;
-        uint32_t sequence = 0;
-        std::array<double, 3> acceleration{}, angularVelocity{}; // m/s^2 and rad/s, native IMU axes.
-        uint8_t outputRate = 0, accelRange = 0, gyroRange = 0;
-        int32_t temperatureRaw = 0;
+        uint64_t m_timestampNs = 0;
+        uint32_t m_sequence = 0;
+        std::array<double, 3> m_acceleration{}, m_angularVelocity{}; // m/s^2 and rad/s, native IMU axes.
+        uint8_t m_outputRate = 0, m_accelRange = 0, m_gyroRange = 0;
+        int32_t m_temperatureRaw = 0;
     };
 
     inline bool decodeImu(const uint8_t *p, std::size_t size, Imu &result, std::string *error = nullptr)
@@ -333,16 +333,16 @@ namespace airy
             return fail(error, "Invalid Airy IMU header or tail");
         if (p[42] > 3 || p[43] > 3 || p[44] > 3) return fail(error, "Invalid Airy IMU rate or full-scale code");
         Imu decoded;
-        if (!timestamp(p + 4, decoded.timestampNs)) return fail(error, "Invalid Airy IMU timestamp");
-        decoded.outputRate = p[42]; decoded.accelRange = p[43]; decoded.gyroRange = p[44];
-        decoded.sequence = le32(p + 45); // Confirmed 200 Hz counter in live packets.
-        decoded.temperatureRaw = static_cast<int32_t>(i32(p + 38));
-        const double accelerationScale = double(2u << decoded.accelRange) * 9.80665 / 32768.0;
-        const double angularScale = double(250u << decoded.gyroRange) * kPi / (32768.0 * 180.0);
+        if (!timestamp(p + 4, decoded.m_timestampNs)) return fail(error, "Invalid Airy IMU timestamp");
+        decoded.m_outputRate = p[42]; decoded.m_accelRange = p[43]; decoded.m_gyroRange = p[44];
+        decoded.m_sequence = le32(p + 45); // Confirmed 200 Hz counter in live packets.
+        decoded.m_temperatureRaw = static_cast<int32_t>(i32(p + 38));
+        const double accelerationScale = double(2u << decoded.m_accelRange) * 9.80665 / 32768.0;
+        const double angularScale = double(250u << decoded.m_gyroRange) * kPi / (32768.0 * 180.0);
         for (unsigned axis = 0; axis < 3; ++axis)
         {
-            decoded.acceleration[axis] = i32(p + 14 + axis * 4) * accelerationScale;
-            decoded.angularVelocity[axis] = i32(p + 26 + axis * 4) * angularScale;
+            decoded.m_acceleration[axis] = i32(p + 14 + axis * 4) * accelerationScale;
+            decoded.m_angularVelocity[axis] = i32(p + 26 + axis * 4) * angularScale;
         }
         result = decoded;
         if (error) error->clear();

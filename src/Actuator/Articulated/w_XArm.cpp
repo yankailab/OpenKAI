@@ -36,7 +36,7 @@ namespace kai
 		j["mode"] = m_mode;
 		j["state"] = m_state;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -63,7 +63,7 @@ namespace kai
 			{
 				if (!power(true))
 				{
-					m_pT->sleepT(NSEC_SEC);
+					m_pT->sleepT(kNsPerSec);
 					continue;
 				}
 			}

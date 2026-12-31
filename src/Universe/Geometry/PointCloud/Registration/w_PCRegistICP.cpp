@@ -39,7 +39,7 @@ namespace kai
         j["est"] = static_cast<int>(m_est);
         j["thr"] = m_thr;
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 
@@ -105,23 +105,23 @@ namespace kai
 
         if (m_est == icp_p2point)
         {
-            m_RR = RegistrationICP(
+            m_rr = RegistrationICP(
                 pcSrc,
                 pcTgt,
                 m_thr,
                 //                Eigen::Matrix4d::Identity(),
-                m_RR.transformation_,
+                m_rr.transformation_,
                 TransformationEstimationPointToPoint());
         }
         else if (m_est == icp_p2plane)
         {
             pcTgt.EstimateNormals();
-            m_RR = RegistrationICP(
+            m_rr = RegistrationICP(
                 pcSrc,
                 pcTgt,
                 m_thr,
                 //                Eigen::Matrix4d::Identity(),
-                m_RR.transformation_,
+                m_rr.transformation_,
                 TransformationEstimationPointToPlane());
         }
         else
@@ -129,17 +129,17 @@ namespace kai
             return;
         }
 
-        IF_(m_RR.fitness_ < m_lastFit);
-        m_lastFit = m_RR.fitness_;
+        IF_(m_rr.fitness_ < m_lastFit);
+        m_lastFit = m_rr.fitness_;
 
-        m_pTf->setTranslationMatrix(m_RR.transformation_);
+        m_pTf->setTranslationMatrix(m_rr.transformation_);
     }
 
     void w_PCRegistICP::console(void *pConsole)
     {
         NULL_(pConsole);
         this->w_ModuleBase::console(pConsole);
-        ((w_Console *)pConsole)->addMsg("Fitness = " + f2str((float)m_RR.fitness_) + ", Inliner_rmse = " + f2str((float)m_RR.inlier_rmse_));
+        ((w_Console *)pConsole)->addMsg("Fitness = " + f2str((float)m_rr.fitness_) + ", Inliner_rmse = " + f2str((float)m_rr.inlier_rmse_));
     }
 
 }

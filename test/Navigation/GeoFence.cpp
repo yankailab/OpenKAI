@@ -9,11 +9,11 @@
 namespace
 {
 	using namespace kai;
-	constexpr double degreesPerMeter = 180.0 / (3.14159265358979323846 * 6378137.0);
+	constexpr double kDegreesPerMeter = 180.0 / (3.14159265358979323846 * 6378137.0);
 
 	Vector2d geo(double east, double north)
 	{
-		return Vector2d(north * degreesPerMeter, east * degreesPerMeter);
+		return Vector2d(north * kDegreesPerMeter, east * kDegreesPerMeter);
 	}
 
 	vector<vector<double>> polygon(const vector<Vector2d> &points)
@@ -50,33 +50,33 @@ namespace
 			fence.setPolygon(square);
 			fence.setPosHdg(geo(9, 0), 45);
 			auto status = fence.getStatus();
-			assert(status.bValid && !status.bCurrentBreach && status.bPredictedBreach && status.bTurnRequired);
+			assert(status.m_bValid && !status.m_bCurrentBreach && status.m_bPredictedBreach && status.m_bTurnRequired);
 			assert(fence.bBreach());
-			near(status.attackDeg, -45);
-			near(status.reflectedHdgDeg, 315);
-			near(status.turnDeg, -90);
+			near(status.m_attackDeg, -45);
+			near(status.m_reflectedHdgDeg, 315);
+			near(status.m_turnDeg, -90);
 
 			fence.setPosHdg(geo(9, 0), 135);
 			status = fence.getStatus();
-			near(status.attackDeg, 45);
-			near(status.reflectedHdgDeg, 225);
-			near(status.turnDeg, 90);
+			near(status.m_attackDeg, 45);
+			near(status.m_reflectedHdgDeg, 225);
+			near(status.m_turnDeg, 90);
 
 			fence.setPosHdg(geo(9, 9), 45);
 			status = fence.getStatus();
-			assert(status.bTurnRequired);
-			near(status.reflectedHdgDeg, 225); // reflect both components at a corner
+			assert(status.m_bTurnRequired);
+			near(status.m_reflectedHdgDeg, 225); // reflect both components at a corner
 
 			fence.setPosHdg(geo(10, 0), 90);
 			status = fence.getStatus();
-			assert(!status.bCurrentBreach && status.bTurnRequired);
-			near(status.reflectedHdgDeg, 270); // outward from exactly on the boundary
+			assert(!status.m_bCurrentBreach && status.m_bTurnRequired);
+			near(status.m_reflectedHdgDeg, 270); // outward from exactly on the boundary
 
 			fence.setPosHdg(geo(10, 0), 270);
-			assert(!fence.getStatus().bTurnRequired && !fence.bBreach());
+			assert(!fence.getStatus().m_bTurnRequired && !fence.bBreach());
 			fence.setPosHdg(geo(0, 0), 0);
 			assert(!fence.bBreach());
-			near(fence.getStatus().turnDeg, 0);
+			near(fence.getStatus().m_turnDeg, 0);
 			std::reverse(square.begin(), square.end());
 		}
 	}
@@ -88,21 +88,21 @@ namespace
 		fence.prediction(1);
 		fence.setPosHdg(geo(12, 0), 90);
 		auto status = fence.getStatus();
-		assert(status.bCurrentBreach && status.bPredictedBreach && status.bTurnRequired);
-		near(status.reflectedHdgDeg, 270);
+		assert(status.m_bCurrentBreach && status.m_bPredictedBreach && status.m_bTurnRequired);
+		near(status.m_reflectedHdgDeg, 270);
 		fence.setPosHdg(geo(12, 0), 270);
 		status = fence.getStatus();
-		assert(status.bCurrentBreach && status.bPredictedBreach && !status.bTurnRequired);
+		assert(status.m_bCurrentBreach && status.m_bPredictedBreach && !status.m_bTurnRequired);
 		assert(fence.bBreach()); // telemetry still reports outside while recovery can advance
 
 		fence.setPosHdg(geo(10.5, 0), 270);
 		status = fence.getStatus();
-		assert(status.bCurrentBreach && !status.bPredictedBreach && !status.bTurnRequired);
+		assert(status.m_bCurrentBreach && !status.m_bPredictedBreach && !status.m_bTurnRequired);
 		fence.prediction(30);
 		fence.setPosHdg(geo(12, 0), 270);
 		status = fence.getStatus();
-		assert(status.bCurrentBreach && status.bPredictedBreach && status.bTurnRequired);
-		near(status.reflectedHdgDeg, 90); // do not pass through the far boundary
+		assert(status.m_bCurrentBreach && status.m_bPredictedBreach && status.m_bTurnRequired);
+		near(status.m_reflectedHdgDeg, 90); // do not pass through the far boundary
 	}
 
 	void testConcaveCrossing()
@@ -113,8 +113,8 @@ namespace
 		fence.prediction(4);
 		fence.setPosHdg(geo(1, 4), 90);
 		const auto status = fence.getStatus();
-		assert(status.bValid && !status.bCurrentBreach && status.bPredictedBreach && status.bTurnRequired);
-		near(status.reflectedHdgDeg, 270);
+		assert(status.m_bValid && !status.m_bCurrentBreach && status.m_bPredictedBreach && status.m_bTurnRequired);
+		near(status.m_reflectedHdgDeg, 270);
 	}
 
 	void testInvalidClearsState()
@@ -123,7 +123,7 @@ namespace
 		const auto square = polygon({{-10, -10}, {10, -10}, {10, 10}, {-10, 10}});
 		fence.setPolygon(square);
 		fence.setPosHdg(geo(10, 0), 90);
-		assert(fence.getStatus().bTurnRequired);
+		assert(fence.getStatus().m_bTurnRequired);
 		const vector<vector<vector<double>>> invalid = {
 			{}, {{0, 0}, {1}, {2, 2}}, {{0, 0}, {0, 0}, {0, 0}},
 			{{0, 0}, {0, 1}, {0, 2}}, {{0, 0}, {0, 1}, {100, 1}},
@@ -133,17 +133,17 @@ namespace
 		{
 			fence.setPolygon(points);
 			const auto status = fence.getStatus();
-			assert(!status.bValid && !status.bTurnRequired && !fence.bBreach());
-			near(status.turnDeg, 0);
+			assert(!status.m_bValid && !status.m_bTurnRequired && !fence.bBreach());
+			near(status.m_turnDeg, 0);
 		}
 		fence.setPolygon(square);
 		fence.setPosHdg(geo(0, 0), std::numeric_limits<float>::infinity());
-		assert(!fence.getStatus().bValid);
+		assert(!fence.getStatus().m_bValid);
 		fence.setPosHdg(Vector2d(std::numeric_limits<double>::quiet_NaN(), 0), 0);
-		assert(!fence.getStatus().bValid);
+		assert(!fence.getStatus().m_bValid);
 		fence.prediction(-1);
 		fence.setPosHdg(geo(0, 0), 0);
-		assert(!fence.getStatus().bValid);
+		assert(!fence.getStatus().m_bValid);
 	}
 
 	void testConcurrentUpdates()
@@ -162,10 +162,10 @@ namespace
 		for (unsigned i = 0; i < 1000; ++i)
 		{
 			const auto status = fence.getStatus();
-			assert(std::isfinite(status.reflectedHdgDeg) && std::isfinite(status.turnDeg));
-			assert(!status.bTurnRequired || status.bValid);
-			if (!status.bValid)
-				assert(!status.bCurrentBreach && !status.bPredictedBreach);
+			assert(std::isfinite(status.m_reflectedHdgDeg) && std::isfinite(status.m_turnDeg));
+			assert(!status.m_bTurnRequired || status.m_bValid);
+			if (!status.m_bValid)
+				assert(!status.m_bCurrentBreach && !status.m_bPredictedBreach);
 		}
 		positions.join();
 		polygons.join();

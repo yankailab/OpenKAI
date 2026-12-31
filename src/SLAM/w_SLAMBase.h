@@ -75,9 +75,9 @@ namespace kai
 	private:
 		void stopTrackingLocked(void);
 		void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			static_cast<w_SLAMBase *>(This)->update();
+			static_cast<w_SLAMBase *>(pInstance)->update();
 			return nullptr;
 		}
 	};

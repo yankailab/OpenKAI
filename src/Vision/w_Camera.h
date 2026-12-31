@@ -28,9 +28,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_Camera *)This)->update();
+			((w_Camera *)pInstance)->update();
 			return NULL;
 		}
 

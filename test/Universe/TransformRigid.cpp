@@ -241,10 +241,10 @@ namespace
 	class w_TransformReplyTransport : public w_JSONBase
 	{
 	public:
-		vector<json> replies;
+		vector<json> m_replies;
 		bool sendJson(const json &reply) override
 		{
-			replies.push_back(reply);
+			m_replies.push_back(reply);
 			return true;
 		}
 	};
@@ -269,11 +269,11 @@ namespace
 		Base &module = transform;
 		const auto command = [&](const string &cmd, const json &config = json()) -> json
 		{
-			const size_t before = transport.replies.size();
+			const size_t before = transport.m_replies.size();
 			module.jsonCmd({{"cmd", cmd}, {"module", "mount"}, {"requestId", "transform-test"},
 				{"config", config}}, &transport);
-			assert(transport.replies.size() == before + 1);
-			const json &reply = transport.replies.back();
+			assert(transport.m_replies.size() == before + 1);
+			const json &reply = transport.m_replies.back();
 			assert(reply.at("cmd") == cmd && reply.at("module") == "mount");
 			assert(reply.at("requestId") == "transform-test");
 			return reply;
@@ -327,17 +327,17 @@ namespace
 		assert(reloaded.loadConfig());
 		assert(reloaded.getPose().matrix().isApprox(transform.getPose().matrix()));
 		assert(reloaded.getAngles().isApprox(transform.getAngles()));
-		const size_t beforeIgnored = transport.replies.size();
+		const size_t beforeIgnored = transport.m_replies.size();
 		module.jsonCmd({{"cmd", "unsupported"}}, &transport);
 		module.jsonCmd({{"cmd", 3}}, &transport);
 		module.jsonCmd(json::array(), &transport);
 		module.jsonCmd({{"cmd", "setConfig"}, {"config", {{"vT", {0, 0, 0}}}}}, nullptr);
-		assert(transport.replies.size() == beforeIgnored);
+		assert(transport.m_replies.size() == beforeIgnored);
 		assert(transform.getTranslation().isApprox(Vector3d(7, 8, 9)));
 		w_TransformRigid unconfigured;
 		unconfigured.jsonCmd({{"cmd", "saveConfig"}}, &transport);
-		assert(transport.replies.back().at("bSuccess") == false);
-		assert(transport.replies.back().contains("error"));
+		assert(transport.m_replies.back().at("bSuccess") == false);
+		assert(transport.m_replies.back().contains("error"));
 		assert(std::remove(path) == 0);
 	}
 #endif
@@ -490,28 +490,28 @@ namespace
 		merge.setConfig(&cfg, &j["merge"]);
 		assert(merge.loadConfig());
 		assert(merge.link(&instances));
-		auto *input = static_cast<d_PCLFrame *>(instances.findDataObject("in"));
-		auto *output = static_cast<d_PCLFrame *>(instances.findDataObject("out"));
+		auto *pFrameout = static_cast<d_PCLFrame *>(instances.findDataObject("in"));
+		auto *pFramein = static_cast<d_PCLFrame *>(instances.findDataObject("out"));
 		GEOMETRY_POINT point;
 		point.m_vP = Vector3f(1, 0, 0);
 		point.m_tStamp = 1;
 		if (stream)
 		{
-			assert(input->clear(3));
-			input->add({point}, 1);
+			assert(pFrameout->clear(3));
+			pFrameout->add({point}, 1);
 		}
 		else
 		{
-			input->set({point}, 1);
+			pFrameout->set({point}, 1);
 		}
 		assert(merge.start());
-		for (unsigned i = 0; i < 200 && output->getTstamp() != input->getTstamp(); ++i)
+		for (unsigned i = 0; i < 200 && pFramein->getTstamp() != pFrameout->getTstamp(); ++i)
 		{
 			std::this_thread::sleep_for(std::chrono::milliseconds(5));
 		}
 		merge.join();
 		vector<GEOMETRY_POINT> points;
-		output->get(points);
+		pFramein->get(points);
 		assert(points.size() == 1);
 		assert(points[0].m_vP.isApprox(Vector3f(11, 2, 0)));
 		j["merge"]["w_TransformRigid"] = "missing";
@@ -522,20 +522,20 @@ namespace
 		{
 			// Wrap the ring with an invalid return between valid points. The
 			// merged frame must preserve their arrival order, not slot order.
-			input->add({{{2, 0, 0}, {0, 1, 0}, 2},
+			pFrameout->add({{{2, 0, 0}, {0, 1, 0}, 2},
 				{{0, 0, 0}, {0, 0, 0}, 0}, {{3, 0, 0}, {0, 0, 1}, 3}}, 2);
 		}
 		else
 		{
-			input->set({point}, 2);
+			pFrameout->set({point}, 2);
 		}
 		assert(merge.start());
-		for (unsigned i = 0; i < 200 && output->getTstamp() != input->getTstamp(); ++i)
+		for (unsigned i = 0; i < 200 && pFramein->getTstamp() != pFrameout->getTstamp(); ++i)
 		{
 			std::this_thread::sleep_for(std::chrono::milliseconds(5));
 		}
 		merge.join();
-		output->get(points);
+		pFramein->get(points);
 		if (stream)
 		{
 			assert(points.size() == 2);

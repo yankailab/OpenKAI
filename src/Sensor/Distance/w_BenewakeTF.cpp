@@ -41,7 +41,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["vRange"] = {m_vRange.x(), m_vRange.y()};
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -75,7 +75,7 @@ namespace kai
 		{
 			if (!m_pBpStreamin || !m_pPCLout)
 			{
-				m_pT->sleepT(NSEC_SEC);
+				m_pT->sleepT(kNsPerSec);
 				continue;
 			}
 
@@ -120,9 +120,9 @@ namespace kai
 				m_frame.m_pB[m_frame.m_iB] = b;
 				m_frame.m_iB++;
 
-				IF__(m_frame.m_iB >= 9, true);
+				OPENKAI_RETURN_IF(m_frame.m_iB >= 9, true);
 			}
-			else if (b == BENEWAKE_BEGIN)
+			else if (b == kBenewakeBegin)
 			{
 				m_frame.m_header = b;
 				m_frame.m_pB[0] = b;
@@ -135,7 +135,7 @@ namespace kai
 
 	void w_BenewakeTF::handleCMD(void)
 	{
-		bool bValid = m_frame.m_pB[1] == BENEWAKE_BEGIN && verifyCheckSum(m_frame.m_pB, 9);
+		bool bValid = m_frame.m_pB[1] == kBenewakeBegin && verifyCheckSum(m_frame.m_pB, 9);
 		uint16_t d = m_frame.m_pB[2] | (m_frame.m_pB[3] << 8);
 		uint16_t a = m_frame.m_pB[4] | (m_frame.m_pB[5] << 8);
 		m_frame.reset();

@@ -14,7 +14,7 @@ namespace kai
 {
 	w_SLAMBase::w_SLAMBase()
 	{
-		m_tConfidenceTimeoutNs = NSEC_SEC;
+		m_tConfidenceTimeoutNs = kNsPerSec;
 	}
 
 	w_SLAMBase::~w_SLAMBase()
@@ -30,7 +30,7 @@ namespace kai
 		const json &j = *m_pJ;
 		jKv(j, "bAutoStart", m_bAutoStart);
 		jKv(j, "scanDurationMs", m_scanDurationMs);
-		IF_Le_F(m_scanDurationMs > std::numeric_limits<uint64_t>::max() / NSEC_MSEC,
+		IF_Le_F(m_scanDurationMs > std::numeric_limits<uint64_t>::max() / kNsPerMs,
 			"SLAM scanDurationMs exceeds the supported duration");
 		return true;
 	}
@@ -43,7 +43,7 @@ namespace kai
 		j["bAutoStart"] = m_bAutoStart;
 		j["scanDurationMs"] = m_scanDurationMs;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -90,7 +90,7 @@ namespace kai
 	bool w_SLAMBase::startTracking(void)
 	{
 		auto lock = lockSLAM();
-		IF__(m_bTracking, true);
+		OPENKAI_RETURN_IF(m_bTracking, true);
 		IF_F(!check());
 		m_tStampLastFrame = 0;
 		m_tPointInput = 0;
@@ -185,7 +185,7 @@ namespace kai
 			return false;
 		}
 		const uint64_t now = getTns();
-		const uint64_t duration = m_scanDurationMs * NSEC_MSEC;
+		const uint64_t duration = m_scanDurationMs * kNsPerMs;
 		if (m_tPointRead && now >= m_tPointRead && now - m_tPointRead < duration)
 		{
 			return false;
@@ -209,7 +209,7 @@ namespace kai
 		// Retained history can still contain the previous epoch's larger stamps.
 		// Inspect the newest arrival before sorting; allow short packet reordering.
 		const uint64_t newest = points.back().m_tStamp;
-		if (newest < m_tPointNewest && m_tPointNewest - newest >= NSEC_SEC)
+		if (newest < m_tPointNewest && m_tPointNewest - newest >= kNsPerSec)
 		{
 			throw std::runtime_error("Point-cloud clock reset; restart SLAM tracking");
 		}
@@ -221,7 +221,7 @@ namespace kai
 		for (auto point = points.begin() + 1; point != points.end(); ++point)
 		{
 			const uint64_t previous = (point - 1)->m_tStamp;
-			if (point->m_tStamp < previous && previous - point->m_tStamp >= NSEC_SEC)
+			if (point->m_tStamp < previous && previous - point->m_tStamp >= kNsPerSec)
 			{
 				epoch = point;
 			}
@@ -286,7 +286,7 @@ namespace kai
 		// Accelerometers and gyroscopes can run at different rates (for example
 		// 100/200 Hz). Preserve each gyro sample and interpolate acceleration
 		// at its capture time, retaining both bracketing samples across batches.
-		constexpr uint64_t maxAccGapNs = 100 * NSEC_MSEC;
+		constexpr uint64_t kMaxAccGapNs = 100 * kNsPerMs;
 		while (m_iGyro < m_dqGyro.size() && m_iAcc < m_dqAcc.size())
 		{
 			const auto &g = m_dqGyro[m_iGyro];
@@ -318,7 +318,7 @@ namespace kai
 				if (m_iAcc + 1 == m_dqAcc.size()) break;
 				const auto &after = m_dqAcc[m_iAcc + 1];
 				const uint64_t interval = after.m_t - before.m_t;
-				if (interval > maxAccGapNs)
+				if (interval > kMaxAccGapNs)
 				{
 					m_tStampLastGyro = g.m_t;
 					++m_iGyro;

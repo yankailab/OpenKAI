@@ -37,15 +37,15 @@ namespace kai
 			m_vL.clear();
 		}
 
-		void addLiteral(int L)
+		void addLiteral(int literal)
 		{
-			m_vL.push_back(L);
+			m_vL.push_back(literal);
 		}
 
 		int getLiteral(int i) const
 		{
-			IF__(i < 0, 0);
-			IF__(static_cast<size_t>(i) >= m_vL.size(), 0);
+			OPENKAI_RETURN_IF(i < 0, 0);
+			OPENKAI_RETURN_IF(static_cast<size_t>(i) >= m_vL.size(), 0);
 
 			return m_vL[i];
 		}

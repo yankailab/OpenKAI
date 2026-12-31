@@ -44,7 +44,7 @@ namespace kai
 		j["iRCstickV"] = m_rcStickV.m_iChan;
 		j["iRCstickH"] = m_rcStickH.m_iChan;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

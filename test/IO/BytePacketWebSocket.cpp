@@ -45,7 +45,7 @@ namespace
 	static int connectClient(const sockaddr_in &addr)
 	{
 		int fd = -1;
-		const uint64_t deadline = getTns() + 2 * NSEC_SEC;
+		const uint64_t deadline = getTns() + 2 * kNsPerSec;
 		while (getTns() < deadline)
 		{
 			fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -125,14 +125,14 @@ namespace
 			close(portFd);
 		}
 		const int fd = connectClient(addr);
-		uint64_t deadline = getTns() + NSEC_SEC;
+		uint64_t deadline = getTns() + kNsPerSec;
 		while (server.nClient() == 0 && getTns() < deadline)
 		{
 			usleep(1000);
 		}
 		assert(server.nClient() == 1);
 		const int second = connectClient(addr);
-		deadline = getTns() + NSEC_SEC;
+		deadline = getTns() + kNsPerSec;
 		while (server.nClient() < 2 && getTns() < deadline) usleep(1000);
 		assert(server.nClient() == 2);
 
@@ -140,7 +140,7 @@ namespace
 		// accepts complete commands from both readers without changing send mode.
 		sendText(second, "secondaryEOJ");
 		sendText(fd, "primaryEOJ");
-		deadline = getTns() + NSEC_SEC;
+		deadline = getTns() + kNsPerSec;
 		const size_t expectedCount = readAll ? 2 : 1;
 		while (packetCount(output) < expectedCount && getTns() < deadline) usleep(1000);
 		assert(packetCount(output) == expectedCount);
@@ -165,7 +165,7 @@ namespace
 			};
 			std::thread firstBurst(burst, fd, 'A'), secondBurst(burst, second, 'B');
 			firstBurst.join(); secondBurst.join();
-			deadline = getTns() + NSEC_SEC;
+			deadline = getTns() + kNsPerSec;
 			while (packetCount(output) < 64 && getTns() < deadline) usleep(1000);
 			output.get(packets);
 			assert(packets.size() == 64);
@@ -197,7 +197,7 @@ namespace
 		usleep(80000);
 		assert(packetCount(output) == 0);
 		server.resume();
-		deadline = getTns() + NSEC_SEC;
+		deadline = getTns() + kNsPerSec;
 		while (packetCount(output) == 0 && getTns() < deadline)
 		{
 			usleep(1000);
@@ -210,13 +210,13 @@ namespace
 		usleep(50000);
 		const uint64_t sent = getTns();
 		sendText(fd, "duplex");
-		deadline = sent + 300 * NSEC_MSEC;
+		deadline = sent + 300 * kNsPerMs;
 		while (packetCount(output) == 0 && getTns() < deadline)
 		{
 			usleep(1000);
 		}
 		assert(packetCount(output) == 1);
-		std::cout << "Received during blocked send after " << (getTns() - sent) / NSEC_MSEC << " ms\n";
+		std::cout << "Received during blocked send after " << (getTns() - sent) / kNsPerMs << " ms\n";
 		shutdown(fd, SHUT_RDWR);
 		close(fd);
 		shutdown(second, SHUT_RDWR);
@@ -237,7 +237,7 @@ namespace
 			assert(server.bRun() && !server.bOpen());
 			const uint64_t stopping = getTns();
 			server.stop();
-			assert(getTns() - stopping < NSEC_SEC);
+			assert(getTns() - stopping < kNsPerSec);
 			assert(server.bStopped() && !server.bOpen());
 			close(probe);
 			assert(server.start());
@@ -249,7 +249,7 @@ namespace
 			usleep(30000);
 			const uint64_t pausedStop = getTns();
 			server.stop();
-			assert(getTns() - pausedStop < NSEC_SEC);
+			assert(getTns() - pausedStop < kNsPerSec);
 			assert(server.bStopped() && !server.bOpen() && server.nClient() == 0);
 			close(restarted);
 			close(handshaking);

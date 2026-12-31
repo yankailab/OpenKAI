@@ -18,24 +18,24 @@ namespace kai
 
 		m_nROI = 0;
 		const json *pJS = jK(j, "sections");
-		IF__(!pJS || !pJS->is_object(), true);
+		OPENKAI_RETURN_IF(!pJS || !pJS->is_object(), true);
 		const json &jS = *pJS;
 
 		for (auto it = jS.begin(); it != jS.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
-			IF_F(m_nROI >= N_DEPTH_ROI);
+			IF_F(m_nROI >= kDepthROIs);
 
 			DEPTH_ROI *pR = &m_pROI[m_nROI];
 			pR->init();
 			pR->m_configKey = it.key();
-			jKv(Ji, "orientation", pR->m_orientation);
-			jKv(Ji, "l", pR->m_roi.x());
-			jKv(Ji, "t", pR->m_roi.y());
-			jKv(Ji, "r", pR->m_roi.z());
-			jKv(Ji, "b", pR->m_roi.w());
+			jKv(jEntry, "orientation", pR->m_orientation);
+			jKv(jEntry, "l", pR->m_roi.x());
+			jKv(jEntry, "t", pR->m_roi.y());
+			jKv(jEntry, "r", pR->m_roi.z());
+			jKv(jEntry, "b", pR->m_roi.w());
 
 			m_nROI++;
 		}
@@ -76,7 +76,7 @@ namespace kai
 			value["b"] = roi.m_roi[3];
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -108,7 +108,7 @@ namespace kai
 		NULL_(m_pDV);
 
 		Vector2f range = m_pDV->getDepthRange();
-		mavlink_distance_sensor_t D{};
+		mavlink_distance_sensor_t message{};
 
 		for (int i = 0; i < m_nROI; i++)
 		{
@@ -121,14 +121,14 @@ namespace kai
 			// 	d = range.y();
 			// pR->m_minD = d;
 
-			D.type = 0;
-			D.max_distance = (uint16_t)(range.y() * 100); // unit: centimeters
-			D.min_distance = (uint16_t)(range.x() * 100);
-			D.current_distance = (uint16_t)(pR->m_minD * 100);
-			D.orientation = pR->m_orientation;
-			D.covariance = 255;
+			message.type = 0;
+			message.max_distance = (uint16_t)(range.y() * 100); // unit: centimeters
+			message.min_distance = (uint16_t)(range.x() * 100);
+			message.current_distance = (uint16_t)(pR->m_minD * 100);
+			message.orientation = pR->m_orientation;
+			message.covariance = 255;
 
-			pMavlinkout->add<MavDistanceSensor>(D);
+			pMavlinkout->add<MavDistanceSensor>(message);
 			LOG_I("orient: " + i2str(pR->m_orientation) + " minD: " + f2str(pR->m_minD));
 		}
 	}

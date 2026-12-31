@@ -30,7 +30,7 @@ namespace kai
 	{
 		IF_F(!w_RGBBase::saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -162,7 +162,7 @@ namespace kai
 	Vector2d w_Remap::getF(void)
 	{
 		Vector2d vF = {0, 0};
-		IF__(m_mCscaled.empty(), vF);
+		OPENKAI_RETURN_IF(m_mCscaled.empty(), vF);
 
 		vF.x() = m_mCscaled.at<double>(0, 0);
 		vF.y() = m_mCscaled.at<double>(1, 1);
@@ -172,7 +172,7 @@ namespace kai
 	Vector2d w_Remap::getC(void)
 	{
 		Vector2d vC = {0, 0};
-		IF__(m_mCscaled.empty(), vC);
+		OPENKAI_RETURN_IF(m_mCscaled.empty(), vC);
 
 		vC.x() = m_mCscaled.at<double>(0, 2);
 		vC.y() = m_mCscaled.at<double>(1, 2);
@@ -182,7 +182,7 @@ namespace kai
 	Vector2f w_Remap::getFf(void)
 	{
 		Vector2f vF = {0, 0};
-		IF__(m_mCscaled.empty(), vF);
+		OPENKAI_RETURN_IF(m_mCscaled.empty(), vF);
 
 		vF.x() = (float)m_mCscaled.at<double>(0, 0);
 		vF.y() = (float)m_mCscaled.at<double>(1, 1);
@@ -192,7 +192,7 @@ namespace kai
 	Vector2f w_Remap::getCf(void)
 	{
 		Vector2f vC = {0, 0};
-		IF__(m_mCscaled.empty(), vC);
+		OPENKAI_RETURN_IF(m_mCscaled.empty(), vC);
 
 		vC.x() = (float)m_mCscaled.at<double>(0, 2);
 		vC.y() = (float)m_mCscaled.at<double>(1, 2);

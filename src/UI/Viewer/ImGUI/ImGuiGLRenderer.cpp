@@ -41,7 +41,7 @@ namespace kai
 												size_t nL,
 												unsigned long long version)
 	{
-		IF__(version == m_uploadedVersion || (m_bPendingUpload && version == m_pendingVersion), true);
+		OPENKAI_RETURN_IF(version == m_uploadedVersion || (m_bPendingUpload && version == m_pendingVersion), true);
 
 		m_vPointUpload.clear();
 		m_vLineUpload.clear();
@@ -136,18 +136,18 @@ namespace kai
 		IF_F(!uploadPreparedSnapshot());
 
 		ImDrawData *pDrawData = ImGui::GetDrawData();
-		IF__(!pDrawData, true);
+		OPENKAI_RETURN_IF(!pDrawData, true);
 
 		ImVec2 fbScale = pDrawData->FramebufferScale;
 		int fbW = (int)(pDrawData->DisplaySize.x * fbScale.x);
 		int fbH = (int)(pDrawData->DisplaySize.y * fbScale.y);
-		IF__(fbW <= 0 || fbH <= 0, true);
+		OPENKAI_RETURN_IF(fbW <= 0 || fbH <= 0, true);
 
 		int x = (int)((frame.m_vCanvasPos.x() - pDrawData->DisplayPos.x) * fbScale.x);
 		int yTop = (int)((frame.m_vCanvasPos.y() - pDrawData->DisplayPos.y) * fbScale.y);
 		int w = (int)(frame.m_vCanvasSize.x() * fbScale.x);
 		int h = (int)(frame.m_vCanvasSize.y() * fbScale.y);
-		IF__(w <= 0 || h <= 0, true);
+		OPENKAI_RETURN_IF(w <= 0 || h <= 0, true);
 
 		if (x < 0)
 		{
@@ -163,7 +163,7 @@ namespace kai
 			w = fbW - x;
 		if (yTop + h > fbH)
 			h = fbH - yTop;
-		IF__(w <= 0 || h <= 0, true);
+		OPENKAI_RETURN_IF(w <= 0 || h <= 0, true);
 
 		int y = fbH - yTop - h;
 
@@ -237,7 +237,7 @@ namespace kai
 
 	bool ImGuiGLRenderer::init(void)
 	{
-		IF__(m_bReady, true);
+		OPENKAI_RETURN_IF(m_bReady, true);
 		IF_F(m_bInitTried);
 
 		m_bInitTried = true;
@@ -321,7 +321,7 @@ namespace kai
 
 	bool ImGuiGLRenderer::uploadPreparedSnapshot(void)
 	{
-		IF__(!m_bPendingUpload, true);
+		OPENKAI_RETURN_IF(!m_bPendingUpload, true);
 
 		glBindBuffer(GL_ARRAY_BUFFER, m_vboP);
 		glBufferData(GL_ARRAY_BUFFER,
@@ -358,7 +358,7 @@ namespace kai
 			glEnableVertexAttribArray((GLuint)m_attrPos);
 			glVertexAttribPointer((GLuint)m_attrPos, 3, GL_FLOAT, GL_FALSE,
 								  stride,
-								  (void *)offsetof(VERTEX, x));
+								  (void *)offsetof(VERTEX, m_x));
 		}
 
 		if (m_attrCol >= 0)
@@ -366,7 +366,7 @@ namespace kai
 			glEnableVertexAttribArray((GLuint)m_attrCol);
 			glVertexAttribPointer((GLuint)m_attrCol, 3, GL_FLOAT, GL_FALSE,
 								  stride,
-								  (void *)offsetof(VERTEX, r));
+								  (void *)offsetof(VERTEX, m_r));
 		}
 
 		if (m_attrAlpha >= 0 && cells)
@@ -374,7 +374,7 @@ namespace kai
 			glEnableVertexAttribArray((GLuint)m_attrAlpha);
 			glVertexAttribPointer((GLuint)m_attrAlpha, 1, GL_FLOAT, GL_FALSE,
 								  stride,
-								  (void *)offsetof(CELL_VERTEX, a));
+								  (void *)offsetof(CELL_VERTEX, m_a));
 		}
 		else if (m_attrAlpha >= 0)
 			glDisableVertexAttribArray((GLuint)m_attrAlpha);
@@ -574,7 +574,7 @@ namespace kai
 		if (!std::isfinite(zFar) || zFar <= zNear || zFar > 1.0e20f)
 			zFar = 1.0e20f;
 
-		float fov = std::clamp(frame.m_camProj.m_fov, 10.0f, 140.0f) * OK_PI / 180.0f;
+		float fov = std::clamp(frame.m_camProj.m_fov, 10.0f, 140.0f) * kPI / 180.0f;
 		float l = frame.m_camProj.m_vLR.x();
 		float r = frame.m_camProj.m_vLR.y();
 		float b = frame.m_camProj.m_vBT.x();

@@ -43,9 +43,9 @@ namespace kai
 
 		void updateMove(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_ZLAC8015 *)This)->update();
+			((w_ZLAC8015 *)pInstance)->update();
 			return NULL;
 		}
 

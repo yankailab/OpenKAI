@@ -14,8 +14,8 @@
 
 namespace kai::livox1
 {
-    constexpr size_t CommandHeaderSize = 11, CommandOverhead = 15, DataHeaderSize = 18;
-    constexpr size_t MaxPacketSize = 1400;
+    constexpr size_t kCommandHeaderSize = 11, kCommandOverhead = 15, kDataHeaderSize = 18;
+    constexpr size_t kMaxPacketSize = 1400;
     enum Device : uint8_t { Hub = 0, Mid40 = 1, Tele15 = 2, Horizon = 3, Mid70 = 6, Avia = 7, Unknown = 255 };
     enum CommandType : uint8_t { Request = 0, Ack = 1, Message = 2 };
     enum General : uint8_t { Broadcast = 0, Handshake = 1, DeviceInfo = 2, Heartbeat = 3,
@@ -43,15 +43,15 @@ namespace kai::livox1
     }
     inline bool validCommand(const uint8_t *p, size_t n, bool checkCRC = true)
     {
-        return p && n >= CommandOverhead && n <= MaxPacketSize && p[0] == 0xaa && p[1] == 1 &&
+        return p && n >= kCommandOverhead && n <= kMaxPacketSize && p[0] == 0xaa && p[1] == 1 &&
             u16(p + 2) == n && p[4] <= Message && (!checkCRC ||
             (crc16(p, 7) == u16(p + 7) && crc32(p, n - 4) == u32(p + n - 4)));
     }
     inline std::vector<uint8_t> makeCommand(uint8_t set, uint8_t id, uint8_t type, uint16_t sequence,
         const std::vector<uint8_t> &payload = {})
     {
-        if (payload.size() > MaxPacketSize - CommandOverhead || type > Message) throw std::length_error("Invalid Livox1 command");
-        std::vector<uint8_t> result(CommandOverhead + payload.size());
+        if (payload.size() > kMaxPacketSize - kCommandOverhead || type > Message) throw std::length_error("Invalid Livox1 command");
+        std::vector<uint8_t> result(kCommandOverhead + payload.size());
         auto *p = result.data(); p[0] = 0xaa; p[1] = 1; put16(p + 2, uint16_t(result.size()));
         p[4] = type; put16(p + 5, sequence); put16(p + 7, crc16(p, 7)); p[9] = set; p[10] = id;
         if (!payload.empty()) std::memcpy(p + 11, payload.data(), payload.size());
@@ -104,9 +104,9 @@ namespace kai::livox1
     }
     inline bool validData(const uint8_t *p, size_t n)
     {
-        if (!p || n < DataHeaderSize || n > MaxPacketSize || p[0] != 5 || p[1] < 1 || p[1] > 9 || p[2] < 1 || p[2] > 3 || p[9] > 8) return false;
+        if (!p || n < kDataHeaderSize || n > kMaxPacketSize || p[0] != 5 || p[1] < 1 || p[1] > 9 || p[2] < 1 || p[2] > 3 || p[9] > 8) return false;
         uint64_t stamp;
-        return n == DataHeaderSize + pointSize(p[9]) * pointCount(p[9]) && timestamp(p + 10, p[8], stamp) &&
+        return n == kDataHeaderSize + pointSize(p[9]) * pointCount(p[9]) && timestamp(p + 10, p[8], stamp) &&
             stamp <= std::numeric_limits<uint64_t>::max() - 1000000ULL;
     }
     inline uint64_t pointTime(uint64_t first, uint8_t device, uint8_t type, size_t index)
@@ -117,7 +117,7 @@ namespace kai::livox1
         // performed once, avoiding cumulative rounding of 4.166666... us.
         return first + (echoes ? (index / echoes) * 1000000000ULL / rate : 0);
     }
-    struct Point { float x = 0, y = 0, z = 0; uint8_t reflectivity = 0, tag = 0; };
+    struct Point { float m_x = 0, m_y = 0, m_z = 0; uint8_t m_reflectivity = 0, m_tag = 0; };
     inline bool decodePoint(const uint8_t *p, uint8_t type, size_t echo, Point &point)
     {
         if (!p || type > 8 || echo >= returns(type)) return false;
@@ -125,17 +125,17 @@ namespace kai::livox1
         if (type == 0 || type == 2 || type == 4 || type == 7)
         {
             p += echo * 14;
-            point.x = i32(p) * 0.001f; point.y = i32(p + 4) * 0.001f; point.z = i32(p + 8) * 0.001f;
-            point.reflectivity = p[12]; if (type != 0) point.tag = p[13]; return true;
+            point.m_x = i32(p) * 0.001f; point.m_y = i32(p + 4) * 0.001f; point.m_z = i32(p + 8) * 0.001f;
+            point.m_reflectivity = p[12]; if (type != 0) point.m_tag = p[13]; return true;
         }
         const bool multiple = type == 5 || type == 8;
         const uint16_t theta = u16(p + (multiple ? 0 : 4)), phi = u16(p + (multiple ? 2 : 6));
         if (theta > 18000 || phi > 36000) return false;
         const uint8_t *depth = p + (multiple ? 4 + echo * 6 : 0);
         const float r = u32(depth) * 0.001f, t = theta * 0.00017453292519943296f, a = phi * 0.00017453292519943296f;
-        point.x = r * std::sin(t) * std::cos(a); point.y = r * std::sin(t) * std::sin(a); point.z = r * std::cos(t);
-        point.reflectivity = multiple ? depth[4] : p[8];
-        if (type != 1) point.tag = multiple ? depth[5] : p[9];
+        point.m_x = r * std::sin(t) * std::cos(a); point.m_y = r * std::sin(t) * std::sin(a); point.m_z = r * std::cos(t);
+        point.m_reflectivity = multiple ? depth[4] : p[8];
+        if (type != 1) point.m_tag = multiple ? depth[5] : p[9];
         return true;
     }
 }

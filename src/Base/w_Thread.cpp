@@ -56,7 +56,7 @@ namespace kai
 		IF_F(!this->Base::loadConfig());
 		json &j = *m_pJ;
 
-		float fps = DEFAULT_FPS;
+		float fps = kDefaultFPS;
 		jKv(j, "fps", fps);
 		setTargetFPS(fps);
 
@@ -68,19 +68,19 @@ namespace kai
 		IF_F(!Base::saveConfig(false));
 
 		(*m_pJ)["fps"] = m_targetFPS;
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
-	bool w_Thread::startThread(void *(*__start_routine)(void *),
-							  void *__restrict __arg)
+	bool w_Thread::startThread(void *(*startRoutine)(void *),
+							  void *__restrict arg)
 	{
 		IF_F(m_threadID != 0);
 
 		m_setState = thread_run;
 		m_tFromNs = getTns();
 
-		int r = pthread_create(&m_threadID, 0, __start_routine, __arg);
+		int r = pthread_create(&m_threadID, 0, startRoutine, arg);
 		IF_F(r != 0);
 
 		m_state = thread_run;
@@ -163,14 +163,14 @@ namespace kai
 			struct timespec ts;
 			clock_gettime(CLOCK_MONOTONIC, &ts);
 
-			uint64_t dS = nsec / NSEC_SEC;
+			uint64_t dS = nsec / kNsPerSec;
 			ts.tv_sec += dS;
-			ts.tv_nsec += nsec - (dS * NSEC_SEC);
+			ts.tv_nsec += nsec - (dS * kNsPerSec);
 
-			while (ts.tv_nsec >= NSEC_SEC)
+			while (ts.tv_nsec >= kNsPerSec)
 			{
 				ts.tv_sec++;
-				ts.tv_nsec -= NSEC_SEC;
+				ts.tv_nsec -= kNsPerSec;
 			}
 
 			pthread_mutex_lock(&m_wakeupMutex);
@@ -222,7 +222,7 @@ namespace kai
 			if (elapsedNs < m_targetTns)
 			{
 				const uint64_t sleepNs = m_targetTns - elapsedNs;
-				if (sleepNs > NSEC_MSEC)
+				if (sleepNs > kNsPerMs)
 				{
 					sleepT(sleepNs);
 				}
@@ -231,7 +231,7 @@ namespace kai
 
 		if (m_setState == thread_pause)
 		{
-			m_FPS = 0;
+			m_fps = 0;
 			sleepT(0);
 			m_tFromNs = getTns();
 		}
@@ -239,12 +239,12 @@ namespace kai
 		uint64_t tNow = getTns();
 		m_dTns = tNow - m_tFromNs + 1;
 		m_tFromNs = tNow;
-		m_FPS = NSEC_SEC / m_dTns;
+		m_fps = kNsPerSec / m_dTns;
 	}
 
 	uint64_t w_Thread::getFPS(void)
 	{
-		return m_FPS;
+		return m_fps;
 	}
 
 	void w_Thread::setTargetFPS(int fps)
@@ -252,7 +252,7 @@ namespace kai
 		IF_(fps <= 0);
 
 		m_targetFPS = fps;
-		m_targetTns = NSEC_SEC / m_targetFPS;
+		m_targetTns = kNsPerSec / m_targetFPS;
 	}
 
 	uint64_t w_Thread::getTargetFPS(void)
@@ -279,11 +279,11 @@ namespace kai
 	{
 		NULL_(pConsole);
 
-		string msg = "FPS: " + i2str(m_FPS);
+		string msg = "FPS: " + i2str(m_fps);
 		string t = " " + this->getName();
 
 		w_Console *pC = (w_Console *)pConsole;
-		pC->addMsg(t, COLOR_PAIR(_Console_COL_NAME) | A_BOLD, _Console_X_NAME, 1);
-		pC->addMsg(msg, COLOR_PAIR(_Console_COL_FPS) | A_BOLD, _Console_X_FPS);
+		pC->addMsg(t, COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
+		pC->addMsg(msg, COLOR_PAIR(kConsoleColFPS) | A_BOLD, kConsoleXFPS);
 	}
 }

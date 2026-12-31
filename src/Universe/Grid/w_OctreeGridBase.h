@@ -6,20 +6,20 @@
 #include <array>
 #include <cmath>
 
-#define N_OCT 8
+constexpr int kOctants = 8;
 
 namespace kai
 {
-	constexpr int OCTGRID_MAX_LEVEL = 40;
-	constexpr unsigned OCTGRID_DEPTH_BITS = 6;
+	constexpr int kOctGridMaxLevel = 40;
+	constexpr unsigned kOctGridDepthBits = 6;
 
 	// IDs describe spatial cells independently of the payload stored in them.
 	constexpr unsigned octgridCellDepth(const UUID128 &id)
 	{
-		return id.m_uint64[0] & ((1u << OCTGRID_DEPTH_BITS) - 1);
+		return id.m_uint64[0] & ((1u << kOctGridDepthBits) - 1);
 	}
 
-	bool octgridValidCellID(const UUID128 &id, int maxLevel = OCTGRID_MAX_LEVEL);
+	bool octgridValidCellID(const UUID128 &id, int maxLevel = kOctGridMaxLevel);
 	unsigned octgridCellChild(const UUID128 &id, unsigned level);
 	bool octgridChildID(const UUID128 &parent, uint8_t child, UUID128 &id);
 	bool octgridCellBox(const std::array<float, 3> &origin, const std::array<float, 3> &rootSize,
@@ -35,23 +35,23 @@ namespace kai
 		        and ending at bits 8:6. Unused path segments are zero.
 		[5:0] six-bit depth (0 = root, 40 = deepest)
 		*/
-		UUID128 m_ID = 0;
+		UUID128 m_id = 0;
 		T *m_pT = nullptr;
 		OCTGRID_CELL *m_pParent = nullptr;
-		OCTGRID_CELL *m_pChild[N_OCT] = {};
+		OCTGRID_CELL *m_pChild[kOctants] = {};
 		// Child index: 4bX+2bY+bZ; each bit is 0 for the negative half, 1 for positive.
 
 		OCTGRID_CELL *addChild(uint8_t iC)
 		{
-			IF_N(iC >= N_OCT);
+			IF_N(iC >= kOctants);
 
 			OCTGRID_CELL *pC = m_pChild[iC];
-			IF__(pC, pC);
+			OPENKAI_RETURN_IF(pC, pC);
 
 			UUID128 id;
-			IF_N(!octgridChildID(m_ID, iC, id));
+			IF_N(!octgridChildID(m_id, iC, id));
 			pC = new OCTGRID_CELL();
-			pC->m_ID = id;
+			pC->m_id = id;
 			pC->m_pParent = this;
 			m_pChild[iC] = pC;
 
@@ -60,14 +60,14 @@ namespace kai
 
 		OCTGRID_CELL *getChild(uint8_t iC)
 		{
-			IF_N(iC >= N_OCT);
+			IF_N(iC >= kOctants);
 
 			return m_pChild[iC];
 		}
 
 		void deleteChild(uint8_t iC)
 		{
-			IF_(iC >= N_OCT);
+			IF_(iC >= kOctants);
 
 			OCTGRID_CELL* pC = m_pChild[iC];
 			NULL_(pC);
@@ -79,7 +79,7 @@ namespace kai
 
 		int getLevel(void) const
 		{
-			return octgridCellDepth(m_ID);
+			return octgridCellDepth(m_id);
 		}
 
 		T *addT(void)
@@ -105,7 +105,7 @@ namespace kai
 		{
 			DEL(m_pT);
 
-			for (int i = 0; i < N_OCT; i++)
+			for (int i = 0; i < kOctants; i++)
 			{
 				OCTGRID_CELL *pC = m_pChild[i];
 				IF_CONT(pC == nullptr);
@@ -147,9 +147,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_OctreeGridBase *)This)->update();
+			((w_OctreeGridBase *)pInstance)->update();
 			return NULL;
 		}
 
@@ -167,8 +167,8 @@ namespace kai
 		const unsigned depth = octgridCellDepth(id);
 		for (unsigned level = 0; pCell && level < depth; ++level)
 			pCell = pCell->getChild(octgridCellChild(id, level));
-		IF_N(!pCell || pCell->m_ID.m_uint64[0] != id.m_uint64[0] ||
-			pCell->m_ID.m_uint64[1] != id.m_uint64[1]);
+		IF_N(!pCell || pCell->m_id.m_uint64[0] != id.m_uint64[0] ||
+			pCell->m_id.m_uint64[1] != id.m_uint64[1]);
 		return pCell;
 	}
 
@@ -201,7 +201,7 @@ namespace kai
 		for (int level = 0; level <= maxLevel; ++level)
 		{
 			IF_N(!visit(cell));
-			IF__(level == maxLevel, cell);
+			OPENKAI_RETURN_IF(level == maxLevel, cell);
 			const uint8_t child = (point[0] >= center[0] ? 4 : 0) |
 				(point[1] >= center[1] ? 2 : 0) | (point[2] >= center[2] ? 1 : 0);
 			cell = add ? cell->addChild(child) : cell->getChild(child);

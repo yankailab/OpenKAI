@@ -15,7 +15,7 @@
 
 using namespace std;
 
-#define N_SERIAL_BUF 512
+constexpr int kSerialBufferSize = 512;
 
 namespace kai
 {

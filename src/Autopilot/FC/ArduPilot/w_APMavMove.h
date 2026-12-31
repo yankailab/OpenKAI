@@ -3,10 +3,10 @@
 
 #include "w_APMavBase.h"
 
-#define IGN_YAW (1 << 10)
-#define IGN_YAW_RATE (1 << 11)
+constexpr int kIgnoreYaw = (1 << 10);
+constexpr int kIgnoreYawRate = (1 << 11);
 
-#define APMAV_N_RC 19
+constexpr int kAPMavRCChannels = 19;
 
 namespace kai
 {
@@ -59,9 +59,9 @@ namespace kai
 		virtual void releaseRCoverride(void);
 
 	private:
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavMove *)This)->update();
+			((w_APMavMove *)pInstance)->update();
 			return NULL;
 		}
 

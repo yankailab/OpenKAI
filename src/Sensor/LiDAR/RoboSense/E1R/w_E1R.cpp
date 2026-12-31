@@ -38,7 +38,7 @@ namespace kai
 
         // Expose every documented DIFOP parameter without inventing an input
         // protocol: the E1R user guide specifies MSOP and DIFOP as output-only.
-        const std::pair<const char *, const char *> deviceFields[] = {
+        const std::pair<const char *, const char *> kDeviceFields[] = {
             {"deviceSensorIP", "sensorIp"}, {"deviceNetmask", "netmask"}, {"deviceMAC", "mac"},
             {"deviceMSOPip", "msopIp"}, {"deviceMSOPlocalPort", "msopLocalPort"}, {"deviceMSOPport", "msopPort"},
             {"deviceDIFOPip", "difopIp"}, {"deviceDIFOPlocalPort", "difopLocalPort"}, {"deviceDIFOPport", "difopPort"},
@@ -181,7 +181,7 @@ namespace kai
             if (!socketsReady)
             {
                 // Retry unavailable interfaces/ports without delaying stop().
-                m_pT->sleepT(NSEC_SEC);
+                m_pT->sleepT(kNsPerSec);
                 continue;
             }
             const int ready = poll(sockets, 2, 20);
@@ -199,7 +199,7 @@ namespace kai
                 }
             const uint64_t now = getTns();
             const uint64_t last = std::max(m_lastMSOP, m_lastDIFOP);
-            if (last && now - last >= m_config.at("tOutSec").get<uint64_t>() * NSEC_SEC && !m_timedOut)
+            if (last && now - last >= m_config.at("tOutSec").get<uint64_t>() * kNsPerSec && !m_timedOut)
             {
                 m_timedOut = true;
                 m_haveSequence = false;
@@ -256,57 +256,57 @@ namespace kai
         const bool sensorTime = m_config.at("bUseSensorTime");
         const uint64_t maxNs = std::numeric_limits<uint64_t>::max();
         const uint64_t maxOffsetNs = uint64_t(std::numeric_limits<uint16_t>::max()) * 1000;
-        if ((sensorTime && packet.timestampUs > (maxNs - maxOffsetNs) / 1000) ||
+        if ((sensorTime && packet.m_timestampUs > (maxNs - maxOffsetNs) / 1000) ||
             (!sensorTime && receivedNs > maxNs - maxOffsetNs))
         { ++m_invalidPackets; return; }
         ++m_pointPackets;
         m_lastMSOP = receivedNs;
-        m_observed["temperatureC"] = packet.temperature;
-        m_observed["frameSync"] = packet.frameSync;
-        m_observed["protocolVersion"] = packet.version;
-        m_observed["msopReturnMode"] = packet.returnMode;
-        m_observed["msopTimeMode"] = packet.timeMode;
-        const bool clockReset = m_haveSequence && (packet.timeMode != m_timeMode ||
-            (m_lastPacketUs > packet.timestampUs && m_lastPacketUs - packet.timestampUs >= 1000000));
+        m_observed["temperatureC"] = packet.m_temperature;
+        m_observed["frameSync"] = packet.m_frameSync;
+        m_observed["protocolVersion"] = packet.m_version;
+        m_observed["msopReturnMode"] = packet.m_returnMode;
+        m_observed["msopTimeMode"] = packet.m_timeMode;
+        const bool clockReset = m_haveSequence && (packet.m_timeMode != m_timeMode ||
+            (m_lastPacketUs > packet.m_timestampUs && m_lastPacketUs - packet.m_timestampUs >= 1000000));
         if (clockReset) { m_haveSequence = false; ++m_clockResets; }
         bool outOfOrder = false;
         if (m_haveSequence)
         {
-            const bool firstPacket = packet.sequence == 0 && packet.timestampUs > m_lastPacketUs;
-            outOfOrder = packet.timestampUs < m_lastPacketUs || (packet.sequence == m_lastSequence && !firstPacket) ||
-                (packet.sequence < m_lastSequence && packet.timestampUs == m_lastPacketUs);
+            const bool firstPacket = packet.m_sequence == 0 && packet.m_timestampUs > m_lastPacketUs;
+            outOfOrder = packet.m_timestampUs < m_lastPacketUs || (packet.m_sequence == m_lastSequence && !firstPacket) ||
+                (packet.m_sequence < m_lastSequence && packet.m_timestampUs == m_lastPacketUs);
             if (outOfOrder) ++m_outOfOrderPackets;
-            else if (packet.sequence < m_lastSequence || firstPacket) m_droppedPackets += packet.sequence;
-            else if (packet.sequence > unsigned(m_lastSequence) + 1)
-                m_droppedPackets += packet.sequence - unsigned(m_lastSequence) - 1;
+            else if (packet.m_sequence < m_lastSequence || firstPacket) m_droppedPackets += packet.m_sequence;
+            else if (packet.m_sequence > unsigned(m_lastSequence) + 1)
+                m_droppedPackets += packet.m_sequence - unsigned(m_lastSequence) - 1;
         }
-        else m_droppedPackets += packet.sequence;
+        else m_droppedPackets += packet.m_sequence;
         // Diagnostics describe wire ordering without rejecting capture times.
         if (!outOfOrder)
         {
-            m_lastPacketUs = packet.timestampUs;
-            m_lastSequence = packet.sequence;
-            m_timeMode = packet.timeMode;
+            m_lastPacketUs = packet.m_timestampUs;
+            m_lastSequence = packet.m_sequence;
+            m_timeMode = packet.m_timeMode;
         }
-        const uint64_t packetNs = sensorTime ? packet.timestampUs * 1000 : receivedNs;
+        const uint64_t packetNs = sensorTime ? packet.m_timestampUs * 1000 : receivedNs;
         m_haveSequence = true;
         const float minimum = m_config.at("vRangeD")[0], maximum = m_config.at("vRangeD")[1];
         const bool reflectivity = m_config.at("bReflectivity"), dropNoise = m_config.at("bDropNoise");
         const Vector3f color(m_config.at("vColorDefault")[0], m_config.at("vColorDefault")[1], m_config.at("vColorDefault")[2]);
         const Isometry3f pose = m_pTf ? m_pTf->getPoseCombinedf() : Isometry3f::Identity();
         vector<GEOMETRY_POINT> points;
-        points.reserve(packet.points.size());
-        for (const auto &sample : packet.points)
+        points.reserve(packet.m_points.size());
+        for (const auto &sample : packet.m_points)
         {
             // The guide defines 1 as normal and 2 as noise. Live E1R firmware
             // 8.1.1 emits 0 for every point, including valid nonzero ranges;
             // retain these unclassified points as well as documented normals.
-            if (sample.range <= 0 || sample.range < minimum || sample.range > maximum ||
-                (dropNoise && sample.attribute > 1)) continue;
+            if (sample.m_range <= 0 || sample.m_range < minimum || sample.m_range > maximum ||
+                (dropNoise && sample.m_attribute > 1)) continue;
             GEOMETRY_POINT point;
-            point.m_vP = pose * Vector3f(sample.x, sample.y, sample.z);
-            point.m_vC = reflectivity ? Vector3f::Constant(sample.intensity / 255.0f) : color;
-            point.m_tStamp = packetNs + uint64_t(sample.offsetUs) * 1000;
+            point.m_vP = pose * Vector3f(sample.m_x, sample.m_y, sample.m_z);
+            point.m_vC = reflectivity ? Vector3f::Constant(sample.m_intensity / 255.0f) : color;
+            point.m_tStamp = packetNs + uint64_t(sample.m_offsetUs) * 1000;
             points.push_back(point);
         }
         m_points += points.size();
@@ -317,12 +317,12 @@ namespace kai
     {
         ++m_difopPackets;
         m_lastDIFOP = receivedNs;
-        m_observed.update({{"sensorIp", packet.sensorIp}, {"netmask", packet.netmask}, {"mac", packet.mac},
-            {"msopIp", packet.msopIp}, {"msopLocalPort", packet.msopLocalPort}, {"msopPort", packet.msopPort},
-            {"difopIp", packet.difopIp}, {"difopLocalPort", packet.difopLocalPort}, {"difopPort", packet.difopPort},
-            {"serial", packet.serial}, {"firmware", packet.firmware}, {"frameRate", packet.frameRate},
-            {"returnMode", packet.returnMode}, {"timeMode", packet.timeMode}, {"timeStatus", packet.timeStatus},
-            {"phyMode", packet.phyMode}, {"timestampUs", std::to_string(packet.timestampUs)}});
+        m_observed.update({{"sensorIp", packet.m_sensorIp}, {"netmask", packet.m_netmask}, {"mac", packet.m_mac},
+            {"msopIp", packet.m_msopIp}, {"msopLocalPort", packet.m_msopLocalPort}, {"msopPort", packet.m_msopPort},
+            {"difopIp", packet.m_difopIp}, {"difopLocalPort", packet.m_difopLocalPort}, {"difopPort", packet.m_difopPort},
+            {"serial", packet.m_serial}, {"firmware", packet.m_firmware}, {"frameRate", packet.m_frameRate},
+            {"returnMode", packet.m_returnMode}, {"timeMode", packet.m_timeMode}, {"timeStatus", packet.m_timeStatus},
+            {"phyMode", packet.m_phyMode}, {"timestampUs", std::to_string(packet.m_timestampUs)}});
     }
 
     void w_E1R::clear()
@@ -335,7 +335,7 @@ namespace kai
     json w_E1R::configValues() const
     {
         json values = m_config;
-        for (const auto &field : deviceFields) values[field.first] = m_observed.value(field.second, json());
+        for (const auto &field : kDeviceFields) values[field.first] = m_observed.value(field.second, json());
         return values;
     }
 
@@ -359,7 +359,7 @@ namespace kai
             {"description", "When disabled, timestamp packets with host monotonic receive time, retaining per-point offsets."}};
         schema["vRangeD"] = {{"type", "range"}, {"label", "Distance range (m)"}, {"category", "Point cloud"}, {"length", 2}, {"min", 0}, {"max", 327.675}};
         schema["vColorDefault"] = {{"type", "array"}, {"label", "Default RGB color"}, {"category", "Point cloud"}, {"length", 3}, {"min", 0}, {"max", 1}};
-        for (const auto &field : deviceFields)
+        for (const auto &field : kDeviceFields)
             schema[field.first] = {{"type", "string"}, {"label", field.second}, {"category", "Sensor (DIFOP)"}, {"readOnly", true},
                 {"description", "Observed sensor value. The supplied E1R manual defines output-only DIFOP; a supported device write protocol was not supplied."}};
         return schema;
@@ -422,7 +422,7 @@ namespace kai
     json w_E1R::statusValues() const
     {
         const uint64_t now = getTns(), last = std::max(m_lastMSOP, m_lastDIFOP);
-        const uint64_t timeout = m_config.at("tOutSec").get<uint64_t>() * NSEC_SEC;
+        const uint64_t timeout = m_config.at("tOutSec").get<uint64_t>() * kNsPerSec;
         const bool connected = m_started && last && now - last < timeout;
         const bool streaming = connected && m_lastMSOP && now - m_lastMSOP < timeout;
         const string state = !m_lastError.empty() ? "error" : !m_started ? "stopped" : streaming ? "streaming" :
@@ -432,9 +432,9 @@ namespace kai
             {"droppedPackets", m_droppedPackets},
             {"invalidPackets", m_invalidPackets}, {"outOfOrderPackets", m_outOfOrderPackets},
             {"clockResets", m_clockResets},
-            {"lastPacketAgeMs", last ? json((now - last) / NSEC_MSEC) : json()},
-            {"lastMSOPageMs", m_lastMSOP ? json((now - m_lastMSOP) / NSEC_MSEC) : json()},
-            {"lastDIFOPageMs", m_lastDIFOP ? json((now - m_lastDIFOP) / NSEC_MSEC) : json()},
+            {"lastPacketAgeMs", last ? json((now - last) / kNsPerMs) : json()},
+            {"lastMSOPageMs", m_lastMSOP ? json((now - m_lastMSOP) / kNsPerMs) : json()},
+            {"lastDIFOPageMs", m_lastDIFOP ? json((now - m_lastDIFOP) / kNsPerMs) : json()},
             {"deviceControlSupported", false}, {"lastError", m_lastError}, {"observed", m_observed}};
     }
 

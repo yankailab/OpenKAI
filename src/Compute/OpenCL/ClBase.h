@@ -6,7 +6,7 @@
 #define CL_TARGET_OPENCL_VERSION 300
 #include <CL/cl.h>
 
-#define CLBASE_SRC_NB 102400
+constexpr int kClSourceBytes = 102400;
 
 namespace kai
 {

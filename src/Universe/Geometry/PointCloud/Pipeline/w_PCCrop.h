@@ -104,9 +104,9 @@ namespace kai
 		virtual void update(void);
 		void updateFilter(void);
 		virtual bool bFilter(Vector3d &vP);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_PCCrop *)This)->update();
+			((w_PCCrop *)pInstance)->update();
 			return NULL;
 		}
 

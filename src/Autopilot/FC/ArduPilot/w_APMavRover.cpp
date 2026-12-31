@@ -22,7 +22,7 @@ namespace kai
 	{
 		IF_F(!w_APMavBase::saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -116,12 +116,12 @@ namespace kai
 	string w_APMavRover::getModeName(void)
 	{
 		uint8_t iModeR = m_customModeFC;
-		if (iModeR >= AP_ROVER_N_CUSTOM_MODE)
+		if (iModeR >= kAPRoverCustomModes)
 			return "?";
 		if (iModeR < 0)
 			return "?";
 
-		return AP_ROVER_CUSTOM_MODE_NAME[iModeR];
+		return kAPRoverCustomModeName[iModeR];
 	}
 
 	void w_APMavRover::console(void *pConsole)

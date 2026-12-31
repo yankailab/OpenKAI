@@ -89,7 +89,7 @@ namespace kai
 		j["aIr"] = m_aIr;
 		j["aIt"] = m_aIt;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -148,7 +148,7 @@ namespace kai
 			Vector3f vP = point.m_vP;
 
 			Vector2i vPimg = Vector2i::Zero();
-			IF_CONT(!L2C(m_vCsize, vP, vPimg));
+			IF_CONT(!lidarToCamera(m_vCsize, vP, vPimg));
 
 			Vec3b vCol = mIn.at<Vec3b>(vPimg.y(), vPimg.x());
 			Vector3f vC(vCol[2], vCol[1], vCol[0]);
@@ -163,7 +163,7 @@ namespace kai
 		m_pPCLout->set(output, tStamp);
 	}
 
-	bool w_LCAlign::L2C(const Vector2i &vSizeImg, const Vector3f &vPi, Vector2i &vPo)
+	bool w_LCAlign::lidarToCamera(const Vector2i &vSizeImg, const Vector3f &vPi, Vector2i &vPo)
 	{
 		IF_F(m_mRot.empty());
 
@@ -171,8 +171,8 @@ namespace kai
 
 		Mat p = (Mat_<float>(3, 1) << vPi.x(), vPi.y(), vPi.z());
 		Mat mpCam = m_mRot * p + m_mvT;
-		double Zc = mpCam.at<float>(2, 0);
-		if (Zc <= 1e-9)
+		double zCamera = mpCam.at<float>(2, 0);
+		if (zCamera <= 1e-9)
 		{
 			pthread_mutex_unlock(&m_mtxMat);
 			return false;

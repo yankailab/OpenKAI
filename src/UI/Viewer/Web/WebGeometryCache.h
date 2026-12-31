@@ -95,7 +95,7 @@ namespace kai
 
 		void appendTo(std::vector<uint8_t> &frame) const
 		{
-			frame.insert(frame.end(), m_bytes.begin() + webselectableoctgrid::HeaderBytes, m_bytes.end());
+			frame.insert(frame.end(), m_bytes.begin() + webselectableoctgrid::kHeaderBytes, m_bytes.end());
 		}
 
 	private:

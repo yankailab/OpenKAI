@@ -13,7 +13,7 @@ namespace kai
 	namespace beast = boost::beast;
 	namespace http = beast::http;
 	namespace fs = std::filesystem;
-	using tcp = net::ip::tcp;
+	using Tcp = net::ip::tcp;
 
 	static std::string mimeType(const fs::path &p)
 	{
@@ -35,34 +35,34 @@ namespace kai
 
 	struct HttpServer::Impl
 	{
-		net::io_context io{1};
-		tcp::acceptor acceptor{io};
-		std::thread worker;
-		fs::path root;
-		std::vector<std::pair<std::string, fs::path>> mounts;
-		Upgrade upgrade;
-		size_t active = 0, limit = 32;
-		uint16_t boundPort = 0;
-		bool started = false;
+		net::io_context m_io{1};
+		Tcp::acceptor m_acceptor{m_io};
+		std::thread m_worker;
+		fs::path m_root;
+		std::vector<std::pair<std::string, fs::path>> m_mounts;
+		Upgrade m_upgrade;
+		size_t m_active = 0, m_limit = 32;
+		uint16_t m_boundPort = 0;
+		bool m_started = false;
 
 		struct Session : std::enable_shared_from_this<Session>
 		{
-			Impl &server;
-			beast::tcp_stream stream;
-			beast::flat_buffer buffer{16384};
-			http::request_parser<http::string_body> parser;
+			Impl &m_server;
+			beast::tcp_stream m_stream;
+			beast::flat_buffer m_buffer{16384};
+			http::request_parser<http::string_body> m_parser;
 
-			Session(Impl &s, tcp::socket socket) : server(s), stream(std::move(socket))
+			Session(Impl &s, Tcp::socket socket) : m_server(s), m_stream(std::move(socket))
 			{
-				++server.active;
-				parser.header_limit(8192);
-				parser.body_limit(0);
+				++m_server.m_active;
+				m_parser.header_limit(8192);
+				m_parser.body_limit(0);
 			}
-			~Session() { --server.active; }
+			~Session() { --m_server.m_active; }
 			void run()
 			{
-				stream.expires_after(std::chrono::seconds(10));
-				http::async_read(stream, buffer, parser,
+				m_stream.expires_after(std::chrono::seconds(10));
+				http::async_read(m_stream, m_buffer, m_parser,
 					[self = shared_from_this()](beast::error_code ec, size_t) {
 						if (!ec) self->respond();
 					});
@@ -74,11 +74,11 @@ namespace kai
 				response.set(http::field::cache_control, "no-cache");
 				response.keep_alive(false);
 				auto message = std::make_shared<http::response<Body>>(std::move(response));
-				stream.expires_after(std::chrono::seconds(15));
-				http::async_write(stream, *message,
+				m_stream.expires_after(std::chrono::seconds(15));
+				http::async_write(m_stream, *message,
 					[self = shared_from_this(), message](beast::error_code, size_t) {
 						beast::error_code ignored;
-						self->stream.socket().shutdown(tcp::socket::shutdown_send, ignored);
+						self->m_stream.socket().shutdown(Tcp::socket::shutdown_send, ignored);
 					});
 			}
 			void fail(http::status status)
@@ -91,11 +91,11 @@ namespace kai
 			}
 			void respond()
 			{
-				auto req = parser.release();
-				if (beast::websocket::is_upgrade(req) && server.upgrade)
+				auto req = m_parser.release();
+				if (beast::websocket::is_upgrade(req) && m_server.m_upgrade)
 				{
-					stream.expires_never();
-					server.upgrade(std::move(stream), std::move(req));
+					m_stream.expires_never();
+					m_server.m_upgrade(std::move(m_stream), std::move(req));
 					return;
 				}
 				if (req.method() != http::verb::get && req.method() != http::verb::head)
@@ -125,9 +125,9 @@ namespace kai
 				}
 				if (decoded.empty() || decoded.front() != '/') return fail(http::status::bad_request);
 				if (decoded == "/") decoded = "/index.html";
-				const fs::path *root = &server.root;
+				const fs::path *root = &m_server.m_root;
 				std::string relative = decoded.substr(1);
-				for (const auto &mount : server.mounts)
+				for (const auto &mount : m_server.m_mounts)
 				{
 					if (decoded == mount.first || decoded.compare(0, mount.first.size() + 1, mount.first + "/") == 0)
 					{
@@ -164,31 +164,31 @@ namespace kai
 
 		void accept()
 		{
-			acceptor.async_accept([this](beast::error_code ec, tcp::socket socket) {
-				if (!ec && active < limit)
+			m_acceptor.async_accept([this](beast::error_code ec, Tcp::socket socket) {
+				if (!ec && m_active < m_limit)
 				{
 					beast::error_code ignored;
-					socket.set_option(tcp::no_delay(true), ignored);
+					socket.set_option(Tcp::no_delay(true), ignored);
 					std::make_shared<Session>(*this, std::move(socket))->run();
 				}
-				if (ec != net::error::operation_aborted && acceptor.is_open()) accept();
+				if (ec != net::error::operation_aborted && m_acceptor.is_open()) accept();
 			});
 		}
 	};
 
 	HttpServer::HttpServer() : m_impl(new Impl) {}
 	HttpServer::~HttpServer() { stop(); }
-	net::io_context &HttpServer::context() { return m_impl->io; }
-	uint16_t HttpServer::port() const { return m_impl->boundPort; }
+	net::io_context &HttpServer::context() { return m_impl->m_io; }
+	uint16_t HttpServer::port() const { return m_impl->m_boundPort; }
 	bool HttpServer::start(const std::string &host, uint16_t port, const std::string &root,
 		Upgrade upgrade, std::string *error, size_t maxConnections, const Mounts &mounts)
 	{
 		try
 		{
-			if (m_impl->started) throw std::runtime_error("HttpServer already started; create a new instance to restart");
-			m_impl->root = fs::canonical(root);
-			if (!fs::is_directory(m_impl->root)) throw std::runtime_error("Invalid HTTP root");
-			m_impl->mounts.clear();
+			if (m_impl->m_started) throw std::runtime_error("HttpServer already started; create a new instance to restart");
+			m_impl->m_root = fs::canonical(root);
+			if (!fs::is_directory(m_impl->m_root)) throw std::runtime_error("Invalid HTTP root");
+			m_impl->m_mounts.clear();
 			for (const auto &mount : mounts)
 			{
 				const auto &prefix = mount.first;
@@ -197,43 +197,43 @@ namespace kai
 					throw std::runtime_error("Invalid HTTP mount prefix: " + prefix);
 				for (const auto &component : fs::path(prefix))
 					if (component == "." || component == "..") throw std::runtime_error("Invalid HTTP mount prefix: " + prefix);
-				for (const auto &existing : m_impl->mounts)
+				for (const auto &existing : m_impl->m_mounts)
 					if (existing.first == prefix) throw std::runtime_error("Duplicate HTTP mount prefix: " + prefix);
 				auto directory = fs::canonical(mount.second);
 				if (!fs::is_directory(directory)) throw std::runtime_error("Invalid HTTP mount root: " + mount.second);
-				m_impl->mounts.emplace_back(prefix, std::move(directory));
+				m_impl->m_mounts.emplace_back(prefix, std::move(directory));
 			}
-			std::sort(m_impl->mounts.begin(), m_impl->mounts.end(), [](const auto &a, const auto &b) {
+			std::sort(m_impl->m_mounts.begin(), m_impl->m_mounts.end(), [](const auto &a, const auto &b) {
 				return a.first.size() > b.first.size();
 			});
-			tcp::resolver resolver(m_impl->io);
-			auto endpoint = resolver.resolve(host, std::to_string(port), tcp::resolver::passive).begin()->endpoint();
-			m_impl->acceptor.open(endpoint.protocol());
-			m_impl->acceptor.set_option(tcp::acceptor::reuse_address(true));
-			m_impl->acceptor.bind(endpoint);
-			m_impl->acceptor.listen();
-			m_impl->boundPort = m_impl->acceptor.local_endpoint().port();
-			m_impl->limit = maxConnections;
-			m_impl->upgrade = std::move(upgrade);
+			Tcp::resolver resolver(m_impl->m_io);
+			auto endpoint = resolver.resolve(host, std::to_string(port), Tcp::resolver::passive).begin()->endpoint();
+			m_impl->m_acceptor.open(endpoint.protocol());
+			m_impl->m_acceptor.set_option(Tcp::acceptor::reuse_address(true));
+			m_impl->m_acceptor.bind(endpoint);
+			m_impl->m_acceptor.listen();
+			m_impl->m_boundPort = m_impl->m_acceptor.local_endpoint().port();
+			m_impl->m_limit = maxConnections;
+			m_impl->m_upgrade = std::move(upgrade);
 			m_impl->accept();
-			m_impl->worker = std::thread([this] { m_impl->io.run(); });
-			m_impl->started = true;
+			m_impl->m_worker = std::thread([this] { m_impl->m_io.run(); });
+			m_impl->m_started = true;
 			return true;
 		}
 		catch (const std::exception &e)
 		{
 			if (error) *error = e.what();
 			beast::error_code ignored;
-			m_impl->acceptor.close(ignored);
-			m_impl->boundPort = 0;
+			m_impl->m_acceptor.close(ignored);
+			m_impl->m_boundPort = 0;
 			return false;
 		}
 	}
 	void HttpServer::stop()
 	{
-		m_impl->io.stop();
-		if (m_impl->worker.joinable()) m_impl->worker.join();
+		m_impl->m_io.stop();
+		if (m_impl->m_worker.joinable()) m_impl->m_worker.join();
 		beast::error_code ignored;
-		m_impl->acceptor.close(ignored);
+		m_impl->m_acceptor.close(ignored);
 	}
 }

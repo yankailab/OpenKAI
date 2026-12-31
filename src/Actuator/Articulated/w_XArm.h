@@ -25,9 +25,9 @@ namespace kai
 		virtual void readState(void);
 
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_XArm *)This)->update();
+			((w_XArm *)pInstance)->update();
 			return NULL;
 		}
 

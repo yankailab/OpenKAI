@@ -11,7 +11,7 @@ namespace kai
 {
     namespace
     {
-        CAN_FRAME message(uint32_t id) { CAN_FRAME f; f.m_ID = id; f.m_nData = 8; return f; }
+        CAN_FRAME message(uint32_t id) { CAN_FRAME f; f.m_id = id; f.m_nData = 8; return f; }
         void require(bool valid, const string &error) { if (!valid) throw std::invalid_argument(error); }
         int integer(const json &j, int low, int high, const string &name)
         {
@@ -147,12 +147,12 @@ namespace kai
     }
     void w_AFM711::receive(const CAN_FRAME &f)
     {
-        uint32_t base = f.m_ID - m_sensorId * 0x10;
+        uint32_t base = f.m_id - m_sensorId * 0x10;
         // During the last write, the state response may already use the new sensor ID.
-        if (!m_writes.empty() && m_writes.front().expected.contains("sensorId"))
+        if (!m_writes.empty() && m_writes.front().m_expected.contains("sensorId"))
         {
-            const int next = m_writes.front().expected.at("sensorId");
-            if (f.m_ID == uint32_t(0x201 + next * 0x10)) base = 0x201;
+            const int next = m_writes.front().m_expected.at("sensorId");
+            if (f.m_id == uint32_t(0x201 + next * 0x10)) base = 0x201;
         }
         if (base != 0x201 && base != 0x404 && base != 0x700 && base != 0x60a &&
             base != 0x60b && base != 0x501 && base != 0x502) return;
@@ -191,7 +191,7 @@ namespace kai
         else if (base == 0x201)
         {
             const int sensor = d[4] & 7;
-            if (f.m_ID != uint32_t(0x201 + sensor * 0x10)) { ++m_invalid; return; }
+            if (f.m_id != uint32_t(0x201 + sensor * 0x10)) { ++m_invalid; return; }
             m_state = {{"sensorId", sensor}, {"nvmRead", bool(d[0] & 64)}, {"nvmWrite", bool(d[0] & 128)},
                 {"maxDistance", ((d[1] << 2) | (d[2] >> 6)) * 2}, {"sortIndex", (d[4] >> 4) & 7},
                 {"radarPower", ((d[3] & 3) << 1) | (d[4] >> 7)}, {"outputType", (d[5] >> 2) & 3},
@@ -217,9 +217,9 @@ namespace kai
     void w_AFM711::service(uint64_t now)
     {
         if (m_assembling && now - m_scan.m_tStamp >= m_scanTimeoutNs) publish(false, "scan timeout");
-        if (!m_writes.empty() && now - m_writeStamp > 5 * NSEC_SEC)
+        if (!m_writes.empty() && now - m_writeStamp > 5 * kNsPerSec)
         {
-            if (m_writes.front().replyId == 0x404 && !m_writes.front().expected.at("active").get<bool>())
+            if (m_writes.front().m_replyId == 0x404 && !m_writes.front().m_expected.at("active").get<bool>())
             {
                 // Disabled regions do not emit 0x404. Continue once, but retain this uncertainty.
                 m_save["unverified"] = true;
@@ -252,7 +252,7 @@ namespace kai
         for (auto it = m_regions.begin(); it != m_regions.end(); ++it)
         {
             json r = it.value(); const auto stamp = m_regionStamp.at(std::stoi(it.key()));
-            r["ageMs"] = (now - stamp) / 1000000; r["fresh"] = now - stamp < 5 * NSEC_SEC;
+            r["ageMs"] = (now - stamp) / 1000000; r["fresh"] = now - stamp < 5 * kNsPerSec;
             regions.push_back(r);
         }
         return {{"connected", m_lastRx && now - m_lastRx < m_timeoutNs},
@@ -311,7 +311,7 @@ namespace kai
             if (active) total += count;
             // Fresh active-region readback can avoid a redundant flash write.
             const string key = std::to_string(id);
-            if (m_regions.contains(key) && now - m_regionStamp[id] < 5 * NSEC_SEC && matches(m_regions[key], r)) continue;
+            if (m_regions.contains(key) && now - m_regionStamp[id] < 5 * kNsPerSec && matches(m_regions[key], r)) continue;
             CAN_FRAME f = message(0x403 + m_sensorId * 0x10);
             auto *d = f.m_pData;
             d[0] = count | (active ? 0xc0 : 0x80); d[1] = id;
@@ -323,9 +323,9 @@ namespace kai
         // Lower existing limits before increasing others, to avoid transient totals above 64.
         std::stable_sort(writes.begin(), writes.end(), [&](const Write &a, const Write &b) {
             auto priority = [&](const Write &w) {
-                if (!w.expected.at("active").get<bool>()) return 0;
-                const string key = std::to_string(w.expected.at("id").get<int>());
-                return m_regions.contains(key) && w.expected.at("maxObjects") < m_regions[key].at("maxObjects") ? 1 : 2;
+                if (!w.m_expected.at("active").get<bool>()) return 0;
+                const string key = std::to_string(w.m_expected.at("id").get<int>());
+                return m_regions.contains(key) && w.m_expected.at("maxObjects") < m_regions[key].at("maxObjects") ? 1 : 2;
             };
             return priority(a) < priority(b);
         });
@@ -361,34 +361,34 @@ namespace kai
     {
         if (m_writes.empty()) return;
         m_writeStamp = std::max(now, getTns());
-        transmit(m_writes.front().frame);
+        transmit(m_writes.front().m_frame);
         m_writeStamp = m_lastTx;
     }
     void w_AFM711::acknowledge(uint32_t id, const uint8_t *d, uint64_t stamp)
     {
         if (m_writes.empty() || stamp <= m_writeStamp) return;
         const Write &w = m_writes.front();
-        if (id != w.replyId) return;
+        if (id != w.m_replyId) return;
         if (id == 0x201)
         {
-            if (!matches(m_state, w.expected)) return;
+            if (!matches(m_state, w.m_expected)) return;
             // Follow the new ID even if the sensor reports an NVM failure.
-            if (w.expected.contains("sensorId")) m_sensorId = w.expected["sensorId"];
+            if (w.m_expected.contains("sensorId")) m_sensorId = w.m_expected["sensorId"];
             if (!m_state.at("nvmWrite").get<bool>())
             { m_writes.clear(); m_save["status"] = "failed"; m_save["message"] = "Sensor reported NVM write failure"; return; }
         }
         else if (id == 0x404)
         {
-            if (!matches(region(d), w.expected)) return;
+            if (!matches(region(d), w.m_expected)) return;
         }
         else if (id == 0x502)
         {
-            if ((d[0] & 0x7f) != w.parameter) return;
+            if ((d[0] & 0x7f) != w.m_parameter) return;
             if (!(d[0] & 0x80))
             { m_writes.clear(); m_save["status"] = "failed"; m_save["message"] = "Sensor rejected parameter write"; return; }
             // 0x502 acknowledges acceptance; it does not independently prove NVM persistence.
             m_save["parameterAccepted"] = true;
-            for (auto it = w.expected.begin(); it != w.expected.end(); ++it) m_parameters.erase(it.key());
+            for (auto it = w.m_expected.begin(); it != w.m_expected.end(); ++it) m_parameters.erase(it.key());
             m_parameterStamp = 0;
         }
         finishWrite();

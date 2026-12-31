@@ -32,7 +32,7 @@ namespace kai
 		const json &j = *m_pJ;
 
 		jKv(j, "nDiv", m_nDiv);
-		IF_F(m_nDiv <= 0 || m_nDiv > LEDDAR_MAX_DETECTIONS);
+		IF_F(m_nDiv <= 0 || m_nDiv > kLEDDARMaxDetections);
 		jKv(j, "fovH", m_fovH);
 		IF_F(!std::isfinite(m_fovH) || m_fovH <= 0 || m_fovH > 360);
 		jKv<float>(j, "vRange", m_vRange);
@@ -82,7 +82,7 @@ namespace kai
 		j["bOvershootManagement"] = m_bOvershootManagement;
 		j["oprMode"] = m_oprMode;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -113,7 +113,7 @@ namespace kai
 			{
 				if (!open())
 				{
-					m_pT->sleepT(NSEC_SEC);
+					m_pT->sleepT(kNsPerSec);
 					continue;
 				}
 			}
@@ -295,7 +295,7 @@ namespace kai
 		}
 
 		const int nDetection = rsp[2];
-		IF_F(nDetection > LEDDAR_MAX_DETECTIONS || iResponseLength < 3 + nDetection * 5);
+		IF_F(nDetection > kLEDDARMaxDetections || iResponseLength < 3 + nDetection * 5);
 
 		uint64_t tStamp = getTns();
 		vector<GEOMETRY_POINT> points(m_nDiv);

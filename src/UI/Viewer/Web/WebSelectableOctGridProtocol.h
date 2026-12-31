@@ -11,17 +11,17 @@
 
 namespace kai::webselectableoctgrid
 {
-	constexpr uint32_t Magic = 0x38443357; // W3D8
-	constexpr uint32_t Version = 8;
+	constexpr uint32_t kMagic = 0x38443357; // W3D8
+	constexpr uint32_t kVersion = 8;
 	enum class Type : uint32_t { Points = 1, Lines = 2, Cells = 3 };
-	constexpr std::array<Type, 3> Types = {Type::Points, Type::Lines, Type::Cells};
+	constexpr std::array<Type, 3> kTypes = {Type::Points, Type::Lines, Type::Cells};
 	inline const char *name(Type type)
 	{
 		switch (type) { case Type::Points: return "points"; case Type::Lines: return "lines"; case Type::Cells: return "cells"; }
 		throw std::invalid_argument("Invalid geometry stream type");
 	}
-	constexpr size_t HeaderBytes = 32, ObjectBytes = 40, GridHeaderBytes = 40;
-	constexpr size_t CellBytes = sizeof(SELECTABLE_OCTGRID_CELL), MaxFrameBytes = 256 * 1024 * 1024;
+	constexpr size_t kHeaderBytes = 32, kObjectBytes = 40, kGridHeaderBytes = 40;
+	constexpr size_t kCellBytes = sizeof(SELECTABLE_OCTGRID_CELL), kMaxFrameBytes = 256 * 1024 * 1024;
 	inline size_t vertexBytes(size_t count) { return (count * 15 + 3) & ~size_t(3); }
 
 	inline void u32(std::vector<uint8_t> &b, size_t at, uint32_t v)
@@ -44,17 +44,17 @@ namespace kai::webselectableoctgrid
 	inline void begin(std::vector<uint8_t> &b, Type type, uint32_t sequence, uint64_t timestampNs)
 	{
 		name(type); // validate before writing
-		b.assign(HeaderBytes, 0);
-		u32(b, 0, Magic); u32(b, 4, Version); u32(b, 8, uint32_t(type)); u32(b, 12, sequence);
+		b.assign(kHeaderBytes, 0);
+		u32(b, 0, kMagic); u32(b, 4, kVersion); u32(b, 8, uint32_t(type)); u32(b, 12, sequence);
 		u64(b, 24, timestampNs);
 	}
 	inline void objectHeader(std::vector<uint8_t> &b, Type type, uint32_t id, size_t count,
 		float pointSize, float opacity, const float bounds[6], size_t payloadBytes)
 	{
-		if (b.size() < HeaderBytes || b[8] != uint32_t(type)) throw std::invalid_argument("Geometry type does not match stream");
-		if (count > UINT32_MAX || payloadBytes > MaxFrameBytes || b.size() + ObjectBytes + payloadBytes > MaxFrameBytes)
+		if (b.size() < kHeaderBytes || b[8] != uint32_t(type)) throw std::invalid_argument("Geometry type does not match stream");
+		if (count > UINT32_MAX || payloadBytes > kMaxFrameBytes || b.size() + kObjectBytes + payloadBytes > kMaxFrameBytes)
 			throw std::length_error("Geometry stream exceeds the 256 MiB frame limit");
-		const size_t at = b.size(); b.resize(at + ObjectBytes);
+		const size_t at = b.size(); b.resize(at + kObjectBytes);
 		u32(b, at, id); u32(b, at + 4, uint32_t(count));
 		f32(b, at + 8, pointSize); f32(b, at + 12, opacity);
 		for (size_t i = 0; i < 6; ++i) f32(b, at + 16 + i * 4, bounds[i]);
@@ -79,8 +79,8 @@ namespace kai::webselectableoctgrid
 	{ vertices(b, Type::Lines, id, 1, bounds, positions, colors); }
 	inline void cells(std::vector<uint8_t> &b, uint32_t id, float opacity, const float bounds[6], const SELECTABLE_OCTGRID_CELLS &grid)
 	{
-		objectHeader(b, Type::Cells, id, grid.m_vCell.size(), 1, opacity, bounds, GridHeaderBytes + grid.m_vCell.size() * CellBytes);
-		const size_t at = b.size(); b.resize(at + GridHeaderBytes, 0);
+		objectHeader(b, Type::Cells, id, grid.m_vCell.size(), 1, opacity, bounds, kGridHeaderBytes + grid.m_vCell.size() * kCellBytes);
+		const size_t at = b.size(); b.resize(at + kGridHeaderBytes, 0);
 		for (size_t i = 0; i < 3; ++i)
 		{
 			f32(b, at + i * 4, grid.m_header.m_vPorigin[i]);
@@ -90,7 +90,7 @@ namespace kai::webselectableoctgrid
 		if (!grid.m_vCell.empty())
 		{
 			const auto *data = reinterpret_cast<const uint8_t *>(grid.m_vCell.data());
-			b.insert(b.end(), data, data + grid.m_vCell.size() * CellBytes);
+			b.insert(b.end(), data, data + grid.m_vCell.size() * kCellBytes);
 		}
 	}
 	inline void finish(std::vector<uint8_t> &b, uint32_t objects)

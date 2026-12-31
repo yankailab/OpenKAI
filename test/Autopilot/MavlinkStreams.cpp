@@ -31,38 +31,38 @@ namespace
 
 	struct RTCMAssembly
 	{
-		vector<uint8_t> bytes;
-		std::array<vector<uint8_t>, 4> fragments;
-		unsigned received = 0;
-		unsigned fragmentCount = 0;
-		unsigned sequence = 0;
-		unsigned callbacks = 0;
+		vector<uint8_t> m_bytes;
+		std::array<vector<uint8_t>, 4> m_fragments;
+		unsigned m_received = 0;
+		unsigned m_fragmentCount = 0;
+		unsigned m_sequence = 0;
+		unsigned m_callbacks = 0;
 
 		static void receive(void *message, void *context)
 		{
 			auto &self = *static_cast<RTCMAssembly *>(context);
 			const auto &part = static_cast<MavGpsRTCMData *>(message)->get();
 			assert(part.len <= sizeof(part.data));
-			++self.callbacks;
+			++self.m_callbacks;
 			if (!(part.flags & 1))
 			{
-				assert(self.received == 0);
-				self.bytes.insert(self.bytes.end(), part.data, part.data + part.len);
+				assert(self.m_received == 0);
+				self.m_bytes.insert(self.m_bytes.end(), part.data, part.data + part.len);
 				return;
 			}
 			const unsigned fragment = (part.flags >> 1) & 3;
-			if (self.received == 0) self.sequence = part.flags >> 3;
-			assert(self.sequence == unsigned(part.flags >> 3));
-			assert(!(self.received & (1U << fragment)));
-			self.fragments[fragment].assign(part.data, part.data + part.len);
-			self.received |= 1U << fragment;
-			if (part.len < sizeof(part.data)) self.fragmentCount = fragment + 1;
-			else if (self.received == 15) self.fragmentCount = 4;
-			if (self.fragmentCount && self.received == (1U << self.fragmentCount) - 1)
+			if (self.m_received == 0) self.m_sequence = part.flags >> 3;
+			assert(self.m_sequence == unsigned(part.flags >> 3));
+			assert(!(self.m_received & (1U << fragment)));
+			self.m_fragments[fragment].assign(part.data, part.data + part.len);
+			self.m_received |= 1U << fragment;
+			if (part.len < sizeof(part.data)) self.m_fragmentCount = fragment + 1;
+			else if (self.m_received == 15) self.m_fragmentCount = 4;
+			if (self.m_fragmentCount && self.m_received == (1U << self.m_fragmentCount) - 1)
 			{
-				for (unsigned i = 0; i < self.fragmentCount; ++i)
-					self.bytes.insert(self.bytes.end(), self.fragments[i].begin(), self.fragments[i].end());
-				self.received = self.fragmentCount = 0;
+				for (unsigned i = 0; i < self.m_fragmentCount; ++i)
+					self.m_bytes.insert(self.m_bytes.end(), self.m_fragments[i].begin(), self.m_fragments[i].end());
+				self.m_received = self.m_fragmentCount = 0;
 			}
 		}
 	};
@@ -89,20 +89,20 @@ namespace
 		assert(autopilot.loadConfig());
 		assert(autopilot.link(&instances));
 		assert(autopilot.check());
-		auto *stream = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
-		assert(autopilot.getMavlinkStream() == stream);
-		assert(stream->get<MavAttitude>()->getDesiredInterval() == NSEC_SEC / 10);
+		auto *pMavStreamin = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
+		assert(autopilot.getMavlinkStream() == pMavStreamin);
+		assert(pMavStreamin->get<MavAttitude>()->getDesiredInterval() == kNsPerSec / 10);
 
 		mavlink_message_t encoded{};
 		mavlink_msg_heartbeat_pack(1, 2, &encoded, MAV_TYPE_QUADROTOR,
 			MAV_AUTOPILOT_ARDUPILOTMEGA, 0, 7, MAV_STATE_ACTIVE);
-		assert(stream->decode(encoded));
+		assert(pMavStreamin->decode(encoded));
 		mavlink_attitude_t attitude{};
 		attitude.roll = 0.25;
 		attitude.pitch = -0.5;
 		attitude.yaw = 1.0;
 		mavlink_msg_attitude_encode(1, 2, &encoded, &attitude);
-		assert(stream->decode(encoded));
+		assert(pMavStreamin->decode(encoded));
 		autopilot.updateApMavRecv();
 		assert(autopilot.getArm() == apArm_disarm);
 		assert(autopilot.getCustomMode() == 7);
@@ -117,7 +117,7 @@ namespace
 		autopilot.setCustomMode(7);
 		autopilot.updateApMavSend();
 		Messages queued;
-		stream->getEncodedMsgs(queued);
+		pMavStreamin->getEncodedMsgs(queued);
 		bool armed = false;
 		for (const auto &message : queued)
 		{
@@ -133,16 +133,16 @@ namespace
 			}
 		}
 		assert(armed);
-		assert(stream->get<MavHeartbeat>()->get().custom_mode == 7);
+		assert(pMavStreamin->get<MavHeartbeat>()->get().custom_mode == 7);
 
 		// One operation queues two PARAM_SET values; both must survive until encoding.
-		const uint64_t cursor = stream->getEncodedMsgs(queued);
+		const uint64_t cursor = pMavStreamin->getEncodedMsgs(queued);
 		AP_MOUNT mount{};
 		mount.init();
 		mount.m_config.stab_pitch = 1;
 		mount.m_config.stab_roll = 0;
 		autopilot.setMount(mount);
-		stream->getEncodedMsgs(queued, cursor);
+		pMavStreamin->getEncodedMsgs(queued, cursor);
 		assert(queued.size() == 4);
 		bool tilt = false;
 		bool roll = false;
@@ -187,7 +187,7 @@ namespace
 		assert(rtcm.loadConfig());
 		assert(rtcm.link(&instances));
 		assert(rtcm.check());
-		auto *stream = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
+		auto *pMavStreamin = static_cast<d_MavlinkStream *>(instances.findDataObject("mavlink"));
 		if (!testEncoding)
 			return;
 
@@ -206,7 +206,7 @@ namespace
 				correction.m_pB[i] = static_cast<uint8_t>(i + iteration);
 			assert(rtcm.writeMavlink(&correction));
 			Messages queued;
-			const uint64_t next = stream->getEncodedMsgs(queued, cursor);
+			const uint64_t next = pMavStreamin->getEncodedMsgs(queued, cursor);
 			assert(next > cursor);
 			cursor = next;
 			const bool fragmented = length > 180 && length <= 720;
@@ -247,16 +247,16 @@ namespace
 					}
 				assert(complete == 1);
 			}
-			assert(assembly.callbacks == expectedPackets && assembly.received == 0);
-			assert(assembly.bytes == vector<uint8_t>(correction.m_pB, correction.m_pB + length));
+			assert(assembly.m_callbacks == expectedPackets && assembly.m_received == 0);
+			assert(assembly.m_bytes == vector<uint8_t>(correction.m_pB, correction.m_pB + length));
 			assert(receiver.getEncodedMsgs(queued) == 0 && queued.empty());
-			assert(stream->getEncodedMsgs(queued, cursor) == cursor && queued.empty());
+			assert(pMavStreamin->getEncodedMsgs(queued, cursor) == cursor && queued.empty());
 		}
 		RTCM_MSG invalid;
 		invalid.init();
 		assert(!rtcm.writeMavlink(nullptr));
 		assert(!rtcm.writeMavlink(&invalid));
-		invalid.m_nB = RTCM_N_BUF + 1;
+		invalid.m_nB = kRTCMBufferSize + 1;
 		assert(!rtcm.writeMavlink(&invalid));
 	}
 }

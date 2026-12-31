@@ -6,7 +6,7 @@
 #include "../DataObject/d_CANFrameStream.h"
 #include <atomic>
 
-#define CANET_BUF_N 13
+constexpr int kCANETBufferSize = 13;
 
 namespace kai
 {
@@ -43,16 +43,16 @@ namespace kai
 
 	private:
 		void updateW(void);
-		static void *getUpdateW(void *This)
+		static void *getUpdateW(void *pInstance)
 		{
-			((w_USRCANET *)This)->updateW();
+			((w_USRCANET *)pInstance)->updateW();
 			return NULL;
 		}
 
 		void updateR(void);
-		static void *getUpdateR(void *This)
+		static void *getUpdateR(void *pInstance)
 		{
-			((w_USRCANET *)This)->updateR();
+			((w_USRCANET *)pInstance)->updateR();
 			return NULL;
 		}
 

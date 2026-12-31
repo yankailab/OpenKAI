@@ -72,7 +72,7 @@ namespace kai
 		(*m_pJ)["class"] = m_class;
 		(*m_pJ)["bLog"] = m_bLog;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -81,8 +81,8 @@ namespace kai
 		NULL_(pConsole);
 
 		w_Console *pC = (w_Console *)pConsole;
-		pC->addMsg("____________________________________", COLOR_PAIR(_Console_COL_NAME) | A_BOLD, _Console_X_NAME, 1);
-		pC->addMsg(this->getName(), COLOR_PAIR(_Console_COL_NAME) | A_BOLD, _Console_X_NAME, 1);
+		pC->addMsg("____________________________________", COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
+		pC->addMsg(this->getName(), COLOR_PAIR(kConsoleColName) | A_BOLD, kConsoleXName, 1);
 	}
 
 	void Base::jsonCmd(const json &j, void *pJSONbase)

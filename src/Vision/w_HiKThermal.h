@@ -14,65 +14,65 @@
 
 ///////////////////////////////////////////////////////
 /* bmRequestType */
-#define REQ_TYPE_SET 0x21
-#define REQ_TYPE_GET 0xa1
+constexpr int kReqTypeSet = 0x21;
+constexpr int kReqTypeGet = 0xa1;
 
 /* bmRequest */
-#define REQ_SET_CUR 0x01
-#define REQ_GET_CUR 0x81
-#define REQ_GET_LEN 0x85
+constexpr int kReqSetCur = 0x01;
+constexpr int kReqGetCur = 0x81;
+constexpr int kReqGetLen = 0x85;
 
 /* wValue: CS ID */
-#define XU_CS_ID_SYSTEM (unsigned short)0x0100
+constexpr unsigned short kXUCSIDSystem = 0x0100;
 /* sub-function ID */
-#define SYSTEM_DEVICE_INFO (unsigned char)0x01
-#define SYSTEM_REBOOT (unsigned char)0x02
-#define SYSTEM_RESET (unsigned char)0x03
-#define SYSTEM_HARDWARE_SERVER (unsigned char)0x04
-#define SYSTEM_LOCALTIME (unsigned char)0x05
-#define SYSTEM_UPDATE_FIRMWARE (unsigned char)0x06
-#define SYSTEM_DIAGNOSED_DATA (unsigned char)0x07
-#define SYSTEM_UPDATE_STATE (unsigned char)0x08
+constexpr unsigned char kSystemDeviceInfo = 0x01;
+constexpr unsigned char kSystemReboot = 0x02;
+constexpr unsigned char kSystemReset = 0x03;
+constexpr unsigned char kSystemHardwareServer = 0x04;
+constexpr unsigned char kSystemLocaltime = 0x05;
+constexpr unsigned char kSystemUpdateFirmware = 0x06;
+constexpr unsigned char kSystemDiagnosedData = 0x07;
+constexpr unsigned char kSystemUpdateState = 0x08;
 
-#define XU_CS_ID_IMAGE (unsigned short)0x0200
-#define IMAGE_BRIGHTNESS (unsigned char)0x01
-#define IMAGE_CONTRAST (unsigned char)0x02
-#define IMAGE_BACKGROUND_CORRECT (unsigned char)0x03
-#define IMAGE_MANUAL_CORRECT (unsigned char)0x04
-#define IMAGE_ENHANCEMENT (unsigned char)0x05
-#define IMAGE_VIDEO_ADJUST (unsigned char)0x06
+constexpr unsigned short kXUCSIDImage = 0x0200;
+constexpr unsigned char kImageBrightness = 0x01;
+constexpr unsigned char kImageContrast = 0x02;
+constexpr unsigned char kImageBackgroundCorrect = 0x03;
+constexpr unsigned char kImageManualCorrect = 0x04;
+constexpr unsigned char kImageEnhancement = 0x05;
+constexpr unsigned char kImageVideoAdjust = 0x06;
 
-#define XU_CS_ID_THERMAL (unsigned short)0x0300
-#define THERMAL_BASIC_PARAM (unsigned char)0x01
-#define THERMAL_MODE (unsigned char)0x02
-#define THERMAL_MODE_NORMAL 1
-#define THERMAL_MODE_EXPERT 2
+constexpr unsigned short kXUCSIDThermal = 0x0300;
+constexpr unsigned char kThermalBasicParam = 0x01;
+constexpr unsigned char kThermalMode = 0x02;
+constexpr int kThermalModeNormal = 1;
+constexpr int kThermalModeExpert = 2;
 
-#define THERMAL_ALG_VERSION (unsigned char)0x04
-#define THERMAL_STREAM_PARAM (unsigned char)0x05
-#define STREAM_TYPE_YUV_ONLY 6
-#define STREAM_TYPE_YUV_RAW 9
-#define STREAM_TYPE_YUV_TEMP 8
+constexpr unsigned char kThermalAlgVersion = 0x04;
+constexpr unsigned char kThermalStreamParam = 0x05;
+constexpr int kStreamTypeYUVOnly = 6;
+constexpr int kStreamTypeYUVRaw = 9;
+constexpr int kStreamTypeYUVTEMP = 8;
 
-#define THERMAL_CALIBRATION_FILE (unsigned char)0x0e
-#define THERMAL_EXPERT_REGIONS (unsigned char)0x0f
-#define THERMAL_EXPERT_CORRECTION_PARAM (unsigned char)0x10
-#define THERMAL_EXPERT_CORRECTION_START (unsigned char)0x11
-#define THERMAL_TEMP_RISE_CALIBRATION (unsigned char)0x12
+constexpr unsigned char kThermalCalibrationFile = 0x0e;
+constexpr unsigned char kThermalExpertRegions = 0x0f;
+constexpr unsigned char kThermalExpertCorrectionParam = 0x10;
+constexpr unsigned char kThermalExpertCorrectionStart = 0x11;
+constexpr unsigned char kThermalTEMPRiseCalibration = 0x12;
 
-#define XU_CS_ID_PROTOCOL_VER (unsigned short)0x0400
-#define XU_CS_ID_COMMAND_SWITCH (unsigned short)0x0500
-#define XU_CS_ID_ERROR_CODE (unsigned short)0x0600
+constexpr unsigned short kXUCSIDProtocolVer = 0x0400;
+constexpr unsigned short kXUCSIDCommandSwitch = 0x0500;
+constexpr unsigned short kXUCSIDErrorCode = 0x0600;
 
-#define UVC_FMT_ANY "any"
-#define UVC_FMT_UNCOMPRESSED "uncompressed"
-#define UVC_FMT_COMPRESSED "compressed"
-#define UVC_FMT_YUYV "yuyv"
-#define UVC_FMT_UYVY "uyvy"
-#define UVC_FMT_RGB "rgb"
-#define UVC_FMT_BGR "bgr"
-#define UVC_FMT_MJPEG "mjpeg"
-#define UVC_FMT_GRAY8 "gray8"
+constexpr char kUVCFmtAny[] = "any";
+constexpr char kUVCFmtUncompressed[] = "uncompressed";
+constexpr char kUVCFmtCompressed[] = "compressed";
+constexpr char kUVCFmtYuyv[] = "yuyv";
+constexpr char kUVCFmtUyvy[] = "uyvy";
+constexpr char kUVCFmtRGB[] = "rgb";
+constexpr char kUVCFmtBGR[] = "bgr";
+constexpr char kUVCFmtMJPEG[] = "mjpeg";
+constexpr char kUVCFmtGray8[] = "gray8";
 
 namespace kai
 {
@@ -99,14 +99,14 @@ namespace kai
 		};
 
 	private:
-		int USBgetLen(unsigned short wValue);
-		int USBgetCur(unsigned short wValue, unsigned char *pData, unsigned short len);
-		int USBgetErrno(void);
-		int USBsetCur(unsigned short wValue, unsigned char *pData, unsigned short len);
-		bool USBsetCurFunc(unsigned short csID, unsigned char subID);
-		int USBsetCurData(unsigned short csID, unsigned char *pB);
-		int USBgetCurData(unsigned short csID, unsigned char *pB);
-		int USBctrlTransfer(unsigned char bmRequestType, unsigned char bRequest,
+		int usbGetLen(unsigned short wValue);
+		int usbGetCur(unsigned short wValue, unsigned char *pData, unsigned short len);
+		int usbGetErrno(void);
+		int usbSetCur(unsigned short wValue, unsigned char *pData, unsigned short len);
+		bool usbSetCurFunc(unsigned short csID, unsigned char subID);
+		int usbSetCurData(unsigned short csID, unsigned char *pB);
+		int usbGetCurData(unsigned short csID, unsigned char *pB);
+		int usbCtrlTransfer(unsigned char bmRequestType, unsigned char bRequest,
 							unsigned short wValue, unsigned short wIndex,
 							unsigned char *pData, uint16_t wLength, unsigned int timeout);
 
@@ -114,17 +114,17 @@ namespace kai
 		bool setStreamType(unsigned char type);
 		bool getDeviceInfo(void);
 
-		bool UVCopen(void);
-		void UVCclose(void);
-		bool UVCsetVideoMode(void);
-		bool UVCstreamStart(void);
-		void UVCstreamClose(void);
+		bool uvcOpen(void);
+		void uvcClose(void);
+		bool uvcSetVideoMode(void);
+		bool uvcStreamStart(void);
+		void uvcStreamClose(void);
 		void cbGetFrame(uvc_frame *pMat);
 
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_HiKThermal *)This)->update();
+			((w_HiKThermal *)pInstance)->update();
 			return NULL;
 		}
 
@@ -144,7 +144,7 @@ namespace kai
 		int m_streamType = 2;
 		int m_vendorID = 0;
 		int m_productID = 0;
-		string m_SN = "";
+		string m_sn = "";
 
 		/*
 		add 99-hik.rules to /etc/udev/rules.d/

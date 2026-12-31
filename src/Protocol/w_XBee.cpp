@@ -32,7 +32,7 @@ namespace kai
         address << std::hex << m_myAddr;
         j["myAddr"] = address.str();
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 
@@ -119,7 +119,7 @@ namespace kai
         {
             bool r = pF->input(b);
 
-            IF__(r, true);
+            OPENKAI_RETURN_IF(r, true);
         }
 
         return false;

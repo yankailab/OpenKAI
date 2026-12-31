@@ -42,7 +42,7 @@ namespace kai
 			j["nPbuf"] = m_nPbuf;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

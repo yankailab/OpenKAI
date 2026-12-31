@@ -51,7 +51,7 @@ namespace
             socklen_t size = sizeof(address);
             require(getsockname(m_listener, reinterpret_cast<sockaddr *>(&address), &size) == 0,
                     "Cannot get loopback port");
-            port = ntohs(address.sin_port);
+            m_port = ntohs(address.sin_port);
             m_thread = std::thread(&TcpDevice::run, this);
         }
         ~TcpDevice()
@@ -62,10 +62,10 @@ namespace
             modbus_mapping_free(m_mapping);
             modbus_free(m_context);
         }
-        int port = 0;
-        std::atomic<int> connections{0};
-        std::atomic<int> requests{0};
-        std::atomic<bool> holdReply{false};
+        int m_port = 0;
+        std::atomic<int> m_connections{0};
+        std::atomic<int> m_requests{0};
+        std::atomic<bool> m_holdReply{false};
 
     private:
         void run()
@@ -79,7 +79,7 @@ namespace
                 if (client < 0)
                 {
                     client = modbus_tcp_accept(m_context, &m_listener);
-                    if (client >= 0) ++connections;
+                    if (client >= 0) ++m_connections;
                     continue;
                 }
                 const int size = modbus_receive(m_context, query);
@@ -89,8 +89,8 @@ namespace
                     client = -1;
                     continue;
                 }
-                ++requests;
-                while (m_run && holdReply)
+                ++m_requests;
+                while (m_run && m_holdReply)
                     std::this_thread::sleep_for(std::chrono::milliseconds(1));
                 if (m_run) modbus_reply(m_context, query, size, m_mapping);
             }
@@ -111,7 +111,7 @@ namespace
             m_fd = posix_openpt(O_RDWR | O_NOCTTY | O_NONBLOCK);
             require(m_fd >= 0 && grantpt(m_fd) == 0 && unlockpt(m_fd) == 0,
                     "Cannot create pseudo-terminal");
-            port = ptsname(m_fd);
+            m_port = ptsname(m_fd);
         }
         ~SerialDevice() { ::close(m_fd); }
         void expectRequest(w_Modbus &driver)
@@ -130,15 +130,15 @@ namespace
                     std::equal(request, request + sizeof(request), received), "Invalid RTU request");
             require(reading.get() == -1, "A silent RTU peer unexpectedly replied");
         }
-        string port;
+        string m_port;
     private:
         int m_fd = -1;
     };
 
     struct ThreadObservation
     {
-        bool destroyed = false;
-        bool joinedBeforeDestruction = false;
+        bool m_destroyed = false;
+        bool m_joinedBeforeDestruction = false;
     };
 
     class w_ObservedThread : public w_Thread
@@ -148,8 +148,8 @@ namespace
             : m_observation(observation), m_controlledWorker(controlledWorker) {}
         ~w_ObservedThread() override
         {
-            m_observation.destroyed = true;
-            m_observation.joinedBeforeDestruction = joined();
+            m_observation.m_destroyed = true;
+            m_observation.m_joinedBeforeDestruction = joined();
             // Old drivers fail the assertion, but the test still owns cleanup.
             join();
         }
@@ -163,7 +163,7 @@ namespace
         static void *waitForStop(void *argument)
         {
             auto *thread = static_cast<w_ObservedThread *>(argument);
-            while (thread->bRun()) thread->sleepT(NSEC_SEC);
+            while (thread->bRun()) thread->sleepT(kNsPerSec);
             return nullptr;
         }
         ThreadObservation &m_observation;
@@ -231,29 +231,29 @@ namespace
         driver.setName("driver");
         driver.setConfig(&config, &(*config.getJson())["driver"]);
         require(driver.loadConfig(), "Initial configuration failed");
-        configureTcp(driver, first.port);
+        configureTcp(driver, first.m_port);
         require(driver.start(), "Worker did not start");
         waitFor([&] { return driver.bOpen(); }, "Initial automatic connection failed");
         expectRegister(driver, 111);
 
         driver.close();
         driver.close();
-        const int connections = first.connections;
+        const int connections = first.m_connections;
         // Longer than several worker iterations: explicit close must stay closed.
         std::this_thread::sleep_for(std::chrono::milliseconds(120));
-        require(!driver.bOpen() && first.connections == connections,
+        require(!driver.bOpen() && first.m_connections == connections,
                 "Worker reopened an explicitly closed connection");
         require(driver.writeRegister(1, 0, 7) == -1, "Closed bus accepted a transaction");
-        configureTcp(driver, second.port);
+        configureTcp(driver, second.m_port);
         require(driver.open(), "New TCP endpoint did not open");
         expectRegister(driver, 222);
         require(driver.open(), "Repeated open failed");
         expectRegister(driver, 222);
-        require(second.connections == 1, "Repeated open leaked an extra TCP connection");
+        require(second.m_connections == 1, "Repeated open leaked an extra TCP connection");
 
         driver.close();
         driver.setType("RTU");
-        driver.setRtuPort(serialFirst.port);
+        driver.setRtuPort(serialFirst.m_port);
         driver.setRtuParity("N");
         driver.setRtuBaud(9600);
         driver.setRtuDataBits(8);
@@ -261,12 +261,12 @@ namespace
         require(driver.open(), "TCP to RTU switch failed");
         serialFirst.expectRequest(driver);
         driver.close();
-        driver.setRtuPort(serialSecond.port);
+        driver.setRtuPort(serialSecond.m_port);
         driver.setRtuBaud(19200);
         require(driver.open(), "New RTU device did not open");
         serialSecond.expectRequest(driver);
         driver.close();
-        configureTcp(driver, first.port);
+        configureTcp(driver, first.m_port);
         require(driver.open(), "RTU to TCP switch failed");
         expectRegister(driver, 111);
 
@@ -275,16 +275,16 @@ namespace
         auto &j = (*config.getJson())["driver"];
         j["modbusType"] = "TCP";
         j["tcpAddr"] = "127.0.0.1";
-        j["tcpPort"] = second.port;
+        j["tcpPort"] = second.m_port;
         require(driver.loadConfig(), "Running configuration reload failed");
         std::this_thread::sleep_for(std::chrono::milliseconds(120));
         require(!driver.bOpen(), "Reload reopened an explicitly closed bus");
         require(driver.open(), "Reloaded TCP connection failed");
         expectRegister(driver, 222);
-        const int beforeReloadRetry = second.connections;
+        const int beforeReloadRetry = second.m_connections;
         uint16_t value = 0;
         require(driver.readRegisters(1, 99, 1, &value) == -1, "Expected error after reload");
-        waitFor([&] { return second.connections > beforeReloadRetry && driver.bOpen(); },
+        waitFor([&] { return second.m_connections > beforeReloadRetry && driver.bOpen(); },
                 "Reload stopped the reconnect worker");
         expectRegister(driver, 222);
         driver.stop();
@@ -366,19 +366,19 @@ namespace
         driver.setName("driver");
         driver.setConfig(&config, &(*config.getJson())["driver"]);
         require(driver.loadConfig(), "Cannot configure concurrent driver");
-        configureTcp(driver, peer.port);
+        configureTcp(driver, peer.m_port);
         require(driver.open() && driver.start(), "Cannot start concurrent driver");
 
-        peer.holdReply = true;
+        peer.m_holdReply = true;
         auto reading = std::async(std::launch::async, [&] {
             uint16_t value = 0;
             return driver.readRegisters(1, 0, 1, &value);
         });
-        waitFor([&] { return peer.requests > 0; }, "Transaction never reached the peer");
+        waitFor([&] { return peer.m_requests > 0; }, "Transaction never reached the peer");
         auto closing = std::async(std::launch::async, [&] { driver.close(); });
         require(closing.wait_for(std::chrono::milliseconds(30)) == std::future_status::timeout,
                 "close() did not wait for the active transaction");
-        peer.holdReply = false;
+        peer.m_holdReply = false;
         require(reading.get() == 1, "close() interrupted an active transaction");
         closing.get();
         require(!driver.bOpen(), "Concurrent close left the bus open");
@@ -399,7 +399,7 @@ namespace
         for (int i = 0; i < 20; ++i)
         {
             driver.close();
-            driver.setTcpPort(peer.port);
+            driver.setTcpPort(peer.m_port);
             opened = driver.open() && opened;
         }
         run = false;
@@ -421,21 +421,21 @@ namespace
         require(!driver.open(), "Missing serial device unexpectedly opened");
         require(driver.start(), "Cannot start disconnected driver");
         // A failed explicit open must still allow the worker to retry.
-        driver.setRtuPort(serial.port);
+        driver.setRtuPort(serial.m_port);
         waitFor([&] { return driver.bOpen(); }, "Worker did not retry a failed explicit open");
         driver.close();
-        configureTcp(driver, peer.port);
+        configureTcp(driver, peer.m_port);
         require(driver.open(), "Cannot connect retry driver");
         expectRegister(driver, 444);
         // A Modbus exception counts as a transaction error and must trigger retry.
         uint16_t value = 0;
         require(driver.readRegisters(1, 99, 1, &value) == -1, "Expected illegal-address error");
-        waitFor([&] { return peer.connections >= 2 && driver.bOpen(); }, "Automatic reconnect failed");
+        waitFor([&] { return peer.m_connections >= 2 && driver.bOpen(); }, "Automatic reconnect failed");
         expectRegister(driver, 444);
         driver.close();
-        const int connections = peer.connections;
+        const int connections = peer.m_connections;
         std::this_thread::sleep_for(std::chrono::milliseconds(1100));
-        require(!driver.bOpen() && peer.connections == connections,
+        require(!driver.bOpen() && peer.m_connections == connections,
                 "Explicit close did not cancel automatic retries");
         driver.stop();
     }
@@ -479,8 +479,8 @@ namespace
         require(driver->loadConfig(), type + " loadConfig failed");
         require(driver->start(), type + " start failed");
         driver.reset(); // Deliberately no explicit stop().
-        require(observation.destroyed, type + " did not release its thread");
-        require(observation.joinedBeforeDestruction,
+        require(observation.m_destroyed, type + " did not release its thread");
+        require(observation.m_joinedBeforeDestruction,
                 type + " destructor reached base thread destruction before joining its worker");
     }
 

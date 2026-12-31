@@ -50,7 +50,7 @@ namespace kai
         j["maxIter"] = m_maxIter;
         j["minFit"] = m_minFit;
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 
@@ -127,11 +127,11 @@ namespace kai
 
     double w_PCRegistCol::updateRegistration(open3d::geometry::PointCloud *pSrc, open3d::geometry::PointCloud *pTgt, Eigen::Matrix4d *pTresult)
     {
-        IF__(!check(), -1);
-        NULL__(pSrc, -1);
-        NULL__(pTgt, -1);
-        IF__(pSrc->IsEmpty(), -1);
-        IF__(pTgt->IsEmpty(), -1);
+        OPENKAI_RETURN_IF(!check(), -1);
+        OPENKAI_RETURN_IF_NULL(pSrc, -1);
+        OPENKAI_RETURN_IF_NULL(pTgt, -1);
+        OPENKAI_RETURN_IF(pSrc->IsEmpty(), -1);
+        OPENKAI_RETURN_IF(pTgt->IsEmpty(), -1);
 
         if (pSrc->normals_.empty())
         {
@@ -142,11 +142,11 @@ namespace kai
             pTgt->EstimateNormals(open3d::geometry::KDTreeSearchParamHybrid(m_rNormal, m_maxNNnormal));
         }
 
-        m_RR = RegistrationColoredICP(
+        m_rr = RegistrationColoredICP(
             *pSrc,
             *pTgt,
             m_maxDistance,
-            m_RR.transformation_,
+            m_rr.transformation_,
             TransformationEstimationForColoredICP(),
             ICPConvergenceCriteria(m_rFitness,
                                    m_rRMSE,
@@ -154,17 +154,17 @@ namespace kai
 
         if (pTresult)
         {
-            *pTresult = m_RR.transformation_;
+            *pTresult = m_rr.transformation_;
         }
 
-        return m_RR.fitness_;
+        return m_rr.fitness_;
     }
 
     void w_PCRegistCol::console(void *pConsole)
     {
         NULL_(pConsole);
         this->w_ModuleBase::console(pConsole);
-        ((w_Console *)pConsole)->addMsg("Fitness = " + f2str((float)m_RR.fitness_) + ", Inliner_rmse = " + f2str((float)m_RR.inlier_rmse_));
+        ((w_Console *)pConsole)->addMsg("Fitness = " + f2str((float)m_rr.fitness_) + ", Inliner_rmse = " + f2str((float)m_rr.inlier_rmse_));
     }
 
 }

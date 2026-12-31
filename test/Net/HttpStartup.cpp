@@ -21,12 +21,12 @@ namespace
     using namespace std::chrono_literals;
     namespace net = boost::asio;
     namespace http = boost::beast::http;
-    using tcp = net::ip::tcp;
+    using Tcp = net::ip::tcp;
 
     void getIndex(uint16_t port)
     {
         net::io_context io;
-        tcp::socket socket(io);
+        Tcp::socket socket(io);
         const auto deadline = std::chrono::steady_clock::now() + 4s;
         for (;;)
         {
@@ -50,9 +50,9 @@ namespace
     void retryTest(const char *name, const std::filesystem::path &root)
     {
         net::io_context io;
-        tcp::acceptor occupied(io);
-        occupied.open(tcp::v4());
-        occupied.set_option(tcp::acceptor::reuse_address(true));
+        Tcp::acceptor occupied(io);
+        occupied.open(Tcp::v4());
+        occupied.set_option(Tcp::acceptor::reuse_address(true));
         occupied.bind({net::ip::make_address("127.0.0.1"), 0});
         occupied.listen();
         const auto port = occupied.local_endpoint().port();

@@ -4,14 +4,14 @@
 
 using namespace kai;
 
-static volatile std::sig_atomic_t g_stopRequested = 0;
+static volatile std::sig_atomic_t stopRequested = 0;
 
 void signalHandler(int signal)
 {
 	if (signal == SIGINT)
 	{
 		// Defer cleanup to the main thread; it is not signal-safe.
-		g_stopRequested = 1;
+		stopRequested = 1;
 	}
 }
 
@@ -77,7 +77,7 @@ int main(int argc, char *argv[])
 	if (!pMgr->startAll())
 		goto exit;
 
-	while (!g_stopRequested && !pMgr->bComplete())
+	while (!stopRequested && !pMgr->bComplete())
 	{
 		sleep(1);
 	}
@@ -92,7 +92,7 @@ exit:
 		delete pMgr;
 	}
 
-	if (g_stopRequested)
+	if (stopRequested)
 		printf("\nSIGINT\n");
 
 	return 0;

@@ -78,30 +78,30 @@ namespace
 	void largeFrameTest()
 	{
 		// Just over the former 64 MiB wire limit, with markers beyond the old 400k cap.
-		constexpr size_t count = 4500001;
-		std::vector<float> positions(count * 3, 0);
-		std::vector<uint8_t> colors(count * 3, 255);
+		constexpr size_t kCount = 4500001;
+		std::vector<float> positions(kCount * 3, 0);
+		std::vector<uint8_t> colors(kCount * 3, 255);
 		positions[400000 * 3] = 17;
-		positions[(count - 1) * 3] = 101;
-		positions[(count - 1) * 3 + 1] = -202;
-		positions[(count - 1) * 3 + 2] = 303;
-		colors[(count - 1) * 3] = 11;
-		colors[(count - 1) * 3 + 1] = 22;
-		colors[(count - 1) * 3 + 2] = 33;
+		positions[(kCount - 1) * 3] = 101;
+		positions[(kCount - 1) * 3 + 1] = -202;
+		positions[(kCount - 1) * 3 + 2] = 303;
+		colors[(kCount - 1) * 3] = 11;
+		colors[(kCount - 1) * 3 + 1] = 22;
+		colors[(kCount - 1) * 3 + 2] = 33;
 		const float bounds[6] = {0, -202, 0, 101, 0, 303};
 		std::vector<uint8_t> frame;
-		frame.reserve(wire::HeaderBytes + wire::ObjectBytes + wire::vertexBytes(count));
+		frame.reserve(wire::kHeaderBytes + wire::kObjectBytes + wire::vertexBytes(kCount));
 		wire::begin(frame, wire::Type::Points, 7, 123);
 		wire::points(frame, 1, 2, bounds, positions, colors);
 		wire::finish(frame, 1);
-		assert(frame.size() > 64 * 1024 * 1024 && frame.size() <= wire::MaxFrameBytes);
+		assert(frame.size() > 64 * 1024 * 1024 && frame.size() <= wire::kMaxFrameBytes);
 		assert(readU32(frame, 16) == 1 && readU32(frame, 20) == frame.size());
-		assert(readU32(frame, wire::HeaderBytes + 4) == count);
-		const size_t payload = wire::HeaderBytes + wire::ObjectBytes;
+		assert(readU32(frame, wire::kHeaderBytes + 4) == kCount);
+		const size_t payload = wire::kHeaderBytes + wire::kObjectBytes;
 		assert(readFloat(frame, payload + 400000 * 12) == 17);
 		for (size_t axis = 0; axis < 3; ++axis)
 		{
-			const size_t component = (count - 1) * 3 + axis;
+			const size_t component = (kCount - 1) * 3 + axis;
 			assert(readFloat(frame, payload + component * 4) == positions[component]);
 			assert(frame.at(payload + positions.size() * 4 + component) == colors[component]);
 		}
@@ -132,20 +132,20 @@ namespace
 		points.add({point(1, 10), point(999, 0), point(2, 20)}, 100);
 		assert(cache.refresh(source, wire::Type::Points, 1, 0));
 		auto frame = snapshot();
-		assert(readU32(frame, wire::HeaderBytes + 4) == 2);
-		assert(readFloat(frame, wire::HeaderBytes + wire::ObjectBytes) == 1);
+		assert(readU32(frame, wire::kHeaderBytes + 4) == 2);
+		assert(readFloat(frame, wire::kHeaderBytes + wire::kObjectBytes) == 1);
 		assert(!cache.refresh(source, wire::Type::Points, 1, 0));
 		points.add({point(3, 30), point(4, 40)}, 200);
 		assert(cache.refresh(source, wire::Type::Points, 1, 0));
 		frame = snapshot();
-		assert(readU32(frame, wire::HeaderBytes + 4) == 3);
-		const size_t payload = wire::HeaderBytes + wire::ObjectBytes;
+		assert(readU32(frame, wire::kHeaderBytes + 4) == 3);
+		const size_t payload = wire::kHeaderBytes + wire::kObjectBytes;
 		// Whole-frame reads retain physical ring order after the buffer wraps.
 		assert(readFloat(frame, payload) == 4 && readFloat(frame, payload + 12) == 2 &&
 			readFloat(frame, payload + 24) == 3);
 		assert(cache.refresh(source, wire::Type::Points, 1, 31));
 		frame = snapshot();
-		assert(readU32(frame, wire::HeaderBytes + 4) == 1);
+		assert(readU32(frame, wire::kHeaderBytes + 4) == 1);
 		assert(readFloat(frame, payload) == 4);
 	}
 
@@ -156,8 +156,8 @@ namespace
 		const auto before = frame;
 		const size_t capacity = frame.capacity();
 		const float bounds[6] = {};
-		const size_t largestPayload = wire::MaxFrameBytes - wire::HeaderBytes - wire::ObjectBytes;
-		for (size_t payload : {largestPayload + 1, wire::MaxFrameBytes + 1})
+		const size_t largestPayload = wire::kMaxFrameBytes - wire::kHeaderBytes - wire::kObjectBytes;
+		for (size_t payload : {largestPayload + 1, wire::kMaxFrameBytes + 1})
 		{
 			bool rejected = false;
 			try { wire::objectHeader(frame, wire::Type::Points, 0, 1, 2, 1, bounds, payload); }
@@ -183,10 +183,10 @@ namespace
 		wire::cells(frame, 3, .5f, bounds, grid);
 		wire::finish(frame, 1);
 		assert(readU32(frame, 0) == 0x38443357 && readU32(frame, 4) == 8);
-		assert(frame.size() == wire::HeaderBytes + wire::ObjectBytes + wire::GridHeaderBytes + 20);
-		const size_t header = wire::HeaderBytes + wire::ObjectBytes;
+		assert(frame.size() == wire::kHeaderBytes + wire::kObjectBytes + wire::kGridHeaderBytes + 20);
+		const size_t header = wire::kHeaderBytes + wire::kObjectBytes;
 		assert(readU32(frame, header + 24) == 40 && readU32(frame, header + 32) == 123456789);
-		const size_t payload = header + wire::GridHeaderBytes;
+		const size_t payload = header + wire::kGridHeaderBytes;
 		assert(std::memcmp(frame.data() + payload, expectedID, sizeof(expectedID)) == 0);
 		assert(std::memcmp(frame.data() + payload + 16, cell.m_vC, 4) == 0);
 		SELECTABLE_OCTGRID_CELL decoded;

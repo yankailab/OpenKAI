@@ -18,19 +18,19 @@ namespace kai
 
 		m_vServo.clear();
 		const json *pJc = jK(j, "channels");
-		IF__(!pJc || !pJc->is_object(), true);
+		OPENKAI_RETURN_IF(!pJc || !pJc->is_object(), true);
 		const json &jc = *pJc;
 
 		for (auto it = jc.begin(); it != jc.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
 			AP_SERVO s;
 			s.m_configKey = it.key();
 			s.init();
-			jKv(Ji, "iChan", s.m_iChan);
-			jKv(Ji, "pwm", s.m_pwm);
+			jKv(jEntry, "iChan", s.m_iChan);
+			jKv(jEntry, "pwm", s.m_pwm);
 			m_vServo.push_back(s);
 		}
 
@@ -67,7 +67,7 @@ namespace kai
 			value["pwm"] = entry.m_pwm;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

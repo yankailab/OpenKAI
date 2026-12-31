@@ -72,9 +72,9 @@ namespace kai
 		bool checkLocked(void);
 
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_Modbus *)This)->update();
+			((w_Modbus *)pInstance)->update();
 			return NULL;
 		}
 

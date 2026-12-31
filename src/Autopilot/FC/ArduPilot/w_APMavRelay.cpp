@@ -18,19 +18,19 @@ namespace kai
 
 		m_vRelay.clear();
 		const json *pJc = jK(j, "channels");
-		IF__(!pJc || !pJc->is_object(), true);
+		OPENKAI_RETURN_IF(!pJc || !pJc->is_object(), true);
 		const json &jc = *pJc;
 
 		for (auto it = jc.begin(); it != jc.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
 			APRelay s;
 			s.m_configKey = it.key();
 			s.init();
-			jKv(Ji, "iChan", s.m_iChan);
-			jKv(Ji, "bRelay", s.m_bRelay);
+			jKv(jEntry, "iChan", s.m_iChan);
+			jKv(jEntry, "bRelay", s.m_bRelay);
 			m_vRelay.push_back(s);
 		}
 
@@ -67,7 +67,7 @@ namespace kai
 			value["bRelay"] = entry.m_bRelay;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

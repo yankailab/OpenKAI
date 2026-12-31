@@ -112,7 +112,7 @@ namespace kai
         j["vT"] = {m_vT.x(), m_vT.y(), m_vT.z()};
         j["vR"] = {m_vR.x(), m_vR.y(), m_vR.z(), m_vR.w()};
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 

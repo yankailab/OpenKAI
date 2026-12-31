@@ -36,14 +36,14 @@ namespace kai
 		json &j = *m_pJ;
 		j["deviceID"] = m_deviceID;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
 	bool w_Camera::open(void)
 	{
 		IF_F(!check());
-		IF__(m_bOpened, true);
+		OPENKAI_RETURN_IF(m_bOpened, true);
 
 		m_camera.open(m_deviceID);
 		if (!m_camera.isOpened())
@@ -80,7 +80,7 @@ namespace kai
 			{
 				if (!open())
 				{
-					m_pT->sleepT(NSEC_SEC);
+					m_pT->sleepT(kNsPerSec);
 					continue;
 				}
 			}

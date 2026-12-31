@@ -36,9 +36,9 @@ namespace kai
 		virtual void updateR(void);
 
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_ADIOEBYTE *)This)->update();
+			((w_ADIOEBYTE *)pInstance)->update();
 			return NULL;
 		}
 

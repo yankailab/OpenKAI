@@ -86,8 +86,8 @@ namespace kai
 		size_t m_submapPoints = 0;
 		struct LiveFrame
 		{
-			std::shared_ptr<glim::EstimationFrame> preview;
-			std::weak_ptr<const glim::EstimationFrame> source;
+			std::shared_ptr<glim::EstimationFrame> m_preview;
+			std::weak_ptr<const glim::EstimationFrame> m_source;
 		};
 		std::deque<LiveFrame> m_liveFrames;
 		// IMU-free backends may not return their active smoothing window on Stop.
@@ -95,7 +95,7 @@ namespace kai
 		std::map<long, std::shared_ptr<const glim::EstimationFrame>> m_activeFrames;
 		std::shared_ptr<const glim::EstimationFrame> m_latestFrame;
 		int m_nMapPoints = 400000, m_nLiveFrames = 100;
-		uint64_t m_mapIntervalNs = 200 * NSEC_MSEC;
+		uint64_t m_mapIntervalNs = 200 * kNsPerMs;
 		uint64_t m_mapUpdatedNs = 0;
 		size_t m_mapPoints = 0, m_processedFrames = 0;
 		size_t m_imuSamples = 0;

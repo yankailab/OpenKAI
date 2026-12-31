@@ -407,7 +407,7 @@ namespace kai
 
 		m_pJ->update(configValues());
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -525,7 +525,7 @@ namespace kai
 	bool w_Scepter::open(void)
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
-		IF__(m_bOpened, true);
+		OPENKAI_RETURN_IF(m_bOpened, true);
 
 		if (m_scCtrl.m_hotPlugCallback)
 			setHotPlugStatusCallback(m_scCtrl.m_hotPlugCallback, m_scCtrl.m_pHotPlugUserData);
@@ -684,7 +684,7 @@ namespace kai
 			if (!opened)
 			{
 				LOG_E("Cannot open Scense");
-				m_pT->sleepT(NSEC_SEC);
+				m_pT->sleepT(kNsPerSec);
 				continue;
 			}
 
@@ -862,7 +862,7 @@ namespace kai
 			m_bPCLframe = false;
 
 			const uint64_t now = getTns();
-			const uint64_t maxAge = uint64_t(frame.m_colorMaxAgeMs) * NSEC_MSEC;
+			const uint64_t maxAge = uint64_t(frame.m_colorMaxAgeMs) * kNsPerMs;
 			const uint64_t depthTime = frame.m_tDevice;
 			const uint64_t skew = depthTime > m_tColorDevice ? depthTime - m_tColorDevice : m_tColorDevice - depthTime;
 			const bool sameCapture = frame.m_tStamp == m_tColorPCL;
@@ -878,7 +878,7 @@ namespace kai
 			}
 		}
 
-		constexpr float c_b = 1.0f / 255.0f;
+		constexpr float kColorScale = 1.0f / 255.0f;
 		const int width = frame.m_width;
 		const int height = frame.m_height;
 		const int stride = frame.m_stride;
@@ -905,7 +905,7 @@ namespace kai
 				if (!color.empty())
 				{
 					const uint8_t *pC = color.ptr<uint8_t>() + k * 3;
-					vC = Vector3f(pC[2] * c_b, pC[1] * c_b, pC[0] * c_b);
+					vC = Vector3f(pC[2] * kColorScale, pC[1] * kColorScale, pC[0] * kColorScale);
 				}
 				vPCL.push_back({vP, vC, tStamp});
 			}
@@ -960,11 +960,11 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bAutoExposureToF = bAuto;
 
-		ScStatus ScR = scSetExposureControlMode(m_scDevHandle,
+		ScStatus status = scSetExposureControlMode(m_scDevHandle,
 												SC_TOF_SENSOR,
 												bAuto ? SC_EXPOSURE_CONTROL_MODE_AUTO
 													  : SC_EXPOSURE_CONTROL_MODE_MANUAL);
-		return (ScR == SC_OK) ? true : false;
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setToFexposureTime(int tExposure)
@@ -972,11 +972,11 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_tExposureToF = tExposure;
 
-		ScStatus ScR = scSetExposureTime(m_scDevHandle,
+		ScStatus status = scSetExposureTime(m_scDevHandle,
 										 SC_TOF_SENSOR,
 										 tExposure);
 
-		return (ScR == SC_OK) ? true : false;
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setRGBexposureControlMode(bool bAuto)
@@ -984,11 +984,11 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bAutoExposureRGB = bAuto;
 
-		ScStatus ScR = scSetExposureControlMode(m_scDevHandle,
+		ScStatus status = scSetExposureControlMode(m_scDevHandle,
 												SC_COLOR_SENSOR,
 												bAuto ? SC_EXPOSURE_CONTROL_MODE_AUTO
 													  : SC_EXPOSURE_CONTROL_MODE_MANUAL);
-		return (ScR == SC_OK) ? true : false;
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setRGBexposureTime(int tExposure)
@@ -996,11 +996,11 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_tExposureRGB = tExposure;
 
-		ScStatus ScR = scSetExposureTime(m_scDevHandle,
+		ScStatus status = scSetExposureTime(m_scDevHandle,
 										 SC_COLOR_SENSOR,
 										 tExposure);
 
-		return (ScR == SC_OK) ? true : false;
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setTimeFilter(bool bON, int thr)
@@ -1008,8 +1008,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_timeFilter = {thr, bON};
 
-		ScStatus ScR = scSetTimeFilterParams(m_scDevHandle, m_scCtrl.m_timeFilter);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetTimeFilterParams(m_scDevHandle, m_scCtrl.m_timeFilter);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setConfidenceFilter(bool bON, int thr)
@@ -1017,8 +1017,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_confidenceFilter = {thr, bON};
 
-		ScStatus ScR = scSetConfidenceFilterParams(m_scDevHandle, m_scCtrl.m_confidenceFilter);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetConfidenceFilterParams(m_scDevHandle, m_scCtrl.m_confidenceFilter);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setFlyingPixelFilter(bool bON, int thr)
@@ -1026,8 +1026,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_flyingPixelFilter = {thr, bON};
 
-		ScStatus ScR = scSetFlyingPixelFilterParams(m_scDevHandle, m_scCtrl.m_flyingPixelFilter);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetFlyingPixelFilterParams(m_scDevHandle, m_scCtrl.m_flyingPixelFilter);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setFillHole(bool bON)
@@ -1035,8 +1035,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bFillHole = bON;
 
-		ScStatus ScR = scSetFillHoleFilterEnabled(m_scDevHandle, bON);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetFillHoleFilterEnabled(m_scDevHandle, bON);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setSpatialFilter(bool bON)
@@ -1044,8 +1044,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bSpatialFilter = bON;
 
-		ScStatus ScR = scSetSpatialFilterEnabled(m_scDevHandle, bON);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetSpatialFilterEnabled(m_scDevHandle, bON);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setHDR(bool bON)
@@ -1053,8 +1053,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bHDR = bON;
 
-		ScStatus ScR = scSetHDRModeEnabled(m_scDevHandle, bON);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetHDRModeEnabled(m_scDevHandle, bON);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setFrameRate(int fps)
@@ -1063,10 +1063,10 @@ namespace kai
 		IF_F(fps <= 0);
 		m_scCtrl.m_frameRate = fps;
 
-		ScStatus ScR = scSetFrameRate(m_scDevHandle, fps);
-		if (ScR == SC_OK)
+		ScStatus status = scSetFrameRate(m_scDevHandle, fps);
+		if (status == SC_OK)
 			m_tFrameInterval = 2 * 1000 / fps;
-		return (ScR == SC_OK) ? true : false;
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setWorkMode(ScWorkMode mode)
@@ -1074,8 +1074,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_workMode = mode;
 
-		ScStatus ScR = scSetWorkMode(m_scDevHandle, mode);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetWorkMode(m_scDevHandle, mode);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setSoftwareTriggerParameter(uint8_t frameCount)
@@ -1083,8 +1083,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_softwareTriggerFrameCount = frameCount;
 
-		ScStatus ScR = scSetSoftwareTriggerParameter(m_scDevHandle, frameCount);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetSoftwareTriggerParameter(m_scDevHandle, frameCount);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setInputSignalParamsForHWTrigger(uint32_t width, uint32_t interval, uint8_t polarity)
@@ -1092,8 +1092,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_hwTrigger = {width, interval, polarity};
 
-		ScStatus ScR = scSetInputSignalParamsForHWTrigger(m_scDevHandle, m_scCtrl.m_hwTrigger);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetInputSignalParamsForHWTrigger(m_scDevHandle, m_scCtrl.m_hwTrigger);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setToFResolution(int width, int height)
@@ -1102,10 +1102,10 @@ namespace kai
 		IF_F(width <= 0 || width > UINT16_MAX || height <= 0 || height > UINT16_MAX);
 		m_scCtrl.m_resolutionToF = {(uint16_t)width, (uint16_t)height};
 
-		ScStatus ScR = scSetToFResolution(m_scDevHandle, width, height);
-		if (ScR == SC_OK)
+		ScStatus status = scSetToFResolution(m_scDevHandle, width, height);
+		if (status == SC_OK)
 			m_vSizeD = Vector2i(width, height);
-		return (ScR == SC_OK) ? true : false;
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setColorResolution(int width, int height)
@@ -1114,10 +1114,10 @@ namespace kai
 		IF_F(width <= 0 || width > UINT16_MAX || height <= 0 || height > UINT16_MAX);
 		m_scCtrl.m_resolutionRGB = {(uint16_t)width, (uint16_t)height};
 
-		ScStatus ScR = scSetColorResolution(m_scDevHandle, width, height);
-		if (ScR == SC_OK)
+		ScStatus status = scSetColorResolution(m_scDevHandle, width, height);
+		if (status == SC_OK)
 			m_vSizeRGB = Vector2i(width, height);
-		return (ScR == SC_OK) ? true : false;
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setColorPixelFormat(ScPixelFormat pixelFormat)
@@ -1125,8 +1125,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_pixelFormat = pixelFormat;
 
-		ScStatus ScR = scSetColorPixelFormat(m_scDevHandle, pixelFormat);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetColorPixelFormat(m_scDevHandle, pixelFormat);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setTransformColorImgToDepthSensorEnabled(bool bON)
@@ -1134,10 +1134,10 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bTransformRGBToDepth = bON;
 
-		ScStatus ScR = scSetTransformColorImgToDepthSensorEnabled(m_scDevHandle, bON);
-		if (ScR == SC_OK)
+		ScStatus status = scSetTransformColorImgToDepthSensorEnabled(m_scDevHandle, bON);
+		if (status == SC_OK)
 			m_btRGB = bON;
-		return (ScR == SC_OK) ? true : false;
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setTransformDepthImgToColorSensorEnabled(bool bON)
@@ -1145,10 +1145,10 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bTransformDepthToRGB = bON;
 
-		ScStatus ScR = scSetTransformDepthImgToColorSensorEnabled(m_scDevHandle, bON);
-		if (ScR == SC_OK)
+		ScStatus status = scSetTransformDepthImgToColorSensorEnabled(m_scDevHandle, bON);
+		if (status == SC_OK)
 			m_btDepth = bON;
-		return (ScR == SC_OK) ? true : false;
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setIRGMMGain(uint8_t gain)
@@ -1156,8 +1156,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_irGMMGain = gain;
 
-		ScStatus ScR = scSetIRGMMGain(m_scDevHandle, gain);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetIRGMMGain(m_scDevHandle, gain);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setIRGMMCorrection(bool bON, int thr)
@@ -1165,8 +1165,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_irGMMCorrection = {thr, bON};
 
-		ScStatus ScR = scSetIRGMMCorrection(m_scDevHandle, m_scCtrl.m_irGMMCorrection);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetIRGMMCorrection(m_scDevHandle, m_scCtrl.m_irGMMCorrection);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setColorGain(float gain)
@@ -1174,8 +1174,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_gainRGB = gain;
 
-		ScStatus ScR = scSetColorGain(m_scDevHandle, gain);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetColorGain(m_scDevHandle, gain);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setColorAECMaxExposureTime(int tExposure)
@@ -1183,8 +1183,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_tAECMaxExposureRGB = tExposure;
 
-		ScStatus ScR = scSetColorAECMaxExposureTime(m_scDevHandle, tExposure);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetColorAECMaxExposureTime(m_scDevHandle, tExposure);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setColorAECROI(uint16_t x, uint16_t y, uint16_t width, uint16_t height)
@@ -1193,8 +1193,8 @@ namespace kai
 		m_scCtrl.m_aecROIRGBorigin = {x, y};
 		m_scCtrl.m_aecROIRGBsize = {width, height};
 
-		ScStatus ScR = scSetColorAECROI(m_scDevHandle, x, y, width, height);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetColorAECROI(m_scDevHandle, x, y, width, height);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setExposureTimeOfHDR(uint8_t frameIndex, int tExposure)
@@ -1202,8 +1202,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_tExposureHDR[frameIndex] = tExposure;
 
-		ScStatus ScR = scSetExposureTimeOfHDR(m_scDevHandle, frameIndex, tExposure);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetExposureTimeOfHDR(m_scDevHandle, frameIndex, tExposure);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setWDR(bool bON)
@@ -1211,8 +1211,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bWDR = bON;
 
-		ScStatus ScR = scSetWDRModeEnabled(m_scDevHandle, bON);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetWDRModeEnabled(m_scDevHandle, bON);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setExposureTimeOfWDR(uint8_t frameIndex, int tExposure)
@@ -1220,8 +1220,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_tExposureWDR[frameIndex] = tExposure;
 
-		ScStatus ScR = scSetExposureTimeOfWDR(m_scDevHandle, frameIndex, tExposure);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetExposureTimeOfWDR(m_scDevHandle, frameIndex, tExposure);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setDeviceDHCPEnabled(bool bON)
@@ -1229,8 +1229,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bDHCP = bON;
 
-		ScStatus ScR = scSetDeviceDHCPEnabled(m_scDevHandle, bON);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetDeviceDHCPEnabled(m_scDevHandle, bON);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setDeviceIPAddr(const string &ipAddr)
@@ -1239,8 +1239,8 @@ namespace kai
 		IF_F(ipAddr.empty() || ipAddr.size() >= 16);
 		m_scCtrl.m_deviceIPAddr = ipAddr;
 
-		ScStatus ScR = scSetDeviceIPAddr(m_scDevHandle, ipAddr.c_str(), (int32_t)ipAddr.size());
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetDeviceIPAddr(m_scDevHandle, ipAddr.c_str(), (int32_t)ipAddr.size());
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setDeviceSubnetMask(const string &mask)
@@ -1249,8 +1249,8 @@ namespace kai
 		IF_F(mask.empty() || mask.size() >= 16);
 		m_scCtrl.m_deviceSubnetMask = mask;
 
-		ScStatus ScR = scSetDeviceSubnetMask(m_scDevHandle, mask.c_str(), (int32_t)mask.size());
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetDeviceSubnetMask(m_scDevHandle, mask.c_str(), (int32_t)mask.size());
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setRealTimeSyncConfig(const ScTimeSyncConfig &params)
@@ -1258,8 +1258,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_timeSync = params;
 
-		ScStatus ScR = scSetRealTimeSyncConfig(m_scDevHandle, params);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetRealTimeSyncConfig(m_scDevHandle, params);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setParamsByJson(const string &filePath)
@@ -1267,8 +1267,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_paramsJsonFile = filePath;
 
-		ScStatus ScR = scSetParamsByJson(m_scDevHandle, m_scCtrl.m_paramsJsonFile.data());
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetParamsByJson(m_scDevHandle, m_scCtrl.m_paramsJsonFile.data());
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setHotPlugStatusCallback(PtrHotPlugStatusCallback pCallback, const void *pUserData)
@@ -1277,8 +1277,8 @@ namespace kai
 		m_scCtrl.m_hotPlugCallback = pCallback;
 		m_scCtrl.m_pHotPlugUserData = pUserData;
 
-		ScStatus ScR = scSetHotPlugStatusCallback(pCallback, pUserData);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scSetHotPlugStatusCallback(pCallback, pUserData);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setAIModuleEnabled(bool bON)
@@ -1286,8 +1286,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_bAIModule = bON;
 
-		ScStatus ScR = scAIModuleSetEnabled(m_scDevHandle, bON);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scAIModuleSetEnabled(m_scDevHandle, bON);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setAIModuleWorkMode(ScAIModuleMode mode)
@@ -1295,8 +1295,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_aiWorkMode = mode;
 
-		ScStatus ScR = scAIModuleSetWorkMode(m_scDevHandle, mode);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scAIModuleSetWorkMode(m_scDevHandle, mode);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setAIModuleParam(uint32_t paramID, const std::vector<uint8_t> &data)
@@ -1306,8 +1306,8 @@ namespace kai
 		m_scCtrl.m_aiParams[paramID] = data;
 
 		std::vector<uint8_t> &param = m_scCtrl.m_aiParams[paramID];
-		ScStatus ScR = scAIModuleSetParam(m_scDevHandle, paramID, param.data(), (uint16_t)param.size());
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scAIModuleSetParam(m_scDevHandle, paramID, param.data(), (uint16_t)param.size());
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setAIModuleInputFrameTypeEnabled(ScFrameType frameType, bool bON)
@@ -1315,8 +1315,8 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_aiInputFrames[frameType] = bON;
 
-		ScStatus ScR = scAIModuleSetInputFrameTypeEnabled(m_scDevHandle, frameType, bON);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scAIModuleSetInputFrameTypeEnabled(m_scDevHandle, frameType, bON);
+		return (status == SC_OK) ? true : false;
 	}
 
 	bool w_Scepter::setAIModulePreviewFrameTypeEnabled(ScFrameType frameType, bool bON)
@@ -1324,7 +1324,7 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutexScFrame);
 		m_scCtrl.m_aiPreviewFrames[frameType] = bON;
 
-		ScStatus ScR = scAIModuleSetPreviewFrameTypeEnabled(m_scDevHandle, frameType, bON);
-		return (ScR == SC_OK) ? true : false;
+		ScStatus status = scAIModuleSetPreviewFrameTypeEnabled(m_scDevHandle, frameType, bON);
+		return (status == SC_OK) ? true : false;
 	}
 }

@@ -40,7 +40,7 @@ namespace kai
 			j["nBuf"] = m_nBuf;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

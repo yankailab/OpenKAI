@@ -42,13 +42,13 @@ namespace kai
 		j["nB"] = m_nB;
 		j["bWriter"] = m_bWriter;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
 	bool d_SharedMemoryFrame::open(void)
 	{
-		IF__(m_bOpened, true);
+		OPENKAI_RETURN_IF(m_bOpened, true);
 
 		if (m_bWriter)
 		{
@@ -94,7 +94,7 @@ namespace kai
 
 	uint64_t d_SharedMemoryFrame::get(uint8_t *pB, int nB)
 	{
-		NULL__(pB, 0);
+		OPENKAI_RETURN_IF_NULL(pB, 0);
 
 		//TODO
 

@@ -22,7 +22,7 @@ namespace kai
 	{
 		IF_F(!w_APMavBase::saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -110,12 +110,12 @@ namespace kai
 	string w_APMavCopter::getModeName(void)
 	{
 		uint8_t iModeR = m_customModeFC;
-		if (iModeR >= AP_COPTER_N_CUSTOM_MODE)
+		if (iModeR >= kAPCopterCustomModes)
 			return "?";
 		if (iModeR < 0)
 			return "?";
 
-		return AP_COPTER_CUSTOM_MODE_NAME[iModeR];
+		return kAPCopterCustomModeName[iModeR];
 	}
 
 	void w_APMavCopter::takeOff(float alt)

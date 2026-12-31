@@ -36,9 +36,9 @@ namespace kai
 		{
 			NULL_F(pCell);
 
-			for (int i = 0; i < N_OCT; i++)
+			for (int i = 0; i < kOctants; i++)
 			{
-				IF__(pCell->getChild(i), true);
+				OPENKAI_RETURN_IF(pCell->getChild(i), true);
 			}
 
 			return false;
@@ -48,7 +48,7 @@ namespace kai
 		{
 			NULL_F(pCell);
 
-			for (int i = 0; i < N_OCT; i++)
+			for (int i = 0; i < kOctants; i++)
 			{
 				OCTGRID_CELL<OCTGRID_CELL_PCL> *pChild = pCell->getChild(i);
 				IF_CONT(!pChild);
@@ -61,7 +61,7 @@ namespace kai
 			if (pT && bExpired(pT->m_tStamp, tExpire))
 				DEL(pCell->m_pT);
 
-			IF__(pCell->getT(), true);
+			OPENKAI_RETURN_IF(pCell->getT(), true);
 			return bHasChild(pCell);
 		}
 	}
@@ -211,7 +211,7 @@ namespace kai
 		j.erase("nP");
 		j.erase("vGeometryBase");
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -277,7 +277,7 @@ namespace kai
 				}
 				pPcl->m_nPfiltered = static_cast<int>(pPcl->m_filAvr.update(pPcl->m_filMed.update(pPcl->m_nP)));
 			}
-			for (int i = 0; i < N_OCT; ++i)
+			for (int i = 0; i < kOctants; ++i)
 				self(self, cell->getChild(i));
 		};
 		updateFilters(updateFilters, m_pCell);

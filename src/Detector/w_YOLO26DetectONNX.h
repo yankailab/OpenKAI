@@ -37,9 +37,9 @@ namespace kai
 		bool parseEnd2End(float *pData, const vector<int64_t> &vShape, const Mat &mIn, vector<BBOX_OBJ> &vBB);
 		bool parseOneToMany(float *pData, const vector<int64_t> &vShape, const Mat &mIn, vector<BBOX_OBJ> &vBB);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_YOLO26DetectONNX *)This)->update();
+			((w_YOLO26DetectONNX *)pInstance)->update();
 			return NULL;
 		}
 

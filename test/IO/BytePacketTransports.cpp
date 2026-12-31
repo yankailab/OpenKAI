@@ -88,7 +88,7 @@ namespace
 
 		void waitPasses(bool bRead, size_t previous)
 		{
-			uint64_t deadline = getTns() + 2 * NSEC_SEC;
+			uint64_t deadline = getTns() + 2 * kNsPerSec;
 			while ((bRead ? readPasses() : writePasses()) <= previous && getTns() < deadline)
 			{
 				::usleep(1000);
@@ -99,7 +99,7 @@ namespace
 		void pauseWorker(bool bRead)
 		{
 			getThread(bRead ? "threadR" : "thread")->pause();
-			uint64_t deadline = getTns() + 2 * NSEC_SEC;
+			uint64_t deadline = getTns() + 2 * kNsPerSec;
 			while (getTns() < deadline)
 			{
 				size_t previous = bRead ? readPasses() : writePasses();
@@ -248,7 +248,7 @@ namespace
 
 	void waitStreamBytes(d_BytePacketStream &stream, const vector<uint8_t> &expected)
 	{
-		uint64_t deadline = getTns() + 2 * NSEC_SEC;
+		uint64_t deadline = getTns() + 2 * kNsPerSec;
 		while (streamBytes(stream) != expected && getTns() < deadline)
 		{
 			::usleep(1000);
@@ -259,7 +259,7 @@ namespace
 	void waitPeerBytes(int fd, const vector<uint8_t> &expected)
 	{
 		vector<uint8_t> received;
-		uint64_t deadline = getTns() + 3 * NSEC_SEC;
+		uint64_t deadline = getTns() + 3 * kNsPerSec;
 		while (received.size() < expected.size() && getTns() < deadline)
 		{
 			appendAvailable(fd, received);
@@ -273,7 +273,7 @@ namespace
 	{
 		uint64_t started = getTns();
 		transport.stop();
-		assert(getTns() - started < NSEC_SEC);
+		assert(getTns() - started < kNsPerSec);
 		assert(transport.bStopped());
 		assert(!transport.bRun());
 		assert(transport.getThread("thread")->bStopped());
@@ -451,7 +451,7 @@ namespace
 	template <class Transport>
 	void waitOpenAttempt(Transport &transport)
 	{
-		const uint64_t deadline = getTns() + 2 * NSEC_SEC;
+		const uint64_t deadline = getTns() + 2 * kNsPerSec;
 		while (transport.openAttempts() == 0 && getTns() < deadline)
 		{
 			::usleep(1000);
@@ -464,7 +464,7 @@ namespace
 	template <class Transport>
 	void waitOpen(Transport &transport)
 	{
-		const uint64_t deadline = getTns() + 3 * NSEC_SEC;
+		const uint64_t deadline = getTns() + 3 * kNsPerSec;
 		while (!transport.bOpen() && getTns() < deadline)
 		{
 			::usleep(1000);
@@ -666,7 +666,7 @@ namespace
 			assert(::send(peer, bytes.data(), bytes.size(), MSG_NOSIGNAL) == static_cast<ssize_t>(bytes.size()));
 			vector<BYTE_PACKET> packets;
 			vector<uint8_t> received;
-			const uint64_t deadline = getTns() + NSEC_SEC;
+			const uint64_t deadline = getTns() + kNsPerSec;
 			do
 			{
 				transport.readPackets();
@@ -681,7 +681,7 @@ namespace
 			assert(received == bytes);
 			lastStamp = packets.back().m_tStamp;
 			::close(peer);
-			const uint64_t closeDeadline = getTns() + NSEC_SEC;
+			const uint64_t closeDeadline = getTns() + kNsPerSec;
 			do
 			{
 				transport.readPackets();

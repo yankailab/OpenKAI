@@ -69,9 +69,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_HYMCURS485 *)This)->update();
+			((w_HYMCURS485 *)pInstance)->update();
 			return NULL;
 		}
 

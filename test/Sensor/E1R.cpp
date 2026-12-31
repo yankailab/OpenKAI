@@ -142,16 +142,16 @@ namespace
     e1r::Msop packet(uint16_t sequence, uint64_t timestampUs, size_t count = 1)
     {
         e1r::Msop result;
-        result.sequence = sequence;
-        result.timestampUs = timestampUs;
-        result.returnMode = 4;
+        result.m_sequence = sequence;
+        result.m_timestampUs = timestampUs;
+        result.m_returnMode = 4;
         for (size_t i = 0; i < count; ++i)
         {
-            auto &point = result.points[i];
-            point.x = point.range = 1;
-            point.intensity = 128;
-            point.attribute = 1;
-            point.offsetUs = static_cast<uint16_t>(i);
+            auto &point = result.m_points[i];
+            point.m_x = point.m_range = 1;
+            point.m_intensity = 128;
+            point.m_attribute = 1;
+            point.m_offsetUs = static_cast<uint16_t>(i);
         }
         return result;
     }
@@ -223,13 +223,13 @@ namespace
         driver.m_transform.setTranslation(1, 2, 3);
         driver.m_transform.setRotation(0, 0, 0.5, 0.5);
         auto data = packet(0, 1000000, 8);
-        data.points[0].x = data.points[0].range = 0.5f; // Outside near boundary.
-        data.points[2].x = data.points[2].range = 10.0f; // Inclusive far boundary.
-        data.points[3].x = data.points[3].range = 11.0f; // Outside far boundary.
-        data.points[4].attribute = 2; // Noisy.
-        data.points[5].attribute = 0; // Valid unclassified output from live firmware 8.1.1.
-        data.points[6].attribute = 3; // Unknown attributes remain filtered.
-        data.points[7].attribute = 255;
+        data.m_points[0].m_x = data.m_points[0].m_range = 0.5f; // Outside near boundary.
+        data.m_points[2].m_x = data.m_points[2].m_range = 10.0f; // Inclusive far boundary.
+        data.m_points[3].m_x = data.m_points[3].m_range = 11.0f; // Outside far boundary.
+        data.m_points[4].m_attribute = 2; // Noisy.
+        data.m_points[5].m_attribute = 0; // Valid unclassified output from live firmware 8.1.1.
+        data.m_points[6].m_attribute = 3; // Unknown attributes remain filtered.
+        data.m_points[7].m_attribute = 255;
         Access::packet(driver, data);
         vector<GEOMETRY_POINT> points;
         cloud.get(points, 0);
@@ -285,7 +285,7 @@ namespace
         Access::packet(driver, packet(0, 1000000));
         assert(Access::status(driver).at("clockResets") == 1);
         auto changedTimeMode = packet(0, 2000000);
-        changedTimeMode.timeMode = 3;
+        changedTimeMode.m_timeMode = 3;
         Access::packet(driver, changedTimeMode);
         assert(Access::status(driver).at("clockResets") == 2);
         vector<GEOMETRY_POINT> points;
@@ -351,11 +351,11 @@ namespace
         configure(driver, {{"vRangeD", {0.0, 20.0}}});
         assert(cloud.get(points, 0) == update && points.size() == 1); // Configuration does not erase consumer history.
         e1r::Difop info;
-        info.sensorIp = "192.168.1.200";
-        info.msopIp = "192.168.1.102";
-        info.phyMode = 2;
-        info.frameRate = 10;
-        info.timestampUs = 123456789;
+        info.m_sensorIp = "192.168.1.200";
+        info.m_msopIp = "192.168.1.102";
+        info.m_phyMode = 2;
+        info.m_frameRate = 10;
+        info.m_timestampUs = 123456789;
         Access::info(driver, info);
         const json values = Access::config(driver);
         assert(values.at("deviceSensorIP") == "192.168.1.200" && values.at("devicePHYmode") == 2);

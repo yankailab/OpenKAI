@@ -37,7 +37,7 @@ namespace kai
 		j["mode"] = m_mode;
 		j["method"] = m_method;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -60,7 +60,7 @@ namespace kai
 
 			detect();
 
-			ON_PAUSE;
+			OPENKAI_ON_PAUSE;
 		}
 	}
 

@@ -29,11 +29,11 @@ namespace kai
 		cbreak();
 		start_color();
 		use_default_colors();
-		init_pair(_Console_COL_TITLE, COLOR_WHITE, -1);
-		init_pair(_Console_COL_NAME, COLOR_GREEN, -1);
-		init_pair(_Console_COL_FPS, COLOR_YELLOW, -1);
-		init_pair(_Console_COL_MSG, COLOR_WHITE, -1);
-		init_pair(_Console_COL_ERROR, COLOR_RED, -1);
+		init_pair(kConsoleColTitle, COLOR_WHITE, -1);
+		init_pair(kConsoleColName, COLOR_GREEN, -1);
+		init_pair(kConsoleColFPS, COLOR_YELLOW, -1);
+		init_pair(kConsoleColMsg, COLOR_WHITE, -1);
+		init_pair(kConsoleColError, COLOR_RED, -1);
 
 		return true;
 	}
@@ -42,7 +42,7 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -97,7 +97,7 @@ namespace kai
 		refresh();
 		erase();
 
-		attrset(COLOR_PAIR(_Console_COL_TITLE) | A_BOLD);
+		attrset(COLOR_PAIR(kConsoleColTitle) | A_BOLD);
 		mvaddstr(0, 1, this->getName().c_str());
 		m_iY = 0;
 
@@ -109,7 +109,7 @@ namespace kai
 
 	void w_Console::addMsg(const string &msg, int iLine)
 	{
-		addMsg(msg, COLOR_PAIR(_Console_COL_MSG), _Console_X_MSG, iLine);
+		addMsg(msg, COLOR_PAIR(kConsoleColMsg), kConsoleXMsg, iLine);
 	}
 
 	void w_Console::addMsg(const string &msg, int iCol, int iX, int iLine)

@@ -12,8 +12,8 @@ namespace kai
 {
 	w_WebGeometry::w_WebGeometry() : m_http(new HttpServer)
 	{
-		m_streams[0].type = webselectableoctgrid::Type::Points;
-		m_streams[1].type = webselectableoctgrid::Type::Lines;
+		m_streams[0].m_type = webselectableoctgrid::Type::Points;
+		m_streams[1].m_type = webselectableoctgrid::Type::Lines;
 	}
 	w_WebGeometry::~w_WebGeometry() { stop(); }
 
@@ -56,7 +56,7 @@ namespace kai
 		j["bShowGrid"] = m_showGrid;
 		j["vBgCol"] = {m_background.x(), m_background.y(), m_background.z(), m_background.w()};
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -70,11 +70,11 @@ namespace kai
 		IF_Le_F(m_sources.m_vGeometry.size() > 1024, "Viewer source limit is 1024");
 		for (const auto &stream : m_streams)
 		{
-			uint64_t bytes = webselectableoctgrid::HeaderBytes;
-			for (const auto &source : m_sources.m_vGeometry) if (includes(source, stream.type))
-				bytes += webselectableoctgrid::ObjectBytes + webselectableoctgrid::vertexBytes(
-					stream.type == webselectableoctgrid::Type::Points ? size_t(source.m_nP) : size_t(source.m_nL) * 2);
-			IF_Le_F(bytes > webselectableoctgrid::MaxFrameBytes, string(webselectableoctgrid::name(stream.type)) + " stream exceeds 256 MiB; reduce its caps");
+			uint64_t bytes = webselectableoctgrid::kHeaderBytes;
+			for (const auto &source : m_sources.m_vGeometry) if (includes(source, stream.m_type))
+				bytes += webselectableoctgrid::kObjectBytes + webselectableoctgrid::vertexBytes(
+					stream.m_type == webselectableoctgrid::Type::Points ? size_t(source.m_nP) : size_t(source.m_nL) * 2);
+			IF_Le_F(bytes > webselectableoctgrid::kMaxFrameBytes, string(webselectableoctgrid::name(stream.m_type)) + " stream exceeds 256 MiB; reduce its caps");
 		}
 		return true;
 	}
@@ -86,7 +86,7 @@ namespace kai
 	{
 		json j;
 		j["type"] = "hello";
-		j["version"] = webselectableoctgrid::Version;
+		j["version"] = webselectableoctgrid::kVersion;
 		j["stream"] = webselectableoctgrid::name(type);
 		j["autoBound"] = m_autoBound;
 		j["showGrid"] = m_showGrid;
@@ -111,13 +111,13 @@ namespace kai
 	{
 		IF_F(m_running || !m_pT);
 		// Recreate the stopped context only after releasing its transport references.
-		for (auto &stream : m_streams) stream.transport.reset();
+		for (auto &stream : m_streams) stream.m_transport.reset();
 		m_http = std::make_unique<HttpServer>();
 		for (auto &stream : m_streams)
 		{
 			stream.m_geometry.clear();
 			stream.m_bPublished = false;
-			stream.transport.reset(new WebSocketStream(m_http->context(), hello(stream.type), m_maxClients));
+			stream.m_transport.reset(new WebSocketStream(m_http->context(), hello(stream.m_type), m_maxClients));
 		}
 		m_paused = false;
 		m_running = true;
@@ -139,7 +139,7 @@ namespace kai
 	{
 		std::vector<std::pair<std::string, WebSocketStream *>> routes;
 		for (auto &stream : m_streams)
-			routes.emplace_back(string("/stream/") + webselectableoctgrid::name(stream.type), stream.transport.get());
+			routes.emplace_back(string("/stream/") + webselectableoctgrid::name(stream.m_type), stream.m_transport.get());
 		bool listening = false;
 		while (m_running)
 		{
@@ -174,7 +174,7 @@ namespace kai
 		if (m_worker.joinable())
 			m_worker.join();
 		m_http->stop();
-		for (auto &stream : m_streams) if (stream.transport) stream.transport->stop();
+		for (auto &stream : m_streams) if (stream.m_transport) stream.m_transport->stop();
 		if (m_pT)
 			m_pT->stop();
 	}
@@ -182,10 +182,10 @@ namespace kai
 	void w_WebGeometry::resume() { m_paused = false; }
 	void w_WebGeometry::updateAllGeometries()
 	{
-		for (auto &stream : m_streams) if (stream.transport->nClient())
+		for (auto &stream : m_streams) if (stream.m_transport->nClient())
 		{
 			try { publish(stream); }
-			catch (const std::exception &e) { LOG_E(string(webselectableoctgrid::name(stream.type)) + " stream: " + e.what()); }
+			catch (const std::exception &e) { LOG_E(string(webselectableoctgrid::name(stream.m_type)) + " stream: " + e.what()); }
 		}
 	}
 	void w_WebGeometry::publish(Stream &stream)
@@ -197,9 +197,9 @@ namespace kai
 		for (size_t i = 0; i < m_sources.m_vGeometry.size(); ++i)
 		{
 			const auto &source = m_sources.m_vGeometry[i];
-			if (includes(source, stream.type))
+			if (includes(source, stream.m_type))
 			{
-				changed = stream.m_geometry[i].refresh(source, stream.type, uint32_t(i), expiry) || changed;
+				changed = stream.m_geometry[i].refresh(source, stream.m_type, uint32_t(i), expiry) || changed;
 			}
 		}
 		if (!changed)
@@ -208,7 +208,7 @@ namespace kai
 		}
 
 		std::shared_ptr<std::vector<uint8_t>> frame;
-		for (auto &buffer : stream.buffers)
+		for (auto &buffer : stream.m_buffers)
 		{
 			if (buffer.use_count() == 1)
 			{
@@ -219,14 +219,14 @@ namespace kai
 		if (!frame)
 		{
 			frame = std::make_shared<std::vector<uint8_t>>();
-			stream.buffers.push_back(frame);
+			stream.m_buffers.push_back(frame);
 		}
-		webselectableoctgrid::begin(*frame, stream.type, ++stream.sequence, now);
+		webselectableoctgrid::begin(*frame, stream.m_type, ++stream.m_sequence, now);
 		uint32_t count = 0;
 
 		for (size_t i = 0; i < m_sources.m_vGeometry.size(); ++i)
 		{
-			if (!includes(m_sources.m_vGeometry[i], stream.type))
+			if (!includes(m_sources.m_vGeometry[i], stream.m_type))
 			{
 				continue;
 			}
@@ -234,15 +234,15 @@ namespace kai
 			++count;
 		}
 		webselectableoctgrid::finish(*frame, count);
-		stream.bytes = frame->size();
-		stream.transport->publish(frame);
+		stream.m_bytes = frame->size();
+		stream.m_transport->publish(frame);
 		stream.m_bPublished = true;
 	}
 	void w_WebGeometry::console(void *console)
 	{
 		w_GeometryViewerBase::console(console);
 		if (console) for (const auto &stream : m_streams)
-			static_cast<w_Console *>(console)->addMsg(string(webselectableoctgrid::name(stream.type)) + " clients: " +
-				std::to_string(stream.transport ? stream.transport->nClient() : 0) + ", frame bytes: " + std::to_string(stream.bytes.load()));
+			static_cast<w_Console *>(console)->addMsg(string(webselectableoctgrid::name(stream.m_type)) + " clients: " +
+				std::to_string(stream.m_transport ? stream.m_transport->nClient() : 0) + ", frame bytes: " + std::to_string(stream.m_bytes.load()));
 	}
 }

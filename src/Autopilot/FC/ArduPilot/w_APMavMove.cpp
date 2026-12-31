@@ -35,7 +35,7 @@ namespace kai
 		m_pRCchan[17] = &m_rcOverride.chan17_raw;
 		m_pRCchan[18] = &m_rcOverride.chan18_raw;
 
-		for (int i = 1; i < APMAV_N_RC; i++)
+		for (int i = 1; i < kAPMavRCChannels; i++)
 			*m_pRCchan[i] = UINT16_MAX;
 
 		return true;
@@ -45,7 +45,7 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -118,9 +118,9 @@ namespace kai
 		spt.yaw_rate = r;
 		spt.type_mask = 0b0000000111000111; // AVP
 		if (!bYaw)
-			spt.type_mask |= IGN_YAW;
+			spt.type_mask |= kIgnoreYaw;
 		if (!bYawRate)
-			spt.type_mask |= IGN_YAW_RATE;
+			spt.type_mask |= kIgnoreYawRate;
 
 		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(spt, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
@@ -138,9 +138,9 @@ namespace kai
 		spt.yaw_rate = vSpd.w();
 		spt.type_mask = 0b0000000111000111; // AVP
 		if (!bYaw)
-			spt.type_mask |= IGN_YAW;
+			spt.type_mask |= kIgnoreYaw;
 		if (!bYawRate)
-			spt.type_mask |= IGN_YAW_RATE;
+			spt.type_mask |= kIgnoreYawRate;
 
 		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(spt, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
@@ -158,9 +158,9 @@ namespace kai
 		spt.yaw_rate = vP.w();
 		spt.type_mask = 0b0000000111111000; // AVP
 		if (!bYaw)
-			spt.type_mask |= IGN_YAW;
+			spt.type_mask |= kIgnoreYaw;
 		if (!bYawRate)
-			spt.type_mask |= IGN_YAW_RATE;
+			spt.type_mask |= kIgnoreYawRate;
 
 		m_pAP->getMavlinkStream()->add<MavSetPositionTargetLocalNED>(spt, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
@@ -180,9 +180,9 @@ namespace kai
 		spt.yaw = vP.w();
 		spt.type_mask = 0b0000000111111000; // AVP
 		if (!bYaw)
-			spt.type_mask |= IGN_YAW;
+			spt.type_mask |= kIgnoreYaw;
 		if (!bYawRate)
-			spt.type_mask |= IGN_YAW_RATE;
+			spt.type_mask |= kIgnoreYawRate;
 
 		m_pAP->getMavlinkStream()->add<MavSetPositionTargetGlobalINT>(spt, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
@@ -194,18 +194,18 @@ namespace kai
 	{
 		IF_(!check());
 
-		mavlink_command_int_t D{};
-		D.frame = frame;
-		D.command = MAV_CMD_DO_REPOSITION;
-		D.param1 = speed;
-		D.param2 = 0;
-		D.param3 = radius;
-		D.param4 = vP.w();
-		D.x = (int32_t)(vP.x() * 1e7);
-		D.y = (int32_t)(vP.y() * 1e7);
-		D.z = vP.z();
+		mavlink_command_int_t message{};
+		message.frame = frame;
+		message.command = MAV_CMD_DO_REPOSITION;
+		message.param1 = speed;
+		message.param2 = 0;
+		message.param3 = radius;
+		message.param4 = vP.w();
+		message.x = (int32_t)(vP.x() * 1e7);
+		message.y = (int32_t)(vP.y() * 1e7);
+		message.z = vP.z();
 
-		m_pAP->getMavlinkStream()->add<MavCommandInt>(D, m_pAP->getMySysID(), m_pAP->getMyComID());
+		m_pAP->getMavlinkStream()->add<MavCommandInt>(message, m_pAP->getMySysID(), m_pAP->getMyComID());
 	}
 
 	void w_APMavMove::setYawSpeed(float steer, float speed, float yawMode)
@@ -222,7 +222,7 @@ namespace kai
 	void w_APMavMove::setRCchan(uint8_t iChan, uint16_t v, bool bSendCmd)
 	{
 		IF_(iChan < 1);
-		IF_(iChan >= APMAV_N_RC);
+		IF_(iChan >= kAPMavRCChannels);
 		NULL_(m_pRCchan[iChan]);
 
 		*m_pRCchan[iChan] = v;

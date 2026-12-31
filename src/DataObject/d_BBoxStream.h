@@ -92,7 +92,7 @@ namespace kai
 		int getTopClassID(void) const
 		{
 			const OBJ_CLASS* pC = getTopClass();
-			NULL__(pC, -1);
+			OPENKAI_RETURN_IF_NULL(pC, -1);
 
 			return pC->m_iClass;
 		}

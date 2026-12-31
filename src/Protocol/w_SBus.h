@@ -5,32 +5,32 @@
 #include "../Utility/RC.h"
 
 // SBus definition
-#define SBUS_HEADER_ 0x0F
-#define SBUS_FOOTER_ 0x00
-#define SBUS_FOOTER2_ 0x04
-#define SBUS_CH17_ 0x01
-#define SBUS_CH18_ 0x02
-#define SBUS_LOST_FRAME_ 0x04
-#define SBUS_FAILSAFE_ 0x08
-#define SBUS_NCHAN 16
+constexpr int kSBusHeader = 0x0F;
+constexpr int kSBusFooter = 0x00;
+constexpr int kSBusFooter2 = 0x04;
+constexpr int kSBusCh17 = 0x01;
+constexpr int kSBusCh18 = 0x02;
+constexpr int kSBusLostFrame = 0x04;
+constexpr int kSBusFailsafe = 0x08;
+constexpr int kSBusChannels = 16;
 
-#define SBUS_N_BUF 35
+constexpr int kSBusBufferSize = 35;
 
 namespace kai
 {
 	struct SBUS_FRAME
 	{
 		int m_iB;
-		int m_nBframe = SBUS_N_BUF;
-		uint8_t m_pB[SBUS_N_BUF];
+		int m_nBframe = kSBusBufferSize;
+		uint8_t m_pB[kSBusBufferSize];
 
 		uint8_t m_flag;
 		bool m_bLostFrame;
 		bool m_bFailSafe;
 		bool m_bCh17;
 		bool m_bCh18;
-		RC_CHANNEL m_pRC[SBUS_NCHAN];
-		uint64_t m_timeOutNsec = NSEC_SEC;
+		RC_CHANNEL m_pRC[kSBusChannels];
+		uint64_t m_timeOutNsec = kNsPerSec;
 		uint64_t m_tLastRecv;
 
 		void clear(void)
@@ -50,9 +50,9 @@ namespace kai
 			if (m_iB > 0)
 			{
 				m_pB[m_iB++] = b;
-				IF__(m_iB == m_nBframe, true);
+				OPENKAI_RETURN_IF(m_iB == m_nBframe, true);
 			}
-			else if (b == SBUS_HEADER_)
+			else if (b == kSBusHeader)
 			{
 				m_pB[0] = b;
 				m_iB = 1;
@@ -73,11 +73,11 @@ namespace kai
 
 		bool bFailSafe(void)
 		{
-			IF__(m_bFailSafe, true);
+			OPENKAI_RETURN_IF(m_bFailSafe, true);
 
 			uint64_t t = getTns();
 			IF_F(t <= m_tLastRecv);
-			IF__(t - m_tLastRecv > m_timeOutNsec, true);
+			OPENKAI_RETURN_IF(t - m_tLastRecv > m_timeOutNsec, true);
 
 			return false;
 		}
@@ -105,8 +105,8 @@ namespace kai
 			m_pRC[14].set(static_cast<uint16_t>(((m_pB[20] >> 2) | (m_pB[21] << 6)) & 0x07FF));
 			m_pRC[15].set(static_cast<uint16_t>(((m_pB[21] >> 5) | (m_pB[22] << 3)) & 0x07FF));
 
-			m_bLostFrame = m_pB[23] & SBUS_LOST_FRAME_;
-			m_bFailSafe = m_pB[23] & SBUS_FAILSAFE_;
+			m_bLostFrame = m_pB[23] & kSBusLostFrame;
+			m_bFailSafe = m_pB[23] & kSBusFailsafe;
 		}
 
 		void decode(void)
@@ -117,12 +117,12 @@ namespace kai
 				m_pRC[i].set(static_cast<uint16_t>(m_pB[j + 1] << 8 | m_pB[j + 2]));
 			}
 
-			m_flag = m_pB[SBUS_N_BUF - 2];
+			m_flag = m_pB[kSBusBufferSize - 2];
 		}
 
 		void encodeRaw(void)
 		{
-			m_pB[0] = SBUS_HEADER_;
+			m_pB[0] = kSBusHeader;
 			m_pB[1] = static_cast<uint8_t>((m_pRC[0].raw() & 0x07FF));
 			m_pB[2] = static_cast<uint8_t>((m_pRC[0].raw() & 0x07FF) >> 8 |
 										   (m_pRC[1].raw() & 0x07FF) << 3);
@@ -159,9 +159,9 @@ namespace kai
 			m_pB[21] = static_cast<uint8_t>((m_pRC[14].raw() & 0x07FF) >> 6 |
 											(m_pRC[15].raw() & 0x07FF) << 5);
 			m_pB[22] = static_cast<uint8_t>((m_pRC[15].raw() & 0x07FF) >> 3);
-			m_pB[23] = 0x00 | (m_bCh17 * SBUS_CH17_) | (m_bCh18 * SBUS_CH18_) |
-					   (m_bFailSafe * SBUS_FAILSAFE_) | (m_bLostFrame * SBUS_LOST_FRAME_);
-			m_pB[24] = SBUS_FOOTER_;
+			m_pB[23] = 0x00 | (m_bCh17 * kSBusCh17) | (m_bCh18 * kSBusCh18) |
+					   (m_bFailSafe * kSBusFailsafe) | (m_bLostFrame * kSBusLostFrame);
+			m_pB[24] = kSBusFooter;
 		}
 
 		void encode(void)
@@ -199,16 +199,16 @@ namespace kai
 
 	private:
 		void updateW(void);
-		static void *getUpdateW(void *This)
+		static void *getUpdateW(void *pInstance)
 		{
-			((w_SBus *)This)->updateW();
+			((w_SBus *)pInstance)->updateW();
 			return NULL;
 		}
 
 		void updateR(void);
-		static void *getUpdateR(void *This)
+		static void *getUpdateR(void *pInstance)
 		{
-			((w_SBus *)This)->updateR();
+			((w_SBus *)pInstance)->updateR();
 			return NULL;
 		}
 

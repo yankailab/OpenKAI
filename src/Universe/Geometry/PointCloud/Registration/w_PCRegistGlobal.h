@@ -33,9 +33,9 @@ namespace kai
 		std::shared_ptr<Feature> preprocess(open3d::geometry::PointCloud &pc);
 		void updateRegistration(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_PCRegistGlobal *)This)->update();
+			((w_PCRegistGlobal *)pInstance)->update();
 			return NULL;
 		}
 
@@ -47,7 +47,7 @@ namespace kai
 
 		d_PCLFrame *m_pSrcin = nullptr;
 		d_PCLFrame *m_pTgtin = nullptr;
-		RegistrationResult m_RR;
+		RegistrationResult m_rr;
 		_PCtransform *m_pTf = nullptr;
 		double m_lastFit = 0.0;
 	};

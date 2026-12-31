@@ -39,7 +39,7 @@ namespace kai
 		j["dict"] = m_dict;
 		j["realSize"] = m_realSize;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

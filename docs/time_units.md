@@ -5,7 +5,7 @@ uses `CLOCK_MONOTONIC`; timestamps are not Unix time and exclude system suspend.
 Use `nsec2sec<T>()` and `sec2nsec()` at interfaces that use seconds.
 
 Point-cloud and IMU capture timestamps also use nanoseconds. Sensor clock origins
-are preserved: Orbbec timestamps are multiplied by `NSEC_USEC` on input, while
+are preserved: Orbbec timestamps are multiplied by `kNsPerUs` on input, while
 Livox nanosecond timestamps are retained. `w_Livox1` also converts the legacy
 GPS date/hour and microsecond offset into Unix nanoseconds. Pair sensor streams
 only when they share a capture clock. Geometry expiry against `getTns()` requires timestamps

@@ -66,7 +66,7 @@ namespace kai
 
 		IF_F(m_pTpp && !m_pTpp->saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

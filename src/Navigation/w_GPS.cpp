@@ -30,7 +30,7 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -105,7 +105,7 @@ namespace kai
 			}
 
 			const char pCRLF[] = "\x0d\x0a";
-			IF__(c == pCRLF[0], true);
+			OPENKAI_RETURN_IF(c == pCRLF[0], true);
 
 			m_msg += c;
 		}

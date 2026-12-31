@@ -23,88 +23,88 @@
 #include <map>
 #include <mutex>
 
-#define LVX2_N_BUF 1380
-#define LVX2_N_DATA 1344
-#define LVX2_N_SN 16
-#define LVX2_CMD_N_HDR 24
-#define LVX2_DATA_N_HDR 28
-#define LVX2_SOF 0xAA
+constexpr int kLvx2BufferSize = 1380;
+constexpr int kLvx2DataSize = 1344;
+constexpr int kLvx2SerialSize = 16;
+constexpr int kLvx2CommandHeaderSize = 24;
+constexpr int kLvx2DataHeaderSize = 28;
+constexpr int kLvx2Sof = 0xAA;
 
-#define LVX2_CMD_REQ 0x00
-#define LVX2_CMD_ACK 0x01
+constexpr int kLvx2CmdReq = 0x00;
+constexpr int kLvx2CmdAck = 0x01;
 
-#define LVX2_CMD_DISCOVER 0x0000
-#define LVX2_CMD_SET 0x0100
-#define LVX2_CMD_GET 0x0101
-#define LVX2_CMD_PUSH 0x0102
+constexpr int kLvx2CmdDiscover = 0x0000;
+constexpr int kLvx2CmdSet = 0x0100;
+constexpr int kLvx2CmdGet = 0x0101;
+constexpr int kLvx2CmdPush = 0x0102;
 
-#define LVX2_CMD_REBOOT 0x0200
-#define LVX2_CMD_RST_FACTORY 0x0201
-#define LVX2_CMD_SET_GOS_TSTAMP 0x0202
-#define LVX2_CMD_GET_LOG 0x0300
+constexpr int kLvx2CmdReboot = 0x0200;
+constexpr int kLvx2CmdRstFactory = 0x0201;
+constexpr int kLvx2CmdSetGosTstamp = 0x0202;
+constexpr int kLvx2CmdGetLog = 0x0300;
 
-#define LVX2_RET_SUCCESS 0x00
+constexpr int kLvx2RetSuccess = 0x00;
 
 namespace kai
 {
 	struct LIVOX2_DATA
 	{
-		uint8_t version;
-		uint16_t length;
-		uint16_t time_interval; /**< unit: 0.1 us */
-		uint16_t dot_num;
-		uint16_t udp_cnt;
-		uint8_t frame_cnt;
-		uint8_t data_type;
-		uint8_t time_type;
-		uint8_t rsvd[12];
-		uint32_t crc32;
-		uint8_t timestamp[8];
-		uint8_t data[LVX2_N_DATA];
+		uint8_t m_version;
+		uint16_t m_length;
+		uint16_t m_timeInterval; /**< unit: 0.1 us */
+		uint16_t m_dotNum;
+		uint16_t m_udpCnt;
+		uint8_t m_frameCnt;
+		uint8_t m_dataType;
+		uint8_t m_timeType;
+		uint8_t m_rsvd[12];
+		uint32_t m_crc32;
+		uint8_t m_timestamp[8];
+		uint8_t m_data[kLvx2DataSize];
 	};
 
 	struct LIVOX2_CMD
 	{
-		uint8_t sof;
-		uint8_t version;
-		uint16_t length;
-		uint32_t seq_num;
-		uint16_t cmd_id;
-		uint8_t cmd_type;
-		uint8_t sender_type;
-		char rsvd[6];
-		uint16_t crc16_h;
-		uint32_t crc32_d;
-		uint8_t data[LVX2_N_DATA];
+		uint8_t m_sof;
+		uint8_t m_version;
+		uint16_t m_length;
+		uint32_t m_seqNum;
+		uint16_t m_cmdId;
+		uint8_t m_cmdType;
+		uint8_t m_senderType;
+		char m_rsvd[6];
+		uint16_t m_crc16H;
+		uint32_t m_crc32D;
+		uint8_t m_data[kLvx2DataSize];
 		int m_iD;
 
 		void init(uint16_t cmdID, uint8_t cmdType, uint32_t seqNum)
 		{
             memset(this, 0, sizeof(*this));
-			sof = LVX2_SOF;
-			version = 0;
-			length = LVX2_CMD_N_HDR;
-			seq_num = seqNum;
-			cmd_id = cmdID;
-			cmd_type = cmdType; // REQ
-			sender_type = 0x00; // Host computer
+			m_sof = kLvx2Sof;
+			m_version = 0;
+			m_length = kLvx2CommandHeaderSize;
+			m_seqNum = seqNum;
+			m_cmdId = cmdID;
+			m_cmdType = cmdType; // REQ
+			m_senderType = 0x00; // Host computer
 			m_iD = 0;
 		}
 
 		void calcCRC(void)
 		{
-			crc16_h = CRC::Calculate(this, 18, CRC::CRC_16_CCITTFALSE());
-			crc32_d = 0;
-			if (length > LVX2_CMD_N_HDR)
-				crc32_d = CRC::Calculate(data, length - LVX2_CMD_N_HDR, CRC::CRC_32());
+			m_crc16H = CRC::Calculate(this, 18, CRC::CRC_16_CCITTFALSE());
+			m_crc32D = 0;
+			if (m_length > kLvx2CommandHeaderSize)
+				m_crc32D = CRC::Calculate(m_data, m_length - kLvx2CommandHeaderSize, CRC::CRC_32());
 		}
 
 		void addData(const void *pD, int nD)
 		{
-            if (nD < 0 || m_iD + nD > LVX2_N_DATA) throw std::length_error("Livox command payload too large");
-			memcpy(&data[m_iD], pD, nD);
+            if (nD < 0 || m_iD + nD > kLvx2DataSize) throw std::length_error("Livox command payload too large");
+			memcpy(&m_data[m_iD], pD, nD);
 			m_iD += nD;
-			length += nD;
+			m_length += nD;
 		}
 
 		void addData(uint16_t v)
@@ -217,15 +217,15 @@ namespace kai
         // All driver state is protected by m_mutex, including console snapshots.
         mutable std::recursive_mutex m_mutex;
         LVX2_STATE m_lvxState = lvxState_deviceQuery;
-        uint64_t m_timeoutNs = 10 * NSEC_SEC;
+        uint64_t m_timeoutNs = 10 * kNsPerSec;
         uint64_t m_lastRx = 0;
         uint64_t m_lastQuery = 0;
         uint32_t m_sequence = 0;
         struct PendingCommand
         {
-            LIVOX2_CMD command;
-            uint64_t sent = 0;
-            unsigned attempts = 1;
+            LIVOX2_CMD m_command;
+            uint64_t m_sent = 0;
+            unsigned m_attempts = 1;
         };
         std::map<uint32_t, PendingCommand> m_pending;
         bool m_configFailed = false;

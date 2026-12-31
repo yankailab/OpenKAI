@@ -32,9 +32,9 @@ namespace kai
 		bool readNMEA(void);
 		void decodeNMEA(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_GPS *)This)->update();
+			((w_GPS *)pInstance)->update();
 			return NULL;
 		}
 

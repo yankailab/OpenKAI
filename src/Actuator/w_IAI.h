@@ -27,17 +27,17 @@ namespace kai
 		virtual bool check(void);
 
 	protected:
-		bool IAIclearAlarm(void);
-		bool IAIreadStatus(void);
-		bool IAIgotoOrigin(void);
-		bool IAIsetPos(void);
-		bool IAIstopMove(void);
+		bool iaiClearAlarm(void);
+		bool iaiReadStatus(void);
+		bool iaiGotoOrigin(void);
+		bool iaiSetPos(void);
+		bool iaiStopMove(void);
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_IAI *)This)->update();
+			((w_IAI *)pInstance)->update();
 			return NULL;
 		}
 

@@ -4,7 +4,7 @@
 #include "../../../DataObject/d_MavlinkStream.h"
 #include "../../../Navigation/w_RTCMCast.h"
 
-#define GPS_DATA_FRAG_N 180
+constexpr int kGPSDataFragments = 180;
 
 namespace kai
 {
@@ -29,16 +29,16 @@ namespace kai
 
 	protected:
 		void updateW(void);
-		static void *getUpdateW(void *This)
+		static void *getUpdateW(void *pInstance)
 		{
-			((w_APMavRTCM *)This)->updateW();
+			((w_APMavRTCM *)pInstance)->updateW();
 			return NULL;
 		}
 
 		void updateR(void);
-		static void *getUpdateR(void *This)
+		static void *getUpdateR(void *pInstance)
 		{
-			((w_APMavRTCM *)This)->updateR();
+			((w_APMavRTCM *)pInstance)->updateR();
 			return NULL;
 		}
 

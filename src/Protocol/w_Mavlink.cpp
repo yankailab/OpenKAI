@@ -47,7 +47,7 @@ namespace kai
 		j["devComID"] = m_devComID;
 		j["iMavComm"] = m_iMavComm;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -173,7 +173,7 @@ namespace kai
 													pMsg,
 													&m_status);
 				m_nDroppedPackets = m_status.packet_rx_drop_count;
-				IF__(result == 1, true);
+				OPENKAI_RETURN_IF(result == 1, true);
 
 				if (result == 2)
 				{

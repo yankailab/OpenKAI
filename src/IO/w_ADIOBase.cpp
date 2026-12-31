@@ -25,21 +25,21 @@ namespace kai
 
 		m_vPort.clear();
 		const json *pJP = jK(j, "ports");
-		IF__(!pJP || !pJP->is_array(), true);
+		OPENKAI_RETURN_IF(!pJP || !pJP->is_array(), true);
 		const json &jP = *pJP;
 
 		for (auto it = jP.begin(); it != jP.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
 			ADIO_PORT port;
 			port.clear();
-			jKv(Ji, "bDigital", port.m_bDigital);
-			jKv(Ji, "type", port.m_type);
-			jKv(Ji, "addr", port.m_addr);
-			jKv(Ji, "vW", port.m_vW);
-			jKv(Ji, "vR", port.m_vR);
+			jKv(jEntry, "bDigital", port.m_bDigital);
+			jKv(jEntry, "type", port.m_type);
+			jKv(jEntry, "addr", port.m_addr);
+			jKv(jEntry, "vW", port.m_vW);
+			jKv(jEntry, "vR", port.m_vR);
 
 			m_vPort.push_back(port);
 		}
@@ -72,7 +72,7 @@ namespace kai
 			entry["vR"] = port.m_vR;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

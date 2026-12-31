@@ -22,8 +22,8 @@ namespace kai
 		IF_F(!w_ModuleBase::loadConfig());
 		jKv(*m_pJ, "tInt", m_tInt);
 		jKv(*m_pJ, "nB", m_nB);
-		IF_Le_F(m_nB < int(pcstream::headerBytes + pcstream::pointBytes) ||
-			m_nB > int(pcstream::maxPacketBytes), "Invalid PCL2 packet size nB");
+		IF_Le_F(m_nB < int(pcstream::kHeaderBytes + pcstream::kPointBytes) ||
+			m_nB > int(pcstream::kMaxPacketBytes), "Invalid PCL2 packet size nB");
 		m_vPacket.resize(m_nB);
 		return true;
 	}
@@ -33,7 +33,7 @@ namespace kai
 		IF_F(!w_ModuleBase::saveConfig(false));
 		(*m_pJ)["tInt"] = m_tInt;
 		(*m_pJ)["nB"] = m_nB;
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -97,14 +97,14 @@ namespace kai
 			return;
 		}
 
-		const size_t pointsPerPacket = (m_vPacket.size() - pcstream::headerBytes) / pcstream::pointBytes;
+		const size_t pointsPerPacket = (m_vPacket.size() - pcstream::kHeaderBytes) / pcstream::kPointBytes;
 		size_t first = 0;
 		do
 		{
 			const size_t count = std::min(pointsPerPacket, m_vPoints.size() - first);
-			const size_t bytes = pcstream::headerBytes + count * pcstream::pointBytes;
+			const size_t bytes = pcstream::kHeaderBytes + count * pcstream::kPointBytes;
 			uint8_t *pBytes = m_vPacket.data();
-			std::memcpy(pBytes, pcstream::magic, sizeof(pcstream::magic));
+			std::memcpy(pBytes, pcstream::kMagic, sizeof(pcstream::kMagic));
 			pcstream::packUint(pBytes + 4, bytes, 4);
 			pcstream::packUint(pBytes + 8, stamp, 8);
 			pcstream::packUint(pBytes + 16, m_vPoints.size(), 4);
@@ -112,7 +112,7 @@ namespace kai
 			for (size_t i = 0; i < count; ++i)
 			{
 				const GEOMETRY_POINT &point = m_vPoints[first + i];
-				uint8_t *pPoint = pBytes + pcstream::headerBytes + i * pcstream::pointBytes;
+				uint8_t *pPoint = pBytes + pcstream::kHeaderBytes + i * pcstream::kPointBytes;
 				for (int axis = 0; axis < 3; ++axis)
 				{
 					pcstream::packFloat(pPoint + axis * 4, point.m_vP[axis]);

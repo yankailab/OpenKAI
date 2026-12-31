@@ -27,7 +27,7 @@ namespace kai
 		jKv(j, "streamType", m_streamType);
 		jKv(j, "vendorID", m_vendorID);
 		jKv(j, "productID", m_productID);
-		jKv(j, "sn", m_SN);
+		jKv(j, "sn", m_sn);
 
 		return true;
 	}
@@ -40,18 +40,18 @@ namespace kai
 		j["streamType"] = m_streamType;
 		j["vendorID"] = m_vendorID;
 		j["productID"] = m_productID;
-		j["sn"] = m_SN;
+		j["sn"] = m_sn;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
 	bool w_HiKThermal::open(void)
 	{
 		IF_F(!check());
-		IF__(m_bOpened, true);
+		OPENKAI_RETURN_IF(m_bOpened, true);
 
-		IF_F(!UVCopen());
+		IF_F(!uvcOpen());
 
 		IF_F(!getProtocolVersion());
 		IF_F(!getDeviceInfo());
@@ -62,8 +62,8 @@ namespace kai
 			return false;
 		}
 
-		IF_F(!UVCsetVideoMode());
-		IF_F(!UVCstreamStart());
+		IF_F(!uvcSetVideoMode());
+		IF_F(!uvcStreamStart());
 
 		m_bOpened = true;
 		return true;
@@ -73,11 +73,11 @@ namespace kai
 	{
 		this->w_RGBBase::close();
 
-		UVCstreamClose();
-		UVCclose();
+		uvcStreamClose();
+		uvcClose();
 	}
 
-	bool w_HiKThermal::UVCopen(void)
+	bool w_HiKThermal::uvcOpen(void)
 	{
 		uvc_error_t r;
 
@@ -95,7 +95,7 @@ namespace kai
 			&m_pDev,
 			m_vendorID,
 			m_productID,
-			(m_SN.empty()) ? NULL : m_SN.c_str()); // filter devices: vendor_id, product_id, "serial_num"
+			(m_sn.empty()) ? NULL : m_sn.c_str()); // filter devices: vendor_id, product_id, "serial_num"
 		if (r < 0)
 		{
 			uvc_perror(r, "uvc_find_device");
@@ -118,7 +118,7 @@ namespace kai
 		return true;
 	}
 
-	void w_HiKThermal::UVCclose(void)
+	void w_HiKThermal::uvcClose(void)
 	{
 		if (m_pHandleDev)
 		{
@@ -139,29 +139,29 @@ namespace kai
 		}
 	}
 
-	bool w_HiKThermal::UVCsetVideoMode(void)
+	bool w_HiKThermal::uvcSetVideoMode(void)
 	{
 		int height = 0;
 
-		const uvc_format_desc_t *fmt_desc = uvc_get_format_descs(m_pHandleDev);
-		const uvc_frame_desc_t *frame_desc = fmt_desc->frame_descs;
+		const uvc_format_desc_t *fmtDesc = uvc_get_format_descs(m_pHandleDev);
+		const uvc_frame_desc_t *frameDesc = fmtDesc->frame_descs;
 
-		m_vSizeRGB.x() = frame_desc->wWidth;
-		m_uvcFPS = 10000000 / frame_desc->dwDefaultFrameInterval;
+		m_vSizeRGB.x() = frameDesc->wWidth;
+		m_uvcFPS = 10000000 / frameDesc->dwDefaultFrameInterval;
 
-		if (frame_desc->wWidth == 640)
+		if (frameDesc->wWidth == 640)
 		{
 			m_vSizeRGB.y() = 512;
 			height = 1033;
 			m_uvcLen = 640 * 512 * 2;
 		}
-		else if (frame_desc->wWidth == 384)
+		else if (frameDesc->wWidth == 384)
 		{
 			m_vSizeRGB.y() = 288;
 			height = 590;
 			m_uvcLen = 384 * 288 * 2;
 		}
-		else if (frame_desc->wWidth == 256)
+		else if (frameDesc->wWidth == 256)
 		{
 			m_vSizeRGB.y() = 192;
 			height = 400;
@@ -186,7 +186,7 @@ namespace kai
 		return true;
 	}
 
-	bool w_HiKThermal::UVCstreamStart(void)
+	bool w_HiKThermal::uvcStreamStart(void)
 	{
 		uvc_error_t r;
 
@@ -204,14 +204,14 @@ namespace kai
 		{
 			LOG_I("stream_start error!");
 			uvc_perror(r, "stream_start");
-			UVCstreamClose();
+			uvcStreamClose();
 			return false;
 		}
 
 		return true;
 	}
 
-	void w_HiKThermal::UVCstreamClose(void)
+	void w_HiKThermal::uvcStreamClose(void)
 	{
 		IF_(!m_pHandleStream);
 
@@ -239,7 +239,7 @@ namespace kai
 				if (!open())
 				{
 					close(); // keep it, as it may requires several tries to get connected
-					m_pT->sleepT(NSEC_SEC);
+					m_pT->sleepT(kNsPerSec);
 					continue;
 				}
 			}
@@ -250,7 +250,7 @@ namespace kai
 			uvc_error_t r;
 
 			// Get pFrame (blocking call)
-			r = uvc_stream_get_frame(m_pHandleStream, &pFrame, USEC_SEC); // Timeout: 1 second
+			r = uvc_stream_get_frame(m_pHandleStream, &pFrame, kUsPerSec); // Timeout: 1 second
 			if (r < 0 || !pFrame)
 			{
 				LOG_I("uvc_stream_get_frame: " + string(uvc_strerror(r)));
@@ -283,7 +283,7 @@ namespace kai
 		}
 	}
 
-	int w_HiKThermal::USBctrlTransfer(unsigned char bmRequestType, unsigned char bRequest,
+	int w_HiKThermal::usbCtrlTransfer(unsigned char bmRequestType, unsigned char bRequest,
 									 unsigned short wValue, unsigned short wIndex,
 									 unsigned char *data, uint16_t wLength, unsigned int timeout)
 	{
@@ -291,91 +291,91 @@ namespace kai
 									   data, wLength, timeout);
 	}
 
-	int w_HiKThermal::USBgetLen(unsigned short wValue)
+	int w_HiKThermal::usbGetLen(unsigned short wValue)
 	{
 		int r;
 		unsigned char pData[2];
 		int len = 2;
 
-		r = USBctrlTransfer(REQ_TYPE_GET, REQ_GET_LEN, wValue, 0x0a00, pData, len, 0);
-		IF__(r == len, *((unsigned short *)pData));
+		r = usbCtrlTransfer(kReqTypeGet, kReqGetLen, wValue, 0x0a00, pData, len, 0);
+		OPENKAI_RETURN_IF(r == len, *((unsigned short *)pData));
 
 		return -1;
 	}
 
-	int w_HiKThermal::USBgetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
+	int w_HiKThermal::usbGetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
 	{
 		// int r, c = 0;
 		int r;
 
-		r = USBctrlTransfer(REQ_TYPE_GET, REQ_GET_CUR, wValue, 0x0a00, pData, len, 0);
-		IF__(r == len, len);
+		r = usbCtrlTransfer(kReqTypeGet, kReqGetCur, wValue, 0x0a00, pData, len, 0);
+		OPENKAI_RETURN_IF(r == len, len);
 
 		return -1;
 	}
 
-	int w_HiKThermal::USBgetErrno(void)
+	int w_HiKThermal::usbGetErrno(void)
 	{
 		int len;
 		unsigned char pData[4];
 
-		len = USBgetLen(XU_CS_ID_ERROR_CODE);
+		len = usbGetLen(kXUCSIDErrorCode);
 		if (len < 0)
 			return -1;
-		if (USBgetCur(XU_CS_ID_ERROR_CODE, pData, 1) < 0)
+		if (usbGetCur(kXUCSIDErrorCode, pData, 1) < 0)
 			return -1;
 
 		printf("errno = %d\n", pData[0]);
 		return (int)pData[0];
 	}
 
-	int w_HiKThermal::USBsetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
+	int w_HiKThermal::usbSetCur(unsigned short wValue, unsigned char *pData, unsigned short len)
 	{
 		// int r, c = 0;
 		int r;
 
-		r = USBctrlTransfer(REQ_TYPE_SET, REQ_SET_CUR, wValue, 0x0a00, pData, len, 0);
-		IF__(r == len, len);
+		r = usbCtrlTransfer(kReqTypeSet, kReqSetCur, wValue, 0x0a00, pData, len, 0);
+		OPENKAI_RETURN_IF(r == len, len);
 
 		return -1;
 	}
 
-	bool w_HiKThermal::USBsetCurFunc(unsigned short csID, unsigned char subID)
+	bool w_HiKThermal::usbSetCurFunc(unsigned short csID, unsigned char subID)
 	{
 		int len;
 
-		len = USBgetLen(XU_CS_ID_COMMAND_SWITCH);
+		len = usbGetLen(kXUCSIDCommandSwitch);
 		IF_F(len != 2);
 
 		unsigned char pFunc[2];
 		pFunc[0] = (csID >> 8) & 0xff;
 		pFunc[1] = subID;
 
-		IF_F(USBsetCur(XU_CS_ID_COMMAND_SWITCH, pFunc, 2) < 0);
+		IF_F(usbSetCur(kXUCSIDCommandSwitch, pFunc, 2) < 0);
 
 		return true;
 	}
 
-	int w_HiKThermal::USBsetCurData(unsigned short csID, unsigned char *pB)
+	int w_HiKThermal::usbSetCurData(unsigned short csID, unsigned char *pB)
 	{
 		int len;
 
-		len = USBgetLen(csID);
-		IF__(len < 0, -1);
+		len = usbGetLen(csID);
+		OPENKAI_RETURN_IF(len < 0, -1);
 
-		IF__(USBsetCur(csID, pB, len) < 0, -1);
+		OPENKAI_RETURN_IF(usbSetCur(csID, pB, len) < 0, -1);
 
 		return len;
 	}
 
-	int w_HiKThermal::USBgetCurData(unsigned short csID, unsigned char *pB)
+	int w_HiKThermal::usbGetCurData(unsigned short csID, unsigned char *pB)
 	{
 		int len;
 
-		len = USBgetLen(csID);
-		IF__(len < 0, -1);
+		len = usbGetLen(csID);
+		OPENKAI_RETURN_IF(len < 0, -1);
 
-		IF__(USBgetCur(csID, pB, len) < 0, -1);
+		OPENKAI_RETURN_IF(usbGetCur(csID, pB, len) < 0, -1);
 
 		return len;
 	}
@@ -385,10 +385,10 @@ namespace kai
 		int len;
 		unsigned char pData[4];
 
-		len = USBgetLen(XU_CS_ID_PROTOCOL_VER);
+		len = usbGetLen(kXUCSIDProtocolVer);
 		IF_F(len < 0);
 
-		IF_F(USBgetCur(XU_CS_ID_PROTOCOL_VER, pData, len) < 0);
+		IF_F(usbGetCur(kXUCSIDProtocolVer, pData, len) < 0);
 		printf("\n--- proto version: %s ---\n\n", pData);
 
 		return true;
@@ -398,21 +398,21 @@ namespace kai
 	{
 		unsigned char pData[1600] = {0};
 
-		IF_F(!USBsetCurFunc(XU_CS_ID_THERMAL, THERMAL_STREAM_PARAM));
+		IF_F(!usbSetCurFunc(kXUCSIDThermal, kThermalStreamParam));
 
-		IF_F(USBgetCurData(XU_CS_ID_THERMAL, pData) < 0);
+		IF_F(usbGetCurData(kXUCSIDThermal, pData) < 0);
 
 		printf("0: chnlid = %d, stream_type = %d\n", pData[0], pData[1]);
 
-		IF__(pData[1] == type, true);
+		OPENKAI_RETURN_IF(pData[1] == type, true);
 
 		pData[1] = type;
-		IF_F(USBsetCurData(XU_CS_ID_THERMAL, pData) < 0);
+		IF_F(usbSetCurData(kXUCSIDThermal, pData) < 0);
 
-		USBgetCurData(XU_CS_ID_THERMAL, pData);
+		usbGetCurData(kXUCSIDThermal, pData);
 		printf("1: chnlid = %d, stream_type = %d\n", pData[0], pData[1]);
 
-		IF__(pData[1] == type, true);
+		OPENKAI_RETURN_IF(pData[1] == type, true);
 		return false;
 	}
 
@@ -421,8 +421,8 @@ namespace kai
 		unsigned char pB[1600];
 
 		printf("\n--- starting getDeviceInfo ----\n");
-		IF_F(!USBsetCurFunc(XU_CS_ID_SYSTEM, SYSTEM_DEVICE_INFO));
-		IF_F(USBgetCurData(XU_CS_ID_SYSTEM, pB) < 0);
+		IF_F(!usbSetCurFunc(kXUCSIDSystem, kSystemDeviceInfo));
+		IF_F(usbGetCurData(kXUCSIDSystem, pB) < 0);
 
 		uint8_t *ptr = pB;
 		printf("\nfirmwareVersion: %s\n", ptr);

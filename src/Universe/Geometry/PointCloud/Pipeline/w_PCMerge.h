@@ -30,9 +30,9 @@ namespace kai
 	private:
 		void updateMerge(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_PCMerge *)This)->update();
+			((w_PCMerge *)pInstance)->update();
 			return NULL;
 		}
 

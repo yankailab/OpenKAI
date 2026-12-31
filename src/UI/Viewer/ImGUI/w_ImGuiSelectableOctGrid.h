@@ -34,7 +34,7 @@ namespace kai
 
 	struct IMGUI_VIEWER_BOX
 	{
-		UUID128 m_ID = 0;
+		UUID128 m_id = 0;
 		Vector3f m_vCenter = Vector3f::Zero(), m_vSize = Vector3f::Zero();
 		Vector4f m_vC{0, 0, 0, 1};
 
@@ -95,9 +95,9 @@ namespace kai
 
 	protected:
 		virtual void update(void) override;
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_ImGuiSelectableOctGrid *)This)->update();
+			((w_ImGuiSelectableOctGrid *)pInstance)->update();
 			return nullptr;
 		}
 
@@ -106,9 +106,9 @@ namespace kai
 		virtual void updateCamPose(void) override;
 
 		virtual void updateUI(void);
-		static void *getUpdateUI(void *This)
+		static void *getUpdateUI(void *pInstance)
 		{
-			((w_ImGuiSelectableOctGrid *)This)->updateUI();
+			((w_ImGuiSelectableOctGrid *)pInstance)->updateUI();
 			return nullptr;
 		}
 

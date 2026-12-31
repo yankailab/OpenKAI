@@ -10,14 +10,14 @@
 
 #include "d_DataObjStream.h"
 
-#define CAN_FRAME_BUF_N 64
+constexpr int kCANFrameBufferSize = 64;
 
 namespace kai
 {
 	struct CAN_FRAME
 	{
-		uint32_t m_ID = 0;
-		uint8_t m_pData[CAN_FRAME_BUF_N]{};
+		uint32_t m_id = 0;
+		uint8_t m_pData[kCANFrameBufferSize]{};
 		uint8_t m_nData = 0;
 		bool m_bExtended = false;
 		bool m_bRTR = false;
@@ -25,8 +25,8 @@ namespace kai
 
 		void clear(void)
 		{
-			m_ID = 0;
-			memset(m_pData, 0, CAN_FRAME_BUF_N);
+			m_id = 0;
+			memset(m_pData, 0, kCANFrameBufferSize);
 			m_nData = 0;
 			m_bExtended = false;
 			m_bRTR = false;

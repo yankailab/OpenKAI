@@ -23,18 +23,18 @@ namespace kai
 		        to level 39 at bits 8:6. Unused path segments are zero.
 		[5:0] 6-bit cell depth (0 = root, 40 = deepest)
 		*/
-		UUID128 m_UGLID = 0;
+		UUID128 m_uglid = 0;
 		uint64_t m_tStamp = 0;
 
 		void clear(void)
 		{
-			m_UGLID = 0;
+			m_uglid = 0;
 			m_tStamp = 0;
 		}
 
 		void set(const UUID128 &id, uint64_t tStamp = 0)
 		{
-			m_UGLID = id;
+			m_uglid = id;
 			if (tStamp == 0)
 				m_tStamp = getTns();
 			else

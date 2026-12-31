@@ -185,7 +185,7 @@ namespace kai
 
             while (i > 0 || j > 0)
             {
-                IF__(i == 0, true);
+                OPENKAI_RETURN_IF(i == 0, true);
                 IF_F(j == 0);
 
                 const uint64_t a = m_vP[i - 1];
@@ -250,7 +250,7 @@ namespace kai
 
             while (i < m_vP.size() && j < v.m_vP.size())
             {
-                IF__(m_vP[i] == v.m_vP[j], true);
+                OPENKAI_RETURN_IF(m_vP[i] == v.m_vP[j], true);
 
                 if (m_vP[i] < v.m_vP[j])
                     ++i;

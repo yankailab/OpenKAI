@@ -45,7 +45,7 @@ namespace kai
 		j["bW2R"] = m_bW2R;
 		j["bWbroadcast"] = m_bWbroadcast;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

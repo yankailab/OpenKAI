@@ -62,9 +62,9 @@ namespace kai
     private:
         bool attachParent(w_TransformRigid *pParent);
         virtual void update(void);
-        static void *getUpdate(void *This)
+        static void *getUpdate(void *pInstance)
         {
-            ((w_TransformRigid *)This)->update();
+            ((w_TransformRigid *)pInstance)->update();
             return NULL;
         }
 

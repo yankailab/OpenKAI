@@ -29,7 +29,7 @@ namespace kai
 		double m_thr;
 		int m_thrType;
 		int m_blockSize;
-		double m_C;
+		double m_c;
 
 		void init(void)
 		{
@@ -40,7 +40,7 @@ namespace kai
 			m_method = ADAPTIVE_THRESH_GAUSSIAN_C; //ADAPTIVE_THRESH_MEDIAN_C
 			m_thrType = THRESH_BINARY;			   //THRESH_BINARY_INV
 			m_blockSize = 3;
-			m_C = 0.0;
+			m_c = 0.0;
 		}
 	};
 
@@ -58,9 +58,9 @@ namespace kai
 	private:
 		void filter(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_Threshold *)This)->update();
+			((w_Threshold *)pInstance)->update();
 			return NULL;
 		}
 

@@ -27,9 +27,9 @@ namespace kai
 	private:
 		void filter(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_HistEqualize *)This)->update();
+			((w_HistEqualize *)pInstance)->update();
 			return NULL;
 		}
 

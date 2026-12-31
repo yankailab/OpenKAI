@@ -44,7 +44,7 @@ namespace kai
 
 		bool update(uint64_t tNow, bool bUpdateT = true)
 		{
-			IF__(m_tInterval <= 0, true);
+			OPENKAI_RETURN_IF(m_tInterval <= 0, true);
 			IF_F(tNow - m_tLastEvent < m_tInterval);
 
 			if(bUpdateT)

@@ -37,9 +37,9 @@ namespace kai
 	private:
 		bool updateRegistration(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_PCRegistCol *)This)->update();
+			((w_PCRegistCol *)pInstance)->update();
 			return NULL;
 		}
 
@@ -57,7 +57,7 @@ namespace kai
 
 		d_PCLFrame *m_pPCLout = nullptr;
 		d_PCLFrame *m_pPCLin = nullptr;
-		RegistrationResult m_RR;
+		RegistrationResult m_rr;
 		double m_minFit = 0.0;
 	};
 

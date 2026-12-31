@@ -65,49 +65,49 @@ inline string getFileExt(string &file)
 	return file.substr(extPos);
 }
 
-#define UTIL_BUF 64
+constexpr int kUtilBufferSize = 64;
 
 inline string i2str(int v)
 {
-	char buf[UTIL_BUF];
-	snprintf(buf, UTIL_BUF, "%d", v);
+	char buf[kUtilBufferSize];
+	snprintf(buf, kUtilBufferSize, "%d", v);
 	return string(buf);
 }
 
 inline string li2str(long v)
 {
-	char buf[UTIL_BUF];
-	snprintf(buf, UTIL_BUF, "%ld", v);
+	char buf[kUtilBufferSize];
+	snprintf(buf, kUtilBufferSize, "%ld", v);
 	return string(buf);
 }
 
 inline string f2str(float v)
 {
-	char buf[UTIL_BUF];
-	snprintf(buf, UTIL_BUF, "%.3f", v);
+	char buf[kUtilBufferSize];
+	snprintf(buf, kUtilBufferSize, "%.3f", v);
 	return string(buf);
 }
 
 inline string f2str(float v, int nDigit)
 {
-	char buf[UTIL_BUF];
+	char buf[kUtilBufferSize];
 	string format = "%." + i2str(nDigit) + "f";
-	snprintf(buf, UTIL_BUF, format.c_str(), (float)v);
+	snprintf(buf, kUtilBufferSize, format.c_str(), (float)v);
 	return string(buf);
 }
 
 inline string lf2str(double v)
 {
-	char buf[UTIL_BUF];
-	snprintf(buf, UTIL_BUF, "%.3f", (double)v);
+	char buf[kUtilBufferSize];
+	snprintf(buf, kUtilBufferSize, "%.3f", (double)v);
 	return string(buf);
 }
 
 inline string lf2str(double v, int nDigit)
 {
-	char buf[UTIL_BUF];
+	char buf[kUtilBufferSize];
 	string format = "%." + i2str(nDigit) + "f";
-	snprintf(buf, UTIL_BUF, format.c_str(), (double)v);
+	snprintf(buf, kUtilBufferSize, format.c_str(), (double)v);
 	return string(buf);
 }
 

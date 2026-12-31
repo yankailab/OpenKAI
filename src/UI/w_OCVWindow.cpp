@@ -70,7 +70,7 @@ namespace kai
 		j["vSize"] = {m_vSize.x(), m_vSize.y()};
 		j["gstOutput"] = m_gstOutput;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

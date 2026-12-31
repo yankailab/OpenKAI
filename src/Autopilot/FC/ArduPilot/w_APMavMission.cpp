@@ -29,7 +29,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["tOutSec"] = m_tOutSec;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -107,7 +107,7 @@ namespace kai
 		// Upload
 		if (m_mState == apMission_UL_missionCount)
 		{
-			m_tOut.setTout(m_tOutSec * NSEC_SEC);
+			m_tOut.setTout(m_tOutSec * kNsPerSec);
 			m_tOut.reStart(getTns());
 
 			m_mState = apMission_UL_missionRequestInt;
@@ -130,7 +130,7 @@ namespace kai
 		// Download
 		if (m_mState == apMission_DL_missionRequestList)
 		{
-			m_tOut.setTout(m_tOutSec * NSEC_SEC);
+			m_tOut.setTout(m_tOutSec * kNsPerSec);
 			m_tOut.reStart(getTns());
 
 			pMavin->get<MavMissionCount>()->addCbRecv(sCbMavRecvMissionCount, this);
@@ -176,7 +176,7 @@ namespace kai
 		m_pAP->getMavlinkStream()->add<MavMissionCount>(d);
 	}
 
-	void w_APMavMission::CbMavRecvMissionRequestInt(void *pMsg)
+	void w_APMavMission::cbMavRecvMissionRequestInt(void *pMsg)
 	{
 		IF_(!check());
 		NULL_(pMsg);
@@ -194,7 +194,7 @@ namespace kai
 		m_tOut.reStart(getTns());
 	}
 
-	void w_APMavMission::CbMavRecvMissionAck(void *pMsg)
+	void w_APMavMission::cbMavRecvMissionAck(void *pMsg)
 	{
 		IF_(!check());
 		NULL_(pMsg);
@@ -226,7 +226,7 @@ namespace kai
 		m_mState = apMission_DL_missionRequestList;
 	}
 
-	void w_APMavMission::CbMavRecvMissionCount(void *pMsg)
+	void w_APMavMission::cbMavRecvMissionCount(void *pMsg)
 	{
 		IF_(!check());
 		NULL_(pMsg);
@@ -249,7 +249,7 @@ namespace kai
 		m_pAP->getMavlinkStream()->add<MavMissionRequestInt>(d);
 	}
 
-	void w_APMavMission::CbMavRecvMissionItemInt(void *pMsg)
+	void w_APMavMission::cbMavRecvMissionItemInt(void *pMsg)
 	{
 		IF_(!check());
 		NULL_(pMsg);

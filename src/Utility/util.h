@@ -8,10 +8,10 @@
 namespace kai
 {
 
-#define HIGH16(x) ((x >> 16) & 0x0000ffff)
-#define LOW16(x) (x & 0x0000ffff)
-#define MAKE32(x, y) (((((uint32_t)x) << 16) & 0xffff0000) | y)
-#define EQUAL(x, y, z) ((abs(x - y) <= z) ? true : false)
+#define OPENKAI_HIGH16(x) ((x >> 16) & 0x0000ffff)
+#define OPENKAI_LOW16(x) (x & 0x0000ffff)
+#define OPENKAI_MAKE32(x, y) (((((uint32_t)x) << 16) & 0xffff0000) | y)
+#define OPENKAI_EQUAL(x, y, z) ((abs(x - y) <= z) ? true : false)
 
 	template <typename T>
 	inline T map(T x, T inMin, T inMax, T outMin, T outMax)
@@ -29,7 +29,7 @@ namespace kai
 		return 12742000.0 * asin(sqrt(a)); // 2 * R; R = 6371000 m
 	}
 
-	inline double NormRand(void)
+	inline double normRand(void)
 	{
 		return ((double)rand()) / ((double)RAND_MAX);
 	}
@@ -78,7 +78,7 @@ namespace kai
 	}
 
 	template <typename T>
-	inline T Hdg(T deg)
+	inline T hdg(T deg)
 	{
 		while (deg >= 360)
 			deg -= 360;
@@ -92,8 +92,8 @@ namespace kai
 	template <typename T>
 	inline T dHdg(T hFrom, T hTo)
 	{
-		hFrom = Hdg(hFrom);
-		hTo = Hdg(hTo);
+		hFrom = hdg(hFrom);
+		hTo = hdg(hTo);
 
 		T d = hTo - hFrom;
 
@@ -107,10 +107,10 @@ namespace kai
 
 	inline double bearing(double lat1, double lon1, double lat2, double lon2)
 	{
-		lat1 *= DEG_2_RAD;
-		lon1 *= DEG_2_RAD;
-		lat2 *= DEG_2_RAD;
-		lon2 *= DEG_2_RAD;
+		lat1 *= kRadPerDeg;
+		lon1 *= kRadPerDeg;
+		lat2 *= kRadPerDeg;
+		lon2 *= kRadPerDeg;
 
 		double dLon = lon2 - lon1;
 		double y = sin(dLon) * cos(lat2);
@@ -118,7 +118,7 @@ namespace kai
 
 		double bearing = atan2(y, x);
 		bearing *= RAD_2_DEG;
-		bearing = Hdg(bearing);
+		bearing = hdg(bearing);
 		//    bearing = 360 - bearing; // count degrees counter-clockwise - remove to make clockwise
 
 		return bearing;
@@ -131,24 +131,24 @@ namespace kai
 		float dW = (bb.z() - bb.x()) * s;
 		float dH = (bb.w() - bb.y()) * s;
 
-		T B = bb;
+		T bounds = bb;
 
 		if (k > 1.0)
 		{
-			B.x() -= dW;
-			B.y() -= dH;
-			B.z() += dW;
-			B.w() += dH;
+			bounds.x() -= dW;
+			bounds.y() -= dH;
+			bounds.z() += dW;
+			bounds.w() += dH;
 		}
 		else
 		{
-			B.x() += dW;
-			B.y() += dH;
-			B.z() -= dW;
-			B.w() -= dH;
+			bounds.x() += dW;
+			bounds.y() += dH;
+			bounds.z() -= dW;
+			bounds.w() -= dH;
 		}
 
-		return B;
+		return bounds;
 	}
 
 	template <typename T>
@@ -206,7 +206,7 @@ namespace kai
 		return 1 - (v & 1);
 	}
 
-	inline void pack_int16(void *pB, int16_t v, bool bOrder = true)
+	inline void packInt16(void *pB, int16_t v, bool bOrder = true)
 	{
 		if (bOrder)
 			v = (int16_t)htons((uint16_t)v);
@@ -214,7 +214,7 @@ namespace kai
 		memcpy(pB, &v, sizeof(int16_t));
 	}
 
-	inline int16_t unpack_int16(const void *pB, bool bOrder = true)
+	inline int16_t unpackInt16(const void *pB, bool bOrder = true)
 	{
 		int16_t v = 0;
 		memcpy(&v, pB, sizeof(int16_t));
@@ -225,7 +225,7 @@ namespace kai
 		return v;
 	}
 
-	inline void pack_uint16(void *pB, uint16_t v, bool bOrder = true)
+	inline void packUint16(void *pB, uint16_t v, bool bOrder = true)
 	{
 		if (bOrder)
 			v = htons(v);
@@ -233,7 +233,7 @@ namespace kai
 		memcpy(pB, &v, sizeof(uint16_t));
 	}
 
-	inline uint16_t unpack_uint16(const void *pB, bool bOrder = true)
+	inline uint16_t unpackUint16(const void *pB, bool bOrder = true)
 	{
 		uint16_t v = 0;
 		memcpy(&v, pB, sizeof(uint16_t));
@@ -244,7 +244,7 @@ namespace kai
 		return v;
 	}
 
-	inline void pack_int32(void *pB, int32_t v, bool bOrder = true)
+	inline void packInt32(void *pB, int32_t v, bool bOrder = true)
 	{
 		if (bOrder)
 			v = (int32_t)htonl((uint32_t)v);
@@ -252,7 +252,7 @@ namespace kai
 		memcpy(pB, &v, sizeof(int32_t));
 	}
 
-	inline int32_t unpack_int32(const void *pB, bool bOrder = true)
+	inline int32_t unpackInt32(const void *pB, bool bOrder = true)
 	{
 		int32_t v = 0;
 		memcpy(&v, pB, sizeof(int32_t));
@@ -263,7 +263,7 @@ namespace kai
 		return v;
 	}
 
-	inline void pack_uint32(void *pB, uint32_t v, bool bOrder = true)
+	inline void packUint32(void *pB, uint32_t v, bool bOrder = true)
 	{
 		if (bOrder)
 			v = htonl(v);
@@ -271,7 +271,7 @@ namespace kai
 		memcpy(pB, &v, sizeof(uint32_t));
 	}
 
-	inline uint32_t unpack_uint32(const void *pB, bool bOrder = true)
+	inline uint32_t unpackUint32(const void *pB, bool bOrder = true)
 	{
 		uint32_t v = 0;
 		memcpy(&v, pB, sizeof(uint32_t));
@@ -294,48 +294,48 @@ namespace kai
 		}
 	}
 
-	inline uint16_t swap_uint16(uint16_t val)
+	inline uint16_t swapUint16(uint16_t val)
 	{
 		return (val << 8) | (val >> 8);
 	}
 
-	inline int16_t swap_int16(int16_t val)
+	inline int16_t swapInt16(int16_t val)
 	{
 		return (val << 8) | ((val >> 8) & 0xFF);
 	}
 
-	inline uint32_t swap_uint32(uint32_t val)
+	inline uint32_t swapUint32(uint32_t val)
 	{
 		val = ((val << 8) & 0xFF00FF00) | ((val >> 8) & 0xFF00FF);
 		return (val << 16) | (val >> 16);
 	}
 
-	inline int32_t swap_int32(int32_t val)
+	inline int32_t swapInt32(int32_t val)
 	{
 		val = ((val << 8) & 0xFF00FF00) | ((val >> 8) & 0xFF00FF);
 		return (val << 16) | ((val >> 16) & 0xFFFF);
 	}
 
-	inline int64_t swap_int64(int64_t val)
+	inline int64_t swapInt64(int64_t val)
 	{
 		val = ((val << 8) & 0xFF00FF00FF00FF00ULL) | ((val >> 8) & 0x00FF00FF00FF00FFULL);
 		val = ((val << 16) & 0xFFFF0000FFFF0000ULL) | ((val >> 16) & 0x0000FFFF0000FFFFULL);
 		return (val << 32) | ((val >> 32) & 0xFFFFFFFFULL);
 	}
 
-	inline uint64_t swap_uint64(uint64_t val)
+	inline uint64_t swapUint64(uint64_t val)
 	{
 		val = ((val << 8) & 0xFF00FF00FF00FF00ULL) | ((val >> 8) & 0x00FF00FF00FF00FFULL);
 		val = ((val << 16) & 0xFFFF0000FFFF0000ULL) | ((val >> 16) & 0x0000FFFF0000FFFFULL);
 		return (val << 32) | (val >> 32);
 	}
 
-	inline uint8_t checksum(uint8_t *pB, int N)
+	inline uint8_t checksum(uint8_t *pB, int n)
 	{
 		NULL_F(pB);
 
 		uint32_t s = 0;
-		for (int i = 0; i < N; i++)
+		for (int i = 0; i < n; i++)
 		{
 			s += pB[i];
 		}
@@ -344,7 +344,7 @@ namespace kai
 		return s;
 	}
 
-	inline uint8_t CRC8(const uint8_t *pD, int nB)
+	inline uint8_t crc8(const uint8_t *pD, int nB)
 	{
 		char crc = 0x00;
 		char extract;
@@ -365,7 +365,7 @@ namespace kai
 		return crc;
 	}
 
-	inline uint8_t crc8_MAXIM(uint8_t *pD, uint8_t nB)
+	inline uint8_t crc8Maxim(uint8_t *pD, uint8_t nB)
 	{
 		uint8_t crc = 0x00;
 
@@ -386,15 +386,15 @@ namespace kai
 		return crc;
 	}
 
-#define POP2_READ 0
-#define POP2_WRITE 1
+constexpr int kPopenRead = 0;
+constexpr int kPopenWrite = 1;
 
 	inline pid_t popen2(const char *command, int *infp, int *outfp)
 	{
-		int p_stdin[2], p_stdout[2];
+		int pStdin[2], pStdout[2];
 		pid_t pid;
 
-		if (pipe(p_stdin) != 0 || pipe(p_stdout) != 0)
+		if (pipe(pStdin) != 0 || pipe(pStdout) != 0)
 			return -1;
 
 		pid = fork();
@@ -403,10 +403,10 @@ namespace kai
 			return pid;
 		else if (pid == 0)
 		{
-			close(p_stdin[POP2_WRITE]);
-			dup2(p_stdin[POP2_READ], POP2_READ);
-			close(p_stdout[POP2_READ]);
-			dup2(p_stdout[POP2_WRITE], POP2_WRITE);
+			close(pStdin[kPopenWrite]);
+			dup2(pStdin[kPopenRead], kPopenRead);
+			close(pStdout[kPopenRead]);
+			dup2(pStdout[kPopenWrite], kPopenWrite);
 
 			execl("/bin/sh", "sh", "-c", command, NULL);
 			perror("execl");
@@ -414,14 +414,14 @@ namespace kai
 		}
 
 		if (infp == NULL)
-			close(p_stdin[POP2_WRITE]);
+			close(pStdin[kPopenWrite]);
 		else
-			*infp = p_stdin[POP2_WRITE];
+			*infp = pStdin[kPopenWrite];
 
 		if (outfp == NULL)
-			close(p_stdout[POP2_READ]);
+			close(pStdout[kPopenRead]);
 		else
-			*outfp = p_stdout[POP2_READ];
+			*outfp = pStdout[kPopenRead];
 
 		return pid;
 	}

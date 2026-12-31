@@ -118,7 +118,7 @@ namespace
         auto values = Access::values(driver);
         assert(values.at("enabled") == true && values.at("previewEnabled") == false);
         assert(values.at("available") == false && values.at("tGyro") == "0");
-        assert(Access::retained(driver).tGyro == 0);
+        assert(Access::retained(driver).m_tGyro == 0);
 
         configure(driver, {{"bIMUpreview", true}});
         assert(Access::values(driver).at("available") == false);
@@ -132,13 +132,13 @@ namespace
         values = Access::values(driver);
         assert(values.at("available") == false && values.at("orientationValid") == false);
         assert(values.at("fusion") == false && values.at("tFusion") == "0");
-        assert(Access::retained(driver).tGyro == retained.tGyro);
-        assert(Access::retained(driver).tAcc == retained.tAcc);
+        assert(Access::retained(driver).m_tGyro == retained.m_tGyro);
+        assert(Access::retained(driver).m_tAcc == retained.m_tAcc);
         driver.close();
-        assert(Access::retained(driver).tFusion == retained.tFusion); // No reset while off.
+        assert(Access::retained(driver).m_tFusion == retained.m_tFusion); // No reset while off.
 
         configure(driver, {{"bIMUpreview", true}});
-        assert(Access::retained(driver).tGyro == 0 && Access::retained(driver).tFusion == 0);
+        assert(Access::retained(driver).m_tGyro == 0 && Access::retained(driver).m_tFusion == 0);
         Access::opened(driver, true);
         source.sample();
         assert(Access::values(driver).at("orientationValid") == false);

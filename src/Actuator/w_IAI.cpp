@@ -26,7 +26,7 @@ namespace kai
 	{
 		IF_F(!w_ActuatorBase::saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -71,36 +71,36 @@ namespace kai
 
 			if (m_bfSet.b(actuator_clearAlarm, true))
 			{
-				IAIclearAlarm();
+				iaiClearAlarm();
 			}
 
 			if (m_bfSet.b(actuator_gotoOrigin, true))
 			{
-				IAIgotoOrigin();
+				iaiGotoOrigin();
 			}
 
 			if (m_ieSendCMD.update(t))
 			{
 				if (m_bfSet.b(actuator_move))
 				{
-					if (!IAIsetPos())
+					if (!iaiSetPos())
 						m_ieSendCMD.reset();
 				}
 				else
 				{
-					if (!IAIstopMove())
+					if (!iaiStopMove())
 						m_ieSendCMD.reset();
 				}
 			}
 		}
 	}
 
-	bool w_IAI::IAIclearAlarm(void)
+	bool w_IAI::iaiClearAlarm(void)
 	{
 		IF_F(!check());
 
 		uint8_t pB[10];
-		pB[0] = m_ID;
+		pB[0] = m_id;
 		pB[1] = 0x45;
 		pB[2] = 0;
 		pB[3] = 0x05;
@@ -111,23 +111,23 @@ namespace kai
 		// pB[8] = 0x59;
 		// pB[9] = 0x03;
 
-		int nR = m_pMB->sendRawRequest(m_ID, pB, 8);
+		int nR = m_pMB->sendRawRequest(m_id, pB, 8);
 		LOG_I("clearAlarm: " + i2str(nR));
 
 		return (nR == 8);
 	}
 
-	bool w_IAI::IAIreadStatus(void)
+	bool w_IAI::iaiReadStatus(void)
 	{
 		IF_F(!check());
 
 		// uint16_t pB[18];
 		// int nR = 6;
-		// int r = m_pMB->readRegisters(m_ID, 204, nR, pB);
+		// int r = m_pMB->readRegisters(m_id, 204, nR, pB);
 		// IF_(r != 6);
 
-		// int32_t p = MAKE32(pB[0], pB[1]);
-		// int32_t s = MAKE32(pB[4], pB[5]);
+		// int32_t p = OPENKAI_MAKE32(pB[0], pB[1]);
+		// int32_t s = OPENKAI_MAKE32(pB[4], pB[5]);
 
 		// m_p.set(p);
 		// m_s.set(s);
@@ -136,12 +136,12 @@ namespace kai
 		return true;
 	}
 
-	bool w_IAI::IAIgotoOrigin(void)
+	bool w_IAI::iaiGotoOrigin(void)
 	{
 		IF_F(!check());
 
 		uint8_t pB[10];
-		pB[0] = m_ID;
+		pB[0] = m_id;
 		pB[1] = 0x45;
 		pB[2] = 0;
 		pB[3] = 0x0A;
@@ -152,13 +152,13 @@ namespace kai
 		// pB[8] = 0xBC;
 		// pB[9] = 0xC3;
 
-		int nR = m_pMB->sendRawRequest(m_ID, pB, 8);
+		int nR = m_pMB->sendRawRequest(m_id, pB, 8);
 		LOG_I("gotoOrigin: " + i2str(nR));
 
 		return (nR == 8);
 	}
 
-	bool w_IAI::IAIsetPos(void)
+	bool w_IAI::iaiSetPos(void)
 	{
 		IF_F(!check());
 
@@ -170,29 +170,29 @@ namespace kai
 		int32_t current = m_c.getTarget();
 
 		uint16_t pB[9];
-		pB[0] = HIGH16(step); // 9900 PCMD target position
-		pB[1] = LOW16(step);
-		pB[2] = HIGH16(pErr); // 9902	INP	position width
-		pB[3] = LOW16(pErr);
-		pB[4] = HIGH16(speed); // 9904	VCMD speed
-		pB[5] = LOW16(speed);
-		pB[6] = LOW16(accel);	// 9906	ACMD accel
-		pB[7] = LOW16(current); // 9907	PPOW power limit
+		pB[0] = OPENKAI_HIGH16(step); // 9900 PCMD target position
+		pB[1] = OPENKAI_LOW16(step);
+		pB[2] = OPENKAI_HIGH16(pErr); // 9902	INP	position width
+		pB[3] = OPENKAI_LOW16(pErr);
+		pB[4] = OPENKAI_HIGH16(speed); // 9904	VCMD speed
+		pB[5] = OPENKAI_LOW16(speed);
+		pB[6] = OPENKAI_LOW16(accel);	// 9906	ACMD accel
+		pB[7] = OPENKAI_LOW16(current); // 9907	PPOW power limit
 		pB[8] = 0;				// 9908	CTLF control flag
 
-		int nR = m_pMB->writeRegisters(m_ID, 0x9900, 7, pB);
+		int nR = m_pMB->writeRegisters(m_id, 0x9900, 7, pB);
 		LOG_I("setPos: " + i2str(nR));
 
 		return (nR == 7);
 	}
 
-	bool w_IAI::IAIstopMove(void)
+	bool w_IAI::iaiStopMove(void)
 	{
 		IF_F(!check());
 
 		// uint16_t pB[9];
 
-		// return (m_pMB->writeRegisters(m_ID, 0x9900, 7, pB) == 7);
+		// return (m_pMB->writeRegisters(m_id, 0x9900, 7, pB) == 7);
 
 		return true;
 	}

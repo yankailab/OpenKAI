@@ -22,7 +22,7 @@ namespace kai
 		IF_F(!w_ModuleBase::loadConfig());
 		jKv(*m_pJ, "nPmax", m_nPmax);
 		IF_Le_F(m_nPmax == 0, "nPmax must be positive");
-		m_vPacket.reserve(pcstream::maxPacketBytes);
+		m_vPacket.reserve(pcstream::kMaxPacketBytes);
 		return true;
 	}
 
@@ -30,7 +30,7 @@ namespace kai
 	{
 		IF_F(!w_ModuleBase::saveConfig(false));
 		(*m_pJ)["nPmax"] = m_nPmax;
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -103,12 +103,12 @@ namespace kai
 
 	void w_PCRecv::inputByte(uint8_t byte)
 	{
-		if (m_vPacket.size() < sizeof(pcstream::magic))
+		if (m_vPacket.size() < sizeof(pcstream::kMagic))
 		{
-			if (byte != pcstream::magic[m_vPacket.size()])
+			if (byte != pcstream::kMagic[m_vPacket.size()])
 			{
 				m_vPacket.clear();
-				if (byte == pcstream::magic[0])
+				if (byte == pcstream::kMagic[0])
 				{
 					m_vPacket.push_back(byte);
 				}
@@ -119,8 +119,8 @@ namespace kai
 		if (m_vPacket.size() == 8)
 		{
 			m_nPacketBytes = pcstream::unpackUint(m_vPacket.data() + 4, 4);
-			if (m_nPacketBytes < pcstream::headerBytes || m_nPacketBytes > pcstream::maxPacketBytes ||
-				(m_nPacketBytes - pcstream::headerBytes) % pcstream::pointBytes != 0)
+			if (m_nPacketBytes < pcstream::kHeaderBytes || m_nPacketBytes > pcstream::kMaxPacketBytes ||
+				(m_nPacketBytes - pcstream::kHeaderBytes) % pcstream::kPointBytes != 0)
 			{
 				m_vPacket.clear();
 				m_vPendingPoints.clear();
@@ -128,7 +128,7 @@ namespace kai
 				return;
 			}
 		}
-		if (m_vPacket.size() >= pcstream::headerBytes && m_vPacket.size() == m_nPacketBytes)
+		if (m_vPacket.size() >= pcstream::kHeaderBytes && m_vPacket.size() == m_nPacketBytes)
 		{
 			decodePacket();
 			m_vPacket.clear();
@@ -141,7 +141,7 @@ namespace kai
 		const uint64_t stamp = pcstream::unpackUint(pBytes + 8, 8);
 		const uint32_t total = pcstream::unpackUint(pBytes + 16, 4);
 		const uint32_t first = pcstream::unpackUint(pBytes + 20, 4);
-		const size_t count = (m_vPacket.size() - pcstream::headerBytes) / pcstream::pointBytes;
+		const size_t count = (m_vPacket.size() - pcstream::kHeaderBytes) / pcstream::kPointBytes;
 		if (stamp == 0 || total > m_nPmax || first > total || count > total - first ||
 			(count == 0 && total != 0))
 		{
@@ -168,7 +168,7 @@ namespace kai
 		const Isometry3f pose = m_pTf ? m_pTf->getPoseCombinedf() : Isometry3f::Identity();
 		for (size_t i = 0; i < count; ++i)
 		{
-			const uint8_t *pPoint = pBytes + pcstream::headerBytes + i * pcstream::pointBytes;
+			const uint8_t *pPoint = pBytes + pcstream::kHeaderBytes + i * pcstream::kPointBytes;
 			GEOMETRY_POINT point;
 			for (int axis = 0; axis < 3; ++axis)
 			{

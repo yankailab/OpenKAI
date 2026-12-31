@@ -204,7 +204,7 @@ namespace kai
 		std::lock_guard<std::recursive_mutex> lock(m_mutex);
 		IF_F(!w_ModuleBase::saveConfig(false));
 		m_pJ->update(m_config);
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

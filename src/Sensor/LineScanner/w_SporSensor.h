@@ -40,9 +40,9 @@ namespace kai
 
 	private:
 		void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			static_cast<w_SporSensor *>(This)->update();
+			static_cast<w_SporSensor *>(pInstance)->update();
 			return nullptr;
 		}
 		void applyDeviceSettings(void);

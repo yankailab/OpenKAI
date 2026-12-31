@@ -37,7 +37,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["fName"] = m_fName;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -119,9 +119,9 @@ namespace kai
 			int iL = 0;
 			while (vL[iL] != "0")
 			{
-				int L = atoi(vL[iL++].c_str());
-				IF_Le_F((L == 0) || (abs(L) > nV), "Invalid Literal idx in line: " + i2str(i) + ", Literal: " + i2str(L));
-				c.addLiteral(L);
+				int literal = atoi(vL[iL++].c_str());
+				IF_Le_F((literal == 0) || (abs(literal) > nV), "Invalid Literal idx in line: " + i2str(i) + ", Literal: " + i2str(literal));
+				c.addLiteral(literal);
 			}
 			IF_CONT(iL <= 0);
 
@@ -141,11 +141,11 @@ namespace kai
 
 			for (size_t j = 0; j < pC->m_vL.size(); j++)
 			{
-				int L = pC->getLiteral(j);
-				IF_F(L == 0); // error
+				int literal = pC->getLiteral(j);
+				IF_F(literal == 0); // error
 
-				int v = m_vV[abs(L)].v();
-				nT += (L < 0) ? 1 - v : v;
+				int v = m_vV[abs(literal)].v();
+				nT += (literal < 0) ? 1 - v : v;
 
 				if (nT > 0)
 					break;
@@ -161,7 +161,7 @@ namespace kai
 			}
 		}
 
-		IF__(static_cast<size_t>(nS) >= m_vC.size(), true);
+		OPENKAI_RETURN_IF(static_cast<size_t>(nS) >= m_vC.size(), true);
 
 		return false;
 	}

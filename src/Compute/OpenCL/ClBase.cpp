@@ -37,7 +37,7 @@ namespace kai
         j["fKernel"] = m_fKernel;
         j["buildOpt"] = m_buildOpt;
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 
@@ -85,8 +85,8 @@ namespace kai
 
         cl_int r;
 
-        char *pSrc = (char *)malloc(CLBASE_SRC_NB);
-        size_t nSrc = fread(pSrc, 1, CLBASE_SRC_NB, fp);
+        char *pSrc = (char *)malloc(kClSourceBytes);
+        size_t nSrc = fread(pSrc, 1, kClSourceBytes, fp);
         fclose(fp);
 
         m_clProgram = clCreateProgramWithSource(m_clContext, 1, (const char **)&pSrc, (const size_t *)&nSrc, &r);

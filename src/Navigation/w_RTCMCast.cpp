@@ -25,24 +25,24 @@ namespace kai
 
 		m_vMsg.clear();
 		const json *pJM = jK(j, "rtcmMsg");
-		IF__(!pJM || !pJM->is_object(), true);
+		OPENKAI_RETURN_IF(!pJM || !pJM->is_object(), true);
 		const json &jM = *pJM;
 
 		for (auto it = jM.begin(); it != jM.end(); it++)
 		{
-			const json &Ji = it.value();
-			IF_CONT(!Ji.is_object());
+			const json &jEntry = it.value();
+			IF_CONT(!jEntry.is_object());
 
 			double ieSendSec = 1.0;
-			jKv(Ji, "ieSendSec", ieSendSec);
+			jKv(jEntry, "ieSendSec", ieSendSec);
 			double tOutSec = 10.0;
-			jKv(Ji, "tOutSec", tOutSec);
+			jKv(jEntry, "tOutSec", tOutSec);
 
 			RTCM_MSG m;
 			m.m_configKey = it.key();
 			m.init(sec2nsec(ieSendSec), sec2nsec(tOutSec));
-			jKv(Ji, "id", m.m_msgID);
-			jKv(Ji, "bSendOnceOnly", m.m_bSendOnceOnly);
+			jKv(jEntry, "id", m.m_msgID);
+			jKv(jEntry, "bSendOnceOnly", m.m_bSendOnceOnly);
 
 			m_vMsg.push_back(m);
 		}
@@ -76,13 +76,13 @@ namespace kai
 			{
 				value = json::object();
 			}
-			value["ieSendSec"] = static_cast<double>(entry.m_ieSend.m_tInterval) / NSEC_SEC;
-			value["tOutSec"] = static_cast<double>(entry.m_tOutRecv.m_tOut) / NSEC_SEC;
+			value["ieSendSec"] = static_cast<double>(entry.m_ieSend.m_tInterval) / kNsPerSec;
+			value["tOutSec"] = static_cast<double>(entry.m_tOutRecv.m_tOut) / kNsPerSec;
 			value["id"] = entry.m_msgID;
 			value["bSendOnceOnly"] = entry.m_bSendOnceOnly;
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -183,7 +183,7 @@ namespace kai
 		uint8_t b;
 		while (readByte(&b))
 		{
-			IF__(pMsg->input(b), true);
+			OPENKAI_RETURN_IF(pMsg->input(b), true);
 		}
 
 		return false;
@@ -200,7 +200,7 @@ namespace kai
 
 			pM->updateTo(msg);
 			pM->m_nRecv++;
-			pM->m_tIntSec = ((float)(tNow - pM->m_tLastRecv)) * SEC_NSEC;
+			pM->m_tIntSec = ((float)(tNow - pM->m_tLastRecv)) * kSecPerNs;
 			pM->m_tLastRecv = tNow;
 			pM->m_tOutRecv.reStart(tNow);
 			return;

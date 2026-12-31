@@ -17,12 +17,12 @@ namespace kai
 {
 	struct ISING_JW
 	{
-		int64_t m_J;
+		int64_t m_j;
 		VLongBit m_w; // Ising spin indices, empty indices as DC term
 
 		void clear(void)
 		{
-			m_J = 0;
+			m_j = 0;
 			m_w.clear();
 		}
 
@@ -31,9 +31,9 @@ namespace kai
 			m_w.set(i);
 		}
 
-		bool operator<(const ISING_JW &Jw) const
+		bool operator<(const ISING_JW &term) const
 		{
-			return m_w < Jw.m_w;
+			return m_w < term.m_w;
 		}
 	};
 
@@ -55,7 +55,7 @@ namespace kai
 		double energy(void);
 		void printSolution(void);
 
-		void addJw(const ISING_JW &Jw);
+		void addJw(const ISING_JW &term);
 		void sortJw(void);
 		ISING_JW *getJw(const VLongBit &w);
 
@@ -70,7 +70,7 @@ namespace kai
 
 		int m_nSpin;					// spin number
 		vector<ISING_JW> m_vJw; 		// Ising spin interaction terms
-		vector<ISING_JW> m_vSpinAssign;	// Ising spin assignment, m_w of single index for single spin assignment, m_J = +1/-1 as its assignment
+		vector<ISING_JW> m_vSpinAssign;	// Ising spin assignment, m_w of single index for single spin assignment, m_j = +1/-1 as its assignment
 	};
 
 }

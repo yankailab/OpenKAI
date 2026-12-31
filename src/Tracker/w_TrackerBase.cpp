@@ -39,7 +39,7 @@ namespace kai
 		j["trackerType"] = m_trackerType;
 		j["margin"] = m_margin;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

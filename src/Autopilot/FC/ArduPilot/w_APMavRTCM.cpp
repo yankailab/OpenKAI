@@ -22,7 +22,7 @@ namespace kai
 	{
 		IF_F(!w_RTCMCast::saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -92,19 +92,19 @@ namespace kai
 		IF_F(!check());
 		IF_F(pM->m_nB == 0 || pM->m_nB > sizeof(pM->m_pB));
 
-		const bool bFragmented = pM->m_nB > GPS_DATA_FRAG_N &&
-			pM->m_nB <= 4 * GPS_DATA_FRAG_N;
+		const bool bFragmented = pM->m_nB > kGPSDataFragments &&
+			pM->m_nB <= 4 * kGPSDataFragments;
 		uint8_t iFrag = 0;
 		for (size_t iB = 0; iB < pM->m_nB;)
 		{
-			mavlink_gps_rtcm_data_t D{};
-			D.flags = m_iSeq << 3;
+			mavlink_gps_rtcm_data_t message{};
+			message.flags = m_iSeq << 3;
 			if (bFragmented)
-				D.flags |= 1 | (iFrag << 1);
-			D.len = std::min<size_t>(GPS_DATA_FRAG_N, pM->m_nB - iB);
-			memcpy(D.data, pM->m_pB + iB, D.len);
-			m_pMavStreamout->add<MavGpsRTCMData>(D);
-			iB += D.len;
+				message.flags |= 1 | (iFrag << 1);
+			message.len = std::min<size_t>(kGPSDataFragments, pM->m_nB - iB);
+			memcpy(message.data, pM->m_pB + iB, message.len);
+			m_pMavStreamout->add<MavGpsRTCMData>(message);
+			iB += message.len;
 			++iFrag;
 
 			// Payloads over 720 bytes use ordered, unfragmented chunks for the GPS byte stream.
@@ -115,11 +115,11 @@ namespace kai
 		if (bFragmented)
 		{
 			// A short fragment terminates the sequence unless all four fragments are full.
-			if (pM->m_nB % GPS_DATA_FRAG_N == 0 && iFrag < 4)
+			if (pM->m_nB % kGPSDataFragments == 0 && iFrag < 4)
 			{
-				mavlink_gps_rtcm_data_t D{};
-				D.flags = (m_iSeq << 3) | (iFrag << 1) | 1;
-				m_pMavStreamout->add<MavGpsRTCMData>(D);
+				mavlink_gps_rtcm_data_t message{};
+				message.flags = (m_iSeq << 3) | (iFrag << 1) | 1;
+				m_pMavStreamout->add<MavGpsRTCMData>(message);
 			}
 			m_iSeq = (m_iSeq + 1) & 0x1F;
 		}
@@ -161,7 +161,7 @@ namespace kai
 
 			pM->updateTo(msg);
 			pM->m_nRecv++;
-			pM->m_tIntSec = ((float)(tNow - pM->m_tLastRecv)) * SEC_NSEC;
+			pM->m_tIntSec = ((float)(tNow - pM->m_tLastRecv)) * kSecPerNs;
 			pM->m_tLastRecv = tNow;
 			pM->m_tOutRecv.reStart(tNow);
 			return;

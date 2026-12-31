@@ -28,9 +28,9 @@ namespace kai
     private:
         virtual void update(void);
         void updateFilter(void);
-        static void *getUpdate(void *This)
+        static void *getUpdate(void *pInstance)
         {
-            ((w_PCDownSample *)This)->update();
+            ((w_PCDownSample *)pInstance)->update();
             return NULL;
         }
 

@@ -23,7 +23,7 @@ namespace kai
 
 	int w_FTServo::Serial::readSCS(unsigned char *pData, int nBytes, unsigned long timeoutMs)
 	{
-		const uint64_t deadline = getTns() + timeoutMs * NSEC_MSEC;
+		const uint64_t deadline = getTns() + timeoutMs * kNsPerMs;
 		int nRead = 0;
 		while (fd >= 0 && nRead < nBytes)
 		{
@@ -33,7 +33,7 @@ namespace kai
 				break;
 			}
 			pollfd descriptor = {fd, POLLIN, 0};
-			const int remainingMs = static_cast<int>((deadline - now + NSEC_MSEC - 1) / NSEC_MSEC);
+			const int remainingMs = static_cast<int>((deadline - now + kNsPerMs - 1) / kNsPerMs);
 			const int ready = ::poll(&descriptor, 1, remainingMs);
 			if (ready < 0 && errno == EINTR)
 			{
@@ -59,7 +59,7 @@ namespace kai
 
 	w_FTServo::w_FTServo()
 	{
-		m_ID = 1;
+		m_id = 1;
 		m_mode = 0;
 		m_p.m_vRange = Vector2f(0, 4095);
 		m_p.m_vErr = 10;
@@ -86,7 +86,7 @@ namespace kai
 		const json &j = *m_pJ;
 		jKv(j, "port", m_port);
 		jKv(j, "baud", m_baud);
-		if (m_port.empty() || m_ID < 0 || m_ID > 253 || (m_mode != 0 && m_mode != 1))
+		if (m_port.empty() || m_id < 0 || m_id > 253 || (m_mode != 0 && m_mode != 1))
 		{
 			LOG_E("w_FTServo requires port, ID in [0,253], and mode 0 (position) or 1 (wheel)");
 			return false;
@@ -169,7 +169,7 @@ namespace kai
 	{
 		if (m_bOpened)
 		{
-			m_servo.EnableTorque(m_ID, 0);
+			m_servo.EnableTorque(m_id, 0);
 		}
 		m_servo.disconnect();
 		m_bOpened = false;
@@ -197,7 +197,7 @@ namespace kai
 
 	bool w_FTServo::readStatus(void)
 	{
-		if (!check() || !commandOK(m_servo.FeedBack(m_ID)))
+		if (!check() || !commandOK(m_servo.FeedBack(m_id)))
 		{
 			return false;
 		}
@@ -228,13 +228,13 @@ namespace kai
 	{
 		if (m_activeMode == 1)
 		{
-			return commandOK(m_servo.WriteSpe(m_ID, 0, 0));
+			return commandOK(m_servo.WriteSpe(m_id, 0, 0));
 		}
 		if (!readStatus())
 		{
 			return false;
 		}
-		return commandOK(m_servo.WritePosEx(m_ID, static_cast<s16>(m_p.get()), 0, 0));
+		return commandOK(m_servo.WritePosEx(m_id, static_cast<s16>(m_p.get()), 0, 0));
 	}
 
 	bool w_FTServo::updateMove(void)
@@ -245,14 +245,14 @@ namespace kai
 		}
 		if (m_activeMode != m_mode || m_bfSet.b(actuator_setMode))
 		{
-			if (!commandOK(m_servo.EnableTorque(m_ID, 0)))
+			if (!commandOK(m_servo.EnableTorque(m_id, 0)))
 			{
 				return false;
 			}
 			m_bTorque = false;
 			m_bMoveSent = false;
 			m_bfStatus.clear(actuator_powered);
-			const int result = m_mode == 0 ? m_servo.ServoMode(m_ID) : m_servo.WheelMode(m_ID);
+			const int result = m_mode == 0 ? m_servo.ServoMode(m_id) : m_servo.WheelMode(m_id);
 			if (!commandOK(result))
 			{
 				return false;
@@ -269,7 +269,7 @@ namespace kai
 			{
 				return false;
 			}
-			if (!commandOK(m_servo.EnableTorque(m_ID, bPower ? 1 : 0)))
+			if (!commandOK(m_servo.EnableTorque(m_id, bPower ? 1 : 0)))
 			{
 				return false;
 			}
@@ -308,8 +308,8 @@ namespace kai
 		const s16 speed = static_cast<s16>(std::clamp(m_s.getTarget(), -32767.0f, 32767.0f));
 		const u8 accel = static_cast<u8>(std::clamp(m_a.getTarget(), 0.0f, 255.0f));
 		const int result = m_mode == 0
-			? m_servo.WritePosEx(m_ID, position, static_cast<u16>(std::abs(speed)), accel)
-			: m_servo.WriteSpe(m_ID, speed, accel);
+			? m_servo.WritePosEx(m_id, position, static_cast<u16>(std::abs(speed)), accel)
+			: m_servo.WriteSpe(m_id, speed, accel);
 		if (!commandOK(result))
 		{
 			return false;
@@ -337,7 +337,7 @@ namespace kai
 			if (!open())
 			{
 				LOG_E("Cannot open w_FTServo port: " + m_port);
-				m_pT->sleepT(NSEC_SEC);
+				m_pT->sleepT(kNsPerSec);
 				continue;
 			}
 			const uint64_t now = getTns();
@@ -347,7 +347,7 @@ namespace kai
 				LOG_E("w_FTServo communication/command failed, status=" + i2str(m_status) + ", error=" + i2str(m_error));
 				m_bfStatus.set(actuator_alarm);
 				close();
-				m_pT->sleepT(NSEC_SEC);
+				m_pT->sleepT(kNsPerSec);
 			}
 		}
 		close();

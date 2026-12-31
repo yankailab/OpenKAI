@@ -3,7 +3,7 @@
 
 #include "w_APMavBase.h"
 
-#define AP_ROVER_N_CUSTOM_MODE 17
+constexpr int kAPRoverCustomModes = 17;
 
 namespace kai
 {
@@ -24,7 +24,7 @@ namespace kai
 		AP_ROVER_INITIALISING = 16
 	};
 
-	const string AP_ROVER_CUSTOM_MODE_NAME[28] =
+	const string kAPRoverCustomModeName[28] =
 		{"MANUAL", "ACRO", "?", "STEERING", "HOLD", "LOITER", "FOLLOW", "SIMPLE", "?",
 		 "?", "AUTO", "RTL", "SMART_RTL", "?", "?", "GUIDED", "INITIALISING"};
 
@@ -52,9 +52,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavRover *)This)->update();
+			((w_APMavRover *)pInstance)->update();
 			return NULL;
 		}
 

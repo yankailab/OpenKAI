@@ -304,17 +304,17 @@ namespace kai
 
 		bool updateOrbbec(void);
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_Orbbec *)This)->update();
+			((w_Orbbec *)pInstance)->update();
 			return NULL;
 		}
 
 		void updatePCL(void);
 		void updateTPP(void);
-		static void *getTPP(void *This)
+		static void *getTPP(void *pInstance)
 		{
-			((w_Orbbec *)This)->updateTPP();
+			((w_Orbbec *)pInstance)->updateTPP();
 			return NULL;
 		}
 
@@ -322,11 +322,11 @@ namespace kai
 		{
 			// Depth and IMU share the device capture clock. Host arrival times
 			// contain USB jitter and can be identical for a batch of IMU samples.
-			return f->getTimeStampUs() * NSEC_USEC;
+			return f->getTimeStampUs() * kNsPerUs;
 		}
 
 	protected:
-		string m_SN = "";
+		string m_sn = "";
 		ob::Context m_ctx;
 		bool m_bNetDevEnum = false;
 		shared_ptr<ob::Device> m_spDev = nullptr;

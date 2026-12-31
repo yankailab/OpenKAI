@@ -67,9 +67,9 @@ namespace kai
 		bool readTargetObjects(d_BBoxStream *pStreamin, vector<BBOX_OBJ> &vObjects, Vector3f &vDim);
 		bool bTargetFresh(const BBOX_OBJ &object, uint64_t tNow) const;
 		static bool getTargetBB(const BBOX_OBJ &object, const Vector3f &vDim, Vector4f &vBB);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavFollow *)This)->update();
+			((w_APMavFollow *)pInstance)->update();
 			return NULL;
 		}
 

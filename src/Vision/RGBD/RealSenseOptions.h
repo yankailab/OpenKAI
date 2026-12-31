@@ -13,10 +13,10 @@
 
 namespace kai::realsense
 {
-    using json = nlohmann::json;
+    using Json = nlohmann::json;
 
     // Indexed by SDK ID, with exactly one canonical key per supported option.
-    inline constexpr const char *optionNames[] = {
+    inline constexpr const char *kOptionNames[] = {
         "RS2_OPTION_BACKLIGHT_COMPENSATION",
         "RS2_OPTION_BRIGHTNESS",
         "RS2_OPTION_CONTRAST",
@@ -131,19 +131,19 @@ namespace kai::realsense
         "RS2_OPTION_SENSORS_CONFIG_MODE",
 
     };
-    static_assert(sizeof(optionNames) / sizeof(optionNames[0]) == RS2_OPTION_COUNT,
+    static_assert(sizeof(kOptionNames) / sizeof(kOptionNames[0]) == RS2_OPTION_COUNT,
                   "Update RealSense option names for this SDK version");
 
     inline std::string optionName(rs2_option id)
     {
         const auto i = static_cast<int>(id);
-        return i >= 0 && i < RS2_OPTION_COUNT ? optionNames[i] : "";
+        return i >= 0 && i < RS2_OPTION_COUNT ? kOptionNames[i] : "";
     }
 
     inline rs2_option optionId(const std::string &name)
     {
         for (int i = 0; i < RS2_OPTION_COUNT; ++i)
-            if (name == optionNames[i]) return static_cast<rs2_option>(i);
+            if (name == kOptionNames[i]) return static_cast<rs2_option>(i);
         return RS2_OPTION_COUNT;
     }
 
@@ -153,29 +153,29 @@ namespace kai::realsense
             throw std::invalid_argument("Unsupported RealSense option: " + optionName(id));
     }
 
-    inline json optionValueJSON(const rs2::option_value &value)
+    inline Json optionValueJSON(const rs2::option_value &value)
     {
         if (!value->is_valid) return nullptr;
         switch (value->type)
         {
         case RS2_OPTION_TYPE_FLOAT:
-            return std::isfinite(value->as_float) ? json(value->as_float) : json(nullptr);
+            return std::isfinite(value->as_float) ? Json(value->as_float) : Json(nullptr);
         case RS2_OPTION_TYPE_INTEGER: return int64_t(value->as_integer);
         case RS2_OPTION_TYPE_BOOLEAN: return value->as_integer != 0;
         case RS2_OPTION_TYPE_STRING:
         {
             // Copy out of the SDK packed union before JSON binds a reference.
             const char *text = value->as_string;
-            return text ? json(text) : json(nullptr);
+            return text ? Json(text) : Json(nullptr);
         }
         case RS2_OPTION_TYPE_RECT:
-            return json::array({value->as_rect.x1, value->as_rect.y1,
+            return Json::array({value->as_rect.x1, value->as_rect.y1,
                                 value->as_rect.x2, value->as_rect.y2});
         default: throw std::runtime_error("Unknown RealSense option value type");
         }
     }
 
-    inline json optionValue(rs2::options &options, rs2_option id)
+    inline Json optionValue(rs2::options &options, rs2_option id)
     {
         requireOption(options, id);
         return optionValueJSON(options.get_option_value(id));
@@ -194,7 +194,7 @@ namespace kai::realsense
         }
     }
 
-    inline int64_t optionInteger(const json &value)
+    inline int64_t optionInteger(const Json &value)
     {
         if (!value.is_number_integer() ||
             (value.is_number_unsigned() && value.get<uint64_t>() > uint64_t(INT64_MAX)))
@@ -202,7 +202,7 @@ namespace kai::realsense
         return value.get<int64_t>();
     }
 
-    inline void validateOption(rs2::options &options, rs2_option id, const json &value, bool checkWritable = true)
+    inline void validateOption(rs2::options &options, rs2_option id, const Json &value, bool checkWritable = true)
     {
         requireOption(options, id);
         if (checkWritable && options.is_option_read_only(id))
@@ -261,7 +261,7 @@ namespace kai::realsense
         }
     }
 
-    inline void setOption(rs2::options &options, rs2_option id, const json &value)
+    inline void setOption(rs2::options &options, rs2_option id, const Json &value)
     {
         validateOption(options, id, value);
         const auto type = options.get_option_value(id)->type;
@@ -288,12 +288,12 @@ namespace kai::realsense
         options.set_option_value(typed);
     }
 
-    inline json optionSchema(rs2::options &options, rs2_option id)
+    inline Json optionSchema(rs2::options &options, rs2_option id)
     {
         requireOption(options, id);
         const auto value = options.get_option_value(id);
         const char *description = options.get_option_description(id);
-        json schema = {{"key", optionName(id)}, {"type", optionTypeName(value->type)},
+        Json schema = {{"key", optionName(id)}, {"type", optionTypeName(value->type)},
                        {"nullable", true}, {"supported", true},
                        {"readOnly", options.is_option_read_only(id)},
                        {"current", optionValueJSON(value)},
@@ -315,7 +315,7 @@ namespace kai::realsense
             const double steps = (double(range.max) - range.min) / range.step;
             if (steps <= 256 && std::abs(steps - std::round(steps)) < 1e-4)
             {
-                json choices = json::array();
+                Json choices = Json::array();
                 for (int i = 0; i <= static_cast<int>(std::round(steps)); ++i)
                 {
                     const float number = range.min + i * range.step;
@@ -323,7 +323,7 @@ namespace kai::realsense
                     try { label = options.get_option_value_description(id, number); }
                     catch (const rs2::error &) { break; }
                     if (!label || !*label) break;
-                    json choice = number;
+                    Json choice = number;
                     if (value->type == RS2_OPTION_TYPE_STRING) choice = label;
                     else if (value->type == RS2_OPTION_TYPE_BOOLEAN) choice = number != 0;
                     else if (value->type == RS2_OPTION_TYPE_INTEGER) choice = int64_t(number);

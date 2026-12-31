@@ -45,7 +45,7 @@ namespace kai
 		j["ifName"] = m_ifName;
 		j["nErrReconnect"] = m_nErrReconnect;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -162,7 +162,7 @@ namespace kai
 	bool w_SocketCAN::open(void)
 	{
 		std::unique_lock lock(m_connectionMutex);
-		IF__(m_bOpened.load(), true);
+		OPENKAI_RETURN_IF(m_bOpened.load(), true);
 
 		int fd = socket(PF_CAN, SOCK_RAW | SOCK_NONBLOCK | SOCK_CLOEXEC, CAN_RAW);
 		if (fd < 0)
@@ -230,7 +230,7 @@ namespace kai
 			}
 			if (!bOpen() && !open())
 			{
-				m_pT->sleepT(NSEC_SEC);
+				m_pT->sleepT(kNsPerSec);
 				continue;
 			}
 			sendFrame();
@@ -267,7 +267,7 @@ namespace kai
 		{
 			const CAN_FRAME &f = m_vFrameIn[m_iFrameIn];
 			const uint32_t idMask = f.m_bExtended ? CAN_EFF_MASK : CAN_SFF_MASK;
-			if (f.m_nData > CAN_MAX_DLEN || f.m_ID > idMask)
+			if (f.m_nData > CAN_MAX_DLEN || f.m_id > idMask)
 			{
 				LOG_E("Invalid classical CAN frame");
 				m_tLastCANframeIn = std::max(m_tLastCANframeIn, f.m_tStamp);
@@ -276,7 +276,7 @@ namespace kai
 			}
 
 			can_frame canF{};
-			canF.can_id = f.m_ID;
+			canF.can_id = f.m_id;
 			if (f.m_bExtended)
 			{
 				canF.can_id |= CAN_EFF_FLAG;
@@ -334,7 +334,7 @@ namespace kai
 		CAN_FRAME f;
 		f.m_bExtended = (canF.can_id & CAN_EFF_FLAG) != 0;
 		f.m_bRTR = (canF.can_id & CAN_RTR_FLAG) != 0;
-		f.m_ID = canF.can_id & (f.m_bExtended ? CAN_EFF_MASK : CAN_SFF_MASK);
+		f.m_id = canF.can_id & (f.m_bExtended ? CAN_EFF_MASK : CAN_SFF_MASK);
 		f.m_nData = canF.len;
 		memcpy(f.m_pData, canF.data, canF.len);
 		f.m_tStamp = std::max(getTns(), m_tLastCANframeOut + 1);

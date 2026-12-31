@@ -22,61 +22,61 @@ namespace kai
 		struct Stream::State : std::enable_shared_from_this<State>
 		{
 			struct Session;
-			net::io_context &io;
-			const std::string hello;
-			const size_t limit;
-			std::atomic<size_t> clients{0};
-			std::mutex mutex;
+			net::io_context &m_io;
+			const std::string m_hello;
+			const size_t m_limit;
+			std::atomic<size_t> m_clients{0};
+			std::mutex m_mutex;
 			std::vector<d_PCLMap::Submap> m_submaps;
 			uint64_t m_session = 0;
 			uint64_t m_tStamp = 0;
 			bool m_haveData = false;
-			bool notification = false;
-			std::unordered_map<Session *, std::weak_ptr<Session>> sessions;
-			State(net::io_context &i, std::string h, size_t n) : io(i), hello(std::move(h)), limit(n) {}
+			bool m_notification = false;
+			std::unordered_map<Session *, std::weak_ptr<Session>> m_sessions;
+			State(net::io_context &i, std::string h, size_t n) : m_io(i), m_hello(std::move(h)), m_limit(n) {}
 
 			struct Session : std::enable_shared_from_this<Session>
 			{
 				struct Delivered
 				{
-					bool announced = false;
-					size_t points = 0;
-					std::array<double, 16> pose{};
+					bool m_announced = false;
+					size_t m_points = 0;
+					std::array<double, 16> m_pose{};
 					uint64_t m_tStamp = 0;
 					size_t m_totalPoints = 0;
 				};
-				std::shared_ptr<State> state;
-				ws::stream<beast::tcp_stream, false> socket;
-				beast::flat_buffer input{4096};
-				std::vector<uint8_t> sending;
-				std::unordered_map<uint64_t, Delivered> delivered;
-				uint64_t session = 0;
+				std::shared_ptr<State> m_state;
+				ws::stream<beast::tcp_stream, false> m_socket;
+				beast::flat_buffer m_input{4096};
+				std::vector<uint8_t> m_sending;
+				std::unordered_map<uint64_t, Delivered> m_delivered;
+				uint64_t m_session = 0;
 				uint64_t m_tStamp = 0;
-				size_t cursor = 0;
-				bool haveSession = false, writing = true, enabled = false, awaitingAck = false, closed = false;
+				size_t m_cursor = 0;
+				bool m_haveSession = false, m_writing = true, m_enabled = false, m_awaitingAck = false, m_closed = false;
 
 				Session(std::shared_ptr<State> s, beast::tcp_stream stream)
-					: state(std::move(s)), socket(std::move(stream)) { ++state->clients; }
-				~Session() { --state->clients; }
+					: m_state(std::move(s)), m_socket(std::move(stream)) { ++m_state->m_clients; }
+				~Session() { --m_state->m_clients; }
 				void close()
 				{
-					if (closed) return;
-					closed = true;
-					state->sessions.erase(this);
+					if (m_closed) return;
+					m_closed = true;
+					m_state->m_sessions.erase(this);
 					beast::error_code ignored;
-					beast::get_lowest_layer(socket).socket().close(ignored);
+					beast::get_lowest_layer(m_socket).socket().close(ignored);
 				}
 				void accept(HttpServer::Request request)
 				{
-					socket.set_option(ws::stream_base::timeout{std::chrono::seconds(10), std::chrono::seconds(30), true});
-					socket.read_message_max(4096);
-					socket.write_buffer_bytes(65536);
-					socket.async_accept(request, [self = shared_from_this()](beast::error_code ec) {
+					m_socket.set_option(ws::stream_base::timeout{std::chrono::seconds(10), std::chrono::seconds(30), true});
+					m_socket.read_message_max(4096);
+					m_socket.write_buffer_bytes(65536);
+					m_socket.async_accept(request, [self = shared_from_this()](beast::error_code ec) {
 						if (ec) return self->close();
-						self->socket.text(true);
-						self->socket.async_write(net::buffer(self->state->hello), [self](beast::error_code ec, size_t) {
+						self->m_socket.text(true);
+						self->m_socket.async_write(net::buffer(self->m_state->m_hello), [self](beast::error_code ec, size_t) {
 							if (ec) return self->close();
-							self->writing = false;
+							self->m_writing = false;
 							self->send();
 						});
 						self->read();
@@ -84,14 +84,14 @@ namespace kai
 				}
 				void read()
 				{
-					socket.async_read(input, [self = shared_from_this()](beast::error_code ec, size_t) {
+					m_socket.async_read(m_input, [self = shared_from_this()](beast::error_code ec, size_t) {
 						if (ec) return self->close();
-						const auto cmd = beast::buffers_to_string(self->input.data());
-						self->input.consume(self->input.size());
-						if (!self->socket.got_text()) return self->close();
-						if (cmd == "start") self->enabled = true;
-						else if (cmd == "pause") self->enabled = false;
-						else if (cmd == "next") self->awaitingAck = false;
+						const auto cmd = beast::buffers_to_string(self->m_input.data());
+						self->m_input.consume(self->m_input.size());
+						if (!self->m_socket.got_text()) return self->close();
+						if (cmd == "start") self->m_enabled = true;
+						else if (cmd == "pause") self->m_enabled = false;
+						else if (cmd == "next") self->m_awaitingAck = false;
 						else return self->close();
 						self->send();
 						self->read();
@@ -99,10 +99,10 @@ namespace kai
 				}
 				void write(bool binary)
 				{
-					writing = awaitingAck = true;
-					socket.binary(binary);
-					socket.async_write(net::buffer(sending), [self = shared_from_this()](beast::error_code ec, size_t) {
-						self->writing = false;
+					m_writing = m_awaitingAck = true;
+					m_socket.binary(binary);
+					m_socket.async_write(net::buffer(m_sending), [self = shared_from_this()](beast::error_code ec, size_t) {
+						self->m_writing = false;
 						if (ec) return self->close();
 						self->send();
 					});
@@ -110,28 +110,28 @@ namespace kai
 				void text(const json &message)
 				{
 					const auto value = message.dump();
-					sending.assign(value.begin(), value.end());
+					m_sending.assign(value.begin(), value.end());
 					write(false);
 				}
 				void u32(size_t at, uint32_t value)
 				{
-					for (size_t i = 0; i < 4; ++i) sending[at + i] = uint8_t(value >> (8 * i));
+					for (size_t i = 0; i < 4; ++i) m_sending[at + i] = uint8_t(value >> (8 * i));
 				}
 				void u64(size_t at, uint64_t value)
 				{
-					for (size_t i = 0; i < 8; ++i) sending[at + i] = uint8_t(value >> (8 * i));
+					for (size_t i = 0; i < 8; ++i) m_sending[at + i] = uint8_t(value >> (8 * i));
 				}
 				bool needsReset() const
 				{
-					if (m_tStamp == state->m_tStamp)
+					if (m_tStamp == m_state->m_tStamp)
 					{
 						return false;
 					}
 					size_t found = 0;
-					for (const auto &submap : state->m_submaps)
+					for (const auto &submap : m_state->m_submaps)
 					{
-						const auto entry = delivered.find(submap.m_id);
-						if (entry == delivered.end())
+						const auto entry = m_delivered.find(submap.m_id);
+						if (entry == m_delivered.end())
 						{
 							continue;
 						}
@@ -141,72 +141,72 @@ namespace kai
 						}
 						++found;
 					}
-					return found != delivered.size();
+					return found != m_delivered.size();
 				}
 
 				void send()
 				{
-					if (closed || writing || !enabled || awaitingAck) return;
-					std::lock_guard<std::mutex> lock(state->mutex);
-					if (!state->m_haveData)
+					if (m_closed || m_writing || !m_enabled || m_awaitingAck) return;
+					std::lock_guard<std::mutex> lock(m_state->m_mutex);
+					if (!m_state->m_haveData)
 					{
 						return;
 					}
-					if (!haveSession || session != state->m_session || needsReset())
+					if (!m_haveSession || m_session != m_state->m_session || needsReset())
 					{
-						haveSession = true;
-						session = state->m_session;
-						m_tStamp = state->m_tStamp;
-						cursor = 0;
-						delivered.clear();
-						return text({{"type", "reset"}, {"session", std::to_string(session)}, {"mapTimestampNs", std::to_string(m_tStamp)}});
+						m_haveSession = true;
+						m_session = m_state->m_session;
+						m_tStamp = m_state->m_tStamp;
+						m_cursor = 0;
+						m_delivered.clear();
+						return text({{"type", "reset"}, {"session", std::to_string(m_session)}, {"mapTimestampNs", std::to_string(m_tStamp)}});
 					}
-					if (m_tStamp != state->m_tStamp)
+					if (m_tStamp != m_state->m_tStamp)
 					{
-						m_tStamp = state->m_tStamp;
-						cursor = 0;
+						m_tStamp = m_state->m_tStamp;
+						m_cursor = 0;
 					}
-					for (; cursor < state->m_submaps.size(); ++cursor)
+					for (; m_cursor < m_state->m_submaps.size(); ++m_cursor)
 					{
-						const auto &submap = state->m_submaps[cursor];
-						auto &sent = delivered[submap.m_id];
+						const auto &submap = m_state->m_submaps[m_cursor];
+						auto &sent = m_delivered[submap.m_id];
 						const size_t total = submap.m_points.size();
 						std::array<double, 16> pose;
 						std::copy_n(submap.m_pose.data(), 16, pose.begin());
-						if (!sent.announced)
+						if (!sent.m_announced)
 						{
-							sent.announced = true;
+							sent.m_announced = true;
 							sent.m_tStamp = submap.m_tStamp;
 							sent.m_totalPoints = total;
-							sent.pose = pose;
-							return text({{"type", "submap"}, {"session", std::to_string(session)}, {"mapTimestampNs", std::to_string(m_tStamp)},
+							sent.m_pose = pose;
+							return text({{"type", "submap"}, {"session", std::to_string(m_session)}, {"mapTimestampNs", std::to_string(m_tStamp)},
 								{"id", std::to_string(submap.m_id)}, {"timestampNs", std::to_string(submap.m_tStamp)},
 								{"pointCount", total}, {"pose", pose}});
 						}
-						if (sent.pose != pose)
+						if (sent.m_pose != pose)
 						{
-							sent.pose = pose;
-							return text({{"type", "pose"}, {"session", std::to_string(session)}, {"mapTimestampNs", std::to_string(m_tStamp)},
+							sent.m_pose = pose;
+							return text({{"type", "pose"}, {"session", std::to_string(m_session)}, {"mapTimestampNs", std::to_string(m_tStamp)},
 								{"id", std::to_string(submap.m_id)}, {"pose", pose}});
 						}
-						if (sent.points < total)
+						if (sent.m_points < total)
 						{
-							const uint32_t count = uint32_t(std::min(total - sent.points, size_t(MaxChunkPoints)));
-							sending.resize(HeaderBytes + size_t(count) * 12);
-							u32(0, Magic); u32(4, Version); u32(8, 1); u32(12, HeaderBytes);
-							u64(16, session); u64(24, submap.m_id); u64(32, submap.m_tStamp);
-							u32(40, uint32_t(total)); u32(44, uint32_t(sent.points)); u32(48, count); u32(52, 0);
+							const uint32_t count = uint32_t(std::min(total - sent.m_points, size_t(kMaxChunkPoints)));
+							m_sending.resize(kHeaderBytes + size_t(count) * 12);
+							u32(0, kMagic); u32(4, kVersion); u32(8, 1); u32(12, kHeaderBytes);
+							u64(16, m_session); u64(24, submap.m_id); u64(32, submap.m_tStamp);
+							u32(40, uint32_t(total)); u32(44, uint32_t(sent.m_points)); u32(48, count); u32(52, 0);
 							for (size_t i = 0; i < count; ++i)
 							{
-								const float *p = submap.m_points[sent.points + i].data();
+								const float *p = submap.m_points[sent.m_points + i].data();
 								for (size_t axis = 0; axis < 3; ++axis)
 								{
 									uint32_t bits;
 									std::memcpy(&bits, p + axis, sizeof(bits));
-									u32(HeaderBytes + i * 12 + axis * 4, bits);
+									u32(kHeaderBytes + i * 12 + axis * 4, bits);
 								}
 							}
-							sent.points += count;
+							sent.m_points += count;
 							return write(true);
 						}
 					}
@@ -230,9 +230,9 @@ namespace kai
 					beast::http::async_write(*socket, *response, [socket, response](beast::error_code, size_t) {});
 					return;
 				}
-				if (state->clients >= state->limit) return;
+				if (state->m_clients >= state->m_limit) return;
 				auto session = std::make_shared<State::Session>(state, std::move(stream));
-				state->sessions[session.get()] = session;
+				state->m_sessions[session.get()] = session;
 				session->accept(std::move(request));
 			};
 		}
@@ -242,40 +242,40 @@ namespace kai
 			for (const auto &submap : submaps)
 			{
 				if (!ids.insert(submap.m_id).second || !submap.m_pose.matrix().allFinite() ||
-					submap.m_points.size() > MaxSubmapPoints)
+					submap.m_points.size() > kMaxSubmapPoints)
 				{
 					throw std::runtime_error("Invalid or oversized GLIM submap descriptor");
 				}
 			}
-			std::lock_guard<std::mutex> lock(m_state->mutex);
+			std::lock_guard<std::mutex> lock(m_state->m_mutex);
 			m_state->m_submaps = std::move(submaps);
 			m_state->m_session = session;
 			m_state->m_tStamp = timestamp;
 			m_state->m_haveData = true;
-			if (m_state->notification) return;
-			m_state->notification = true;
-			net::post(m_state->io, [state = m_state] {
+			if (m_state->m_notification) return;
+			m_state->m_notification = true;
+			net::post(m_state->m_io, [state = m_state] {
 				{
-					std::lock_guard<std::mutex> lock(state->mutex);
-					state->notification = false;
+					std::lock_guard<std::mutex> lock(state->m_mutex);
+					state->m_notification = false;
 				}
-				for (auto it = state->sessions.begin(); it != state->sessions.end();)
+				for (auto it = state->m_sessions.begin(); it != state->m_sessions.end();)
 				{
 					if (auto session = it->second.lock()) { ++it; session->send(); }
-					else it = state->sessions.erase(it);
+					else it = state->m_sessions.erase(it);
 				}
 			});
 		}
-		size_t Stream::nClient() const { return m_state->clients.load(); }
+		size_t Stream::nClient() const { return m_state->m_clients.load(); }
 		void Stream::stop()
 		{
-			while (!m_state->sessions.empty())
+			while (!m_state->m_sessions.empty())
 			{
-				auto it = m_state->sessions.begin();
+				auto it = m_state->m_sessions.begin();
 				if (auto session = it->second.lock()) session->close();
-				else m_state->sessions.erase(it);
+				else m_state->m_sessions.erase(it);
 			}
-			std::lock_guard<std::mutex> lock(m_state->mutex);
+			std::lock_guard<std::mutex> lock(m_state->m_mutex);
 			m_state->m_submaps.clear();
 			m_state->m_haveData = false;
 		}
@@ -320,7 +320,7 @@ namespace kai
 		j["bShowGrid"] = m_showGrid;
 		j["vBgCol"] = {m_background.x(), m_background.y(), m_background.z(), m_background.w()};
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -336,8 +336,8 @@ namespace kai
 	}
 	std::string w_WebGLIM::hello() const
 	{
-		return json{{"type", "hello"}, {"protocol", "openkai.glim"}, {"version", webglim::Version}, {"stream", "glim"},
-			{"maxSubmapPoints", webglim::MaxSubmapPoints}, {"maxChunkPoints", webglim::MaxChunkPoints},
+		return json{{"type", "hello"}, {"protocol", "openkai.glim"}, {"version", webglim::kVersion}, {"stream", "glim"},
+			{"maxSubmapPoints", webglim::kMaxSubmapPoints}, {"maxChunkPoints", webglim::kMaxChunkPoints},
 			{"autoBound", m_autoBound}, {"showGrid", m_showGrid}, {"pointSize", m_pointSize},
 			{"background", {m_background.x(), m_background.y(), m_background.z()}},
 			{"camera", {{"eye", {m_camPose.m_vEye.x(), m_camPose.m_vEye.y(), m_camPose.m_vEye.z()}},

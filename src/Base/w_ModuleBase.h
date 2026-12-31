@@ -11,13 +11,13 @@
 #include "../Instance/InstanceMgr.h"
 #include "w_Thread.h"
 
-#define ON_PAUSE          \
+#define OPENKAI_ON_PAUSE          \
 	if (m_pT->bOnPause()) \
 	{                     \
 		onPause();        \
 	}
 
-#define ON_RESUME          \
+#define OPENKAI_ON_RESUME          \
 	if (m_pT->bOnResume()) \
 	{                      \
 		onResume();        \
@@ -56,9 +56,9 @@ namespace kai
 
 	private:
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_ModuleBase *)This)->update();
+			((w_ModuleBase *)pInstance)->update();
 			return NULL;
 		}
 

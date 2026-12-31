@@ -19,7 +19,7 @@ namespace kai
 
 		// Meters in the horizontal XY plane, +X forward. Use division centers
 		// so a single beam points forward regardless of the configured FOV.
-		float angle = ((iDiv + 0.5f) / nDiv - 0.5f) * fovH * DEG_2_RAD;
+		float angle = ((iDiv + 0.5f) / nDiv - 0.5f) * fovH * kRadPerDeg;
 		point.m_vP = Vector3f(d * std::cos(angle), d * std::sin(angle), 0);
 		point.m_tStamp = tStamp;
 		return point;

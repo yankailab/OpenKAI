@@ -75,7 +75,7 @@ namespace kai
 		// frequency control
 		int64_t m_tDesiredInterval = -1;
 		int64_t m_tActualInterval = LONG_MAX;
-		int64_t m_tIntervalDelayAllowed = NSEC_SEC / 10;
+		int64_t m_tIntervalDelayAllowed = kNsPerSec / 10;
 
 		// callback
 		vector<MavCallback> m_vCbRecv;

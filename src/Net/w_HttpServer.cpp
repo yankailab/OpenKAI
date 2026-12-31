@@ -31,7 +31,7 @@ namespace kai
 		j["port"] = m_port;
 		j["webRoot"] = m_root;
 		j["nClientMax"] = m_maxClients;
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

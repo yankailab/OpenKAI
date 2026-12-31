@@ -16,14 +16,14 @@ namespace kai
     public:
         struct Snapshot
         {
-            Eigen::Vector3f gyro = Eigen::Vector3f::Zero();
-            Eigen::Vector3f acc = Eigen::Vector3f::Zero();
-            uint64_t tGyro = 0;
-            uint64_t tAcc = 0;
-            uint64_t tFusion = 0;
-            Eigen::Quaterniond quaternion = Eigen::Quaterniond::Identity();
-            Eigen::Vector3d rpy = Eigen::Vector3d::Zero();
-            bool orientationValid = false;
+            Eigen::Vector3f m_gyro = Eigen::Vector3f::Zero();
+            Eigen::Vector3f m_acc = Eigen::Vector3f::Zero();
+            uint64_t m_tGyro = 0;
+            uint64_t m_tAcc = 0;
+            uint64_t m_tFusion = 0;
+            Eigen::Quaterniond m_quaternion = Eigen::Quaterniond::Identity();
+            Eigen::Vector3d m_rpy = Eigen::Vector3d::Zero();
+            bool m_orientationValid = false;
         };
 
         void reset()
@@ -38,12 +38,12 @@ namespace kai
             if (!captureNs || !acc.allFinite())
                 return;
             std::lock_guard<std::mutex> lock(m_mutex);
-            if (captureNs == m_snapshot.tAcc)
+            if (captureNs == m_snapshot.m_tAcc)
                 return;
-            if (discontinuity(captureNs, m_snapshot.tAcc))
+            if (discontinuity(captureNs, m_snapshot.m_tAcc))
                 resetFusion();
-            m_snapshot.acc = acc;
-            m_snapshot.tAcc = captureNs;
+            m_snapshot.m_acc = acc;
+            m_snapshot.m_tAcc = captureNs;
         }
 
         void addGyro(const Eigen::Vector3f &gyro, uint64_t captureNs)
@@ -51,32 +51,32 @@ namespace kai
             if (!captureNs || !gyro.allFinite())
                 return;
             std::lock_guard<std::mutex> lock(m_mutex);
-            if (captureNs == m_snapshot.tGyro)
+            if (captureNs == m_snapshot.m_tGyro)
                 return;
-            if (discontinuity(captureNs, m_snapshot.tGyro))
+            if (discontinuity(captureNs, m_snapshot.m_tGyro))
                 resetFusion();
-            m_snapshot.gyro = gyro;
-            m_snapshot.tGyro = captureNs;
+            m_snapshot.m_gyro = gyro;
+            m_snapshot.m_tGyro = captureNs;
 
-            const uint64_t skew = captureNs >= m_snapshot.tAcc
-                ? captureNs - m_snapshot.tAcc : m_snapshot.tAcc - captureNs;
-            const float accNorm2 = m_snapshot.acc.squaredNorm();
-            if (!m_snapshot.tAcc || skew > kAccToleranceNs ||
+            const uint64_t skew = captureNs >= m_snapshot.m_tAcc
+                ? captureNs - m_snapshot.m_tAcc : m_snapshot.m_tAcc - captureNs;
+            const float accNorm2 = m_snapshot.m_acc.squaredNorm();
+            if (!m_snapshot.m_tAcc || skew > kAccToleranceNs ||
                 !std::isfinite(accNorm2) || accNorm2 < 1.0e-12f)
             {
                 resetFusion();
                 return;
             }
 
-            const uint64_t previous = m_snapshot.tFusion;
-            m_snapshot.tFusion = captureNs;
+            const uint64_t previous = m_snapshot.m_tFusion;
+            m_snapshot.m_tFusion = captureNs;
             if (!previous)
                 return;
 
             // Gyroscope input is radians/s and acceleration is m/s^2. Capture
             // timestamps determine dt; the preview/websocket rate does not.
             const float dt = static_cast<float>(captureNs - previous) * 1.0e-9f;
-            const auto &acc = m_snapshot.acc;
+            const auto &acc = m_snapshot.m_acc;
             m_fusion->MahonyUpdate(gyro.x(), gyro.y(), gyro.z(),
                                   acc.x(), acc.y(), acc.z(), dt);
             const float *q = m_fusion->getQuat(); // SF order: w, x, y, z.
@@ -86,12 +86,12 @@ namespace kai
                 resetFusion();
                 return;
             }
-            m_snapshot.quaternion = orientation.normalized();
+            m_snapshot.m_quaternion = orientation.normalized();
             // ZYX decomposition returns yaw/pitch/roll; publish roll/pitch/yaw.
-            m_snapshot.rpy = m_snapshot.quaternion.toRotationMatrix()
+            m_snapshot.m_rpy = m_snapshot.m_quaternion.toRotationMatrix()
                 .canonicalEulerAngles(2, 1, 0).reverse();
-            m_snapshot.orientationValid = m_snapshot.rpy.allFinite();
-            if (!m_snapshot.orientationValid)
+            m_snapshot.m_orientationValid = m_snapshot.m_rpy.allFinite();
+            if (!m_snapshot.m_orientationValid)
                 resetFusion();
         }
 
@@ -115,10 +115,10 @@ namespace kai
         void resetFusion()
         {
             m_fusion.emplace();
-            m_snapshot.tFusion = 0;
-            m_snapshot.quaternion.setIdentity();
-            m_snapshot.rpy.setZero();
-            m_snapshot.orientationValid = false;
+            m_snapshot.m_tFusion = 0;
+            m_snapshot.m_quaternion.setIdentity();
+            m_snapshot.m_rpy.setZero();
+            m_snapshot.m_orientationValid = false;
         }
 
         mutable std::mutex m_mutex;

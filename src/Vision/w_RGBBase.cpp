@@ -41,7 +41,7 @@ namespace kai
 		j["bRGB"] = m_bRGB;
 		j["vSizeRGB"] = {m_vSizeRGB.x(), m_vSizeRGB.y()};
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

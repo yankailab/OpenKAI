@@ -36,15 +36,15 @@ namespace kai
 		uint8_t m_bAE = 1;
 		uint16_t m_preDist = 4000;
 
-		uint8_t m_DtdnMethod = 0;
-		uint8_t m_DtdnLev = 0;
-		uint8_t m_DsdnMethod = 0;
-		uint8_t m_DsdnLev = 0;
+		uint8_t m_dTdnMethod = 0;
+		uint8_t m_dTdnLev = 0;
+		uint8_t m_dSdnMethod = 0;
+		uint8_t m_dSdnLev = 0;
 
-		uint8_t m_GtdnMethod = 0;
-		uint8_t m_GtdnLev = 0;
-		uint8_t m_GsdnMethod = 0;
-		uint8_t m_GsdnLev = 0;
+		uint8_t m_gTdnMethod = 0;
+		uint8_t m_gTdnLev = 0;
+		uint8_t m_gSdnMethod = 0;
+		uint8_t m_gSdnLev = 0;
 
 		uint8_t m_dFlyPixLev = 0;
 	};
@@ -54,7 +54,7 @@ namespace kai
 		bool m_bInit;
 		void *m_pHDL;
 
-		CALIPARAS_RP m_RP;
+		CALIPARAS_RP m_rp;
 		RP_DYNPARA m_dyn;
 		RP_INPARAS m_in;
 		RP_OUTPARAS m_out;
@@ -63,7 +63,7 @@ namespace kai
 		{
 			m_bInit = false;
 			m_pHDL = NULL;
-			memset(&m_RP, 0, sizeof(CALIPARAS_RP));
+			memset(&m_rp, 0, sizeof(CALIPARAS_RP));
 			memset(&m_dyn, 0, sizeof(RP_DYNPARA));
 			memset(&m_in, 0, sizeof(RP_INPARAS));
 			memset(&m_out, 0, sizeof(RP_OUTPARAS));
@@ -128,9 +128,9 @@ namespace kai
 		void releaseHDL(void);
 
 		virtual void update(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_XDynamics *)This)->update();
+			((w_XDynamics *)pInstance)->update();
 			return NULL;
 		}
 

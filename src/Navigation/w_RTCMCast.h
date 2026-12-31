@@ -17,10 +17,10 @@
 // 3 Payload...
 // 3-byte CRC24Q
 
-#define RTCM_BEGIN 0xD3
-#define RTCM_HDR 3
-#define RTCM_CRC 3
-#define RTCM_N_BUF 1030
+constexpr int kRTCMBegin = 0xD3;
+constexpr int kRTCMHdr = 3;
+constexpr int kRTCMCRC = 3;
+constexpr int kRTCMBufferSize = 1030;
 
 namespace kai
 {
@@ -31,7 +31,7 @@ namespace kai
 		uint16_t m_msgID;
 		uint16_t m_nPayload;
 		uint16_t m_nB;
-		uint8_t m_pB[RTCM_N_BUF];
+		uint8_t m_pB[kRTCMBufferSize];
 
 		// control params
 		INTERVAL_EVENT m_ieSend; // interval to send to clients
@@ -42,7 +42,7 @@ namespace kai
 		bool m_bSendOnceOnly;
 		int m_nRecv;
 
-		void init(uint64_t ieSend = NSEC_SEC, uint64_t tOut = NSEC_SEC * 10)
+		void init(uint64_t ieSend = kNsPerSec, uint64_t tOut = kNsPerSec * 10)
 		{
 			m_msgID = 0;
 			m_nPayload = 0;
@@ -72,7 +72,7 @@ namespace kai
 					m_nPayload = ((m_pB[1] & 0x03) << 8) | m_pB[2];
 				}
 
-				if (m_nB == m_nPayload + RTCM_HDR + RTCM_CRC)
+				if (m_nB == m_nPayload + kRTCMHdr + kRTCMCRC)
 				{
 					// Message ID is first 12 bits of payload:
 					// bits 0..7   = payload[0]
@@ -82,7 +82,7 @@ namespace kai
 					return true;
 				}
 			}
-			else if (b == RTCM_BEGIN)
+			else if (b == kRTCMBegin)
 			{
 				m_pB[0] = b;
 				m_nB = 1;
@@ -138,16 +138,16 @@ namespace kai
 
 	private:
 		void updateW(void);
-		static void *getUpdateW(void *This)
+		static void *getUpdateW(void *pInstance)
 		{
-			((w_RTCMCast *)This)->updateW();
+			((w_RTCMCast *)pInstance)->updateW();
 			return NULL;
 		}
 
 		void updateR(void);
-		static void *getUpdateR(void *This)
+		static void *getUpdateR(void *pInstance)
 		{
-			((w_RTCMCast *)This)->updateR();
+			((w_RTCMCast *)pInstance)->updateR();
 			return NULL;
 		}
 

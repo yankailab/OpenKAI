@@ -8,43 +8,43 @@
 #ifndef OPENKAI_BASE_CONSTANT_H
 #define OPENKAI_BASE_CONSTANT_H
 
-#define DEFAULT_FPS 30
-#define OK_PI 3.1415926535897932384626433832795
-#define OneOvPI 0.31830988618
-#define DEG_2_RAD 0.0174532925199433
+constexpr int kDefaultFPS = 30;
+constexpr double kPI = 3.1415926535897932384626433832795;
+constexpr double kOneOverPI = 0.31830988618;
+constexpr double kRadPerDeg = 0.0174532925199433;
 #define RAD_2_DEG 57.29577951308233
 
-#define MSEC_SEC 1000
-#define USEC_SEC 1000000
-#define USEC_MSEC 1000
+constexpr int kMsPerSec = 1000;
+constexpr int kUsPerSec = 1000000;
+constexpr int kUsPerMs = 1000;
 
-#define NSEC_SEC 1000000000L
-#define NSEC_MSEC 1000000
-#define NSEC_USEC 1000
+constexpr long kNsPerSec = 1000000000L;
+constexpr int kNsPerMs = 1000000;
+constexpr int kNsPerUs = 1000;
 
-#define USEC_NSEC 1e-3
-#define SEC_USEC 1e-6
-#define SEC_NSEC 1e-9
+constexpr double kUsPerNs = 1e-3;
+constexpr double kSecPerUs = 1e-6;
+constexpr double kSecPerNs = 1e-9;
 
 
-#define DEG_AROUND 360.0
-#define RAD_AROUND 6.283188
+constexpr double kDegAround = 360.0;
+constexpr double kRadAround = 6.283188;
 
-#define CR '\x0d'
-#define LF '\x0a'
+constexpr char kCR = '\x0d';
+constexpr char kLF = '\x0a';
 
-#define _Console_COL_TITLE 1
-#define _Console_COL_NAME 2
-#define _Console_COL_FPS 3
-#define _Console_COL_MSG 4
-#define _Console_COL_ERROR 5
-#define _Console_X_NAME 0
-#define _Console_X_FPS 18
-#define _Console_X_MSG 30
+constexpr int kConsoleColTitle = 1;
+constexpr int kConsoleColName = 2;
+constexpr int kConsoleColFPS = 3;
+constexpr int kConsoleColMsg = 4;
+constexpr int kConsoleColError = 5;
+constexpr int kConsoleXName = 0;
+constexpr int kConsoleXFPS = 18;
+constexpr int kConsoleXMsg = 30;
 
-#define F_OPEN 0
-#define F_READY 1
-#define F_RESET 2
-#define F_ERROR 3
+constexpr int kFileOpen = 0;
+constexpr int kFileReady = 1;
+constexpr int kFileReset = 2;
+constexpr int kFileError = 3;
 
 #endif

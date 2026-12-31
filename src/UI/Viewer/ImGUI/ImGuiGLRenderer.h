@@ -43,14 +43,14 @@ namespace kai
 	private:
 		struct VERTEX
 		{
-			float x, y, z;
-			float r, g, b;
+			float m_x, m_y, m_z;
+			float m_r, m_g, m_b;
 		};
 
 		struct CELL_VERTEX
 		{
-			float x, y, z;
-			float r, g, b, a;
+			float m_x, m_y, m_z;
+			float m_r, m_g, m_b, m_a;
 		};
 
 		struct DRAW_BATCH

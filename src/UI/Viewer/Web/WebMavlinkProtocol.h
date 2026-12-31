@@ -5,9 +5,9 @@
 
 namespace kai::webmavlink
 {
-	inline constexpr const char *Protocol = "openkai.mavlink";
-	inline constexpr int Version = 1;
-	inline constexpr const char *Endpoint = "/stream/mavlink";
+	inline constexpr const char *kProtocol = "openkai.mavlink";
+	inline constexpr int kVersion = 1;
+	inline constexpr const char *kEndpoint = "/stream/mavlink";
 
 	// All numbers use SI units except degrees for geography and degrees heading.
 	// Host receive timestamps determine freshness; missing messages are JSON null.

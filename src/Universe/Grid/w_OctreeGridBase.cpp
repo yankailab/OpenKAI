@@ -5,13 +5,13 @@ namespace kai
 	// Lowest bit of the path prefix at this depth, above the padding and depth field.
 	static constexpr unsigned pathOffset(unsigned depth)
 	{
-		return OCTGRID_DEPTH_BITS + 3 * (OCTGRID_MAX_LEVEL - depth);
+		return kOctGridDepthBits + 3 * (kOctGridMaxLevel - depth);
 	}
 
 	bool octgridValidCellID(const UUID128 &id, int maxLevel)
 	{
 		const unsigned depth = octgridCellDepth(id);
-		IF_F(maxLevel < 0 || maxLevel > OCTGRID_MAX_LEVEL || depth > unsigned(maxLevel) || id.m_uint64[1] >> 62);
+		IF_F(maxLevel < 0 || maxLevel > kOctGridMaxLevel || depth > unsigned(maxLevel) || id.m_uint64[1] >> 62);
 
 		// Below the path prefix only the six depth bits may be set.
 		const unsigned offset = pathOffset(depth);
@@ -23,7 +23,7 @@ namespace kai
 
 	unsigned octgridCellChild(const UUID128 &id, unsigned level)
 	{
-		IF__(level >= OCTGRID_MAX_LEVEL, 0);
+		OPENKAI_RETURN_IF(level >= kOctGridMaxLevel, 0);
 		const unsigned bit = pathOffset(level + 1);
 		const unsigned word = bit / 64, shift = bit % 64;
 		return ((id.m_uint64[word] >> shift) |
@@ -32,7 +32,7 @@ namespace kai
 
 	bool octgridChildID(const UUID128 &parent, uint8_t child, UUID128 &id)
 	{
-		IF_F(child >= N_OCT || !octgridValidCellID(parent, OCTGRID_MAX_LEVEL - 1));
+		IF_F(child >= kOctants || !octgridValidCellID(parent, kOctGridMaxLevel - 1));
 		id = parent;
 		++id.m_uint64[0]; // The validated depth cannot carry into the path.
 		id |= UUID128(child) << pathOffset(octgridCellDepth(id));
@@ -79,7 +79,7 @@ namespace kai
 		jKv<float>(j, "vRootCellSize", m_vRootCellSize);
 		jKv(j, "nMaxLevel", m_nMaxLevel);
 
-		IF_Le_F(m_nMaxLevel < 0 || m_nMaxLevel > OCTGRID_MAX_LEVEL, "Invalid nMaxLevel: " + i2str(m_nMaxLevel));
+		IF_Le_F(m_nMaxLevel < 0 || m_nMaxLevel > kOctGridMaxLevel, "Invalid nMaxLevel: " + i2str(m_nMaxLevel));
 		IF_Le_F(!m_vPorigin.allFinite(), "Invalid vPorigin");
 		IF_Le_F(!m_vRootCellSize.allFinite() || m_vRootCellSize.x() <= 0.0f ||
 				m_vRootCellSize.y() <= 0.0f || m_vRootCellSize.z() <= 0.0f, "Invalid vRootCellSize");
@@ -95,7 +95,7 @@ namespace kai
 		j["vRootCellSize"] = {m_vRootCellSize.x(), m_vRootCellSize.y(), m_vRootCellSize.z()};
 		j["nMaxLevel"] = m_nMaxLevel;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 

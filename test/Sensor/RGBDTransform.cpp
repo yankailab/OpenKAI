@@ -20,19 +20,19 @@ namespace
         Isometry3f getPoseCombinedf(void) override
         {
             Isometry3f pose = Isometry3f::Identity();
-            pose.translation().x() = ++reads;
+            pose.translation().x() = ++m_reads;
             return pose;
         }
 
-        unsigned reads = 0;
+        unsigned m_reads = 0;
     };
 
     class w_DenseTransform : public w_TransformRigid
     {
     public:
-        Isometry3f getPoseCombinedf(void) override { ++reads; return pose; }
-        Isometry3f pose = Isometry3f::Identity();
-        unsigned reads = 0;
+        Isometry3f getPoseCombinedf(void) override { ++m_reads; return m_pose; }
+        Isometry3f m_pose = Isometry3f::Identity();
+        unsigned m_reads = 0;
     };
 }
 
@@ -104,14 +104,14 @@ void testRGBDTransform(void)
     w_SnapshotTransform changing;
     camera.transform(&changing);
     camera.transformPCL(points);
-    assert(changing.reads == 1);
+    assert(changing.m_reads == 1);
     for (size_t i = 0; i < points.size(); ++i)
         assert(points[i].m_vP == original[i].m_vP + Vector3f(1, 0, 0));
 
     // Exercise every matrix coefficient on a complete native-resolution cloud.
     // Only positions may change, and the pose must still be read just once.
     w_DenseTransform denseTransform;
-    denseTransform.pose = Translation3f(1.25f, -.5f, 2.75f) *
+    denseTransform.m_pose = Translation3f(1.25f, -.5f, 2.75f) *
         AngleAxisf(.35f, Vector3f::UnitX()) * AngleAxisf(-.55f, Vector3f::UnitY()) *
         AngleAxisf(.75f, Vector3f::UnitZ());
     camera.transform(&denseTransform);
@@ -124,11 +124,11 @@ void testRGBDTransform(void)
     const auto denseOriginal = dense;
     const auto start = getTns();
     camera.transformPCL(dense);
-    const double elapsedMs = double(getTns() - start) / NSEC_MSEC;
-    assert(denseTransform.reads == 1);
+    const double elapsedMs = double(getTns() - start) / kNsPerMs;
+    assert(denseTransform.m_reads == 1);
     for (size_t i = 0; i < dense.size(); ++i)
     {
-        const Vector3f expected = denseTransform.pose * denseOriginal[i].m_vP;
+        const Vector3f expected = denseTransform.m_pose * denseOriginal[i].m_vP;
         assert(dense[i].m_vP.isApprox(expected, 1e-6f));
         assert(dense[i].m_vC == denseOriginal[i].m_vC);
         assert(dense[i].m_tStamp == denseOriginal[i].m_tStamp);

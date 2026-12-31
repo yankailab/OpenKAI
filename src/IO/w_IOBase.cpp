@@ -42,7 +42,7 @@ namespace kai
 		IF_F(!w_ModuleBase::saveConfig(false));
 		IF_F(m_pTr && !m_pTr->saveConfig(false));
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -163,7 +163,7 @@ namespace kai
 			// One worker owns reconnect attempts, including receive-only transports.
 			if (!bOpen() && !open())
 			{
-				m_pT->sleepT(NSEC_SEC);
+				m_pT->sleepT(kNsPerSec);
 				continue;
 			}
 

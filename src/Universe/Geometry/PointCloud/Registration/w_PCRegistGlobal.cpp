@@ -43,7 +43,7 @@ namespace kai
         j["maxNNnormal"] = m_maxNNnormal;
         j["maxNNfpfh"] = m_maxNNfpfh;
 
-        IF__(!bExport, true);
+        OPENKAI_RETURN_IF(!bExport, true);
         return m_pJcfg->saveToFile();
     }
 
@@ -110,17 +110,17 @@ namespace kai
         Feature spFpfhSrc = *preprocess(pcSrc);
         Feature spFpfhTgt = *preprocess(pcTgt);
 
-        // m_RR = FastGlobalRegistration(
+        // m_rr = FastGlobalRegistration(
         //     pcSrc,
         //     pcTgt,
         //     spFpfhSrc,
         //     spFpfhTgt,
         //     FastGlobalRegistrationOption());
 
-        // IF_(m_RR.fitness_ < m_lastFit);
-        // m_lastFit = m_RR.fitness_;
+        // IF_(m_rr.fitness_ < m_lastFit);
+        // m_lastFit = m_rr.fitness_;
 
-        // m_pTf->setTranslationMatrix(m_RR.transformation_);
+        // m_pTf->setTranslationMatrix(m_rr.transformation_);
     }
 
     std::shared_ptr<Feature> w_PCRegistGlobal::preprocess(open3d::geometry::PointCloud &pc)
@@ -135,7 +135,7 @@ namespace kai
     {
         NULL_(pConsole);
         this->w_ModuleBase::console(pConsole);
-        ((w_Console *)pConsole)->addMsg("Fitness = " + f2str((float)m_RR.fitness_) + ", Inliner_rmse = " + f2str((float)m_RR.inlier_rmse_));
+        ((w_Console *)pConsole)->addMsg("Fitness = " + f2str((float)m_rr.fitness_) + ", Inliner_rmse = " + f2str((float)m_rr.inlier_rmse_));
     }
 
 }

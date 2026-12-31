@@ -23,9 +23,9 @@ namespace kai
 
 	private:
 		void updateRCchannel(void);
-		static void *getUpdate(void *This)
+		static void *getUpdate(void *pInstance)
 		{
-			((w_APMavRcChannel *)This)->update();
+			((w_APMavRcChannel *)pInstance)->update();
 			return NULL;
 		}
 

@@ -36,7 +36,7 @@ namespace kai
 		json &j = *m_pJ;
 		j["vExt"] = m_vExt;
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		return m_pJcfg->saveToFile();
 	}
 
@@ -84,7 +84,7 @@ namespace kai
 		while ((dir = readdir(pDir)) != NULL)
 		{
 			IF_CONT(dir->d_name[0] == '.');
-			IF_CONT(dir->d_type != D_TYPE_FOLDER);
+			IF_CONT(dir->d_type != kDirTypeFolder);
 
 			d = baseDir + string(dir->d_name);
 			d = checkDirName(d);
@@ -108,7 +108,7 @@ namespace kai
 			IF_CONT(dirE->d_name[0] == '.');
 
 			string s = dir + dirE->d_name;
-			if (dirE->d_type == D_TYPE_FOLDER)
+			if (dirE->d_type == kDirTypeFolder)
 			{
 				s = checkDirName(s);
 				getDirFileList(s, pvFile, pvExt);
@@ -153,7 +153,7 @@ namespace kai
 		string ext = getExtension(fName);
 		for (const string &e : vExt)
 		{
-			IF__(e == ext, true);
+			OPENKAI_RETURN_IF(e == ext, true);
 		}
 
 		return false;

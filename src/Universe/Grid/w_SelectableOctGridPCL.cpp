@@ -38,7 +38,7 @@ namespace kai
 		static vector<UUID128> remapSelectedCells(const SELECTABLE_OCTGRID_HEADER &oldHeader, const SELECTABLE_OCTGRID_HEADER &newHeader,
 												 vector<UUID128> ids)
 		{
-			struct Region { std::array<double, 3> min, max; };
+			struct Region { std::array<double, 3> m_min, m_max; };
 			vector<Region> regions;
 			// Numeric ID order puts each parent before its descendants.
 			std::sort(ids.begin(), ids.end(), [](const UUID128 &a, const UUID128 &b)
@@ -72,8 +72,8 @@ namespace kai
 				Region region;
 				for (unsigned axis = 0; axis < 3; ++axis)
 				{
-					region.min[axis] = center[axis] - size[axis] * .5;
-					region.max[axis] = center[axis] + size[axis] * .5;
+					region.m_min[axis] = center[axis] - size[axis] * .5;
+					region.m_max[axis] = center[axis] + size[axis] * .5;
 				}
 				regions.push_back(region);
 			}
@@ -90,8 +90,8 @@ namespace kai
 				{
 					double overlap = 1;
 					for (unsigned axis = 0; axis < 3; ++axis)
-						overlap *= std::max(0., std::min(center[axis] + size[axis] * .5, region.max[axis]) -
-											std::max(center[axis] - size[axis] * .5, region.min[axis]));
+						overlap *= std::max(0., std::min(center[axis] + size[axis] * .5, region.m_max[axis]) -
+											std::max(center[axis] - size[axis] * .5, region.m_min[axis]));
 					if (overlap > 0)
 					{
 						covered += overlap;
@@ -105,7 +105,7 @@ namespace kai
 					selected.push_back(id);
 					return;
 				}
-				for (unsigned child = 0; child < N_OCT; ++child)
+				for (unsigned child = 0; child < kOctants; ++child)
 				{
 					UUID128 childID;
 					if (!octgridChildID(id, child, childID)) continue;
@@ -135,7 +135,7 @@ namespace kai
 			if (pT && pT->m_nPfiltered > nPmin && pT->m_tStamp > 0)
 			{
 				SELECTABLE_OCTGRID_CELL cell;
-				cell.setID(pCell->m_ID);
+				cell.setID(pCell->m_id);
 				Vector4f color = pColor ? *pColor : pT->m_vC;
 				if (!pColor)
 					color.w() = 0.5f; // Preserve the temporary viewer alpha override.
@@ -144,7 +144,7 @@ namespace kai
 					cell.m_vC[i] = uint8_t(std::clamp(std::isfinite(rgba[i]) ? rgba[i] : 1.f, 0.f, 1.f) * 255.f + 0.5f);
 				out.push_back(cell);
 			}
-			for (int i = 0; i < N_OCT && out.size() < limit; ++i)
+			for (int i = 0; i < kOctants && out.size() < limit; ++i)
 				addCellsRecursive(pCell->getChild(i), nPmin, out, limit, pColor);
 		}
 	}
@@ -246,7 +246,7 @@ namespace kai
 			j.erase("vColCellOcc");
 		}
 
-		IF__(!bExport, true);
+		OPENKAI_RETURN_IF(!bExport, true);
 		if (m_pOGpcl->m_pJcfg != m_pJcfg && !m_pOGpcl->m_pJcfg->saveToFile())
 			return false;
 		return m_pJcfg->saveToFile();
@@ -302,7 +302,7 @@ namespace kai
 
 	int w_SelectableOctGridPCL::get(SELECTABLE_OCTGRID_CELLS *pOut, uint64_t tExpire, size_t nMaxCells)
 	{
-		NULL__(pOut, 0);
+		OPENKAI_RETURN_IF_NULL(pOut, 0);
 		std::lock_guard<std::mutex> lock(m_cellsMutex);
 		pOut->m_header = m_cells.m_header;
 		const size_t n = bExpired(m_cells.m_header.m_tStamp, tExpire) ? 0 : std::min(nMaxCells, m_cells.m_vCell.size());
@@ -320,7 +320,7 @@ namespace kai
 			readSelectionVector(jK(j, "vRootCellSize"), size) && size.x() > 0 && size.y() > 0 && size.z() > 0 &&
 			readConfigInteger(jK(j, "dTexpireCell"), expireCell) && readConfigInteger(jK(j, "dTexpirePCL"), expirePCL) &&
 			readConfigInteger(jK(j, "nMaxCells"), maxCells) && readConfigInteger(jK(j, "nMaxLevel"), maxLevel) &&
-			maxLevel <= OCTGRID_MAX_LEVEL && readConfigInteger(jK(j, "nPminBuild"), minPoints) &&
+			maxLevel <= kOctGridMaxLevel && readConfigInteger(jK(j, "nPminBuild"), minPoints) &&
 			readConfigInteger(jK(j, "nWfilMed"), windowMedian) && windowMedian >= 1 &&
 			readConfigInteger(jK(j, "nWfilAvr"), windowAverage) && windowAverage >= 1;
 		if (!valid)
