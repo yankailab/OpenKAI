@@ -23,29 +23,21 @@ namespace kai
 
 		// Scope a single virtual send. A caller's own JSON is opaque even when
 		// it has the same fields as a module response.
-		JsonOrder(const nlohmann::json &message, Reply reply)
-		    : m_message(message), m_reply(reply), m_pPrevious(m_pActiveReply)
-		{
-			m_pActiveReply = this;
-		}
-
-		~JsonOrder()
-		{
-			m_pActiveReply = m_pPrevious;
-		}
+		JsonOrder(const nlohmann::json &message, Reply reply);
+		~JsonOrder();
 
 		JsonOrder(const JsonOrder &) = delete;
 		JsonOrder &operator=(const JsonOrder &) = delete;
 
-		static std::string dumpConfig(const nlohmann::json &document, int indent);
 		static std::string dumpReply(const nlohmann::json &message);
+		static std::string dumpConfig(const nlohmann::json &document, int indent);
 		static std::string dumpErrors(const nlohmann::json &errors, const std::string &owner);
 		static bool actuatorIdFirst(const nlohmann::json &patch);
 
 	private:
 		// Virtual sends can nest or throw. Restore this thread's borrowed
 		// pointer on exit without altering the message or endpoint.
-		inline static thread_local const JsonOrder *m_pActiveReply = nullptr;
+		static thread_local const JsonOrder *m_pActiveReply;
 
 		const nlohmann::json &m_message;
 		Reply m_reply;

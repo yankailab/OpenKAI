@@ -3,7 +3,7 @@
   "title": "OpenKAI editor class catalog",
   "description": "Source-derived editor metadata; not a JSON Schema validator. See SCHEMA.md.",
   "generator": "tools/generate-schema.py",
-  "sourceDigest": "16e587efef5fe4d1496fa18e093f412d5c9e6ad54b5a575f278bad761d81e35b",
+  "sourceDigest": "8a9823a30d57b4111390af7e77e8187bde223ea90e7d5a5100b84d76e2e3e9b8",
   "categories": [
     "Actuator",
     "Actuator/Articulated",

@@ -878,6 +878,17 @@ else()
 endif()
 add_library(OpenKAI::OpenKAI ALIAS OpenKAI)
 
+# Use dynamic TLS descriptors for the private JSON reply scope. This keeps
+# late loading possible without a new direct dependency on the ELF loader.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
+  include(CheckCXXCompilerFlag)
+  check_cxx_compiler_flag("-mtls-dialect=gnu2" OPENKAI_HAS_GNU2_TLS)
+  if(OPENKAI_HAS_GNU2_TLS)
+    set_property(SOURCE src/Instance/JsonOrder.cpp APPEND PROPERTY
+      COMPILE_OPTIONS "-mtls-dialect=gnu2")
+  endif()
+endif()
+
 # SDKs without CMake targets keep their configured locations. Some SDKs live
 # under the source tree, so restore their usage paths in the installed config
 # instead of exporting them as OpenKAI's own include/library directories.

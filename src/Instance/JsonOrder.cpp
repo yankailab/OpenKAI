@@ -341,10 +341,22 @@ namespace kai
 			return false;
 		}
 
+		// Keep prefix scans and output on string operations already used by the
+		// library. Other overloads can introduce new dynamic imports.
+		string::size_type keyStart(const string &name)
+		{
+			string::size_type start = 0;
+			while (start < name.size() && name[start] == '/')
+			{
+				++start;
+			}
+			return start;
+		}
+
 		Scope embedded(const string &owner, const string &name)
 		{
-			const auto start = name.find_first_not_of('/');
-			if (start == string::npos)
+			const auto start = keyStart(name);
+			if (start == name.size())
 			{
 				return {};
 			}
@@ -416,8 +428,8 @@ namespace kai
 			}
 
 			// Disabled settings keep every slash, including repeated prefixes.
-			const auto start = name.find_first_not_of('/');
-			if (start == string::npos)
+			const auto start = keyStart(name);
+			if (start == name.size())
 			{
 				return name;
 			}
@@ -476,10 +488,15 @@ namespace kai
 
 			void line(unsigned depth)
 			{
-				if (m_indent >= 0)
+				if (m_indent < 0)
 				{
-					m_text += '\n';
-					m_text.append(depth, ' ');
+					return;
+				}
+
+				m_text += '\n';
+				for (unsigned column = 0; column < depth; ++column)
+				{
+					m_text += ' ';
 				}
 			}
 
@@ -503,16 +520,17 @@ namespace kai
 				}
 
 				// Newlines in strings are escaped. Actual line breaks are indentation.
+				const string newline = "\n";
 				string::size_type start = 0;
-				auto end = text.find('\n');
+				auto end = text.find(newline);
 				while (end != string::npos)
 				{
-					m_text.append(text, start, end - start);
+					m_text.append(text.data() + start, end - start);
 					line(depth);
 					start = end + 1;
-					end = text.find('\n', start);
+					end = text.find(newline, start);
 				}
-				m_text.append(text, start);
+				m_text.append(text.data() + start, text.size() - start);
 			}
 
 			void entries(const json &node, const Scope &scope, unsigned depth)
@@ -577,21 +595,25 @@ namespace kai
 		}
 	}
 
-	std::string JsonOrder::dumpConfig(const json &document, int indent)
+	// Only module families that send ordered replies need thread-local state.
+#if (defined(WITH_PROTOCOL) && (defined(WITH_ACTUATOR) || defined(WITH_AUTOPILOT))) || \
+    (defined(WITH_SENSOR) && defined(WITH_UNIVERSE)) || defined(WITH_VISION) || defined(WITH_SLAM)
+	// Keep every access in this translation unit so senders need no TLS flags.
+	thread_local const JsonOrder *JsonOrder::m_pActiveReply = nullptr;
+
+	JsonOrder::JsonOrder(const json &message, Reply reply)
+	    : m_message(message), m_reply(reply), m_pPrevious(m_pActiveReply)
 	{
-		const auto *pType = field(document, "class");
-		if (pType && pType->is_string())
-		{
-			return dump(document, instance(document), indent);
-		}
-		return dump(document, {Kind::Launch, ""}, indent);
+		m_pActiveReply = this;
+	}
+
+	JsonOrder::~JsonOrder()
+	{
+		m_pActiveReply = m_pPrevious;
 	}
 
 	std::string JsonOrder::dumpReply(const json &message)
 	{
-		// Only module families that send ordered replies need thread-local state.
-#if (defined(WITH_PROTOCOL) && (defined(WITH_ACTUATOR) || defined(WITH_AUTOPILOT))) || \
-    (defined(WITH_SENSOR) && defined(WITH_UNIVERSE)) || defined(WITH_VISION) || defined(WITH_SLAM)
 		if (!m_pActiveReply || &m_pActiveReply->m_message != &message)
 		{
 			return dumpJsonValue(message, -1);
@@ -605,9 +627,22 @@ namespace kai
 		const auto *pConfig =
 		    m_pActiveReply->m_reply == Reply::Sensor ? field(message, "config") : nullptr;
 		return dump(message, {Kind::SensorReply, "", pConfig});
+	}
 #else
+	std::string JsonOrder::dumpReply(const json &message)
+	{
 		return dumpJsonValue(message, -1);
+	}
 #endif
+
+	std::string JsonOrder::dumpConfig(const json &document, int indent)
+	{
+		const auto *pType = field(document, "class");
+		if (pType && pType->is_string())
+		{
+			return dump(document, instance(document), indent);
+		}
+		return dump(document, {Kind::Launch, ""}, indent);
 	}
 
 	std::string JsonOrder::dumpErrors(const json &errors, const string &owner)
