@@ -41,7 +41,8 @@ sudo and `--help` to see all groups. Select the corresponding
 
 ## Updating clients and launch files
 
-Rebuild C++ clients and plugins with the matching headers and library. Use the
+Rerun CMake and rebuild OpenKAI, then rebuild C++ clients and plugins with the
+matching headers and library. Use the
 [ver.2 class names](./docs/OpenKAI_CPP_Coding_Standard.md#class-names) in source
 code and launch files. Update configuration keys in included files and command
 payloads too. Keep instance names and link values unchanged.
@@ -49,6 +50,11 @@ payloads too. Keep instance names and link values unchanged.
 In [the Orbbec example](./jsonCfg/GLIM_orbbec.json), `w_Orbbec` writes to two
 `d_RGBFrame` instances. The `d_RGBFrameOut` key points to `OrbbecRGB` and
 `d_RGBFrameDepthOut` points to `OrbbecDepth`.
+
+The updated [editor catalog](./html/console/editor/SCHEMA.md) lists 129
+creatable classes, up from 127. The two additions, `w_AFM711` and
+`d_RadarObjStream`, were already registered under their former names. Enable
+`WITH_SENSOR` when building OpenKAI to use `w_AFM711`.
 
 ## Interfaces
 * UART
