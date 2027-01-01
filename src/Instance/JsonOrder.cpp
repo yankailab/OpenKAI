@@ -598,20 +598,6 @@ namespace kai
 	// Only module families that send ordered replies need thread-local state.
 #if (defined(WITH_PROTOCOL) && (defined(WITH_ACTUATOR) || defined(WITH_AUTOPILOT))) || \
     (defined(WITH_SENSOR) && defined(WITH_UNIVERSE)) || defined(WITH_VISION) || defined(WITH_SLAM)
-	// Keep every access in this translation unit so senders need no TLS flags.
-	thread_local const JsonOrder *JsonOrder::m_pActiveReply = nullptr;
-
-	JsonOrder::JsonOrder(const json &message, Reply reply)
-	    : m_message(message), m_reply(reply), m_pPrevious(m_pActiveReply)
-	{
-		m_pActiveReply = this;
-	}
-
-	JsonOrder::~JsonOrder()
-	{
-		m_pActiveReply = m_pPrevious;
-	}
-
 	std::string JsonOrder::dumpReply(const json &message)
 	{
 		if (!m_pActiveReply || &m_pActiveReply->m_message != &message)

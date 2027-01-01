@@ -884,8 +884,21 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
   include(CheckCXXCompilerFlag)
   check_cxx_compiler_flag("-mtls-dialect=gnu2" OPENKAI_HAS_GNU2_TLS)
   if(OPENKAI_HAS_GNU2_TLS)
-    set_property(SOURCE src/Instance/JsonOrder.cpp APPEND PROPERTY
-      COMPILE_OPTIONS "-mtls-dialect=gnu2")
+    # The guard is inline so drivers can also be linked independently.
+    # Apply the dialect only where the reply pointer is read or written.
+    set_property(SOURCE
+      src/Instance/JsonOrder.cpp
+      src/Actuator/Motor/w_DDSM.cpp
+      src/Actuator/w_ActuatorBase.cpp
+      src/SLAM/w_GLIM.cpp
+      src/Sensor/LiDAR/Livox/Livox1/w_Livox1.cpp
+      src/Sensor/LiDAR/Livox/Livox2/w_Livox2.cpp
+      src/Sensor/LiDAR/RoboSense/Airy/w_Airy.cpp
+      src/Sensor/LiDAR/RoboSense/E1R/w_E1R.cpp
+      src/Vision/RGBD/w_Orbbec.cpp
+      src/Vision/RGBD/w_RealSense.cpp
+      src/Vision/RGBD/w_Scepter.cpp
+      APPEND PROPERTY COMPILE_OPTIONS "-mtls-dialect=gnu2")
   endif()
 endif()
 
